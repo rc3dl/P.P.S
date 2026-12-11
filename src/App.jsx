@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navItems = [
   ["inicio", "Inicio"],
   ["votaciones", "Votaciones"],
   ["resultados", "Resultados"],
 ];
+
+const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
 function Icon({ name, size = 18 }) {
   const common = {
@@ -17,6 +19,7 @@ function Icon({ name, size = 18 }) {
     strokeLinecap: "round",
     strokeLinejoin: "round",
     "aria-hidden": true,
+    focusable: false,
   };
   const paths = {
     arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
@@ -29,15 +32,17 @@ function Icon({ name, size = 18 }) {
     menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
     close: <><path d="m18 6-12 12" /><path d="m6 6 12 12" /></>,
     google: <><path d="M20.2 12.2a8.2 8.2 0 1 1-2.4-5.8" /><path d="M20.2 4.5v5.2H15" /></>,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    vote: <><path d="M5 4h14v16H5z" /><path d="m8 12 2.5 2.5L16 9" /></>,
   };
-  return <svg {...common}>{paths[name]}</svg>;
+  return <svg {...common}>{paths[name] ?? null}</svg>;
 }
 
-function Brand({ compact = false }) {
+function Brand() {
   return (
-    <a className="brand" href="#inicio" aria-label="P.P.S. Promoción 2027">
+    <a className="brand" href="#inicio" aria-label="P.P.S. Promoción 2027, inicio">
       <span className="brand-mark"><span>P</span><i>27</i></span>
-      {!compact && <span className="brand-copy"><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></span>}
+      <span className="brand-copy"><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></span>
     </a>
   );
 }
@@ -68,49 +73,114 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [group, setGroup] = useState("");
+  const firstFieldRef = useRef(null);
+  const lastFocusRef = useRef(null);
 
   useEffect(() => {
-    const sync = () => {
-      const next = window.location.hash.replace("#", "") || "inicio";
-      setPage(["inicio", "votaciones", "resultados", "admin"].includes(next) ? next : "inicio");
+    const syncPage = () => {
+      const requested = window.location.hash.slice(1) || "inicio";
+      setPage(validPages.has(requested) ? requested : "inicio");
+      setMenuOpen(false);
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    syncPage();
+    window.addEventListener("hashchange", syncPage);
+    return () => window.removeEventListener("hashchange", syncPage);
   }, []);
 
+  useEffect(() => {
+    if (!loginOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.requestAnimationFrame(() => firstFieldRef.current?.focus());
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeLogin();
+      if (event.key === "Tab") {
+        const dialog = document.querySelector(".login-modal");
+        const focusable = dialog?.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href]");
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [loginOpen]);
+
   const navigate = (target) => {
-    window.location.hash = target;
+    if (!validPages.has(target)) return;
     setMenuOpen(false);
+    if (window.location.hash === `#${target}`) {
+      setPage(target);
+    } else {
+      window.location.hash = target;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const openLogin = () => {
+  const openLogin = (event) => {
+    lastFocusRef.current = event?.currentTarget ?? document.activeElement;
     setLoginOpen(true);
     setMenuOpen(false);
   };
 
+  const closeLogin = () => {
+    setLoginOpen(false);
+    window.setTimeout(() => lastFocusRef.current?.focus?.(), 0);
+  };
+
   return (
     <div className="app-shell">
-      <div className="topline"><span>LA CHORRERA, PANAMÁ</span><span>UNA GENERACIÓN · UNA VOZ</span></div>
+      <div className="topline">
+        <span>LA CHORRERA, PANAMÁ</span>
+        <span>UNA GENERACIÓN · UNA VOZ</span>
+      </div>
+
       <header className="site-header">
         <Brand />
-        <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Navegación principal">
+        <nav id="primary-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Navegación principal">
           {navItems.map(([id, label]) => (
-            <button key={id} className={page === id ? "nav-link active" : "nav-link"} onClick={() => navigate(id)}>{label}</button>
+            <button
+              key={id}
+              className={page === id ? "nav-link active" : "nav-link"}
+              aria-current={page === id ? "page" : undefined}
+              onClick={() => navigate(id)}
+            >
+              {label}
+            </button>
           ))}
-          <button className="mobile-admin-link" onClick={() => navigate("admin")}>Administración</button>
+          <button className="mobile-admin-link" onClick={() => navigate("admin")}>
+            <Icon name="lock" size={15} /> Administración
+          </button>
+          <button className="mobile-login-link" onClick={openLogin}>Acceder con Google <Icon name="arrow" size={15} /></button>
         </nav>
         <div className="header-actions">
           <button className="admin-link" onClick={() => navigate("admin")}><Icon name="lock" size={15} /> Administración</button>
           <button className="button button-dark button-small" onClick={openLogin}>Acceder <Icon name="arrow" size={15} /></button>
         </div>
-        <button className="menu-toggle" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
           <Icon name={menuOpen ? "close" : "menu"} size={21} />
         </button>
       </header>
 
-      <main>
+      <main id="main-content" key={page} className="page-transition">
         {page === "inicio" && <Home onLogin={openLogin} onNavigate={navigate} />}
         {page === "votaciones" && <VotingPage onLogin={openLogin} />}
         {page === "resultados" && <ResultsPage />}
@@ -120,23 +190,57 @@ function App() {
       <footer className="site-footer">
         <div className="footer-main">
           <Brand />
-          <p>Una plataforma creada para la participación de la<br className="desktop-break" /> Promoción 2027 del Pedro Pablo Sánchez.</p>
+          <p>Una plataforma para la participación de la<br className="desktop-break" /> Promoción 2027 del Pedro Pablo Sánchez.</p>
           <span className="footer-seal">P.P.S. <b>·</b> 2027</span>
         </div>
-        <div className="footer-bottom"><span>© 2027 · P.P.S. PROMOCIÓN 2027</span><span>LA CHORRERA, PANAMÁ</span></div>
+        <div className="footer-bottom">
+          <span>© 2027 · P.P.S. PROMOCIÓN 2027</span>
+          <span>LA CHORRERA, PANAMÁ</span>
+        </div>
       </footer>
 
       {loginOpen && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLoginOpen(false); }}>
-          <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
-            <button className="modal-close" aria-label="Cerrar" onClick={() => setLoginOpen(false)}><Icon name="close" /></button>
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeLogin();
+          }}
+        >
+          <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
+            <button className="modal-close" type="button" aria-label="Cerrar ventana" onClick={closeLogin}>
+              <Icon name="close" />
+            </button>
             <span className="modal-kicker">PROMOCIÓN 2027 · P.P.S.</span>
             <h2 id="login-title">Tu participación<br />comienza aquí.</h2>
-            <p>Identifícate con tus datos escolares y tu cuenta de Google.</p>
-            <label>Nombre completo<input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Como aparece en la lista escolar" autoComplete="name" /></label>
-            <label>Grupo<input value={group} onChange={(e) => setGroup(e.target.value)} placeholder="Ej. 12° A" /></label>
-            <button className="button button-dark button-full" disabled><Icon name="google" /> Continuar con Google</button>
-            <div className="setup-note"><Icon name="lock" size={15} /><span>El acceso se habilitará al configurar Google OAuth. Tus datos todavía no se envían ni se almacenan.</span></div>
+            <p id="login-description">Cuando se active el acceso, podrás identificarte con tus datos escolares y tu cuenta de Google.</p>
+
+            <label htmlFor="student-name">Nombre completo</label>
+            <input
+              ref={firstFieldRef}
+              id="student-name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              placeholder="Como aparece en la lista escolar"
+              autoComplete="name"
+              maxLength={120}
+            />
+            <label htmlFor="student-group">Grupo</label>
+            <input
+              id="student-group"
+              value={group}
+              onChange={(event) => setGroup(event.target.value)}
+              placeholder="Ej. 12° A"
+              maxLength={12}
+            />
+
+            <button className="button button-dark button-full" type="button" disabled aria-disabled="true">
+              <Icon name="google" /> Continuar con Google
+            </button>
+            <div className="setup-note">
+              <Icon name="lock" size={15} />
+              <span>Google todavía no está conectado. Estos campos son una vista previa: no se envían ni se guardan.</span>
+            </div>
           </section>
         </div>
       )}
@@ -159,50 +263,144 @@ function Home({ onLogin, onNavigate }) {
             </div>
             <div className="hero-footnote"><span className="live-dot" /> PLATAFORMA DE PARTICIPACIÓN ESTUDIANTIL</div>
           </div>
-          <div className="hero-art" aria-label="Identidad gráfica P.P.S. Promoción 2027">
-            <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
+          <div className="hero-art" role="img" aria-label="Composición gráfica de la Promoción 2027 del P.P.S.">
+            <div className="art-orbit orbit-one" />
+            <div className="art-orbit orbit-two" />
             <div className="art-stamp"><span>GENERACIÓN</span><strong>27</strong><span>P.P.S. · LA CHORRERA</span></div>
             <div className="art-side-label">PEDRO PABLO SÁNCHEZ</div>
             <div className="art-bottom"><span>PARTICIPAR</span><span>·</span><span>PROPONER</span><span>·</span><span>DECIDIR</span></div>
           </div>
         </div>
-        <div className="hero-meta"><span>01 — PARTICIPACIÓN</span><span>12° · PROM 2027</span><span>HECHO PARA NUESTRA GENERACIÓN</span></div>
+        <div className="hero-meta">
+          <span>01 — PARTICIPACIÓN</span>
+          <span>12° · PROM 2027</span>
+          <span>HECHO PARA NUESTRA GENERACIÓN</span>
+        </div>
       </section>
 
       <section className="intro-section section-wrap">
         <div className="intro-number">01<span>/03</span></div>
         <div className="intro-content">
-          <SectionHeading eyebrow="MÁS QUE UNA VOTACIÓN" title={<>Una generación que<br /><em>decide en conjunto.</em></>} description="La plataforma reúne las votaciones de nuestra promoción en un solo lugar: con participación identificada, resultados transparentes y una experiencia sencilla para todos." />
+          <SectionHeading
+            eyebrow="MÁS QUE UNA VOTACIÓN"
+            title={<>Una generación que<br /><em>decide en conjunto.</em></>}
+            description="La plataforma reúne las votaciones de nuestra promoción en un solo lugar: participación identificada, resultados claros y una experiencia sencilla para todos."
+          />
           <div className="feature-grid">
-            <article className="feature-card"><span className="feature-index">01</span><span className="feature-icon"><Icon name="shield" size={20} /></span><h3>Un voto por persona</h3><p>Acceso identificado para proteger la participación y evitar votos duplicados.</p></article>
-            <article className="feature-card"><span className="feature-index">02</span><span className="feature-icon"><Icon name="chart" size={20} /></span><h3>Resultados en vivo</h3><p>Consulta las tendencias generales mediante gráficos que se actualizan en tiempo real.</p></article>
-            <article className="feature-card"><span className="feature-index">03</span><span className="feature-icon"><Icon name="users" size={20} /></span><h3>Todos los grupos</h3><p>Una experiencia organizada para los estudiantes de 12° de nuestra promoción.</p></article>
+            <article className="feature-card">
+              <span className="feature-index">01</span>
+              <span className="feature-icon"><Icon name="shield" size={20} /></span>
+              <h3>Participación protegida</h3>
+              <p>La identificación de cada estudiante permitirá aplicar las reglas de participación y evitar votos duplicados.</p>
+            </article>
+            <article className="feature-card">
+              <span className="feature-index">02</span>
+              <span className="feature-icon"><Icon name="chart" size={20} /></span>
+              <h3>Resultados en vivo</h3>
+              <p>Consulta los porcentajes de todas las opciones cuando los resultados estén habilitados.</p>
+            </article>
+            <article className="feature-card">
+              <span className="feature-index">03</span>
+              <span className="feature-icon"><Icon name="users" size={20} /></span>
+              <h3>Una sola promoción</h3>
+              <p>Una experiencia organizada para los grupos de 12° de nuestra generación.</p>
+            </article>
           </div>
         </div>
       </section>
 
       <section className="results-preview">
         <div className="results-inner">
-          <div><span className="eyebrow eyebrow-light">SEGUIMIENTO PÚBLICO</span><h2>La participación<br /><em>se construye juntos.</em></h2><p>Cuando existan votaciones publicadas, aquí podrás consultar sus resultados y porcentajes actualizados en tiempo real.</p><button className="button button-outline" onClick={() => onNavigate("resultados")}>Explorar resultados <Icon name="arrow" size={15} /></button></div>
-          <div className="results-placeholder"><div className="placeholder-ring"><Icon name="chart" size={28} /></div><strong>Resultados próximamente</strong><span>Esperando la primera votación publicada</span><div className="placeholder-bars"><i /><i /><i /><i /><i /></div></div>
+          <div>
+            <span className="eyebrow eyebrow-light">SEGUIMIENTO PÚBLICO</span>
+            <h2>La participación<br /><em>se construye juntos.</em></h2>
+            <p>Cuando existan votaciones publicadas, aquí podrás consultar sus resultados y porcentajes. Los datos se actualizarán automáticamente al conectar el sistema.</p>
+            <button className="button button-outline" onClick={() => onNavigate("resultados")}>
+              Explorar resultados <Icon name="arrow" size={15} />
+            </button>
+          </div>
+          <div className="results-placeholder">
+            <div className="placeholder-ring"><Icon name="chart" size={28} /></div>
+            <strong>Resultados próximamente</strong>
+            <span>Esperando la primera votación publicada</span>
+            <div className="placeholder-bars" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+          </div>
         </div>
       </section>
 
-      <section className="participate-band"><div><span className="eyebrow">PROMOCIÓN 2027 · P.P.S.</span><h2>Tu opinión también<br /><em>hace historia.</em></h2></div><button className="button button-dark" onClick={onLogin}>Ingresar con mi cuenta <Icon name="arrow" size={16} /></button></section>
+      <section className="participate-band">
+        <div>
+          <span className="eyebrow">PROMOCIÓN 2027 · P.P.S.</span>
+          <h2>Tu opinión también<br /><em>hace historia.</em></h2>
+        </div>
+        <button className="button button-dark" onClick={onLogin}>Ingresar con mi cuenta <Icon name="arrow" size={16} /></button>
+      </section>
     </>
   );
 }
 
 function VotingPage({ onLogin }) {
-  return <section className="inner-page section-wrap"><SectionHeading eyebrow="PROMOCIÓN 2027" title={<>Votaciones<br /><em>de la generación.</em></>} description="Consulta las propuestas publicadas y participa con tu cuenta escolar." /><div className="content-panel"><EmptyState icon="check" title="Todavía no hay votaciones abiertas" text="Cuando se publique una votación, aparecerá aquí con sus opciones, fechas e información para participar." /><button className="button button-dark" onClick={onLogin}>Acceder para participar <Icon name="arrow" size={15} /></button></div></section>;
+  return (
+    <section className="inner-page section-wrap">
+      <SectionHeading
+        eyebrow="PROMOCIÓN 2027"
+        title={<>Votaciones<br /><em>de la generación.</em></>}
+        description="Consulta las propuestas publicadas y participa con tu cuenta escolar."
+      />
+      <div className="content-panel">
+        <EmptyState icon="vote" title="Todavía no hay votaciones abiertas" text="Cuando se publique una votación, aparecerá aquí con sus opciones, fechas e información para participar." />
+        <button className="button button-dark" onClick={onLogin}>Acceder para participar <Icon name="arrow" size={15} /></button>
+        <p className="panel-footnote"><Icon name="clock" size={14} /> El sistema de votación se habilitará después de configurar la autenticación.</p>
+      </div>
+    </section>
+  );
 }
 
 function ResultsPage() {
-  return <section className="inner-page section-wrap"><SectionHeading eyebrow="TRANSPARENCIA" title={<>Resultados<br /><em>en tiempo real.</em></>} description="Los porcentajes públicos se actualizarán automáticamente mientras la votación esté activa y los resultados estén habilitados." /><div className="content-panel"><EmptyState icon="chart" title="Aún no hay resultados para mostrar" text="Los gráficos aparecerán cuando exista una votación con resultados públicos. No mostramos datos de prueba ni cifras inventadas." /><div className="realtime-status"><span className="status-dot" /> ACTUALIZACIÓN EN TIEMPO REAL · PENDIENTE DE CONFIGURACIÓN</div></div></section>;
+  return (
+    <section className="inner-page section-wrap">
+      <SectionHeading
+        eyebrow="TRANSPARENCIA"
+        title={<>Resultados<br /><em>en tiempo real.</em></>}
+        description="Los porcentajes públicos se actualizarán automáticamente mientras la votación esté activa y los resultados estén habilitados."
+      />
+      <div className="content-panel">
+        <EmptyState icon="chart" title="Aún no hay resultados para mostrar" text="Los gráficos aparecerán cuando exista una votación con resultados públicos. No mostramos datos de prueba ni cifras inventadas." />
+        <div className="realtime-status"><span className="status-dot" /> ACTUALIZACIÓN EN TIEMPO REAL · PENDIENTE DE CONFIGURACIÓN</div>
+      </div>
+    </section>
+  );
 }
 
 function AdminPage({ onLogin }) {
-  return <section className="inner-page section-wrap admin-page"><SectionHeading eyebrow="ZONA RESTRINGIDA" title={<>Centro de<br /><em>administración.</em></>} description="Herramientas de gestión, seguimiento y análisis para las personas autorizadas." /><div className="admin-access"><div className="admin-lock"><Icon name="lock" size={26} /></div><div><span className="eyebrow">ACCESO PRIVADO</span><h3>Solo personal autorizado.</h3><p>El panel verificará los correos autorizados antes de mostrar información administrativa. La lista de administradores se configurará de forma segura, sin publicarla en este sitio.</p><button className="button button-dark" onClick={onLogin}>Continuar con Google <Icon name="arrow" size={15} /></button></div></div><div className="admin-modules"><article><Icon name="users" /><strong>Participantes</strong><span>Consultar y corregir nombres y grupos.</span></article><article><Icon name="plus" /><strong>Opciones de votación</strong><span>Crear y editar propuestas para votar.</span></article><article><Icon name="chart" /><strong>Estadísticas</strong><span>Gráficos de resultados y participación.</span></article><article><Icon name="shield" /><strong>Control de permisos</strong><span>Superadministración y acceso secundario limitado.</span></article></div><p className="admin-footnote">La edición de votos, su anulación y la gestión de administradores quedarán reservadas al superadministrador. Los permisos se aplicarán también en la base de datos, no solo en la interfaz.</p></section>;
+  return (
+    <section className="inner-page section-wrap admin-page">
+      <SectionHeading
+        eyebrow="ZONA RESTRINGIDA"
+        title={<>Centro de<br /><em>administración.</em></>}
+        description="Herramientas de gestión, seguimiento y análisis para las personas autorizadas."
+      />
+      <div className="admin-access">
+        <div className="admin-lock"><Icon name="lock" size={26} /></div>
+        <div>
+          <span className="eyebrow">ACCESO PRIVADO</span>
+          <h3>Solo personal autorizado.</h3>
+          <p>El acceso se validará por correo de Google. Los paneles y los datos administrativos permanecerán ocultos hasta comprobar el rol de cada cuenta.</p>
+          <button className="button button-dark" onClick={onLogin}>Continuar con Google <Icon name="arrow" size={15} /></button>
+        </div>
+      </div>
+      <div className="admin-modules">
+        <article><Icon name="users" /><strong>Participantes</strong><span>Consultar y corregir nombres y grupos.</span></article>
+        <article><Icon name="plus" /><strong>Opciones de votación</strong><span>Añadir propuestas, candidatos y opciones para votar.</span></article>
+        <article><Icon name="chart" /><strong>Estadísticas</strong><span>Gráficos de resultados y participación por grupo.</span></article>
+        <article><Icon name="shield" /><strong>Permisos protegidos</strong><span>Acceso secundario limitado y control total del propietario.</span></article>
+      </div>
+      <div className="permission-note">
+        <span className="permission-icon"><Icon name="shield" size={18} /></span>
+        <p><strong>Los votos no se editan desde cuentas secundarias.</strong> Los administradores secundarios podrán corregir datos de participantes y añadir opciones de votación. La gestión de votos y permisos quedará reservada al superadministrador.</p>
+      </div>
+    </section>
+  );
 }
 
 export default App;
