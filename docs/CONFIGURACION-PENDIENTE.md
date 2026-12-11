@@ -1,11 +1,12 @@
 # Configuración pendiente
 
-Esta lista registra lo que falta para activar el sistema. No crear ni conectar nada de los proveedores hasta recibir las credenciales y autorización del propietario.
+Esta lista registra lo que falta para activar el sistema. No crear ni conectar servicios externos hasta recibir las credenciales y autorización del propietario.
 
 ## GitHub Pages
-- [ ] Confirmar que Pages tenga como fuente **GitHub Actions** en Settings → Pages.
-- [ ] Revisar la primera ejecución de Actions después del push a main.
-- [ ] Confirmar URL pública y renderizado en móvil/escritorio.
+- [x] Configurar Pages con **GitHub Actions** como fuente.
+- [x] Ejecutar correctamente el workflow de compilación y despliegue.
+- [x] Publicar en https://rc3dl.github.io/P.P.S/
+- [ ] Revisar visualmente la página en dispositivos móviles y escritorio.
 
 ## Supabase
 - [ ] Recibir la URL del proyecto.
