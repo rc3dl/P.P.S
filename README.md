@@ -1,16 +1,25 @@
 # P.P.S. · Promoción 2027
 
-Plataforma independiente de votaciones estudiantiles para el Pedro Pablo Sánchez (P.P.S.), La Chorrera, Panamá.
+Plataforma independiente de participación y votaciones estudiantiles para el Pedro Pablo Sánchez (P.P.S.), La Chorrera, Panamá.
 
-## Estado actual
+## Sitio y despliegue
 
-La primera base visual y la canalización de GitHub Pages están preparadas. La autenticación, la base de datos y el panel con datos reales permanecen desconectados hasta recibir las credenciales y los correos de administración.
+**Sitio publicado:** https://rc3dl.github.io/P.P.S/
 
-- Sitio público para la Promoción 2027.
-- Vistas iniciales de Inicio, Votaciones, Resultados y Administración.
-- Preparación de acceso con Google (todavía deshabilitado).
-- Diseño adaptable con microinteracciones y soporte para movimiento reducido.
-- Workflow para compilar y publicar en GitHub Pages al actualizar `main`.
+GitHub Pages está configurado para publicar mediante GitHub Actions. Cada actualización en `main` ejecuta la instalación, compilación de Vite y despliegue del directorio `dist/`.
+
+Workflow: [Deploy P.P.S. to GitHub Pages](https://github.com/rc3dl/P.P.S/actions/workflows/deploy.yml)
+
+## Estado de la aplicación
+
+- Interfaz pública inicial: Inicio, Votaciones y Resultados.
+- Vista de acceso administrativo con descripción de permisos.
+- Diálogo de identificación escolar preparado visualmente; todavía no procesa ni guarda datos.
+- Diseño adaptable, navegación móvil accesible, microinteracciones y respeto por la preferencia de movimiento reducido.
+- Identidad provisional P.P.S. · Promoción 2027, con favicon propio.
+- No se muestran resultados, participantes ni cifras ficticias.
+
+La aplicación todavía no permite votar ni iniciar sesión. La autenticación, el panel real y los resultados en tiempo real se activarán después de configurar los servicios externos y revisar sus permisos.
 
 ## Desarrollo local
 
@@ -28,24 +37,19 @@ npm run build
 npm run preview
 ```
 
-## GitHub Pages
-
-El repositorio usa el workflow `.github/workflows/deploy.yml`. En GitHub abre:
-
-**Settings → Pages → Build and deployment → Source → GitHub Actions**
-
-Selecciona **GitHub Actions** como fuente de publicación. Después de cada push a `main`, el workflow construye `dist/` y despliega la página.
-
-URL prevista: https://rc3dl.github.io/P.P.S/
-
-La ruta base `/P.P.S/` ya está configurada en Vite para la publicación de GitHub Actions.
-
 ## Integraciones pendientes
 
 No se han creado proyectos, tablas ni credenciales externas.
 
-- Supabase: falta URL y clave pública del proyecto; las políticas de seguridad se prepararán antes de conectar.
-- Google OAuth: se configurará a través de Supabase cuando se reciban las credenciales.
-- Excel: se definirá exportación ordenada por grupo y nombre cuando exista la fuente real de participantes y votos.
+- **Supabase:** falta recibir la URL y la clave pública del proyecto. Se prepararán el esquema, restricciones, funciones y políticas RLS antes de conectarlo.
+- **Google OAuth:** se configurará a través de Supabase cuando el propietario entregue y autorice las credenciales.
+- **Excel:** se definirá la integración y el formato de exportación ordenado por grupo y nombre cuando exista la fuente real de participantes y votos.
 
-**Seguridad:** nunca coloques claves privadas, secretos de OAuth ni credenciales de servicio en variables `VITE_*` o en el repositorio.
+## Seguridad prevista
+
+- Un voto por estudiante y elección, reforzado con una restricción única en la base de datos.
+- Los resultados públicos solo expondrán datos agregados.
+- Los administradores secundarios podrán corregir nombres/grupos y añadir propuestas u opciones, pero no modificar votos ni gestionar permisos.
+- El superadministrador conservará el control total.
+- Los permisos se validarán en la base de datos; ocultar botones en la interfaz no será suficiente.
+- No se deben colocar claves privadas, secretos OAuth ni credenciales de servicio en variables `VITE_*` ni en el repositorio.
