@@ -61,6 +61,23 @@ class CandidateArchiveTests(unittest.TestCase):
             result=uploaded.github_json("https://api.github.com/repos/example/repo/actions/artifacts","fixture-token")
         self.assertEqual(result,{"artifacts":[{"id":7}]})
 
+    def test_candidate_artifact_lookup_retries_until_github_indexes_upload(self):
+        artifact={"id":99,"name":"pps-pages-candidate-9","expired":False,"created_at":"2026-12-12T10:00:00Z"}
+        with patch.object(uploaded,"github_json",side_effect=[{"artifacts":[]},{"artifacts":[artifact]}]) as lookup:
+            with patch.object(uploaded.time,"sleep") as sleep:
+                result=uploaded.find_candidate_artifact("example/repo",123456,"fixture-token","pps-pages-candidate-9")
+        self.assertEqual(result["id"],99)
+        self.assertEqual(lookup.call_count,2)
+        sleep.assert_called_once_with(2)
+
+    def test_candidate_artifact_lookup_fails_closed_after_retry_limit(self):
+        with patch.object(uploaded,"github_json",return_value={"artifacts":[]}) as lookup:
+            with patch.object(uploaded.time,"sleep") as sleep:
+                result=uploaded.find_candidate_artifact("example/repo",123456,"fixture-token","pps-pages-candidate-9",attempts=3,delay=1)
+        self.assertIsNone(result)
+        self.assertEqual(lookup.call_count,3)
+        self.assertEqual(sleep.call_count,2)
+
     def test_artifact_download_uses_signed_redirect_without_forwarding_token(self):
         headers=Message()
         headers["Location"]="https://blob.example/signed-artifact"

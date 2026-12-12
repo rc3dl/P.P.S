@@ -3,6 +3,7 @@
 import json
 import os
 import tempfile
+import time
 import urllib.request
 import urllib.request
 from pathlib import Path
@@ -26,6 +27,18 @@ def download(url, token, target):
     download_artifact_to(url,token,target,timeout=90)
 
 
+def find_candidate_artifact(repo, run_id, token, expected_name, attempts=10, delay=2):
+    url=f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100"
+    for attempt in range(attempts):
+        items=github_json(url,token).get("artifacts",[])
+        candidates=sorted((a for a in items if a.get("name")==expected_name and not a.get("expired")),key=lambda a:a.get("created_at",""),reverse=True)
+        if candidates:
+            return candidates[0]
+        if attempt+1 < attempts:
+            time.sleep(delay)
+    return None
+
+
 def main():
     repo=os.environ["GITHUB_REPOSITORY"]
     run_id=os.environ["GITHUB_RUN_ID"]
@@ -42,9 +55,7 @@ def main():
     if not manifest_sha or len(manifest_sha)!=64:
         raise SystemExit("BLOCKED: internal candidate manifest SHA-256 is missing")
     expected_name="pps-pages-candidate-"+run_number
-    url=f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100"
-    items=github_json(url,token).get("artifacts",[])
-    artifact=next((a for a in items if a.get("name")==expected_name and not a.get("expired")),None)
+    artifact=find_candidate_artifact(repo,run_id,token,expected_name)
     if not artifact:
         raise SystemExit("BLOCKED: exact Pages candidate artifact is missing or expired")
     digest=artifact.get("digest","")
