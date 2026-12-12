@@ -53,18 +53,18 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
     })
   );
   expect(artworkClearance.every(gap => gap >= 8)).toBe(true);
-  const pitchCenter = await page.locator(".canyon-pitch").evaluate(node => {
+  const pitchAlignment = await page.locator(".canyon-pitch").evaluate(node => {
     const rect = node.getBoundingClientRect();
-    return rect.left + rect.width / 2;
+    return {
+      left: rect.left,
+      right: rect.right,
+      textAlign: getComputedStyle(node).textAlign,
+    };
   });
-  expect(Math.abs(pitchCenter - layout.viewport / 2)).toBeLessThanOrEqual(2);
-  const footerlineCenters = await page.locator(".canyon-footerline > span").evaluateAll(nodes =>
-    nodes.map(node => {
-      const rect = node.getBoundingClientRect();
-      return rect.left + rect.width / 2;
-    })
-  );
-  expect(footerlineCenters.every(center => Math.abs(center - layout.viewport / 2) <= 2)).toBe(true);
+  expect(pitchAlignment.left).toBeGreaterThanOrEqual(16);
+  expect(pitchAlignment.right).toBeLessThan(layout.cardLeft - 16);
+  expect(pitchAlignment.textAlign).toBe("left");
+  await expect(page.locator(".canyon-footerline")).toBeHidden();
 });
 
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
