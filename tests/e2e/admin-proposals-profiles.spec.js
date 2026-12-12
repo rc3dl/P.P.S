@@ -244,6 +244,6 @@ test("Owner can approve a pending proposal and open voting", async ({ page }) =>
 
   await expect(page.getByText("Propuesta aprobada y votación abierta.")).toBeVisible();
   expect(decisions).toEqual([{ p_proposal_id: ids.proposal, p_decision: "open" }]);
-  await expect(page.getByText("Abierta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("article").getByText("Abierta", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cerrar votación" })).toBeVisible();
 });
