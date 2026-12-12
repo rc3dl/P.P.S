@@ -262,7 +262,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [voteFilter, setVoteFilter] = useState("pending");
   const [participantEditor, setParticipantEditor] = useState(null);
   const [pendingImportRows, setPendingImportRows] = useState(null);
-  const [proposalDraft, setProposalDraft = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
+  const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
   const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
