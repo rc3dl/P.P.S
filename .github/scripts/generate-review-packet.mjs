@@ -35,7 +35,7 @@ const lines=[
 "- Deployment: NOT PERFORMED",
 "- GPT-6 semantic review: PENDING","",
 "## Required reading","",
-"Read skills-install.json, skills-verification.json, skill-probes.json, and every SKILL.md below before issuing a verdict. The upstream directories are included byte-for-byte under the artifact skills/ directory; source commit and per-file SHA-256 records are embedded in the inventory and each SOURCE.json.","",
+"Read skills-install.json, skills-verification.json, skill-probes.json, and every SKILL.md below before issuing a verdict. Then retrieve the repository tree and source files at the audited commit SHA through the GitHub connector and compare the tested dist with that source. The upstream directories are included byte-for-byte under the artifact _temp/pps-skills/ directory; source commit and per-file SHA-256 records are embedded in the inventory and each SOURCE.json.","",
 "## Per-skill source files","",
 ...(verify?.skills||[]).map(s=>"- "+s.id+" — "+s.repository+"@"+s.commit+" — skills/"+s.id+"/SKILL.md — "+s.status),
 "","## Audit areas ChatGPT must assess","",
