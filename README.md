@@ -6,50 +6,49 @@ Plataforma independiente de participación y votaciones estudiantiles para el Pe
 
 **Sitio publicado:** https://rc3dl.github.io/P.P.S/
 
-GitHub Pages está configurado para publicar mediante GitHub Actions. Cada actualización en `main` ejecuta la instalación, compilación de Vite y despliegue del directorio `dist/`.
+GitHub Pages publica desde `main` mediante GitHub Actions. El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`; el cliente también utiliza la URL y la clave publishable del proyecto PPS como valores de respaldo.
 
-Workflow: [Deploy P.P.S. to GitHub Pages](https://github.com/rc3dl/P.P.S/actions/workflows/deploy.yml)
+## Autenticación ya conectada en la aplicación
 
-## Estado de la aplicación
+- Supabase JS `2.120.0` integrado.
+- Inicio de sesión Google mediante Supabase OAuth.
+- Inicio de sesión por código OTP de seis dígitos enviado por correo.
+- Persistencia y restauración de sesión.
+- Verificación del rol de la cuenta e invitaciones de administración.
+- Solicitud de registro escolar al completar nombre, apellido y grupo.
+- La cuenta no puede votar hasta quedar vinculada a un participante activo.
 
-- Interfaz pública inicial: Inicio, Votaciones y Resultados.
-- Vista de acceso administrativo con descripción de permisos.
-- Diálogo de identificación escolar preparado visualmente; todavía no procesa ni guarda datos.
-- Diseño adaptable, navegación móvil accesible, microinteracciones y respeto por la preferencia de movimiento reducido.
-- Identidad provisional P.P.S. · Promoción 2027, con favicon propio.
-- No se muestran resultados, participantes ni cifras ficticias.
+La plantilla de correo OTP y Google OAuth todavía requieren configuración en el panel de Supabase/Google. Consulta `docs/CONFIGURACION-PENDIENTE.md`.
 
-La aplicación todavía no permite votar ni iniciar sesión. La autenticación, el panel real y los resultados en tiempo real se activarán después de configurar los servicios externos y revisar sus permisos.
+## Base de datos y seguridad
+
+El esquema inicial ya está aplicado en el proyecto Supabase `PPS`:
+- Perfiles de rol: owner, coowner, admin, student.
+- Invitaciones de administrador vinculadas al correo.
+- Participantes autorizados y solicitudes de registro.
+- Propuestas, opciones, votos y conteos agregados.
+- Restricción única de un voto por estudiante y votación.
+- Políticas RLS para limitar el acceso por rol.
+- Bitácora de cambios administrativos.
+
+El propietario inicial debe asignarse después de iniciar sesión, mediante el procedimiento de `docs/INICIALIZAR-PROPIETARIO.md`. No se ha asignado automáticamente a ninguna cuenta.
+
+## Pendiente para terminar la puesta en marcha
+
+- Configurar la plantilla OTP y SMTP de producción.
+- Registrar Google OAuth Client ID/Secret en Supabase.
+- Establecer Site URL y Redirect URLs.
+- Designar la cuenta propietaria inicial.
+- Añadir los participantes autorizados.
+- Terminar las pantallas administrativas de gestión de participantes, propuestas e invitaciones.
+- Implementar la interfaz de consulta de propuestas, emisión de votos y resultados agregados.
+- Ejecutar pruebas de extremo a extremo en producción.
 
 ## Desarrollo local
 
 Requiere Node.js 22.12 o superior.
 
 ```bash
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
-
-Para comprobar la compilación:
-
-```bash
-npm run build
-npm run preview
-```
-
-## Integraciones pendientes
-
-No se han creado proyectos, tablas ni credenciales externas.
-
-- **Supabase:** falta recibir la URL y la clave pública del proyecto. Se prepararán el esquema, restricciones, funciones y políticas RLS antes de conectarlo.
-- **Google OAuth:** se configurará a través de Supabase cuando el propietario entregue y autorice las credenciales.
-- **Excel:** se definirá la integración y el formato de exportación ordenado por grupo y nombre cuando exista la fuente real de participantes y votos.
-
-## Seguridad prevista
-
-- Un voto por estudiante y elección, reforzado con una restricción única en la base de datos.
-- Los resultados públicos solo expondrán datos agregados.
-- Los administradores secundarios podrán corregir nombres/grupos y añadir propuestas u opciones, pero no modificar votos ni gestionar permisos.
-- El superadministrador conservará el control total.
-- Los permisos se validarán en la base de datos; ocultar botones en la interfaz no será suficiente.
-- No se deben colocar claves privadas, secretos OAuth ni credenciales de servicio en variables `VITE_*` ni en el repositorio.
