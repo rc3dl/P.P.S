@@ -47,6 +47,37 @@ test("student can correct own names and choose Ñ without editing protected fiel
   expect(mock.rpcCalls.every(call => !("p_academic_year" in call.body))).toBe(true);
 });
 
+
+test("Admin cannot vote even if linked to an active participant", async ({ page }) => {
+  const adminParticipant = { ...participant, user_id: staffId, email: "admin-fixture@example.test" };
+  const mock = await mockSupabase(page, {
+    role: "admin",
+    userId: staffId,
+    fixtures: { participants: [adminParticipant] },
+  });
+  await seedSupabaseSession(page, { userId: staffId, email: adminParticipant.email });
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByText("Las votaciones están disponibles únicamente para cuentas de estudiante.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enviar voto para revisión" })).toHaveCount(0);
+  expect(mock.requests.some(request => request.path === "/rest/v1/votes" && request.method === "GET")).toBe(false);
+});
+
+test("Co-owner cannot vote even if linked to an active participant", async ({ page }) => {
+  const coownerParticipant = { ...participant, user_id: staffId, email: "coowner-fixture@example.test" };
+  const mock = await mockSupabase(page, {
+    role: "coowner",
+    userId: staffId,
+    fixtures: { participants: [coownerParticipant] },
+  });
+  await seedSupabaseSession(page, { userId: staffId, email: coownerParticipant.email });
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByText("Las votaciones están disponibles únicamente para cuentas de estudiante.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enviar voto para revisión" })).toHaveCount(0);
+  expect(mock.requests.some(request => request.path === "/rest/v1/votes" && request.method === "GET")).toBe(false);
+});
+
 test("Co-owner receives a first-use tutorial and can reopen it from Help", async ({ page }) => {
   await mockSupabase(page, { role: "coowner", userId: staffId });
   await seedSupabaseSession(page, { userId: staffId, email: "coowner-fixture@example.test" });

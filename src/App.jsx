@@ -311,7 +311,7 @@ function App() {
             configured={isSupabaseConfigured}
           />
         )}
-        {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} participant={participant} selectedCategory={selectedCategory} onNavigate={navigate} />}
+        {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} authRole={authRole} authReady={authReady} participant={participant} selectedCategory={selectedCategory} onNavigate={navigate} />}
         {page === "resultados" && <ResultsPage onNavigate={navigate} />}
         {page === "admin" && (
           <AdminPage
@@ -822,7 +822,7 @@ function PublicVoteStamp() {
   );
 }
 
-function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, onNavigate }) {
+function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant, selectedCategory, onNavigate }) {
   const [proposals, setProposals] = useState([]);
   const [ownVotes, setOwnVotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -877,7 +877,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
       }
 
       let voteRows = [];
-      if (authUser?.id) {
+      if (authUser?.id && authRole === "student") {
         const { data, error } = await supabase
           .from("votes")
           .select("proposal_id, option_id, status")
@@ -909,7 +909,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
     });
 
     return () => { active = false; };
-  }, [authUser?.id, reloadKey]);
+  }, [authUser?.id, authRole, reloadKey]);
 
   useEffect(() => {
     if (!selectedCategory) return;
@@ -938,7 +938,19 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
   }, [loading, loadError, proposals.length]);
 
   const submitVote = async (proposal) => {
-    if (!authUser || !participant?.is_active) {
+    if (!authUser) {
+      onStudentLogin();
+      return;
+    }
+    if (!authReady) {
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "Estamos verificando tu acceso. Inténtalo nuevamente en unos segundos." });
+      return;
+    }
+    if (authRole !== "student") {
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "Las votaciones están disponibles únicamente para cuentas de estudiante." });
+      return;
+    }
+    if (!participant?.is_active) {
       onStudentLogin();
       return;
     }
@@ -1001,7 +1013,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
   };
 
   const now = Date.now();
-  const eligible = Boolean(authUser && participant?.is_active);
+  const eligible = Boolean(authReady && authUser && authRole === "student" && participant?.is_active);
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
     count: proposals.filter((proposal) => proposal.category === category.id).length,
@@ -1116,8 +1128,16 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
                             </>
                           ) : canVoteNow ? (
                             <div className="public-vote-access">
-                              <p>{!proposal.options.length ? "Esta propuesta todavía se está preparando." : authUser ? "Completa tu registro escolar para habilitar tu cuenta y poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
-                              {!authUser || !participant?.is_active ? (
+                              <p>{!proposal.options.length
+                                ? "Esta propuesta todavía se está preparando."
+                                : !authUser
+                                  ? "Inicia sesión con tu cuenta de estudiante para poder votar."
+                                  : !authReady
+                                    ? "Estamos verificando los permisos de tu cuenta."
+                                    : authRole !== "student"
+                                      ? "Las votaciones están disponibles únicamente para cuentas de estudiante."
+                                      : "Completa tu registro escolar para habilitar tu cuenta y poder votar."}</p>
+                              {!authUser || (authReady && authRole === "student" && !participant?.is_active) ? (
                                 <button className="public-action-button" type="button" onClick={onStudentLogin}>
                                   {authUser ? "Completar acceso escolar" : "Iniciar sesión para votar"}
                                   <Icon name="arrow" size={16} />

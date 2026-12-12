@@ -65,3 +65,8 @@ Las otras doce migraciones remotas corresponden a la historia inicial del esquem
 La revisión de `private.can_cast_vote` encontró que la condición existente comprobaba participante activo y propuesta abierta, pero no exigía explícitamente el rol `student`. En la producción inspeccionada no se encontraron cuentas de staff vinculadas a participantes activos, por lo que no se observó una vía de voto administrativo activa; aun así, el contrato de autorización era incompleto.
 
 Se añadió `supabase/migrations/20261212230000_require_student_role_for_voting.sql` para exigir ambos controles en la base de datos y se amplió el contrato SQL. Esta migración no se ha aplicado ni probado en producción. Requiere Preview y aprobación específica antes de cualquier ejecución productiva.
+
+
+## Restricción de voto por rol
+
+Se cerró también la brecha de interfaz: `VotingPage` recibe el rol y estado de autenticación, solo consulta votos propios para cuentas Student y no muestra controles de papeleta a Admin/Co-owner aunque exista un registro de participante activo. La autorización de base de datos se prepara en la migración anterior; ambas capas quedan alineadas, pero el comportamiento real de RLS/RPC aún requiere Preview.
