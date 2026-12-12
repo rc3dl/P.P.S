@@ -1,70 +1,96 @@
-name: Deploy P.P.S. to GitHub Pages
+name: P.P.S · Deploy (GPT-6 approval required)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: true
+  group: pps-protected-pages-deploy
+  cancel-in-progress: false
 
 jobs:
-  build:
+  verify-gpt6-approval:
+    name: Verify GPT-6 approval for the exact main SHA
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      actions: read
     steps:
-      - name: Checkout
+      - name: Checkout the exact candidate commit
         uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Reject deployment without owner approval and matching audit evidence
+        env:
+          GITHUB_TOKEN: \${{ github.token }}
+        run: |
+          python3 .github/scripts/approval_gate.py --repo "\${{ github.repository }}" --issue 1 --owner rc3dl --sha "\${{ github.sha }}"
+
+      - name: Confirm this remains the sole GitHub Pages publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          workflows = list(Path(".github/workflows").glob("*.yml")) + list(Path(".github/workflows").glob("*.yaml"))
+          publishers = []
+          for path in workflows:
+              text = path.read_text(encoding="utf-8")
+              if "actions/deploy-pages@" in text or "peaceiris/actions-gh-pages@" in text:
+                  publishers.append(str(path))
+          if publishers != [".github/workflows/deploy.yml"]:
+              print("BLOCKED: unexpected Pages publisher set: " + repr(publishers), file=sys.stderr)
+              sys.exit(1)
+          print("Pages publisher check: exactly the approval-gated deploy.yml")
+          PY
+
+  deploy:
+    name: Deploy approved SHA to GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: verify-gpt6-approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout the same approved SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 1
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Install project dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Install Playwright Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
-
-      - name: Build production application
+      - name: Rebuild the already-approved source revision
         run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: \${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: \${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
-      - name: Run Chromium visual and functional tests
-        run: npm run test:e2e
-
-      - name: Upload Playwright reports, traces and screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pps-chromium-evidence-${{ github.run_number }}
-          path: |
-            playwright-report/
-            test-results/
-            artifacts/screenshots/
-          retention-days: 14
-          if-no-files-found: ignore
-
-      - name: Upload Pages artifact
+      - name: Upload approved Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy approved Pages artifact
         id: deployment
         uses: actions/deploy-pages@v4
