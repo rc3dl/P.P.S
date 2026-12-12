@@ -37,7 +37,7 @@ test("owner dashboard loads synthetic data and keeps the edit modal keyboard-saf
  await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
  await expect(nav.getByRole("button",{name:/^Actividad\s+Historial de cambios$/})).toBeVisible();
  await nav.getByRole("button",{name:"Participantes"}).click();
- await expect(page.getByRole("heading",{name:"Participantes"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Participantes",exact:true,level:1})).toBeVisible();
  await expect(page.getByText("estudiante-fixture@example.test")).toBeVisible();
  const edit=page.locator('button[title="Editar participante"]').first();
  await expect(edit).toBeVisible();
