@@ -66,6 +66,18 @@ alter table public.voting_proposals
   alter column status type text using status::text;
 alter table public.voting_proposals alter column status set default 'draft';
 
+do $status_values$
+begin
+  if exists (
+    select 1 from public.voting_proposals
+    where status is null
+       or status not in ('draft','open','closed','pending_review','rejected')
+  ) then
+    raise exception 'P.P.S. migration blocked: existing proposal statuses include NULL or an unsupported historical value. Review them before changing the lifecycle constraint.';
+  end if;
+end;
+$status_values$;
+
 -- Remove only simple status-only checks. A composite business constraint is retained.
 do $status_checks$
 declare
@@ -564,7 +576,7 @@ alter table public.voting_proposals enable row level security;
 drop policy if exists pps_proposals_read_allowed on public.voting_proposals;
 create policy pps_proposals_read_allowed
 on public.voting_proposals as permissive for select to anon, authenticated
-using (status = 'open');
+using (status = 'open' or results_published = true);
 drop policy if exists pps_proposals_staff_read_allowed on public.voting_proposals;
 create policy pps_proposals_staff_read_allowed
 on public.voting_proposals as permissive for select to authenticated
@@ -572,11 +584,11 @@ using (private.pps_has_role(array['owner','coowner','admin']::text[]));
 drop policy if exists pps_proposals_read_ceiling_anon on public.voting_proposals;
 create policy pps_proposals_read_ceiling_anon
 on public.voting_proposals as restrictive for select to anon
-using (status = 'open');
+using (status = 'open' or results_published = true);
 drop policy if exists pps_proposals_read_ceiling_authenticated on public.voting_proposals;
 create policy pps_proposals_read_ceiling_authenticated
 on public.voting_proposals as restrictive for select to authenticated
-using (status = 'open' or private.pps_has_role(array['owner','coowner','admin']::text[]));
+using (status = 'open' or results_published = true or private.pps_has_role(array['owner','coowner','admin']::text[]));
 
 drop policy if exists pps_proposals_insert_allowed on public.voting_proposals;
 create policy pps_proposals_insert_allowed
@@ -664,7 +676,7 @@ using (
   exists (
     select 1 from public.voting_proposals p
     where p.id = proposal_id
-      and (p.status = 'open'
+      and (p.status = 'open' or p.results_published = true
         or private.pps_has_role(array['owner','coowner','admin']::text[]))
   )
 );
@@ -675,7 +687,7 @@ using (
   exists (
     select 1 from public.voting_proposals p
     where p.id = proposal_id
-      and (p.status = 'open'
+      and (p.status = 'open' or p.results_published = true
         or private.pps_has_role(array['owner','coowner','admin']::text[]))
   )
 );
