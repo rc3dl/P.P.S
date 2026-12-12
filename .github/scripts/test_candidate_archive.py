@@ -54,6 +54,12 @@ class CandidateArchiveTests(unittest.TestCase):
                 if path.is_file():
                     archive.write(path,path.relative_to(source).as_posix())
 
+    def test_github_metadata_json_request(self):
+        response=io.BytesIO(b'{"artifacts":[{"id":7}]}')
+        with patch.object(uploaded.urllib.request,"urlopen",return_value=response):
+            result=uploaded.github_json("https://api.github.com/repos/example/repo/actions/artifacts","fixture-token")
+        self.assertEqual(result,{"artifacts":[{"id":7}]})
+
     def test_artifact_download_uses_signed_redirect_without_forwarding_token(self):
         headers=Message()
         headers["Location"]="https://blob.example/signed-artifact"
