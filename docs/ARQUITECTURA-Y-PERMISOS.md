@@ -2,7 +2,7 @@
 
 ## Roles
 
-- **Propietario:** control total de la plataforma, participantes, roles, invitaciones, propuestas, votaciones, votos y resultados.
+- **Propietario:** control total de la plataforma, participantes, roles, invitaciones, propuestas, votaciones, votos y resultados. Solo puede existir una cuenta propietaria a la vez.
 - **Copropietario:** puede añadir participantes, propuestas y cuentas administrativas de nivel administrador. No modifica ni elimina registros existentes ni controla votos o resultados.
 - **Administrador:** puede añadir participantes y propuestas. No modifica ni elimina registros existentes ni administra cuentas.
 - **Estudiante:** puede consultar propuestas públicas y emitir un voto por votación, una vez validado como participante activo.
@@ -15,7 +15,7 @@ Los permisos se verifican mediante RLS y funciones de base de datos; no dependen
 2. Todo usuario sin invitación obtiene el rol inicial `student`.
 3. Un usuario se vincula automáticamente por correo si ya existe como participante autorizado.
 4. Si no existe, puede enviar una solicitud con nombre, apellido y grupo.
-5. Solo el propietario puede aprobar o rechazar esa solicitud. La aprobación crea/vincula el participante.
+5. El propietario, copropietario o administrador puede aprobar o rechazar esa solicitud, porque su permiso incluye añadir participantes. La aprobación crea/vincula el participante.
 6. Solo un participante activo puede emitir votos.
 
 Los metadatos editables del usuario no se utilizan para asignar roles ni autorizar votos.
