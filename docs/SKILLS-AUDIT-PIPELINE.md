@@ -19,12 +19,12 @@ Se ejecuta en push a `main`, push a `skills-integration/bootstrap` y `workflow_d
 - Node.js 22 y Python 3.12.
 - Dependencias existentes del proyecto.
 - Chromium de Playwright para Node y Python.
-- Las diez Skills se descargan por carpetas desde los seis repositorios originales fijados a commits inmutables.
+- Las diez Skills se extraen por carpetas desde seis repositorios originales fijados a commits inmutables. El instalador usa `git fetch --filter=blob:none` y `git archive` para hidratar/copiar solo los blobs de las Skills, referencias, scripts y avisos seleccionados, en lugar de hacer un checkout completo.
 - Se validan nombres oficiales, recursos obligatorios y hashes SHA-256.
-- Se ejecuta `npm run build`, la suite E2E existente y un fixture de prueba real para la Skill `webapp-testing`.
-- Se ejecutan los checkers originales de Taste, el validador y buscador de UI/UX Pro Max y el detector de Impeccable.
+- Se ejecuta `npm run build`, la suite E2E existente, dos nuevos recorridos de navegación pública y validación de formularios (1440×900 y 390×844), y un fixture de navegador separado para la Skill `webapp-testing`. Los formularios reales solo se prueban con correos inválidos para verificar que el navegador no emite una petición OTP; no se autentican usuarios ni se escriben datos.
+- Se ejecutan los checkers originales de Taste, los validadores y búsquedas de UI/UX Pro Max (diseño de producto, criterios UX y stack React) y el detector de Impeccable. Los hallazgos se conservan; una herramienta que haya terminado con hallazgos no se etiqueta como ausencia de problemas.
 - Se generan reportes, capturas y un paquete de lectura GPT-6.
-- Solo una auditoría completamente verde en compilación/pruebas/probes puede producir el artefacto candidato `pps-pages-candidate-<run_number>`.
+- El artefacto candidato `pps-pages-candidate-<run_number>` se genera cuando la compilación y las pruebas pasan y los checkers pertinentes terminan sin errores de ejecución. Los hallazgos visuales y las compatibilidades parciales se mantienen en el informe para revisión de GPT-6; **la existencia del candidato no es aprobación ni autoriza Deploy**. La aprobación semántica requiere revisar las evidencias y el SHA exacto.
 - El artefacto `pps-skills-evidence-<run_number>` se conserva incluso cuando las comprobaciones fallan.
 
 Las carpetas instaladas se mantienen en `RUNNER_TEMP/pps-skills`, nunca en el árbol versionado del proyecto. El artefacto incluye la carpeta `_temp/pps-skills`, inventarios, comprobaciones, scripts, capturas y reportes. Los dos artefactos tienen retención de 30 días.
@@ -36,6 +36,21 @@ El inventario de origen es `.github/skills/manifest.json`. Los commits no se res
 Los nombres `taste` y `react-best-practices` solicitados originalmente son etiquetas descriptivas; los nombres oficiales que declara el frontmatter son `design-taste-frontend` y `vercel-react-best-practices`. No se reescriben los `SKILL.md`.
 
 Las Skills que contienen únicamente instrucciones se entregan a GPT-6 para lectura y revisión; no se afirman como ejecutadas por el runner. Las herramientas ejecutables que sí se invocan quedan registradas individualmente en `skill-probes.json`, con comando, tiempos, exit code, stdout, stderr y estado.
+
+
+## Compatibilidad observada en el proyecto P.P.S.
+
+La ejecución de Skills del SHA `4e60441f3a4f91437fbab96d7b1308f176611a04` (workflow run #29) terminó correctamente en GitHub Actions: instalación 10/10, verificación 10/10, build, Playwright E2E, fixture Python de `webapp-testing`, checkers de diseño y carga de los artefactos de evidencia y candidato Pages.
+
+La compatibilidad no es uniforme:
+
+- `design-taste-frontend`: `copy-lint` y `consistency` se ejecutan. `consistency` encontró alertas de navegación/CTA, contraste, foco y targets táctiles, además de reglas estéticas de la Skill. Esos hallazgos necesitan interpretación de GPT-6 frente al diseño real y los criterios WCAG; no deben aceptarse ciegamente ni descartarse.
+- `design-taste-frontend` `assets/layout/check.mjs`: **compatibilidad parcial**. Chromium arranca, pero la utilidad espera un contenedor `.wrap` y una estructura de secciones propia de sus plantillas; P.P.S usa una SPA React con otra estructura y el checker termina intentando acceder a `sections.map`. La limitación queda registrada y no se declara como auditoría de layout completa.
+- `ui-ux-pro-max`: la validación del catálogo y las búsquedas por UX y stack React se ejecutan. La primera consulta exploratoria general devolvió una categoría de Citizen Science que no corresponde a P.P.S.; por eso se separaron y afinaron las consultas de producto educativo/votación estudiantil, UX y React. GPT-6 debe basarse en las consultas pertinentes y juzgar sus recomendaciones, no adoptar automáticamente el primer resultado.
+- `impeccable`: su detector termina con un informe de advertencias heurísticas (entre ellas acentos laterales y cuadrícula decorativa). No son errores funcionales ni bloqueadores automáticos; requieren revisión contextual.
+- Las seis Skills de instrucciones conservan estado `readable-instructions-gpt6-required`: la CI no las ejecuta como si fueran scripts. GPT-6 debe leer los originales y realizar las revisiones semánticas.
+
+Por tanto, un workflow exitoso significa que la infraestructura se instaló y que las herramientas ejecutables completaron sus pruebas. No significa que el resultado visual ya esté aprobado por GPT-6, ni que todas las observaciones de los checkers sean errores confirmados.
 
 ## Cómo GPT-6 recupera la evidencia
 
@@ -65,7 +80,7 @@ Workflow: `.github/workflows/deploy.yml`
 - El deploy vuelve a comprobar la aprobación y que `main` no se haya movido antes de publicar.
 - Todos los runs de Deploy comparten un grupo de concurrencia sin cancelación para evitar publicaciones simultáneas.
 
-La unidad positiva de prueba simula un payload completo y una ejecución/artefactos satisfactorios sin desplegar nada. Las pruebas negativas verifican que SHA, autor, lista de Skills, estados de revisión, bloqueadores, artefactos, conclusión del workflow y fecha de aprobación inválidos queden bloqueados. El self-test local nunca concede una aprobación remota.
+La prueba positiva unitaria simula un payload completo y una ejecución/artefactos satisfactorios sin desplegar nada. Las pruebas negativas verifican que SHA, autor, lista de Skills, estados de revisión, bloqueadores, falta de artefactos, conclusión fallida y fecha anterior a la auditoría queden bloqueados. El self-test local valida el contrato del payload, no una aprobación remota ni un comentario real de Issue #1.
 
 ### Esquema que GPT-6 debe registrar en Issue #1
 
@@ -98,4 +113,4 @@ El último comando valida solo el formato del payload; no prueba un comentario r
 
 ## Estado de despliegue durante esta implementación
 
-No se ejecutó Deploy ni se modificó `main`, Supabase, autenticación, RLS, datos ni la lógica de votación. La rama de trabajo es `skills-integration/bootstrap`.
+No se ejecutó Deploy ni se modificó `main`, Supabase, autenticación, RLS, datos ni la lógica de votación. El workflow nuevo existe únicamente en `skills-integration/bootstrap`; hasta que se revise y fusione esa rama, `main` conserva el flujo de publicación que ya tenía. La conexión de GitHub pudo leer los rulesets (ninguno configurado), pero no tuvo permiso para leer la protección de `main` (403) ni verificar el Environment `github-pages`. La protección a nivel de plataforma debe configurarse y comprobarse antes de activar un Deploy real. La rama de trabajo es `skills-integration/bootstrap`.
