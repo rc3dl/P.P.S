@@ -92,7 +92,7 @@ class ApprovalGateTests(unittest.TestCase):
         self.assertIn(gate.APPROVAL_MARKER,latest["body"])
 
     def test_integrated_gate_positive_fixture_accepts_exact_artifacts(self):
-        body=gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n"+json.dumps(self.payload)+"\\n"+chr(96)*3
+        body=gate.APPROVAL_MARKER+"\n"+chr(96)*3+"json\n"+json.dumps(self.payload)+"\n"+chr(96)*3
         comments=[{"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":body}]
         with tempfile.TemporaryDirectory() as directory:
             output=Path(directory)/"github-output.txt"
@@ -107,7 +107,7 @@ class ApprovalGateTests(unittest.TestCase):
             fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
 
     def test_integrated_gate_rejects_latest_owner_revocation(self):
-        approval=gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n"+json.dumps(self.payload)+"\\n"+chr(96)*3
+        approval=gate.APPROVAL_MARKER+"\n"+chr(96)*3+"json\n"+json.dumps(self.payload)+"\n"+chr(96)*3
         comments=[
             {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":approval},
             {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:02:00Z","body":gate.REVOKE_MARKER},
