@@ -764,23 +764,21 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { notify("success", "Borrador eliminado."); refreshAll(true); }
   };
 
-  const reviewRequest = async (request, decision) => {
+  const reviewVote = async (vote, decision) => {
+    if (!isOwner || vote.status !== "pending" || !["approved", "rejected"].includes(decision)) return;
     setBusy(true);
-    const { error } = await supabase.rpc("review_registration_request", {
-      p_request_id: request.user_id,
+    const { error } = await supabase.rpc("review_vote", {
+      p_vote_id: vote.id,
       p_decision: decision,
     });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", decision === "approve" ? "Solicitud aprobada. Se vinculó o creó el registro del participante." : "Solicitud rechazada."); refreshAll(true); }
-  };
-  const deleteRequest = async (request) => {
-    if (!isOwner || !window.confirm("¿Eliminar la solicitud de " + request.first_name + " " + request.last_name + "?")) return;
-    setBusy(true);
-    const { error } = await supabase.from("registration_requests").delete().eq("user_id", request.user_id);
-    setBusy(false);
-    if (error) notify("error", error.message);
-    else { notify("success", "Solicitud eliminada."); refreshAll(true); }
+    else {
+      notify("success", decision === "approved"
+        ? "Voto aprobado. Ya forma parte del recuento oficial."
+        : "Voto rechazado. No se incluirá en los resultados.");
+      refreshAll(true);
+    }
   };
 
   const addInvite = async (event) => {
@@ -868,7 +866,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       )}
       <div className="pps-stat-grid pps-stat-grid-secondary">
         <StatCard label="Participantes activos" value={moneylessNumber(activeParticipants.length)} note={moneylessNumber(data.participants.length - activeParticipants.length) + " inactivos"} icon="users"/>
-        <StatCard label="Solicitudes pendientes" value={moneylessNumber(pendingRequests.length)} note="Esperan validación escolar" icon="inbox" accent={pendingRequests.length ? "gold" : ""}/>
+        {isOwner
+          ? <StatCard label="Votos pendientes" value={moneylessNumber(pendingVotes.length)} note="Revisión administrativa" icon="vote" accent={pendingVotes.length ? "gold" : ""}/>
+          : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
         <StatCard label="Propuestas abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
       </div>
 
@@ -900,7 +900,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
         <div className="pps-quick-actions">
           <button type="button" onClick={() => changeTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
-          <button type="button" onClick={() => changeTab("requests")}><Glyph name="inbox"/> Validar solicitudes <Glyph name="arrow" size={14}/></button>
+          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos pendientes <Glyph name="arrow" size={14}/></button>}
           <button type="button" onClick={() => changeTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
           {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="chart"/> Control de resultados <Glyph name="arrow" size={14}/></button>}
         </div>
