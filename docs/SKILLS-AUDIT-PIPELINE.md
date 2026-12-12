@@ -193,7 +193,7 @@ Resultado: **SUCCESS**.
 - Archivo ZIP y descarga: 20 pruebas Python.
 - 17 probes especializados sin errores de ejecución.
 - Adaptador Taste: 9 observaciones desktop y 6 mobile; sin overflow horizontal ni errores de página. No modifica fuentes ni el DOM persistente.
-- Taste consistency: 51 observaciones heurísticas desktop y 21 mobile. No todas son defectos; contraste, foco y enlaces se separan de recomendaciones estéticas.
+- Taste consistency: 50 observaciones heurísticas desktop y 21 mobile. No todas son defectos; contraste, foco y enlaces se separan de recomendaciones estéticas.
 - Impeccable: siete advertencias heurísticas de acento lateral y un advisory de fondo cuadriculado; no son bloqueadores automáticos.
 
 ### Simulación integrada del gate
@@ -235,3 +235,24 @@ Configurar manualmente antes de autorizar cualquier publicación:
    - Reservar `pages: write` e `id-token: write` exclusivamente para un futuro job protegido por el gate.
 
 La integración actual no dispone de permisos suficientes para verificar ni modificar de forma fiable estos ajustes externos.
+
+
+## Validación final del expediente — run #106
+
+SHA final auditado: `7d6e72e95832703ab0aa74b53ea9b227e7328366`  
+Run ID: `48986086819` · run number: `106` · attempt: `1`  
+Resultado: **SUCCESS**.
+
+- Node: 5/5 pruebas de integridad de Skills.
+- Python: 32 pruebas del gate, 12 del manifiesto y 20 del ZIP/descarga.
+- Playwright E2E: 6/6.
+- Fixture Python Playwright: correcto.
+- Build, Chromium y 17 probes: completados sin errores de ejecución.
+- Candidate artifact ID: `16622095671`.
+- Candidate ZIP digest: `sha256:0b83df2ed7da6a476bf396c0c5e953ba0d93d0974560c04ac6a71a2334365d56`.
+- Manifest SHA-256: `f7eb2c2a19534d1a10c19b2d97e439bd91d2d43921ef520f1f1b84dd6dc713eb`.
+- Evidence artifact ID: `16621637181`.
+- Evidence ZIP digest: `sha256:569ee4aac9520e6d96b6f6c6a8bff30265b3b706c2ac21b412e03b1328b84657`.
+- Simulación integrada: positiva aceptada; 13 casos adversariales rechazados; Issue #1 sin comentarios; Deploy no ejecutado.
+
+El manifiesto y todos los cinco archivos del candidato se volvieron a comprobar independientemente. Esta auditoría valida también la actualización documental y la incorporación del test Node al workflow.
