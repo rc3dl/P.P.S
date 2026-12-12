@@ -1,0 +1,101 @@
+.pps-student-profile {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-top: clamp(2rem, 5vw, 4.5rem);
+  padding-bottom: 4rem;
+}
+.pps-profile-header { max-width: 720px; margin: 0 auto 2rem; }
+.pps-profile-kicker {
+  display: inline-block;
+  color: var(--accent, #c6a24b);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.pps-profile-header h1 {
+  margin: .55rem 0;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+.pps-profile-header h1 em { font-style: normal; }
+.pps-profile-header p { max-width: 640px; line-height: 1.65; opacity: .78; }
+.pps-profile-back {
+  display: block;
+  margin-bottom: 1.6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.pps-profile-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgba(120, 130, 155, .22);
+  border-radius: 22px;
+  background: var(--surface, rgba(255,255,255,.96));
+  color: var(--text, #17213b);
+  box-shadow: 0 18px 50px rgba(14, 24, 55, .08);
+}
+.pps-profile-card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.pps-profile-card-heading h2 { margin: .35rem 0 0; font-size: clamp(1.3rem, 3vw, 1.8rem); }
+.pps-profile-group {
+  padding: .55rem .8rem;
+  border-radius: 999px;
+  background: rgba(48, 70, 166, .08);
+  color: #2e469f;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.pps-profile-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.pps-profile-grid label { display: flex; flex-direction: column; gap: .45rem; font-weight: 700; font-size: .9rem; }
+.pps-profile-grid input, .pps-profile-grid select {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem .85rem;
+  border: 1px solid rgba(80, 95, 135, .28);
+  border-radius: 11px;
+  background: #fff;
+  color: #18213b;
+  font: inherit;
+}
+.pps-profile-grid input:focus-visible, .pps-profile-grid select:focus-visible,
+.pps-profile-back:focus-visible, .pps-profile-primary:focus-visible, .pps-profile-secondary:focus-visible {
+  outline: 3px solid #bd9a3f;
+  outline-offset: 3px;
+}
+.pps-profile-email { grid-column: 1 / -1; }
+.pps-profile-email input[readonly] { background: #eef0f5; color: #4c5670; }
+.pps-profile-email small { font-weight: 400; opacity: .72; }
+.pps-profile-feedback { padding: .8rem 1rem; border-radius: 10px; line-height: 1.5; }
+.pps-profile-feedback.is-error { background: #fff0ef; color: #922f2a; }
+.pps-profile-feedback.is-success { background: #edf8f0; color: #20623b; }
+.pps-profile-actions { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1.4rem; }
+.pps-profile-primary, .pps-profile-secondary {
+  min-height: 46px;
+  padding: .7rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.pps-profile-primary { background: #263d9d; color: #fff; }
+.pps-profile-secondary { background: transparent; color: inherit; border-color: rgba(80,95,135,.3); }
+.pps-profile-primary:disabled { opacity: .6; cursor: wait; }
+.pps-profile-security { max-width: 720px; margin: 1rem auto 0; font-size: .82rem; opacity: .68; }
+@media (max-width: 620px) {
+  .pps-profile-card-heading { align-items: flex-start; flex-direction: column; }
+  .pps-profile-grid { grid-template-columns: 1fr; }
+  .pps-profile-email { grid-column: auto; }
+  .pps-profile-actions { flex-direction: column-reverse; }
+  .pps-profile-actions button { width: 100%; }
+}
