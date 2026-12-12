@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase.js";
 import { normalizeStudentGroup, STUDENT_GROUPS } from "../lib/permissions.js";
 import "./StudentProfile.css";
 
@@ -14,7 +13,7 @@ function normalizeName(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
-export default function StudentProfile({ authUser, participant, onNavigate, onProfileUpdated }) {
+export default function StudentProfile({ authUser, participant, onNavigate, onUpdateProfile }) {
   const [draft, setDraft] = useState({
     first_name: "", second_name: "", last_name: "", second_last_name: "", group_name: "",
   });
@@ -55,23 +54,15 @@ export default function StudentProfile({ authUser, participant, onNavigate, onPr
       setFeedback({ type: "error", message: "Selecciona un grupo de la lista oficial." });
       return;
     }
-    if (!supabase || !authUser?.id || !participant?.id || participant.user_id !== authUser.id) {
+    if (!authUser?.id || !participant?.id || participant.user_id !== authUser.id || typeof onUpdateProfile !== "function") {
       setFeedback({ type: "error", message: "No se pudo verificar que este registro pertenezca a tu cuenta." });
       return;
     }
 
     setBusy(true);
     try {
-      const { data, error } = await supabase
-        .from("participants")
-        .update(normalized)
-        .eq("id", participant.id)
-        .eq("user_id", authUser.id)
-        .select("id, user_id, first_name, second_name, last_name, second_last_name, group_name, is_active")
-        .single();
-      if (error) throw error;
+      const data = await onUpdateProfile(normalized);
       if (!data) throw new Error("La base de datos no confirmó la actualización del perfil.");
-      onProfileUpdated?.(data);
       setFeedback({ type: "success", message: "Tu perfil se actualizó correctamente." });
     } catch (error) {
       setFeedback({
