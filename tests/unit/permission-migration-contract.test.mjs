@@ -69,7 +69,12 @@ test("Storage writes are restricted to validated proposal images in the caller's
   assert.match(migration, /proposal_images_anon_insert_deny/);
   assert.match(migration, /proposal_images_anon_update_deny/);
   assert.match(migration, /proposal_images_anon_delete_deny/);
-  assert.match(migration, /pps_proposal_images_update_ceiling[\s\S]*?using \(false\) with check \(false\)/);
+  assert.match(migration, /pps_proposal_images_update_ceiling[\s\S]*?using \(bucket_id <> 'proposal-images'\)[\s\S]*?with check \(bucket_id <> 'proposal-images'\)/);
+  assert.match(migration, /pps_proposal_images_insert_ceiling[\s\S]*?bucket_id <> 'proposal-images'/);
+  assert.match(migration, /pps_proposal_images_delete_ceiling[\s\S]*?bucket_id <> 'proposal-images'/);
+  assert.match(migration, /pps_proposal_images_anon_insert_deny[\s\S]*?with check \(bucket_id <> 'proposal-images'\)/);
+  assert.match(migration, /pps_proposal_images_anon_update_deny[\s\S]*?using \(bucket_id <> 'proposal-images'\)[\s\S]*?with check \(bucket_id <> 'proposal-images'\)/);
+  assert.match(migration, /pps_proposal_images_anon_delete_deny[\s\S]*?using \(bucket_id <> 'proposal-images'\)/);
 });
 
 test("role escalation and broad policy bypass are not introduced", () => {
