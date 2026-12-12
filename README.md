@@ -26,6 +26,10 @@ El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUB
 
 La autenticación de correo y la vinculación de invitaciones administrativas continúan verificándose desde Supabase. Consulta `docs/CONFIGURACION-PENDIENTE.md` para la configuración de proveedores.
 
+## Perfil del estudiante
+
+Las cuentas de estudiante vinculadas pueden abrir **Mi perfil** desde la tarjeta de sesión. La sección permite corregir primer nombre, segundo nombre, primer apellido, segundo apellido y grupo (A–Y, incluyendo Ñ). El correo se muestra como solo lectura. Al guardar se actualiza la sesión actual sin pedir un nuevo inicio de sesión.
+
 ## Votaciones y revisión administrativa
 
 - Cada estudiante puede emitir un único voto por propuesta.
@@ -39,10 +43,13 @@ La autenticación de correo y la vinculación de invitaciones administrativas co
 
 ## Administración y permisos
 
-Los permisos existentes se conservan:
-- **Owner:** control de propuestas, votaciones, resultados, participantes, equipo y actividad.
-- **Co-owner:** añadir participantes, crear propuestas e invitar administradores.
-- **Admin:** añadir participantes y crear propuestas.
+La jerarquía de permisos mantiene tres niveles administrativos:
+- **Owner:** control completo; revisión, aprobación, apertura, cierre y publicación de resultados; gestión de cuentas y edición completa de participantes.
+- **Co-owner:** conserva sus capacidades operativas, puede añadir participantes, corregir grupos, crear y enviar sus propios borradores e invitar Admin. No puede revisar propuestas, abrir votaciones ni asignar Owner/Co-owner.
+- **Admin:** puede corregir únicamente el grupo de estudiantes, crear y editar sus propios borradores y enviarlos al Owner. No puede crear participantes, invitar cuentas, cambiar roles, revisar votos ni controlar votaciones.
+- **Estudiante:** vota según las reglas actuales y puede actualizar desde **Mi perfil** sus cuatro campos de nombre/apellido y el grupo. El correo de autenticación y el rol no se editan desde el perfil.
+
+La matriz visible en React no es una barrera de seguridad. La autorización correspondiente está preparada en la migración de RLS y triggers descrita en `docs/ADMIN-PROPUESTAS-PERFILES-PERMISOS.md`; esa migración sigue pendiente de prueba en una copia aislada de Supabase y no se ha aplicado a producción.
 
 Los módulos de aprobación de solicitudes de registro se retiraron porque el alta escolar ahora es directa. Se conserva la tabla histórica `registration_requests` con sus registros previos; las cuentas autenticadas ya no pueden crear ni revisar solicitudes de ese tipo.
 
@@ -54,7 +61,7 @@ El proyecto Supabase mantiene RLS habilitado. Las operaciones de alta y revisió
 - Los triggers validan nombres y grupos para nuevos participantes, fuerzan `pending` en cada nuevo voto y mantienen los acumulados exclusivamente con votos aprobados.
 - Las restricciones de voto único y las políticas RLS existentes se conservan.
 
-La migración aplicada está documentada en `supabase/migrations/20261212130000_student_registration_and_vote_review.sql`. Los cambios de identidad no rellenan campos históricos desconocidos.
+La migración base de registro y revisión de votos está documentada en `supabase/migrations/20261212130000_student_registration_and_vote_review.sql`. La migración adicional de perfiles, grupos, propuestas y límites de roles está preparada en `supabase/migrations/20261212190000_admin_proposals_profiles_permissions.sql` dentro de la rama de trabajo; todavía requiere revisión y pruebas con el esquema real en Supabase aislado. Los cambios de identidad no rellenan campos históricos desconocidos.
 
 El propietario inicial se asigna mediante las instrucciones de `docs/INICIALIZAR-PROPIETARIO.md`; no se concede automáticamente a ninguna cuenta.
 
@@ -84,6 +91,7 @@ Las pruebas E2E usan Playwright Test y se ejecutan contra la aplicación compila
 ```powershell
 npm.cmd install
 npm.cmd run test:e2e:install
+npm.cmd run test:unit
 npm.cmd run build
 npm.cmd run test:e2e
 ```
@@ -98,4 +106,4 @@ La suite comprueba Resultados en 1440×900, 390×844 y 320×700; navega entre Pr
 
 Las capturas reales de Chromium se guardan en artifacts/screenshots/. El informe HTML y las trazas de fallos se generan en playwright-report/ y test-results/.
 
-En GitHub Actions, Chromium se instala una sola vez en el trabajo de compilación con npx playwright install --with-deps chromium. La publicación de GitHub Pages depende de que la compilación y toda la suite E2E finalicen correctamente.
+En GitHub Actions, Chromium se instala una sola vez en el trabajo de compilación con npx playwright install --with-deps chromium. Esta rama no habilita ni ejecuta Deploy; el bloqueo de publicación se conserva y cualquier integración futura debe pasar por el mecanismo de aprobación vigente.
