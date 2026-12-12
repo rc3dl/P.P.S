@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const migrationPath = new URL(
+  "../../supabase/migrations/20261212190000_admin_proposals_profiles_permissions.sql",
+  import.meta.url,
+);
+const migration = await readFile(migrationPath, "utf8");
+
+test("migration defines a review lifecycle without removing historical public results", () => {
+  for (const state of ["draft", "pending_review", "open", "closed", "rejected"]) {
+    assert.match(migration, new RegExp(`'${state}'`));
+  }
+  assert.match(migration, /results_published\s*=\s*true/);
+  assert.match(migration, /pps_proposals_read_ceiling_anon/);
+});
+
+test("participant updates have database-side field guards and audit evidence", () => {
+  assert.match(migration, /pps_guard_participant_update/);
+  assert.match(migration, /pps_participants_update_ceiling/);
+  assert.match(migration, /pps_participants_delete_ceiling/);
+  assert.match(migration, /pps_audit_changed_fields/);
+  assert.match(migration, /changed_fields/);
+});
+
+test("proposal creation and state changes use restricted RPCs", () => {
+  for (const rpc of [
+    "create_proposal_with_option",
+    "submit_proposal_for_review",
+    "review_proposal",
+    "set_proposal_status",
+  ]) {
+    assert.match(migration, new RegExp(`function public\\.${rpc}\\b`));
+  }
+  assert.match(migration, /voting_options_one_per_proposal_uidx/);
+  assert.match(migration, /Only Owner may review proposals/);
+});
+
+test("Storage writes are bounded to the authenticated user's proposal folder", () => {
+  assert.match(migration, /bucket_id = 'proposal-images'/);
+  assert.match(migration, /storage\.foldername\(name\)/);
+  assert.match(migration, /proposal_images_anon_insert_deny/);
+  assert.match(migration, /proposal_images_anon_update_deny/);
+  assert.match(migration, /proposal_images_anon_delete_deny/);
+});
+
+test("role escalation and broad policy bypass are not introduced", () => {
+  assert.match(migration, /pps_guard_owner_role/);
+  assert.match(migration, /pps_guard_admin_invite/);
+  assert.match(migration, /AS RESTRICTIVE/i);
+  assert.doesNotMatch(migration, /\b(drop\s+table|truncate\s+table)\b/i);
+});
