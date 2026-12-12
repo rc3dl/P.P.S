@@ -3859,3 +3859,68 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .canyon-top-nav button,.canyon-admin-link,.public-hub-results button{transition:none!important}
   .public-hub-card:after{display:none!important}
 }
+
+
+/* Iteration 2 — motion restraint, legible first paint and measured touch targets. */
+.canyon-hero{
+  --pps-ease-out:cubic-bezier(.23,1,.32,1);
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(91,128,255,.34),transparent 42%),
+    radial-gradient(ellipse at 82% 78%,rgba(30,108,219,.28),transparent 38%),
+    linear-gradient(125deg,#101F70 0%,#203FA7 54%,#10215F 100%);
+}
+.page-transition{
+  animation:pps-page-enter 220ms var(--pps-ease-out) both!important;
+  filter:none!important;
+}
+@keyframes pps-page-enter{
+  from{opacity:.94;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.canyon-pitch .rv{
+  filter:none!important;
+  animation:pps-canyon-enter 260ms var(--pps-ease-out) both!important;
+  animation-delay:calc(var(--d,0) * 1ms)!important;
+}
+@keyframes pps-canyon-enter{
+  from{opacity:0;transform:translateY(8px);filter:none}
+  to{opacity:1;transform:translateY(0);filter:none}
+}
+.canyon-auth-card{
+  transform:none!important;
+  will-change:auto!important;
+  animation:pps-canyon-enter 260ms var(--pps-ease-out) both!important;
+  animation-delay:80ms!important;
+}
+.canyon-topbar .brand{min-height:44px}
+.public-hub-card:focus-visible,.public-hub-results button:focus-visible{
+  outline:3px solid #213F96!important;
+  outline-offset:4px;
+}
+.public-hub-card:hover{transform:translateY(-2px)}
+.public-hub-art-nombre i,.public-hub-art-nombre b,.public-hub-art-nombre em{
+  animation:none!important;
+  transform:none!important;
+}
+.public-hub-art-prenda:before,.public-hub-art-prenda b,.public-hub-art-prenda em,
+.public-hub-art-libre:before,.public-hub-art-libre:after,
+.public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em,
+.public-hub-art-libre strong{
+  animation:none!important;
+}
+@media(hover:none){
+  .public-hub-card:hover{transform:none;box-shadow:0 12px 30px rgba(20,38,100,.045)}
+  .public-hub-card:hover:after{left:-75%}
+}
+@media(max-width:600px){
+  .canyon-topbar .brand{min-height:44px}
+  .canyon-top-nav button,.canyon-admin-link{min-height:44px}
+}
+@media(max-width:370px){
+  .canyon-top-nav button,.canyon-admin-link{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .page-transition,.canyon-pitch .rv,.canyon-auth-card{
+    animation:none!important;opacity:1!important;transform:none!important;filter:none!important;
+  }
+}

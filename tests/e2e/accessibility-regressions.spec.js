@@ -11,7 +11,7 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
       .filter((link) => link.id && !document.getElementById(link.id))
   );
   expect(brokenAnchors, "Todos los enlaces internos deben apuntar a un ID existente").toEqual([]);
-  const brandLinks = page.locator('a.brand[href="#inicio"]');
+  const brandLinks = page.locator('a.brand[href="#main-content"]');
   await expect(brandLinks).toHaveCount(2);
 
   const skip = page.getByRole("link", { name: "Saltar al contenido" });
@@ -68,7 +68,7 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   }
 
   await brandLinks.first().click();
-  await expect(page.locator("#inicio")).toBeInViewport();
+  await expect(page.locator("#main-content")).toBeInViewport();
 });
 
 test("Student sign-in failures are announced inside the active form", async ({ page }) => {
@@ -127,10 +127,10 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
     await page.setViewportSize({ width, height: 844 });
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
     const targets = [
-      page.locator(".canyon-hero .brand"),
-      page.locator(".canyon-hero .admin-access-entry button"),
+      page.locator(".canyon-topbar .brand"),
+      page.locator(".canyon-admin-link"),
       page.locator(".pps-home-signoff .footer-main .brand"),
-      page.locator(".public-hub-results button"),
+      ...await page.locator(".public-hub-results button").all(),
       ...await page.locator(".pps-home-signoff .footer-bottom nav button").all()
     ];
     for (let index = 0; index < targets.length; index++) {
