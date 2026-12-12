@@ -185,7 +185,8 @@ begin
       raise exception 'This student record is inactive. Contact the promotion administration.';
     end if;
 
-    -- Link the pre-existing roster row without overwriting historical identity data.
+    -- Link the historical roster row, filling only identity fields that were previously empty.
+    -- Existing non-empty names and the historical group are never overwritten.
     update public.participants
     set user_id = v_user_id,
         first_name = coalesce(nullif(btrim(first_name), ''), v_first_name),
