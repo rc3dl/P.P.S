@@ -2828,6 +2828,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(max-width:900px){
   .public-list-page:before{height:355px}
 }
+@media(max-width:820px){
+  .public-list-page:before{height:326px}
+}
 @media(max-width:760px){
   .public-list-page:before{height:320px}
 }
