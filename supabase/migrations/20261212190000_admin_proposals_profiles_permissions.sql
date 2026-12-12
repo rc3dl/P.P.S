@@ -60,24 +60,6 @@ $preflight$;
 alter table public.voting_proposals
   add column if not exists image_path text;
 
--- Normalize a possible legacy enum/domain status to text before adding the new state.
-alter table public.voting_proposals alter column status drop default;
-alter table public.voting_proposals
-  alter column status type text using status::text;
-alter table public.voting_proposals alter column status set default 'draft';
-
-do $status_values$
-begin
-  if exists (
-    select 1 from public.voting_proposals
-    where status is null
-       or status not in ('draft','open','closed','pending_review','rejected')
-  ) then
-    raise exception 'P.P.S. migration blocked: existing proposal statuses include NULL or an unsupported historical value. Review them before changing the lifecycle constraint.';
-  end if;
-end;
-$status_values$;
-
 -- Remove only simple status-only checks. A composite business constraint is retained.
 do $status_checks$
 declare
@@ -97,6 +79,25 @@ begin
   end loop;
 end;
 $status_checks$;
+
+
+-- Normalize a possible legacy enum/domain status to text before adding the new state.
+alter table public.voting_proposals alter column status drop default;
+alter table public.voting_proposals
+  alter column status type text using status::text;
+alter table public.voting_proposals alter column status set default 'draft';
+
+do $status_values$
+begin
+  if exists (
+    select 1 from public.voting_proposals
+    where status is null
+       or status not in ('draft','open','closed','pending_review','rejected')
+  ) then
+    raise exception 'P.P.S. migration blocked: existing proposal statuses include NULL or an unsupported historical value. Review them before changing the lifecycle constraint.';
+  end if;
+end;
+$status_values$;
 
 alter table public.voting_proposals
   add constraint voting_proposals_lifecycle_status_check
@@ -426,6 +427,662 @@ create trigger pps_guard_proposal_update_before_write
 before update on public.voting_proposals
 for each row execute function private.pps_guard_proposal_update();
 
+-- Atomically create a draft and its single technical option, optionally submitting
+-- it for review. Storage upload happens first; the client removes that object if
+-- this transaction fails.
+create or replace function public.create_proposal_with_option(
+  p_title text,
+  p_description text,
+  p_category text,
+  p_image_url text,
+  p_image_path text,
+  p_starts_at timestamptz,
+  p_ends_at timestamptz,
+  p_submit_for_review boolean default false
+)
+returns public.voting_proposals
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_proposal public.voting_proposals%rowtype;
+  v_title text := btrim(coalesce(p_title, ''));
+begin
+  if auth.uid() is null
+     or not private.pps_has_role(array['owner','coowner','admin']::text[]) then
+    raise exception 'Only authorized administrative roles may create proposals.';
+  end if;
+
+  if v_title = '' or char_length(v_title) > 140 then
+    raise exception 'Proposal title is required and must not exceed 140 characters.';
+  end if;
+  if p_category is null or p_category not in ('prenda','nombre','libre') then
+    raise exception 'Invalid proposal category.';
+  end if;
+  if p_description is not null and char_length(p_description) > 1200 then
+    raise exception 'Proposal description is too long.';
+  end if;
+  if p_starts_at is not null and p_ends_at is not null and p_ends_at <= p_starts_at then
+    raise exception 'Proposal closing time must be later than its opening time.';
+  end if;
+
+  if p_image_path is not null then
+    if p_category <> 'prenda'
+       or p_image_url is null
+       or p_image_path !~ ('^proposals/' || auth.uid()::text || '/[^/]+ staff can inspect the roster, students can inspect only their
+-- own linked row. The restrictive policies cap all older permissive policies.
+alter table public.participants enable row level security;
+
+drop policy if exists pps_participants_select_allowed on public.participants;
+create policy pps_participants_select_allowed
+on public.participants as permissive for select to authenticated
+using (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+);
+drop policy if exists pps_participants_select_ceiling on public.participants;
+create policy pps_participants_select_ceiling
+on public.participants as restrictive for select to authenticated
+using (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+);
+
+drop policy if exists pps_participants_update_allowed on public.participants;
+create policy pps_participants_update_allowed
+on public.participants as permissive for update to authenticated
+using (
+  private.pps_has_role(array['owner','admin','coowner']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+)
+with check (
+  private.pps_has_role(array['owner','admin','coowner']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+);
+drop policy if exists pps_participants_update_ceiling on public.participants;
+create policy pps_participants_update_ceiling
+on public.participants as restrictive for update to authenticated
+using (
+  private.pps_has_role(array['owner','admin','coowner']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+)
+with check (
+  private.pps_has_role(array['owner','admin','coowner']::text[])
+  or (private.pps_has_role(array['student']::text[]) and user_id = auth.uid())
+);
+
+drop policy if exists pps_participants_insert_allowed on public.participants;
+create policy pps_participants_insert_allowed
+on public.participants as permissive for insert to authenticated
+with check (private.pps_has_role(array['owner','coowner']::text[]));
+drop policy if exists pps_participants_insert_ceiling on public.participants;
+create policy pps_participants_insert_ceiling
+on public.participants as restrictive for insert to authenticated
+with check (private.pps_has_role(array['owner','coowner']::text[]));
+
+drop policy if exists pps_participants_delete_allowed on public.participants;
+create policy pps_participants_delete_allowed
+on public.participants as permissive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_participants_delete_ceiling on public.participants;
+create policy pps_participants_delete_ceiling
+on public.participants as restrictive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+
+-- user_roles: a user can read their own role; only Owner can inspect/manage others.
+alter table public.user_roles enable row level security;
+
+drop policy if exists pps_user_roles_select_allowed on public.user_roles;
+create policy pps_user_roles_select_allowed
+on public.user_roles as permissive for select to authenticated
+using (user_id = auth.uid() or private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_user_roles_select_ceiling on public.user_roles;
+create policy pps_user_roles_select_ceiling
+on public.user_roles as restrictive for select to authenticated
+using (user_id = auth.uid() or private.pps_has_role(array['owner']::text[]));
+
+drop policy if exists pps_user_roles_insert_allowed on public.user_roles;
+create policy pps_user_roles_insert_allowed
+on public.user_roles as permissive for insert to authenticated
+with check (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_user_roles_insert_ceiling on public.user_roles;
+create policy pps_user_roles_insert_ceiling
+on public.user_roles as restrictive for insert to authenticated
+with check (private.pps_has_role(array['owner']::text[]));
+
+drop policy if exists pps_user_roles_update_allowed on public.user_roles;
+create policy pps_user_roles_update_allowed
+on public.user_roles as permissive for update to authenticated
+using (private.pps_has_role(array['owner']::text[]))
+with check (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_user_roles_update_ceiling on public.user_roles;
+create policy pps_user_roles_update_ceiling
+on public.user_roles as restrictive for update to authenticated
+using (private.pps_has_role(array['owner']::text[]))
+with check (private.pps_has_role(array['owner']::text[]));
+
+drop policy if exists pps_user_roles_delete_allowed on public.user_roles;
+create policy pps_user_roles_delete_allowed
+on public.user_roles as permissive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_user_roles_delete_ceiling on public.user_roles;
+create policy pps_user_roles_delete_ceiling
+on public.user_roles as restrictive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+
+-- Administrative invitations: only Owner/Co-owner see the team. Admin is not a
+-- principal for role invitations, and Co-owner cannot invite another Co-owner.
+alter table public.admin_invites enable row level security;
+
+drop policy if exists pps_admin_invites_select_allowed on public.admin_invites;
+create policy pps_admin_invites_select_allowed
+on public.admin_invites as permissive for select to authenticated
+using (private.pps_has_role(array['owner','coowner']::text[]));
+drop policy if exists pps_admin_invites_select_ceiling on public.admin_invites;
+create policy pps_admin_invites_select_ceiling
+on public.admin_invites as restrictive for select to authenticated
+using (private.pps_has_role(array['owner','coowner']::text[]));
+
+drop policy if exists pps_admin_invites_insert_allowed on public.admin_invites;
+create policy pps_admin_invites_insert_allowed
+on public.admin_invites as permissive for insert to authenticated
+with check (private.pps_has_role(array['owner','coowner']::text[]));
+drop policy if exists pps_admin_invites_insert_ceiling on public.admin_invites;
+create policy pps_admin_invites_insert_ceiling
+on public.admin_invites as restrictive for insert to authenticated
+with check (private.pps_has_role(array['owner','coowner']::text[]));
+
+drop policy if exists pps_admin_invites_update_allowed on public.admin_invites;
+create policy pps_admin_invites_update_allowed
+on public.admin_invites as permissive for update to authenticated
+using (private.pps_has_role(array['owner']::text[]))
+with check (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_admin_invites_update_ceiling on public.admin_invites;
+create policy pps_admin_invites_update_ceiling
+on public.admin_invites as restrictive for update to authenticated
+using (private.pps_has_role(array['owner']::text[]))
+with check (private.pps_has_role(array['owner']::text[]));
+
+drop policy if exists pps_admin_invites_delete_allowed on public.admin_invites;
+create policy pps_admin_invites_delete_allowed
+on public.admin_invites as permissive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_admin_invites_delete_ceiling on public.admin_invites;
+create policy pps_admin_invites_delete_ceiling
+on public.admin_invites as restrictive for delete to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+
+-- Proposal visibility: the public sees only open proposals. Staff may inspect
+-- all lifecycle states; the restrictive ceiling also clamps older broad policies.
+alter table public.voting_proposals enable row level security;
+
+drop policy if exists pps_proposals_read_allowed on public.voting_proposals;
+create policy pps_proposals_read_allowed
+on public.voting_proposals as permissive for select to anon, authenticated
+using (status = 'open' or results_published = true);
+drop policy if exists pps_proposals_staff_read_allowed on public.voting_proposals;
+create policy pps_proposals_staff_read_allowed
+on public.voting_proposals as permissive for select to authenticated
+using (private.pps_has_role(array['owner','coowner','admin']::text[]));
+drop policy if exists pps_proposals_read_ceiling_anon on public.voting_proposals;
+create policy pps_proposals_read_ceiling_anon
+on public.voting_proposals as restrictive for select to anon
+using (status = 'open' or results_published = true);
+drop policy if exists pps_proposals_read_ceiling_authenticated on public.voting_proposals;
+create policy pps_proposals_read_ceiling_authenticated
+on public.voting_proposals as restrictive for select to authenticated
+using (status = 'open' or results_published = true or private.pps_has_role(array['owner','coowner','admin']::text[]));
+
+drop policy if exists pps_proposals_insert_allowed on public.voting_proposals;
+create policy pps_proposals_insert_allowed
+on public.voting_proposals as permissive for insert to authenticated
+with check (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  and status = 'draft'
+  and created_by = auth.uid()
+  and coalesce(results_published, false) = false
+);
+drop policy if exists pps_proposals_insert_ceiling on public.voting_proposals;
+create policy pps_proposals_insert_ceiling
+on public.voting_proposals as restrictive for insert to authenticated
+with check (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  and status = 'draft'
+  and created_by = auth.uid()
+  and coalesce(results_published, false) = false
+);
+
+drop policy if exists pps_proposals_update_allowed on public.voting_proposals;
+create policy pps_proposals_update_allowed
+on public.voting_proposals as permissive for update to authenticated
+using (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    private.pps_has_role(array['coowner','admin']::text[])
+    and created_by = auth.uid()
+    and status = 'draft'
+  )
+)
+with check (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    private.pps_has_role(array['coowner','admin']::text[])
+    and created_by = auth.uid()
+    and status in ('draft','pending_review')
+  )
+);
+drop policy if exists pps_proposals_update_ceiling on public.voting_proposals;
+create policy pps_proposals_update_ceiling
+on public.voting_proposals as restrictive for update to authenticated
+using (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    private.pps_has_role(array['coowner','admin']::text[])
+    and created_by = auth.uid()
+    and status = 'draft'
+  )
+)
+with check (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    private.pps_has_role(array['coowner','admin']::text[])
+    and created_by = auth.uid()
+    and status in ('draft','pending_review')
+  )
+);
+
+drop policy if exists pps_proposals_delete_allowed on public.voting_proposals;
+create policy pps_proposals_delete_allowed
+on public.voting_proposals as permissive for delete to authenticated
+using (
+  (
+    (private.pps_has_role(array['owner']::text[]) and status in ('draft','rejected'))
+    or
+    (private.pps_has_role(array['admin','coowner']::text[]) and created_by = auth.uid() and status = 'draft')
+  )
+  and not exists (select 1 from public.votes v where v.proposal_id = id)
+);
+drop policy if exists pps_proposals_delete_ceiling on public.voting_proposals;
+create policy pps_proposals_delete_ceiling
+on public.voting_proposals as restrictive for delete to authenticated
+using (
+  (
+    (private.pps_has_role(array['owner']::text[]) and status in ('draft','rejected'))
+    or
+    (private.pps_has_role(array['admin','coowner']::text[]) and created_by = auth.uid() and status = 'draft')
+  )
+  and not exists (select 1 from public.votes v where v.proposal_id = id)
+);
+
+-- Options are visible only when their proposal is open, or to staff. The unique
+-- index above prevents accidental duplicate technical ballot options.
+alter table public.voting_options enable row level security;
+
+drop policy if exists pps_options_read_allowed on public.voting_options;
+create policy pps_options_read_allowed
+on public.voting_options as permissive for select to anon, authenticated
+using (
+  exists (
+    select 1 from public.voting_proposals p
+    where p.id = proposal_id
+      and (p.status = 'open' or p.results_published = true
+        or private.pps_has_role(array['owner','coowner','admin']::text[]))
+  )
+);
+drop policy if exists pps_options_read_ceiling on public.voting_options;
+create policy pps_options_read_ceiling
+on public.voting_options as restrictive for select to anon, authenticated
+using (
+  exists (
+    select 1 from public.voting_proposals p
+    where p.id = proposal_id
+      and (p.status = 'open' or p.results_published = true
+        or private.pps_has_role(array['owner','coowner','admin']::text[]))
+  )
+);
+
+drop policy if exists pps_options_insert_allowed on public.voting_options;
+create policy pps_options_insert_allowed
+on public.voting_options as permissive for insert to authenticated
+with check (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  and created_by = auth.uid()
+  and exists (
+    select 1 from public.voting_proposals p
+    where p.id = proposal_id
+      and p.status = 'draft'
+      and (p.created_by = auth.uid() or private.pps_has_role(array['owner']::text[]))
+  )
+);
+drop policy if exists pps_options_insert_ceiling on public.voting_options;
+create policy pps_options_insert_ceiling
+on public.voting_options as restrictive for insert to authenticated
+with check (
+  private.pps_has_role(array['owner','coowner','admin']::text[])
+  and created_by = auth.uid()
+  and exists (
+    select 1 from public.voting_proposals p
+    where p.id = proposal_id
+      and p.status = 'draft'
+      and (p.created_by = auth.uid() or private.pps_has_role(array['owner']::text[]))
+  )
+);
+
+-- Dedicated lifecycle RPCs. SECURITY DEFINER is isolated to the private schema,
+-- uses a fixed search_path and checks auth.uid()/database roles explicitly.
+create or replace function public.submit_proposal_for_review(p_proposal_id uuid)
+returns public.voting_proposals
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_proposal public.voting_proposals%rowtype;
+begin
+  if auth.uid() is null
+     or not private.pps_has_role(array['admin','coowner']::text[]) then
+    raise exception 'Only Admin or Co-owner may submit a proposal for review.';
+  end if;
+
+  select * into v_proposal
+  from public.voting_proposals
+  where id = p_proposal_id
+    and created_by = auth.uid()
+    and status = 'draft'
+  for update;
+
+  if v_proposal.id is null then
+    raise exception 'Owned draft not found or no longer editable.';
+  end if;
+
+  update public.voting_proposals
+  set status = 'pending_review'
+  where id = p_proposal_id
+  returning * into v_proposal;
+
+  return v_proposal;
+end;
+$function$;
+
+create or replace function public.review_proposal(p_proposal_id uuid, p_decision text)
+returns public.voting_proposals
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_proposal public.voting_proposals%rowtype;
+  v_option_count bigint;
+begin
+  if auth.uid() is null
+     or not private.pps_has_role(array['owner']::text[]) then
+    raise exception 'Only Owner may review proposals.';
+  end if;
+
+  if p_decision is null or p_decision not in ('open','draft','rejected') then
+    raise exception 'Invalid proposal review decision.';
+  end if;
+
+  select * into v_proposal
+  from public.voting_proposals
+  where id = p_proposal_id and status = 'pending_review'
+  for update;
+
+  if v_proposal.id is null then
+    raise exception 'Proposal is not waiting for Owner review.';
+  end if;
+
+  if p_decision = 'open' then
+    select count(*) into v_option_count
+    from public.voting_options where proposal_id = p_proposal_id;
+    if v_option_count <> 1 then
+      raise exception 'Proposal must have exactly one technical voting option.';
+    end if;
+    if v_proposal.ends_at is not null and v_proposal.ends_at <= now() then
+      raise exception 'Proposal closing time has already passed.';
+    end if;
+  end if;
+
+  update public.voting_proposals
+  set status = p_decision,
+      results_published = case when p_decision = 'open' then false else results_published end
+  where id = p_proposal_id
+  returning * into v_proposal;
+
+  return v_proposal;
+end;
+$function$;
+
+create or replace function public.set_proposal_status(p_proposal_id uuid, p_status text)
+returns public.voting_proposals
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_proposal public.voting_proposals%rowtype;
+  v_option_count bigint;
+begin
+  if auth.uid() is null
+     or not private.pps_has_role(array['owner']::text[]) then
+    raise exception 'Only Owner may open, close or reopen voting.';
+  end if;
+
+  if p_status not in ('open','closed') then
+    raise exception 'Invalid proposal status operation.';
+  end if;
+
+  select * into v_proposal
+  from public.voting_proposals
+  where id = p_proposal_id
+  for update;
+
+  if v_proposal.id is null then
+    raise exception 'Proposal not found.';
+  end if;
+
+  if p_status = 'closed' and v_proposal.status <> 'open' then
+    raise exception 'Only an open proposal can be closed.';
+  end if;
+
+  if p_status = 'open' then
+    if v_proposal.status not in ('draft','closed') then
+      raise exception 'Only an Owner draft or a closed proposal can be opened here.';
+    end if;
+    select count(*) into v_option_count
+    from public.voting_options where proposal_id = p_proposal_id;
+    if v_option_count <> 1 then
+      raise exception 'Proposal must have exactly one technical voting option.';
+    end if;
+    if v_proposal.ends_at is not null and v_proposal.ends_at <= now() then
+      raise exception 'Proposal closing time has already passed.';
+    end if;
+  end if;
+
+  update public.voting_proposals
+  set status = p_status,
+      results_published = case when p_status = 'open' then false else results_published end
+  where id = p_proposal_id
+  returning * into v_proposal;
+
+  return v_proposal;
+end;
+$function$;
+
+revoke all on function public.create_proposal_with_option(text,text,text,text,text,timestamptz,timestamptz,boolean) from public, anon;
+grant execute on function public.create_proposal_with_option(text,text,text,text,text,timestamptz,timestamptz,boolean) to authenticated;
+
+revoke all on function public.submit_proposal_for_review(uuid) from public, anon;
+revoke all on function public.review_proposal(uuid,text) from public, anon;
+revoke all on function public.set_proposal_status(uuid,text) from public, anon;
+grant execute on function public.submit_proposal_for_review(uuid) to authenticated;
+grant execute on function public.review_proposal(uuid,text) to authenticated;
+grant execute on function public.set_proposal_status(uuid,text) to authenticated;
+
+-- Storage accepts staff uploads only in their own proposals/<auth.uid()> folder.
+-- Owner may clean up any proposal image; clients cannot write arbitrary paths.
+drop policy if exists pps_proposal_images_insert_allowed on storage.objects;
+create policy pps_proposal_images_insert_allowed
+on storage.objects as permissive for insert to authenticated
+with check (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (storage.foldername(name))[2] = auth.uid()::text
+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
+create policy pps_proposal_images_insert_ceiling
+on storage.objects as restrictive for insert to authenticated
+with check (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (storage.foldername(name))[2] = auth.uid()::text
+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+drop policy if exists pps_proposal_images_update_allowed on storage.objects;
+create policy pps_proposal_images_update_allowed
+on storage.objects as permissive for update to authenticated
+using (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+)
+with check (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+);
+drop policy if exists pps_proposal_images_update_ceiling on storage.objects;
+create policy pps_proposal_images_update_ceiling
+on storage.objects as restrictive for update to authenticated
+using (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+)
+with check (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+);
+drop policy if exists pps_proposal_images_delete_allowed on storage.objects;
+create policy pps_proposal_images_delete_allowed
+on storage.objects as permissive for delete to authenticated
+using (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+);
+drop policy if exists pps_proposal_images_delete_ceiling on storage.objects;
+create policy pps_proposal_images_delete_ceiling
+on storage.objects as restrictive for delete to authenticated
+using (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (
+    private.pps_has_role(array['owner']::text[])
+    or ((storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[]))
+  )
+);
+
+-- Anonymous role is explicitly denied all proposal-image writes even if an
+-- older permissive bucket policy exists.
+drop policy if exists pps_proposal_images_anon_insert_deny on storage.objects;
+create policy pps_proposal_images_anon_insert_deny
+on storage.objects as restrictive for insert to anon with check (false);
+drop policy if exists pps_proposal_images_anon_update_deny on storage.objects;
+create policy pps_proposal_images_anon_update_deny
+on storage.objects as restrictive for update to anon using (false) with check (false);
+drop policy if exists pps_proposal_images_anon_delete_deny on storage.objects;
+create policy pps_proposal_images_anon_delete_deny
+on storage.objects as restrictive for delete to anon using (false);
+
+-- Private audit log: only Owner can inspect the audit stream.
+alter table public.admin_audit_log enable row level security;
+
+drop policy if exists pps_audit_log_select_allowed on public.admin_audit_log;
+create policy pps_audit_log_select_allowed
+on public.admin_audit_log as permissive for select to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+drop policy if exists pps_audit_log_select_ceiling on public.admin_audit_log;
+create policy pps_audit_log_select_ceiling
+on public.admin_audit_log as restrictive for select to authenticated
+using (private.pps_has_role(array['owner']::text[]));
+
+-- Trigger/private helpers are not Data API endpoints.
+revoke all on function private.pps_guard_owner_role() from public, anon, authenticated;
+revoke all on function private.pps_guard_admin_invite() from public, anon, authenticated;
+revoke all on function private.pps_guard_participant_update() from public, anon, authenticated;
+revoke all on function private.pps_audit_changed_fields() from public, anon, authenticated;
+revoke all on function private.pps_guard_proposal_update() from public, anon, authenticated;
+
+commit;
+) then
+      raise exception 'Proposal image path is not valid for this account.';
+    end if;
+  elsif p_image_url is not null then
+    raise exception 'A proposal image URL requires a matching uploaded image path.';
+  end if;
+
+  if coalesce(p_submit_for_review, false)
+     and not private.pps_has_role(array['admin','coowner']::text[]) then
+    raise exception 'Only Admin or Co-owner may submit a proposal for Owner review.';
+  end if;
+
+  insert into public.voting_proposals
+    (title, description, category, image_url, image_path, status,
+     starts_at, ends_at, results_published, created_by)
+  values
+    (v_title, btrim(coalesce(p_description, '')), p_category, p_image_url, p_image_path,
+     'draft', p_starts_at, p_ends_at, false, auth.uid())
+  returning * into v_proposal;
+
+  insert into public.voting_options
+    (proposal_id, label, description, sort_order, created_by)
+  values
+    (v_proposal.id, 'Voto por esta propuesta', '', 0, auth.uid());
+
+  if coalesce(p_submit_for_review, false) then
+    update public.voting_proposals
+    set status = 'pending_review'
+    where id = v_proposal.id
+    returning * into v_proposal;
+  end if;
+
+  insert into public.admin_audit_log
+    (actor_id, action, table_name, record_id, record_data)
+  values
+    (auth.uid(), 'INSERT', 'voting_proposals', v_proposal.id,
+     jsonb_build_object('changed_fields', jsonb_build_array(
+       'title','description','category','image_url','status'
+     )));
+
+  return v_proposal;
+end;
+$function$;
+
 -- Participants: staff can inspect the roster, students can inspect only their
 -- own linked row. The restrictive policies cap all older permissive policies.
 alter table public.participants enable row level security;
@@ -652,16 +1309,22 @@ drop policy if exists pps_proposals_delete_allowed on public.voting_proposals;
 create policy pps_proposals_delete_allowed
 on public.voting_proposals as permissive for delete to authenticated
 using (
-  private.pps_has_role(array['owner']::text[])
-  and status in ('draft','rejected')
+  (
+    (private.pps_has_role(array['owner']::text[]) and status in ('draft','rejected'))
+    or
+    (private.pps_has_role(array['admin','coowner']::text[]) and created_by = auth.uid() and status = 'draft')
+  )
   and not exists (select 1 from public.votes v where v.proposal_id = id)
 );
 drop policy if exists pps_proposals_delete_ceiling on public.voting_proposals;
 create policy pps_proposals_delete_ceiling
 on public.voting_proposals as restrictive for delete to authenticated
 using (
-  private.pps_has_role(array['owner']::text[])
-  and status in ('draft','rejected')
+  (
+    (private.pps_has_role(array['owner']::text[]) and status in ('draft','rejected'))
+    or
+    (private.pps_has_role(array['admin','coowner']::text[]) and created_by = auth.uid() and status = 'draft')
+  )
   and not exists (select 1 from public.votes v where v.proposal_id = id)
 );
 
