@@ -72,3 +72,26 @@ Requiere Node.js 22.12 o superior.
 npm.cmd install
 npm.cmd run dev
 ```
+
+## Pruebas visuales y funcionales con Chromium
+
+Las pruebas E2E usan Playwright Test y se ejecutan contra la aplicación compilada (dist) servida por vite preview; no utilizan una maqueta ni insertan/modifican datos de Supabase.
+
+```powershell
+npm.cmd install
+npm.cmd run test:e2e:install
+npm.cmd run build
+npm.cmd run test:e2e
+```
+
+Para el modo interactivo:
+
+```powershell
+npm.cmd run test:e2e:ui
+```
+
+La suite comprueba Resultados en 1440×900, 390×844 y 320×700; navega entre Prendas, Nombres e Ideas libres; valida el conteo que corresponde a los datos publicados que devuelve Supabase; detecta errores de consola, excepciones y solicitudes fallidas; y comprueba las preferencias de movimiento reducido y la animación reversible de scroll.
+
+Las capturas reales de Chromium se guardan en artifacts/screenshots/. El informe HTML y las trazas de fallos se generan en playwright-report/ y test-results/.
+
+En GitHub Actions, Chromium se instala una sola vez en el trabajo de compilación con npx playwright install --with-deps chromium. La publicación de GitHub Pages depende de que la compilación y toda la suite E2E finalicen correctamente.
