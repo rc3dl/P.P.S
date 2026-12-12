@@ -19,6 +19,12 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   await expect(skip).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
+  const mainFocus = await page.locator("#main-content").evaluate((node) => ({
+    outlineStyle: getComputedStyle(node).outlineStyle,
+    outlineWidth: getComputedStyle(node).outlineWidth,
+  }));
+  expect(mainFocus.outlineStyle).not.toBe("none");
+  expect(parseFloat(mainFocus.outlineWidth)).toBeGreaterThanOrEqual(2);
 
   await page.keyboard.press("Tab");
   const adminButton = page.locator(".admin-access-entry button");
@@ -144,43 +150,64 @@ test("Historical report contrast failures are corrected on the measured surfaces
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   const result = await page.evaluate(() => {
-    const luminance = (color) => {
-      let values;
-      const hex = String(color).match(/^#([0-9a-f]{6})$/i);
+    const parseColor = (value) => {
+      const color = String(value).trim();
+      const hex = color.match(/^#([0-9a-f]{6})$/i);
       if (hex) {
-        values = [0,2,4].map(index => parseInt(hex[1].slice(index,index+2),16));
-      } else {
-        values = String(color).match(/[\\d.]+/g)?.slice(0,3).map(Number);
+        return {
+          r: parseInt(hex[1].slice(0, 2), 16),
+          g: parseInt(hex[1].slice(2, 4), 16),
+          b: parseInt(hex[1].slice(4, 6), 16),
+          a: 1,
+        };
       }
-      if (!values || values.length !== 3) return null;
-      const channels = values.map(value => {
-        value /= 255;
+      const values = color.match(/[\d.]+/g)?.map(Number);
+      if (!values || values.length < 3) return null;
+      return { r: values[0], g: values[1], b: values[2], a: values.length > 3 ? values[3] : 1 };
+    };
+    const luminance = (foreground, background) => {
+      const front = parseColor(foreground);
+      const back = parseColor(background);
+      if (!front || !back) return null;
+      const alpha = Math.min(1, Math.max(0, front.a));
+      const channels = ["r", "g", "b"].map((key) => {
+        let value = (front[key] * alpha + back[key] * (1 - alpha)) / 255;
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
       });
-      return .2126*channels[0] + .7152*channels[1] + .0722*channels[2];
+      return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
     };
     const ratio = (foreground, background) => {
-      const a=luminance(foreground), b=luminance(background);
-      return a===null||b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      const a = luminance(foreground, background);
+      const b = luminance(background, background);
+      return a === null || b === null ? null : (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     };
     const samples = [
-      [".student-step-indicator span:nth-of-type(2)", "#FFFFFF"],
+      [".canyon-card-description", "#FFFFFF"],
       [".canyon-divider", "#FFFFFF"],
       [".canyon-terms", "#FFFFFF"],
       [".public-hub-kicker", "#F5F7FC"],
       [".public-hub-copy>span", "#F5F7FC"],
       [".public-hub-results", "#F5F7FC"]
     ];
-    return samples.flatMap(([selector,background]) =>
-      [...document.querySelectorAll(selector)].map((node,index)=>({
-        selector,index,foreground:getComputedStyle(node).color,background,
-        ratio:ratio(getComputedStyle(node).color,background)
-      }))
-    );
+    const measurements = [];
+    const missingSelectors = [];
+    for (const [selector, background] of samples) {
+      const nodes = [...document.querySelectorAll(selector)];
+      if (!nodes.length) missingSelectors.push(selector);
+      nodes.forEach((node, index) => measurements.push({
+        selector,
+        index,
+        foreground: getComputedStyle(node).color,
+        background,
+        ratio: ratio(getComputedStyle(node).color, background)
+      }));
+    }
+    return { measurements, missingSelectors };
   });
-  expect(result.length).toBeGreaterThanOrEqual(6);
-  for (const sample of result) {
-    expect(sample.ratio, sample.selector+"["+sample.index+"]").not.toBeNull();
-    expect(sample.ratio, sample.selector+"["+sample.index+"]").toBeGreaterThanOrEqual(4.5);
+  expect(result.missingSelectors, "Every contrast sample must exist on the initial home screen").toEqual([]);
+  expect(result.measurements.length).toBeGreaterThanOrEqual(6);
+  for (const sample of result.measurements) {
+    expect(sample.ratio, sample.selector + "[" + sample.index + "]").not.toBeNull();
+    expect(sample.ratio, sample.selector + "[" + sample.index + "]").toBeGreaterThanOrEqual(4.5);
   }
 });

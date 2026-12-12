@@ -4,7 +4,8 @@
 body{margin:0;min-width:320px}
 button,input,select{font:inherit}
 button,select,input{border:1px solid #d6dce7;border-radius:9px;background:#fff;color:#1e2a45}
-button{cursor:pointer}\n:focus-visible{outline:3px solid #2147A8;outline-offset:2px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2147A8;outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2458b6;outline-offset:2px}
 .shell{max-width:1740px;margin:0 auto;padding:30px clamp(16px,3vw,44px) 22px}

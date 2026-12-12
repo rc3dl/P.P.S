@@ -694,7 +694,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border-color:rgba(224,180,0,.72);
   box-shadow:0 10px 24px rgba(210,168,0,.12);
 }
-.canyon-divider{color:rgba(25,44,118,.54)}
+.canyon-divider{color:#596584}
 .canyon-divider:before,.canyon-divider:after{background:rgba(25,44,118,.16)}
 .canyon-auth-card label{color:#142568}
 .canyon-auth-card input{
@@ -3560,7 +3560,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   font:700 13px var(--pps-font-body);text-decoration:none;
 }
 .skip-link:focus-visible{transform:translateY(0);outline:3px solid #213F96;outline-offset:3px}
-#main-content:focus{outline:none}
+#main-content:focus{outline:3px solid #213F96;outline-offset:4px}
 .canyon-auth-card input:focus-visible{
   outline:3px solid #2948C8;outline-offset:2px;
   border-color:#2948C8;box-shadow:0 0 0 2px rgba(41,72,200,.16);
