@@ -1164,6 +1164,32 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
 
   const now = Date.now();
   const eligible = Boolean(authUser && participant?.is_active);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("pps-scroll-reveal-enabled");
+    return () => root.classList.remove("pps-scroll-reveal-enabled");
+  }, []);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll("[data-pps-scroll-reveal]"));
+    if (!targets.length) return undefined;
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
+      });
+    }, { threshold: 0.01, rootMargin: "0px" });
+
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [activeCategory, loading, loadError, results.length]);
+
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
     count: proposals.filter((proposal) => proposal.category === category.id).length,
@@ -1411,8 +1437,9 @@ function ResultsPage({ onNavigate }) {
 
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
-      <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-      <div className="pps-results-hero">
+      <div className="pps-results-banner" data-pps-results-banner>
+        <PublicPageNav active="resultados" onNavigate={onNavigate}/>
+        <div className="pps-results-hero pps-scroll-reveal" data-pps-scroll-reveal data-testid="results-hero">
         <SectionHeading
           eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
           title={<>Resultados<br /><em>publicados.</em></>}
@@ -1441,7 +1468,9 @@ function ResultsPage({ onNavigate }) {
         <section
           id={`results-category-${currentCategory.id}`}
           data-category={currentCategory.id}
-          className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category`}
+          className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category pps-scroll-reveal`}
+          data-pps-scroll-reveal
+          data-testid="results-active-category"
           aria-labelledby="pps-results-category-title"
           aria-live="polite"
         >
@@ -1468,7 +1497,7 @@ function ResultsPage({ onNavigate }) {
               {categoryResults.map((proposal) => {
                 const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
                 return (
-                  <article className={`public-proposal-card public-proposal-${currentCategory.id}`} key={proposal.id}>
+                  <article className={`public-proposal-card public-proposal-${currentCategory.id} pps-scroll-reveal`} data-pps-scroll-reveal key={proposal.id}>
                     {currentCategory.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
                     <div className="public-proposal-content">
                       <div className="public-proposal-topline"><span className="public-proposal-label">{currentCategory.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>
