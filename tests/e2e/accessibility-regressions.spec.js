@@ -31,8 +31,6 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   await expect(brandLinks.first()).toBeFocused();
   const publicNav = page.getByRole("navigation", { name: "Navegación principal" });
   await page.keyboard.press("Tab");
-  await expect(publicNav.getByRole("button", { name: "Votaciones", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(publicNav.getByRole("button", { name: "Resultados", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(publicNav.getByRole("button", { name: "Explorar votaciones" })).toBeFocused();

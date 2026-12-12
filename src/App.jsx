@@ -459,11 +459,11 @@ function Home({
       <header className="canyon-topbar">
         <Brand />
         <nav className="canyon-top-nav" aria-label="Navegación principal">
-          <button type="button" onClick={() => onNavigate("votaciones")}>Votaciones</button>
           <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
           <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>
             Explorar votaciones <Icon name="arrow" size={15} />
           </button>
+          <button className="canyon-admin-link" type="button" onClick={() => onNavigate("admin")}>Administración</button>
         </nav>
       </header>
 

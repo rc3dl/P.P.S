@@ -11,9 +11,9 @@ test("landing navigation fits narrow screens and exposes the admin route in the 
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole("button", { name: "Votaciones" })).toBeVisible();
-  await expect(nav.getByRole("button", { name: "Resultados" })).toBeVisible();
-  await expect(nav.getByRole("button", { name: /Explorar votaciones/ })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Resultados", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Explorar votaciones" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Administración", exact: true })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     page: document.documentElement.scrollWidth,
