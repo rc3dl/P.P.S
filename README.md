@@ -1,54 +1,74 @@
 # P.P.S. · Promoción 2027
 
-Plataforma independiente de participación y votaciones estudiantiles para el Pedro Pablo Sánchez (P.P.S.), La Chorrera, Panamá.
+Plataforma de participación y votaciones estudiantiles para el Pedro Pablo Sánchez (P.P.S.), La Chorrera, Panamá.
 
 ## Sitio y despliegue
 
 **Sitio publicado:** https://rc3dl.github.io/P.P.S/
 
-GitHub Pages publica desde `main` mediante GitHub Actions. El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`; el cliente también utiliza la URL y la clave publishable del proyecto PPS como valores de respaldo.
+GitHub Pages publica desde `main` mediante GitHub Actions. El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`; el cliente también utiliza la URL y la clave publishable del proyecto P.P.S. como valores de respaldo.
 
-## Autenticación ya conectada en la aplicación
+## Autenticación y registro estudiantil
 
-- Supabase JS `2.120.0` integrado.
-- Inicio de sesión Google mediante Supabase OAuth.
-- Inicio de sesión por código OTP de seis dígitos enviado por correo.
+- Inicio de sesión con Google mediante Supabase OAuth.
+- Inicio de sesión por código OTP de seis dígitos enviado al correo.
 - Persistencia y restauración de sesión.
-- Verificación del rol de la cuenta e invitaciones de administración.
-- Solicitud de registro escolar al completar nombre, apellido y grupo.
-- La cuenta no puede votar hasta quedar vinculada a un participante activo.
+- Al verificar su correo, el estudiante completa el registro escolar directamente; ya no se crea una solicitud de aprobación de cuenta.
+- El registro exige primer nombre, segundo nombre, primer apellido, segundo apellido y un grupo del selector.
+- La identidad completa se almacena en cuatro columnas independientes.
+- Los grupos permitidos por la nueva inscripción son A–N, Ñ y O–Y.
+- El registro se realiza con el RPC protegido `register_student_participant`; una fila nueva se crea activa y queda vinculada a la cuenta autenticada.
+- Los participantes históricos se conservan. No se inventan segundos nombres ni segundos apellidos que no existan en los registros anteriores.
 
-La plantilla de correo OTP y Google OAuth todavía requieren configuración en el panel de Supabase/Google. Consulta `docs/CONFIGURACION-PENDIENTE.md`.
+La autenticación de correo y la vinculación de invitaciones administrativas continúan verificándose desde Supabase. Consulta `docs/CONFIGURACION-PENDIENTE.md` para la configuración de proveedores.
+
+## Votaciones y revisión administrativa
+
+- Cada estudiante puede emitir un único voto por propuesta.
+- Al enviar, el voto queda en estado `pending`.
+- El estudiante puede añadir un comentario opcional de hasta 500 caracteres.
+- El comentario permanece privado y asociado al voto.
+- Solo el Owner puede aprobar o rechazar votos mediante el RPC protegido `review_vote`.
+- Solo los votos con estado `approved` se suman a `vote_tallies` y aparecen en los recuentos oficiales.
+- Los votos pendientes y rechazados no se contabilizan.
+- La anulación de votos sigue reservada al Owner y conserva la auditoría.
+
+## Administración y permisos
+
+Los permisos existentes se conservan:
+- **Owner:** control de propuestas, votaciones, resultados, participantes, equipo y actividad.
+- **Co-owner:** añadir participantes, crear propuestas e invitar administradores.
+- **Admin:** añadir participantes y crear propuestas.
+
+Los módulos de aprobación de solicitudes de registro se retiraron porque el alta escolar ahora es directa. Se conserva la tabla histórica `registration_requests` con sus registros previos; las cuentas autenticadas ya no pueden crear ni revisar solicitudes de ese tipo.
 
 ## Base de datos y seguridad
 
-El esquema inicial ya está aplicado en el proyecto Supabase `PPS`:
-- Perfiles de rol: owner, coowner, admin, student.
-- Invitaciones de administrador vinculadas al correo.
-- Participantes autorizados y solicitudes de registro.
-- Propuestas, opciones, votos y conteos agregados.
-- Restricción única de un voto por estudiante y votación.
-- Políticas RLS para limitar el acceso por rol.
-- Bitácora de cambios administrativos.
+El proyecto Supabase mantiene RLS habilitado. Las operaciones de alta y revisión se realizan con funciones protegidas y privilegios mínimos:
+- `register_student_participant`: solo cuenta autenticada con rol `student`, correo verificado, cuatro campos completos y grupo válido.
+- `review_vote`: solo Owner; admite `approved` o `rejected` para un voto pendiente.
+- Los triggers validan nombres y grupos para nuevos participantes, fuerzan `pending` en cada nuevo voto y mantienen los acumulados exclusivamente con votos aprobados.
+- Las restricciones de voto único y las políticas RLS existentes se conservan.
 
-El propietario inicial debe asignarse después de iniciar sesión, mediante el procedimiento de `docs/INICIALIZAR-PROPIETARIO.md`. No se ha asignado automáticamente a ninguna cuenta.
+La migración aplicada está documentada en `supabase/migrations/20261212130000_student_registration_and_vote_review.sql`. Los cambios de identidad no rellenan campos históricos desconocidos.
 
-## Pendiente para terminar la puesta en marcha
+El propietario inicial se asigna mediante las instrucciones de `docs/INICIALIZAR-PROPIETARIO.md`; no se concede automáticamente a ninguna cuenta.
 
-- Configurar la plantilla OTP y SMTP de producción.
-- Registrar Google OAuth Client ID/Secret en Supabase.
-- Establecer Site URL y Redirect URLs.
-- Designar la cuenta propietaria inicial.
-- Añadir los participantes autorizados.
-- Terminar las pantallas administrativas de gestión de participantes, propuestas e invitaciones.
-- Implementar la interfaz de consulta de propuestas, emisión de votos y resultados agregados.
-- Ejecutar pruebas de extremo a extremo en producción.
+## CSV de participantes
+
+La importación y exportación del directorio usan cuatro campos separados:
+1. Primer nombre
+2. Segundo nombre
+3. Primer apellido
+4. Segundo apellido
+
+También requieren correo y grupo. El archivo debe estar guardado como CSV UTF-8. Los grupos se validan contra la lista permitida y la Ñ se conserva. Los CSV antiguos que no incluyan los cuatro campos de nombres deben completarse antes de importarlos; el sistema no inventa nombres faltantes.
 
 ## Desarrollo local
 
 Requiere Node.js 22.12 o superior.
 
-```bash
+```powershell
 npm.cmd install
 npm.cmd run dev
 ```
