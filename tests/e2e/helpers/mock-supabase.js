@@ -35,6 +35,16 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     if(request.method()==="POST"&&url.pathname==="/rest/v1/rpc/claim_admin_invite"){
       await route.fulfill({status:204,body:""});return;
     }
+    if(request.method()==="POST"&&url.pathname==="/rest/v1/participants"){
+      const body=request.postDataJSON()||[];
+      const rows=Array.isArray(body)?body:[body];
+      data.participants.push(...rows.map((row,index)=>({
+        id:"00000000-0000-4000-8000-"+String(1000+index+data.participants.length).padStart(12,"0"),
+        ...row,created_at:"2026-01-06T12:00:00Z"
+      })));
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify(rows)});
+      return;
+    }
     if(request.method()==="POST"&&url.pathname.startsWith("/rest/v1/rpc/")){
       const name=table;
       const body=request.postDataJSON()||{};

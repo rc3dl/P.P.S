@@ -148,3 +148,100 @@ test("Owner can review and open a proposal after approval", async ({ page }) => 
   await expect(page.getByText("Abierta / Publicada", { exact: true })).toBeVisible();
   expect(mock.rpcCalls.some(call => call.name === "set_proposal_status" && call.body.p_status === "open")).toBe(true);
 });
+
+
+test("Co-owner can correct a participant profile without changing email or activation", async ({ page }) => {
+  const staffParticipant = {
+    ...participant,
+    id: "00000000-0000-4000-8000-000000000502",
+    user_id: null,
+    email: "managed-student@example.test",
+    academic_year: null,
+  };
+  const mock = await mockSupabase(page, {
+    role: "coowner",
+    userId: staffId,
+    fixtures: { participants: [staffParticipant] },
+  });
+  await seedSupabaseSession(page, { userId: staffId, email: "coowner-fixture@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("dialog", { name: "Bienvenido a P.P.S." })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Cerrar tutorial" }).click();
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Participantes" }).click();
+
+  await page.getByRole("button", { name: "Editar participante" }).click();
+  const editDialog = page.getByRole("dialog", { name: "Modificar participante" });
+  await expect(editDialog).toBeVisible();
+  await expect(editDialog.getByLabel("Correo vinculado")).toHaveValue("managed-student@example.test");
+  await expect(editDialog.getByLabel("Correo vinculado")).toBeDisabled();
+  await expect(editDialog.getByLabel("Participante activo y habilitado")).toHaveCount(0);
+
+  await editDialog.getByLabel("Primer nombre").fill("María Elena");
+  await editDialog.getByLabel("Grado / año").selectOption("12°");
+  await editDialog.getByLabel("Grupo").selectOption("Ñ");
+  await editDialog.getByRole("button", { name: "Guardar cambios" }).click();
+
+  expect(mock.rpcCalls.some(call =>
+    call.name === "update_participant_profile" &&
+    call.body.p_first_name === "María Elena" &&
+    call.body.p_group_name === "Ñ" &&
+    call.body.p_is_active === null &&
+    !("p_email" in call.body)
+  )).toBe(true);
+  await expect(page.getByText("Perfil del participante actualizado y registrado.")).toBeVisible();
+});
+
+test("CSV import shows a preview before adding new participants", async ({ page }) => {
+  const mock = await mockSupabase(page, { role: "owner", userId: staffId });
+  await seedSupabaseSession(page, { userId: staffId, email: "owner-fixture@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("navigation", { name: "Navegación administrativa" })
+    .getByRole("button", { name: "Participantes" }).click();
+
+  const csv = [
+    "primer_nombre,segundo_nombre,primer_apellido,segundo_apellido,correo,grado,grupo",
+    "Lucía,María,Gómez,Ruiz,lucia.fixture@example.test,12°,Ñ",
+  ].join("\\n");
+  await page.locator('input[type="file"][accept*=".csv"]').setInputFiles({
+    name: "participantes.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv, "utf8"),
+  });
+  const preview = page.getByRole("dialog", { name: "Vista previa de participantes" });
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("Lucía María Gómez Ruiz");
+  await expect(preview).toContainText("12°");
+  await expect(preview).toContainText("Ñ");
+  expect(mock.requests.some(request => request.method === "POST" && request.path === "/rest/v1/participants")).toBe(false);
+
+  await preview.getByRole("button", { name: "Confirmar importación" }).click();
+  await expect(page.getByText("Se importaron 1 participantes.")).toBeVisible();
+  expect(mock.requests.some(request => request.method === "POST" && request.path === "/rest/v1/participants")).toBe(true);
+});
+
+test("CSV import refuses an email that already exists", async ({ page }) => {
+  const existing = { ...participant, email: "duplicate.fixture@example.test" };
+  const mock = await mockSupabase(page, {
+    role: "owner",
+    userId: staffId,
+    fixtures: { participants: [existing] },
+  });
+  await seedSupabaseSession(page, { userId: staffId, email: "owner-fixture@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await page.getByRole("navigation", { name: "Navegación administrativa" })
+    .getByRole("button", { name: "Participantes" }).click();
+
+  const csv = [
+    "primer_nombre,segundo_nombre,primer_apellido,segundo_apellido,correo,grado,grupo",
+    "Otra,Ana,Gómez,Ruiz,duplicate.fixture@example.test,12°,A",
+  ].join("\\n");
+  await page.locator('input[type="file"][accept*=".csv"]').setInputFiles({
+    name: "duplicado.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv, "utf8"),
+  });
+  await expect(page.getByText(/ya existe en el directorio/i)).toBeVisible();
+  expect(mock.requests.some(request => request.method === "POST" && request.path === "/rest/v1/participants")).toBe(false);
+});

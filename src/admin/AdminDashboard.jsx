@@ -269,7 +269,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [tutorialStep, setTutorialStep] = useState(0);
   const [inviteDraft, setInviteDraft] = useState({ email: "", role: "admin" });
   const modalRestoreFocus = useRef(null);
-  const modalOpen = Boolean(participantEditor || proposalEditor);
+  const modalOpen = Boolean(participantEditor || proposalEditor || pendingImportRows);
 
   useEffect(() => {
     if (!modalOpen) return undefined;
@@ -287,6 +287,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         event.preventDefault();
         setParticipantEditor(null);
         setProposalEditor(null);
+        setPendingImportRows(null);
         return;
       }
       if (event.key !== "Tab") return;
