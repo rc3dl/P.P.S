@@ -52,6 +52,57 @@ begin
     raise exception 'Single institutional Admin indexes are missing';
   end if;
 
+  if has_schema_privilege('anon', 'private', 'USAGE')
+     or has_function_privilege('anon', 'private.has_any_role(public.app_role[])', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.audit_row_change()', 'EXECUTE') then
+    raise exception 'Private schema or trigger helper execution is too broadly granted';
+  end if;
+
+  if has_column_privilege('anon', 'public.voting_proposals', 'review_note', 'SELECT')
+     or has_column_privilege('anon', 'public.voting_proposals', 'reviewed_by', 'SELECT')
+     or has_column_privilege('authenticated', 'public.voting_proposals', 'reviewed_by', 'SELECT') then
+    raise exception 'Private proposal review metadata is exposed through table grants';
+  end if;
+
+  if has_table_privilege('authenticated', 'public.voting_proposals', 'INSERT')
+     or has_table_privilege('authenticated', 'public.voting_options', 'INSERT')
+     or has_column_privilege('authenticated', 'public.voting_proposals', 'status', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.voting_proposals', 'review_note', 'UPDATE')
+     or not has_column_privilege('authenticated', 'public.voting_proposals', 'results_published', 'UPDATE') then
+    raise exception 'Proposal/option writes must use the guarded lifecycle RPCs';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.voting_proposals'::regclass
+      and conname = 'voting_proposals_public_states_have_no_review_note'
+      and convalidated
+  ) or not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.voting_proposals'::regclass
+      and tgname = 'guard_proposal_results_publication'
+      and not tgisinternal
+  ) then
+    raise exception 'Public proposal review-note and results-publication guards are missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Staff can delete proposal images in own folder'
+      and cmd = 'DELETE'
+      and roles @> array['authenticated']::name[]
+  ) then
+    raise exception 'Staff-owned proposal image cleanup policy is missing';
+  end if;
+
+  if has_table_privilege('anon', 'public.registration_requests', 'SELECT')
+     or has_table_privilege('authenticated', 'public.registration_requests', 'SELECT')
+     or has_table_privilege('authenticated', 'public.registration_requests', 'INSERT') then
+    raise exception 'Archived registration request records must remain inaccessible through the Data API';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.voting_proposals'::regclass
