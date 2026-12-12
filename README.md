@@ -90,7 +90,7 @@ Para el modo interactivo:
 npm.cmd run test:e2e:ui
 ```
 
-La suite comprueba Resultados en 1440×900, 390×844 y 320×700; navega entre Prendas, Nombres e Ideas libres; valida el conteo que corresponde a los datos publicados que devuelve Supabase; detecta errores de consola, excepciones y solicitudes fallidas; y comprueba las preferencias de movimiento reducido y la animación reversible de scroll.
+La suite comprueba Resultados en 1440×900, 390×844 y 320×700; navega entre Prendas, Nombres e Ideas libres; valida el conteo que corresponde a los datos publicados que devuelve Supabase; detecta errores de consola, excepciones y solicitudes fallidas; y comprueba las preferencias de movimiento reducido y la animación reversible de scroll. También recorre la navegación pública Inicio → Votaciones → Resultados → Inicio en escritorio y móvil, y comprueba la validación nativa de los formularios de acceso estudiantil y administrativo sin enviar OTP ni iniciar sesión.
 
 Las capturas reales de Chromium se guardan en artifacts/screenshots/. El informe HTML y las trazas de fallos se generan en playwright-report/ y test-results/.
 
