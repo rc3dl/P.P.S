@@ -27,7 +27,7 @@ test("small graph supports load, search, filter, selection, path, impact and dif
  await expect(page.locator(".metric-row > div:first-child strong")).toHaveText("14");
   await expect(page.locator(".metric-row > div:nth-child(2) strong")).toHaveText("12");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("loadData");
- await expect(page.getByRole("button",{name:/loadData/})).toBeVisible();
+ await expect(page.locator(".node-row").filter({hasText:"loadData"})).toBeVisible();
  await page.locator(".node-row").filter({hasText:"loadData"}).click();
  await expect(page.getByText("demo:function:loadData")).toBeVisible();
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("");
@@ -49,7 +49,7 @@ test("large graph remains searchable and keeps its textual alternative",async({p
  await expect(page.locator(".metric-row > div:first-child strong")).toHaveText("1,201");
   await expect(page.locator(".metric-row > div:nth-child(2) strong")).toHaveText("1,200");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("component-1199");
- await expect(page.getByRole("button",{name:/component-1199/})).toBeVisible();
+ await expect(page.locator(".node-row").filter({hasText:"component-1199"})).toBeVisible();
  await page.locator(".node-row").filter({hasText:"component-1199"}).click();
  await expect(page.getByText("large:component:component-1199")).toBeVisible();
  expect(errors).toEqual([]);
@@ -59,9 +59,10 @@ test("keyboard focus, responsive layout and reduced motion are supported",async(
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.goto("/");
+ await expect(page.getByRole("heading",{name:"Graph Explorer"})).toBeVisible();
+ await expect(page.locator("#graph-search")).toBeVisible();
  await page.keyboard.press("Tab");
- const focused=page.locator(":focus");
- await expect(focused).toBeVisible();
+ await expect(page.locator("#graph-search")).toBeFocused();
  const media=await page.locator("body").evaluate(el=>getComputedStyle(el).fontFamily);
  expect(media).toContain("system-ui");
  await expect(page.locator('.node-list[aria-label="Alternativa textual del grafo"]')).toBeVisible();
