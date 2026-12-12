@@ -514,3 +514,107 @@
   .pps-toolbar-actions{width:100%}
   .pps-toolbar-actions select{flex:1;max-width:none}
 }
+
+
+/* Mobile table layouts: keep every critical field visible without sideways scrolling. */
+@media(max-width:560px){
+  .pps-admin-topbar>div:first-child span{display:none}
+
+  .pps-table-wrap:has(.pps-participants-table),
+  .pps-table-wrap:has(.pps-votes-table){
+    overflow:visible;
+    border:0;
+    border-radius:0;
+    background:transparent;
+  }
+
+  .pps-participants-table,
+  .pps-votes-table{
+    display:block;
+    width:100%;
+    min-width:0;
+    border-collapse:separate;
+    border-spacing:0;
+    background:transparent;
+  }
+  .pps-participants-table thead,
+  .pps-votes-table thead{display:none}
+  .pps-participants-table tbody,
+  .pps-votes-table tbody{
+    display:grid;
+    gap:9px;
+    padding:1px;
+  }
+  .pps-participants-table tbody tr,
+  .pps-votes-table tbody tr{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:start;
+    gap:10px 13px;
+    padding:12px;
+    border:1px solid #E8ECF4;
+    border-radius:9px;
+    background:#fff;
+    box-shadow:0 4px 13px rgba(27,44,94,.035);
+  }
+  .pps-participants-table tbody td,
+  .pps-votes-table tbody td{
+    display:block;
+    min-width:0;
+    padding:0;
+    border:0;
+    color:#626F8D;
+    font-size:9px;
+    overflow-wrap:anywhere;
+  }
+  .pps-participants-table tbody td:first-child,
+  .pps-votes-table tbody td:first-child{
+    grid-column:1/-1;
+    padding-bottom:8px;
+    border-bottom:1px solid #EDF0F5;
+  }
+  .pps-participants-table tbody td:nth-child(2)::before,
+  .pps-participants-table tbody td:nth-child(3)::before,
+  .pps-participants-table tbody td:nth-child(4)::before,
+  .pps-votes-table tbody td:nth-child(2)::before,
+  .pps-votes-table tbody td:nth-child(3)::before,
+  .pps-votes-table tbody td:nth-child(4)::before{
+    display:block;
+    margin-bottom:5px;
+    color:#9AA3B5;
+    font:500 7px 'DM Mono',monospace;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .pps-participants-table tbody td:nth-child(2)::before{content:"Grupo"}
+  .pps-participants-table tbody td:nth-child(3)::before{content:"Cuenta"}
+  .pps-participants-table tbody td:nth-child(4)::before{content:"Estado"}
+  .pps-participants-table tbody td:nth-child(5){
+    grid-column:1/-1;
+    justify-self:end;
+    padding-top:7px;
+    border-top:1px solid #EDF0F5;
+  }
+  .pps-votes-table tbody td:nth-child(2)::before{content:"Categoría"}
+  .pps-votes-table tbody td:nth-child(3)::before{content:"Propuesta"}
+  .pps-votes-table tbody td:nth-child(4)::before{content:"Fecha del voto"}
+  .pps-votes-table tbody td:nth-child(5){
+    grid-column:1/-1;
+    justify-self:end;
+    padding-top:7px;
+    border-top:1px solid #EDF0F5;
+  }
+  .pps-participants-table tbody tr:has(td[colspan]),
+  .pps-votes-table tbody tr:has(td[colspan]){display:block}
+  .pps-participants-table tbody td[colspan],
+  .pps-votes-table tbody td[colspan]{display:block;padding:0}
+  .pps-participants-table .pps-person-cell,
+  .pps-votes-table .pps-person-cell{gap:4px}
+  .pps-participants-table .pps-person-cell strong,
+  .pps-votes-table .pps-person-cell strong{font-size:10px}
+  .pps-participants-table .pps-person-cell small,
+  .pps-votes-table .pps-person-cell small{overflow-wrap:anywhere}
+}
+
+.pps-audit-list>article>div{min-width:0}
+.pps-audit-list>article>div small{display:block;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
