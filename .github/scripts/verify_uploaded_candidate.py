@@ -14,6 +14,11 @@ from verify_candidate_archive import verify_archive
 MAX_PAGES=1000
 
 
+def download(url, token, target):
+    """Compatibility wrapper retained for the existing signed-redirect security tests."""
+    download_artifact_to(url, token, target, timeout=180)
+
+
 def github_json(url, token):
     request=urllib.request.Request(url,headers={
         "Accept":"application/vnd.github+json",

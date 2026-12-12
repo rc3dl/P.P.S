@@ -386,7 +386,7 @@ def main():
                 raise ValueError("candidate manifest SHA does not match verification report")
             if manifest_values.get("candidate_artifact_id")!=str(artifact_id):
                 raise ValueError("candidate artifact ID in manifest differs from verification report")
-            if report.get("source_app_build",{}).get("attempt")!=jobs["app-quality"].get("run_attempt"):
+            if source_build.get("run_attempt")!=jobs["app-quality"].get("run_attempt"):
                 raise ValueError("candidate source dist was not produced by the selected app-quality attempt")
             candidate_stage=Path(tempfile.mkdtemp(prefix="pps-pages-candidate-stage-"))
             candidate_zip=candidate_stage/"candidate.zip"

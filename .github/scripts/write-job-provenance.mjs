@@ -47,7 +47,7 @@ const artifactName=option("--artifact-name");
 const suite=process.env.PPS_SUITE||"full";
 if(!root||!role||!artifactName||!jobKey)throw new Error("Usage: write-job-provenance.mjs --root DIR --role ROLE --artifact-name NAME");
 const stat=fs.lstatSync(root);
-if(stat.isSymbolicLink()||!stat.isDirectory())throw new Error("Provenance root must be a real directory");
+if(stat.isSymbolicLink()||!stat.isDirectory()||fs.realpathSync(root)!==root)throw new Error("Provenance root must be a real, non-symlink directory path");
 const jobs=await apiJobs();
 const matches=jobs.filter(job=>job.name===jobKey);
 if(matches.length!==1)throw new Error("Expected one current-attempt job named "+jobKey+"; found "+matches.length);
