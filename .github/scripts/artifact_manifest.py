@@ -16,7 +16,7 @@ def digest(path):
             h.update(chunk)
     return h.hexdigest()
 
-def create(root, sha, run_id, run_number):
+def create(root, sha, run_id, run_number, run_attempt):
     root = Path(root)
     if not (root / "index.html").is_file():
         raise SystemExit("BLOCKED: dist/index.html is missing")
@@ -33,6 +33,7 @@ def create(root, sha, run_id, run_number):
         "commit_sha": sha,
         "run_id": int(run_id),
         "run_number": int(run_number),
+        "run_attempt": int(run_attempt),
         "files": files,
     }
     target = root / MANIFEST
@@ -40,7 +41,7 @@ def create(root, sha, run_id, run_number):
     print("MANIFEST_SHA256=" + digest(target))
     print("MANIFEST_FILES=" + str(len(files)))
 
-def verify(root, sha, run_id, expected_manifest_sha):
+def verify(root, sha, run_id, run_attempt, expected_manifest_sha):
     root = Path(root)
     target = root / MANIFEST
     if not target.is_file():
@@ -49,7 +50,7 @@ def verify(root, sha, run_id, expected_manifest_sha):
     if actual_manifest_sha != expected_manifest_sha:
         raise SystemExit("BLOCKED: candidate manifest SHA-256 does not match the approved digest")
     document = json.loads(target.read_text(encoding="utf-8"))
-    if document.get("schema") != 1 or document.get("commit_sha") != sha or int(document.get("run_id", -1)) != int(run_id):
+    if document.get("schema") != 1 or document.get("commit_sha") != sha or int(document.get("run_id", -1)) != int(run_id) or int(document.get("run_attempt", -1)) != int(run_attempt):
         raise SystemExit("BLOCKED: candidate manifest identity does not match the approved SHA and audit run")
     expected = document.get("files")
     if not isinstance(expected, dict) or "index.html" not in expected:
@@ -81,13 +82,13 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("create")
     c.add_argument("--root", required=True); c.add_argument("--sha", required=True)
-    c.add_argument("--run-id", required=True); c.add_argument("--run-number", required=True)
+    c.add_argument("--run-id", required=True); c.add_argument("--run-number", required=True); c.add_argument("--run-attempt", required=True)
     v = sub.add_parser("verify")
     v.add_argument("--root", required=True); v.add_argument("--sha", required=True)
-    v.add_argument("--run-id", required=True); v.add_argument("--manifest-sha256", required=True)
+    v.add_argument("--run-id", required=True); v.add_argument("--run-attempt", required=True); v.add_argument("--manifest-sha256", required=True)
     args = parser.parse_args()
-    if args.command == "create": create(args.root, args.sha, args.run_id, args.run_number)
-    else: verify(args.root, args.sha, args.run_id, args.manifest_sha256)
+    if args.command == "create": create(args.root, args.sha, args.run_id, args.run_number, args.run_attempt)
+    else: verify(args.root, args.sha, args.run_id, args.run_attempt, args.manifest_sha256)
 
 if __name__ == "__main__":
     main()

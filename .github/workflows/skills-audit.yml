@@ -146,7 +146,7 @@ jobs:
         if: success()
         run: |
           set -euo pipefail
-          python3 .github/scripts/artifact_manifest.py create --root dist --sha "${GITHUB_SHA}" --run-id "${GITHUB_RUN_ID}" --run-number "${GITHUB_RUN_NUMBER}" | tee artifacts/skills-audit/pages-artifact-manifest.txt
+          python3 .github/scripts/artifact_manifest.py create --root dist --sha "${GITHUB_SHA}" --run-id "${GITHUB_RUN_ID}" --run-number "${GITHUB_RUN_NUMBER}" --run-attempt "${GITHUB_RUN_ATTEMPT}" | tee artifacts/skills-audit/pages-artifact-manifest.txt
 
       - name: Preserve the exact tested build for an approved later deployment
         if: success()

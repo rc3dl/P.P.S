@@ -22,7 +22,7 @@ class ApprovalGateTests(unittest.TestCase):
         self.sha="a"*40
         self.run={"id":123456,"name":"P.P.S Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
                   "head_sha":self.sha,"head_branch":"main","event":"push","status":"completed","conclusion":"success",
-                  "updated_at":"2026-12-12T10:00:00Z","run_number":9}
+                  "updated_at":"2026-12-12T10:00:00Z","run_number":9,"run_attempt":1}
         self.payload=gate.sample_payload(self.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
         self.evidence_zip=self.make_evidence_zip()
         self.artifacts=[
@@ -39,9 +39,10 @@ class ApprovalGateTests(unittest.TestCase):
             "candidate_archive_verified=true",
             "candidate_verified_sha="+self.sha,
             "candidate_verified_run_id=123456",
+            "candidate_verified_run_attempt=1",
         ])+"\n"
         report={"schema":1,"status":"verified","repository":"rc3dl/P.P.S","commit_sha":self.sha,
-                "audit_run_id":123456,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
+                "audit_run_id":123456,"audit_run_attempt":1,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
                 "artifact_digest":self.payload["candidate_artifact_digest"],"manifest_sha256":self.payload["manifest_sha256"]}
         stream=io.BytesIO()
         with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
@@ -120,6 +121,14 @@ class ApprovalGateTests(unittest.TestCase):
     def test_artifact_from_another_run_blocks(self):
         wrong_run=dict(self.run,run_number=10)
         self.assertTrue(gate.validate_remote_evidence(self.payload,wrong_run,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_wrong_audit_run_id_blocks(self):
+        wrong_run=dict(self.run,id=123457)
+        self.assertTrue(gate.validate_remote_evidence(self.payload,wrong_run,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_wrong_audit_run_attempt_blocks(self):
+        wrong_run=dict(self.run,run_attempt=2)
+        self.assertTrue(gate.validate_evidence_packet(self.payload,wrong_run,self.artifacts,self.evidence_zip))
 
     def test_malformed_approval_json_is_rejected(self):
         with self.assertRaises(Exception):

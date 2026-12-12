@@ -41,7 +41,7 @@ def safe_members(archive):
     return members
 
 
-def verify_archive(archive_path, expected_digest, sha, run_id, manifest_sha, destination):
+def verify_archive(archive_path, expected_digest, sha, run_id, run_attempt, manifest_sha, destination):
     archive_path = Path(archive_path)
     actual_digest = "sha256:" + sha256(archive_path)
     if actual_digest != expected_digest:
@@ -66,7 +66,7 @@ def verify_archive(archive_path, expected_digest, sha, run_id, manifest_sha, des
                         if not chunk:
                             break
                         output.write(chunk)
-    verify_manifest(destination, sha, run_id, manifest_sha)
+    verify_manifest(destination, sha, run_id, run_attempt, manifest_sha)
     print("PASS: candidate ZIP digest, SHA, audit run, manifest and all extracted files match")
 
 
@@ -76,10 +76,11 @@ def main():
     parser.add_argument("--artifact-digest", required=True)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--run-id", required=True, type=int)
+    parser.add_argument("--run-attempt", required=True, type=int)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--destination", required=True)
     args = parser.parse_args()
-    verify_archive(args.archive, args.artifact_digest, args.sha, args.run_id, args.manifest_sha256, args.destination)
+    verify_archive(args.archive, args.artifact_digest, args.sha, args.run_id, args.run_attempt, args.manifest_sha256, args.destination)
 
 
 if __name__ == "__main__":

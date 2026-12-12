@@ -38,7 +38,8 @@ class CandidateArchiveTests(unittest.TestCase):
         (self.dist/"assets"/"app.js").write_text("console.log('candidate')",encoding="utf-8")
         self.sha="a"*40
         self.run_id=123456
-        manifest.create(self.dist,self.sha,self.run_id,54)
+        self.run_attempt=2
+        manifest.create(self.dist,self.sha,self.run_id,54,self.run_attempt)
         self.manifest_sha=manifest.digest(self.dist/manifest.MANIFEST)
         self.archive=self.root/"candidate.zip"
         self.write_zip(self.archive,self.dist)
@@ -159,20 +160,24 @@ class CandidateArchiveTests(unittest.TestCase):
                 artifact_download.open_artifact_download("https://api.github.com/repos/example/repo/actions/artifacts/7/zip","fixture-token")
 
     def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
-        candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)
+        candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
         self.assertTrue((self.destination/".nojekyll").is_file())
 
     def test_wrong_zip_digest_is_rejected(self):
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(self.archive,"sha256:"+"0"*64,self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(self.archive,"sha256:"+"0"*64,self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_wrong_sha_is_rejected(self):
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(self.archive,self.artifact_digest,"b"*40,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(self.archive,self.artifact_digest,"b"*40,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_wrong_audit_run_is_rejected(self):
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id+1,self.manifest_sha,self.destination)
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id+1,self.run_attempt,self.manifest_sha,self.destination)
+
+    def test_wrong_run_attempt_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt+1,self.manifest_sha,self.destination)
 
     def test_wrong_manifest_digest_is_rejected(self):
         with self.assertRaises(SystemExit):
@@ -183,21 +188,21 @@ class CandidateArchiveTests(unittest.TestCase):
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr("../escape.txt","bad")
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_zip_windows_path_traversal_is_rejected(self):
         bad=self.root/"windows-traversal.zip"
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr(r"..\\escape.txt","bad")
         with self.assertRaisesRegex(SystemExit,"unsafe ZIP entry path"):
-            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_zip_drive_path_is_rejected(self):
         bad=self.root/"drive-path.zip"
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr("C:/outside.txt","bad")
         with self.assertRaisesRegex(SystemExit,"unsafe ZIP entry path"):
-            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_zip_symbolic_link_is_rejected(self):
         bad=self.root/"symlink.zip"
@@ -207,7 +212,7 @@ class CandidateArchiveTests(unittest.TestCase):
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr(info,"../outside.txt")
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
     def test_modified_archive_content_is_rejected(self):
         bad=self.root/"tampered.zip"
@@ -220,7 +225,7 @@ class CandidateArchiveTests(unittest.TestCase):
                     archive.writestr(path.relative_to(self.dist).as_posix(),data)
             archive.writestr(manifest.MANIFEST,(self.dist/manifest.MANIFEST).read_bytes())
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

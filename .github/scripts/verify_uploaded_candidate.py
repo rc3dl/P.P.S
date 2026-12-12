@@ -43,6 +43,7 @@ def main():
     repo=os.environ["GITHUB_REPOSITORY"]
     run_id=os.environ["GITHUB_RUN_ID"]
     run_number=os.environ["GITHUB_RUN_NUMBER"]
+    run_attempt=os.environ["GITHUB_RUN_ATTEMPT"]
     sha=os.environ["GITHUB_SHA"]
     token=os.environ["GITHUB_TOKEN"]
     evidence=Path("artifacts/skills-audit/pages-artifact-manifest.txt").read_text(encoding="utf-8")
@@ -65,17 +66,18 @@ def main():
         archive=Path(temp)/"candidate.zip"
         extracted=Path(temp)/"extracted"
         download(artifact["archive_download_url"],token,archive)
-        verify_archive(archive,digest,sha,int(run_id),manifest_sha,extracted)
+        verify_archive(archive,digest,sha,int(run_id),int(run_attempt),manifest_sha,extracted)
     values["candidate_artifact_digest"]=digest
     values["candidate_artifact_id"]=str(artifact["id"])
     values["candidate_archive_verified"]="true"
     values["candidate_verified_sha"]=sha
     values["candidate_verified_run_id"]=run_id
+    values["candidate_verified_run_attempt"]=run_attempt
     Path("artifacts/skills-audit/pages-artifact-manifest.txt").write_text(
         "\n".join(key+"="+value for key,value in values.items())+"\n",encoding="utf-8")
     report={
         "schema":1,"status":"verified","repository":repo,"commit_sha":sha,
-        "audit_run_id":int(run_id),"artifact_id":artifact["id"],"artifact_name":expected_name,
+        "audit_run_id":int(run_id),"audit_run_attempt":int(run_attempt),"artifact_id":artifact["id"],"artifact_name":expected_name,
         "artifact_digest":digest,"manifest_sha256":manifest_sha,
         "verification":"ZIP digest, embedded manifest identity and every extracted file verified",
     }

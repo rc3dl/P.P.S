@@ -64,6 +64,7 @@ def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_crea
     try: run_id=int(payload["report"].rstrip("/").split("/")[-1])
     except Exception: return ["invalid report run URL"]
     if run.get("id")!=run_id: errors.append("report run ID mismatch")
+    if type(run.get("run_attempt")) is not int or run.get("run_attempt") < 1: errors.append("audit run attempt is missing or invalid")
     if run.get("head_sha")!=expected_sha: errors.append("audit run SHA mismatch")
     if run.get("head_branch")!="main": errors.append("audit run must be for main")
     if run.get("event") not in ("push","workflow_dispatch"): errors.append("unsupported audit event")
@@ -73,11 +74,9 @@ def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_crea
     if not any(a.get("name")==expected and not a.get("expired",False) for a in artifacts):
         errors.append("required audit evidence artifact is missing or expired")
     candidate_name="pps-pages-candidate-"+str(run.get("run_number"))
-    candidate=next((a for a in artifacts if a.get("name")==candidate_name and not a.get("expired",False)),None)
-    if candidate is None:
-        errors.append("tested Pages build artifact is missing or expired")
-    elif candidate.get("digest") != payload.get("candidate_artifact_digest"):
-        errors.append("tested Pages artifact digest does not match the owner-approved SHA-256 digest")
+    candidates=[a for a in artifacts if a.get("name")==candidate_name and not a.get("expired",False) and a.get("digest")==payload.get("candidate_artifact_digest")]
+    if not candidates:
+        errors.append("tested Pages build artifact with the approved digest is missing or expired")
     if not run.get("updated_at"): errors.append("audit run completion timestamp is missing")
     elif parse_time(comment_created_at)<=parse_time(run["updated_at"]): errors.append("approval comment predates audit completion")
     return errors
@@ -95,12 +94,10 @@ def download_artifact_bytes(url,token):
 def validate_evidence_packet(payload,run,artifacts,archive_bytes):
     errors=[]
     run_number=str(run.get("run_number"))
-    evidence=next((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+run_number and not a.get("expired")),None)
-    if evidence is None:
-        return ["required evidence artifact is missing or expired"]
     actual_digest="sha256:"+hashlib.sha256(archive_bytes).hexdigest()
-    if not evidence.get("digest") or evidence.get("digest")!=actual_digest:
-        errors.append("downloaded evidence ZIP digest does not match GitHub artifact metadata")
+    evidence_matches=[a for a in artifacts if a.get("name")=="pps-skills-evidence-"+run_number and not a.get("expired") and a.get("digest")==actual_digest]
+    if len(evidence_matches)!=1:
+        errors.append("downloaded evidence ZIP does not identify exactly one artifact for this audit run and attempt")
     try:
         with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
             names=archive.namelist()
@@ -122,19 +119,24 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
                 "candidate_archive_verified":"true",
                 "candidate_verified_sha":payload.get("commit_sha"),
                 "candidate_verified_run_id":str(run.get("id")),
+                "candidate_verified_run_attempt":str(run.get("run_attempt")),
             }
             for key,value in expected.items():
                 if values.get(key)!=value:
                     errors.append("evidence manifest value mismatch: "+key)
-            candidate=next((a for a in artifacts if a.get("name")=="pps-pages-candidate-"+run_number and not a.get("expired")),None)
-            if candidate and values.get("candidate_artifact_id")!=str(candidate.get("id")):
-                errors.append("evidence manifest candidate artifact ID mismatch")
+            expected_candidate_name="pps-pages-candidate-"+run_number
+            candidate_id=values.get("candidate_artifact_id")
+            candidate=next((a for a in artifacts if a.get("name")==expected_candidate_name and str(a.get("id"))==candidate_id and not a.get("expired")),None)
+            if candidate is None:
+                errors.append("evidence manifest candidate artifact ID does not identify an active candidate from this run")
+            elif candidate.get("digest")!=payload.get("candidate_artifact_digest"):
+                errors.append("evidence manifest candidate artifact digest differs from the approved digest")
             report=json.loads(archive.read(report_paths[0]).decode("utf-8"))
             expected_candidate_name="pps-pages-candidate-"+run_number
             candidate=next((a for a in artifacts if a.get("name")==expected_candidate_name and not a.get("expired",False)),None)
             if (report.get("schema")!=1 or report.get("status")!="verified" or
                 report.get("repository")!=REPO or report.get("commit_sha")!=payload.get("commit_sha") or
-                report.get("audit_run_id")!=run.get("id") or report.get("artifact_name")!=expected_candidate_name or
+                report.get("audit_run_id")!=run.get("id") or report.get("audit_run_attempt")!=run.get("run_attempt") or report.get("artifact_name")!=expected_candidate_name or
                 candidate is None or report.get("artifact_id")!=candidate.get("id")):
                 errors.append("candidate verification report is not bound to the approved repository, SHA, run and exact artifact")
             if report.get("artifact_digest")!=payload.get("candidate_artifact_digest") or report.get("manifest_sha256")!=payload.get("manifest_sha256"):
@@ -204,16 +206,19 @@ def main():
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)
         return 1
-    evidence=next((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+str(audit.get("run_number")) and not a.get("expired")),None)
-    if not evidence or not evidence.get("archive_download_url"):
-        print("BLOCKED: downloadable evidence artifact is missing",file=sys.stderr); return 1
-    try:
-        evidence_bytes=download_artifact_bytes(evidence["archive_download_url"],token)
-    except Exception as error:
-        print("BLOCKED: unable to download exact audit evidence artifact: "+str(error),file=sys.stderr); return 1
-    errors=validate_evidence_packet(payload,audit,artifacts,evidence_bytes)
-    if errors:
-        for error in errors: print("BLOCKED: "+error,file=sys.stderr)
+    evidence_candidates=sorted((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+str(audit.get("run_number")) and not a.get("expired") and a.get("archive_download_url")),key=lambda a:a.get("created_at",""),reverse=True)
+    verified_evidence=None
+    for evidence in evidence_candidates:
+        try:
+            evidence_bytes=download_artifact_bytes(evidence["archive_download_url"],token)
+        except Exception:
+            continue
+        evidence_errors=validate_evidence_packet(payload,audit,artifacts,evidence_bytes)
+        if not evidence_errors:
+            verified_evidence=evidence
+            break
+    if verified_evidence is None:
+        print("BLOCKED: no downloadable evidence artifact matches the current run attempt, candidate ID and approved digests",file=sys.stderr)
         return 1
     if args.github_output:
         with open(args.github_output,"a",encoding="utf-8") as output:

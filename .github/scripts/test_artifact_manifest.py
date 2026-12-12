@@ -18,14 +18,14 @@ class ArtifactManifestTests(unittest.TestCase):
         (self.root/".nojekyll").write_bytes(b"")
         (self.root/"assets"/"app.js").write_text("console.log('ok')",encoding="utf-8")
         self.sha="a"*40
-        manifest.create(self.root,self.sha,123456,9)
+        manifest.create(self.root,self.sha,123456,9,1)
         self.manifest_sha=manifest.digest(self.root/manifest.MANIFEST)
 
     def tearDown(self):
         self.temp.cleanup()
 
     def test_exact_candidate_verifies(self):
-        manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+        manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
     def test_tampered_file_is_rejected(self):
         (self.root/"assets"/"app.js").write_text("tampered",encoding="utf-8")
@@ -34,13 +34,17 @@ class ArtifactManifestTests(unittest.TestCase):
 
     def test_wrong_sha_or_run_is_rejected(self):
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,"b"*40,123456,self.manifest_sha)
+            manifest.verify(self.root,"b"*40,123456,1,self.manifest_sha)
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,999999,self.manifest_sha)
+            manifest.verify(self.root,self.sha,999999,1,self.manifest_sha)
+
+    def test_wrong_run_attempt_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,2,self.manifest_sha)
 
     def test_wrong_manifest_digest_is_rejected(self):
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,"0"*64)
+            manifest.verify(self.root,self.sha,123456,1,"0"*64)
 
     def test_extra_file_is_rejected(self):
         (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")
@@ -59,7 +63,7 @@ class ArtifactManifestTests(unittest.TestCase):
         data["files"]["../outside.txt"]={"sha256":"0"*64,"bytes":0}
         target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,manifest.digest(target))
+            manifest.verify(self.root,self.sha,123456,1,manifest.digest(target))
 
     def test_missing_hidden_file_is_rejected(self):
         (self.root/".nojekyll").unlink()
