@@ -46,3 +46,10 @@ A successful build writes graph JSON, versioned schema, snapshot, provenance, in
 Builder identity maps and adjacency indexes keep graph insertion and traversal work linear in the number of nodes and edges for the core operations. Transitive dependencies use an iterative depth-first traversal; shortest paths and impact use queue-cursor breadth-first traversal; cycle checks use iterative Kahn processing rather than recursive DFS.
 
 The P.P.S adapter distinguishes observed filesystem/code structure from inferred route-to-capability hints. A test-suite name match is a weak relation, not verified coverage. Git provenance is a bounded 20-commit observation, not a complete repository history unless the adapter can establish that the complete visible history fits inside that limit.
+
+
+## Execution Engine
+
+`core/execution.mjs` provides a declarative, extensible query execution registry. Plans contain explicit step IDs, registered read-only tool IDs, validated JSON inputs and step prerequisites. Each step records graph nodes, relationship IDs and source paths that support the request. Unknown tools, invalid inputs, missing graph references, dependency cycles and stale graph digests are rejected or reported as blocked; dependent work is skipped if a prerequisite does not complete.
+
+The engine executes only built-in or explicitly registered read-only handlers. It never invokes shell commands, evaluates discovered source files, or dynamically imports tools from the graph. Plan digests bind the ordered step inputs and graph identity; completed results receive SHA-256 digests. These hashes provide integrity and traceability, not a human signature or approval.

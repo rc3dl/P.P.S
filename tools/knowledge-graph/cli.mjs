@@ -9,6 +9,7 @@ import { analyzeImpact } from "./core/impact.mjs";
 import { evolutionSignals } from "./core/evolution.mjs";
 import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation,directConnections,testsFor,artifactsProducedBy,evidenceForRelation } from "./core/query.mjs";
 import { ppsAdapter } from "./adapters/pps.mjs";
+import { ExecutionEngine } from "./core/execution.mjs";
 import { createGenericRepositoryAdapter } from "./adapters/generic.mjs";
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../");
@@ -71,6 +72,23 @@ async function query(options){
   if(options.action==="node")return print({node:getNode(graph,id),edges:graph.edges.filter(e=>e.from===id||e.to===id)});
   throw new Error("query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented required");
 }
+async function planExecution(options){
+  if(!options.request)throw new Error("plan requires --request requests.json");
+  const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
+  const requests=await readJson(path.resolve(options.request));
+  const plan=new ExecutionEngine(graph).plan(Array.isArray(requests)?requests:requests.steps);
+  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(plan,null,2)+"\\n","utf8");
+  print(plan);
+}
+async function executePlan(options){
+  if(!options.plan)throw new Error("execute requires --plan plan.json");
+  const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
+  const plan=await readJson(path.resolve(options.plan));
+  const result=await new ExecutionEngine(graph).execute(plan);
+  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(result,null,2)+"\\n","utf8");
+  print(result);
+  if(!result.summary.ok)process.exitCode=1;
+}
 async function impact(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
   const changed=String(options.changed||"").split(",").filter(Boolean);
@@ -91,6 +109,8 @@ const args=parseArgs(process.argv.slice(2)),command=args._[0];
 try{
   if(command==="build")await build(args);
   else if(command==="query")await query(args);
+  else if(command==="plan")await planExecution(args);
+  else if(command==="execute")await executePlan(args);
   else if(command==="impact")await impact(args);
   else if(command==="diff")await diff(args);
   else if(command==="serve")await serve(args);
