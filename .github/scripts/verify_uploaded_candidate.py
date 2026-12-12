@@ -70,14 +70,14 @@ def main():
     values["candidate_verified_sha"]=sha
     values["candidate_verified_run_id"]=run_id
     Path("artifacts/skills-audit/pages-artifact-manifest.txt").write_text(
-        "\\n".join(key+"="+value for key,value in values.items())+"\\n",encoding="utf-8")
+        "\n".join(key+"="+value for key,value in values.items())+"\n",encoding="utf-8")
     report={
         "schema":1,"status":"verified","repository":repo,"commit_sha":sha,
         "audit_run_id":int(run_id),"artifact_id":artifact["id"],"artifact_name":expected_name,
         "artifact_digest":digest,"manifest_sha256":manifest_sha,
         "verification":"ZIP digest, embedded manifest identity and every extracted file verified",
     }
-    Path("artifacts/skills-audit/candidate-verification.json").write_text(json.dumps(report,indent=2)+"\\n",encoding="utf-8")
+    Path("artifacts/skills-audit/candidate-verification.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print("PASS: GitHub candidate artifact independently downloaded and verified: "+digest)
 
 
