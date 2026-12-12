@@ -146,6 +146,34 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
   }
 });
 
+test("Public section navigation keeps a 44px mobile hit area on voting and results", async ({ page }) => {
+  for (const width of [390, 320]) {
+    for (const route of ["#votaciones", "#resultados"]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+
+      const navigation = page.locator(".public-page-nav");
+      await expect(navigation).toBeVisible();
+      const buttons = navigation.locator("button");
+      await expect(buttons).toHaveCount(3);
+
+      for (let index = 0; index < 3; index++) {
+        const size = await buttons.nth(index).evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        });
+        expect(size.height, route + " button " + index + " at " + width + "px")
+          .toBeGreaterThanOrEqual(44);
+      }
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(overflow, route + " must not overflow at " + width + "px").toBe(false);
+    }
+  }
+});
+
 test("Historical report contrast failures are corrected on the measured surfaces", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });

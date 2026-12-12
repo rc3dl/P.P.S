@@ -3498,7 +3498,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     margin-bottom:20px;
   }
   .pps-results-banner .public-page-nav button{
-    min-height:36px;
+    min-height:45px;
     padding:0 10px;
     font-size:10px;
   }
