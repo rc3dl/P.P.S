@@ -786,7 +786,7 @@ function Home({
           <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
         </div>
         <div className="public-hub-grid">
-          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "nombre")}>
+          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "prenda")}>
             <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>
             <span className="public-hub-copy">
               <small>01 · VESTUARIO</small>
@@ -795,7 +795,7 @@ function Home({
             </span>
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
-          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones", "libre")}>
+          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones", "nombre")}>
             <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>
             <span className="public-hub-copy">
               <small>02 · IDENTIDAD</small>
@@ -804,7 +804,7 @@ function Home({
             </span>
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
-          <button className="public-hub-card public-hub-card-libre" type="button" onClick={() => onNavigate("votaciones")}>
+          <button className="public-hub-card public-hub-card-libre" type="button" onClick={() => onNavigate("votaciones", "libre")}>
             <span className="public-hub-art public-hub-art-libre" aria-hidden="true"><i/><b/><em/><strong>✳</strong></span>
             <span className="public-hub-copy">
               <small>03 · IMAGINACIÓN</small>
