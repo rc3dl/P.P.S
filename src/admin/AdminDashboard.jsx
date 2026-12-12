@@ -699,33 +699,19 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (proposalDraft.category === "prenda" && proposalDraft.imageFile) {
         uploadedImage = await uploadProposalImage(proposalDraft.imageFile);
       }
-      const { data: inserted, error } = await supabase.from("voting_proposals").insert({
-        title: proposalDraft.title.trim(),
-        description: proposalDraft.description.trim(),
-        category: proposalDraft.category,
-        image_url: uploadedImage?.url || null,
-        status: "draft",
-        starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
-        ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
-        results_published: false,
-        created_by: authUser.id,
-      }).select("id").single();
-      if (error || !inserted) throw error || new Error("No se pudo crear la propuesta.");
-
-      // Una opción técnica mantiene el esquema de votos existente; visualmente la ficha es la propuesta completa.
-      const { error: optionError } = await supabase.from("voting_options").insert({
-        proposal_id: inserted.id,
-        label: "Voto por esta propuesta",
-        description: "",
-        sort_order: 0,
-        created_by: authUser.id,
+      const { data: inserted, error } = await supabase.rpc("create_proposal_with_option", {
+        p_title: proposalDraft.title.trim(),
+        p_description: proposalDraft.description.trim(),
+        p_category: proposalDraft.category,
+        p_image_url: uploadedImage?.url || null,
+        p_starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
+        p_ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
+        p_option_label: "Voto por esta propuesta",
       });
-      if (optionError) {
-        notify("error", "La propuesta quedó guardada, pero no se pudo preparar el registro de voto: " + optionError.message);
-      } else {
-        setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
-        notify("success", "Propuesta individual guardada como borrador. El propietario puede abrirla cuando esté lista.");
-      }
+      if (error || !inserted) throw error || new Error("No se pudo guardar el borrador.");
+      setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
+      setProposalPreviewOpen(false);
+      notify("success", "Borrador guardado. Todavía no está publicado ni visible para los estudiantes. Puedes enviarlo a revisión cuando esté listo.");
     } catch (error) {
       if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
       notify("error", error?.message || "No se pudo crear la propuesta.");
@@ -748,7 +734,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const updateProposal = async (event) => {
     event.preventDefault();
-    if (!isOwner || !proposalEditor) return;
+    if (!(isOwner || data.proposals.some((row) => row.id === proposalEditor.id && row.created_by === authUser.id)) || !proposalEditor) return;
     if (!proposalEditor.title.trim()) {
       notify("error", "El título de la propuesta no puede quedar vacío.");
       return;
@@ -771,7 +757,15 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         starts_at: proposalEditor.starts_at ? new Date(proposalEditor.starts_at).toISOString() : null,
         ends_at: proposalEditor.ends_at ? new Date(proposalEditor.ends_at).toISOString() : null,
       };
-      const { error } = await supabase.from("voting_proposals").update(patch).eq("id", proposalEditor.id);
+      const { error } = await supabase.rpc("update_proposal_draft", {
+        p_proposal_id: proposalEditor.id,
+        p_title: patch.title,
+        p_description: patch.description,
+        p_category: patch.category,
+        p_image_url: patch.image_url,
+        p_starts_at: patch.starts_at,
+        p_ends_at: patch.ends_at,
+      });
       if (error) throw error;
       notify("success", "Propuesta actualizada.");
       setProposalEditor(null);
@@ -786,6 +780,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const setProposalStatus = async (proposal, status) => {
     if (!isOwner) return;
+    if (status === "open" && proposal.status !== "approved" && proposal.status !== "closed") {
+      notify("error", "Solo se puede abrir una propuesta aprobada por Owner.");
+      return;
+    }
     if (status === "open") {
       const optionCount = data.options.filter((option) => option.proposal_id === proposal.id).length;
       if (optionCount < 1) { notify("error", "Esta propuesta todavía no tiene habilitado su registro de voto."); return; }
@@ -794,14 +792,56 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
     if (status === "closed" && !window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
     setBusy(true);
-    const statusUpdate = status === "open"
-      ? { status, results_published: false }
-      : { status };
-    const { error } = await supabase.from("voting_proposals").update(statusUpdate).eq("id", proposal.id);
+    const { error } = await supabase.rpc("set_proposal_status", {
+      p_proposal_id: proposal.id,
+      p_status: status,
+    });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", status === "open" ? "Votación abierta." : status === "closed" ? "Votación cerrada." : "Propuesta guardada como borrador."); refreshAll(true); }
+    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); }
   };
+  const submitProposalForReview = async (proposal) => {
+    if (!(isOwner || proposal.created_by === authUser.id) ||
+        !["draft", "changes_requested"].includes(proposal.status)) return;
+    if (!window.confirm("Enviar «" + proposal.title + "» al Owner para revisión? Todavía no será visible para los estudiantes.")) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("submit_proposal_for_review", { p_proposal_id: proposal.id });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else {
+      notify("success", "Propuesta enviada a revisión. El Owner debe aprobarla antes de abrirla.");
+      refreshAll(true);
+    }
+  };
+
+  const reviewProposal = async (proposal, decision) => {
+    if (!isOwner || proposal.status !== "pending_review") return;
+    let note = "";
+    if (decision !== "approved") {
+      note = window.prompt(decision === "rejected" ? "Indica el motivo del rechazo:" : "Indica qué debe corregirse:") || "";
+      if (!note.trim()) {
+        notify("error", "Añade un motivo para que el autor sepa qué debe corregir.");
+        return;
+      }
+    }
+    const labels = { approved: "aprobar", rejected: "rechazar", changes_requested: "devolver para cambios" };
+    if (!window.confirm("¿" + labels[decision] + " «" + proposal.title + "»?")) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("review_proposal", {
+      p_proposal_id: proposal.id,
+      p_decision: decision,
+      p_note: note.trim() || null,
+    });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else {
+      notify("success", decision === "approved" ? "Propuesta aprobada. Owner puede abrirla cuando esté lista." :
+        decision === "rejected" ? "Propuesta rechazada. El motivo quedó registrado." :
+        "Propuesta devuelta para cambios. El autor puede editarla y enviarla de nuevo.");
+      refreshAll(true);
+    }
+  };
+
   const togglePublished = async (proposal) => {
     if (!isOwner) return;
     if (!proposal.results_published && proposal.status !== "closed") {
@@ -1036,8 +1076,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-panel-heading">
           <div>
             <span className="pps-overline">NUEVA PROPUESTA</span>
-            <h2>Crear una propuesta</h2>
-            <p>Elige una categoría y prepara una ficha individual. Cada ficha tendrá su propio conteo de votos.</p>
+            <h2>Crear una propuesta en borrador</h2>
+            <p>Guardar conserva tu trabajo. La propuesta solo llegará a estudiantes cuando Owner la apruebe y abra.</p>
           </div>
           <span className="pps-panel-mark"><Glyph name="layers"/></span>
         </div>
@@ -1079,22 +1119,35 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
           </div>
           <div className="pps-proposal-form-foot">
-            <p><Glyph name="info" size={14}/> Cada estudiante puede apoyar una vez cada propuesta individual.</p>
-            <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar propuesta</button>
+            <p><Glyph name="info" size={14}/> Guardar crea un borrador privado. Subir una imagen no publica la propuesta.</p>
+            <button type="button" className="pps-secondary-button" onClick={() => setProposalPreviewOpen((value) => !value)} disabled={!proposalDraft.title.trim()}>{proposalPreviewOpen ? "Ocultar vista previa" : "Vista previa"}</button>
+            <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar borrador</button>
           </div>
+          {proposalPreviewOpen && (
+            <article className="pps-proposal-preview" aria-label="Vista previa de la propuesta">
+              <span className="pps-overline">VISTA PREVIA · AÚN NO PUBLICADA</span>
+              {proposalDraft.imagePreview && <img src={proposalDraft.imagePreview} alt="Vista previa del material de propuesta"/>}
+              <h3>{proposalDraft.title || "Título de la propuesta"}</h3>
+              <p>{proposalDraft.description || "Aquí aparecerá la descripción de la propuesta."}</p>
+              <small>Estado al guardar: Borrador · Requiere revisión del Owner</small>
+            </article>
+          )}
         </form>
       </section>
 
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap">
-          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Control total de publicación, calendario y cierre." : "Puedes añadir propuestas; las existentes permanecen en solo lectura."}</p></div>
+          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Revisa los borradores enviados, decide y abre las propuestas aprobadas." : "Gestiona tus borradores y envíalos al Owner para revisión. No se publican automáticamente."}</p></div>
           <div className="pps-toolbar-actions">
             <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
               <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
             </select>
             <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)} aria-label="Filtrar por estado">
-              <option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option>
+              <option value="all">Todos los estados</option>
+              <option value="draft">Borrador</option><option value="pending_review">En revisión</option>
+              <option value="changes_requested">Devuelta para cambios</option><option value="approved">Aprobada</option>
+              <option value="rejected">Rechazada</option><option value="open">Abierta / Publicada</option><option value="closed">Cerrada</option>
             </select>
           </div>
         </div>
@@ -1106,27 +1159,43 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <article className="pps-proposal-row" key={proposal.id}>
                 <div className="pps-proposal-row-main">
                   <div className="pps-proposal-row-heading">
-                    <span className={proposal.status === "open" ? "pps-status is-active" : proposal.status === "closed" ? "pps-status is-muted" : "pps-status is-draft"}><i/>{proposal.status === "open" ? "Abierta" : proposal.status === "closed" ? "Cerrada" : "Borrador"}</span>
+                    <span className={"pps-status " + (proposal.status === "open" ? "is-active" : proposal.status === "closed" || proposal.status === "rejected" ? "is-muted" : proposal.status === "pending_review" ? "is-pending" : proposal.status === "approved" ? "is-active" : "is-draft")}><i/>{({
+                      draft: "Borrador", pending_review: "En revisión", changes_requested: "Devuelta para cambios",
+                      approved: "Aprobada", rejected: "Rechazada", open: "Abierta / Publicada", closed: "Cerrada",
+                    })[proposal.status] || "Estado desconocido"}</span>
                     <span className={`pps-category-badge is-${proposal.category || "libre"}`}>{categoryLabel}</span>
                     {proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}
                   </div>
                   {proposal.image_url && <img className="pps-proposal-thumb" src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/>}
                   <h3>{proposal.title}</h3>
                   {proposal.description && <p>{proposal.description}</p>}
+                  {proposal.review_note && <p className="pps-proposal-review-note"><strong>Nota de revisión:</strong> {proposal.review_note}</p>}
+                  {proposal.status === "draft" && <p className="pps-proposal-status-help">Borrador privado. Todavía no está publicado ni visible para estudiantes.</p>}
+                  {proposal.status === "pending_review" && <p className="pps-proposal-status-help">En revisión del Owner. Enviar no publica la propuesta.</p>}
+                  {proposal.status === "approved" && <p className="pps-proposal-status-help">Aprobada por Owner; falta abrir la votación para hacerla visible.</p>}
                   <div className="pps-proposal-meta">
                     <span><Glyph name="vote" size={13}/>{moneylessNumber(proposalVotes)} votos en esta propuesta</span>
                     <span><Glyph name="calendar" size={13}/>{proposal.ends_at ? "Cierra " + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span>
                   </div>
                 </div>
                 <div className="pps-proposal-actions">
-                  {isOwner ? <>
+                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
                     <button type="button" className="pps-secondary-button" onClick={() => editProposal(proposal)}><Glyph name="edit" size={14}/> Editar</button>
-                    {proposal.status === "draft" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Abrir votación</button>}
-                    {proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
-                    {proposal.status === "closed" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Reabrir</button>}
-                    {proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
-                    {proposal.status === "draft" && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
-                  </> : <span className="pps-readonly-note"><Glyph name="lock" size={14}/> Solo lectura</span>}
+                  )}
+                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
+                    <button type="button" className="pps-primary-button" onClick={() => submitProposalForReview(proposal)} disabled={busy}>Enviar a revisión</button>
+                  )}
+                  {isOwner && proposal.status === "pending_review" && <>
+                    <button type="button" className="pps-primary-button" onClick={() => reviewProposal(proposal, "approved")} disabled={busy}>Aprobar</button>
+                    <button type="button" className="pps-secondary-button" onClick={() => reviewProposal(proposal, "changes_requested")} disabled={busy}>Devolver</button>
+                    <button type="button" className="pps-danger-light" onClick={() => reviewProposal(proposal, "rejected")} disabled={busy}>Rechazar</button>
+                  </>}
+                  {isOwner && proposal.status === "approved" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Aprobar y abrir</button>}
+                  {isOwner && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
+                  {isOwner && proposal.status === "closed" && !proposal.results_published && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Reabrir votación</button>}
+                  {isOwner && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
+                  {isOwner && proposal.status === "draft" && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
+                  {!isOwner && !["draft", "changes_requested"].includes(proposal.status) && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> {proposal.status === "pending_review" ? "Esperando al Owner" : "Solo consulta"}</span>}
                 </div>
               </article>
             );

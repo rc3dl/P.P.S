@@ -1026,3 +1026,21 @@
   outline:3px solid #2147A8;
   outline-offset:3px;
 }
+
+/* Co-owner onboarding and explicit proposal lifecycle */
+.pps-tutorial-modal{width:min(620px,calc(100vw - 28px));padding:28px;gap:18px}
+.pps-tutorial-modal>p{margin:0;color:#475675;font-size:13px;line-height:1.7}
+.pps-tutorial-progress{display:flex;gap:7px}
+.pps-tutorial-progress i{height:4px;flex:1;border-radius:999px;background:#e4e8f0}
+.pps-tutorial-progress i.is-active{background:#2846a5}
+.pps-tutorial-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.pps-tutorial-actions>div{display:flex;gap:8px;flex-wrap:wrap}
+.pps-tutorial-foot{font-size:11px!important;color:#7a8497!important}
+.pps-proposal-status-help{margin:7px 0 0!important;color:#6a748b!important;font-size:11px!important}
+.pps-proposal-review-note{margin:8px 0!important;padding:9px 11px;border-left:2px solid #d4af37;background:#fbfaf5;color:#465472;font-size:12px}
+.pps-proposal-preview{display:grid;gap:9px;margin-top:14px;padding:18px;border:1px dashed #b9c4da;border-radius:12px;background:#f8f9fc}
+.pps-proposal-preview h3{margin:0;color:#14244f}
+.pps-proposal-preview p{margin:0;color:#576681;white-space:pre-wrap}
+.pps-proposal-preview img{width:min(100%,360px);max-height:250px;object-fit:contain;border-radius:8px}
+.pps-proposal-preview small{color:#7a8497}
+@media(max-width:560px){.pps-tutorial-modal{padding:20px}.pps-tutorial-actions{align-items:stretch}.pps-tutorial-actions>div{width:100%;justify-content:space-between}}
