@@ -2,6 +2,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import "./AdminDashboard.css";
 
+const STUDENT_GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
+const GROUP_SET = new Set(STUDENT_GROUPS);
+
+function participantFullName(row) {
+  return [row?.first_name, row?.second_name, row?.last_name, row?.second_last_name]
+    .map((value) => String(value || "").trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
+function normaliseGroup(value) {
+  const raw = String(value || "").trim().toLocaleUpperCase("es");
+  const match = raw.match(/^(?:12\s*[°º]?\s*)?([A-YÑ])$/u);
+  const group = match?.[1] || raw;
+  return GROUP_SET.has(group) ? group : "";
+}
+
 const ROLE_LABELS = {
   owner: "Propietario",
   coowner: "Co-owner",
@@ -11,7 +28,6 @@ const ROLE_LABELS = {
 const NAV_ITEMS = [
   { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", roles: ["owner", "coowner", "admin"] },
   { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", roles: ["owner", "coowner", "admin"] },
-  { id: "requests", label: "Solicitudes", description: "Revisión de registros", icon: "inbox", roles: ["owner", "coowner", "admin"] },
   { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", roles: ["owner", "coowner", "admin"] },
   { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", roles: ["owner"] },
   { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", roles: ["owner", "coowner"] },
@@ -123,21 +139,35 @@ function parseParticipantCsv(source) {
   const lines = source.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
   if (lines.length < 2) throw new Error("El archivo necesita una fila de encabezados y al menos un participante.");
   const delimiter = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ";" : ",";
-  const headers = parseCsvLine(lines[0], delimiter).map((header) => header.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const headers = parseCsvLine(lines[0], delimiter)
+    .map((header) => header.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_"));
   const indexFor = (names) => headers.findIndex((header) => names.includes(header));
-  const firstIndex = indexFor(["nombre", "first_name", "firstname"]);
-  const lastIndex = indexFor(["apellido", "apellidos", "last_name", "lastname"]);
-  const emailIndex = indexFor(["correo", "email", "correo electronico"]);
+  const firstIndex = indexFor(["primer_nombre", "nombre", "first_name", "firstname"]);
+  const secondIndex = indexFor(["segundo_nombre", "second_name", "secondname"]);
+  const surnameIndex = indexFor(["primer_apellido", "apellido", "apellidos", "last_name", "lastname"]);
+  const secondSurnameIndex = indexFor(["segundo_apellido", "second_last_name", "secondsurname"]);
+  const emailIndex = indexFor(["correo", "email", "correo_electronico"]);
   const groupIndex = indexFor(["grupo", "seccion", "group", "group_name"]);
-  if ([firstIndex, lastIndex, emailIndex, groupIndex].some((index) => index < 0)) {
-    throw new Error("El CSV debe incluir columnas: nombre, apellido, correo y grupo.");
+  if ([firstIndex, surnameIndex, emailIndex, groupIndex].some((index) => index < 0)) {
+    throw new Error("El CSV debe incluir primer nombre, primer apellido, correo y grupo. Los otros dos campos de nombre son compatibles como columnas opcionales.");
   }
-  return lines.slice(1).map((line) => parseCsvLine(line, delimiter)).map((values) => ({
-    first_name: (values[firstIndex] || "").trim(),
-    last_name: (values[lastIndex] || "").trim(),
-    email: (values[emailIndex] || "").trim().toLowerCase(),
-    group_name: (values[groupIndex] || "").trim().toUpperCase(),
-  })).filter((row) => row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && row.group_name);
+  const rows = lines.slice(1).map((line) => {
+    const values = parseCsvLine(line, delimiter);
+    return {
+      first_name: (values[firstIndex] || "").trim(),
+      second_name: secondIndex >= 0 ? (values[secondIndex] || "").trim() : "",
+      last_name: (values[surnameIndex] || "").trim(),
+      second_last_name: secondSurnameIndex >= 0 ? (values[secondSurnameIndex] || "").trim() : "",
+      email: (values[emailIndex] || "").trim().toLowerCase(),
+      group_name: normaliseGroup(values[groupIndex]),
+    };
+  });
+  const valid = rows.filter((row) =>
+    row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && GROUP_SET.has(row.group_name)
+  );
+  if (!valid.length) throw new Error("No hay filas válidas. Revisa los nombres, el correo y que cada grupo sea A–Y incluyendo Ñ.");
+  if (valid.length !== rows.length) throw new Error("Hay filas incompletas o grupos no permitidos. Corrige el CSV antes de importar; no se cargó ninguna fila.");
+  return valid;
 }
 
 function CategoryArt({ category }) {
@@ -225,7 +255,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState({
-    participants: [], requests: [], proposals: [], options: [], votes: [],
+    participants: [], proposals: [], options: [], votes: [],
     publishedTallies: [], invites: [], roles: [], audit: [],
   });
   const [loading, setLoading] = useState(true);
@@ -234,11 +264,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
   const [participantFilter, setParticipantFilter] = useState("all");
-  const [requestFilter, setRequestFilter] = useState("pending");
   const [proposalFilter, setProposalFilter] = useState("all");
   const [proposalCategoryFilter, setProposalCategoryFilter] = useState("all");
   const [selectedChartProposal, setSelectedChartProposal] = useState("");
-  const [participantDraft, setParticipantDraft] = useState({ first_name: "", last_name: "", email: "", group_name: "" });
+  const [participantDraft, setParticipantDraft] = useState({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", group_name: "" });
+  const [voteFilter, setVoteFilter] = useState("pending");
   const [participantEditor, setParticipantEditor] = useState(null);
   const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
@@ -292,14 +322,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const refreshAll = async (silent = false) => {
     if (!silent) setLoading(true);
     const baseQueries = await Promise.all([
-      supabase.from("participants").select("id, email, first_name, last_name, group_name, user_id, is_active, created_at").order("created_at", { ascending: false }),
-      supabase.from("registration_requests").select("user_id, email, first_name, last_name, group_name, status, created_at, reviewed_at, reviewed_by").order("created_at", { ascending: false }),
+      supabase.from("participants").select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id, is_active, created_at").order("created_at", { ascending: false }),
       supabase.from("voting_proposals").select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at").order("created_at", { ascending: false }),
       supabase.from("voting_options").select("id, proposal_id, label, description, sort_order, created_by, created_at").order("sort_order", { ascending: true }),
     ]);
 
-    const [participantsResult, requestsResult, proposalsResult, optionsResult] = baseQueries;
-    const errors = [participantsResult.error, requestsResult.error, proposalsResult.error, optionsResult.error].filter(Boolean);
+    const [participantsResult, proposalsResult, optionsResult] = baseQueries;
+    const errors = [participantsResult.error, proposalsResult.error, optionsResult.error].filter(Boolean);
 
     let voteRows = [];
     let tallyRows = [];
@@ -309,7 +338,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
     if (isOwner) {
       const [votesResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-        supabase.from("votes").select("id, proposal_id, option_id, user_id, created_at").order("created_at", { ascending: false }),
+        supabase.from("votes").select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at").order("created_at", { ascending: false }),
         supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
         supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
@@ -335,7 +364,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
     setData({
       participants: participantsResult.data || [],
-      requests: requestsResult.data || [],
       proposals: proposalsResult.data || [],
       options: optionsResult.data || [],
       votes: voteRows,
@@ -355,13 +383,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   }, [authRole]);
 
   const activeParticipants = useMemo(() => data.participants.filter((row) => row.is_active), [data.participants]);
-  const pendingRequests = useMemo(() => data.requests.filter((row) => row.status === "pending"), [data.requests]);
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open"), [data.proposals]);
   const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
+  const approvedVotes = useMemo(() => data.votes.filter((vote) => vote.status === "approved"), [data.votes]);
+  const pendingVotes = useMemo(() => data.votes.filter((vote) => vote.status === "pending"), [data.votes]);
   const metrics = useMemo(() => {
-    if (isOwner) return data.votes.map((vote) => ({ ...vote, quantity: 1 }));
+    if (isOwner) return approvedVotes.map((vote) => ({ ...vote, quantity: 1 }));
     return data.publishedTallies.map((row) => ({ ...row, quantity: Number(row.vote_count || 0) }));
-  }, [data.votes, data.publishedTallies, isOwner]);
+  }, [approvedVotes, data.publishedTallies, isOwner]);
   const totalVotes = metrics.reduce((sum, row) => sum + row.quantity, 0);
   const proposalVoteStats = useMemo(() => data.proposals
     .filter((proposal) => isOwner || proposal.results_published)
@@ -382,8 +411,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     [activeParticipants]
   );
   const votedUsers = useMemo(
-    () => new Set(data.votes.filter((row) => activeParticipantUserIds.has(row.user_id)).map((row) => row.user_id)).size,
-    [data.votes, activeParticipantUserIds]
+    () => new Set(approvedVotes.filter((row) => activeParticipantUserIds.has(row.user_id)).map((row) => row.user_id)).size,
+    [approvedVotes, activeParticipantUserIds]
   );
   const participationRate = activeParticipants.length ? Math.round((votedUsers / activeParticipants.length) * 100) : 0;
   const weeklyVoteStats = useMemo(() => {
@@ -392,7 +421,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     for (let offset = 6; offset >= 0; offset -= 1) {
       const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
       const dayKey = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-      const value = data.votes.filter((vote) => {
+      const value = approvedVotes.filter((vote) => {
         const voteDate = new Date(vote.created_at);
         const voteKey = voteDate.getFullYear() + "-" + String(voteDate.getMonth() + 1).padStart(2, "0") + "-" + String(voteDate.getDate()).padStart(2, "0");
         return voteKey === dayKey;
@@ -400,7 +429,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       days.push({ id: dayKey, label: new Intl.DateTimeFormat("es-PA", { weekday: "short", day: "numeric" }).format(date), value });
     }
     return days;
-  }, [data.votes]);
+  }, [approvedVotes]);
   const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
   const selectedProposalChart = selectedProposal ? [{
     id: selectedProposal.id,
@@ -408,12 +437,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     value: metrics.filter((row) => row.proposal_id === selectedProposal.id).reduce((sum, row) => sum + row.quantity, 0),
   }] : [];
   const searchedParticipants = data.participants.filter((row) => {
-    const text = [row.first_name, row.last_name, row.email, row.group_name].join(" ").toLowerCase();
+    const text = [row.first_name, row.second_name, row.last_name, row.second_last_name, row.email, row.group_name].join(" ").toLowerCase();
     const queryMatches = text.includes(search.toLowerCase());
     const statusMatches = participantFilter === "all" || (participantFilter === "active" ? row.is_active : !row.is_active);
     return queryMatches && statusMatches;
   });
-  const shownRequests = data.requests.filter((row) => requestFilter === "all" || row.status === requestFilter);
   const shownProposals = data.proposals.filter((row) =>
     (proposalFilter === "all" || row.status === proposalFilter) &&
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
