@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pps-skills-audit-\${{ github.ref }}
+  group: pps-skills-audit-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,15 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      SKILLS_ROOT: \${{ runner.temp }}/pps-skills
-      VITE_SUPABASE_URL: \${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: \${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SKILLS_ROOT: ${{ runner.temp }}/pps-skills
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
     steps:
       - name: Checkout exact audited commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Prepare evidence directories
@@ -66,7 +66,7 @@ jobs:
       - name: Test approval gate contract (positive and negative cases)
         run: |
           python .github/scripts/test_approval_gate.py
-          python .github/scripts/approval_gate.py --sha "\${{ github.sha }}" --self-test
+          python .github/scripts/approval_gate.py --sha "${{ github.sha }}" --self-test
 
       - name: Install the ten pinned upstream Skills into runner temp
         run: |
@@ -129,9 +129,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pps-skills-evidence-\${{ github.run_number }}
+          name: pps-skills-evidence-${{ github.run_number }}
           path: |
-            \${{ runner.temp }}/pps-skills/
+            ${{ runner.temp }}/pps-skills/
             artifacts/skills-audit/
             playwright-report/
             test-results/
