@@ -1300,7 +1300,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
     right:5%;
   }
   .canyon-hero .admin-access-entry button{
-    min-height:34px;
+    min-height:45px;
     font-size:10px;
   }
 }

@@ -127,6 +127,7 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
     const targets = [
       page.locator(".canyon-hero .brand"),
+      page.locator(".canyon-hero .admin-access-entry button"),
       page.locator(".pps-home-signoff .footer-main .brand"),
       page.locator(".public-hub-results button"),
       ...await page.locator(".pps-home-signoff .footer-bottom nav button").all()
