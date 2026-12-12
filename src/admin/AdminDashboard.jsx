@@ -1071,19 +1071,23 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderResults = () => {
     const topProposals = data.proposals.map((proposal) => ({
       proposal,
-      count: data.votes.filter((vote) => vote.proposal_id === proposal.id).length,
+      count: approvedVotes.filter((vote) => vote.proposal_id === proposal.id).length,
     }));
+    const visibleVotes = data.votes
+      .filter((vote) => voteFilter === "all" || vote.status === voteFilter)
+      .slice(0, 100);
+    const reviewedCount = data.votes.filter((vote) => vote.status === "approved" || vote.status === "rejected").length;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Votaciones y resultados</h2><p>El propietario puede supervisar la participación, cerrar procesos y decidir cuándo publicar los resultados.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Votaciones y resultados</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
         <div className="pps-stat-grid pps-results-stats">
-          <StatCard label="Votos emitidos" value={moneylessNumber(data.votes.length)} note="Registros individuales" icon="vote"/>
-          <StatCard label="Votantes únicos" value={moneylessNumber(votedUsers)} note="Cuentas con al menos un voto" icon="users"/>
+          <StatCard label="Votos aprobados" value={moneylessNumber(approvedVotes.length)} note="Contabilizados oficialmente" icon="vote"/>
+          <StatCard label="Pendientes de revisión" value={moneylessNumber(pendingVotes.length)} note="Esperan una decisión" icon="clock" accent={pendingVotes.length ? "gold" : ""}/>
           <StatCard label="Propuestas cerradas" value={moneylessNumber(closedProposals.length)} note="Procesos finalizados" icon="lock"/>
           <StatCard label="Resultados públicos" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para la comunidad" icon="eye"/>
         </div>
         <section className="pps-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS DE VOTOS</span><h2>Distribución por propuesta</h2><p>Los gráficos usan votos registrados en Supabase, no datos de ejemplo.</p></div></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS OFICIAL</span><h2>Distribución por propuesta</h2><p>Los gráficos y porcentajes utilizan exclusivamente votos aprobados.</p></div></div>
           {topProposals.length ? topProposals.map(({ proposal, count }) => {
             const categoryTotal = topProposals
               .filter((item) => (item.proposal.category || "libre") === (proposal.category || "libre"))
@@ -1094,10 +1098,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <div className="pps-result-card" key={proposal.id}>
                 <div className="pps-result-card-head">
                   <div><span className="pps-overline">{categoryLabel} · {proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div>
-                  <strong>{moneylessNumber(count)} <small>votos</small></strong>
+                  <strong>{moneylessNumber(count)} <small>votos aprobados</small></strong>
                 </div>
                 <div className="pps-result-bar">
-                  <div><span>Participación dentro de su categoría</span><b>{percentage}%</b></div>
+                  <div><span>Porcentaje de votos aprobados en su categoría</span><b>{percentage}%</b></div>
                   <i><span style={{ width: percentage + "%" }}/></i>
                 </div>
                 {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
@@ -1106,18 +1110,47 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
         </section>
 
-        <section className="pps-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">REGISTRO DE VOTOS</span><h2>Votos individuales <small>{moneylessNumber(data.votes.length)}</small></h2><p>Vista de supervisión reservada al propietario. Anular un voto actualiza el recuento y deja rastro en la auditoría.</p></div></div>
-          <div className="pps-table-wrap"><table className="pps-table pps-votes-table"><thead><tr><th>Estudiante</th><th>Categoría</th><th>Propuesta individual</th><th>Fecha</th><th> </th></tr></thead><tbody>
-            {data.votes.slice(0, 100).map((vote) => {
-              const participant = data.participants.find((row) => row.user_id === vote.user_id);
-              const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
-              const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Libre";
-              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td><span className={`pps-category-badge is-${proposal?.category || "libre"}`}>{categoryLabel}</span></td><td>{proposal?.title || "Propuesta eliminada"}</td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
-            })}
-            {!data.votes.length && <tr><td colSpan="5"><EmptyPanel icon="vote" title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
-          </tbody></table></div>
-          {data.votes.length > 100 && <p className="pps-table-foot">Se muestran los 100 votos más recientes. La exportación incluye el conjunto completo.</p>}
+        <section className="pps-panel pps-vote-review-panel">
+          <div className="pps-panel-heading pps-panel-heading-wrap">
+            <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(data.votes.length)}</small></h2><p>{moneylessNumber(pendingVotes.length)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
+            <div className="pps-toolbar-actions">
+              <select value={voteFilter} onChange={(event) => setVoteFilter(event.target.value)} aria-label="Filtrar votos por estado">
+                <option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+          <div className="pps-table-wrap">
+            <table className="pps-table pps-votes-table">
+              <thead><tr><th>Estudiante</th><th>Propuesta</th><th>Comentario</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody>
+                {visibleVotes.map((vote) => {
+                  const participant = data.participants.find((row) => row.user_id === vote.user_id);
+                  const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
+                  const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Ideas libres";
+                  const stateLabel = vote.status === "approved" ? "Aprobado" : vote.status === "rejected" ? "Rechazado" : "Pendiente";
+                  const stateClass = vote.status === "approved" ? "is-active" : vote.status === "rejected" ? "is-muted" : "is-pending";
+                  return (
+                    <tr key={vote.id}>
+                      <td><div className="pps-person-cell"><strong>{participant ? participantFullName(participant) : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small><small>Enviado {dateLabel(vote.created_at, true)}</small></div></td>
+                      <td><span className={`pps-category-badge is-${proposal?.category || "libre"}`}>{categoryLabel}</span><strong className="pps-vote-proposal-title">{proposal?.title || "Propuesta eliminada"}</strong></td>
+                      <td>{vote.comment ? <p className="pps-vote-comment">{vote.comment}</p> : <span className="pps-vote-no-comment">Sin comentario</span>}</td>
+                      <td><span className={`pps-status ${stateClass}`}><i/>{stateLabel}</span>{vote.reviewed_at && <small className="pps-vote-reviewed-at">Revisado {dateLabel(vote.reviewed_at, true)}</small>}</td>
+                      <td>
+                        <div className="pps-vote-review-actions">
+                          {vote.status === "pending" ? <>
+                            <button type="button" className="pps-primary-button" disabled={busy} onClick={() => reviewVote(vote, "approved")}><Glyph name="check" size={14}/> Aprobar</button>
+                            <button type="button" className="pps-danger-light" disabled={busy} onClick={() => reviewVote(vote, "rejected")}>Rechazar</button>
+                          </> : <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button>}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!visibleVotes.length && <tr><td colSpan="5"><EmptyPanel icon="vote" title={voteFilter === "pending" ? "No hay votos pendientes" : "No hay votos en esta vista"} text={voteFilter === "pending" ? "Los votos de los estudiantes aparecerán aquí cuando sean enviados." : "No hay registros que coincidan con este filtro."}/></td></tr>}
+              </tbody>
+            </table>
+          </div>
+          {data.votes.length > 100 && <p className="pps-table-foot">Se muestran los 100 votos más recientes del filtro. La exportación incluye el historial completo.</p>}
         </section>
       </>
     );
