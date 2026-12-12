@@ -779,4 +779,41 @@ comment on column public.participants.academic_year is
 comment on column public.voting_proposals.review_note is
   'Owner-only review context for proposal authors; must not be published to students.';
 
+
+create or replace function private.guard_single_institutional_admin_invite()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.role = 'admin' and new.claimed_at is null then
+    if exists (
+      select 1 from public.user_roles where role = 'admin'
+    ) then
+      raise exception 'The institutional Admin position is already assigned.';
+    end if;
+
+    if exists (
+      select 1 from public.admin_invites
+      where role = 'admin'
+        and claimed_at is null
+        and id is distinct from new.id
+    ) then
+      raise exception 'Only one pending institutional Admin invitation is allowed.';
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_single_institutional_admin_invite() from public, anon, authenticated;
+
+drop trigger if exists guard_single_institutional_admin_invite on public.admin_invites;
+create trigger guard_single_institutional_admin_invite
+before insert or update of role, email, claimed_by on public.admin_invites
+for each row execute function private.guard_single_institutional_admin_invite();
+
+
 commit;

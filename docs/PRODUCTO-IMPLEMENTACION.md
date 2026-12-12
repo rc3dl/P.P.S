@@ -2,7 +2,7 @@
 
 ## Proyecto y protección de datos
 
-La URL de Supabase configurada por la aplicación identifica el proyecto P.P.S. arkoj jyaqufiztrycksl. Es producción y se ha mantenido en solo lectura. No existe todavía una rama de pruebas de P.P.S. conectada y autorizada para validación real.
+La URL de Supabase configurada por la aplicación identifica el proyecto P.P.S. arkojjyaqufiztrycksl. Es producción y se ha mantenido en solo lectura. No existe todavía una rama de pruebas de P.P.S. conectada y autorizada para validación real.
 
 ## Cambios preparados en main
 

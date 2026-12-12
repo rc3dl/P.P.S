@@ -1321,7 +1321,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <div className="pps-team-info"><strong>{invite.email}</strong><span>{ROLE_LABELS[currentRole] || currentRole}</span><small>{invite.claimed_at ? "Acceso activado · " + dateLabel(invite.claimed_at, true) : "Invitación pendiente · " + dateLabel(invite.created_at, true)}</small></div>
               <div className="pps-team-actions">
                 <span className={invite.claimed_at ? "pps-status is-active" : "pps-status is-pending"}><i/>{invite.claimed_at ? "Activo" : "Pendiente"}</span>
-                {isOwner && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Administrador</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
+                {isOwner && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Admin institucional · 2027 PPS Prom</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
                 {isOwner && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
               </div>
             </article>;
