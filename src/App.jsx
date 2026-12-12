@@ -850,10 +850,10 @@ function PublicPageNav({ active, onNavigate }) {
   const links = [{ id: "inicio", label: "Inicio" }, { id: "votaciones", label: "Votaciones" }, { id: "resultados", label: "Resultados" }];
   return (
     <nav className="public-page-nav" aria-label="Navegación principal">
-      {links.map((link) => (
+      {links.map((link, index) => (
         <button key={link.id} type="button" className={active === link.id ? "is-active" : ""}
           aria-current={active === link.id ? "page" : undefined} onClick={() => onNavigate(link.id)}>
-          {link.label}
+          <span className="pps-public-nav-index">0{index + 1}</span><span>{link.label}</span>
         </button>
       ))}
     </nav>
