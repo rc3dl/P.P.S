@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+SPEC=importlib.util.spec_from_file_location("artifact_manifest",Path(__file__).with_name("artifact_manifest.py"))
+manifest=importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(manifest)
+
+class ArtifactManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.root=Path(self.temp.name)
+        (self.root/"assets").mkdir()
+        (self.root/"index.html").write_text("<main>P.P.S</main>",encoding="utf-8")
+        (self.root/"assets"/"app.js").write_text("console.log('ok')",encoding="utf-8")
+        self.sha="a"*40
+        manifest.create(self.root,self.sha,123456,9)
+        self.manifest_sha=manifest.digest(self.root/manifest.MANIFEST)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_exact_candidate_verifies(self):
+        manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_tampered_file_is_rejected(self):
+        (self.root/"assets"/"app.js").write_text("tampered",encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_wrong_sha_or_run_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,"b"*40,123456,self.manifest_sha)
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,999999,self.manifest_sha)
+
+    def test_wrong_manifest_digest_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,"0"*64)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
