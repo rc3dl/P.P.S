@@ -73,8 +73,12 @@ begin
       and c.contype = 'c'
   loop
     v_definition := lower(v_constraint.definition);
-    if v_definition ~ '^check\s*\(\s*\(?status\s*(=|in|= any)' then
+    if v_definition ~ '^check\s*\(\s*\(?status\s*(=|in|= any)'
+       and position(' and ' in v_definition) = 0
+       and position(' or ' in v_definition) = 0 then
       execute format('alter table public.voting_proposals drop constraint %I', v_constraint.conname);
+    elsif position('status' in v_definition) > 0 then
+      raise exception 'P.P.S. migration blocked: composite or unsupported proposal status check constraint % must be reviewed manually.', v_constraint.conname;
     end if;
   end loop;
 end;
@@ -141,6 +145,7 @@ as $function$
 $function$;
 
 revoke all on function private.pps_has_role(text[]) from public;
+grant usage on schema private to anon, authenticated;
 grant execute on function private.pps_has_role(text[]) to anon, authenticated;
 
 -- Protect the official Owner identity: an authenticated actor cannot create or
