@@ -22,7 +22,7 @@ test("participant updates have database-side field guards and audit evidence", (
   assert.match(migration, /pps_participants_delete_ceiling/);
   assert.match(migration, /pps_audit_changed_fields/);
   assert.match(migration, /changed_fields/);
-  assert.match(migration, /before insert or update on public\\.participants/);
+  assert.match(migration, /before insert or update on public\.participants/);
   assert.match(migration, /Participant record identifiers are immutable/);
   assert.match(migration, /Only Owner or Co-owner may create an unlinked participant/);
 });
@@ -38,23 +38,43 @@ test("proposal creation and state changes use restricted RPCs", () => {
   }
   assert.match(migration, /voting_options_one_per_proposal_uidx/);
   assert.match(migration, /Only Owner may review proposals/);
-  assert.match(migration, /p_image_path !~ \\('\^proposals\//);
-  assert.match(migration, /return v_proposal;\\s*end;\\s*\\$function\\$;/);
-  assert.match(migration, /revoke all on function public\\.create_proposal_with_option[^;]+from public, anon;/);
-  assert.match(migration, /grant execute on function public\\.create_proposal_with_option[^;]+to authenticated;/);
+  assert.match(migration, /p_image_path !~ \('^proposals\//);
+  assert.match(migration, /return v_proposal;\s*end;\s*\$function\$;/);
+  assert.match(migration, /revoke all on function public\.create_proposal_with_option[^;]+from public, anon;/);
+  assert.match(migration, /grant execute on function public\.create_proposal_with_option[^;]+to authenticated;/);
 });
 
-test("Storage writes are bounded to the authenticated user's proposal folder", () => {
+test("direct clients cannot bypass the atomic proposal/option transaction", () => {
+  assert.match(migration, /pps_proposals_atomic_insert_only/);
+  assert.match(migration, /pps_options_atomic_insert_only/);
+  assert.match(migration, /with check \(false\)/);
+  assert.match(migration, /create unique index if not exists user_roles_single_owner_uidx/);
+});
+
+test("only the invited email can claim an invitation without gaining role-edit access", () => {
+  assert.match(migration, /pps_admin_invites_select_claimant/);
+  assert.match(migration, /auth\.jwt\(\) ->> 'email'/);
+  assert.match(migration, /claimed_by = auth\.uid\(\)/);
+  assert.match(migration, /Only Owner may edit or revoke administrative invitations/);
+});
+
+test("Storage writes are restricted to validated proposal images in the caller's folder", () => {
   assert.match(migration, /bucket_id = 'proposal-images'/);
   assert.match(migration, /storage\.foldername\(name\)/);
+  assert.match(migration, /image\/jpeg/);
+  assert.match(migration, /image\/png/);
+  assert.match(migration, /image\/webp/);
+  assert.match(migration, /5242880/);
+  assert.match(migration, /name ~ \('\^proposals\//);
   assert.match(migration, /proposal_images_anon_insert_deny/);
   assert.match(migration, /proposal_images_anon_update_deny/);
   assert.match(migration, /proposal_images_anon_delete_deny/);
+  assert.match(migration, /pps_proposal_images_update_ceiling[\s\S]*?using \(false\) with check \(false\)/);
 });
 
 test("role escalation and broad policy bypass are not introduced", () => {
   assert.match(migration, /pps_guard_owner_role/);
-  assert.match(migration, /before insert or update or delete on public\\.user_roles/);
+  assert.match(migration, /before insert or update or delete on public\.user_roles/);
   assert.match(migration, /The official Owner role cannot be deleted/);
   assert.match(migration, /pps_options_update_ceiling/);
   assert.match(migration, /pps_options_delete_ceiling/);
