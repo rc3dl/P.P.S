@@ -242,7 +242,12 @@ begin
      and new.claimed_by = auth.uid()
      and new.role::text = old.role::text
      and new.email = old.email
-     and new.created_by = old.created_by then
+     and new.created_by = old.created_by
+     and (
+       to_jsonb(new) - array['claimed_by','claimed_at']::text[]
+     ) is not distinct from (
+       to_jsonb(old) - array['claimed_by','claimed_at']::text[]
+     ) then
     select lower(u.email) into v_email
     from auth.users u where u.id = auth.uid();
 
