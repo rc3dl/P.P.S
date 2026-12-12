@@ -65,8 +65,8 @@ class CandidateArchiveTests(unittest.TestCase):
                 raise redirect
         fake=FakeOpener()
         target=self.root/"downloaded.zip"
-        with patch.object(uploaded.urllib.request,"build_opener",return_value=fake):
-            with patch.object(uploaded.urllib.request,"urlopen",return_value=io.BytesIO(b"exact-zip")) as signed_fetch:
+        with patch.object(artifact_download,"build_opener",return_value=fake):
+            with patch.object(artifact_download,"urlopen",return_value=io.BytesIO(b"exact-zip")) as signed_fetch:
                 uploaded.download("https://api.github.com/artifact.zip","fixture-token",target)
         self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
         signed_request=signed_fetch.call_args.args[0]
