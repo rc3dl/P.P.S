@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import "./AdminDashboard.css";
 
@@ -229,7 +229,51 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [participantEditor, setParticipantEditor] = useState(null);
   const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
-  const [inviteDraft, setInviteDraft] = useState({ email: "", role: isOwner ? "admin" : "admin" });
+  const [inviteDraft, setInviteDraft] = useState({ email: "", role: "admin" });
+  const modalRestoreFocus = useRef(null);
+  const modalOpen = Boolean(participantEditor || proposalEditor);
+
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    modalRestoreFocus.current = document.activeElement;
+    document.body.style.overflow = "hidden";
+    const focusFrame = window.requestAnimationFrame(() => {
+      document.querySelector(".pps-modal [data-modal-initial-focus]")?.focus()
+        || document.querySelector(".pps-modal button:not(:disabled)")?.focus();
+    });
+    const handleModalKeyDown = (event) => {
+      const dialog = document.querySelector(".pps-modal[role='dialog']");
+      if (!dialog) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setParticipantEditor(null);
+        setProposalEditor(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [...dialog.querySelectorAll(
+        "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
+      )].filter((element) => element.getClientRects().length);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", handleModalKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", handleModalKeyDown);
+      document.body.style.overflow = previousOverflow;
+      window.requestAnimationFrame(() => modalRestoreFocus.current?.focus?.());
+    };
+  }, [modalOpen]);
 
   const notify = (kind, message) => setNotice({ kind, message });
   const refreshAll = async (silent = false) => {
@@ -1161,12 +1205,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <footer className="pps-admin-footer"><span>P.P.S. · PROMOCIÓN 2027</span><span>Los permisos se validan desde Supabase · {roleLabel}</span></footer>
       </div>
 
-      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}><label>Nombre<input required value={participantEditor.first_name} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label><label>Apellido<input required value={participantEditor.last_name} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label><label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label><label>Grupo<input required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value.toUpperCase() })}/></label><label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div></form></section></div>}
+      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" aria-label="Cerrar edición de participante" data-modal-initial-focus onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}><label>Nombre<input required value={participantEditor.first_name} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label><label>Apellido<input required value={participantEditor.last_name} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label><label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label><label>Grupo<input required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value.toUpperCase() })}/></label><label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div></form></section></div>}
 
       {proposalEditor && (
         <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setProposalEditor(null)}>
           <section className="pps-modal pps-proposal-modal" role="dialog" aria-modal="true" aria-labelledby="pps-proposal-edit-title">
-            <div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE PROPUESTA</span><h2 id="pps-proposal-edit-title">Editar propuesta</h2></div><button type="button" onClick={() => setProposalEditor(null)}><Glyph name="close"/></button></div>
+            <div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE PROPUESTA</span><h2 id="pps-proposal-edit-title">Editar propuesta</h2></div><button type="button" aria-label="Cerrar edición de propuesta" data-modal-initial-focus onClick={() => setProposalEditor(null)}><Glyph name="close"/></button></div>
             <form className="pps-proposal-form" onSubmit={updateProposal}>
               <div className="pps-form-grid">
                 <label>Categoría<select value={proposalEditor.category} onChange={(event) => setProposalEditor({ ...proposalEditor, category: event.target.value, imageFile: null, imagePreview: event.target.value === "prenda" ? proposalEditor.image_url || "" : "" })}><option value="prenda">Prenda</option><option value="nombre">Nombre</option><option value="libre">Libre</option></select></label>
