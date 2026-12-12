@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
+import AdminDashboard from "./admin/AdminDashboard.jsx";
 
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
@@ -1247,9 +1248,20 @@ function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authRea
   const authorized = ["owner", "coowner", "admin"].includes(authRole);
   const roleNames = {
     owner: "Propietario",
-    coowner: "Copropietario",
+    coowner: "Co-owner",
     admin: "Administrador",
   };
+
+  if (authorized && authReady) {
+    return (
+      <AdminDashboard
+        authUser={authUser}
+        authRole={authRole}
+        onSignOut={onSignOut}
+        onNavigate={onNavigate}
+      />
+    );
+  }
 
   return (
     <section className="inner-page section-wrap admin-page admin-gateway">
@@ -1268,18 +1280,9 @@ function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authRea
         </div>
 
         <div className="admin-access admin-login-card admin-gateway-card">
-          <div className="admin-lock"><Icon name={authorized ? "shield" : "lock"} size={25} /></div>
+          <div className="admin-lock"><Icon name={authUser && !authReady ? "clock" : authorized ? "shield" : "lock"} size={25} /></div>
           <div className="admin-login-copy">
-            {authorized ? (
-              <>
-                <span className="admin-access-kicker">IDENTIDAD VERIFICADA</span>
-                <h2>Acceso <em>confirmado.</em></h2>
-                <p>{authUser?.email}</p>
-                <p className="admin-role-label">{roleNames[authRole] || authRole}</p>
-                <div className="auth-feedback">Tu cuenta tiene permisos administrativos. La autenticación y el control de acceso están activos.</div>
-                <button className="button button-dark" type="button" onClick={onSignOut}>Cerrar sesión</button>
-              </>
-            ) : authUser && !authReady ? (
+            {authUser && !authReady ? (
               <>
                 <span className="admin-access-kicker">VERIFICACIÓN</span>
                 <h2>Comprobando <em>permisos.</em></h2>
@@ -1297,7 +1300,7 @@ function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authRea
                 <span className="admin-access-kicker">INICIO DE SESIÓN</span>
                 <h2>Identifícate para<br /><em>continuar.</em></h2>
                 <p>Utiliza Google o el correo electrónico que tiene permisos de administración.</p>
-                <button className="button button-dark" onClick={onLogin}>
+                <button className="button button-dark" type="button" onClick={onLogin}>
                   Continuar <Icon name="arrow" size={15} />
                 </button>
               </>
