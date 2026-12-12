@@ -364,11 +364,20 @@ declare
   v_new jsonb := to_jsonb(new);
   v_group text;
   v_value text;
+  v_verified_email text;
+  v_self_link boolean := false;
 begin
   if tg_op = 'INSERT' then
     if private.pps_has_role(array['student']::text[]) then
-      if new.user_id is distinct from auth.uid() then
-        raise exception 'A student can only create a participant record linked to their own account.';
+      select lower(btrim(u.email)) into v_verified_email
+      from auth.users u
+      where u.id = auth.uid()
+        and u.email_confirmed_at is not null;
+
+      if new.user_id is distinct from auth.uid()
+         or v_verified_email is null
+         or lower(btrim(coalesce(new.email, ''))) is distinct from v_verified_email then
+        raise exception 'A student can only create a participant record linked to their own verified email.';
       end if;
     elsif private.pps_has_role(array['owner','coowner']::text[]) then
       if new.user_id is not null then
@@ -395,8 +404,26 @@ begin
     raise exception 'Participant record identifiers are immutable.';
   end if;
 
+  -- Preserve the existing registration RPC: a verified student may claim only
+  -- an unlinked active roster row whose school email matches their Auth email.
   if new.user_id is distinct from old.user_id then
-    raise exception 'The authentication-to-participant link cannot be changed here.';
+    if old.user_id is not null
+       or new.user_id is distinct from auth.uid()
+       or not private.pps_has_role(array['student']::text[])
+       or not coalesce(old.is_active, false) then
+      raise exception 'The authentication-to-participant link cannot be changed here.';
+    end if;
+
+    select lower(btrim(u.email)) into v_verified_email
+    from auth.users u
+    where u.id = auth.uid()
+      and u.email_confirmed_at is not null;
+
+    if v_verified_email is null
+       or v_verified_email is distinct from lower(btrim(coalesce(old.email, ''))) then
+      raise exception 'A student can only claim a roster row matching their own verified email.';
+    end if;
+    v_self_link := true;
   end if;
 
   if new.group_name is distinct from old.group_name then
@@ -429,6 +456,32 @@ begin
     v_value := regexp_replace(btrim(coalesce(new.second_last_name, '')), '\s+', ' ', 'g');
     if char_length(v_value) > 70 then raise exception 'Second surname must not exceed 70 characters.'; end if;
     new.second_last_name := v_value;
+  end if;
+
+  if v_self_link then
+    if btrim(coalesce(old.first_name, '')) <> ''
+       and new.first_name is distinct from old.first_name then
+      raise exception 'A student cannot overwrite an existing first name while claiming a roster row.';
+    end if;
+    if btrim(coalesce(old.second_name, '')) <> ''
+       and new.second_name is distinct from old.second_name then
+      raise exception 'A student cannot overwrite an existing second name while claiming a roster row.';
+    end if;
+    if btrim(coalesce(old.last_name, '')) <> ''
+       and new.last_name is distinct from old.last_name then
+      raise exception 'A student cannot overwrite an existing first surname while claiming a roster row.';
+    end if;
+    if btrim(coalesce(old.second_last_name, '')) <> ''
+       and new.second_last_name is distinct from old.second_last_name then
+      raise exception 'A student cannot overwrite an existing second surname while claiming a roster row.';
+    end if;
+
+    if (to_jsonb(new) - array['user_id','first_name','second_name','last_name','second_last_name','updated_at']::text[])
+       is distinct from
+       (to_jsonb(old) - array['user_id','first_name','second_name','last_name','second_last_name','updated_at']::text[]) then
+      raise exception 'Verified roster claiming may only link the account and fill empty name fields.';
+    end if;
+    return new;
   end if;
 
   if private.pps_has_role(array['owner']::text[]) then
