@@ -31,6 +31,9 @@ jobs:
           ref: \${{ github.sha }}
           fetch-depth: 1
 
+      - name: Prepare evidence directories
+        run: mkdir -p artifacts/skills-audit artifacts/screenshots "$SKILLS_ROOT"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -62,7 +65,7 @@ jobs:
 
       - name: Test approval gate contract (positive and negative cases)
         run: |
-          python -m unittest .github/scripts/test_approval_gate.py -v
+          python .github/scripts/test_approval_gate.py
           python .github/scripts/approval_gate.py --sha "\${{ github.sha }}" --self-test
 
       - name: Install the ten pinned upstream Skills into runner temp
@@ -101,6 +104,16 @@ jobs:
           curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
           export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
           node .github/scripts/skill-probes.mjs
+
+      - name: Preserve the exact tested build for an approved later deployment
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pps-pages-candidate-${{ github.run_number }}
+          path: dist/
+          retention-days: 14
+          compression-level: 6
+          if-no-files-found: error
 
       - name: Generate the ChatGPT GPT-6 review packet
         if: always()
