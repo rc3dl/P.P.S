@@ -1,4 +1,4 @@
-name: P.P.S · Skills and Quality Audit
+name: "P.P.S Skills and Quality Audit"
 
 on:
   push:
@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      SKILLS_ROOT: ${{ runner.temp }}/pps-skills
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
@@ -31,8 +30,10 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
 
-      - name: Prepare evidence directories
-        run: mkdir -p artifacts/skills-audit artifacts/screenshots "$SKILLS_ROOT"
+      - name: Prepare evidence directories outside the repository
+        run: |
+          echo "SKILLS_ROOT=$RUNNER_TEMP/pps-skills" >> "$GITHUB_ENV"
+          mkdir -p artifacts/skills-audit artifacts/screenshots "$RUNNER_TEMP/pps-skills"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -111,7 +112,7 @@ jobs:
         with:
           name: pps-pages-candidate-${{ github.run_number }}
           path: dist/
-          retention-days: 14
+          retention-days: 30
           compression-level: 6
           if-no-files-found: error
 
