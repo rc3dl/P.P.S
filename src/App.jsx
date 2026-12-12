@@ -465,14 +465,13 @@ function Home({
             Explorar votaciones <Icon name="arrow" size={15} />
           </button>
         </nav>
-        <button className="canyon-admin-link" type="button" onClick={() => onNavigate("admin")}>Administración</button>
       </header>
 
       <div className="canyon-layout">
         <div className="canyon-left">
           <div className="canyon-pitch">
             <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
-            <h1 className="rv" style={{ "--d": 120 }}>Votaciones de la<br /><span>Promoción 2027.</span></h1>
+            <h1 className="rv" style={{ "--d": 120 }}>Votaciones estudiantiles<br /><span>Promoción 2027.</span></h1>
             <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y participa en las decisiones de tu promoción.</p>
             <div className="canyon-quote rv" style={{ "--d": 400 }}>
               <span className="canyon-quote-mark">27</span>
@@ -496,7 +495,7 @@ function Home({
                 <>
                   <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
                   <h2>Accede para<br /><span>participar.</span></h2>
-                  <p className="canyon-card-description">Inicia sesión con Google o recibe un código de acceso en tu correo.</p>
+                  <p className="canyon-card-description">Entra con Google o solicita un código de verificación en tu correo.</p>
                   <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
                     <GoogleMark /> Acceder con Google
                   </button>
@@ -505,6 +504,7 @@ function Home({
                     <label htmlFor="student-email">Correo electrónico</label>
                     <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código de acceso"} <Icon name="arrow" size={17} /></button>
+                    <p className="canyon-form-status" role="status" aria-live="polite">Usa tu correo escolar; te enviaremos un código de seis dígitos.</p>
                     {feedback && <p id="student-auth-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
                   <p className="canyon-terms"><Icon name="lock" size={13} /> Verifica tu correo para completar tu registro escolar.</p>
@@ -680,7 +680,7 @@ function Home({
           <span>¿Buscas una decisión que ya se cerró?</span>
           <div className="public-hub-result-actions">
             <button type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados <Icon name="arrow" size={15}/></button>
-            <button className="public-hub-primary" type="button" onClick={() => onNavigate("votaciones")}>Explorar votaciones <Icon name="arrow" size={15}/></button>
+            <button className="public-hub-primary canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>Explorar votaciones <Icon name="arrow" size={15}/></button>
           </div>
         </div>
       </div>

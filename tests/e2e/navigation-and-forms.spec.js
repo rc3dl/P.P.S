@@ -7,7 +7,26 @@ const viewports = [
 ];
 
 for (const viewport of viewports) {
-  test("Navegación pública y validación de acceso sin enviar OTP · " + viewport.name, async ({ page }) => {
+  
+test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Votaciones" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Resultados" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: /Explorar votaciones/ })).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+    nav: document.querySelector(".canyon-topbar").scrollWidth,
+  }));
+  expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.nav).toBeLessThanOrEqual(dimensions.viewport + 1);
+  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Administración" })).toBeVisible();
+});
+
+test("Navegación pública y validación de acceso sin enviar OTP · " + viewport.name, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const supabaseMock = await mockSupabase(page);
 

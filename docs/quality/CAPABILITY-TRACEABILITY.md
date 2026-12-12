@@ -44,3 +44,10 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 - Co-owner: tutorial persistente por cuenta en el navegador, reabrible desde Ayuda.
 - Admin institucional: la migración limita a una cuenta Admin y una invitación pendiente; no se ha asignado ningún rol porque el correo de 2027 PPS Prom aún debe verificarse.
 - Integración real de RPC/RLS/Storage pendiente de rama Supabase de pruebas; la producción se mantiene sin escrituras.
+
+
+## Landing-page quality iteration — run #305 findings
+
+The run #305 Skills probe recorded visual issues rather than failing the workflow. The follow-up changes unify the main CTA treatment, remove the redundant administration action from the hero header (the administration route remains in the footer), prevent the brand monogram badge from colliding with its letter, clarify the hero headline, add a persistent form status hint and strengthen keyboard focus visibility. A mobile navigation regression test now checks the 390px layout and document overflow.
+
+The Skills suite also reports generic structural heuristics (full-screen section rhythm, root wrapper and footer nesting) that are not accepted blindly where they conflict with the actual single-page application structure. Those checks remain visible for human review; the product should not be distorted to satisfy arbitrary geometry at the expense of a compact, usable landing page.

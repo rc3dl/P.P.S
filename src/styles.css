@@ -3964,3 +3964,112 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .canyon-auth-card label{margin:0 0 4px}
   .canyon-terms{margin-top:6px}
 }
+
+
+/* Quality iteration — unify the public entry navigation, actions and focus states. */
+.canyon-topbar{
+  grid-template-columns:auto minmax(0,1fr);
+}
+.canyon-top-nav{
+  justify-content:flex-end;
+}
+.brand-mark{
+  isolation:isolate;
+}
+.brand-mark i{
+  right:-5px!important;
+  bottom:-5px!important;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  min-width:17px;
+  height:15px;
+  padding:0 2px;
+  border:1px solid currentColor;
+  border-radius:5px;
+  background:#172A78;
+  color:#fff!important;
+  font-size:8px!important;
+  line-height:1;
+  box-shadow:0 1px 4px rgba(5,13,61,.2);
+}
+.canyon-topbar .brand-mark i{
+  background:#172A78;
+  color:#fff!important;
+}
+.canyon-top-nav .canyon-primary-link,
+.public-hub-results .public-hub-primary{
+  min-height:44px;
+  padding-inline:14px;
+  border:1px solid rgba(255,230,116,.7);
+  border-radius:9px;
+  background:#FFE36C;
+  color:#172A78;
+  box-shadow:0 7px 20px rgba(4,12,61,.14);
+  font-weight:700;
+}
+.canyon-top-nav .canyon-primary-link:hover,
+.public-hub-results .public-hub-primary:hover{
+  border-color:#FFF0A4;
+  background:#FFF0A4;
+  color:#13256F;
+}
+.canyon-form-status{
+  margin:9px 0 0;
+  color:#66718B;
+  font:400 10px/1.5 var(--pps-font-body);
+  text-align:center;
+}
+.public-hub-card:focus-visible,
+.public-hub-results button:focus-visible,
+.canyon-topbar button:focus-visible,
+.canyon-topbar .brand:focus-visible,
+.site-footer a:focus-visible,
+.site-footer button:focus-visible{
+  outline:3px solid #FFE36C!important;
+  outline-offset:4px!important;
+  box-shadow:0 0 0 2px #14245F,0 0 0 6px rgba(255,227,108,.28)!important;
+}
+@media(max-width:600px){
+  .canyon-topbar{
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
+    padding:3px 0 8px;
+  }
+  .canyon-topbar>.brand{
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    min-width:0;
+  }
+  .canyon-top-nav{
+    grid-column:1;
+    grid-row:2;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    justify-content:stretch;
+    gap:5px;
+    width:100%;
+  }
+  .canyon-top-nav button{
+    min-width:0;
+    min-height:44px;
+    padding-inline:5px;
+    white-space:nowrap;
+    font-size:10px;
+  }
+  .canyon-top-nav .canyon-primary-link{
+    justify-content:center;
+    padding-inline:5px;
+    font-size:9px;
+  }
+  .canyon-top-nav .canyon-primary-link svg{display:none}
+  .canyon-pitch h1{max-width:15ch;text-wrap:balance}
+  .public-hub-section{padding-inline:20px}
+  .public-hub-heading h2{font-size:clamp(25px,7vw,30px)}
+}
+@media(max-width:370px){
+  .canyon-top-nav{gap:3px}
+  .canyon-top-nav button{font-size:9px;padding-inline:3px}
+  .canyon-top-nav .canyon-primary-link{font-size:8px}
+}
