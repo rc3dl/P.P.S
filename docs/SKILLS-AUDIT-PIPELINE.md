@@ -256,3 +256,57 @@ Resultado: **SUCCESS**.
 - Simulación integrada: positiva aceptada; 13 casos adversariales rechazados; Issue #1 sin comentarios; Deploy no ejecutado.
 
 El manifiesto y todos los cinco archivos del candidato se volvieron a comprobar independientemente. Esta auditoría valida también la actualización documental y la incorporación del test Node al workflow.
+
+
+---
+
+## Ingeniería y validación vigente — 12 de diciembre de 2026
+
+Esta sección describe el código actual. Los runs históricos #94, #105 y #106 siguen siendo evidencia de sus respectivos SHA; no deben presentarse como prueba de que un commit posterior pasó la auditoría.
+
+### Auditoría y paquete GPT-6
+
+`.github/workflows/skills-audit.yml` mantiene dos jobs separados:
+
+- `audit`: instala y verifica diez Skills fijadas por SHA; ejecuta build Vite sin modificar el sitio público; ejecuta E2E Playwright, el flujo Python Playwright original y probes de herramientas; valida el KGE, genera el snapshot y compila/prueba Graph Explorer.
+- `finalize-review`: depende del resultado terminal de `audit` y corre con `if: always()`. Descarga `pps-skills-evidence-<run_number>`, vuelve a consultar por API el run, jobs y artefactos paginados, y publica `pps-gpt6-review-packet-<run_number>`.
+
+El finalizador solo tiene `contents:read` y `actions:read`; no escribe Issues, no cambia Settings y no publica. El artefacto bruto de evidencia se conserva aunque una prueba falle para que el error pueda investigarse. El paquete final diferencia build generado, build probado, auditoría completa, candidato verificado, candidato elegible, aprobación y autorización de publicación. No marca una aprobación de GPT-6: la revisión semántica permanece pendiente hasta que el modelo lea el paquete y las fuentes originales.
+
+El finalizador conoce la conclusión del job de auditoría, pero el workflow completo sigue en progreso mientras carga el paquete final. La conclusión global debe comprobarse en GitHub antes de tratar la auditoría como terminada.
+
+### Playwright y navegadores
+
+El proyecto usa Node.js 22; los runtimes Node.js 24 de las GitHub Actions son independientes. Python Playwright y `@playwright/test` usan la misma versión declarada y el workflow compara los ejecutables Chromium que resuelve cada cliente. Una discrepancia bloquea la auditoría.
+
+El checkout usa 20 commits de historial para que KGE pueda observar una ventana Git mayor que un checkout superficial de un solo commit. No se presenta esa ventana como historial completo: la cobertura del adaptador documenta shallow state y referencias a padres que quedan fuera del rango.
+
+### Skills
+
+El instalador separa repositorios upstream por la identidad compuesta `repo@SHA`; evita reutilizar `FETCH_HEAD` de una revisión distinta. El destino de instalación es un directorio temporal dedicado y la ruta, extracción, recursos obligatorios e inventarios fijados se verifican antes de aceptar el resultado.
+
+Los informes separan ejecución normal, ejecución con hallazgos, error, compatibilidad estructural parcial y revisión semántica pendiente. Las Skills de instrucciones no se etiquetan como ejecutadas por CI. Los scripts de Taste, Impeccable y UI UX Pro Max se ejecutan donde son compatibles; GPT-6 debe interpretar sus resultados y los recursos originales, no asumir que todos los comandos de agente se ejecutan en ChatGPT.
+
+### Knowledge Graph Engine y Explorer
+
+El KGE utiliza índices de identidad y adyacencia, recorridos iterativos y análisis de ciclos no recursivo. El adaptador distingue evidencia observada de inferencias; un nombre de suite o un componente no se convierte por sí mismo en validación de una capacidad. Los paquetes se validan contra su inventario, y la exportación Mermaid codifica caracteres estructurales y produce IDs estables por hash.
+
+Graph Explorer sigue siendo una herramienta de desarrollo local independiente de la aplicación P.P.S. Incluye búsqueda en el grafo completo, alternativa textual paginada, límites de canvas, selección de nodos fuera del primer bloque, paneles de nodo/ruta/impacto/diff y un panel de ejecución declarativa.
+
+El Execution Engine solo acepta herramientas registradas de lectura. El servidor HTTP se enlaza a loopback, valida Host/origen, método y Content-Type, limita el cuerpo JSON a 128 KiB y carga un snapshot acotado. El API local ofrece `GET /api/tools`, `POST /api/plan` y `POST /api/execute`; no acepta shell, imports dinámicos, escritura de archivos, Supabase ni acciones de Deploy. Los planes se ligan al digest del grafo y se verifican antes de ejecutar. Estos hashes aportan integridad y trazabilidad, no autorización criptográfica.
+
+El test que falló en el run #149 no reveló un defecto del cálculo contextual: la búsqueda parcial `App` seleccionó `Application module` en vez del componente `App`. La captura E2E mostró ese nodo seleccionado y cero relaciones, que era el resultado correcto para el nodo equivocado. El test ahora selecciona el botón accesible exacto `App component`, comprueba `aria-current=true` y verifica `loadData` como botón del panel Impacto. La nueva ejecución de auditoría del SHA posterior debe confirmar este arreglo; no se considera validado hasta que el run termine con éxito.
+
+### Gate de aprobación, ZIP y manifiesto
+
+El gate recupera todas las páginas de comentarios del Issue y artefactos del run; si alcanza el límite duro sin agotar la colección, falla cerrado. Esto evita pasar por alto una revocación o una evidencia anterior que comparte nombre.
+
+La extracción del ZIP comprueba con `lstat` todos los componentes existentes del destino y rechaza archivos o enlaces simbólicos, incluidos enlaces a directorios vacíos. El verificador del manifiesto rechaza raíces de candidato que atraviesen enlaces simbólicos. Los tests nuevos cubren comentarios más allá de 20 páginas, paginación de artefactos, agotamiento del límite, directorios simbólicos, destinos que son archivos y raíces simbólicas de manifiesto.
+
+El gate sigue verificando el SHA, la identidad exacta de run/attempt, el artifact ID/digest, el paquete de evidencia, el manifiesto y el informe de candidato. La simulación sintética no es una aprobación real ni escribe comentarios en Issue #1.
+
+### Reproducibilidad y estado externo
+
+El repositorio no contiene un `package-lock.json` raíz versionado y el workflow usa `npm install`. El lockfile producido dentro del runner se conserva como evidencia, pero no hace que la resolución de dependencias sea reproducible entre ejecuciones. No se debe afirmar que el workflow usa `npm ci`; su adopción requiere incorporar un lockfile raíz revisado y repetir la auditoría.
+
+La API visible ha informado `main.protected=false` y cero rulesets a nivel del repositorio. La consulta de protección clásica devolvió 403; Pages y el Environment no pudieron verificarse. Son límites de observación, no señales de que estén configurados correctamente. `deploy.yml` permanece como interlock fail-closed; no se habilitó publicación, no se modificó Pages, no se escribió en Issue #1 y la UI pública quedó fuera del alcance de esta auditoría.
