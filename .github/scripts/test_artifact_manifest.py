@@ -41,6 +41,25 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             manifest.verify(self.root,self.sha,123456,"0"*64)
 
+    def test_extra_file_is_rejected(self):
+        (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_missing_file_is_rejected(self):
+        (self.root/"assets"/"app.js").unlink()
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_path_traversal_in_manifest_is_rejected(self):
+        import json
+        target=self.root/manifest.MANIFEST
+        data=json.loads(target.read_text(encoding="utf-8"))
+        data["files"]["../outside.txt"]={"sha256":"0"*64,"bytes":0}
+        target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\\n",encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,manifest.digest(target))
+
     def test_missing_hidden_file_is_rejected(self):
         (self.root/".nojekyll").unlink()
         with self.assertRaises(SystemExit):
