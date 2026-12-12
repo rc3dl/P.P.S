@@ -359,7 +359,7 @@ class ModularApprovalGateTests(unittest.TestCase):
                 "candidate_validation_attempt":1,
                 "source_app_build":source_build
             }
-            manifest_text="\\n".join([
+            manifest_text=chr(10).join([
                 "MANIFEST_SHA256="+self.payload["manifest_sha256"],
                 "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
                 "candidate_archive_verified=true",
@@ -367,7 +367,7 @@ class ModularApprovalGateTests(unittest.TestCase):
                 "candidate_verified_run_id=123456",
                 "candidate_validation_job_id=77",
                 "candidate_validation_attempt="+manifest_attempt,
-        ])+chr(10)
+            ])+chr(10)
             index={
                 "schema":2,
                 "candidate":{
