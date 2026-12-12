@@ -6,13 +6,14 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import tempfile
 import zipfile
 from datetime import datetime,timezone
 from pathlib import Path
 
 import approval_gate as gate
-from github_artifact_download import download_artifact_bytes
+from github_artifact_download import download_artifact_bytes, download_artifact_to
 from modular_audit import aggregate_evidence_artifact_name
 from verify_candidate_archive import verify_archive
 
@@ -82,17 +83,28 @@ def verify_real_candidate(report,artifact,*,source_root=None):
     if RUN_ATTEMPT>1: expected_name+="-attempt-"+str(RUN_ATTEMPT)
     if report.get("artifact_name")!=expected_name:
         raise SystemExit("BLOCKED: candidate artifact name does not match its producer attempt")
-    with tempfile.TemporaryDirectory(prefix="pps-gate-candidate-") as temporary:
-        archive=Path(temporary)/"candidate.zip"
-        extracted=Path(temporary)/"extracted"
-        download_artifact_bytes(artifact["archive_download_url"],TOKEN,target=archive)
-        verify_archive(
-            archive,report["artifact_digest"],SHA,RUN_ID,int(report["candidate_validation_attempt"]),
-            report["manifest_sha256"],extracted,
-            producer_job_id=int(report["candidate_validation_job_id"]),
-            producer_job_name="candidate-validation",suite="full",
-            source_app_build=source,require_schema2=True,
-        )
+    if source_root is None:
+        temporary=tempfile.TemporaryDirectory(prefix="pps-gate-candidate-")
+        archive=Path(temporary.name)/"candidate.zip"
+        extracted=Path(temporary.name)/"extracted"
+    else:
+        archive=Path(source_root).absolute()
+        archive.parent.mkdir(parents=True,exist_ok=True)
+        extracted=archive.parent/(archive.stem+"-extracted")
+        if extracted.exists():
+            shutil.rmtree(extracted)
+    download_artifact_to(artifact["archive_download_url"],TOKEN,archive,timeout=180)
+    verify_archive(
+        archive,report["artifact_digest"],SHA,RUN_ID,int(report["candidate_validation_attempt"]),
+        report["manifest_sha256"],extracted,
+        producer_job_id=int(report["candidate_validation_job_id"]),
+        producer_job_name="candidate-validation",suite="full",
+        source_app_build=source,require_schema2=True,
+    )
+    if source_root is None:
+        shutil.rmtree(Path(temporary.name),ignore_errors=True)
+    else:
+        shutil.rmtree(extracted,ignore_errors=True)
     return source
 
 
@@ -105,7 +117,7 @@ def candidate_only(args):
     matches=[item for item in artifacts if str(item.get("id"))==str(report.get("artifact_id"))]
     if len(matches)!=1:
         raise SystemExit("BLOCKED: candidate artifact ID is missing or ambiguous")
-    source=verify_real_candidate(report,matches[0])
+    source=verify_real_candidate(report,matches[0],source_root=args.archive_copy)
     cases={}
     def reject(name,operation):
         try: operation()
