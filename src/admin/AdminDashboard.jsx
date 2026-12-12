@@ -529,9 +529,16 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const retainedIds = proposalEditor.options.filter((option) => option.id).map((option) => option.id);
     const removed = existing.filter((option) => !retainedIds.includes(option.id));
     const containsVotes = removed.some((option) => data.votes.some((vote) => vote.option_id === option.id));
-    if (containsVotes) {
+    const changedVotedOption = proposalEditor.options.some((option) =>
+      option.id &&
+      data.votes.some((vote) => vote.option_id === option.id) &&
+      existing.find((original) => original.id === option.id)?.label !== option.label.trim()
+    );
+    if (containsVotes || changedVotedOption) {
       setBusy(false);
-      notify("error", "No puedes eliminar una opción que ya tiene votos. Conserva el historial y cambia su texto si es necesario.");
+      notify("error", containsVotes
+        ? "No puedes eliminar una opción que ya tiene votos."
+        : "No puedes cambiar el texto de una opción que ya recibió votos; conserva la referencia del historial.");
       return;
     }
     let optionError = null;
@@ -567,7 +574,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
     if (status === "closed" && !window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
     setBusy(true);
-    const { error } = await supabase.from("voting_proposals").update({ status }).eq("id", proposal.id);
+    const statusUpdate = status === "open"
+      ? { status, results_published: false }
+      : { status };
+    const { error } = await supabase.from("voting_proposals").update(statusUpdate).eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
     else { notify("success", status === "open" ? "Votación abierta." : status === "closed" ? "Votación cerrada." : "Propuesta guardada como borrador."); refreshAll(true); }
