@@ -93,6 +93,11 @@ def extract_payload(body):
     if not match: raise ValueError("approval marker exists but JSON code fence is missing or malformed")
     return json.loads(match.group(1))
 
+def latest_owner_marker(comments, owner):
+    markers=[item for item in comments if item.get("user",{}).get("login","").lower()==owner.lower()
+             and (APPROVAL_MARKER in item.get("body","") or REVOKE_MARKER in item.get("body",""))]
+    return sorted(markers,key=lambda item:item.get("created_at",""))[-1] if markers else None
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--sha",required=True)
@@ -112,11 +117,9 @@ def main():
     if not token:
         print("BLOCKED: GitHub token with issues:read and actions:read is required",file=sys.stderr); return 1
     comments=fetch_comments(token,args.repo,args.issue)
-    markers=[c for c in comments if c.get("user",{}).get("login","").lower()==args.owner.lower()
-             and (APPROVAL_MARKER in c.get("body","") or REVOKE_MARKER in c.get("body",""))]
-    if not markers:
+    latest=latest_owner_marker(comments,args.owner)
+    if not latest:
         print("BLOCKED: no owner GPT-6 approval comment found",file=sys.stderr); return 1
-    latest=sorted(markers,key=lambda c:c.get("created_at",""))[-1]
     body=latest.get("body","")
     if REVOKE_MARKER in body:
         print("BLOCKED: the latest owner marker revokes approval",file=sys.stderr); return 1
