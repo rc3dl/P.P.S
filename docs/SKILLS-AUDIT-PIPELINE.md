@@ -14,7 +14,7 @@ El runner no invoca a ChatGPT ni tiene acceso a esta conversación. No se utiliz
 
 Archivo: `.github/workflows/skills-audit.yml`
 
-Se ejecuta en push a `main`, push a `skills-integration/bootstrap` y `workflow_dispatch`.
+Se ejecuta en push a `main`, en `pull_request` cuyo destino es `main` y mediante `workflow_dispatch`. El check de auditoría queda disponible para Rulesets/Branch protection en PR; una ejecución `pull_request` nunca puede autorizar Deploy, porque el gate solo acepta runs `main` de tipo `push` o `workflow_dispatch`.
 
 - Node.js 22 y Python 3.12.
 - Dependencias existentes del proyecto.
@@ -41,12 +41,12 @@ Las Skills que contienen únicamente instrucciones se entregan a GPT-6 para lect
 
 ## Compatibilidad observada en el proyecto P.P.S.
 
-La ejecución histórica #54 completó la instalación 10/10, verificación 10/10, build, Chromium, Playwright, fixture Python de `webapp-testing`, probes, manifiesto y carga de artefactos. La inspección independiente del ZIP #54 detectó que `.nojekyll` estaba ausente aunque figuraba en el manifiesto. Se corrigió el upload para incluir archivos ocultos y se añadió verificación del ZIP descargado desde GitHub; la ejecución de esa corrección debe comprobarse sobre el SHA final de `main` antes de aprobar el candidato.
+Las ejecuciones #83 y #86 completaron la cadena de auditoría. La #83 verificó el descargador seguro y el candidato con manifiesto; la #86 repitió la auditoría después de estabilizar el adaptador de layout. En #86: SHA `28c32f3cddf6d8f4c17bbe40a7c740b244b62926`, run ID `48976192939`, 10/10 Skills, build, Chromium, 6/6 Playwright, fixture Python, 25 pruebas del gate, 9 del manifiesto y 9 del archivo candidato. El ZIP candidato #86 se descargó por separado y se verificó: digest `sha256:103d0922299d8d3df05968b77b7e48cd39ac7c506aab941a77fe8fbc605a507d`, manifiesto `9a7e3cd70d8f1b1e0460ecac0827004279e9c6a6163e8ddb02f2314afa817012`, cinco archivos, incluido `.nojekyll`, todos con hash y tamaño coincidentes.
 
 La compatibilidad no es uniforme:
 
 - `design-taste-frontend`: `copy-lint` y `consistency` se ejecutan. `consistency` encontró alertas de navegación/CTA, contraste, foco y targets táctiles, además de reglas estéticas de la Skill. Esos hallazgos necesitan interpretación de GPT-6 frente al diseño real y los criterios WCAG; no deben aceptarse ciegamente ni descartarse.
-- `design-taste-frontend` `assets/layout/check.mjs`: **compatibilidad parcial**. Chromium arranca, pero la utilidad espera un contenedor `.wrap` y una estructura de secciones propia de sus plantillas; P.P.S usa una SPA React con otra estructura y el checker termina intentando acceder a `sections.map`. La limitación queda registrada y no se declara como auditoría de layout completa.
+- `design-taste-frontend` `assets/layout/check.mjs`: **compatibilidad parcial**. El checker original espera un contenedor `.wrap` y una colección de secciones que P.P.S no utiliza; termina con `sections.map`. Se conserva ese resultado como incompatibilidad. Además se ejecuta `taste-layout-adapter.mjs`, que inyecta un ancla invisible solo en el DOM de prueba, sin modificar archivos de la aplicación. En #86 informó 9 hallazgos desktop y 6 mobile, `overflowX=false` y cero errores de página; sus hallazgos de altura/edges/hero-fold siguen siendo heurísticos.
 - `ui-ux-pro-max`: la validación del catálogo y las búsquedas por UX y stack React se ejecutan. La primera consulta exploratoria general devolvió una categoría de Citizen Science que no corresponde a P.P.S.; por eso se separaron y afinaron las consultas de producto educativo/votación estudiantil, UX y React. GPT-6 debe basarse en las consultas pertinentes y juzgar sus recomendaciones, no adoptar automáticamente el primer resultado.
 - `impeccable`: su detector termina con un informe de advertencias heurísticas (entre ellas acentos laterales y cuadrícula decorativa). No son errores funcionales ni bloqueadores automáticos; requieren revisión contextual.
 - Las seis Skills de instrucciones conservan estado `readable-instructions-gpt6-required`: la CI no las ejecuta como si fueran scripts. GPT-6 debe leer los originales y realizar las revisiones semánticas.
@@ -89,7 +89,7 @@ El contrato de autorización está implementado en `.github/scripts/approval_gat
 
 La auditoría construye `pps-artifact-manifest.json` dentro de `dist/`, sube el candidato con archivos ocultos incluidos y luego `verify_uploaded_candidate.py` vuelve a descargar el ZIP real desde GitHub. `verify_candidate_archive.py` compara el digest del ZIP, valida rutas, SHA de código, ID del run, SHA del manifiesto, inventario exacto de archivos y hashes de cada archivo. El informe `candidate-verification.json` registra el resultado.
 
-**Límite restante:** `approval_gate.py` comprueba el digest del candidato en los metadatos de GitHub y la forma del campo `manifest_sha256`; la verificación de que ese hash corresponde al manifiesto dentro del ZIP la realiza el verificador de artefacto en la auditoría. Antes de habilitar un publicador real, el job de Deploy debe volver a descargar el mismo artefacto del run aprobado y ejecutar `verify_candidate_archive.py` con ambos valores del comentario. No se debe considerar suficiente una verificación realizada únicamente durante el run de auditoría.
+El gate descarga también el ZIP de evidencia y verifica su digest GitHub, el registro `pages-artifact-manifest.txt` y `candidate-verification.json`: SHA, run ID, artifact ID/nombre, digest del candidato, hash del manifiesto y estado `verified` deben coincidir. El auditor descarga por separado el ZIP candidato y comprueba cada archivo contra el manifiesto. **El futuro job de Deploy deberá volver a descargar ese mismo candidato del run aprobado y ejecutar otra vez `verify_candidate_archive.py` justo antes de transferirlo a Pages.** El workflow actual permanece deshabilitado, por lo que esa segunda verificación dentro de un publicador aún no existe ni se afirma como implementada.
 
 Las pruebas positivas integradas simulan un payload y respuestas de GitHub sin crear un comentario real ni publicar. Las pruebas negativas cubren identidad, SHA, estados de revisión, bloqueadores, auditoría, digest, artefactos y revocación. La prueba remota de Actions confirma que Issue #1 sin aprobación devuelve `BLOCKED`.
 
