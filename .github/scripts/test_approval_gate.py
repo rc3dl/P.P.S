@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 import importlib.util
+import json
+import os
+import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 from pathlib import Path
 
 SPEC=importlib.util.spec_from_file_location("approval_gate",Path(__file__).with_name("approval_gate.py"))
@@ -83,6 +90,36 @@ class ApprovalGateTests(unittest.TestCase):
         ]
         latest=gate.latest_owner_marker(comments,"rc3dl")
         self.assertIn(gate.APPROVAL_MARKER,latest["body"])
+
+    def test_integrated_gate_positive_fixture_accepts_exact_artifacts(self):
+        body=gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n"+json.dumps(self.payload)+"\\n"+chr(96)*3
+        comments=[{"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":body}]
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/"github-output.txt"
+            with patch.object(gate,"fetch_comments",return_value=comments) as fetch, \\
+                 patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]), \\
+                 patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}), \\
+                 patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]), \\
+                 redirect_stdout(StringIO()):
+                result=gate.main()
+            self.assertEqual(0,result)
+            self.assertIn("manifest_sha256="+self.payload["manifest_sha256"],output.read_text())
+            fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
+
+    def test_integrated_gate_rejects_latest_owner_revocation(self):
+        approval=gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n"+json.dumps(self.payload)+"\\n"+chr(96)*3
+        comments=[
+            {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":approval},
+            {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:02:00Z","body":gate.REVOKE_MARKER},
+        ]
+        with patch.object(gate,"fetch_comments",return_value=comments), \\
+             patch.object(gate,"api_get") as api, \\
+             patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}), \\
+             patch.object(sys,"argv",["approval_gate.py","--sha",self.sha]), \\
+             redirect_stderr(StringIO()):
+            result=gate.main()
+        self.assertEqual(1,result)
+        api.assert_not_called()
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
