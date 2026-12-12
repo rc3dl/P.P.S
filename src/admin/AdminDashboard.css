@@ -1014,3 +1014,15 @@
   .pps-vote-review-actions .pps-primary-button,
   .pps-vote-review-actions .pps-danger-light{width:auto}
 }
+
+
+/* Keyboard focus must remain distinct on admin panels, forms, tables and dialogs. */
+.pps-admin-content :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid #2147A8;
+  outline-offset:3px;
+}
+.pps-admin-content .pps-category-choice button:focus-visible,
+.pps-admin-content .pps-form-disclosure>summary:focus-visible{
+  outline:3px solid #2147A8;
+  outline-offset:3px;
+}

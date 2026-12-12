@@ -551,7 +551,8 @@ function App() {
 
   return (
     <div className="app-shell">
-      <main id="main-content" key={page} className="page-transition">
+      <a className="skip-link" href="#main-content">Saltar al contenido</a>
+      <main id="main-content" key={page} className="page-transition" tabIndex={-1}>
         {page === "inicio" && (
           <Home
             onNavigate={navigate}
@@ -622,7 +623,7 @@ function Home({
         setFeedback("Correo verificado. Comprobando tu registro escolar…");
       }
     } catch (error) {
-      setFeedback(error?.message || "No se pudo completar el acceso. Inténtalo de nuevo.");
+      setFeedback("No se pudo completar el acceso. " + (error?.message || "Inténtalo de nuevo."));
     } finally {
       setBusy(false);
     }
@@ -655,9 +656,9 @@ function Home({
 
   return (
     <>
-    <section className="hero canyon-hero">
+    <section id="inicio" className="hero canyon-hero">
       <AnimatedBackdrop />
-      <aside className="admin-access-entry rv" style={{ "--d": 120 }} aria-label="Acceso de administración">
+      <aside className="admin-access-entry" aria-label="Acceso de administración">
         <button type="button" onClick={() => onNavigate("admin")}>Acceder como administrador</button>
       </aside>
 
@@ -697,8 +698,9 @@ function Home({
                   <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
                   <form onSubmit={handleAccessSubmit}>
                     <label htmlFor="student-email">Correo electrónico</label>
-                    <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" required />
+                    <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código"} <Icon name="arrow" size={17} /></button>
+                    {feedback && <p id="student-auth-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
                   <p className="canyon-terms"><Icon name="lock" size={13} /> Verifica tu correo para completar tu registro escolar.</p>
                 </>
@@ -709,8 +711,9 @@ function Home({
                   <p className="canyon-card-description">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
                   <form onSubmit={handleAccessSubmit}>
                     <label htmlFor="student-otp">Código de verificación</label>
-                    <input id="student-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" required />
+                    <input id="student-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" aria-describedby={feedback ? "student-otp-feedback" : undefined} required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || studentToken.length !== 6}>{busy ? "Verificando…" : "Verificar código"} <Icon name="arrow" size={17} /></button>
+                    {feedback && <p id="student-otp-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
                   <button className="text-button" type="button" onClick={() => { setStudentStep(1); setStudentToken(""); setFeedback(""); }}>Cambiar correo</button>
                 </>
@@ -777,12 +780,13 @@ function Home({
                   </div>
                 </div>
                 <button className="canyon-email-submit" type="submit" disabled={busy}>{busy ? "Registrando…" : "Completar registro y continuar"} <Icon name="arrow" size={17} /></button>
+                {feedback && <p id="student-registration-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
               </form>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           )}
 
-          {feedback && <p className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role="status">{feedback}</p>}
+          {/* Feedback is announced inside the active form that produced it. */}
           {!configured && !authUser && <p className="canyon-terms"><Icon name="lock" size={13} /> La autenticación espera la configuración de las variables de Supabase.</p>}
         </div>
       </div>
@@ -1596,22 +1600,23 @@ function AdminPage({
                   <label htmlFor="gateway-email">Correo electrónico</label>
                   <input id="gateway-email" type="email" value={email}
                     onChange={(event) => { setEmail(event.target.value); setToken(""); setLocalError(""); onClearAuthError?.(); }}
-                    placeholder="correo@ejemplo.com" autoComplete="email" disabled={busy || otpSent} required/>
+                    placeholder="correo@ejemplo.com" autoComplete="email" disabled={busy || otpSent}
+                    aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>
                   {otpSent && (
                     <>
                       <label htmlFor="gateway-otp">Código de verificación</label>
                       <input id="gateway-otp" type="text" inputMode="numeric" autoComplete="one-time-code"
                         maxLength={6} pattern="[0-9]{6}" value={token}
                         onChange={(event) => { setToken(event.target.value.replace(/\D/g, "").slice(0, 6)); setLocalError(""); onClearAuthError?.(); }}
-                        placeholder="000000" required/>
+                        placeholder="000000" aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>
                     </>
                   )}
                   <button className="canyon-email-submit" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
                     {busy ? "Comprobando…" : otpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17}/>
                   </button>
+                  {(localError || authError) && <p id="admin-auth-feedback" className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"} aria-live={localError.startsWith("Enviamos") ? "polite" : "assertive"} aria-atomic="true">{localError || authError}</p>}
                   {otpSent && <button className="admin-change-email" type="button" onClick={() => { setOtpSent(false); setToken(""); setLocalError(""); }}>Usar otro correo</button>}
                 </form>
-                {(localError || authError) && <p className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"}>{localError || authError}</p>}
                 {!configured && <p className="setup-note"><Icon name="lock" size={15}/><span>La conexión de autenticación todavía no está configurada.</span></p>}
               </>
             )}

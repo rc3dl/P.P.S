@@ -491,7 +491,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .canyon-google{margin-top:23px;border:1px solid rgba(15,26,74,.14);background:#fff;color:#0F1A4A}
 .canyon-google:hover:not(:disabled){background:#F3F5FF;border-color:rgba(58,82,232,.4);transform:translateY(-2px)}
-.canyon-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:rgba(15,26,74,.43);font:600 9px var(--pps-font-mono);letter-spacing:.1em;white-space:nowrap}
+.canyon-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#596584;font:600 9px var(--pps-font-mono);letter-spacing:.1em;white-space:nowrap}
 .canyon-divider:before,.canyon-divider:after{content:"";height:1px;flex:1;background:rgba(15,26,74,.12)}
 .canyon-auth-card label{display:block;margin:0 0 7px;color:#0F1A4A;font:600 12px var(--pps-font-body)}
 .canyon-auth-card input{width:100%;height:48px;padding:0 14px;border:1px solid rgba(15,26,74,.16);border-radius:11px;background:#fff;color:#0F1A4A;font:400 14px var(--pps-font-body);outline:0}
@@ -546,8 +546,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   box-shadow:0 16px 44px rgba(5,14,63,.2),inset 0 1px 0 rgba(255,255,255,.12);
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
-  animation:cardArrive .8s cubic-bezier(.2,.7,.2,1) both;
-  animation-delay:calc(var(--d,0) * 1ms);
+  /* Keep this access control visible when keyboard focus reaches it. */
 }
 .admin-entry-kicker{
   display:flex;
@@ -737,7 +736,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   outline:3px solid rgba(255,220,67,.8);
   outline-offset:4px;
 }
-.canyon-terms{color:rgba(15,26,74,.58)}
+.canyon-terms{color:#535F7D}
 .canyon-terms svg{color:#B68C00}
 
 /* Step progression and school identity fields. */
@@ -756,7 +755,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border-radius:50%;
   border:1px solid rgba(28,53,157,.18);
   background:#fff;
-  color:#8B93B3;
+  color:#596583;
   font:700 9px var(--pps-font-mono);
   transition:background .3s,color .3s,border-color .3s,box-shadow .3s;
 }
@@ -2058,7 +2057,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   margin-bottom:22px;
 }
 .public-hub-kicker{
-  color:#9A790B;
+  color:#735900;
   font:700 9px var(--pps-font-mono);
   letter-spacing:.15em;
 }
@@ -2102,7 +2101,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   box-shadow:0 18px 38px rgba(20,38,100,.09);
 }
 .public-hub-card:focus-visible{
-  outline:3px solid rgba(49,83,192,.35);
+  outline:3px solid #213F96;
   outline-offset:3px;
 }
 .public-hub-icon{
@@ -2130,7 +2129,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   font:700 18px/1.15 var(--pps-font-display);
 }
 .public-hub-copy>span{
-  color:#687391;
+  color:#3F4E70;
   font:400 10px/1.5 var(--pps-font-body);
 }
 .public-hub-arrow{
@@ -2591,7 +2590,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-hub-copy strong{font-size:20px;letter-spacing:-.025em}
 .public-hub-copy>span{font-size:10px;line-height:1.6}
 .public-hub-arrow{align-self:center}
-.public-hub-results{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px;padding:14px 2px 0;border-top:1px solid rgba(26,47,135,.1);color:#74809B;font:400 10px var(--pps-font-body)}
+.public-hub-results{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px;padding:14px 2px 0;border-top:1px solid rgba(26,47,135,.1);color:#52617D;font:400 10px var(--pps-font-body)}
 .public-hub-results button{display:inline-flex;align-items:center;gap:8px;padding:5px 0;border:0;background:transparent;color:#26449F;font:700 10px var(--pps-font-body);cursor:pointer}
 .public-hub-results button:hover{color:#9B7B18}
 @keyframes hub-shirt-float{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(3deg)}}
@@ -2606,9 +2605,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
   margin:0 0 17px;padding:0 0 15px;border-bottom:1px solid rgba(31,55,145,.12)
 }
-.public-category-heading>div>span{color:#9A7B24;font:700 8px var(--pps-font-mono);letter-spacing:.13em}
+.public-category-heading>div>span{color:#735900;font:700 8px var(--pps-font-mono);letter-spacing:.13em}
 .public-category-heading h2{margin:7px 0 5px;color:#172B78;font:700 clamp(24px,3vw,32px)/1.06 var(--pps-font-display);letter-spacing:-.04em}
-.public-category-heading p{max-width:650px;margin:0;color:#74809B;font:400 10px/1.65 var(--pps-font-body)}
+.public-category-heading p{max-width:650px;margin:0;color:#52617D;font:400 10px/1.65 var(--pps-font-body)}
 .public-category-heading>strong{
   display:flex;align-items:baseline;gap:7px;flex:none;color:#25449E;
   font:700 25px var(--pps-font-display);font-variant-numeric:tabular-nums
@@ -2690,7 +2689,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 
 /* P.P.S. illustration motion: keep the original compositions, animate their details with intent. */
 .public-hub-art{transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .42s}
-.public-hub-card:focus-visible{outline:3px solid #F2D15D;outline-offset:4px}
+.public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
 .public-hub-card:active{transform:translateY(-1px) scale(.995)}
 .public-hub-card:focus-visible .public-hub-art{filter:drop-shadow(0 7px 9px rgba(29,55,145,.13))}
 .public-hub-art-prenda b{animation:hub-shirt-details 4.5s ease-in-out infinite}
@@ -2752,7 +2751,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .public-page-nav button:hover{border-color:#D9E1F3;background:#F5F7FD;color:#243E98}
 .public-page-nav button.is-active{border-color:#CBD6F0;background:#EEF2FC;color:#1B347F}
-.public-page-nav button:focus-visible{outline:3px solid rgba(244,225,27,.8);outline-offset:2px}
+.public-page-nav button:focus-visible{outline:3px solid #213F96;outline-offset:2px}
 .public-list-page .section-heading{margin-bottom:36px}
 .public-category-stack{gap:48px}
 .public-category-heading{padding-bottom:18px;margin-bottom:20px}
@@ -3008,7 +3007,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .pps-category-empty p{
   max-width:650px;
   margin:0;
-  color:#74809B;
+  color:#52617D;
   font:400 11px/1.6 var(--pps-font-body)
 }
 .pps-category-empty-number{
@@ -3551,3 +3550,27 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     will-change:auto;
   }
 }
+
+
+/* Accessibility regression closure: visible skip navigation and opaque focus rings. */
+.skip-link{
+  position:fixed;z-index:200;top:12px;left:12px;transform:translateY(-160%);
+  padding:12px 16px;border-radius:9px;background:#fff;color:#14245F;
+  border:2px solid #213F96;box-shadow:0 8px 28px rgba(8,16,70,.22);
+  font:700 13px var(--pps-font-body);text-decoration:none;
+}
+.skip-link:focus-visible{transform:translateY(0);outline:3px solid #213F96;outline-offset:3px}
+#main-content:focus{outline:none}
+.canyon-auth-card input:focus-visible{
+  outline:3px solid #2948C8;outline-offset:2px;
+  border-color:#2948C8;box-shadow:0 0 0 2px rgba(41,72,200,.16);
+}
+.canyon-auth-card button:focus-visible{outline:3px solid #213F96;outline-offset:3px}
+.canyon-hero .admin-access-entry button:focus-visible{
+  outline:3px solid #FFE45C;outline-offset:5px;
+}
+.public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
+.public-hub-card .public-hub-copy>span{color:#3F4E70}
+.public-hub-kicker{color:#735900}
+.public-hub-results{color:#52617D}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none!important}}
