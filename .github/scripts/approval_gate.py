@@ -9,6 +9,7 @@ import sys
 import urllib.request
 import zipfile
 from datetime import datetime
+from github_artifact_download import download_artifact_bytes as _download_artifact_bytes
 
 OWNER = "rc3dl"
 REPO = "rc3dl/P.P.S"
@@ -88,10 +89,8 @@ def api_get(url,token):
         return json.loads(response.read().decode("utf-8"))
 
 def download_artifact_bytes(url,token):
-    req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,
-        "X-GitHub-Api-Version":"2022-11-28","User-Agent":"pps-gpt6-approval-gate"})
-    with urllib.request.urlopen(req,timeout=90) as response:
-        return response.read()
+    return _download_artifact_bytes(url,token)
+
 
 def validate_evidence_packet(payload,run,artifacts,archive_bytes):
     errors=[]
