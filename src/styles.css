@@ -3945,3 +3945,22 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .canyon-auth-card .canyon-email-submit{min-height:44px}
   .canyon-auth-card input{height:44px}
 }
+
+
+/* Final mobile compression: preserve the 44px controls and bring the email action above 640px. */
+@media(max-width:370px){
+  .canyon-hero{gap:6px}
+  .canyon-topbar{padding-bottom:5px}
+  .canyon-layout{gap:6px}
+  .canyon-pitch{padding:2px 0 1px}
+  .canyon-pitch h1{margin-top:7px;font-size:32px}
+  .canyon-pitch>p{margin-top:5px;font-size:10.5px;line-height:1.35}
+  .canyon-auth-card{padding:12px 14px 10px}
+  .student-step-indicator{margin-bottom:8px}
+  .canyon-card-kicker{margin-bottom:5px}
+  .canyon-card-description{margin-top:4px}
+  .canyon-google,.canyon-email-submit{margin-top:8px;min-height:44px}
+  .canyon-divider{margin:7px 0}
+  .canyon-auth-card label{margin:0 0 4px}
+  .canyon-terms{margin-top:6px}
+}
