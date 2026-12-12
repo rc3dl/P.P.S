@@ -1,57 +1,45 @@
 # Arquitectura y permisos — P.P.S.
 
-## Alcance
+## Roles
 
-Proyecto independiente para las votaciones de la Promoción 2027 del Pedro Pablo Sánchez (P.P.S.), La Chorrera. No hereda configuración ni servicios de otros proyectos.
+- **Propietario:** control total de la plataforma, participantes, roles, invitaciones, propuestas, votaciones, votos y resultados.
+- **Copropietario:** puede añadir participantes, propuestas y cuentas administrativas de nivel administrador. No modifica ni elimina registros existentes ni controla votos o resultados.
+- **Administrador:** puede añadir participantes y propuestas. No modifica ni elimina registros existentes ni administra cuentas.
+- **Estudiante:** puede consultar propuestas públicas y emitir un voto por votación, una vez validado como participante activo.
 
-## Roles previstos
+Los permisos se verifican mediante RLS y funciones de base de datos; no dependen de ocultar controles en la interfaz.
 
-### Superadministrador
-- Control total del sistema.
-- Crear, editar, publicar, cerrar y administrar votaciones.
-- Gestionar la lista de correos autorizados y los roles.
-- Consultar todos los registros y estadísticas.
-- Editar participantes y grupos.
-- Corregir o anular votos únicamente mediante una acción administrativa explícita, auditada y justificada.
+## Identidad y elegibilidad
 
-### Administrador secundario
-- Consultar participantes.
-- Corregir nombres completos y grupos.
-- Añadir propuestas, candidatos u opciones que podrán ser sometidos a votación.
-- Editar el contenido de las opciones que haya creado, sujeto al estado de publicación.
-- Consultar resultados y estadísticas.
-- No puede emitir, editar, eliminar ni anular votos.
-- No puede administrar roles, correos autorizados ni parámetros críticos de las elecciones.
+1. Supabase Auth verifica el correo por OTP o Google OAuth.
+2. Todo usuario sin invitación obtiene el rol inicial `student`.
+3. Un usuario se vincula automáticamente por correo si ya existe como participante autorizado.
+4. Si no existe, puede enviar una solicitud con nombre, apellido y grupo.
+5. Solo el propietario puede aprobar o rechazar esa solicitud. La aprobación crea/vincula el participante.
+6. Solo un participante activo puede emitir votos.
 
-### Votante
-- Iniciar sesión mediante Google.
-- Completar nombre completo y grupo.
-- Consultar la página de inicio del estudiante y los resultados públicos agregados.
-- Emitir un único voto por elección.
-- No puede consultar la identidad asociada a votos de otras personas.
+Los metadatos editables del usuario no se utilizan para asignar roles ni autorizar votos.
 
-## Reglas de integridad
+## Votaciones y privacidad
 
-- La identidad autenticada de Supabase será la identidad canónica del votante.
-- La base de datos debe imponer una restricción única por (elección, usuario), no depender de validaciones visuales.
-- El registro del voto será transaccional y comprobará que la elección esté abierta y la opción pertenezca a ella.
-- Los votos individuales no se expondrán en la página pública. Los resultados públicos se entregarán como agregados.
-- Los cambios administrativos se registrarán en una bitácora.
-- Los privilegios de administrador secundario y superadministrador se comprobarán en el servidor/base de datos; ocultar botones no es un control de seguridad.
-- Las opciones creadas por secundarios deben ser revisables/publicables según el flujo que se defina, sin alterar votos ya registrados.
+- La base de datos impone unicidad por (votación, usuario).
+- La opción debe pertenecer a la votación y la votación debe estar abierta dentro de sus fechas.
+- Los estudiantes solo pueden consultar su propio registro de voto.
+- Los conteos agregados se exponen únicamente cuando el propietario publica los resultados.
+- Los cambios importantes quedan registrados en `admin_audit_log`.
 
-## Orden de datos
+## Modelo de datos
 
-Orden alfabético por letra del grupo (por ejemplo, 12° A, 12° B...) y, dentro de cada grupo, por nombre completo, ignorando diferencias de mayúsculas y acentos. La lista real de grupos se configurará con los datos oficiales cuando se proporcionen.
+- `user_roles`
+- `admin_invites`
+- `participants`
+- `registration_requests`
+- `voting_proposals`
+- `voting_options`
+- `votes`
+- `vote_tallies`
+- `admin_audit_log`
 
-## Resultados en tiempo real
+## Estado funcional
 
-La vista pública mostrará un resumen agregado de todas las opciones de la votación visible, con conteos y porcentajes. La actualización se implementará con Supabase Realtime o una consulta agregada segura. No se publicarán nombres, correos ni identificadores de votantes.
-
-## Excel
-
-La exportación administrativa se ordenará por grupo y después por nombre completo. Los campos y hojas finales se definirán cuando estén disponibles los datos reales. El navegador no tendrá secretos de Microsoft ni credenciales privilegiadas.
-
-## Servicios externos
-
-Todavía no se ha conectado Supabase, Google OAuth, Microsoft Excel ni otro proveedor. No se deben añadir credenciales ficticias. Los archivos de configuración permanecerán en blanco hasta recibir valores reales.
+La autenticación web y la base de datos de autorización están conectadas. Las pantallas de administración para revisar solicitudes, invitar cuentas, gestionar participantes y crear/publicar propuestas siguen pendientes; también faltan las interfaces de voto y resultados.
