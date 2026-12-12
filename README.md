@@ -106,4 +106,6 @@ La suite comprueba Resultados en 1440×900, 390×844 y 320×700; navega entre Pr
 
 Las capturas reales de Chromium se guardan en artifacts/screenshots/. El informe HTML y las trazas de fallos se generan en playwright-report/ y test-results/.
 
+La rama de trabajo administrativa añade `tests/e2e/admin-proposals-profiles.spec.js`: cinco escenarios con identidades y datos sintéticos para editar el perfil propio, corregir un grupo como Admin, enviar una propuesta, aprobar/abrir como Owner y devolver/rechazar. Estos tests interceptan los endpoints de Supabase; no prueban RLS ni escriben en la base real.
+
 En GitHub Actions, Chromium se instala una sola vez en el trabajo de compilación con npx playwright install --with-deps chromium. Esta rama no habilita ni ejecuta Deploy; el bloqueo de publicación se conserva y cualquier integración futura debe pasar por el mecanismo de aprobación vigente.
