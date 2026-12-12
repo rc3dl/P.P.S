@@ -1,0 +1,934 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabase.js";
+import "./AdminDashboard.css";
+
+const ROLE_LABELS = {
+  owner: "Propietario",
+  coowner: "Co-owner",
+  admin: "Administrador",
+  student: "Estudiante",
+};
+const NAV_ITEMS = [
+  { id: "overview", label: "Resumen", icon: "grid", roles: ["owner", "coowner", "admin"] },
+  { id: "participants", label: "Participantes", icon: "users", roles: ["owner", "coowner", "admin"] },
+  { id: "requests", label: "Solicitudes", icon: "inbox", roles: ["owner", "coowner", "admin"] },
+  { id: "proposals", label: "Propuestas", icon: "layers", roles: ["owner", "coowner", "admin"] },
+  { id: "results", label: "Votaciones y resultados", icon: "chart", roles: ["owner"] },
+  { id: "team", label: "Administradores", icon: "shield", roles: ["owner", "coowner"] },
+  { id: "audit", label: "Actividad", icon: "history", roles: ["owner"] },
+];
+
+function Glyph({ name, size = 18 }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  const paths = {
+    grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    inbox: <><path d="M4 4h16v16H4z"/><path d="M4 13h4l2 3h4l2-3h4"/></>,
+    layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
+    chart: <><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></>,
+    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
+    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></>,
+    plus: <><path d="M12 5v14M5 12h14"/></>,
+    download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></>,
+    search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>,
+    chevron: <path d="m9 18 6-6-6-6"/>,
+    check: <path d="m5 12 4 4L19 6"/>,
+    close: <><path d="m18 6-12 12M6 6l12 12"/></>,
+    edit: <><path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></>,
+    trash: <><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></>,
+    clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>,
+    eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+    refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></>,
+    arrow: <><path d="M5 12h14M12 5l7 7-7 7"/></>,
+    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
+    vote: <><path d="M5 4h14v16H5z"/><path d="m8 12 2.5 2.5L16 9"/></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+  };
+  return <svg {...common}>{paths[name] || paths.grid}</svg>;
+}
+
+function moneylessNumber(value) {
+  return Number(value || 0).toLocaleString("es-PA");
+}
+function dateLabel(value, includeTime = false) {
+  if (!value) return "Sin fecha";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Sin fecha";
+  return new Intl.DateTimeFormat("es-PA", includeTime
+    ? { dateStyle: "medium", timeStyle: "short" }
+    : { dateStyle: "medium" }).format(date);
+}
+function dateTimeInput(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+function csvCell(value) {
+  const raw = value == null ? "" : String(value);
+  return '"' + raw.replace(/"/g, '""') + '"';
+}
+function downloadCsv(filename, headers, rows) {
+  const text = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+  const blob = new Blob([text], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+function parseCsvLine(line, delimiter) {
+  const values = [];
+  let value = "";
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (char === '"') {
+      if (quoted && line[index + 1] === '"') { value += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (char === delimiter && !quoted) {
+      values.push(value.trim());
+      value = "";
+    } else value += char;
+  }
+  values.push(value.trim());
+  return values;
+}
+function parseParticipantCsv(source) {
+  const lines = source.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length < 2) throw new Error("El archivo necesita una fila de encabezados y al menos un participante.");
+  const delimiter = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ";" : ",";
+  const headers = parseCsvLine(lines[0], delimiter).map((header) => header.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const indexFor = (names) => headers.findIndex((header) => names.includes(header));
+  const firstIndex = indexFor(["nombre", "first_name", "firstname"]);
+  const lastIndex = indexFor(["apellido", "apellidos", "last_name", "lastname"]);
+  const emailIndex = indexFor(["correo", "email", "correo electronico"]);
+  const groupIndex = indexFor(["grupo", "seccion", "group", "group_name"]);
+  if ([firstIndex, lastIndex, emailIndex, groupIndex].some((index) => index < 0)) {
+    throw new Error("El CSV debe incluir columnas: nombre, apellido, correo y grupo.");
+  }
+  return lines.slice(1).map((line) => parseCsvLine(line, delimiter)).map((values) => ({
+    first_name: (values[firstIndex] || "").trim(),
+    last_name: (values[lastIndex] || "").trim(),
+    email: (values[emailIndex] || "").trim().toLowerCase(),
+    group_name: (values[groupIndex] || "").trim().toUpperCase(),
+  })).filter((row) => row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && row.group_name);
+}
+
+function StatCard({ label, value, note, icon, accent }) {
+  return (
+    <article className={"pps-stat-card" + (accent ? " is-" + accent : "")}>
+      <div className="pps-stat-top"><span>{label}</span><i><Glyph name={icon} size={18}/></i></div>
+      <strong>{value}</strong>
+      <small>{note}</small>
+    </article>
+  );
+}
+function EmptyPanel({ title, text, action }) {
+  return (
+    <div className="pps-empty">
+      <span><Glyph name="layers" size={21}/></span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {action || null}
+    </div>
+  );
+}
+function BarChart({ items, emptyText = "Todavía no hay datos suficientes para graficar." }) {
+  const max = Math.max(1, ...items.map((item) => item.value));
+  if (!items.length || items.every((item) => item.value === 0)) return <div className="pps-chart-empty">{emptyText}</div>;
+  return (
+    <div className="pps-bar-chart">
+      {items.map((item) => (
+        <div className="pps-bar-row" key={item.id}>
+          <div className="pps-bar-label"><span title={item.label}>{item.label}</span><b>{moneylessNumber(item.value)}</b></div>
+          <div className="pps-bar-track"><i style={{ width: Math.max(item.value > 0 ? 3 : 0, (item.value / max) * 100) + "%" }}/></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function DonutChart({ items, total }) {
+  const colors = ["#344FC2", "#E7BC42", "#5E9B87", "#8B81C8", "#A8B5D3", "#CB8B6B"];
+  let running = 0;
+  const gradient = items.map((item, index) => {
+    const start = running;
+    running += total ? (item.value / total) * 100 : 0;
+    return colors[index % colors.length] + " " + start + "% " + running + "%";
+  }).join(", ");
+  if (!total) return <div className="pps-donut-empty"><span>0</span><small>registros</small></div>;
+  return (
+    <div className="pps-donut-layout">
+      <div className="pps-donut" style={{ background: "conic-gradient(" + gradient + ")" }}>
+        <div><strong>{moneylessNumber(total)}</strong><small>total</small></div>
+      </div>
+      <div className="pps-donut-legend">
+        {items.map((item, index) => (
+          <div key={item.label}><i style={{ background: colors[index % colors.length] }}/><span>{item.label}</span><b>{moneylessNumber(item.value)}</b></div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function AdminDashboard({ authUser, authRole, onSignOut, onNavigate }) {
+  const isOwner = authRole === "owner";
+  const isCoowner = authRole === "coowner";
+  const canInvite = isOwner || isCoowner;
+  const roleLabel = ROLE_LABELS[authRole] || "Equipo";
+  const [activeTab, setActiveTab] = useState("overview");
+  const [data, setData] = useState({
+    participants: [], requests: [], proposals: [], options: [], votes: [],
+    publishedTallies: [], invites: [], roles: [], audit: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [search, setSearch] = useState("");
+  const [participantFilter, setParticipantFilter] = useState("all");
+  const [requestFilter, setRequestFilter] = useState("pending");
+  const [proposalFilter, setProposalFilter] = useState("all");
+  const [selectedChartProposal, setSelectedChartProposal] = useState("");
+  const [participantDraft, setParticipantDraft] = useState({ first_name: "", last_name: "", email: "", group_name: "" });
+  const [participantEditor, setParticipantEditor] = useState(null);
+  const [proposalDraft, setProposalDraft] = useState({ title: "", description: "", options: "", starts_at: "", ends_at: "" });
+  const [proposalEditor, setProposalEditor] = useState(null);
+  const [inviteDraft, setInviteDraft] = useState({ email: "", role: isOwner ? "admin" : "admin" });
+
+  const notify = (kind, message) => setNotice({ kind, message });
+  const refreshAll = async (silent = false) => {
+    if (!silent) setLoading(true);
+    const baseQueries = await Promise.all([
+      supabase.from("participants").select("id, email, first_name, last_name, group_name, user_id, is_active, created_at").order("created_at", { ascending: false }),
+      supabase.from("registration_requests").select("user_id, email, first_name, last_name, group_name, status, created_at, reviewed_at, reviewed_by").order("created_at", { ascending: false }),
+      supabase.from("voting_proposals").select("id, title, description, status, starts_at, ends_at, results_published, created_by, created_at, updated_at").order("created_at", { ascending: false }),
+      supabase.from("voting_options").select("id, proposal_id, label, description, sort_order, created_by, created_at").order("sort_order", { ascending: true }),
+    ]);
+
+    const [participantsResult, requestsResult, proposalsResult, optionsResult] = baseQueries;
+    const errors = [participantsResult.error, requestsResult.error, proposalsResult.error, optionsResult.error].filter(Boolean);
+
+    let voteRows = [];
+    let tallyRows = [];
+    let inviteRows = [];
+    let roleRows = [];
+    let auditRows = [];
+
+    if (isOwner) {
+      const [votesResult, invitesResult, rolesResult, auditResult] = await Promise.all([
+        supabase.from("votes").select("id, proposal_id, option_id, user_id, created_at").order("created_at", { ascending: false }),
+        supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
+        supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
+        supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
+      ]);
+      voteRows = votesResult.data || [];
+      inviteRows = invitesResult.data || [];
+      roleRows = rolesResult.data || [];
+      auditRows = auditResult.data || [];
+      errors.push(votesResult.error, invitesResult.error, rolesResult.error, auditResult.error);
+    } else {
+      if (isCoowner) {
+        const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
+        inviteRows = invitesResult.data || [];
+        errors.push(invitesResult.error);
+      }
+      const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
+      if (publicIds.length) {
+        const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
+        tallyRows = talliesResult.data || [];
+        errors.push(talliesResult.error);
+      }
+    }
+
+    setData({
+      participants: participantsResult.data || [],
+      requests: requestsResult.data || [],
+      proposals: proposalsResult.data || [],
+      options: optionsResult.data || [],
+      votes: voteRows,
+      publishedTallies: tallyRows,
+      invites: inviteRows,
+      roles: roleRows,
+      audit: auditRows,
+    });
+    if (errors.length) {
+      const firstError = errors[0];
+      if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
+    }
+    if (!silent) setLoading(false);
+  };
+
+  useEffect(() => {
+    refreshAll();
+  }, [authRole]);
+
+  const activeParticipants = useMemo(() => data.participants.filter((row) => row.is_active), [data.participants]);
+  const pendingRequests = useMemo(() => data.requests.filter((row) => row.status === "pending"), [data.requests]);
+  const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open"), [data.proposals]);
+  const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
+  const metrics = useMemo(() => {
+    if (isOwner) return data.votes.map((vote) => ({ ...vote, quantity: 1 }));
+    return data.publishedTallies.map((row) => ({ ...row, quantity: Number(row.vote_count || 0) }));
+  }, [data.votes, data.publishedTallies, isOwner]);
+  const totalVotes = metrics.reduce((sum, row) => sum + row.quantity, 0);
+  const proposalVoteStats = useMemo(() => data.proposals.map((proposal) => ({
+    id: proposal.id,
+    label: proposal.title,
+    value: metrics.filter((row) => row.proposal_id === proposal.id).reduce((sum, row) => sum + row.quantity, 0),
+  })).sort((a, b) => b.value - a.value).slice(0, 6), [data.proposals, metrics]);
+  const groupStats = useMemo(() => {
+    const groups = new Map();
+    activeParticipants.forEach((row) => groups.set(row.group_name, (groups.get(row.group_name) || 0) + 1));
+    return Array.from(groups.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+  }, [activeParticipants]);
+  const votedUsers = useMemo(() => new Set(data.votes.map((row) => row.user_id)).size, [data.votes]);
+  const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
+  const optionChart = selectedProposal ? data.options.filter((option) => option.proposal_id === selectedProposal.id).map((option) => ({
+    id: option.id,
+    label: option.label,
+    value: metrics.filter((row) => row.option_id === option.id).reduce((sum, row) => sum + row.quantity, 0),
+  })) : [];
+  const searchedParticipants = data.participants.filter((row) => {
+    const text = [row.first_name, row.last_name, row.email, row.group_name].join(" ").toLowerCase();
+    const queryMatches = text.includes(search.toLowerCase());
+    const statusMatches = participantFilter === "all" || (participantFilter === "active" ? row.is_active : !row.is_active);
+    return queryMatches && statusMatches;
+  });
+  const shownRequests = data.requests.filter((row) => requestFilter === "all" || row.status === requestFilter);
+  const shownProposals = data.proposals.filter((row) => proposalFilter === "all" || row.status === proposalFilter);
+  const roleByUser = new Map(data.roles.map((row) => [row.user_id, row]));
+  const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
+
+  const exportParticipants = () => downloadCsv("pps-participantes.csv",
+    ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
+    data.participants.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.is_active ? "Activo" : "Inactivo", row.user_id ? "Sí" : "No", dateLabel(row.created_at, true)]));
+  const exportVotes = () => {
+    if (!isOwner) return;
+    const participantsByUser = new Map(data.participants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
+    const optionsById = new Map(data.options.map((row) => [row.id, row]));
+    const proposalsById = new Map(data.proposals.map((row) => [row.id, row]));
+    downloadCsv("pps-votos-y-resultados.csv",
+      ["Propuesta", "Opción", "Nombre", "Apellido", "Correo", "Grupo", "Fecha del voto"],
+      data.votes.map((vote) => {
+        const participant = participantsByUser.get(vote.user_id) || {};
+        return [proposalsById.get(vote.proposal_id)?.title || "", optionsById.get(vote.option_id)?.label || "", participant.first_name || "", participant.last_name || "", participant.email || "", participant.group_name || "", dateLabel(vote.created_at, true)];
+      }));
+  };
+  const exportResults = () => {
+    if (!isOwner) return;
+    const optionById = new Map(data.options.map((row) => [row.id, row]));
+    const proposalById = new Map(data.proposals.map((row) => [row.id, row]));
+    const rows = data.votes.map((vote) => [
+      proposalById.get(vote.proposal_id)?.title || "",
+      optionById.get(vote.option_id)?.label || "",
+      dateLabel(vote.created_at, true),
+    ]);
+    downloadCsv("pps-resultados-detallados.csv", ["Propuesta", "Opción elegida", "Fecha"], rows);
+  };
+
+  const addParticipant = async (event) => {
+    event.preventDefault();
+    if (!participantDraft.first_name.trim() || !participantDraft.last_name.trim() ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participantDraft.email.trim()) || !participantDraft.group_name.trim()) {
+      notify("error", "Completa nombre, apellido, un correo válido y grupo.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("participants").insert({
+      first_name: participantDraft.first_name.trim(),
+      last_name: participantDraft.last_name.trim(),
+      email: participantDraft.email.trim().toLowerCase(),
+      group_name: participantDraft.group_name.trim().toUpperCase(),
+      is_active: true,
+      user_id: null,
+      created_by: authUser.id,
+    });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else {
+      setParticipantDraft({ first_name: "", last_name: "", email: "", group_name: "" });
+      notify("success", "Participante añadido correctamente.");
+      refreshAll(true);
+    }
+  };
+
+  const importParticipants = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      notify("error", "Para importar desde Excel, guarda primero el archivo como CSV UTF-8.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const source = await file.text();
+      const parsed = parseParticipantCsv(source);
+      if (!parsed.length) throw new Error("No se encontraron filas completas. Revisa nombre, apellido, correo y grupo.");
+      const rows = parsed.map((row) => ({ ...row, is_active: true, user_id: null, created_by: authUser.id }));
+      const { error } = await supabase.from("participants").insert(rows);
+      if (error) throw error;
+      notify("success", "Se importaron " + moneylessNumber(rows.length) + " participantes.");
+      refreshAll(true);
+    } catch (error) {
+      notify("error", error.message || "No se pudo importar el archivo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveParticipant = async (event) => {
+    event.preventDefault();
+    if (!isOwner || !participantEditor) return;
+    setBusy(true);
+    const { error } = await supabase.from("participants").update({
+      first_name: participantEditor.first_name.trim(),
+      last_name: participantEditor.last_name.trim(),
+      email: participantEditor.email.trim().toLowerCase(),
+      group_name: participantEditor.group_name.trim().toUpperCase(),
+      is_active: participantEditor.is_active,
+    }).eq("id", participantEditor.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else {
+      notify("success", "Información del participante actualizada.");
+      setParticipantEditor(null);
+      refreshAll(true);
+    }
+  };
+  const deleteParticipant = async (row) => {
+    if (!isOwner || !window.confirm("¿Eliminar a " + row.first_name + " " + row.last_name + "? Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("participants").delete().eq("id", row.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Participante eliminado."); refreshAll(true); }
+  };
+
+  const addProposal = async (event) => {
+    event.preventDefault();
+    const optionLabels = proposalDraft.options.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+    if (!proposalDraft.title.trim() || optionLabels.length < 2) {
+      notify("error", "Cada propuesta necesita un título y al menos dos opciones.");
+      return;
+    }
+    if (proposalDraft.starts_at && proposalDraft.ends_at && new Date(proposalDraft.ends_at) <= new Date(proposalDraft.starts_at)) {
+      notify("error", "La fecha de cierre debe ser posterior a la fecha de apertura.");
+      return;
+    }
+    setBusy(true);
+    const { data: inserted, error } = await supabase.from("voting_proposals").insert({
+      title: proposalDraft.title.trim(),
+      description: proposalDraft.description.trim(),
+      status: "draft",
+      starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
+      ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
+      results_published: false,
+      created_by: authUser.id,
+    }).select("id").single();
+    if (error || !inserted) {
+      setBusy(false);
+      notify("error", error?.message || "No se pudo crear la propuesta.");
+      return;
+    }
+    const { error: optionsError } = await supabase.from("voting_options").insert(optionLabels.map((label, index) => ({
+      proposal_id: inserted.id, label, description: "", sort_order: index, created_by: authUser.id,
+    })));
+    setBusy(false);
+    if (optionsError) notify("error", "La propuesta se creó, pero faltaron opciones: " + optionsError.message);
+    else {
+      setProposalDraft({ title: "", description: "", options: "", starts_at: "", ends_at: "" });
+      notify("success", "Propuesta creada como borrador. El propietario puede publicarla cuando esté lista.");
+    }
+    refreshAll(true);
+  };
+
+  const editProposal = (proposal) => {
+    setProposalEditor({
+      ...proposal,
+      starts_at: dateTimeInput(proposal.starts_at),
+      ends_at: dateTimeInput(proposal.ends_at),
+      options: data.options.filter((option) => option.proposal_id === proposal.id).map((option) => ({ ...option })),
+    });
+  };
+  const updateProposal = async (event) => {
+    event.preventDefault();
+    if (!isOwner || !proposalEditor) return;
+    if (proposalEditor.starts_at && proposalEditor.ends_at && new Date(proposalEditor.ends_at) <= new Date(proposalEditor.starts_at)) {
+      notify("error", "La fecha de cierre debe ser posterior a la apertura.");
+      return;
+    }
+    const optionLabels = proposalEditor.options.map((option) => option.label.trim()).filter(Boolean);
+    if (optionLabels.length < 2) {
+      notify("error", "Una votación debe conservar al menos dos opciones.");
+      return;
+    }
+    setBusy(true);
+    const { error: proposalError } = await supabase.from("voting_proposals").update({
+      title: proposalEditor.title.trim(),
+      description: proposalEditor.description.trim(),
+      starts_at: proposalEditor.starts_at ? new Date(proposalEditor.starts_at).toISOString() : null,
+      ends_at: proposalEditor.ends_at ? new Date(proposalEditor.ends_at).toISOString() : null,
+    }).eq("id", proposalEditor.id);
+    if (proposalError) {
+      setBusy(false); notify("error", proposalError.message); return;
+    }
+
+    const existing = data.options.filter((option) => option.proposal_id === proposalEditor.id);
+    const retainedIds = proposalEditor.options.filter((option) => option.id).map((option) => option.id);
+    const removed = existing.filter((option) => !retainedIds.includes(option.id));
+    let optionError = null;
+    for (let index = 0; index < proposalEditor.options.length; index += 1) {
+      const option = proposalEditor.options[index];
+      if (!option.label.trim()) continue;
+      if (option.id) {
+        const result = await supabase.from("voting_options").update({ label: option.label.trim(), description: option.description || "", sort_order: index }).eq("id", option.id);
+        if (result.error) { optionError = result.error; break; }
+      } else {
+        const result = await supabase.from("voting_options").insert({ proposal_id: proposalEditor.id, label: option.label.trim(), description: option.description || "", sort_order: index, created_by: authUser.id });
+        if (result.error) { optionError = result.error; break; }
+      }
+    }
+    if (!optionError && removed.length) {
+      const result = await supabase.from("voting_options").delete().in("id", removed.map((option) => option.id));
+      optionError = result.error;
+    }
+    setBusy(false);
+    if (optionError) notify("error", "La propuesta se actualizó, pero una opción no pudo guardarse: " + optionError.message);
+    else notify("success", "Propuesta y opciones actualizadas.");
+    setProposalEditor(null);
+    refreshAll(true);
+  };
+
+  const setProposalStatus = async (proposal, status) => {
+    if (!isOwner) return;
+    if (status === "open") {
+      const optionCount = data.options.filter((option) => option.proposal_id === proposal.id).length;
+      if (optionCount < 2) { notify("error", "Añade al menos dos opciones antes de abrir esta votación."); return; }
+      if (proposal.ends_at && new Date(proposal.ends_at) <= new Date()) { notify("error", "La fecha de cierre ya pasó. Ajusta las fechas antes de abrirla."); return; }
+      if (!window.confirm("¿Abrir la votación «" + proposal.title + "»? Los participantes elegibles podrán votar.")) return;
+    }
+    if (status === "closed" && !window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("voting_proposals").update({ status }).eq("id", proposal.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", status === "open" ? "Votación abierta." : status === "closed" ? "Votación cerrada." : "Propuesta guardada como borrador."); refreshAll(true); }
+  };
+  const togglePublished = async (proposal) => {
+    if (!isOwner) return;
+    if (!proposal.results_published && proposal.status !== "closed") {
+      notify("error", "Cierra la votación antes de publicar sus resultados.");
+      return;
+    }
+    const next = !proposal.results_published;
+    if (!window.confirm(next ? "¿Publicar oficialmente los resultados de «" + proposal.title + "»?" : "¿Ocultar los resultados públicos de «" + proposal.title + "»?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("voting_proposals").update({ results_published: next }).eq("id", proposal.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
+  };
+  const deleteProposal = async (proposal) => {
+    if (!isOwner || proposal.status !== "draft") return;
+    const hasVotes = data.votes.some((vote) => vote.proposal_id === proposal.id);
+    if (hasVotes) { notify("error", "No se puede eliminar una propuesta que ya tiene votos registrados."); return; }
+    if (!window.confirm("¿Eliminar definitivamente el borrador «" + proposal.title + "»?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Borrador eliminado."); refreshAll(true); }
+  };
+
+  const reviewRequest = async (request, decision) => {
+    setBusy(true);
+    const { error } = await supabase.rpc("review_registration_request", {
+      p_request_id: request.user_id,
+      p_decision: decision,
+    });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", decision === "approve" ? "Solicitud aprobada. Se vinculó o creó el registro del participante." : "Solicitud rechazada."); refreshAll(true); }
+  };
+  const deleteRequest = async (request) => {
+    if (!isOwner || !window.confirm("¿Eliminar la solicitud de " + request.first_name + " " + request.last_name + "?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("registration_requests").delete().eq("user_id", request.user_id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Solicitud eliminada."); refreshAll(true); }
+  };
+
+  const addInvite = async (event) => {
+    event.preventDefault();
+    const email = inviteDraft.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notify("error", "Introduce un correo electrónico válido."); return; }
+    if (email === (authUser.email || "").toLowerCase()) { notify("error", "No puedes crear una invitación para tu propia cuenta."); return; }
+    if (!isOwner && inviteDraft.role !== "admin") { notify("error", "El co-owner solo puede invitar administradores."); return; }
+    if (data.invites.some((invite) => invite.email === email)) { notify("error", "Ya existe una invitación para ese correo."); return; }
+    setBusy(true);
+    const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
+  };
+  const changeMemberRole = async (invite, nextRole) => {
+    if (!isOwner || !invite.claimed_by || !window.confirm("¿Cambiar el acceso de " + invite.email + " a " + (ROLE_LABELS[nextRole] || nextRole) + "?")) return;
+    setBusy(true);
+    if (nextRole === "student") {
+      const { error: roleError } = await supabase.from("user_roles").update({ role: "student", assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
+      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
+      const { error: inviteError } = await supabase.from("admin_invites").delete().eq("id", invite.id);
+      setBusy(false);
+      if (inviteError) notify("error", inviteError.message);
+      else notify("success", "Acceso administrativo retirado.");
+    } else {
+      const { error: roleError } = await supabase.from("user_roles").update({ role: nextRole, assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
+      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
+      const { error: inviteError } = await supabase.from("admin_invites").update({ role: nextRole }).eq("id", invite.id);
+      setBusy(false);
+      if (inviteError) notify("error", inviteError.message);
+      else notify("success", "Permiso actualizado.");
+    }
+    refreshAll(true);
+  };
+  const deleteInvite = async (invite) => {
+    if (!isOwner || invite.claimed_at) return;
+    if (!window.confirm("¿Cancelar la invitación de " + invite.email + "?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("admin_invites").delete().eq("id", invite.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Invitación cancelada."); refreshAll(true); }
+  };
+
+  const deleteVote = async (vote) => {
+    if (!isOwner || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
+    setBusy(true);
+    const { error } = await supabase.from("votes").delete().eq("id", vote.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); }
+  };
+
+  const renderOverview = () => (
+    <>
+      <div className="pps-stat-grid">
+        <StatCard label="Participantes activos" value={moneylessNumber(activeParticipants.length)} note={moneylessNumber(data.participants.length - activeParticipants.length) + " inactivos"} icon="users"/>
+        <StatCard label="Solicitudes pendientes" value={moneylessNumber(pendingRequests.length)} note="Esperan validación escolar" icon="inbox" accent={pendingRequests.length ? "gold" : ""}/>
+        <StatCard label="Votaciones abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
+        <StatCard label={isOwner ? "Votos registrados" : "Votos publicados"} value={moneylessNumber(totalVotes)} note={isOwner ? "Recuento interno de todas las propuestas" : "Solo cifras ya publicadas"} icon="chart" accent="blue"/>
+      </div>
+
+      <div className="pps-dashboard-grid">
+        <section className="pps-panel pps-chart-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>Comparación del volumen de participación en cada votación.</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
+          <BarChart items={proposalVoteStats} emptyText="Los gráficos aparecerán cuando se registren votos."/>
+        </section>
+        <section className="pps-panel pps-chart-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">DISTRIBUCIÓN</span><h2>Participantes por grupo</h2><p>Composición de los registros escolares activos.</p></div><span className="pps-panel-mark"><Glyph name="users"/></span></div>
+          <DonutChart items={groupStats} total={activeParticipants.length}/>
+        </section>
+        <section className="pps-panel pps-chart-panel pps-wide-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">RESULTADO POR OPCIÓN</span><h2>Detalle de una votación</h2><p>{isOwner ? "Análisis interno de votos, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
+            <select value={selectedProposal?.id || ""} onChange={(event) => setSelectedChartProposal(event.target.value)}>
+              <option value="">Selecciona una propuesta</option>
+              {data.proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.title}</option>)}
+            </select>
+          </div>
+          {selectedProposal ? <BarChart items={optionChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
+        </section>
+      </div>
+
+      <section className="pps-panel pps-quick-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
+        <div className="pps-quick-actions">
+          <button type="button" onClick={() => setActiveTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
+          <button type="button" onClick={() => setActiveTab("requests")}><Glyph name="inbox"/> Validar solicitudes <Glyph name="arrow" size={14}/></button>
+          <button type="button" onClick={() => setActiveTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
+          {isOwner && <button type="button" onClick={() => setActiveTab("results")}><Glyph name="chart"/> Control de resultados <Glyph name="arrow" size={14}/></button>}
+        </div>
+      </section>
+    </>
+  );
+
+  const renderParticipants = () => (
+    <>
+      <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">NUEVO REGISTRO</span><h2>Añadir participante</h2><p>Incorpora a un estudiante a la lista autorizada de la promoción.</p></div></div>
+        <form className="pps-form-grid" onSubmit={addParticipant}>
+          <label>Nombre<input required maxLength={70} value={participantDraft.first_name} onChange={(event) => setParticipantDraft({ ...participantDraft, first_name: event.target.value })} placeholder="Nombre"/></label>
+          <label>Apellido<input required maxLength={70} value={participantDraft.last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, last_name: event.target.value })} placeholder="Apellido"/></label>
+          <label>Correo electrónico<input required type="email" value={participantDraft.email} onChange={(event) => setParticipantDraft({ ...participantDraft, email: event.target.value })} placeholder="estudiante@correo.com"/></label>
+          <label>Grupo<input required maxLength={16} value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value.toUpperCase() })} placeholder="12° A"/></label>
+          <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
+        </form>
+      </section>
+
+      <section className="pps-panel">
+        <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(data.participants.length)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
+          <div className="pps-toolbar-actions">
+            <button className="pps-secondary-button" type="button" onClick={exportParticipants}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>
+            <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>
+          </div>
+        </div>
+        <div className="pps-table-tools">
+          <label className="pps-search"><Glyph name="search" size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar nombre, correo o grupo"/></label>
+          <select value={participantFilter} onChange={(event) => setParticipantFilter(event.target.value)}>
+            <option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
+          </select>
+        </div>
+        <div className="pps-table-wrap">
+          <table className="pps-table">
+            <thead><tr><th>Participante</th><th>Grupo</th><th>Cuenta</th><th>Estado</th>{isOwner && <th>Acciones</th>}</tr></thead>
+            <tbody>
+              {searchedParticipants.map((row) => (
+                <tr key={row.id}>
+                  <td><div className="pps-person-cell"><strong>{row.first_name} {row.last_name}</strong><small>{row.email}</small></div></td>
+                  <td><span className="pps-group-chip">{row.group_name}</span></td>
+                  <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
+                  <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
+                  {isOwner && <td><div className="pps-row-actions"><button type="button" title="Editar participante" onClick={() => setParticipantEditor({ ...row })}><Glyph name="edit" size={15}/></button><button type="button" title="Eliminar participante" onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button></div></td>}
+                </tr>
+              ))}
+              {!searchedParticipants.length && <tr><td colSpan={isOwner ? 5 : 4}><EmptyPanel title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="pps-table-foot"><span>Mostrando {moneylessNumber(searchedParticipants.length)} de {moneylessNumber(data.participants.length)} registros</span><span>{isOwner ? "Edición y eliminación reservadas al propietario." : "Puedes añadir registros; la información existente es de solo lectura."}</span></div>
+      </section>
+    </>
+  );
+
+  const renderRequests = () => (
+    <section className="pps-panel">
+      <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">VALIDACIÓN DE IDENTIDAD</span><h2>Solicitudes de registro <small>{moneylessNumber(pendingRequests.length)} pendientes</small></h2><p>Revisa los datos enviados por estudiantes antes de habilitarles el voto.</p></div>
+        <select value={requestFilter} onChange={(event) => setRequestFilter(event.target.value)}><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="all">Todas</option></select>
+      </div>
+      <div className="pps-request-list">
+        {shownRequests.map((request) => (
+          <article className="pps-request-row" key={request.user_id}>
+            <div className="pps-request-avatar">{(request.first_name || "?").slice(0,1).toUpperCase()}{(request.last_name || "?").slice(0,1).toUpperCase()}</div>
+            <div className="pps-request-main"><div><strong>{request.first_name} {request.last_name}</strong><span className={request.status === "pending" ? "pps-status is-pending" : request.status === "approved" ? "pps-status is-active" : "pps-status is-muted"}><i/>{request.status === "pending" ? "Pendiente" : request.status === "approved" ? "Aprobada" : "Rechazada"}</span></div><p>{request.email} · Grupo {request.group_name}</p><small>Enviada el {dateLabel(request.created_at, true)}</small></div>
+            <div className="pps-request-actions">
+              {request.status === "pending" ? <><button className="pps-primary-button" type="button" disabled={busy} onClick={() => reviewRequest(request, "approve")}><Glyph name="check" size={15}/> Aprobar</button><button className="pps-danger-light" type="button" disabled={busy} onClick={() => reviewRequest(request, "reject")}>Rechazar</button></> : <small>{request.reviewed_at ? "Revisada " + dateLabel(request.reviewed_at, true) : "Sin fecha de revisión"}</small>}
+              {isOwner && <button className="pps-icon-button" type="button" title="Eliminar solicitud" onClick={() => deleteRequest(request)}><Glyph name="trash" size={15}/></button>}
+            </div>
+          </article>
+        ))}
+        {!shownRequests.length && <EmptyPanel title="No hay solicitudes en esta vista" text="Las solicitudes nuevas aparecerán aquí cuando un estudiante complete su registro."/>}
+      </div>
+      <p className="pps-permission-note">Las revisiones crean o vinculan participantes desde el procedimiento protegido de Supabase. No se modifica el historial escolar existente.</p>
+    </section>
+  );
+
+  const renderProposals = () => (
+    <>
+      <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">NUEVA PROPUESTA</span><h2>Preparar una votación</h2><p>Las propuestas se crean como borradores. Solo el propietario puede abrirlas al público.</p></div><span className="pps-panel-mark"><Glyph name="layers"/></span></div>
+        <form className="pps-proposal-form" onSubmit={addProposal}>
+          <div className="pps-form-grid">
+            <label className="pps-span-two">Título de la propuesta<input required maxLength={140} value={proposalDraft.title} onChange={(event) => setProposalDraft({ ...proposalDraft, title: event.target.value })} placeholder="Ej. Diseño de la camiseta de promoción"/></label>
+            <label className="pps-span-two">Descripción<textarea rows={3} maxLength={1200} value={proposalDraft.description} onChange={(event) => setProposalDraft({ ...proposalDraft, description: event.target.value })} placeholder="Contexto y detalles para que los estudiantes puedan decidir."/></label>
+            <label>Inicio previsto<input type="datetime-local" value={proposalDraft.starts_at} onChange={(event) => setProposalDraft({ ...proposalDraft, starts_at: event.target.value })}/></label>
+            <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
+            <label className="pps-span-two">Opciones <small>Una opción por línea · mínimo dos</small><textarea rows={4} required value={proposalDraft.options} onChange={(event) => setProposalDraft({ ...proposalDraft, options: event.target.value })} placeholder={"Opción A\nOpción B\nOpción C"}/></label>
+          </div>
+          <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar como borrador</button></div>
+        </form>
+      </section>
+      <section className="pps-panel">
+        <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas y votaciones <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Control total de publicación, calendario, opciones y cierre." : "Puedes crear propuestas. Las existentes no se pueden modificar desde tu cuenta."}</p></div>
+          <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)}><option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option></select>
+        </div>
+        <div className="pps-proposal-list">
+          {shownProposals.map((proposal) => {
+            const proposalOptions = data.options.filter((option) => option.proposal_id === proposal.id);
+            const proposalVotes = metrics.filter((vote) => vote.proposal_id === proposal.id).reduce((sum, vote) => sum + vote.quantity, 0);
+            return (
+              <article className="pps-proposal-row" key={proposal.id}>
+                <div className="pps-proposal-row-main"><div className="pps-proposal-row-heading"><span className={proposal.status === "open" ? "pps-status is-active" : proposal.status === "closed" ? "pps-status is-muted" : "pps-status is-draft"}><i/>{proposal.status === "open" ? "Abierta" : proposal.status === "closed" ? "Cerrada" : "Borrador"}</span>{proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}</div><h3>{proposal.title}</h3>{proposal.description && <p>{proposal.description}</p>}<div className="pps-proposal-meta"><span><Glyph name="vote" size={13}/>{proposalOptions.length} opciones</span><span><Glyph name="chart" size={13}/>{moneylessNumber(proposalVotes)} votos{!isOwner && proposal.status !== "draft" ? " publicados" : ""}</span><span><Glyph name="calendar" size={13}/>{proposal.ends_at ? "Cierra " + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span></div></div>
+                <div className="pps-proposal-actions">
+                  {isOwner ? <>
+                    <button type="button" className="pps-secondary-button" onClick={() => editProposal(proposal)}><Glyph name="edit" size={14}/> Editar</button>
+                    {proposal.status === "draft" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Abrir votación</button>}
+                    {proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
+                    {proposal.status === "closed" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Reabrir</button>}
+                    {proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
+                    {proposal.status === "draft" && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
+                  </> : <span className="pps-readonly-note"><Glyph name="lock" size={14}/> Solo lectura</span>}
+                </div>
+              </article>
+            );
+          })}
+          {!shownProposals.length && <EmptyPanel title="Todavía no hay propuestas" text="Crea la primera propuesta para preparar una votación de la promoción."/>}
+        </div>
+      </section>
+    </>
+  );
+
+  const renderResults = () => {
+    const topProposals = data.proposals.map((proposal) => ({
+      proposal,
+      options: data.options.filter((option) => option.proposal_id === proposal.id).map((option) => ({
+        ...option,
+        count: data.votes.filter((vote) => vote.option_id === option.id).length,
+      })),
+    }));
+    return (
+      <>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Votaciones y resultados</h2><p>El propietario puede supervisar la participación, cerrar procesos y decidir cuándo publicar los resultados.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-stat-grid pps-results-stats">
+          <StatCard label="Votos emitidos" value={moneylessNumber(data.votes.length)} note="Registros individuales" icon="vote"/>
+          <StatCard label="Votantes únicos" value={moneylessNumber(votedUsers)} note="Cuentas con al menos un voto" icon="users"/>
+          <StatCard label="Propuestas cerradas" value={moneylessNumber(closedProposals.length)} note="Procesos finalizados" icon="lock"/>
+          <StatCard label="Resultados públicos" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para la comunidad" icon="eye"/>
+        </div>
+        <section className="pps-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS DE VOTOS</span><h2>Distribución por propuesta</h2><p>Los gráficos usan votos registrados en Supabase, no datos de ejemplo.</p></div></div>
+          {topProposals.length ? topProposals.map(({ proposal, options }) => {
+            const total = options.reduce((sum, option) => sum + option.count, 0);
+            return (
+              <div className="pps-result-card" key={proposal.id}>
+                <div className="pps-result-card-head"><div><span className="pps-overline">{proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div><strong>{moneylessNumber(total)} <small>votos</small></strong></div>
+                {options.map((option) => {
+                  const percentage = total ? Math.round((option.count / total) * 100) : 0;
+                  return <div className="pps-result-bar" key={option.id}><div><span>{option.label}</span><b>{moneylessNumber(option.count)} · {percentage}%</b></div><i><span style={{ width: percentage + "%" }}/></i></div>;
+                })}
+                {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
+              </div>
+            );
+          }) : <EmptyPanel title="No hay votaciones todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
+        </section>
+
+        <section className="pps-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">REGISTRO DE VOTOS</span><h2>Votos individuales <small>{moneylessNumber(data.votes.length)}</small></h2><p>Vista de supervisión reservada al propietario. Anular un voto actualiza el recuento y deja rastro en la auditoría.</p></div></div>
+          <div className="pps-table-wrap"><table className="pps-table"><thead><tr><th>Estudiante</th><th>Propuesta</th><th>Opción</th><th>Fecha</th><th> </th></tr></thead><tbody>
+            {data.votes.slice(0, 100).map((vote) => {
+              const participant = data.participants.find((row) => row.user_id === vote.user_id);
+              const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
+              const option = data.options.find((row) => row.id === vote.option_id);
+              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td>{proposal?.title || "Propuesta eliminada"}</td><td>{option?.label || "Opción eliminada"}</td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
+            })}
+            {!data.votes.length && <tr><td colSpan="5"><EmptyPanel title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
+          </tbody></table></div>
+          {data.votes.length > 100 && <p className="pps-table-foot">Se muestran los 100 votos más recientes. La exportación incluye el conjunto completo.</p>}
+        </section>
+      </>
+    );
+  };
+
+  const renderTeam = () => (
+    <>
+      <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Invitar a un administrador</h2><p>{isOwner ? "Puedes invitar administradores y co-owners." : "Tu cuenta puede invitar administradores. No puede crear otros co-owners."}</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
+        <form className="pps-form-grid pps-invite-form" onSubmit={addInvite}>
+          <label className="pps-span-two">Correo de la persona<input required type="email" value={inviteDraft.email} onChange={(event) => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="persona@correo.com"/></label>
+          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="admin">Administrador</option>{isOwner && <option value="coowner">Co-owner</option>}</select></label>
+          <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="mail" size={15}/> Crear invitación</button></div>
+        </form>
+      </section>
+      <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(data.invites.length)}</small></h2><p>Las invitaciones se activan cuando la persona inicia sesión con el mismo correo.</p></div></div>
+        <div className="pps-team-list">
+          {data.invites.map((invite) => {
+            const member = invite.claimed_by ? roleByUser.get(invite.claimed_by) : null;
+            const currentRole = member?.role || invite.role;
+            return <article className="pps-team-row" key={invite.id}>
+              <div className="pps-team-avatar"><Glyph name="shield" size={18}/></div>
+              <div className="pps-team-info"><strong>{invite.email}</strong><span>{ROLE_LABELS[currentRole] || currentRole}</span><small>{invite.claimed_at ? "Acceso activado · " + dateLabel(invite.claimed_at, true) : "Invitación pendiente · " + dateLabel(invite.created_at, true)}</small></div>
+              <div className="pps-team-actions">
+                <span className={invite.claimed_at ? "pps-status is-active" : "pps-status is-pending"}><i/>{invite.claimed_at ? "Activo" : "Pendiente"}</span>
+                {isOwner && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Administrador</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
+                {isOwner && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
+              </div>
+            </article>;
+          })}
+          {!data.invites.length && <EmptyPanel title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
+        </div>
+      </section>
+      {isOwner && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">POLÍTICA DE ACCESO</span><h2>Jerarquía aplicada</h2><p>Los permisos se verifican en la base de datos. Este resumen no concede acceso por sí mismo.</p></div></div>
+        <div className="pps-role-grid">
+          <article className="is-owner"><span>01 · CONTROL TOTAL</span><h3>Propietario</h3><p>Gestiona participantes, equipo, propuestas, votaciones, resultados, roles y auditoría.</p></article>
+          <article><span>02 · ALTAS AUTORIZADAS</span><h3>Co-owner</h3><p>Puede añadir participantes, propuestas e invitar administradores. No puede editar ni eliminar registros existentes ni controlar votos o resultados.</p></article>
+          <article><span>03 · COLABORACIÓN</span><h3>Administrador</h3><p>Puede añadir participantes y propuestas. No puede gestionar cuentas administrativas ni modificar información existente.</p></article>
+        </div>
+      </section>}
+    </>
+  );
+
+  const renderAudit = () => (
+    <section className="pps-panel">
+      <div className="pps-panel-heading"><div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Registro de altas, ediciones y eliminaciones generadas por los disparadores de auditoría de Supabase.</p></div><button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button></div>
+      <div className="pps-audit-list">
+        {data.audit.map((row) => <article key={row.id}><span className={"pps-audit-action is-" + row.action.toLowerCase()}>{row.action}</span><div><strong>{row.table_name}</strong><small>{row.record_id || "Registro" } · {row.actor_id || "Sistema"}</small></div><time>{dateLabel(row.created_at, true)}</time><details><summary>Ver datos</summary><pre>{JSON.stringify(row.record_data, null, 2)}</pre></details></article>)}
+        {!data.audit.length && <EmptyPanel title="Todavía no hay actividad" text="Las acciones administrativas aparecerán aquí con su fecha y registro afectado."/>}
+      </div>
+    </section>
+  );
+
+  const pageInfo = {
+    overview: ["CENTRO DE CONTROL", "Resumen general", "Estado de la promoción y actividad de votación."],
+    participants: ["REGISTRO ESCOLAR", "Participantes", "Directorio, validación e importación de estudiantes."],
+    requests: ["VALIDACIÓN ESCOLAR", "Solicitudes", "Revisa y valida la identidad de quienes desean participar."],
+    proposals: ["CONTENIDO DE VOTACIÓN", "Propuestas", "Prepara las propuestas y administra su ciclo de publicación."],
+    results: ["SUPERVISIÓN ELECTORAL", "Votaciones y resultados", "Control de aperturas, cierres, recuentos y publicación oficial."],
+    team: ["CUENTAS Y PERMISOS", "Administradores", "Gestiona invitaciones y accesos autorizados."],
+    audit: ["CONTROL INTERNO", "Registro de actividad", "Trazabilidad de los cambios realizados en la plataforma."],
+  };
+  const info = pageInfo[activeTab] || pageInfo.overview;
+  const renderCurrent = () => {
+    if (loading) return <div className="pps-loading"><span/><strong>Sincronizando la información…</strong><small>Consultando la base de datos de la promoción.</small></div>;
+    if (activeTab === "overview") return renderOverview();
+    if (activeTab === "participants") return renderParticipants();
+    if (activeTab === "requests") return renderRequests();
+    if (activeTab === "proposals") return renderProposals();
+    if (activeTab === "results" && isOwner) return renderResults();
+    if (activeTab === "team" && canInvite) return renderTeam();
+    if (activeTab === "audit" && isOwner) return renderAudit();
+    return renderOverview();
+  };
+
+  return (
+    <div className="pps-admin-shell">
+      <aside className="pps-admin-sidebar">
+        <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
+        <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
+        <nav className="pps-admin-nav" aria-label="Navegación administrativa">
+          {NAV_ITEMS.filter((item) => item.roles.includes(authRole)).map((item) => <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""} onClick={() => { setActiveTab(item.id); setNotice(null); }}><Glyph name={item.icon}/><span>{item.label}</span>{item.id === "requests" && pendingRequests.length > 0 && <b>{pendingRequests.length}</b>}</button>)}
+        </nav>
+        <div className="pps-sidebar-bottom">
+          <div className="pps-account-chip"><span>{(authUser?.email || "P").slice(0,1).toUpperCase()}</span><div><strong>{authUser?.email || "Cuenta autorizada"}</strong><small>{roleLabel}</small></div></div>
+          <button type="button" onClick={() => onNavigate("inicio")}><Glyph name="arrow" size={15}/> Volver a la web pública</button>
+          <button type="button" onClick={onSignOut}><Glyph name="lock" size={15}/> Cerrar sesión</button>
+        </div>
+      </aside>
+
+      <div className="pps-admin-main">
+        <header className="pps-admin-topbar">
+          <div><span>Pedro Pablo Sánchez <i/> Promoción 2027</span><strong>Panel de administración</strong></div>
+          <div className="pps-topbar-right"><span className="pps-live-indicator"><i/> SISTEMA CONECTADO</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
+        </header>
+
+        <div className="pps-admin-content">
+          <div className="pps-page-heading"><div><span className="pps-overline">{info[0]}</span><h1>{info[1]}</h1><p>{info[2]}</p></div><div className="pps-heading-date"><Glyph name="calendar" size={15}/>{dateLabel(new Date().toISOString())}</div></div>
+          {notice && <div className={"pps-notice is-" + notice.kind} role="status"><span>{notice.kind === "error" ? "Revisa esta acción" : "Operación registrada"}</span><p>{notice.message}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)}><Glyph name="close" size={15}/></button></div>}
+          {renderCurrent()}
+        </div>
+        <footer className="pps-admin-footer"><span>P.P.S. · PROMOCIÓN 2027</span><span>Los permisos se validan desde Supabase · {roleLabel}</span></footer>
+      </div>
+
+      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}><label>Nombre<input required value={participantEditor.first_name} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label><label>Apellido<input required value={participantEditor.last_name} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label><label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label><label>Grupo<input required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value.toUpperCase() })}/></label><label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div></form></section></div>}
+
+      {proposalEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setProposalEditor(null)}><section className="pps-modal pps-proposal-modal" role="dialog" aria-modal="true" aria-labelledby="pps-proposal-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE PROPUESTA</span><h2 id="pps-proposal-edit-title">Editar votación</h2></div><button type="button" onClick={() => setProposalEditor(null)}><Glyph name="close"/></button></div><form className="pps-proposal-form" onSubmit={updateProposal}><div className="pps-form-grid"><label className="pps-span-two">Título<input required value={proposalEditor.title} onChange={(event) => setProposalEditor({ ...proposalEditor, title: event.target.value })}/></label><label className="pps-span-two">Descripción<textarea rows={3} value={proposalEditor.description} onChange={(event) => setProposalEditor({ ...proposalEditor, description: event.target.value })}/></label><label>Inicio<input type="datetime-local" value={proposalEditor.starts_at} onChange={(event) => setProposalEditor({ ...proposalEditor, starts_at: event.target.value })}/></label><label>Cierre<input type="datetime-local" value={proposalEditor.ends_at} onChange={(event) => setProposalEditor({ ...proposalEditor, ends_at: event.target.value })}/></label></div><div className="pps-modal-option-head"><strong>Opciones de respuesta</strong><button type="button" className="pps-secondary-button" onClick={() => setProposalEditor({ ...proposalEditor, options: [...proposalEditor.options, { label: "", description: "", sort_order: proposalEditor.options.length }] })}><Glyph name="plus" size={14}/> Añadir opción</button></div><div className="pps-edit-option-list">{proposalEditor.options.map((option, index) => <div key={option.id || "new-" + index}><input aria-label={"Opción " + (index + 1)} value={option.label} onChange={(event) => setProposalEditor({ ...proposalEditor, options: proposalEditor.options.map((item, itemIndex) => itemIndex === index ? { ...item, label: event.target.value } : item) })} placeholder={"Opción " + (index + 1)}/><button type="button" aria-label="Quitar opción" onClick={() => setProposalEditor({ ...proposalEditor, options: proposalEditor.options.filter((_, itemIndex) => itemIndex !== index) })}><Glyph name="trash" size={15}/></button></div>)}</div><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setProposalEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar propuesta</button></div></form></section></div>}
+    </div>
+  );
+}
