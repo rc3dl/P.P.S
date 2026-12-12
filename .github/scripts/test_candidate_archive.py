@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+import hashlib
+import importlib.util
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+HERE=Path(__file__).parent
+spec=importlib.util.spec_from_file_location("candidate_archive",HERE/"verify_candidate_archive.py")
+candidate=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(candidate)
+manifest_spec=importlib.util.spec_from_file_location("artifact_manifest",HERE/"artifact_manifest.py")
+manifest=importlib.util.module_from_spec(manifest_spec)
+manifest_spec.loader.exec_module(manifest)
+
+class CandidateArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.root=Path(self.temp.name)
+        self.dist=self.root/"dist"
+        (self.dist/"assets").mkdir(parents=True)
+        (self.dist/"index.html").write_text("<main>candidate</main>",encoding="utf-8")
+        (self.dist/".nojekyll").write_text("",encoding="utf-8")
+        (self.dist/"assets"/"app.js").write_text("console.log('candidate')",encoding="utf-8")
+        self.sha="a"*40
+        self.run_id=123456
+        manifest.create(self.dist,self.sha,self.run_id,54)
+        self.manifest_sha=manifest.digest(self.dist/manifest.MANIFEST)
+        self.archive=self.root/"candidate.zip"
+        self.write_zip(self.archive,self.dist)
+        self.artifact_digest="sha256:"+candidate.sha256(self.archive)
+        self.destination=self.root/"out"
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    @staticmethod
+    def write_zip(target, source):
+        with zipfile.ZipFile(target,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(source.rglob("*")):
+                if path.is_file():
+                    archive.write(path,path.relative_to(source).as_posix())
+
+    def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
+        candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)
+        self.assertTrue((self.destination/".nojekyll").is_file())
+
+    def test_wrong_zip_digest_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(self.archive,"sha256:"+"0"*64,self.sha,self.run_id,self.manifest_sha,self.destination)
+
+    def test_wrong_sha_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(self.archive,self.artifact_digest,"b"*40,self.run_id,self.manifest_sha,self.destination)
+
+    def test_wrong_audit_run_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id+1,self.manifest_sha,self.destination)
+
+    def test_wrong_manifest_digest_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,"0"*64,self.destination)
+
+    def test_zip_path_traversal_is_rejected(self):
+        bad=self.root/"bad.zip"
+        with zipfile.ZipFile(bad,"w") as archive:
+            archive.writestr("../escape.txt","bad")
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+
+    def test_modified_archive_content_is_rejected(self):
+        bad=self.root/"tampered.zip"
+        with zipfile.ZipFile(bad,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(self.dist.rglob("*")):
+                if path.is_file() and path.name != manifest.MANIFEST:
+                    data=path.read_bytes()
+                    if path.name=="app.js":
+                        data=b"tampered"
+                    archive.writestr(path.relative_to(self.dist).as_posix(),data)
+            archive.writestr(manifest.MANIFEST,(self.dist/manifest.MANIFEST).read_bytes())
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
