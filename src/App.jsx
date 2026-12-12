@@ -1164,32 +1164,6 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
 
   const now = Date.now();
   const eligible = Boolean(authUser && participant?.is_active);
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("pps-scroll-reveal-enabled");
-    return () => root.classList.remove("pps-scroll-reveal-enabled");
-  }, []);
-
-  useEffect(() => {
-    const targets = Array.from(document.querySelectorAll("[data-pps-scroll-reveal]"));
-    if (!targets.length) return undefined;
-
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("is-visible"));
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        entry.target.classList.toggle("is-visible", entry.isIntersecting);
-      });
-    }, { threshold: 0.01, rootMargin: "0px" });
-
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, [activeCategory, loading, loadError, results.length]);
-
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
     count: proposals.filter((proposal) => proposal.category === category.id).length,
@@ -1424,6 +1398,32 @@ function ResultsPage({ onNavigate }) {
 
     return () => { active = false; };
   }, [reloadKey]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("pps-scroll-reveal-enabled");
+    return () => root.classList.remove("pps-scroll-reveal-enabled");
+  }, []);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll("[data-pps-scroll-reveal]"));
+    if (!targets.length) return undefined;
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
+      });
+    }, { threshold: 0.01, rootMargin: "0px" });
+
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [activeCategory, loading, loadError, results.length]);
 
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
