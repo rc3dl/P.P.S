@@ -141,7 +141,7 @@ class ApprovalGateTests(unittest.TestCase):
                 with patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]):
                     with patch.object(gate,"download_artifact_bytes",return_value=self.evidence_zip):
                         with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
-                        with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
+                            with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
                             with redirect_stdout(StringIO()):
                                 result=gate.main()
             self.assertEqual(0,result)
