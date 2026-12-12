@@ -100,6 +100,35 @@ class ApprovalGateTests(unittest.TestCase):
                 target.writestr(item.filename,data)
         self.assertTrue(gate.validate_evidence_packet(self.payload,self.run,self.artifacts,stream.getvalue()))
 
+    def test_evidence_report_artifact_id_mismatch_blocks(self):
+        stream=io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(self.evidence_zip),"r") as source, zipfile.ZipFile(stream,"w") as target:
+            for item in source.infolist():
+                data=source.read(item.filename)
+                if item.filename.endswith("candidate-verification.json"):
+                    report=json.loads(data.decode("utf-8"))
+                    report["artifact_id"]=99
+                    data=json.dumps(report).encode("utf-8")
+                target.writestr(item.filename,data)
+        self.assertTrue(gate.validate_evidence_packet(self.payload,self.run,self.artifacts,stream.getvalue()))
+
+    def test_missing_evidence_artifact_digest_blocks(self):
+        artifacts=[dict(item) for item in self.artifacts]
+        artifacts[0].pop("digest")
+        self.assertTrue(gate.validate_evidence_packet(self.payload,self.run,artifacts,self.evidence_zip))
+
+    def test_artifact_from_another_run_blocks(self):
+        wrong_run=dict(self.run,run_number=10)
+        self.assertTrue(gate.validate_remote_evidence(self.payload,wrong_run,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_malformed_approval_json_is_rejected(self):
+        with self.assertRaises(Exception):
+            gate.extract_payload(gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n{not-json}\\n"+chr(96)*3)
+
+    def test_non_owner_approval_is_ignored(self):
+        comments=[{"user":{"login":"someone-else"},"created_at":"2026-12-12T10:01:00Z","body":gate.APPROVAL_MARKER}]
+        self.assertIsNone(gate.latest_owner_marker(comments,"rc3dl"))
+
     def test_missing_manifest_digest_blocks(self):
         broken=dict(self.payload); broken.pop("manifest_sha256")
         self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
