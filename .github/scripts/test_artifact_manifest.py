@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -64,6 +65,28 @@ class ArtifactManifestTests(unittest.TestCase):
         (self.root/".nojekyll").unlink()
         with self.assertRaises(SystemExit):
             manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_symlink_in_candidate_is_rejected(self):
+        outside=self.root.parent/"pps-manifest-outside.txt"
+        outside.write_text("outside",encoding="utf-8")
+        link=self.root/"assets"/"escape-link"
+        try:
+            os.symlink(outside,link)
+        except (OSError,NotImplementedError):
+            self.skipTest("symlinks are unavailable on this runner")
+        with self.assertRaises(SystemExit):
+            manifest.create(self.root,self.sha,123456,9)
+        link.unlink()
+        outside.unlink()
+
+    def test_windows_path_traversal_in_manifest_is_rejected(self):
+        import json
+        target=self.root/manifest.MANIFEST
+        data=json.loads(target.read_text(encoding="utf-8"))
+        data[r"..\\outside.txt"]={"sha256":"0"*64,"bytes":0}
+        target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\\n",encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,manifest.digest(target))
 
     def test_unmanifested_extra_file_is_rejected(self):
         (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")

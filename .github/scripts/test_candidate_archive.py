@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import io
+import stat
 import urllib.error
 from email.message import Message
 from unittest.mock import patch
@@ -96,6 +97,50 @@ class CandidateArchiveTests(unittest.TestCase):
         self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
         self.assertNotIn("Authorization",signed_fetch.call_args.args[0].headers)
 
+    def test_initial_download_url_must_be_authenticated_github_api_https(self):
+        for url in ("http://api.github.com/artifact.zip","https://example.com/artifact.zip","https://user:pass@api.github.com/artifact.zip"):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    artifact_download.open_artifact_download(url,"fixture-token")
+
+    def test_insecure_redirect_target_is_rejected(self):
+        headers=Message()
+        headers["Location"]="http://blob.example/signed-artifact"
+        redirect=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",headers,None)
+        class FakeOpener:
+            def open(self,request,timeout):
+                raise redirect
+        with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
+            with self.assertRaises(SystemExit):
+                artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+
+    def test_redirect_limit_is_enforced(self):
+        first_headers=Message()
+        first_headers["Location"]="https://blob.example/0"
+        first=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",first_headers,None)
+        def next_redirect(request,timeout):
+            index=redirected.call_count
+            headers=Message()
+            headers["Location"]="https://blob.example/"+str(index+1)
+            raise urllib.error.HTTPError(request.full_url,302,"Found",headers,None)
+        class FakeOpener:
+            def open(self,request,timeout):
+                raise first
+        with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
+            with patch.object(artifact_download,"urlopen",side_effect=next_redirect) as redirected:
+                with self.assertRaises(SystemExit):
+                    artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+                self.assertEqual(redirected.call_count,5)
+
+    def test_unexpected_github_http_error_is_not_a_download(self):
+        failure=urllib.error.HTTPError("https://api.github.com/artifact.zip",403,"Forbidden",Message(),None)
+        class FakeOpener:
+            def open(self,request,timeout):
+                raise failure
+        with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
+            with self.assertRaises(urllib.error.HTTPError):
+                artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+
     def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
         candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)
         self.assertTrue((self.destination/".nojekyll").is_file())
@@ -120,6 +165,23 @@ class CandidateArchiveTests(unittest.TestCase):
         bad=self.root/"bad.zip"
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr("../escape.txt","bad")
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+
+    def test_zip_windows_path_traversal_is_rejected(self):
+        bad=self.root/"windows-traversal.zip"
+        with zipfile.ZipFile(bad,"w") as archive:
+            archive.writestr(r"..\\escape.txt","bad")
+        with self.assertRaises(SystemExit):
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+
+    def test_zip_symbolic_link_is_rejected(self):
+        bad=self.root/"symlink.zip"
+        info=zipfile.ZipInfo("escape-link")
+        info.create_system=3
+        info.external_attr=(stat.S_IFLNK|0o777)<<16
+        with zipfile.ZipFile(bad,"w") as archive:
+            archive.writestr(info,"../outside.txt")
         with self.assertRaises(SystemExit):
             candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
 
