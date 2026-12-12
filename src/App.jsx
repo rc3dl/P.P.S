@@ -860,6 +860,113 @@ function PublicPageNav({ active, onNavigate }) {
   );
 }
 
+function CategoryArtwork({ category }) {
+  return (
+    <span className={`pps-category-art pps-category-art-${category}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        {category === "prenda" ? (
+          <>
+            <path className="pps-art-shadow" d="M29 19 41 12h18l12 7 15 12-11 17-10-7v39H35V41l-10 7-11-17 15-12Z"/>
+            <path className="pps-art-piece" d="M29 19 41 12h18l12 7 15 12-11 17-10-7v39H35V41l-10 7-11-17 15-12Z"/>
+            <path className="pps-art-seam" d="M41 13c1.4 7.5 4.4 11.5 9 11.5s7.6-4 9-11.5M35 41v39m30-39v39M25 48l-8-17m58 17 8-17"/>
+            <path className="pps-art-detail" d="M58 53h10v12H58z"/>
+            <circle className="pps-art-stud" cx="63" cy="59" r="2"/>
+          </>
+        ) : category === "nombre" ? (
+          <>
+            <g transform="rotate(-8 47 50)">
+              <rect className="pps-art-shadow" x="19" y="19" width="47" height="59" rx="4"/>
+              <rect className="pps-art-card" x="16" y="15" width="47" height="59" rx="4"/>
+              <path className="pps-art-card-line" d="M23 23h33"/>
+              <text className="pps-art-letter" x="26" y="61">P</text>
+            </g>
+            <g transform="rotate(8 59 52)">
+              <rect className="pps-art-card-back" x="48" y="28" width="36" height="48" rx="4"/>
+              <text className="pps-art-number" x="55" y="61">27</text>
+            </g>
+            <path className="pps-art-spark" d="m75 14 2.5 6.5L84 23l-6.5 2.5L75 32l-2.5-6.5L66 23l6.5-2.5L75 14Z"/>
+          </>
+        ) : (
+          <>
+            <ellipse className="pps-art-orbit" cx="50" cy="50" rx="37" ry="19" transform="rotate(-28 50 50)"/>
+            <ellipse className="pps-art-orbit-secondary" cx="50" cy="50" rx="27" ry="36" transform="rotate(33 50 50)"/>
+            <circle className="pps-art-core" cx="50" cy="50" r="10"/>
+            <circle className="pps-art-node" cx="19" cy="34" r="5"/>
+            <circle className="pps-art-node-secondary" cx="77" cy="24" r="4"/>
+            <circle className="pps-art-node" cx="69" cy="82" r="3"/>
+            <path className="pps-art-spark" d="m50 9 2.8 7.2L60 19l-7.2 2.8L50 29l-2.8-7.2L40 19l7.2-2.8L50 9Z"/>
+          </>
+        )}
+      </svg>
+      <span className="pps-category-art-index">27</span>
+    </span>
+  );
+}
+
+function CategoryEmpty({ category, isResults = false }) {
+  const copy = {
+    prenda: {
+      voteTitle: "Todavía no hay prendas abiertas",
+      voteText: "Cuando se abra una propuesta de vestuario, aparecerá aquí con sus imágenes y detalles.",
+      resultTitle: "Aún no hay resultados de prendas",
+      resultText: "Los resultados de vestuario aparecerán aquí cuando exista una propuesta cerrada y publicada.",
+    },
+    nombre: {
+      voteTitle: "Todavía no hay nombres abiertos",
+      voteText: "Cuando se abra una propuesta de nombre para la generación, podrás revisarla y apoyarla aquí.",
+      resultTitle: "Aún no hay resultados de nombres",
+      resultText: "Los nombres propuestos aparecerán aquí cuando sus resultados sean publicados oficialmente.",
+    },
+    libre: {
+      voteTitle: "Todavía no hay ideas abiertas",
+      voteText: "Las ideas libres aparecerán aquí cuando se habiliten nuevas propuestas para la promoción.",
+      resultTitle: "Aún no hay resultados de ideas",
+      resultText: "Los resultados de las ideas libres se mostrarán aquí cuando sean publicados.",
+    },
+  }[category.id];
+  return (
+    <div className={`pps-category-empty pps-category-empty-${category.id}`} role="status">
+      <CategoryArtwork category={category.id}/>
+      <div>
+        <span className="pps-category-empty-kicker">{isResults ? "PUBLICACIÓN PENDIENTE" : "CATEGORÍA DISPONIBLE"}</span>
+        <h3>{isResults ? copy.resultTitle : copy.voteTitle}</h3>
+        <p>{isResults ? copy.resultText : copy.voteText}</p>
+      </div>
+      <span className="pps-category-empty-number" aria-hidden="true">27</span>
+    </div>
+  );
+}
+
+function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones" }) {
+  return (
+    <nav className="pps-category-jump" aria-label="Saltar a una categoría">
+      {items.map((item) => (
+        <button key={item.id} type="button" className={active === item.id ? "is-active" : ""}
+          aria-pressed={active === item.id} onClick={() => onSelect(item.id)}>
+          <CategoryArtwork category={item.id}/>
+          <span className="pps-category-jump-copy">
+            <strong>{item.label}</strong>
+            <small>{purpose === "resultados"
+              ? item.count + (item.count === 1 ? " propuesta publicada" : " propuestas publicadas")
+              : item.count + (item.count === 1 ? " propuesta" : " propuestas")}</small>
+          </span>
+          <span className="pps-category-jump-arrow" aria-hidden="true">↗</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function PublicVoteStamp() {
+  return (
+    <span className="pps-vote-stamp" aria-hidden="true">
+      <svg viewBox="0 0 36 36"><path d="M8 18.5 14.6 25 28 11.5"/></svg>
+      <small>P.P.S.</small>
+      <b>27</b>
+    </span>
+  );
+}
+
 function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, onNavigate }) {
   const [proposals, setProposals] = useState([]);
   const [ownVotes, setOwnVotes] = useState([]);
@@ -868,6 +975,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
   const [busyProposal, setBusyProposal] = useState(null);
   const [voteFeedback, setVoteFeedback] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [activeCategory, setActiveCategory] = useState(selectedCategory || "prenda");
 
   useEffect(() => {
     let active = true;
@@ -948,12 +1056,30 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
   }, [authUser?.id, reloadKey]);
 
   useEffect(() => {
-    if (!selectedCategory || loading || loadError) return undefined;
+    if (!selectedCategory) return;
+    setActiveCategory(selectedCategory);
+    if (loading || loadError) return undefined;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(`category-${selectedCategory}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [selectedCategory, loading, loadError, proposals.length]);
+
+  useEffect(() => {
+    if (loading || loadError || !("IntersectionObserver" in window)) return undefined;
+    const sections = PROPOSAL_CATEGORIES
+      .map((category) => document.getElementById(`category-${category.id}`))
+      .filter(Boolean);
+    if (!sections.length) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]?.target.dataset.category) setActiveCategory(visible[0].target.dataset.category);
+    }, { rootMargin: "-22% 0px -62% 0px", threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [loading, loadError, proposals.length]);
 
   const submitVote = async (proposal) => {
     if (!authUser || !participant?.is_active) {
@@ -1007,6 +1133,14 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
 
   const now = Date.now();
   const eligible = Boolean(authUser && participant?.is_active);
+  const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
+    ...category,
+    count: proposals.filter((proposal) => proposal.category === category.id).length,
+  }));
+  const jumpToCategory = (categoryId) => {
+    setActiveCategory(categoryId);
+    document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <section className="inner-page section-wrap public-list-page">
@@ -1016,6 +1150,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
         title={<>Vota por las<br /><em>propuestas.</em></>}
         description="Cada ficha es una propuesta individual. Puedes apoyar tantas propuestas como quieras, pero solo una vez por cada una. Las propuestas están organizadas en tres categorías."
       />
+      {!loading && !loadError && <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory}/>}
 
       {loading ? (
         <div className="content-panel public-loading" role="status">Cargando propuestas…</div>
@@ -1024,26 +1159,20 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
           <EmptyState icon="clock" title="No se pudo cargar la información" text={loadError}/>
           <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
         </div>
-      ) : proposals.length === 0 ? (
-        <div className="content-panel">
-          <EmptyState icon="vote" title="Todavía no hay propuestas abiertas" text="Cuando se publique una propuesta de prendas, nombres o ideas libres, aparecerá aquí para que puedas apoyarla." />
-        </div>
       ) : (
         <div className="public-category-stack">
           {PROPOSAL_CATEGORIES.map((category) => {
             const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
-            if (!categoryProposals.length) return null;
             return (
-              <section id={`category-${category.id}`} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
+              <section id={`category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
                 <div className="public-category-heading">
-                  <div>
-                    <span>{category.eyebrow}</span>
-                    <h2>{category.label}</h2>
-                    <p>{category.description}</p>
+                  <div className="pps-category-heading-main">
+                    <CategoryArtwork category={category.id}/>
+                    <div><span>{category.eyebrow}</span><h2>{category.label}</h2><p>{category.description}</p></div>
                   </div>
                   <strong>{String(categoryProposals.length).padStart(2, "0")} <small>{categoryProposals.length === 1 ? "propuesta" : "propuestas"}</small></strong>
                 </div>
-                <div className="public-proposal-grid">
+                {categoryProposals.length ? <div className="public-proposal-grid">
                   {categoryProposals.map((proposal) => {
                     const startsAt = proposal.starts_at ? new Date(proposal.starts_at).getTime() : null;
                     const endsAt = proposal.ends_at ? new Date(proposal.ends_at).getTime() : null;
@@ -1081,8 +1210,8 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
 
                           {existingVote ? (
                             <div className="public-vote-state" role="status">
-                              <Icon name="check" size={16} />
-                              Ya registraste tu voto para esta propuesta.
+                              <PublicVoteStamp/>
+                              <span>Ya registraste tu voto para esta propuesta.</span>
                             </div>
                           ) : canCast && eligible ? (
                             <button
@@ -1117,7 +1246,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
                       </article>
                     );
                   })}
-                </div>
+                </div> : <CategoryEmpty category={category}/>}
               </section>
             );
           })}
@@ -1132,6 +1261,7 @@ function ResultsPage({ onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [activeCategory, setActiveCategory] = useState("prenda");
 
   useEffect(() => {
     let active = true;
@@ -1216,6 +1346,31 @@ function ResultsPage({ onNavigate }) {
     return () => { active = false; };
   }, [reloadKey]);
 
+  const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
+    ...category,
+    count: results.filter((proposal) => proposal.category === category.id).length,
+  }));
+  const jumpToCategory = (categoryId) => {
+    setActiveCategory(categoryId);
+    document.getElementById(`results-category-${categoryId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  useEffect(() => {
+    if (loading || loadError || !("IntersectionObserver" in window)) return undefined;
+    const sections = PROPOSAL_CATEGORIES
+      .map((category) => document.getElementById(`results-category-${category.id}`))
+      .filter(Boolean);
+    if (!sections.length) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]?.target.dataset.category) setActiveCategory(visible[0].target.dataset.category);
+    }, { rootMargin: "-22% 0px -62% 0px", threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [loading, loadError, results.length]);
+
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
       <PublicPageNav active="resultados" onNavigate={onNavigate}/>
@@ -1224,6 +1379,7 @@ function ResultsPage({ onNavigate }) {
         title={<>Resultados<br /><em>publicados.</em></>}
         description="Cada cifra corresponde a una propuesta individual. Las propuestas se comparan dentro de su categoría; solo se muestran los resultados que la administración ha publicado oficialmente."
       />
+      {!loading && !loadError && <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} purpose="resultados"/>}
 
       {loading ? (
         <div className="content-panel public-loading" role="status">Cargando resultados publicados…</div>
@@ -1232,24 +1388,23 @@ function ResultsPage({ onNavigate }) {
           <EmptyState icon="chart" title="No se pudo cargar la información" text={loadError}/>
           <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
         </div>
-      ) : results.length === 0 ? (
-        <div className="content-panel">
-          <EmptyState icon="chart" title="Aún no hay resultados publicados" text="Cuando se cierre una categoría y se publiquen sus resultados, aparecerán aquí." />
-        </div>
       ) : (
         <div className="public-category-stack">
           {PROPOSAL_CATEGORIES.map((category) => {
             const categoryResults = results.filter((proposal) => proposal.category === category.id);
-            if (!categoryResults.length) return null;
             const categoryTotal = categoryResults.reduce((sum, proposal) => sum + proposal.totalVotes, 0);
             const highestCount = Math.max(0, ...categoryResults.map((proposal) => proposal.totalVotes));
             const leaders = categoryResults.filter((proposal) => proposal.totalVotes === highestCount);
             return (
-              <section className={`public-category-section public-category-${category.id} public-results-category`} key={category.id}>
+              <section id={`results-category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id} public-results-category`} key={category.id} tabIndex={-1}>
                 <div className="public-category-heading">
-                  <div><span>{category.eyebrow} · RESULTADOS OFICIALES</span><h2>{category.label}</h2><p>Comparación de votos entre las propuestas publicadas de esta categoría.</p></div>
+                  <div className="pps-category-heading-main">
+                    <CategoryArtwork category={category.id}/>
+                    <div><span>{category.eyebrow} · RESULTADOS OFICIALES</span><h2>{category.label}</h2><p>Comparación de votos entre las propuestas publicadas de esta categoría.</p></div>
+                  </div>
                   <strong>{categoryTotal.toLocaleString("es-PA")} <small>votos</small></strong>
                 </div>
+                {categoryResults.length ? <>
                 {categoryResults.length > 1 && highestCount > 0 && (
                   <p className="public-category-insight">
                     {leaders.length > 1
@@ -1278,6 +1433,7 @@ function ResultsPage({ onNavigate }) {
                     );
                   })}
                 </div>
+                </> : <CategoryEmpty category={category} isResults/>}
               </section>
             );
           })}
