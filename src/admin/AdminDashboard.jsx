@@ -342,6 +342,20 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const exportParticipants = () => downloadCsv("pps-participantes.csv",
     ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
     data.participants.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.is_active ? "Activo" : "Inactivo", row.user_id ? "Sí" : "No", dateLabel(row.created_at, true)]));
+  const exportRequests = () => downloadCsv("pps-solicitudes.csv",
+    ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Fecha de solicitud", "Fecha de revisión"],
+    data.requests.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.status, dateLabel(row.created_at, true), dateLabel(row.reviewed_at, true)]));
+  const exportProposals = () => downloadCsv("pps-propuestas.csv",
+    ["Propuesta", "Descripción", "Estado", "Opciones", "Inicio", "Cierre", "Resultados públicos"],
+    data.proposals.map((proposal) => [
+      proposal.title,
+      proposal.description,
+      proposal.status,
+      data.options.filter((option) => option.proposal_id === proposal.id).map((option) => option.label).join(" | "),
+      dateLabel(proposal.starts_at, true),
+      dateLabel(proposal.ends_at, true),
+      proposal.results_published ? "Sí" : "No",
+    ]));
   const exportVotes = () => {
     if (!isOwner) return;
     const participantsByUser = new Map(data.participants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
@@ -356,8 +370,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
   const exportResults = () => {
     if (!isOwner) return;
-    const optionById = new Map(data.options.map((row) => [row.id, row]));
-    const proposalById = new Map(data.proposals.map((row) => [row.id, row]));
     const rows = [];
     data.proposals.forEach((proposal) => {
       const options = data.options.filter((option) => option.proposal_id === proposal.id);
@@ -793,7 +805,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderRequests = () => (
     <section className="pps-panel">
       <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">VALIDACIÓN DE IDENTIDAD</span><h2>Solicitudes de registro <small>{moneylessNumber(pendingRequests.length)} pendientes</small></h2><p>Revisa los datos enviados por estudiantes antes de habilitarles el voto.</p></div>
-        <select value={requestFilter} onChange={(event) => setRequestFilter(event.target.value)}><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="all">Todas</option></select>
+        <div className="pps-toolbar-actions"><button className="pps-secondary-button" type="button" onClick={exportRequests}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
+          <select value={requestFilter} onChange={(event) => setRequestFilter(event.target.value)}><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="all">Todas</option></select>
+        </div>
       </div>
       <div className="pps-request-list">
         {shownRequests.map((request) => (
@@ -829,7 +843,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       </section>
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas y votaciones <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Control total de publicación, calendario, opciones y cierre." : "Puedes crear propuestas. Las existentes no se pueden modificar desde tu cuenta."}</p></div>
-          <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)}><option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option></select>
+          <div className="pps-toolbar-actions"><button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
+            <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)}><option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option></select>
+          </div>
         </div>
         <div className="pps-proposal-list">
           {shownProposals.map((proposal) => {
