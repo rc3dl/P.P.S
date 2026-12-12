@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import stat
 import sys
 import zipfile
@@ -25,7 +26,7 @@ def safe_members(archive):
     for info in archive.infolist():
         name = info.filename
         rel = PurePosixPath(name)
-        if rel.is_absolute() or not rel.parts or any(part in ("", ".", "..") for part in rel.parts):
+        if ("\\" in name or "\x00" in name or re.match(r"^[A-Za-z]:", name) or rel.is_absolute() or not rel.parts or any(part in ("", ".", "..") for part in rel.parts)):
             raise SystemExit("BLOCKED: unsafe ZIP entry path: " + name)
         normalized = rel.as_posix().rstrip("/")
         if normalized in seen:
