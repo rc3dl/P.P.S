@@ -47,6 +47,12 @@ def validate_payload(payload, author, expected_sha):
     report=payload.get("report","")
     if not isinstance(report,str) or not re.fullmatch(r"https://github\.com/rc3dl/P\.P\.S/actions/runs/[0-9]+",report):
         errors.append("report must be a canonical P.P.S GitHub Actions run URL")
+    artifact_digest=payload.get("candidate_artifact_digest")
+    if not isinstance(artifact_digest,str) or not re.fullmatch(r"sha256:[0-9a-f]{64}",artifact_digest):
+        errors.append("candidate_artifact_digest must be the GitHub SHA-256 digest of the tested Pages artifact")
+    manifest_sha=payload.get("manifest_sha256")
+    if not isinstance(manifest_sha,str) or not re.fullmatch(r"[0-9a-f]{64}",manifest_sha):
+        errors.append("manifest_sha256 must bind the candidate's internal file manifest")
     return errors
 
 def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_created_at):
@@ -142,6 +148,8 @@ def main():
         with open(args.github_output,"a",encoding="utf-8") as output:
             output.write("audit_run_id="+str(run_id)+"\n")
             output.write("audit_run_number="+str(audit.get("run_number"))+"\n")
+            output.write("manifest_sha256="+payload["manifest_sha256"]+"\\n")
+            output.write("candidate_artifact_digest="+payload["candidate_artifact_digest"]+"\\n")
     print("APPROVED: GPT-6 owner confirmation and successful audit evidence plus Pages candidate match "+args.sha)
     print("Evidence: "+payload["report"])
     return 0
