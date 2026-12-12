@@ -577,61 +577,113 @@ function AdminPage({ onLogin, onNavigate }) {
       </div>
 
       <div className="admin-section-heading">
-        <span>01 / HERRAMIENTAS DE GESTIÓN</span>
-        <h2>Todo en orden, desde un solo lugar.</h2>
-        <p>Las áreas disponibles para mantener la información de la promoción organizada.</p>
+        <span>01 / JERARQUÍA DE ACCESO</span>
+        <h2>Tres niveles. Cada uno con su responsabilidad.</h2>
+        <p>El control de la plataforma pertenece al dueño. El resto de las cuentas tiene permisos específicos y limitados.</p>
       </div>
 
-      <div className="admin-modules">
-        <article>
-          <span className="admin-module-index">01 / REGISTRO</span>
-          <span className="admin-module-icon"><Icon name="users" size={21} /></span>
-          <strong>Participantes</strong>
-          <span>Consultar y corregir nombres, apellidos y grupos de los estudiantes.</span>
+      <div className="admin-role-hierarchy">
+        <article className="admin-role-card is-owner">
+          <div className="admin-role-card-top">
+            <span className="admin-role-index">NIVEL 01 · MÁXIMA AUTORIDAD</span>
+            <span className="admin-role-badge"><Icon name="crown" size={13} /> DUEÑO</span>
+          </div>
+          <div className="admin-role-card-main">
+            <span className="admin-role-emblem"><Icon name="shield" size={25} /></span>
+            <div>
+              <h3>Dueño <em>/ Superadministrador</em></h3>
+              <p>Es la única cuenta con control total sobre toda la información y la configuración de la plataforma.</p>
+            </div>
+          </div>
+          <div className="admin-role-capabilities">
+            <span>Control de participantes</span>
+            <span>Votaciones y opciones</span>
+            <span>Resultados e información</span>
+            <span>Permisos y cuentas</span>
+          </div>
         </article>
-        <article>
-          <span className="admin-module-index">02 / CONTENIDO</span>
-          <span className="admin-module-icon"><Icon name="plus" size={21} /></span>
-          <strong>Opciones de votación</strong>
-          <span>Añadir propuestas, candidatos y opciones para las votaciones.</span>
-        </article>
-        <article>
-          <span className="admin-module-index">03 / SEGUIMIENTO</span>
-          <span className="admin-module-icon"><Icon name="chart" size={21} /></span>
-          <strong>Estadísticas</strong>
-          <span>Consultar gráficos de resultados y participación por grupo.</span>
-        </article>
-        <article>
-          <span className="admin-module-index">04 / SEGURIDAD</span>
-          <span className="admin-module-icon"><Icon name="shield" size={21} /></span>
-          <strong>Permisos protegidos</strong>
-          <span>Mantener los niveles de acceso y las responsabilidades de cada cuenta.</span>
-        </article>
+
+        <div className="admin-role-branches">
+          <article className="admin-role-card is-coowner">
+            <div className="admin-role-card-top">
+              <span className="admin-role-index">NIVEL 02</span>
+              <span className="admin-role-badge">CO-DUEÑO</span>
+            </div>
+            <span className="admin-role-emblem"><Icon name="user-check" size={22} /></span>
+            <h3>Co-dueño</h3>
+            <p>Tiene los permisos de un administrador y, además, puede añadir nuevas cuentas de administrador.</p>
+            <div className="admin-role-capabilities">
+              <span>Añadir participantes</span>
+              <span>Añadir administradores</span>
+            </div>
+            <small>No tiene control total ni puede modificar la información existente.</small>
+          </article>
+
+          <article className="admin-role-card is-admin">
+            <div className="admin-role-card-top">
+              <span className="admin-role-index">NIVEL 03</span>
+              <span className="admin-role-badge">ADMINISTRADOR</span>
+            </div>
+            <span className="admin-role-emblem"><Icon name="user-plus" size={22} /></span>
+            <h3>Administrador</h3>
+            <p>Su función es añadir nuevos participantes a la lista de la promoción.</p>
+            <div className="admin-role-capabilities">
+              <span>Añadir participantes</span>
+            </div>
+            <small>No puede editar ni eliminar registros, cambiar votaciones, consultar controles generales ni añadir otros administradores.</small>
+          </article>
+        </div>
       </div>
 
       <div className="admin-permissions-panel">
         <div className="admin-permissions-heading">
-          <span>02 / NIVELES DE ACCESO</span>
-          <h2>Responsabilidades bien definidas.</h2>
-          <p>La administración se organiza en dos niveles para proteger la integridad de cada votación.</p>
+          <span>02 / MATRIZ DE PERMISOS</span>
+          <h2>El alcance de cada cuenta.</h2>
+          <p>Solo el dueño puede intervenir en toda la información. Los permisos de apoyo no permiten modificar datos existentes.</p>
         </div>
-        <div className="admin-role-list">
-          <article>
-            <span className="admin-role-number">01</span>
-            <div>
-              <strong>Superadministrador</strong>
-              <p>Conserva el control general de la plataforma y la gestión de permisos.</p>
-            </div>
-            <span className="admin-role-tag">CONTROL PRINCIPAL</span>
-          </article>
-          <article>
-            <span className="admin-role-number">02</span>
-            <div>
-              <strong>Administrador secundario</strong>
-              <p>Puede corregir datos de participantes y añadir opciones, pero no modificar votos.</p>
-            </div>
-            <span className="admin-role-tag is-limited">PERMISOS LIMITADOS</span>
-          </article>
+        <div className="admin-permission-table-wrap">
+          <table className="admin-permission-table">
+            <thead>
+              <tr>
+                <th>Acción</th>
+                <th>Dueño</th>
+                <th>Co-dueño</th>
+                <th>Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Añadir participantes</th>
+                <td><Icon name="check" size={16} /></td>
+                <td><Icon name="check" size={16} /></td>
+                <td><Icon name="check" size={16} /></td>
+              </tr>
+              <tr>
+                <th>Añadir administradores</th>
+                <td><Icon name="check" size={16} /></td>
+                <td><Icon name="check" size={16} /></td>
+                <td><span className="admin-permission-no">—</span></td>
+              </tr>
+              <tr>
+                <th>Editar o eliminar información</th>
+                <td><Icon name="check" size={16} /></td>
+                <td><span className="admin-permission-no">—</span></td>
+                <td><span className="admin-permission-no">—</span></td>
+              </tr>
+              <tr>
+                <th>Controlar votaciones y resultados</th>
+                <td><Icon name="check" size={16} /></td>
+                <td><span className="admin-permission-no">—</span></td>
+                <td><span className="admin-permission-no">—</span></td>
+              </tr>
+              <tr>
+                <th>Control total de la plataforma</th>
+                <td><Icon name="check" size={16} /></td>
+                <td><span className="admin-permission-no">—</span></td>
+                <td><span className="admin-permission-no">—</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
