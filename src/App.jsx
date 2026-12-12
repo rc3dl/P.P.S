@@ -430,9 +430,8 @@ function Home({ onLogin, onNavigate }) {
       <AnimatedBackdrop />
 
       <aside className="admin-access-entry rv" style={{ "--d": 120 }} aria-label="Acceso de administración">
-        <span className="admin-entry-kicker"><Icon name="shield" size={13} /> ESPACIO RESTRINGIDO</span>
         <button type="button" onClick={() => onNavigate("admin")}>
-          Acceder como administrador <Icon name="arrow" size={16} />
+          Acceder como administrador
         </button>
       </aside>
 
