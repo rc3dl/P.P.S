@@ -16,6 +16,25 @@ const participant = {
   is_active: true,
   created_at: "2026-01-04T12:00:00Z",
 };
+const votingProposal = {
+  id: "00000000-0000-4000-8000-000000000001",
+  title: "Fixture · propuesta abierta",
+  description: "Propuesta sintética para validar el envío de votos.",
+  category: "prenda",
+  image_url: null,
+  status: "open",
+  starts_at: null,
+  ends_at: null,
+  created_at: "2026-01-01T00:00:00Z",
+};
+const votingOption = {
+  id: "00000000-0000-4000-8000-000000000101",
+  proposal_id: votingProposal.id,
+  label: "Opción de prueba",
+  description: null,
+  sort_order: 0,
+};
+
 
 test("student can correct own names and choose Ñ without editing protected fields", async ({ page }) => {
   const mock = await mockSupabase(page, {
@@ -48,12 +67,79 @@ test("student can correct own names and choose Ñ without editing protected fiel
 });
 
 
+
+test("active Student can submit a vote without a comment and receives a pending confirmation", async ({ page }) => {
+  const mock = await mockSupabase(page, {
+    role: "student",
+    userId: studentId,
+    fixtures: { participants: [{ ...participant }], proposals: [votingProposal], options: [votingOption] },
+  });
+  await seedSupabaseSession(page, { userId: studentId, email: participant.email });
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+
+  const card = page.locator(".public-proposal-card").filter({ hasText: votingProposal.title });
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Enviar voto para revisión" }).click();
+
+  await expect(card.locator(".public-vote-state")).toContainText("Voto pendiente de revisión");
+  expect(mock.data.votes).toHaveLength(1);
+  expect(mock.data.votes[0].status).toBe("pending");
+  expect(mock.data.votes[0].comment).toBeNull();
+});
+
+test("active Student can submit an optional vote comment", async ({ page }) => {
+  const mock = await mockSupabase(page, {
+    role: "student",
+    userId: studentId,
+    fixtures: { participants: [{ ...participant }], proposals: [votingProposal], options: [votingOption] },
+  });
+  await seedSupabaseSession(page, { userId: studentId, email: participant.email });
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+
+  const card = page.locator(".public-proposal-card").filter({ hasText: votingProposal.title });
+  await expect(card).toBeVisible();
+  await card.getByLabel(/¿Quieres dejar un comentario/).fill("Me gusta esta propuesta.");
+  await card.getByRole("button", { name: "Enviar voto para revisión" }).click();
+
+  await expect(card.locator(".public-vote-state")).toContainText("Voto pendiente de revisión");
+  expect(mock.data.votes).toHaveLength(1);
+  expect(mock.data.votes[0].comment).toBe("Me gusta esta propuesta.");
+});
+
+test("duplicate vote conflict is reconciled with the already registered vote", async ({ page }) => {
+  const mock = await mockSupabase(page, {
+    role: "student",
+    userId: studentId,
+    fixtures: { participants: [{ ...participant }], proposals: [votingProposal], options: [votingOption] },
+  });
+  await seedSupabaseSession(page, { userId: studentId, email: participant.email });
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+
+  const card = page.locator(".public-proposal-card").filter({ hasText: votingProposal.title });
+  await expect(card).toBeVisible();
+  mock.data.votes.push({
+    id: "00000000-0000-4000-8000-000000000201",
+    proposal_id: votingProposal.id,
+    option_id: votingOption.id,
+    user_id: studentId,
+    status: "pending",
+    comment: null,
+    created_at: "2026-01-01T00:00:00Z",
+  });
+  await card.getByRole("button", { name: "Enviar voto para revisión" }).click();
+
+  await expect(card.locator(".public-vote-feedback")).toContainText("Tu voto para esta propuesta ya está registrado.");
+  await expect(card.locator(".public-vote-state")).toContainText("Voto pendiente de revisión");
+  expect(mock.voteInserts).toHaveLength(1);
+  expect(mock.voteInserts[0].comment).toBeNull();
+});
+
 test("Admin cannot vote even if linked to an active participant", async ({ page }) => {
   const adminParticipant = { ...participant, user_id: staffId, email: "admin-fixture@example.test" };
   const mock = await mockSupabase(page, {
     role: "admin",
     userId: staffId,
-    fixtures: { participants: [adminParticipant] },
+    fixtures: { participants: [adminParticipant], proposals: [votingProposal], options: [votingOption] },
   });
   await seedSupabaseSession(page, { userId: staffId, email: adminParticipant.email });
   await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
@@ -68,7 +154,7 @@ test("Co-owner cannot vote even if linked to an active participant", async ({ pa
   const mock = await mockSupabase(page, {
     role: "coowner",
     userId: staffId,
-    fixtures: { participants: [coownerParticipant] },
+    fixtures: { participants: [coownerParticipant], proposals: [votingProposal], options: [votingOption] },
   });
   await seedSupabaseSession(page, { userId: staffId, email: coownerParticipant.email });
   await page.goto("#votaciones", { waitUntil: "domcontentloaded" });

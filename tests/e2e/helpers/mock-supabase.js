@@ -26,6 +26,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
   const rpcCalls=[];
   const storageUploads=[];
   const storageDeletes=[];
+  const voteInserts=[];
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
@@ -57,6 +58,26 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:url.pathname,intercepted:true});
     if(request.method()==="POST"&&url.pathname==="/rest/v1/rpc/claim_admin_invite"){
       await route.fulfill({status:204,body:""});return;
+    }
+    if(request.method()==="POST"&&table==="votes"){
+      const body=request.postDataJSON()||{};
+      voteInserts.push(body);
+      if(role!=="student"||body.user_id!==userId||
+         !(data.participants||[]).some(row=>row.user_id===userId&&row.is_active)){
+        await route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({message:"student participant required"})});
+        return;
+      }
+      if((data.votes||[]).some(row=>row.proposal_id===body.proposal_id&&row.user_id===body.user_id)){
+        await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({code:"23505",message:"duplicate vote"})});
+        return;
+      }
+      const inserted={
+        id:"00000000-0000-4000-8000-0000000002"+String(data.votes.length+1).padStart(3,"0"),
+        ...body,status:"pending",reviewed_at:null,reviewed_by:null,created_at:"2026-01-06T12:00:00Z"
+      };
+      data.votes.push(inserted);
+      await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify([inserted])});
+      return;
     }
     if(request.method()==="POST"&&url.pathname==="/rest/v1/participants"){
       const body=request.postDataJSON()||[];
@@ -157,7 +178,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:new URL(request.url()).pathname,intercepted:true});
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
-  return {requests,rpcCalls,storageUploads,storageDeletes,data};
+  return {requests,rpcCalls,storageUploads,storageDeletes,voteInserts,data};
 }
 
 export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){
