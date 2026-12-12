@@ -14,7 +14,7 @@ const SPANISH_COLLATOR = new Intl.Collator("es-PA", {
 
 export function normaliseGroup(value) {
   const raw = String(value ?? "").trim().toLocaleUpperCase("es");
-  const match = raw.match(/^(?:12\\s*[°º]?\\s*)?([A-YÑ])$/u);
+  const match = raw.match(/^(?:12\s*[°º]?\s*)?([A-YÑ])$/u);
   const group = match?.[1] ?? raw;
   return GROUP_SET.has(group) ? group : "";
 }
@@ -56,8 +56,8 @@ export function compareParticipants(left, right) {
 }
 
 export function normaliseAcademicYear(value) {
-  const raw = String(value ?? "").trim().replace(/\\s+/g, " ");
+  const raw = String(value ?? "").trim().replace(/\s+/g, " ");
   if (!raw) return "";
-  if (/^12(?:\\s*[°º])?$/iu.test(raw)) return "12°";
+  if (/^12(?:\s*[°º])?$/iu.test(raw)) return "12°";
   return raw;
 }

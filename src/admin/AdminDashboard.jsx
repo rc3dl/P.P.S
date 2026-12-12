@@ -1,23 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
+import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
 import "./AdminDashboard.css";
-
-const STUDENT_GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
-const GROUP_SET = new Set(STUDENT_GROUPS);
-
-function participantFullName(row) {
-  return [row?.first_name, row?.second_name, row?.last_name, row?.second_last_name]
-    .map((value) => String(value || "").trim())
-    .filter(Boolean)
-    .join(" ");
-}
-
-function normaliseGroup(value) {
-  const raw = String(value || "").trim().toLocaleUpperCase("es");
-  const match = raw.match(/^(?:12\s*[°º]?\s*)?([A-YÑ])$/u);
-  const group = match?.[1] || raw;
-  return GROUP_SET.has(group) ? group : "";
-}
 
 const ROLE_LABELS = {
   owner: "Propietario",
