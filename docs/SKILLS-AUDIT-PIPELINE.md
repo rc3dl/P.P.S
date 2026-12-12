@@ -6,7 +6,7 @@ Esta infraestructura separa tres responsabilidades:
 
 1. GitHub Actions instala las Skills oficiales fijadas por SHA, instala Chromium, compila y ejecuta validadores deterministas y pruebas de navegador.
 2. GPT-6 recupera el artefacto de evidencia desde GitHub, interpreta las instrucciones originales de las Skills, inspecciona el código del SHA auditado y emite su dictamen.
-3. El workflow de publicación valida que el propietario haya registrado una aprobación estructurada para el mismo SHA y para un run de auditoría satisfactorio. Después descarga el artefacto `dist` exacto que fue probado; no vuelve a compilar otra revisión.
+3. El control de publicación permanece deliberadamente fail-closed: `deploy.yml` no es todavía un publicador y rechaza todas las ejecuciones. Antes de habilitarlo, debe incorporarse un job de Deploy que vuelva a descargar y verificar el artefacto exacto aprobado, consuma el gate y publique sin reconstruir.
 
 El runner no invoca a ChatGPT ni tiene acceso a esta conversación. No se utiliza Codex, Claude Code, otro agente ni una API de modelo externa.
 
@@ -105,7 +105,15 @@ El control de workflow comprueba el único publicador Pages que existe en el có
 
 Durante la implementación, la conexión pudo leer la colección de rulesets y devolvió una lista vacía, pero no tuvo permiso para leer el endpoint de branch protection de `main` (403); tampoco se pudo verificar la configuración del Environment `github-pages`. Por lo tanto, no se afirma que las protecciones de plataforma estén activadas.
 
-Antes de habilitar una publicación real, el propietario debe configurar en GitHub Settings una regla para `main` que requiera Pull Request y los checks obligatorios de auditoría, prohíba force-push y borrado, y no conceda un bypass ordinario a cambios de workflows de publicación. Añadir un segundo reviewer de confianza para revisar los archivos `.github/**` mejora la protección frente a cambios en el gate. El entorno `github-pages` debe revisarse y restringirse según la política del repositorio.
+Antes de habilitar una publicación real, el propietario debe completar estos pasos en la interfaz de GitHub:
+
+1. **Settings → Rules → Rulesets → New branch ruleset** (o **Settings → Branches** si usa la protección clásica). Apuntar a la rama `main`, activar la regla, exigir Pull Request, exigir el check `Install Skills, run specialized probes and verify Chromium`, bloquear force-push y borrado, y dejar vacía la lista de bypass ordinarios. Verificar que administradores también queden sujetos a la regla si la configuración del plan lo permite.
+2. **Protección de workflows:** añadir un segundo reviewer de confianza mediante CODEOWNERS para `.github/workflows/**`, `.github/scripts/**` y `.github/skills/**`. No inventar el usuario: debe ser una cuenta real y distinta de la del propietario. Exigir esa revisión en el ruleset. Si no existe un segundo revisor disponible, documentar que no hay independencia frente a cambios maliciosos del propietario.
+3. **Settings → Environments → github-pages:** crear o abrir el Environment, exigir revisores cuando el plan lo permita, impedir autoaprobación, y limitar las ramas de despliegue a `main`. Si GitHub no ofrece required reviewers en el plan actual, dejarlo explícito como limitación.
+4. **Settings → Pages → Build and deployment:** seleccionar `GitHub Actions` como fuente. No usar publicación desde una rama o carpeta.
+5. **Settings → Actions → General:** dejar los permisos predeterminados del `GITHUB_TOKEN` en lectura y comprobar que ningún workflow reciba permisos de Pages salvo el publicador futuro después de la aprobación.
+
+Al terminar, volver a consultar el ruleset, branch protection, Environment y Pages. La API conectada devolvió cero rulesets, 403 al leer branch protection y no permitió leer Environment/Pages; por ello no se puede confirmar ninguno de esos ajustes desde esta sesión.
 
 No se debe habilitar un Deploy real hasta completar esa configuración de plataforma y volver a ejecutar una auditoría sobre el SHA de `main`.
 
