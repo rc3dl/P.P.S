@@ -10,7 +10,11 @@ set role = 'owner',
     assigned_by = null
 from auth.users as users
 where users.id = roles.user_id
-  and lower(users.email) = lower('CORREO_DEL_PROPIETARIO');
+  and lower(users.email) = lower('CORREO_DEL_PROPIETARIO')
+  and not exists (
+    select 1 from public.user_roles existing_owner
+    where existing_owner.role = 'owner'
+  );
 ```
 
 Ejecuta la consulta y confirma que actualizó exactamente una fila. Si actualiza cero filas, esa cuenta todavía no ha iniciado sesión en P.P.S. o el correo no coincide.
