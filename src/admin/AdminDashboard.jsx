@@ -45,8 +45,14 @@ function Glyph({ name, size = 18 }) {
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
     vote: <><path d="M5 4h14v16H5z"/><path d="m8 12 2.5 2.5L16 9"/></>,
     mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+    image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></>,
+    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></>,
   };
-  return <svg {...common}>{paths[name] || paths.grid}</svg>;
+  if (!paths[name]) {
+    if (import.meta.env.DEV) console.warn(`[P.P.S.] Glyph desconocido: "${name}"`);
+    return null;
+  }
+  return <svg {...common}>{paths[name]}</svg>;
 }
 
 function moneylessNumber(value) {
