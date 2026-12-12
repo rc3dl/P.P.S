@@ -16,6 +16,10 @@ test("P.P.S adapter discovers real repository sources without executing source f
  assert.ok(graph.nodes.some(n=>n.type==="component"&&n.path==="src/App.jsx"));
  assert.ok(graph.nodes.some(n=>n.type==="capability"&&n.name==="Published results"));
  assert.ok(graph.nodes.some(n=>n.type==="route"&&n.metadata.routeKey==="inicio"));
+ const nameBasedEdges=graph.edges.filter(edge=>edge.source?.rule==="test-suite-name-hint-not-proof-of-coverage");
+ assert.ok(nameBasedEdges.every(edge=>edge.type==="related_to"&&edge.state==="inferred"&&edge.metadata?.notAValidation===true));
+ assert.equal(graph.edges.filter(edge=>edge.source?.rule==="test-suite-name-hint").length,0);
+ assert.equal(graph.edges.filter(edge=>edge.source?.rule==="app-component-capability-hint").length,0);
  assert.ok(graph.nodes.filter(n=>n.type==="file").length>100);
  assert.ok(graph.meta.sha==="test-sha");
  assert.ok(!graph.nodes.some(n=>String(n.path||"").includes(".env")));

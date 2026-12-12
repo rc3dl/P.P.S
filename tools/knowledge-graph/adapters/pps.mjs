@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-import { canonicalId } from "../core/schema.mjs";
 import { discoverFiles } from "../discovery/walk.mjs";
 import { jsonAdapter } from "./json.mjs";
 import { markdownAdapter } from "./markdown.mjs";
@@ -19,7 +17,7 @@ export const ppsAdapter={
     const projectNode=builder.addNode({type:"project",key:project,name:"P.P.S",description:"Student voting and participation platform repository",state:"observed",source:{path:"",adapter:"pps",rule:"project-adapter"},metadata:{adapter:"pps"}});
     const repo=builder.addNode({type:"repository",key:context.repository||"rc3dl/P.P.S",name:context.repository||"rc3dl/P.P.S",state:"observed",source:{path:".git",adapter:"pps",rule:"repository-config"}});
     builder.addEdge({from:projectNode.id,to:repo.id,type:"contains",source:{path:".",adapter:"pps",rule:"project-repository"}});
-    const lookup=new Map(),filesByPath=new Map(scan.files.map(f=>[f.path,f]));
+    const lookup=new Map();
     const directories=new Set();
     for(const file of scan.files){
       const parts=file.path.split("/");
@@ -50,7 +48,10 @@ export const ppsAdapter={
       else if(file.ext===".py")pythonAdapter.discover(common);
       else if([".yaml",".yml"].includes(file.ext))yamlAdapter.discover(common);
     }
-    for(const file of scan.files.filter(f=>f.path.startsWith(".github/scripts/")&&f.ext===".py"||f.path.startsWith(".github/scripts/")&&[".js",".mjs"].includes(f.ext)||f.path.startsWith("tools/knowledge-graph/cli.mjs"))){
+    for(const file of scan.files.filter(f=>
+      (f.path.startsWith(".github/scripts/")&&[".py",".js",".mjs"].includes(f.ext)) ||
+      f.path==="tools/knowledge-graph/cli.mjs"
+    )){
       const fileId=lookup.get("file:"+file.path);
       const script=builder.addNode({type:"script",key:file.path,name:file.path.split("/").at(-1),path:file.path,state:"observed",source:{path:file.path,sha256:file.sha256,adapter:"pps",rule:"script-path-classification"}});
       if(fileId)builder.addEdge({from:fileId,to:script.id,type:"implements",state:"observed",source:{path:file.path,adapter:"pps",rule:"script-file-link"}});
@@ -71,9 +72,12 @@ export const ppsAdapter={
       const route=builder.graph.nodes.find(n=>n.type==="route"&&n.metadata.routeKey===hint.route);
       const capability=builder.addNode({type:"capability",key:hint.key,name:hint.name,description:"Capability inferred from a statically observed application route; functional coverage requires separate tests.",state:"inferred",source:{path:"src/App.jsx",adapter:"pps",rule:"route-to-capability-hint"},metadata:{routeKey:hint.route}});
       if(route)builder.addEdge({from:route.id,to:capability.id,type:"implements",state:"inferred",source:{path:"src/App.jsx",adapter:"pps",rule:"route-capability-mapping"}});
-      for(const component of builder.graph.nodes.filter(n=>n.type==="component"&&n.path==="src/App.jsx"))builder.addEdge({from:component.id,to:capability.id,type:"implements",state:"inferred",source:{path:"src/App.jsx",adapter:"pps",rule:"app-component-capability-hint"}});
       const suites=builder.graph.nodes.filter(n=>n.type==="test_suite"&&hint.tests.test(n.name));
-      for(const suite of suites)builder.addEdge({from:suite.id,to:capability.id,type:"validates",state:"observed",source:{path:suite.path||"tests/e2e",adapter:"pps",rule:"test-suite-name-hint"}});
+      for(const suite of suites)builder.addEdge({
+        from:suite.id,to:capability.id,type:"related_to",state:"inferred",
+        source:{path:suite.path||"tests/e2e",adapter:"pps",rule:"test-suite-name-hint-not-proof-of-coverage"},
+        metadata:{confidence:"low",basis:"suite-name-pattern",notAValidation:true}
+      });
     }
     for(const skip of scan.skipped.slice(0,500))builder.finding({code:"source-excluded",severity:"info",message:"Source omitted by safety policy: "+skip.reason,source:{path:skip.path},metadata:{bytes:skip.bytes||null}});
     if(scan.skipped.length>500)builder.finding({code:"source-exclusion-truncated",severity:"warning",message:"More than 500 source exclusions; detailed list truncated.",metadata:{count:scan.skipped.length}});

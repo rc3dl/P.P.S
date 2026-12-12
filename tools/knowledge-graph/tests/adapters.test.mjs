@@ -118,4 +118,31 @@ test("git adapter records a real local history and associates the repository wit
  assert.ok(graph.edges.some(e=>e.from===head.id&&e.to===repository.id&&e.type==="belongs_to"));
  assert.ok(graph.edges.some(e=>e.type==="precedes"&&e.from!==e.to));
  assert.equal(validateGraph(graph).ok,true);
+ const headCommit=commits.find(node=>node.provenance?.state==="verified");
+ assert.equal(headCommit.metadata.historyWindow,20);
+ assert.equal(headCommit.metadata.historyComplete,true);
+ assert.equal(headCommit.metadata.shallowCheckout,false);
+});
+
+// The same adapter must report the visible boundary rather than claiming full history.
+test("git adapter records shallow checkout history as incomplete",async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-git-shallow-"));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const run=(args)=>execFileSync("git",["-C",root,...args],{stdio:"pipe"});
+ run(["init","-q"]);
+ run(["config","user.name","KGE Fixture"]);
+ run(["config","user.email","kge-fixture@example.invalid"]);
+ await fs.writeFile(path.join(root,"README.md"),"# shallow fixture\n");
+ run(["add","README.md"]);run(["commit","-qm","initial"]);
+ const head=run(["rev-parse","HEAD"]).toString("utf8").trim();
+ await fs.writeFile(path.join(root,".git","shallow"),head+"\n");
+ assert.equal(run(["rev-parse","--is-shallow-repository"]).toString("utf8").trim(),"true");
+ const graph=createGraph({project:"shallow"}),builder=new GraphBuilder(graph);
+ await gitAdapter.discover({root,builder,project:"shallow",repository:"fixture/shallow"});
+ const commit=graph.nodes.find(node=>node.type==="execution"&&node.metadata.kind==="git-commit");
+ assert.ok(commit);
+ assert.equal(commit.metadata.shallowCheckout,true);
+ assert.equal(commit.metadata.historyComplete,false);
+ assert.ok(graph.findings.some(finding=>finding.code==="git-history-window-limited"));
+ assert.equal(validateGraph(graph).ok,true);
 });

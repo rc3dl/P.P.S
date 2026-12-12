@@ -39,3 +39,10 @@ KGE is a read-only, deterministic inventory and evidence graph for software repo
 ## Package outputs
 
 A successful build writes graph JSON, versioned schema, snapshot, provenance, inventory, capability and coverage reports, validation, diff, impact, evolution proposals/signals, Mermaid and a package manifest containing per-file SHA-256 values. The canonical digest excludes generation timestamps. Full rebuild is the authoritative baseline; incremental generation is not used.
+
+
+## Bounded algorithms and evidence semantics
+
+Builder identity maps and adjacency indexes keep graph insertion and traversal work linear in the number of nodes and edges for the core operations. Transitive dependencies use an iterative depth-first traversal; shortest paths and impact use queue-cursor breadth-first traversal; cycle checks use iterative Kahn processing rather than recursive DFS.
+
+The P.P.S adapter distinguishes observed filesystem/code structure from inferred route-to-capability hints. A test-suite name match is a weak relation, not verified coverage. Git provenance is a bounded 20-commit observation, not a complete repository history unless the adapter can establish that the complete visible history fits inside that limit.

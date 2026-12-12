@@ -11,3 +11,14 @@
 - **Generic repository:** format-agnostic adapter for projects without P.P.S conventions, Skills or Actions.
 
 Every adapter documents reliability and limitations in its exported descriptor. Discovery is static; a discovered script is never executed.
+
+
+## P.P.S semantic mapping and epistemic guarantees
+
+Route-to-capability links are inferred from statically observed route keys and remain `implements/inferred`; they are not proof that the complete user journey works. The adapter no longer links every component in `src/App.jsx` to every capability.
+
+Test-suite name matches are only weak discovery hints. They are represented as `related_to/inferred` with `metadata.notAValidation=true`; they must never be counted as verified test coverage or emitted as `validates/observed`. Stronger coverage requires a concrete test-to-capability relationship supported by the test or evidence.
+
+## Git history completeness
+
+Git discovery reads at most 20 commits. The workflow fetches a depth-20 history window. The adapter records the visible count, shallow-checkout flag and window size on commit metadata, and emits an explicit finding when the available history cannot be considered complete. Parent references outside the visible window are reported as unresolved; no synthetic parent nodes are created.
