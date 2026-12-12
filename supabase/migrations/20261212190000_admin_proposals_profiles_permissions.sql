@@ -157,6 +157,13 @@ security definer
 set search_path = ''
 as $function$
 begin
+  if tg_op = 'DELETE' then
+    if old.role::text = 'owner' then
+      raise exception 'The official Owner role cannot be deleted.';
+    end if;
+    return old;
+  end if;
+
   if tg_op = 'UPDATE' and old.user_id is distinct from new.user_id then
     raise exception 'A role cannot be reassigned to another authentication account.';
   end if;
@@ -187,7 +194,7 @@ $function$;
 
 drop trigger if exists pps_guard_owner_role_before_write on public.user_roles;
 create trigger pps_guard_owner_role_before_write
-before insert or update of role, user_id on public.user_roles
+before insert or update of role, user_id or delete on public.user_roles
 for each row execute function private.pps_guard_owner_role();
 
 -- Prevent Co-owner/Admin escalation through invitation rows. An invite may only
@@ -259,9 +266,69 @@ as $function$
 declare
   v_old jsonb := to_jsonb(old);
   v_new jsonb := to_jsonb(new);
+  v_group text;
+  v_value text;
 begin
+  if tg_op = 'INSERT' then
+    if private.pps_has_role(array['student']::text[]) then
+      if new.user_id is distinct from auth.uid() then
+        raise exception 'A student can only create a participant record linked to their own account.';
+      end if;
+    elsif private.pps_has_role(array['owner','coowner']::text[]) then
+      if new.user_id is not null then
+        raise exception 'Administrative participant creation cannot attach another authentication account.';
+      end if;
+    else
+      raise exception 'Only Owner or Co-owner may create an unlinked participant.';
+    end if;
+
+    v_group := upper(btrim(coalesce(new.group_name, '')));
+    if v_group not in ('A','B','C','D','E','F','G','H','I','J','K','L','M',
+                       'N','Ñ','O','P','Q','R','S','T','U','V','W','X','Y') then
+      raise exception 'Invalid participant group.';
+    end if;
+    new.group_name := v_group;
+    if btrim(coalesce(new.first_name, '')) = ''
+       or btrim(coalesce(new.last_name, '')) = '' then
+      raise exception 'First name and first surname are required.';
+    end if;
+    return new;
+  end if;
+
   if new.user_id is distinct from old.user_id then
     raise exception 'The authentication-to-participant link cannot be changed here.';
+  end if;
+
+  if new.group_name is distinct from old.group_name then
+    v_group := upper(btrim(coalesce(new.group_name, '')));
+    if v_group not in ('A','B','C','D','E','F','G','H','I','J','K','L','M',
+                       'N','Ñ','O','P','Q','R','S','T','U','V','W','X','Y') then
+      raise exception 'Invalid participant group.';
+    end if;
+    new.group_name := v_group;
+  end if;
+
+  if new.first_name is distinct from old.first_name then
+    new.first_name := regexp_replace(btrim(coalesce(new.first_name, '')), '\s+', ' ', 'g');
+    if new.first_name = '' or char_length(new.first_name) > 70 then
+      raise exception 'First name is required and must not exceed 70 characters.';
+    end if;
+  end if;
+  if new.second_name is distinct from old.second_name then
+    v_value := regexp_replace(btrim(coalesce(new.second_name, '')), '\s+', ' ', 'g');
+    if char_length(v_value) > 70 then raise exception 'Second name must not exceed 70 characters.'; end if;
+    new.second_name := nullif(v_value, '');
+  end if;
+  if new.last_name is distinct from old.last_name then
+    new.last_name := regexp_replace(btrim(coalesce(new.last_name, '')), '\s+', ' ', 'g');
+    if new.last_name = '' or char_length(new.last_name) > 70 then
+      raise exception 'First surname is required and must not exceed 70 characters.';
+    end if;
+  end if;
+  if new.second_last_name is distinct from old.second_last_name then
+    v_value := regexp_replace(btrim(coalesce(new.second_last_name, '')), '\s+', ' ', 'g');
+    if char_length(v_value) > 70 then raise exception 'Second surname must not exceed 70 characters.'; end if;
+    new.second_last_name := nullif(v_value, '');
   end if;
 
   if private.pps_has_role(array['owner']::text[]) then
@@ -269,9 +336,9 @@ begin
   end if;
 
   if private.pps_has_role(array['admin','coowner']::text[]) then
-    if (v_new - array['group_name','updated_at']::text[])
+    if (to_jsonb(new) - array['group_name','updated_at']::text[])
        is distinct from
-       (v_old - array['group_name','updated_at']::text[]) then
+       (to_jsonb(old) - array['group_name','updated_at']::text[]) then
       raise exception 'Admin and Co-owner may update only the participant group.';
     end if;
     return new;
@@ -279,9 +346,9 @@ begin
 
   if private.pps_has_role(array['student']::text[])
      and old.user_id = auth.uid() then
-    if (v_new - array['first_name','second_name','last_name','second_last_name','group_name','updated_at']::text[])
+    if (to_jsonb(new) - array['first_name','second_name','last_name','second_last_name','group_name','updated_at']::text[])
        is distinct from
-       (v_old - array['first_name','second_name','last_name','second_last_name','group_name','updated_at']::text[]) then
+       (to_jsonb(old) - array['first_name','second_name','last_name','second_last_name','group_name','updated_at']::text[]) then
       raise exception 'Students may update only their own names, surnames and group.';
     end if;
     return new;
@@ -293,7 +360,7 @@ $function$;
 
 drop trigger if exists pps_guard_participant_update_before_write on public.participants;
 create trigger pps_guard_participant_update_before_write
-before update on public.participants
+before insert or update on public.participants
 for each row execute function private.pps_guard_participant_update();
 
 -- Audit field names, not entire participant rows or private vote comments.
@@ -959,6 +1026,9 @@ begin
   return v_proposal;
 end;
 $function$;
+
+revoke all on function public.create_proposal_with_option(text,text,text,text,text,timestamptz,timestamptz,boolean) from public, anon;
+grant execute on function public.create_proposal_with_option(text,text,text,text,text,timestamptz,timestamptz,boolean) to authenticated;
 
 revoke all on function public.submit_proposal_for_review(uuid) from public, anon;
 revoke all on function public.review_proposal(uuid,text) from public, anon;
