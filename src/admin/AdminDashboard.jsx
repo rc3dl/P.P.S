@@ -744,11 +744,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         .eq("id", proposalEditor.id)
         .eq("created_by", isOwner ? proposalEditor.created_by : authUser.id);
       if (error) throw error;
-      if (uploadedImage?.path && proposalEditor.image_path) {
+      let cleanupWarning = "";
+      if (proposalEditor.image_path && (uploadedImage?.path || proposalEditor.category !== "prenda")) {
         const { error: cleanupError } = await supabase.storage.from("proposal-images").remove([proposalEditor.image_path]);
-        if (cleanupError) notify("error", "La propuesta se actualizó, pero no se pudo limpiar la imagen anterior.");
+        if (cleanupError) cleanupWarning = " La imagen anterior no pudo eliminarse del almacenamiento.";
       }
-      notify("success", "Borrador actualizado. El historial de votos no se ha modificado.");
+      notify("success", "Propuesta actualizada. El historial de votos no se ha modificado." + cleanupWarning);
       setProposalEditor(null);
       refreshAll(true);
     } catch (error) {
