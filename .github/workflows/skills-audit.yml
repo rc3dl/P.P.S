@@ -1,0 +1,174 @@
+name: "P.P.S Skills and Quality Audit"
+
+on:
+  push:
+    branches:
+      - main
+      - skills-integration/bootstrap
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  actions: read
+
+concurrency:
+  group: pps-skills-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Install Skills, run specialized probes and verify Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+    steps:
+      - name: Checkout exact audited commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Prepare evidence directories outside the repository
+        run: |
+          echo "SKILLS_ROOT=$RUNNER_TEMP/pps-skills" >> "$GITHUB_ENV"
+          mkdir -p artifacts/skills-audit artifacts/screenshots "$RUNNER_TEMP/pps-skills"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python for the original webapp-testing Skill
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Node Playwright Chromium and operating system libraries
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Python Playwright runtime for webapp-testing
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install chromium
+
+      - name: Export the exact Chromium executable for browser-based Skill tools
+        shell: bash
+        run: |
+          CHROME_PATH="$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")"
+          test -x "$CHROME_PATH"
+          test -x "$CHROME_PATH"
+          WRAPPER="$RUNNER_TEMP/chrome-for-skill-checkers"
+          {
+            printf '%s\n' '#!/usr/bin/env bash'
+            printf 'exec "%s" --no-sandbox --disable-dev-shm-usage "$@"\n' "$CHROME_PATH"
+          } > "$WRAPPER"
+          chmod +x "$WRAPPER"
+          echo "CHROME_PATH=$WRAPPER" >> "$GITHUB_ENV"
+          echo "Node Playwright Chromium wrapped for independent checkers: $WRAPPER"
+
+      - name: Test approval gate contract (positive and negative cases)
+        run: |
+          python .github/scripts/test_approval_gate.py
+          python .github/scripts/approval_gate.py --sha "${{ github.sha }}" --self-test
+
+      - name: Prove the real Deploy gate blocks this unapproved bootstrap SHA
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 .github/scripts/approval_gate.py --repo "${GITHUB_REPOSITORY}" --issue 1 --owner rc3dl --sha "${GITHUB_SHA}" > "$RUNNER_TEMP/pps-deploy-gate-negative.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "ERROR: the real Deploy gate accepted an unapproved bootstrap SHA."
+            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+            exit 1
+          fi
+          if ! grep -q '^BLOCKED:' "$RUNNER_TEMP/pps-deploy-gate-negative.log"; then
+            echo "ERROR: the Deploy gate failed for an unexpected reason; this is not a valid negative test."
+            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+          echo "PASS: the live approval gate rejected the unapproved SHA; no deployment was attempted."
+
+      - name: Install the ten pinned upstream Skills into runner temp
+        run: |
+          node .github/scripts/install-skills.mjs .github/skills/manifest.json "$SKILLS_ROOT" artifacts/skills-audit/skills-install.json
+
+      - name: Verify official identifiers, original resources and file integrity
+        run: node .github/scripts/verify-skills.mjs
+
+      - name: Build the unchanged P.P.S application
+        run: npm run build
+
+      - name: Run the existing Chromium and Playwright E2E suite
+        run: npm run test:e2e
+
+      - name: Execute the original webapp-testing workflow with Python Playwright
+        run: python .github/scripts/webapp-testing-probe.py
+
+      - name: Run installed visual and design-tool probes against the built application
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/pps-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          cleanup() {
+            kill "$PREVIEW_PID" 2>/dev/null || true
+            wait "$PREVIEW_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
+          export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
+          node .github/scripts/skill-probes.mjs
+
+      - name: Preserve the exact tested build for an approved later deployment
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pps-pages-candidate-${{ github.run_number }}
+          path: dist/
+          retention-days: 30
+          compression-level: 6
+          if-no-files-found: error
+
+      - name: Generate the ChatGPT GPT-6 review packet
+        if: always()
+        run: |
+          if test -f artifacts/skills-audit/skills-install.json && test -f artifacts/skills-audit/skills-verification.json; then
+            node .github/scripts/generate-review-packet.mjs
+          else
+            mkdir -p artifacts/skills-audit
+            printf '%s\n' "GPT-6 review packet unavailable: installation or verification did not complete." > artifacts/skills-audit/GPT6-REVIEW-PACKET-INCOMPLETE.txt
+          fi
+
+      - name: Upload Skills, inventories, reports, traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pps-skills-evidence-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/pps-skills/
+            artifacts/skills-audit/
+            playwright-report/
+            test-results/
+            artifacts/screenshots/
+          retention-days: 30
+          compression-level: 6
+          if-no-files-found: error

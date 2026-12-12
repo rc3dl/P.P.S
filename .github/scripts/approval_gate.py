@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime
+
+OWNER = "rc3dl"
+REPO = "rc3dl/P.P.S"
+ISSUE = 1
+WORKFLOW = ".github/workflows/skills-audit.yml"
+WORKFLOW_NAME = "P.P.S Skills and Quality Audit"
+APPROVAL_MARKER = "<!-- GPT6_APPROVAL_V1 -->"
+REVOKE_MARKER = "<!-- GPT6_REVOKE_V1 -->"
+SKILLS = ["animate","review-animations","improve-animations","frontend-design","webapp-testing","web-design-guidelines","vercel-react-best-practices","design-taste-frontend","ui-ux-pro-max","impeccable"]
+AREAS = ["visual-direction","animation","ui-ux-accessibility-responsive","frontend-react","chromium-playwright-validation"]
+
+def parse_time(value):
+    return datetime.fromisoformat(value.replace("Z","+00:00"))
+
+def sample_payload(sha, report):
+    return {"schema":1,"status":"approved","commit_sha":sha,"reviewer":"ChatGPT GPT-6","blockers":0,"skills":SKILLS[:],
+            "skill_reviews":{name:"approved" for name in SKILLS},
+            "area_reviews":{name:"approved" for name in AREAS},"report":report}
+
+def validate_payload(payload, author, expected_sha):
+    errors=[]
+    if author.lower()!=OWNER: errors.append("approval author is not the repository owner")
+    if not isinstance(payload,dict): return errors+["approval payload is not an object"]
+    if payload.get("schema")!=1: errors.append("unsupported approval schema")
+    if payload.get("status")!="approved": errors.append("status is not approved")
+    if payload.get("reviewer")!="ChatGPT GPT-6": errors.append("reviewer field must be ChatGPT GPT-6")
+    if payload.get("commit_sha")!=expected_sha: errors.append("approval SHA does not match the deployment SHA")
+    if type(payload.get("blockers")) is not int or payload.get("blockers")!=0: errors.append("blockers must be integer 0")
+    skills=payload.get("skills")
+    if not isinstance(skills,list) or len(skills)!=len(SKILLS) or set(skills)!=set(SKILLS):
+        errors.append("skills list must contain every required official identifier exactly once")
+    sr=payload.get("skill_reviews")
+    if not isinstance(sr,dict) or set(sr)!=set(SKILLS) or any(sr.get(s)!="approved" for s in SKILLS):
+        errors.append("each of the ten Skills must have an approved GPT-6 review")
+    ar=payload.get("area_reviews")
+    if not isinstance(ar,dict) or set(ar)!=set(AREAS) or any(ar.get(a)!="approved" for a in AREAS):
+        errors.append("all five audit areas must be approved")
+    report=payload.get("report","")
+    if not isinstance(report,str) or not re.fullmatch(r"https://github\.com/rc3dl/P\.P\.S/actions/runs/[0-9]+",report):
+        errors.append("report must be a canonical P.P.S GitHub Actions run URL")
+    return errors
+
+def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_created_at):
+    errors=[]
+    try: run_id=int(payload["report"].rstrip("/").split("/")[-1])
+    except Exception: return ["invalid report run URL"]
+    if run.get("id")!=run_id: errors.append("report run ID mismatch")
+    if run.get("head_sha")!=expected_sha: errors.append("audit run SHA mismatch")
+    if run.get("head_branch")!="main": errors.append("audit run must be for main")
+    if run.get("event") not in ("push","workflow_dispatch"): errors.append("unsupported audit event")
+    if run.get("status")!="completed" or run.get("conclusion")!="success": errors.append("audit workflow did not complete successfully")
+    if run.get("path")!=WORKFLOW or run.get("name")!=WORKFLOW_NAME: errors.append("report does not belong to the required audit workflow")
+    expected="pps-skills-evidence-"+str(run.get("run_number"))
+    if not any(a.get("name")==expected and not a.get("expired",False) for a in artifacts):
+        errors.append("required audit evidence artifact is missing or expired")
+    candidate="pps-pages-candidate-"+str(run.get("run_number"))
+    if not any(a.get("name")==candidate and not a.get("expired",False) for a in artifacts):
+        errors.append("tested Pages build artifact is missing or expired")
+    if not run.get("updated_at"): errors.append("audit run completion timestamp is missing")
+    elif parse_time(comment_created_at)<=parse_time(run["updated_at"]): errors.append("approval comment predates audit completion")
+    return errors
+
+def api_get(url,token):
+    req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,
+        "X-GitHub-Api-Version":"2022-11-28","User-Agent":"pps-gpt6-approval-gate"})
+    with urllib.request.urlopen(req,timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+def fetch_comments(token):
+    items=[]
+    for page in range(1,21):
+        batch=api_get("https://api.github.com/repos/"+REPO+"/issues/"+str(ISSUE)+"/comments?per_page=100&page="+str(page),token)
+        items.extend(batch)
+        if len(batch)<100: break
+    return items
+
+def extract_payload(body):
+    if APPROVAL_MARKER not in body: return None
+    fence=chr(96)*3
+    match=re.search(re.escape(APPROVAL_MARKER)+r"\s*"+re.escape(fence+"json")+r"\s*([\s\S]*?)\s*"+re.escape(fence),body)
+    if not match: raise ValueError("approval marker exists but JSON code fence is missing or malformed")
+    return json.loads(match.group(1))
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--sha",required=True)
+    parser.add_argument("--repo",default=REPO)
+    parser.add_argument("--issue",type=int,default=ISSUE)
+    parser.add_argument("--owner",default=OWNER)
+    parser.add_argument("--self-test",action="store_true")
+    parser.add_argument("--github-output")
+    args=parser.parse_args()
+    if args.self_test:
+        payload=sample_payload(args.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
+        errors=validate_payload(payload,OWNER,args.sha)
+        if errors: print(json.dumps(errors)); return 1
+        print("APPROVAL GATE SELF-TEST: PASS (payload contract only; no remote approval granted)")
+        return 0
+    token=os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        print("BLOCKED: GitHub token with issues:read and actions:read is required",file=sys.stderr); return 1
+    comments=fetch_comments(token)
+    markers=[c for c in comments if c.get("user",{}).get("login","").lower()==args.owner.lower()
+             and (APPROVAL_MARKER in c.get("body","") or REVOKE_MARKER in c.get("body",""))]
+    if not markers:
+        print("BLOCKED: no owner GPT-6 approval comment found",file=sys.stderr); return 1
+    latest=sorted(markers,key=lambda c:c.get("created_at",""))[-1]
+    body=latest.get("body","")
+    if REVOKE_MARKER in body:
+        print("BLOCKED: the latest owner marker revokes approval",file=sys.stderr); return 1
+    try: payload=extract_payload(body)
+    except Exception as error:
+        print("BLOCKED: "+str(error),file=sys.stderr); return 1
+    errors=validate_payload(payload,latest["user"]["login"],args.sha)
+    if errors:
+        for error in errors: print("BLOCKED: "+error,file=sys.stderr)
+        return 1
+    run_id=int(payload["report"].rstrip("/").split("/")[-1])
+    api_root="https://api.github.com/repos/"+args.repo
+    audit=api_get(api_root+"/actions/runs/"+str(run_id),token)
+    artifact_response=api_get(api_root+"/actions/runs/"+str(run_id)+"/artifacts?per_page=100",token)
+    errors=validate_remote_evidence(payload,audit,artifact_response.get("artifacts",[]),args.sha,latest["created_at"])
+    if errors:
+        for error in errors: print("BLOCKED: "+error,file=sys.stderr)
+        return 1
+    if args.github_output:
+        with open(args.github_output,"a",encoding="utf-8") as output:
+            output.write("audit_run_id="+str(run_id)+"\n")
+            output.write("audit_run_number="+str(audit.get("run_number"))+"\n")
+    print("APPROVED: GPT-6 owner confirmation and successful audit evidence plus Pages candidate match "+args.sha)
+    print("Evidence: "+payload["report"])
+    return 0
+
+if __name__=="__main__":
+    sys.exit(main())
