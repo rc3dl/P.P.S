@@ -1,39 +1,30 @@
 name: Upload integrity-bound per-job evidence
-description: Record step outcomes, bind evidence to the producing job and upload an immutable attempt-scoped artifact.
-
+description: Record step outcomes and bind immutable evidence to this run and producing job.
 inputs:
   job-name:
-    description: Stable workflow job ID and API display name.
     required: true
   artifact-name:
-    description: Immutable evidence artifact name for this job and run attempt.
     required: true
   suite:
-    description: Selected audit suite.
     required: true
   step-outcomes:
-    description: JSON serialization of the caller job's steps context.
     required: true
   github-token:
-    description: Read-only GITHUB_TOKEN with actions:read.
     required: true
-
 runs:
   using: composite
   steps:
-    - name: Create a complete job result record
+    - name: Record job result and step outcomes
       if: always()
       shell: bash
       env:
         PPS_JOB_NAME: ${{ inputs.job-name }}
-        PPS_JOB_EVIDENCE_ROOT: artifacts/job-evidence/$PPS_JOB_NAME
         PPS_STEP_OUTCOMES: ${{ inputs.step-outcomes }}
         PPS_SUITE: ${{ inputs.suite }}
       run: |
         set -euo pipefail
-        python3 .github/scripts/prepare-job-evidence.py
-
-    - name: Bind evidence to the exact GitHub job ID and producer attempt
+        PPS_JOB_EVIDENCE_ROOT="artifacts/job-evidence/$PPS_JOB_NAME" python3 .github/scripts/prepare-job-evidence.py
+    - name: Bind evidence to exact GitHub job ID and attempt
       if: always()
       shell: bash
       env:
@@ -46,7 +37,6 @@ runs:
           --root "artifacts/job-evidence/$PPS_JOB_NAME" \
           --role job-evidence \
           --artifact-name "${{ inputs.artifact-name }}"
-
     - name: Upload immutable per-job evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 · Node 24
