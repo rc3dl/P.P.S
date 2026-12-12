@@ -1,14 +1,21 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 export function isSafeRelativePath(value) {
   return typeof value === "string" &&
     value.length > 0 &&
-    !value.includes("\\\\") &&
-    !value.includes("\\0") &&
+    !value.includes(String.fromCharCode(92)) &&
+    !value.includes(String.fromCharCode(0)) &&
     !value.startsWith("/") &&
     !/^[A-Za-z]:/.test(value) &&
     !value.split("/").some(part => part === "" || part === "." || part === "..");
+}
+
+export function isValidRepository(value) {
+  if (typeof value !== "string") return false;
+  const parts = value.split("/");
+  return parts.length === 2 && parts.every(part => /^[A-Za-z0-9_.-]+$/.test(part));
 }
 
 export function safeJoin(base, relative) {
@@ -28,7 +35,7 @@ export function repositoryCacheKey(repository, ref) {
 export function validateSkillSpec(skill) {
   if (!skill || typeof skill !== "object" || Array.isArray(skill)) throw new Error("Invalid Skill specification");
   if (typeof skill.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(skill.id)) throw new Error("Invalid Skill ID");
-  if (typeof skill.repo !== "string" || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(skill.repo)) throw new Error("Invalid upstream repository for " + skill.id);
+  if (!isValidRepository(skill.repo)) throw new Error("Invalid upstream repository for " + skill.id);
   if (typeof skill.ref !== "string" || !/^[a-f0-9]{40}$/.test(skill.ref)) throw new Error("Unpinned upstream ref for " + skill.id);
   if (!isSafeRelativePath(skill.source_path)) throw new Error("Unsafe source path for " + skill.id);
   if (typeof skill.declared_name !== "string" || !skill.declared_name.trim()) throw new Error("Missing declared Skill name for " + skill.id);
@@ -37,9 +44,8 @@ export function validateSkillSpec(skill) {
   return true;
 }
 
-export function assertSafeSkillDestination(candidate, { workspace = process.cwd(), tempRoot = process.env.RUNNER_TEMP || requireTempRoot() } = {}) {
-  const tempPath = path.resolve(tempRoot);
-  const tempReal = fs.realpathSync(tempPath);
+export function assertSafeSkillDestination(candidate, { workspace = process.cwd(), tempRoot = process.env.RUNNER_TEMP || os.tmpdir() } = {}) {
+  const tempReal = fs.realpathSync(path.resolve(tempRoot));
   const destination = path.resolve(candidate);
   const parentReal = fs.realpathSync(path.dirname(destination));
   if (parentReal !== tempReal || path.basename(destination) !== "pps-skills") {
@@ -63,14 +69,4 @@ export function assertSafeSkillDestination(candidate, { workspace = process.cwd(
     }
   }
   return destination;
-}
-
-function requireTempRoot() {
-  return osTempDir();
-}
-
-function osTempDir() {
-  return process.platform === "win32"
-    ? process.env.TEMP || process.env.TMP || "C:\\\\Windows\\\\Temp"
-    : "/tmp";
 }

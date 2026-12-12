@@ -53,7 +53,7 @@ test("rejects malformed manifest records", () => {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { assertSafeSkillDestination, isSafeRelativePath, repositoryCacheKey, safeJoin, validateSkillSpec } from "./skill-installer-safety.mjs";
+import { assertSafeSkillDestination, isSafeRelativePath, isValidRepository, repositoryCacheKey, safeJoin, validateSkillSpec } from "./skill-installer-safety.mjs";
 
 test("installer only accepts the dedicated child of runner temp and never the workspace", (t) => {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-installer-safe-"));
@@ -76,7 +76,7 @@ test("installer rejects symlink destinations and unsafe relative paths", (t) => 
   try { fs.symlinkSync(outside,link,"dir"); } catch { t.skip("symlink creation is unavailable"); }
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   assert.throws(()=>assertSafeSkillDestination(link,{workspace,tempRoot:runnerTemp}),/dedicated runner-temp/);
-  for(const unsafe of ["../escape","/absolute","C:/escape","a\\\\b","a//b","./x",""]) {
+  for(const unsafe of ["../escape","/absolute","C:/escape","a"+String.fromCharCode(92)+"b","a//b","./x",""]) {
     assert.equal(isSafeRelativePath(unsafe),false,unsafe);
   }
   assert.throws(()=>safeJoin("root","../escape"),/Unsafe path/);
@@ -93,6 +93,9 @@ test("upstream repository cache keys include exact pinned commits", () => {
 test("installer rejects malformed pinned Skill specifications", () => {
   const valid={id:"demo-skill",repo:"example/skills",ref:"a".repeat(40),source_path:"skills/demo",declared_name:"demo-skill",required_paths:["SKILL.md","references/guide.md"]};
   assert.equal(validateSkillSpec(valid),true);
+  assert.equal(isValidRepository("example/skills"),true);
+  assert.equal(isValidRepository("https://example.com"),false);
+  assert.equal(isValidRepository("example/skills/extra"),false);
   assert.throws(()=>validateSkillSpec({...valid,ref:"main"}),/Unpinned/);
   assert.throws(()=>validateSkillSpec({...valid,source_path:"../../outside"}),/Unsafe source/);
   assert.throws(()=>validateSkillSpec({...valid,repo:"https://example.com"}),/repository/);

@@ -6,6 +6,7 @@ import { spawnSync, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   assertSafeSkillDestination,
+  isValidRepository,
   repositoryCacheKey,
   safeJoin,
   validateSkillSpec
@@ -33,7 +34,7 @@ for (const skill of manifest.skills) {
   ids.add(skill.id);
 }
 for (const [repo, files] of Object.entries(manifest.repository_files || {})) {
-  if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repo) || !Array.isArray(files)) {
+  if (!isValidRepository(repo) || !Array.isArray(files)) {
     throw new Error("Invalid repository_files entry: " + repo);
   }
   const filePaths = new Set();
