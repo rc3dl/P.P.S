@@ -26,12 +26,12 @@ const ROLE_LABELS = {
   student: "Estudiante",
 };
 const NAV_ITEMS = [
-  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", roles: ["owner", "coowner", "admin"] },
-  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", roles: ["owner", "coowner", "admin"] },
-  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", roles: ["owner", "coowner", "admin"] },
-  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", roles: ["owner"] },
-  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", roles: ["owner", "coowner"] },
-  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", roles: ["owner"] },
+  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", permission: "admin:access" },
+  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", permission: "participants:read" },
+  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", permission: "proposals:create" },
+  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", permission: "voting:manage" },
+  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", permission: "admin_invites:create" },
+  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", permission: "platform:manage" },
 ];
 
 function AdminNavArtwork({ name }) {
@@ -1345,7 +1345,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.roles.includes(authRole)).map((item) => (
+          {NAV_ITEMS.filter((item) => hasPermission(authRole, item.permission)).map((item) => (
             <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
               aria-current={activeTab === item.id ? "page" : undefined}
               title={item.description}
