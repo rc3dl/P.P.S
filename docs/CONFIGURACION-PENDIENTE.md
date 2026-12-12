@@ -1,29 +1,41 @@
-# Configuración pendiente
+# Configuración pendiente — P.P.S.
 
-## Ya aplicado
-- [x] Proyecto Supabase `PPS` activo en la cuenta Escuelas.
-- [x] Esquema inicial, roles, tablas, índices, funciones, triggers y RLS.
-- [x] Cliente `@supabase/supabase-js` integrado en React.
-- [x] Inicio Google OAuth preparado en la web.
-- [x] Inicio por correo OTP y verificación de código preparados en la web.
-- [x] Restauración de sesión, comprobación de roles y solicitudes de registro escolar.
-- [x] Build de GitHub Pages preparado para recibir variables públicas.
+## Verificado como aplicado
 
-## Configuración manual requerida
-- [ ] En Google Cloud, crear cliente OAuth de tipo Web.
-- [ ] En Google, añadir como URI de redirección autorizada:
+- [x] Proyecto Supabase `PPS` identificado en la cuenta **Escuelas**, ref `arkojjyaqufiztrycksl`, estado `ACTIVE_HEALTHY`.
+- [x] URL de proyecto y clave publishable del cliente coinciden con el proyecto P.P.S.
+- [x] Esquema de roles, participantes, propuestas, opciones, votos, recuentos, invitaciones y auditoría.
+- [x] RPC de registro directo de estudiantes, edición de perfil, edición administrativa de participantes y ciclo de propuestas.
+- [x] RLS y funciones internas con comprobaciones de rol.
+- [x] Registro estudiantil sin aprobación manual; la revisión se aplica a los votos.
+- [x] Build de GitHub Pages configurado para la base `/P.P.S/`.
+
+## Configuración manual de autenticación
+
+- [ ] En Google Cloud, crear/confirmar cliente OAuth de tipo Web.
+- [ ] Añadir como URI de redirección autorizada:
   `https://arkojjyaqufiztrycksl.supabase.co/auth/v1/callback`
-- [ ] En Supabase → Authentication → Sign In / Providers → Google, activar proveedor y guardar Client ID + Client Secret.
+- [ ] En Supabase → Authentication → Sign In / Providers → Google, activar Google y guardar Client ID + Client Secret.
 - [ ] En Supabase → Authentication → URL Configuration, establecer Site URL `https://rc3dl.github.io/P.P.S/` y Redirect URL `https://rc3dl.github.io/P.P.S/**`.
-- [ ] En Supabase → Authentication → Email Templates → Magic Link, usar `{{ .Token }}` para mostrar el código OTP.
-- [ ] Configurar SMTP propio para entrega de correo de producción.
-- [ ] Iniciar sesión con la cuenta elegida y ejecutar el procedimiento de `INICIALIZAR-PROPIETARIO.md`.
-- [ ] Cargar los participantes autorizados o aprobar solicitudes de registro.
+- [ ] En Supabase → Authentication → Email Templates → Magic Link, utilizar `{{ .Token }}` para mostrar el código OTP.
+- [ ] Configurar SMTP propio para correo de producción.
+- [ ] Activar Leaked Password Protection en Supabase Auth. La revisión de seguridad del proyecto detectó esta protección deshabilitada.
 
-## Trabajo de aplicación pendiente
-- [ ] Construir las pantallas de gestión de solicitudes, participantes, invitaciones y propuestas.
-- [ ] Construir el flujo de votación y el tablero de resultados agregados.
-- [ ] Probar los permisos con cuentas de cada rol y verificar la publicación móvil/escritorio.
+## Cuentas y roles
 
-## No publicar secretos
-No guardar Client Secret de Google, credenciales SMTP ni claves Supabase secret/service_role en el repositorio ni en variables `VITE_*`. La clave publishable sí está diseñada para el cliente.
+- [ ] Iniciar sesión con la cuenta que será Owner y asignarle el rol mediante el procedimiento seguro de `INICIALIZAR-PROPIETARIO.md`.
+- [ ] Verificar la identidad/correo de la cuenta institucional `2027 PPS Prom` antes de invitarla como Admin.
+- [ ] No promover cuentas adicionales ni inventar correos. No se ha asignado aún la cuenta Admin institucional.
+
+## Entorno de pruebas y migraciones
+
+- [ ] Crear/autorizar una rama Preview aislada de P.P.S para probar RLS, RPC, Storage y migraciones.
+- [ ] La cotización disponible para esa rama es **US$0.01344 por hora más consumo adicional**. No crearla ni incurrir en el cargo hasta contar con consentimiento.
+- [ ] Conciliar el historial remoto de migraciones con los seis archivos SQL presentes en el repositorio. Los nombres/versiones locales no coinciden con los identificadores registrados en el ledger remoto; no ejecutar `supabase db push` hasta resolverlo.
+
+## Importante
+
+- La tabla histórica `registration_requests` no participa en el alta actual y está bloqueada para acceso por API. No solicitar aprobación administrativa de cuentas estudiantiles.
+- La revisión de votos sí corresponde a Owner y permanece separada del registro.
+- No guardar Client Secret de Google, credenciales SMTP ni claves Supabase secret/service_role en el repositorio ni en variables `VITE_*`. La clave publishable sí está diseñada para el cliente.
+- No ejecutar migraciones ni SQL de escritura contra producción sin autorización humana explícita para esa operación concreta.

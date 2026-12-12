@@ -1,57 +1,70 @@
 # Arquitectura y permisos — P.P.S.
 
-## Roles
+## Roles y límites
 
-- **Propietario:** control total de la plataforma, participantes, roles, invitaciones, propuestas, votaciones, votos y resultados. Solo puede existir una cuenta propietaria a la vez.
-- **Copropietario:** puede añadir participantes, propuestas y cuentas administrativas de nivel administrador. No modifica ni elimina registros existentes ni controla votos o resultados.
-- **Administrador:** puede añadir participantes y propuestas. No modifica ni elimina registros existentes ni administra cuentas.
-- **Estudiante:** puede consultar propuestas públicas y emitir un voto por votación, una vez validado como participante activo.
+- **Owner:** control global; administra roles e invitaciones, revisa votos, decide sobre propuestas y puede abrir/cerrar votaciones y publicar resultados.
+- **Co-owner:** administración delegada de participantes y propuestas; puede crear/editar sus propios borradores y enviarlos a revisión. No aprueba ni publica propuestas ni revisa votos.
+- **Admin:** administración operativa de participantes y propuestas propias; puede crear/editar borradores y enviarlos a revisión. No administra roles ni aprueba/publica propuestas ni revisa votos.
+- **Student:** puede completar su registro, consultar propuestas abiertas, votar una vez por propuesta y editar únicamente los datos personales habilitados.
 
-Los permisos se verifican mediante RLS y funciones de base de datos; no dependen de ocultar controles en la interfaz.
+La autorización efectiva se comprueba en la base de datos mediante RLS y RPC. Ocultar un botón en React no constituye un control de seguridad.
 
-## Identidad y elegibilidad
+## Registro estudiantil y elegibilidad
 
-1. Supabase Auth verifica el correo por OTP o Google OAuth.
-2. Todo usuario sin invitación obtiene el rol inicial `student`.
-3. Un usuario se vincula automáticamente por correo si ya existe como participante autorizado.
-4. Si no existe, puede enviar una solicitud con nombre, apellido y grupo.
-5. El propietario, copropietario o administrador puede aprobar o rechazar esa solicitud, porque su permiso incluye añadir participantes. La aprobación crea/vincula el participante.
-6. Solo un participante activo puede emitir votos.
+1. Supabase Auth verifica la identidad mediante Google OAuth o correo OTP.
+2. Una cuenta nueva recibe el rol inicial `student`.
+3. El estudiante completa primer nombre, segundo nombre, primer apellido y segundo apellido en campos separados.
+4. Selecciona un grupo institucional de la lista A–Y, incluyendo Ñ.
+5. El cliente llama a `public.register_student_participant`.
+6. La función comprueba identidad autenticada, correo confirmado, rol `student`, campos y grupo válidos.
+7. El registro crea o vincula el participante sin aprobación manual de la cuenta.
 
-Los metadatos editables del usuario no se utilizan para asignar roles ni autorizar votos.
+La revisión de votos es independiente del registro. La tabla `registration_requests` y la función histórica `review_registration_request` permanecen como legado, pero no forman parte del flujo activo: la tabla no tiene políticas RLS y no concede SELECT/INSERT a anon ni authenticated; la RPC histórica tampoco está concedida a esos roles. No debe reactivarse el flujo de aprobación de cuentas.
+
+## Perfiles y participantes
+
+- Student puede corregir sus nombres, apellidos y grupo mediante `public.update_own_student_profile`; no puede cambiar correo, rol, grado, IDs internos ni votos.
+- Owner, Co-owner y Admin pueden corregir los campos operativos de participantes mediante `public.update_participant_profile`: nombres, apellidos, grado/año y grupo.
+- Solo Owner puede cambiar el estado activo del participante y gestionar privilegios.
+- El grupo se normaliza y valida contra la secuencia institucional A, B…N, Ñ, O…Y.
+- El listado utiliza orden español Grupo → Nombre.
+
+## Propuestas
+
+- Owner, Co-owner y Admin pueden crear propuestas con una opción inicial mediante `public.create_proposal_with_option`, operación atómica.
+- Admin y Co-owner pueden editar sus propios borradores y enviarlos a revisión.
+- Owner es el único que puede aprobar, rechazar o devolver propuestas, y abrir/cerrar votaciones.
+- Guardar borrador, enviar a revisión y publicar son operaciones distintas.
+- Los borradores y propuestas pendientes no se muestran como propuestas públicas abiertas.
+- Las notas privadas de revisión no deben exponerse a usuarios no autorizados.
 
 ## Votaciones y privacidad
 
-- La base de datos impone unicidad por (votación, usuario).
-- La opción debe pertenecer a la votación y la votación debe estar abierta dentro de sus fechas.
-- Los estudiantes solo pueden consultar su propio registro de voto.
-- Los conteos agregados se exponen únicamente cuando el propietario publica los resultados.
-- Los cambios importantes quedan registrados en `admin_audit_log`.
+- La base de datos impone unicidad por propuesta y usuario.
+- La opción debe pertenecer a la propuesta y la votación debe estar abierta.
+- El comentario del voto es opcional y privado.
+- El insert del voto fija estado inicial pendiente; el navegador no puede autoaprobarlo.
+- Solo Owner revisa votos.
+- Solo votos aprobados se reflejan en el recuento oficial.
+- Los resultados públicos son agregados y solo se muestran según la publicación autorizada.
+- Los cambios sensibles quedan registrados en `admin_audit_log`.
 
-## Modelo de datos
+## Modelo de datos principal
 
 - `user_roles`
 - `admin_invites`
 - `participants`
-- `registration_requests`
+- `registration_requests` (legado, bloqueado para acceso por API)
 - `voting_proposals`
 - `voting_options`
 - `votes`
 - `vote_tallies`
 - `admin_audit_log`
 
-## Estado funcional
+## Estado de implementación y verificación
 
-La autenticación web y la base de datos de autorización están conectadas. Las pantallas de administración para revisar solicitudes, invitar cuentas, gestionar participantes y crear/publicar propuestas siguen pendientes; también faltan las interfaces de voto y resultados.
+El frontend y las RPC de perfiles, propuestas y votos están presentes en `main`; el esquema de producción P.P.S. contiene las columnas, funciones y políticas correspondientes. Esto no sustituye una prueba de integración real con usuarios de cada rol.
 
+La producción se inspeccionó en modo de solo lectura. No se ejecutaron escrituras, cambios de configuración ni migraciones. No existe actualmente una rama Preview de P.P.S. para pruebas aisladas; la cotización registrada para crearla es US$0.01344/hora más consumo adicional y requiere consentimiento antes de crearla.
 
-## Estado de implementación funcional — 12/12/2026
-
-- Registro de estudiante sin aprobación manual; la revisión de votos sigue separada.
-- Perfil del estudiante: edición de nombres, apellidos y grupo A–Y incluyendo Ñ mediante una RPC propia; la migración está versionada y requiere prueba en Supabase Preview.
-- Directorio: orden español Grupo → Nombre, filtro por grupo y exportación con mitigación CSV formula injection.
-- Participantes: edición de nombres, apellidos, grado/año, grupo y activación únicamente por Owner; Admin y Co-owner no modifican correo/identidad ni activación.
-- Propuestas: creación atómica con opción inicial, borrador explícito, vista previa, envío a revisión, decisiones de Owner y apertura/cierre mediante RPC. La migración aún no se ha aplicado.
-- Co-owner: tutorial persistente por cuenta en el navegador, reabrible desde Ayuda.
-- Admin institucional: la migración limita a una cuenta Admin y una invitación pendiente; no se ha asignado ningún rol porque el correo de 2027 PPS Prom aún debe verificarse.
-- Integración real de RPC/RLS/Storage pendiente de rama Supabase de pruebas; la producción se mantiene sin escrituras.
+La configuración de Google OAuth, SMTP y la cuenta Owner/Admin institucional aún requiere completar los pasos manuales documentados en `CONFIGURACION-PENDIENTE.md`.
