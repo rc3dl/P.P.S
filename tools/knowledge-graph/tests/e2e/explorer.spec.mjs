@@ -35,7 +35,7 @@ test("small graph supports full search, filtered list, route planning, selected-
  await expect(page.locator(".node-row").filter({hasText:"View dashboard"})).toBeVisible();
  await page.getByLabel("Dimensión").selectOption("all");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("App");
- await page.locator(".node-row").filter({hasText:"App"}).first().click();
+ await page.getByRole("button",{name:"App component",exact:true}).click();
  await page.getByRole("tab",{name:"Ruta"}).click();
  await page.getByLabel("Destino").fill("loadData");
  await page.locator(".target-result").filter({hasText:"loadData"}).click();
