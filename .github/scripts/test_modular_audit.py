@@ -3,7 +3,7 @@ from modular_audit import (
     REQUIRED_UNITS, aggregate_evidence_artifact_name, candidate_artifact_name,
     evidence_artifact_name, is_diagnostic_suite, requested_jobs,
     role_artifact_name, kge_artifact_name, select_latest_job_records,
-    capture_expected_rejection, validate_modular_index, verify_provenance
+    job_record_executed_in_attempt, capture_expected_rejection, validate_modular_index, verify_provenance
 )
 
 class ModularAuditContractTests(unittest.TestCase):
@@ -40,6 +40,92 @@ class ModularAuditContractTests(unittest.TestCase):
         self.assertEqual(selected["kge-core"]["run_attempt"],2)
         self.assertEqual(selected["graph-explorer"]["run_attempt"],2)
         self.assertEqual(selected["app-quality"]["run_attempt"],1)
+
+    def test_github_copied_forward_jobs_keep_their_real_producer_attempt(self):
+        attempt_one_started = "2026-12-12T19:39:00Z"
+        attempt_two_started = "2026-12-12T19:44:32Z"
+        records = []
+        job_names = REQUIRED_UNITS + ("candidate-validation", "finalize-review")
+        for index, name in enumerate(job_names, start=1):
+            original = {
+                "name":name,"id":1000+index,"run_attempt":1,
+                "status":"completed","conclusion":"success",
+                "started_at":"2026-12-12T19:39:02Z",
+                "completed_at":"2026-12-12T19:39:20Z",
+                "attempt_started_at":attempt_one_started,
+            }
+            records.append(original)
+            copied = {
+                **original,"id":2000+index,"run_attempt":2,
+                "attempt_started_at":attempt_two_started,
+            }
+            records.append(copied)
+        for index, name in enumerate(("app-quality","skills-probes","candidate-validation","finalize-review"), start=1):
+            records.append({
+                "name":name,"id":3000+index,"run_attempt":2,
+                "status":"completed","conclusion":"success",
+                "started_at":"2026-12-12T19:45:00Z",
+                "completed_at":"2026-12-12T19:46:00Z",
+                "attempt_started_at":attempt_two_started,
+            })
+        selected=select_latest_job_records(records)
+        self.assertEqual(selected["security-contracts"]["id"],1001)
+        self.assertEqual(selected["security-contracts"]["run_attempt"],1)
+        self.assertEqual(selected["skills-integrity"]["id"],1002)
+        self.assertEqual(selected["kge-core"]["run_attempt"],1)
+        self.assertEqual(selected["graph-explorer"]["run_attempt"],1)
+        self.assertEqual(selected["app-quality"]["id"],3001)
+        self.assertEqual(selected["app-quality"]["run_attempt"],2)
+        self.assertEqual(selected["skills-probes"]["run_attempt"],2)
+        self.assertEqual(selected["candidate-validation"]["run_attempt"],2)
+        self.assertEqual(selected["finalize-review"]["run_attempt"],2)
+
+    def test_failed_effective_rerun_shadows_previous_success_by_execution_time(self):
+        prior = {
+            "name":"kge-core","id":501,"run_attempt":1,
+            "status":"completed","conclusion":"success",
+            "started_at":"2026-12-12T19:39:02Z","completed_at":"2026-12-12T19:39:20Z",
+            "attempt_started_at":"2026-12-12T19:39:00Z",
+        }
+        carried = {
+            **prior,"id":601,"run_attempt":2,
+            "attempt_started_at":"2026-12-12T19:44:32Z",
+        }
+        failed = {
+            **carried,"id":602,"status":"completed","conclusion":"failure",
+            "started_at":"2026-12-12T19:45:00Z","completed_at":"2026-12-12T19:45:12Z",
+        }
+        selected=select_latest_job_records([prior,carried,failed])
+        self.assertEqual(selected["kge-core"]["id"],602)
+        self.assertEqual(selected["kge-core"]["run_attempt"],2)
+        self.assertEqual(selected["kge-core"]["conclusion"],"failure")
+
+    def test_current_attempt_skipped_job_shadows_prior_success(self):
+        prior = {
+            "name":"graph-explorer","id":701,"run_attempt":1,
+            "status":"completed","conclusion":"success",
+            "started_at":"2026-12-12T19:39:02Z","completed_at":"2026-12-12T19:39:38Z",
+            "attempt_started_at":"2026-12-12T19:39:00Z",
+        }
+        skipped = {
+            "name":"graph-explorer","id":702,"run_attempt":2,
+            "status":"completed","conclusion":"skipped",
+            "started_at":None,"completed_at":"2026-12-12T19:44:33Z",
+            "attempt_started_at":"2026-12-12T19:44:32Z",
+        }
+        selected=select_latest_job_records([prior,skipped])
+        self.assertEqual(selected["graph-explorer"]["run_attempt"],2)
+        self.assertEqual(selected["graph-explorer"]["conclusion"],"skipped")
+
+    def test_ambiguous_attempt_record_without_timestamps_fails_closed(self):
+        ambiguous = {
+            "name":"security-contracts","id":901,"run_attempt":2,
+            "status":"completed","conclusion":"success",
+            "started_at":None,"completed_at":None,
+            "attempt_started_at":"2026-12-12T19:44:32Z",
+        }
+        with self.assertRaisesRegex(ValueError,"Cannot classify job record"):
+            job_record_executed_in_attempt(ambiguous)
 
     def test_failed_rerun_shadows_previous_success(self):
         first=[self.job(name,1,"success") for name in REQUIRED_UNITS]

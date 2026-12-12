@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from github_artifact_download import download_artifact_to
 from modular_audit import (
     REQUIRED_UNITS, ALL_UNITS, select_latest_job_records,
-    evidence_artifact_name, role_artifact_name, kge_artifact_name,
+    job_record_executed_in_attempt, evidence_artifact_name, role_artifact_name, kge_artifact_name,
     candidate_artifact_name, aggregate_evidence_artifact_name,
     find_artifact_by_id, verify_provenance,
 )
@@ -237,18 +237,63 @@ def main():
     out=Path(args.out)
     out.mkdir(parents=True,exist_ok=True)
     jobs_by_attempt=[]
+    carried_forward_records=[]
+    attempt_metadata=[]
     for attempt in range(1,latest_attempt+1):
-        url=f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs"
-        records=api_list(url,"jobs",token)
+        attempt_url=f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}"
+        attempt_run=api_json(attempt_url,token)
+        attempt_started_at=attempt_run.get("run_started_at")
+        if not attempt_started_at:
+            raise SystemExit("BLOCKED: workflow attempt has no run_started_at; refusing to infer producer attempts")
+        jobs_url=f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs"
+        records=api_list(jobs_url,"jobs",token)
+        executed_count=0
+        carried_count=0
         for record in records:
             item=dict(record)
             item["run_attempt"]=attempt
-            jobs_by_attempt.append(item)
+            item["observed_in_attempt"]=attempt
+            item["attempt_started_at"]=attempt_started_at
+            try:
+                executed=job_record_executed_in_attempt(item)
+            except ValueError as error:
+                raise SystemExit("BLOCKED: cannot classify "+str(item.get("name"))+
+                                 " in attempt "+str(attempt)+": "+str(error))
+            if executed:
+                item["execution_state"]="executed"
+                jobs_by_attempt.append(item)
+                executed_count+=1
+            else:
+                item["execution_state"]="carried-forward"
+                carried_forward_records.append(item)
+                carried_count+=1
+        attempt_metadata.append({
+            "run_attempt":attempt,"run_started_at":attempt_started_at,
+            "observed_job_records":len(records),"executed_jobs":executed_count,
+            "carried_forward_job_records":carried_count,
+        })
     selected=select_latest_job_records(jobs_by_attempt)
     artifacts=api_list(f"{api}/repos/{repo}/actions/runs/{run_id}/artifacts","artifacts",token)
     run=api_json(f"{api}/repos/{repo}/actions/runs/{run_id}",token)
-    if run.get("head_sha")!=sha or run.get("id")!=run_id or run.get("run_number")!=run_number:
+    if (run.get("head_sha")!=sha or run.get("id")!=run_id or
+        run.get("run_number")!=run_number or run.get("run_attempt")!=latest_attempt):
         raise SystemExit("BLOCKED: workflow run identity changed while collecting evidence")
+    latest_attempt_start=attempt_metadata[-1]["run_started_at"] if attempt_metadata else None
+    if run.get("run_started_at")!=latest_attempt_start:
+        raise SystemExit("BLOCKED: latest workflow attempt start time changed while collecting evidence")
+    carried_forward_summary=[]
+    for record in carried_forward_records:
+        retained=selected.get(str(record.get("name")))
+        carried_forward_summary.append({
+            "job_name":record.get("name"),
+            "observed_in_attempt":record.get("observed_in_attempt"),
+            "api_job_id":record.get("id"),
+            "started_at":record.get("started_at"),
+            "completed_at":record.get("completed_at"),
+            "retained_producer_attempt":retained.get("run_attempt") if retained else None,
+            "retained_job_id":retained.get("id") if retained else None,
+            "classification":"carried-forward; execution timestamps predate this attempt",
+        })
     # Remove any pre-existing finalizer staging directory; this is a fresh job workspace.
     for child in out.iterdir():
         if child.is_dir(): shutil.rmtree(child)
@@ -274,6 +319,8 @@ def main():
         unit={
             "job_name":name,"job_id":int(record["id"]),"run_attempt":int(record["run_attempt"]),
             "status":record.get("status"),"conclusion":record.get("conclusion"),
+            "execution_state":record.get("execution_state","executed"),
+            "attempt_started_at":record.get("attempt_started_at"),
             "html_url":record.get("html_url"),"started_at":record.get("started_at"),
             "completed_at":record.get("completed_at"),
             "steps":[{"number":step.get("number"),"name":step.get("name"),
@@ -457,6 +504,8 @@ def main():
         "complete_audit":bool(complete),
         "candidate_eligible":candidate_eligible,
         "artifacts":artifact_inventory,
+        "attempt_metadata":attempt_metadata,
+        "carried_forward_jobs":carried_forward_summary,
         "attempt_history":{name:[
             {"job_id":int(item["id"]),"run_attempt":int(item["run_attempt"]),
              "status":item.get("status"),"conclusion":item.get("conclusion")}

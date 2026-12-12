@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import datetime, timezone
 from typing import Any
 
 REQUIRED_UNITS = (
@@ -99,8 +100,48 @@ def is_diagnostic_suite(suite: str) -> bool:
     return suite != "full"
 
 
+def _github_timestamp(value: Any, field: str) -> datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError("Missing GitHub timestamp: " + field)
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError("Invalid GitHub timestamp for " + field + ": " + value) from error
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def job_record_executed_in_attempt(record: dict[str, Any]) -> bool:
+    """Identify actual execution using the attempt's run_started_at boundary.
+
+    GitHub can repeat a non-selected job in a later attempt response. A copied
+    row may have a new API job ID but its started_at/completed_at still predate
+    that attempt. Such a row is not a new producer execution.
+    """
+    attempt_started_at = record.get("attempt_started_at")
+    if not attempt_started_at:
+        # Direct contract tests may supply already-selected records without API metadata.
+        return True
+    baseline = _github_timestamp(attempt_started_at, "attempt_started_at")
+    observed = []
+    for field in ("started_at", "completed_at"):
+        value = record.get(field)
+        if value:
+            observed.append(_github_timestamp(value, field))
+    if observed:
+        return max(observed) >= baseline
+    if record.get("status") in {"queued", "in_progress", "waiting", "pending", "requested"}:
+        return True
+    raise ValueError(
+        "Cannot classify job record without started_at/completed_at for "
+        + str(record.get("name")) + " in attempt " + str(record.get("run_attempt"))
+        + "; refusing to reuse an earlier result"
+    )
+
+
 def select_latest_job_records(attempt_records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Pick the newest record per logical job; a newer failure/skip shadows older success."""
+    """Pick the newest actually executed job; a newer failure/skip shadows older success."""
     selected: dict[str, dict[str, Any]] = {}
     seen: set[tuple[int, str]] = set()
     for record in attempt_records:
@@ -110,13 +151,16 @@ def select_latest_job_records(attempt_records: list[dict[str, Any]]) -> dict[str
             continue
         if type(attempt) is not int or attempt < 1:
             raise ValueError("Job record is missing a valid run_attempt: " + str(name))
+        if not job_record_executed_in_attempt(record):
+            continue
         key = (attempt, str(name))
         if key in seen:
-            raise ValueError("Duplicate job record for attempt/job: " + str(key))
+            raise ValueError("Duplicate executed job record for attempt/job: " + str(key))
         seen.add(key)
         current = selected.get(str(name))
         if current is None or attempt > current["run_attempt"]:
             copy = dict(record)
+            copy["execution_state"] = "executed"
             selected[str(name)] = copy
     return selected
 
