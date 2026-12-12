@@ -184,5 +184,11 @@ class ModularEvidenceIndexTests(unittest.TestCase):
         artifacts.append(dict(artifacts[0]))
         self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
 
+
+
+    def test_candidate_artifact_name_uses_its_producer_attempt(self):
+        self.assertEqual(candidate_artifact_name(54,1),"pps-pages-candidate-54")
+        self.assertEqual(candidate_artifact_name(54,2),"pps-pages-candidate-54-attempt-2")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)

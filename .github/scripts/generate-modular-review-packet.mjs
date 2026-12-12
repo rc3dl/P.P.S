@@ -112,6 +112,10 @@ function markdown(index,summary,identity,runUrl,collectionError){
  add("## 7. Gate and publication boundary");
  add("");
  add("- Candidate eligible: **"+String(index.candidate_eligible===true)+"**");
+ add("- Full approval-gate simulation: **"+md(index.gate_simulation?.status||"not-run")+"**");
+ if(index.gate_simulation?.reason)add("- Gate simulation reason: "+md(index.gate_simulation.reason));
+ if(index.gate_simulation?.negative_case_count!==undefined)add("- Rejected adversarial cases: "+md(index.gate_simulation.negative_case_count));
+ if(index.gate_simulation?.errors)add("- Gate simulation blocker: "+md(index.gate_simulation.errors));
  add("- GPT-6 approval is still a separate owner-reviewed operation; this packet does not publish or create an approval.");
  add("- Issue #1 was not written by the audit finalizer.");
  add("- deploy.yml remains a fail-closed disabled interlock.");
@@ -185,6 +189,47 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
  const summaryPath=path.join(evidenceRoot,"collection-summary.json");
  const index=readJson(indexPath,{schema:0,complete_audit:false,candidate_eligible:false,jobs:{},artifacts:[]});
  const summary=readJson(summaryPath,{complete_audit:false,candidate_eligible:false,failed_jobs:[],invalid_evidence:[]});
+
+ // Run the full positive/negative approval-gate simulation only after every
+ // required job and the real candidate have independently verified.
+ // A simulation failure is recorded as a blocker, not allowed to erase the packet.
+ const gateSimulationPath=path.join(evidenceRoot,"artifacts","skills-audit","modular-gate-simulation.json");
+ let gateSimulation={status:"not-run",reason:null};
+ if(index.identity?.suite==="full" && index.candidate_eligible===true){
+  fs.mkdirSync(path.dirname(gateSimulationPath),{recursive:true});
+  const simulation=spawnSync(process.env.PYTHON||"python",[
+   path.resolve(".github/scripts/simulate_real_candidate_gate.py"),
+   "--modular-full","--evidence-root",evidenceRoot,"--out",gateSimulationPath
+  ],{
+   encoding:"utf8",stdio:["ignore","pipe","pipe"],
+   env:{...process.env,GITHUB_TOKEN:process.env.GITHUB_TOKEN||""}
+  });
+  if(simulation.status===0){
+   gateSimulation=readJson(gateSimulationPath,{status:"invalid-result"});
+   gateSimulation.status=gateSimulation.status==="passed"?"passed":"invalid-result";
+  }else{
+   gateSimulation={
+    status:"failed",
+    exit_code:simulation.status,
+    errors:(simulation.stderr||simulation.stdout||"modular gate simulation did not return a result").trim()
+   };
+   index.candidate_eligible=false;
+   summary.candidate_eligible=false;
+   summary.invalid_evidence=[...safeList(summary.invalid_evidence),"modular-gate-simulation"];
+   writeJson(gateSimulationPath,gateSimulation);
+  }
+ }else{
+  gateSimulation.reason=index.identity?.diagnostic_only===true
+   ?"diagnostic-only suite cannot execute candidate approval simulation"
+   :"no fully verified eligible candidate exists";
+ }
+ index.gate_simulation=gateSimulation;
+ summary.gate_simulation={status:gateSimulation.status,negative_case_count:gateSimulation.negative_case_count??null};
+ summary.candidate_eligible=index.candidate_eligible===true;
+ writeJson(indexPath,index);
+ writeJson(path.join(evidenceRoot,"artifacts","skills-audit","audit-evidence-index.json"),index);
+ writeJson(summaryPath,summary);
+
  const packetPath=path.join(outputRoot,"GPT6-REVIEW-PACKET.md");
  const identity=index.identity||{
   repository,commit_sha:sha,run_id:runId,run_number:runNumber,latest_run_attempt:attempt,

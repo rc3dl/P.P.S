@@ -14,7 +14,7 @@ from pathlib import Path
 
 import approval_gate as gate
 from github_artifact_download import download_artifact_bytes, download_artifact_to
-from modular_audit import aggregate_evidence_artifact_name
+from modular_audit import aggregate_evidence_artifact_name, candidate_artifact_name
 from verify_candidate_archive import verify_archive
 
 REPO=os.environ["GITHUB_REPOSITORY"]
@@ -79,8 +79,10 @@ def verify_real_candidate(report,artifact,*,source_root=None):
         raise SystemExit("BLOCKED: source app-quality producer identity is missing")
     if source.get("repository")!=REPO or source.get("commit_sha")!=SHA or source.get("run_id")!=RUN_ID:
         raise SystemExit("BLOCKED: source app-quality artifact belongs to another repository/SHA/run")
-    expected_name="pps-pages-candidate-"+str(RUN_NUMBER)
-    if RUN_ATTEMPT>1: expected_name+="-attempt-"+str(RUN_ATTEMPT)
+    candidate_attempt=report.get("candidate_validation_attempt")
+    if type(candidate_attempt) is not int or candidate_attempt<1:
+        raise SystemExit("BLOCKED: candidate-validation producer attempt is invalid")
+    expected_name=candidate_artifact_name(RUN_NUMBER,candidate_attempt)
     if report.get("artifact_name")!=expected_name:
         raise SystemExit("BLOCKED: candidate artifact name does not match its producer attempt")
     if source_root is None:
