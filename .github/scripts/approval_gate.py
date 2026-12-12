@@ -148,8 +148,8 @@ def main():
         with open(args.github_output,"a",encoding="utf-8") as output:
             output.write("audit_run_id="+str(run_id)+"\n")
             output.write("audit_run_number="+str(audit.get("run_number"))+"\n")
-            output.write("manifest_sha256="+payload["manifest_sha256"]+"\\n")
-            output.write("candidate_artifact_digest="+payload["candidate_artifact_digest"]+"\\n")
+            output.write("manifest_sha256="+payload["manifest_sha256"]+"\n")
+            output.write("candidate_artifact_digest="+payload["candidate_artifact_digest"]+"\n")
     print("APPROVED: GPT-6 owner confirmation and successful audit evidence plus Pages candidate match "+args.sha)
     print("Evidence: "+payload["report"])
     return 0
