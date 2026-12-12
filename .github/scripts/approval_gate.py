@@ -23,7 +23,8 @@ def parse_time(value):
 def sample_payload(sha, report):
     return {"schema":1,"status":"approved","commit_sha":sha,"reviewer":"ChatGPT GPT-6","blockers":0,"skills":SKILLS[:],
             "skill_reviews":{name:"approved" for name in SKILLS},
-            "area_reviews":{name:"approved" for name in AREAS},"report":report}
+            "area_reviews":{name:"approved" for name in AREAS},
+            "candidate_artifact_digest":"sha256:"+"c"*64,"manifest_sha256":"d"*64,"report":report}
 
 def validate_payload(payload, author, expected_sha):
     errors=[]
@@ -61,9 +62,12 @@ def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_crea
     expected="pps-skills-evidence-"+str(run.get("run_number"))
     if not any(a.get("name")==expected and not a.get("expired",False) for a in artifacts):
         errors.append("required audit evidence artifact is missing or expired")
-    candidate="pps-pages-candidate-"+str(run.get("run_number"))
-    if not any(a.get("name")==candidate and not a.get("expired",False) for a in artifacts):
+    candidate_name="pps-pages-candidate-"+str(run.get("run_number"))
+    candidate=next((a for a in artifacts if a.get("name")==candidate_name and not a.get("expired",False)),None)
+    if candidate is None:
         errors.append("tested Pages build artifact is missing or expired")
+    elif candidate.get("digest") != payload.get("candidate_artifact_digest"):
+        errors.append("tested Pages artifact digest does not match the owner-approved SHA-256 digest")
     if not run.get("updated_at"): errors.append("audit run completion timestamp is missing")
     elif parse_time(comment_created_at)<=parse_time(run["updated_at"]): errors.append("approval comment predates audit completion")
     return errors
@@ -74,10 +78,10 @@ def api_get(url,token):
     with urllib.request.urlopen(req,timeout=30) as response:
         return json.loads(response.read().decode("utf-8"))
 
-def fetch_comments(token):
+def fetch_comments(token, repo, issue):
     items=[]
     for page in range(1,21):
-        batch=api_get("https://api.github.com/repos/"+REPO+"/issues/"+str(ISSUE)+"/comments?per_page=100&page="+str(page),token)
+        batch=api_get("https://api.github.com/repos/"+repo+"/issues/"+str(issue)+"/comments?per_page=100&page="+str(page),token)
         items.extend(batch)
         if len(batch)<100: break
     return items
@@ -107,7 +111,7 @@ def main():
     token=os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
         print("BLOCKED: GitHub token with issues:read and actions:read is required",file=sys.stderr); return 1
-    comments=fetch_comments(token)
+    comments=fetch_comments(token,args.repo,args.issue)
     markers=[c for c in comments if c.get("user",{}).get("login","").lower()==args.owner.lower()
              and (APPROVAL_MARKER in c.get("body","") or REVOKE_MARKER in c.get("body",""))]
     if not markers:
