@@ -611,3 +611,496 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .admin-access-entry{animation:none!important}
   .admin-access-entry button,.admin-return{transition:none!important}
 }
+
+
+/* Blue / gold visual system — motion, hierarchy and touch-first behavior. */
+.canyon-hero{
+  min-height:100svh;
+  padding-top:clamp(112px,13vh,148px);
+  padding-bottom:clamp(28px,5vh,56px);
+  background:#111f70;
+}
+.canyon-hero:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  opacity:.38;
+  background:
+    radial-gradient(ellipse at 7% 92%,rgba(255,221,44,.13),transparent 35%),
+    radial-gradient(ellipse at 96% 5%,rgba(255,228,92,.13),transparent 28%),
+    linear-gradient(115deg,transparent 40%,rgba(255,229,78,.055) 50%,transparent 60%);
+  mix-blend-mode:screen;
+}
+.canyon-hero .hero-canvas{z-index:-1}
+.canyon-layout{perspective:1500px}
+.canyon-left{min-height:590px}
+.canyon-pitch h1 span{
+  color:#FFE24C;
+  text-shadow:0 0 25px rgba(255,226,76,.24),0 8px 36px rgba(4,12,61,.28);
+}
+.canyon-pitch>p{max-width:495px;color:rgba(247,249,255,.86)}
+.canyon-quote-mark{
+  border:1px solid rgba(255,238,142,.92);
+  background:linear-gradient(145deg,#FFF19A,#F2C928 58%,#DBA900);
+  color:#14266F;
+  box-shadow:0 0 0 5px rgba(255,221,66,.09),0 12px 35px rgba(4,12,61,.28);
+}
+.canyon-footerline{border-top-color:rgba(255,229,99,.32);color:rgba(255,246,195,.8)}
+.canyon-footerline i{background:#FFE45C;box-shadow:0 0 10px #FFE45C,0 0 24px rgba(255,225,65,.65)}
+.canyon-auth-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(255,230,111,.72);
+  background:linear-gradient(146deg,#FFFDF0 0%,#FFFBE1 52%,#FFF 100%);
+  box-shadow:0 38px 110px rgba(5,13,61,.45),0 0 0 1px rgba(255,255,255,.22),0 0 54px rgba(255,221,63,.11);
+  transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translate3d(0,var(--lift-y,0px),0);
+  transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;
+  will-change:transform;
+}
+.canyon-auth-card:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 auto;
+  height:5px;
+  background:linear-gradient(90deg,#F3C928 0%,#FFE978 32%,#3B5CF0 72%,#132A93 100%);
+  background-size:200% 100%;
+  animation:goldFlow 8s linear infinite;
+}
+.canyon-auth-card:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  right:-105px;
+  top:-130px;
+  width:230px;
+  height:230px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,222,71,.23),rgba(255,222,71,0) 72%);
+  pointer-events:none;
+}
+.canyon-card-kicker{color:#2443BD}
+.canyon-auth-card h2 span{color:#2948C8}
+.canyon-card-description{color:rgba(15,26,74,.72)}
+.canyon-google{
+  border-color:rgba(32,56,157,.2);
+  background:rgba(255,255,255,.88);
+  box-shadow:0 6px 18px rgba(24,44,127,.055);
+}
+.canyon-google:hover:not(:disabled){
+  background:#FFF8D8;
+  border-color:rgba(224,180,0,.72);
+  box-shadow:0 10px 24px rgba(210,168,0,.12);
+}
+.canyon-divider{color:rgba(25,44,118,.54)}
+.canyon-divider:before,.canyon-divider:after{background:rgba(25,44,118,.16)}
+.canyon-auth-card label{color:#142568}
+.canyon-auth-card input{
+  border-color:rgba(34,57,152,.19);
+  background:rgba(255,255,255,.84);
+  box-shadow:inset 0 1px 2px rgba(17,31,112,.025);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.canyon-auth-card input:focus{
+  border-color:#D8AE12;
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(246,208,47,.2),0 4px 12px rgba(17,31,112,.06);
+}
+.canyon-email-submit{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,242,167,.8);
+  background:linear-gradient(105deg,#FFE568 0%,#F8D43D 48%,#EFC21C 100%);
+  color:#14256F;
+  box-shadow:0 10px 25px rgba(209,164,0,.23),inset 0 1px 0 rgba(255,255,255,.7);
+}
+.canyon-email-submit:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  transform:translateX(-125%);
+  background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.64) 48%,transparent 70%);
+  transition:transform .72s cubic-bezier(.2,.7,.2,1);
+}
+.canyon-email-submit:hover:not(:disabled){
+  background:linear-gradient(105deg,#FFF09A,#F7D235);
+  color:#101F69;
+  transform:translateY(-3px);
+  box-shadow:0 16px 32px rgba(209,164,0,.3),inset 0 1px 0 #fff;
+}
+.canyon-email-submit:hover:before{transform:translateX(125%)}
+.canyon-email-submit svg{position:relative;z-index:1}
+.canyon-email-submit:focus-visible,.canyon-google:focus-visible,.admin-access-entry button:focus-visible{
+  outline:3px solid rgba(255,220,67,.8);
+  outline-offset:4px;
+}
+.canyon-terms{color:rgba(15,26,74,.58)}
+.canyon-terms svg{color:#B68C00}
+
+/* Step progression and school identity fields. */
+.student-step-indicator{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:-3px 0 25px;
+  color:#2443B8;
+}
+.student-step-indicator>span{
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid rgba(28,53,157,.18);
+  background:#fff;
+  color:#8B93B3;
+  font:700 9px var(--mono);
+  transition:background .3s,color .3s,border-color .3s,box-shadow .3s;
+}
+.student-step-indicator>span.is-active{
+  border-color:#E5BE27;
+  background:#FFE568;
+  color:#14266F;
+  box-shadow:0 0 0 4px rgba(255,220,67,.16);
+}
+.student-step-indicator>i{
+  width:42px;
+  height:2px;
+  border-radius:2px;
+  background:rgba(30,55,153,.14);
+  transition:background .3s,box-shadow .3s;
+}
+.student-step-indicator>i.is-active{background:#E4BD23;box-shadow:0 0 10px rgba(228,189,35,.35)}
+.student-step-indicator small{
+  margin-left:auto;
+  color:#6E79A3;
+  font:600 8px var(--mono);
+  letter-spacing:.12em;
+}
+.student-profile-card.is-profile-step{padding-top:27px}
+.student-profile-card.is-profile-step .student-step-indicator{margin-bottom:17px}
+.student-profile-card.is-profile-step .canyon-card-description{margin-bottom:16px}
+.student-email-chip{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  margin:0 0 17px;
+  padding:10px 12px;
+  border:1px solid rgba(32,57,150,.12);
+  border-radius:11px;
+  background:linear-gradient(100deg,rgba(255,229,92,.3),rgba(255,255,255,.9));
+  color:#2441A6;
+  font:500 11px var(--body);
+}
+.student-email-chip>svg{flex:none;color:#B18B00}
+.student-email-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-email-chip button{
+  flex:none;
+  margin-left:auto;
+  padding:3px 0 3px 8px;
+  border:0;
+  background:transparent;
+  color:#2846C6;
+  cursor:pointer;
+  font:700 10px var(--body);
+}
+.student-email-chip button:hover{text-decoration:underline}
+.student-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 12px}
+.student-field{min-width:0}
+.student-field input{font-size:13px}
+.student-group-field{grid-column:1/-1}
+.student-profile-card .canyon-email-submit{margin-top:18px}
+.student-preview-confirmation{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  margin-top:13px;
+  padding:11px 12px;
+  border:1px solid rgba(201,160,0,.33);
+  border-radius:11px;
+  background:rgba(255,229,93,.24);
+  color:#394679;
+  font:500 10px/1.55 var(--body);
+}
+.student-preview-confirmation svg{flex:none;color:#A68100}
+
+/* Administrator entry — matching the student card, but with its own private identity. */
+.admin-access-entry{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,227,100,.56);
+  background:linear-gradient(135deg,rgba(255,230,112,.17),rgba(15,31,112,.6) 58%,rgba(58,86,196,.42));
+  box-shadow:0 15px 48px rgba(4,12,58,.28),inset 0 1px 0 rgba(255,255,255,.2);
+  transform:perspective(800px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background .35s;
+  will-change:transform;
+}
+.admin-access-entry:before{
+  content:"";
+  position:absolute;
+  inset:-80% -50%;
+  transform:translateX(-65%) rotate(18deg);
+  background:linear-gradient(90deg,transparent 42%,rgba(255,232,120,.16) 50%,transparent 58%);
+  transition:transform .85s cubic-bezier(.2,.7,.2,1);
+  pointer-events:none;
+}
+.admin-access-entry:after{
+  content:"";
+  position:absolute;
+  right:-32px;
+  bottom:-48px;
+  width:110px;
+  height:110px;
+  border:1px solid rgba(255,229,99,.22);
+  border-radius:50%;
+  box-shadow:0 0 0 12px rgba(255,229,99,.045),0 0 0 27px rgba(255,229,99,.025);
+  transition:transform .55s,opacity .4s;
+  pointer-events:none;
+}
+.admin-access-entry:hover{
+  border-color:rgba(255,235,143,.95);
+  background:linear-gradient(135deg,rgba(255,225,83,.26),rgba(18,37,122,.72) 58%,rgba(67,98,218,.52));
+  box-shadow:0 22px 58px rgba(4,12,58,.34),0 0 30px rgba(255,218,58,.2),inset 0 1px 0 rgba(255,255,255,.27);
+  transform:perspective(800px) translateY(-5px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+}
+.admin-access-entry:hover:before{transform:translateX(65%) rotate(18deg)}
+.admin-access-entry:hover:after{transform:scale(1.18);opacity:.9}
+.admin-entry-kicker{color:rgba(255,241,172,.88)}
+.admin-entry-kicker svg{color:#FFE45C;filter:drop-shadow(0 0 6px rgba(255,222,65,.5))}
+.admin-access-entry button{position:relative;z-index:1;color:#fff}
+.admin-access-entry button svg{color:#FFE45C;transition:transform .3s}
+.admin-access-entry:hover button svg{transform:translateX(5px)}
+.admin-return{
+  border-color:rgba(255,226,100,.42);
+  background:rgba(255,225,75,.1);
+  color:#FFF0A5;
+}
+.admin-return:hover{background:rgba(255,225,75,.18);border-color:#FFE16A;color:#fff}
+
+/* Administration shares the same deep-blue canvas and warm-gold highlights. */
+.admin-page{padding-top:clamp(38px,5vw,64px)}
+.admin-page:before{
+  height:100%;
+  min-height:850px;
+  border-radius:0;
+  background:
+    radial-gradient(ellipse at 85% 14%,rgba(255,218,63,.13),transparent 32%),
+    radial-gradient(ellipse at 8% 76%,rgba(61,105,255,.25),transparent 38%),
+    linear-gradient(132deg,#111F70 0%,#1E3AA8 58%,#14246F 100%);
+}
+.admin-page:after{
+  border-color:rgba(255,225,92,.2);
+  box-shadow:0 0 0 22px rgba(255,225,92,.04),0 0 0 52px rgba(255,225,92,.025);
+}
+.admin-page>.section-heading .eyebrow{color:#FFE77C}
+.admin-page>.section-heading h2{color:#fff}
+.admin-page>.section-heading h2 em{color:#FFE04B}
+.admin-page>.section-heading p{color:rgba(242,246,255,.78)}
+.admin-page .admin-access{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(120deg,rgba(255,255,255,.1),rgba(23,45,137,.76));
+  border:1px solid rgba(255,224,91,.44);
+  box-shadow:0 24px 64px rgba(4,12,59,.25),inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(14px);
+  transition:transform .32s,box-shadow .32s,border-color .32s;
+}
+.admin-page .admin-access:after{
+  content:"";
+  position:absolute;
+  right:-85px;
+  top:-125px;
+  width:245px;
+  height:245px;
+  border:1px solid rgba(255,230,111,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 16px rgba(255,230,111,.035),0 0 0 38px rgba(255,230,111,.025);
+  pointer-events:none;
+}
+.admin-page .admin-access:hover{
+  transform:translateY(-4px);
+  border-color:rgba(255,230,111,.78);
+  box-shadow:0 30px 75px rgba(4,12,59,.34),0 0 28px rgba(255,220,62,.09);
+}
+.admin-page .admin-lock{
+  background:linear-gradient(145deg,#FFF08B,#F3CD35);
+  color:#172B80;
+  box-shadow:0 12px 28px rgba(233,191,27,.22),inset 0 1px 0 #fff7c9;
+}
+.admin-page .admin-access h3{color:#fff}
+.admin-page .admin-access p{color:rgba(240,245,255,.72)}
+.admin-page .admin-access .eyebrow{color:#FFE77C}
+.admin-page .admin-access .button{
+  border:1px solid rgba(255,242,171,.75);
+  background:linear-gradient(110deg,#FFE979,#F0C927);
+  color:#162773;
+  box-shadow:0 10px 26px rgba(228,187,24,.2);
+}
+.admin-page .admin-access .button:hover{
+  background:#FFF2A8;
+  box-shadow:0 15px 34px rgba(228,187,24,.28);
+  transform:translateY(-3px);
+}
+.admin-page .admin-modules article{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(19,39,119,.72));
+  border:1px solid rgba(210,224,255,.2);
+  box-shadow:0 14px 34px rgba(4,12,59,.17),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(12px);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background .35s;
+}
+.admin-page .admin-modules article:before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,#FFF09A,#E6B900);
+  opacity:.75;
+}
+.admin-page .admin-modules article:hover{
+  transform:translateY(-7px) scale(1.012);
+  border-color:rgba(255,229,101,.66);
+  background:linear-gradient(145deg,rgba(255,229,101,.15),rgba(24,48,144,.78));
+  box-shadow:0 23px 50px rgba(4,12,59,.28),0 0 25px rgba(255,220,62,.1);
+}
+.admin-page .admin-modules article>svg{color:#FFE36A;filter:drop-shadow(0 3px 10px rgba(255,217,48,.22))}
+.admin-page .admin-modules strong{color:#fff}
+.admin-page .admin-modules span{color:rgba(240,245,255,.7)}
+.admin-page .permission-note{
+  background:linear-gradient(110deg,rgba(255,226,81,.14),rgba(255,255,255,.07));
+  border:1px solid rgba(255,226,81,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.admin-page .permission-icon{background:linear-gradient(145deg,#FFF09B,#F0CB36);color:#152A80}
+.admin-page .permission-note p{color:rgba(244,247,255,.82)}
+.admin-page .permission-note strong{color:#FFF0A2}
+.admin-login-modal{
+  border-color:rgba(255,225,92,.65);
+  background:linear-gradient(145deg,#FFFDF0,#FFF8D8 65%,#fff);
+}
+.admin-login-modal h2 em{color:#2848C7}
+.admin-login-mark{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:20px 0;
+  padding:14px;
+  border:1px solid rgba(211,172,22,.28);
+  border-radius:13px;
+  background:rgba(255,225,84,.2);
+  color:#35457E;
+  font:600 8px/1.6 var(--mono);
+  letter-spacing:.08em;
+}
+.admin-login-mark svg{flex:none;color:#AE8700}
+.admin-login-modal .google-login-button:disabled{background:#2543B9;color:#fff}
+
+/* Polished entrance choreography and touch-sized controls. */
+@keyframes goldFlow{to{background-position:200% 0}}
+@keyframes heroGoldBreathe{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(255,226,76,0))}
+  50%{filter:drop-shadow(0 0 13px rgba(255,226,76,.28))}
+}
+@keyframes adminEntryBreathe{
+  0%,100%{box-shadow:0 15px 48px rgba(4,12,58,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+  50%{box-shadow:0 18px 50px rgba(4,12,58,.3),0 0 24px rgba(255,221,61,.11),inset 0 1px 0 rgba(255,255,255,.2)}
+}
+.canyon-pitch h1 span{animation:heroGoldBreathe 5.5s ease-in-out infinite}
+.admin-access-entry{animation:adminEntryBreathe 6s ease-in-out infinite}
+@media(hover:hover) and (pointer:fine){
+  .canyon-auth-card:hover{
+    --lift-y:-4px;
+    border-color:rgba(255,226,94,.96);
+    box-shadow:0 48px 125px rgba(5,13,61,.5),0 0 42px rgba(255,221,63,.16);
+  }
+}
+@media(max-width:900px){
+  .canyon-hero{padding-top:126px;padding-bottom:34px}
+  .canyon-layout{max-width:650px;gap:29px}
+  .canyon-left{min-height:0}
+  .canyon-pitch{padding:50px 0 25px}
+  .canyon-auth-card{max-width:100%}
+  .admin-page .admin-access{grid-template-columns:58px 1fr}
+}
+@media(max-width:600px){
+  .canyon-hero{
+    min-height:100svh;
+    padding:104px 5% 28px;
+    justify-content:flex-start;
+  }
+  .canyon-layout{gap:21px}
+  .canyon-left{min-height:0}
+  .canyon-left>.brand{margin-bottom:4px}
+  .canyon-pitch{padding:24px 0 17px}
+  .canyon-eyebrow{font-size:8px;letter-spacing:.12em}
+  .canyon-eyebrow:before{width:18px}
+  .canyon-pitch h1{
+    margin-top:17px;
+    font-size:clamp(39px,10.8vw,58px);
+    line-height:1.02;
+    letter-spacing:-.05em;
+  }
+  .canyon-pitch>p{max-width:38ch;margin-top:13px;font-size:13px;line-height:1.55}
+  .canyon-quote{gap:11px;margin-top:17px}
+  .canyon-quote-mark{width:38px;height:38px;font-size:11px}
+  .canyon-quote p{font-size:12px}
+  .canyon-quote small{font-size:9px}
+  .canyon-footerline{padding-top:12px;font-size:6px;letter-spacing:.04em}
+  .canyon-auth-card{padding:23px 19px 20px;border-radius:19px}
+  .canyon-auth-card h2{font-size:clamp(24px,6.5vw,29px)}
+  .canyon-card-description{font-size:12px;line-height:1.55}
+  .canyon-google,.canyon-email-submit{min-height:47px;font-size:12px}
+  .canyon-divider{margin:17px 0;font-size:8px}
+  .canyon-auth-card label{font-size:11px}
+  .canyon-auth-card input{height:46px;font-size:13px}
+  .canyon-terms{font-size:9px}
+  .student-step-indicator{margin-bottom:18px}
+  .student-step-indicator>span{width:25px;height:25px}
+  .student-step-indicator>i{width:32px}
+  .student-fields-grid{gap:11px 9px}
+  .student-field input{padding-inline:11px}
+  .student-email-chip{font-size:10px}
+  .admin-access-entry{
+    top:12px;
+    right:5%;
+    width:auto;
+    min-width:190px;
+    max-width:calc(100% - 40px);
+    padding:8px 11px 9px;
+    border-radius:12px;
+    animation:none;
+  }
+  .admin-entry-kicker{margin-bottom:4px;font-size:6px}
+  .admin-access-entry button{font-size:10px}
+  .admin-access-entry:after{width:72px;height:72px;right:-25px;bottom:-35px}
+  .admin-page{padding-top:30px;padding-bottom:55px}
+  .admin-page .admin-access{grid-template-columns:1fr;gap:15px}
+  .admin-page .admin-lock{width:52px;height:52px}
+  .admin-page .admin-modules{grid-template-columns:1fr 1fr;gap:10px}
+  .admin-page .admin-modules article{padding:17px 14px;min-height:130px}
+  .admin-page .admin-modules strong{font-size:12px}
+  .admin-page .admin-modules span{font-size:10px;line-height:1.5}
+  .admin-page .permission-note{padding:13px}
+  .admin-return{min-height:40px;font-size:10px}
+}
+@media(max-width:370px){
+  .canyon-hero{padding-top:98px}
+  .canyon-pitch h1{font-size:clamp(36px,10.6vw,45px)}
+  .canyon-pitch>p{font-size:12px}
+  .canyon-quote{margin-top:14px}
+  .canyon-auth-card{padding:20px 16px 18px}
+  .student-fields-grid{grid-template-columns:1fr}
+  .student-group-field{grid-column:auto}
+  .admin-page .admin-modules{grid-template-columns:1fr}
+  .admin-page .admin-modules article{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .canyon-pitch h1 span,.admin-access-entry{animation:none!important}
+  .canyon-auth-card,.admin-access-entry,.admin-page .admin-access,.admin-page .admin-modules article{transform:none!important;transition:none!important}
+  .canyon-email-submit:before,.admin-access-entry:before{display:none!important}
+}
