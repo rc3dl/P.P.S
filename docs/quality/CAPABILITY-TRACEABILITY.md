@@ -56,3 +56,8 @@ The Skills suite also reports generic structural heuristics (full-screen section
 ## Student-only vote authorization migration contract
 
 The migration `20261212230000_require_student_role_for_voting.sql` now has a CI static contract suite at `.github/scripts/test_student_vote_role_migration.py`. It checks the exact function signature, hardened execution context, Student role, active participant, open proposal/option/time window, grants, non-destructive scope and matching SQL database assertion. Passing this suite verifies the migration source shape only. The live SQL contract and positive/negative RLS/RPC behaviour still require the isolated P.P.S. Preview database; production remains read-only.
+
+
+## Migration ledger drift — production read-only comparison
+
+The P.P.S. production ledger contains 18 migrations. The current repository contains seven SQL migration files: six share names with remote entries but use different local version prefixes, twelve older remote migration names have no source file in the current tree, and the new Student-role migration is not recorded remotely. No migration push, repair, reset or production write was performed. The connected P.P.S. project has no existing Preview branches; runtime validation remains blocked until a separately authorized Preview environment is available.

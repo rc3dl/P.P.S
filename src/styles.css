@@ -4073,3 +4073,11 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .canyon-top-nav button{font-size:9px;padding-inline:3px}
   .canyon-top-nav .canyon-primary-link{font-size:8px}
 }
+
+
+/* Keep the established blue focus token on proposal cards; other controls use the warm accent ring. */
+.public-hub-card:focus-visible{
+  outline:3px solid #213F96!important;
+  outline-offset:4px!important;
+  box-shadow:0 0 0 2px #F5F7FC,0 0 0 6px rgba(33,63,150,.18)!important;
+}

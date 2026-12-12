@@ -31,7 +31,9 @@
 
 - [ ] Crear/autorizar una rama Preview aislada de P.P.S para probar RLS, RPC, Storage y migraciones.
 - [ ] La cotización disponible para esa rama es **US$0.01344 por hora más consumo adicional**. No crearla ni incurrir en el cargo hasta contar con consentimiento.
-- [ ] Conciliar el historial remoto de migraciones con los seis archivos SQL presentes en el repositorio. Los nombres/versiones locales no coinciden con los identificadores registrados en el ledger remoto; no ejecutar `supabase db push` hasta resolverlo.
+- [ ] Conciliar el historial remoto de migraciones con los **siete** archivos SQL presentes en el repositorio. El ledger productivo contiene 18 entradas; seis migraciones locales comparten nombre con entradas remotas, pero sus prefijos de versión no coinciden, doce migraciones históricas no tienen su archivo fuente en el árbol actual y la migración local `20261212230000_require_student_role_for_voting.sql` todavía no aparece en el ledger remoto.
+- [ ] Recuperar y comparar las doce migraciones históricas desde un origen verificable, establecer el mapeo de versiones y preparar un procedimiento de reconciliación no destructivo. No ejecutar `supabase db push`, `migration repair`, reset ni cambios al ledger hasta completar esa revisión y obtener aprobación humana.
+- [ ] Crear/autorizar un entorno Preview aislado antes de ejecutar el contrato SQL de voto Student-only o cualquier migración nueva. La cuenta Escuelas no muestra ramas de desarrollo existentes.
 
 ## Importante
 
@@ -41,3 +43,20 @@
 - No ejecutar migraciones ni SQL de escritura contra producción sin autorización humana explícita para esa operación concreta.
 
 - [ ] Validar en Preview la migración `20261212230000_require_student_role_for_voting.sql`, que exige rol `student` además de participante activo para emitir votos.
+
+
+### Evidencia de deriva de migraciones — inspección de solo lectura
+
+| Archivo local | Versión registrada en producción | Nombre registrado |
+|---|---:|---|
+| `20261212130000_student_registration_and_vote_review.sql` | `20261212214153` | `student_registration_and_vote_review` |
+| `20261212212500_profiles_and_proposal_review_workflow.sql` | `20261212214157` | `profiles_and_proposal_review_workflow` |
+| `20261212220000_harden_private_schema_execution.sql` | `20261212214238` | `harden_private_schema_execution` |
+| `20261212221000_limit_proposal_columns_and_writes.sql` | `20261212214609` | `limit_proposal_columns_and_writes` |
+| `20261212223000_proposal_review_note_privacy.sql` | `20261212214748` | `proposal_review_note_privacy` |
+| `20261212224000_staff_owned_proposal_image_cleanup.sql` | `20261212214953` | `staff_owned_proposal_image_cleanup` |
+| `20261212230000_require_student_role_for_voting.sql` | **No registrada** | Pendiente de Preview |
+
+Las doce entradas históricas sin archivo local son: `initial_auth_roles_voting_schema`, `tighten_public_auth_and_tallies`, `registration_requests_and_signup_trigger_fix`, `admin_invitation_claim_and_registration_review`, `rls_policy_and_foreign_key_index_tuning`, `final_rls_initplan_cleanup`, `single_owner_and_role_safe_invitations`, `move_privileged_rpc_implementations_to_private`, `preserve_existing_participant_records_on_approval`, `bootstrap_initial_owner_and_seed_coowner`, `restrict_bootstrap_config_to_database_owner` y `categorize_individual_proposals_and_store_images`.
+
+El proyecto consultado es `arkojjyaqufiztrycksl` (cuenta Escuelas), base PostgreSQL 17.12, estado saludable. No hay ramas Preview registradas. Esta evidencia no autoriza ninguna escritura en producción.
