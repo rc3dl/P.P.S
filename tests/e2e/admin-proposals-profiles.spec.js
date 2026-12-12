@@ -247,3 +247,93 @@ test("Owner can approve a pending proposal and open voting", async ({ page }) =>
   await expect(page.getByRole("article").getByText("Abierta", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cerrar votación" })).toBeVisible();
 });
+
+
+test("Owner can return a proposal to draft or reject it during review", async ({ page }) => {
+  const returnId = "00000000-0000-4000-8000-000000000921";
+  const rejectId = "00000000-0000-4000-8000-000000000922";
+  const proposals = [
+    {
+      id: returnId,
+      title: "Fixture · Devolver a borrador",
+      description: "Propuesta sintética.",
+      category: "prenda",
+      image_url: null,
+      image_path: null,
+      status: "pending_review",
+      starts_at: null,
+      ends_at: null,
+      results_published: false,
+      created_by: ids.admin,
+      created_at: "2026-01-02T00:00:00Z",
+      updated_at: "2026-01-02T00:00:00Z",
+    },
+    {
+      id: rejectId,
+      title: "Fixture · Rechazar propuesta",
+      description: "Propuesta sintética.",
+      category: "nombre",
+      image_url: null,
+      image_path: null,
+      status: "pending_review",
+      starts_at: null,
+      ends_at: null,
+      results_published: false,
+      created_by: ids.admin,
+      created_at: "2026-01-03T00:00:00Z",
+      updated_at: "2026-01-03T00:00:00Z",
+    },
+  ];
+  const options = proposals.map((proposal, index) => ({
+    id: "00000000-0000-4000-8000-00000000092" + (index + 3),
+    proposal_id: proposal.id,
+    label: "Voto por esta propuesta",
+    description: "",
+    sort_order: 0,
+    created_by: ids.admin,
+  }));
+  await mockSupabase(page, {
+    role: "owner",
+    userId: ids.owner,
+    fixtures: {
+      participants: [],
+      proposals,
+      options,
+      votes: [],
+      tallies: [],
+      roles: roleRows("owner", ids.owner),
+      invites: [],
+      audit: [],
+    },
+  });
+
+  const decisions = [];
+  await page.route("**/rest/v1/rpc/review_proposal", async (route) => {
+    const body = route.request().postDataJSON();
+    decisions.push(body);
+    const proposal = proposals.find((item) => item.id === body.p_proposal_id);
+    proposal.status = body.p_decision;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(proposal) });
+  });
+
+  page.on("dialog", (dialog) => dialog.accept());
+  await seedSupabaseSession(page, { userId: ids.owner, email: "owner@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Propuestas" }).click();
+
+  const returnedArticle = page.locator(".pps-proposal-row").filter({ hasText: "Fixture · Devolver a borrador" });
+  await returnedArticle.getByRole("button", { name: "Devolver a borrador" }).click();
+  await expect(returnedArticle.getByText("Borrador", { exact: true })).toBeVisible();
+  await expect(returnedArticle.getByRole("button", { name: "Editar" })).toBeVisible();
+
+  const rejectedArticle = page.locator(".pps-proposal-row").filter({ hasText: "Fixture · Rechazar propuesta" });
+  await rejectedArticle.getByRole("button", { name: "Rechazar" }).click();
+  await expect(rejectedArticle.getByText("Rechazada", { exact: true })).toBeVisible();
+
+  expect(decisions).toEqual([
+    { p_proposal_id: returnId, p_decision: "draft" },
+    { p_proposal_id: rejectId, p_decision: "rejected" },
+  ]);
+});
