@@ -14,6 +14,7 @@ class ArtifactManifestTests(unittest.TestCase):
         self.root=Path(self.temp.name)
         (self.root/"assets").mkdir()
         (self.root/"index.html").write_text("<main>P.P.S</main>",encoding="utf-8")
+        (self.root/".nojekyll").write_bytes(b"")
         (self.root/"assets"/"app.js").write_text("console.log('ok')",encoding="utf-8")
         self.sha="a"*40
         manifest.create(self.root,self.sha,123456,9)
@@ -39,6 +40,16 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_wrong_manifest_digest_is_rejected(self):
         with self.assertRaises(SystemExit):
             manifest.verify(self.root,self.sha,123456,"0"*64)
+
+    def test_missing_hidden_file_is_rejected(self):
+        (self.root/".nojekyll").unlink()
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+
+    def test_unmanifested_extra_file_is_rejected(self):
+        (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
