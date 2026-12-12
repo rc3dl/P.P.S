@@ -1,26 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import AdminDashboard from "./admin/AdminDashboard.jsx";
+import StudentProfile from "./profile/StudentProfile.jsx";
+import { ROLE_PERMISSIONS, STUDENT_GROUPS } from "./lib/permissions.js";
+export { ROLE_PERMISSIONS };
 
 
-const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
-const STUDENT_GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
-
-// Política de permisos: co-dueños y administradores pueden añadir propuestas;
-// solo el dueño puede modificar la configuración general y controlar votaciones.
-export const ROLE_PERMISSIONS = Object.freeze({
-  owner: Object.freeze([
-    "participants:create", "participants:manage",
-    "admins:create", "proposals:create", "proposals:manage",
-    "voting:manage", "results:manage", "platform:manage"
-  ]),
-  coowner: Object.freeze([
-    "participants:create", "admins:create", "proposals:create"
-  ]),
-  admin: Object.freeze([
-    "participants:create", "proposals:create"
-  ])
-});
+const validPages = new Set(["inicio", "votaciones", "resultados", "admin", "perfil"]);
 
 function Icon({ name, size = 18 }) {
   const common = {
@@ -395,7 +381,7 @@ function App() {
       const [roleResult, participantResult] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
         supabase.from("participants")
-          .select("id, first_name, second_name, last_name, second_last_name, group_name, is_active")
+          .select("id, user_id, first_name, second_name, last_name, second_last_name, group_name, is_active")
           .eq("user_id", user.id).maybeSingle(),
       ]);
       setAuthRole(roleResult.data?.role ?? null);
@@ -543,6 +529,36 @@ function App() {
     return { data, error };
   };
 
+  const updateStudentProfile = async (fields) => {
+    if (!supabase || !authUser?.id || authRole !== "student" || !participant?.id) {
+      throw new Error("Solo una cuenta de estudiante vinculada puede modificar su propio perfil.");
+    }
+    const allowedGroups = STUDENT_GROUPS;
+    const group = String(fields?.group_name ?? "").trim().toLocaleUpperCase("es");
+    const names = ["first_name", "second_name", "last_name", "second_last_name"];
+    const patch = Object.fromEntries(names.map((field) => [
+      field,
+      String(fields?.[field] ?? "").trim().replace(/\\s+/g, " "),
+    ]));
+    if (names.some((field) => !patch[field] || patch[field].length > 70)) {
+      throw new Error("Completa los cuatro campos de nombres y apellidos (máximo 70 caracteres cada uno).");
+    }
+    if (!allowedGroups.includes(group)) {
+      throw new Error("El grupo seleccionado no pertenece a la lista oficial.");
+    }
+    const { data, error } = await supabase
+      .from("participants")
+      .update({ ...patch, group_name: group })
+      .eq("id", participant.id)
+      .eq("user_id", authUser.id)
+      .select("id, user_id, first_name, second_name, last_name, second_last_name, group_name, is_active")
+      .single();
+    if (error) throw error;
+    if (!data) throw new Error("Supabase no confirmó la actualización del perfil.");
+    setParticipant(data);
+    return data;
+  };
+
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
     setAuthError("");
@@ -570,6 +586,14 @@ function App() {
         )}
         {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} participant={participant} selectedCategory={selectedCategory} onNavigate={navigate} />}
         {page === "resultados" && <ResultsPage onNavigate={navigate} />}
+        {page === "perfil" && (
+          <StudentProfile
+            authUser={authUser}
+            participant={authRole === "student" ? participant : null}
+            onNavigate={navigate}
+            onProfileUpdated={setParticipant}
+          />
+        )}
         {page === "admin" && (
           <AdminPage
             onNavigate={navigate}
@@ -739,6 +763,7 @@ function Home({
               <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
               <p className="canyon-card-description">{participantFullName} · Grupo {participant.group_name}</p>
               <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
+              <button className="text-button" type="button" onClick={() => onNavigate("perfil")}>Mi perfil</button>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : participant && !participant.is_active ? (
