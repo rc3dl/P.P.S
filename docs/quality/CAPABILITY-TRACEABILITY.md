@@ -61,3 +61,10 @@ The migration `20261212230000_require_student_role_for_voting.sql` now has a CI 
 ## Migration ledger drift — production read-only comparison
 
 The P.P.S. production ledger contains 18 migrations. The current repository contains seven SQL migration files: six share names with remote entries but use different local version prefixes, twelve older remote migration names have no source file in the current tree, and the new Student-role migration is not recorded remotely. No migration push, repair, reset or production write was performed. The connected P.P.S. project has no existing Preview branches; runtime validation remains blocked until a separately authorized Preview environment is available.
+
+
+## Landing-page refinement — run #312
+
+Run #312 completed the full validation chain successfully: 32 Chromium E2E tests, nine Student-role migration source-contract tests, Graph Explorer, KGE, Skills integrity, Skills probes and candidate validation all passed. The visual consistency probe reduced its findings from 32 FAIL / 19 WARN in #305 to 24 FAIL / 16 WARN in #312.
+
+The remaining FAIL set includes generic heuristics that are not adopted blindly (forcing every compact section to a full viewport, imposing a single-heading-per-screen rule, treating the React root div as a layout defect, and demanding one universal page grid). The next implementation pass addresses actionable issues: brand lockup wrapping, primary button consistency, visible keyboard focus, semantic footer placement, and Spanish probe metadata.

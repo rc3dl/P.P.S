@@ -61,7 +61,7 @@ execSkill("design-taste-frontend","consistency","node",[
   path.join(taste,"scripts/consistency.mjs"),baseUrl,
   "--widths","1440,390","--rhythm-widths","1440,390",
   "--profile",path.join(temp,"taste-consistency-profile"),
-  "--category","student voting","--primary","Explore proposals",
+  "--category","votaciones estudiantiles","--primary","Explorar votaciones",
   "--page","software","--quick","--json",
   "--out",path.join(outDir,"taste-consistency"),"--root","dist"
 ],{timeout:240000,findingCodes:[1]});

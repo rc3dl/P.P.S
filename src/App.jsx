@@ -344,6 +344,7 @@ function App() {
           />
         )}
       </main>
+      {page === "inicio" && <HomeFooter onNavigate={navigate} />}
     </div>
   );
 }
@@ -686,6 +687,13 @@ function Home({
       </div>
     </section>
 
+    
+    </>
+  );
+}
+
+function HomeFooter({ onNavigate }) {
+  return (
     <footer className="site-footer pps-home-signoff">
       <div className="footer-main">
         <Brand/>
@@ -702,7 +710,6 @@ function Home({
         </nav>
       </div>
     </footer>
-    </>
   );
 }
 

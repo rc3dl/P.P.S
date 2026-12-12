@@ -22,6 +22,8 @@ test("landing navigation fits narrow screens and exposes the admin route in the 
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(dimensions.nav).toBeLessThanOrEqual(dimensions.viewport + 1);
   await expect(page.getByRole("navigation", { name: "Enlaces de la plataforma" }).getByRole("button", { name: "Administración" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page.locator("#main-content > footer.site-footer")).toHaveCount(0);
 });
 
 for (const viewport of viewports) {

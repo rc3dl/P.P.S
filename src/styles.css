@@ -4081,3 +4081,29 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   outline-offset:4px!important;
   box-shadow:0 0 0 2px #F5F7FC,0 0 0 6px rgba(33,63,150,.18)!important;
 }
+
+
+/* Refine the brand lockup and remove clipped focus outlines from the app shell. */
+.app-shell{overflow-x:clip;overflow-y:visible}
+.canyon-topbar .brand-copy{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.canyon-topbar .brand-copy strong{flex:none;font-size:18px}
+.canyon-topbar .brand-copy small{flex:none;font-size:7px;letter-spacing:.12em}
+.brand-mark i{top:-6px!important;right:-7px!important;bottom:auto!important}
+
+/* The email OTP action shares the primary action token with the landing CTA. */
+.canyon-auth-card .canyon-email-submit{
+  border:1px solid #E8C94B!important;background:#FFE36C!important;color:#172A78!important;
+  box-shadow:0 7px 20px rgba(4,12,61,.14)!important;animation:none!important;
+}
+.canyon-auth-card .canyon-email-submit:before{display:none!important}
+.canyon-auth-card .canyon-email-submit:hover:not(:disabled){
+  border-color:#FFF0A4!important;background:#FFF0A4!important;color:#13256F!important;
+  box-shadow:0 9px 24px rgba(4,12,61,.18)!important;
+}
+.canyon-auth-card .canyon-email-submit svg{color:inherit}
+
+/* Keep proposal focus visible for keyboard and programmatic focus alike. */
+.public-hub-card:focus{
+  outline:3px solid #213F96!important;outline-offset:4px!important;
+  box-shadow:0 0 0 2px #F5F7FC,0 0 0 6px rgba(33,63,150,.18)!important;
+}
