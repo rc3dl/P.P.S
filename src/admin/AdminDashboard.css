@@ -792,3 +792,30 @@
     font-size:9px
   }
 }
+
+
+/* Final readability pass: operational data must not inherit decorative microtype sizes. */
+.pps-admin-nav button{font-size:10px}
+.pps-sidebar-caption,.pps-admin-brand small{font-size:9px}
+.pps-overline{font-size:9px}
+.pps-stat-top{font-size:10px}
+.pps-stat-card>small{font-size:9px}
+.pps-table th{font-size:10px}
+.pps-table td{font-size:12px}
+.pps-person-cell strong{font-size:12px}
+.pps-person-cell small{font-size:10px;line-height:1.45}
+.pps-group-chip,.pps-inline-state,.pps-status{font-size:10px}
+.pps-category-badge,.pps-published-tag{font-size:9px}
+.pps-result-bar b,.pps-donut-legend b{font-size:10px}
+.pps-trend-value{font-size:10px}
+.pps-trend-column small{font-size:9px}
+.pps-primary-button,.pps-secondary-button,.pps-danger-light{font-size:12px}
+.pps-audit-action{font-size:9px}
+.pps-panel-heading p,.pps-page-heading p{font-size:13px;line-height:1.6}
+@media(max-width:560px){
+  .pps-participants-table tbody td,.pps-votes-table tbody td{font-size:11px}
+  .pps-participants-table .pps-person-cell strong,.pps-votes-table .pps-person-cell strong{font-size:12px}
+  .pps-participants-table .pps-person-cell small,.pps-votes-table .pps-person-cell small{font-size:10px;line-height:1.45}
+  .pps-participants-table .pps-group-chip,.pps-participants-table .pps-inline-state,
+  .pps-participants-table .pps-status,.pps-votes-table .pps-category-badge{font-size:10px}
+}
