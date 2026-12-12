@@ -712,51 +712,9 @@ begin
   if p_image_path is not null then
     if p_category <> 'prenda'
        or p_image_url is null
-       or p_image_path !~ ('^proposals/' || auth.uid()::text || '/[^/]+
-      raise exception 'Proposal image path is not valid for this account.';
-    end if;
-  elsif p_image_url is not null then
-    raise exception 'A proposal image URL requires a matching uploaded image path.';
-  end if;
-
-  if coalesce(p_submit_for_review, false)
-     and not private.pps_has_role(array['admin','coowner']::text[]) then
-    raise exception 'Only Admin or Co-owner may submit a proposal for Owner review.';
-  end if;
-
-  insert into public.voting_proposals
-    (title, description, category, image_url, image_path, status,
-     starts_at, ends_at, results_published, created_by)
-  values
-    (v_title, btrim(coalesce(p_description, '')), p_category, p_image_url, p_image_path,
-     'draft', p_starts_at, p_ends_at, false, auth.uid())
-  returning * into v_proposal;
-
-  insert into public.voting_options
-    (proposal_id, label, description, sort_order, created_by)
-  values
-    (v_proposal.id, 'Voto por esta propuesta', '', 0, auth.uid());
-
-  if coalesce(p_submit_for_review, false) then
-    update public.voting_proposals
-    set status = 'pending_review'
-    where id = v_proposal.id
-    returning * into v_proposal;
-  end if;
-
-  insert into public.admin_audit_log
-    (actor_id, action, table_name, record_id, record_data)
-  values
-    (auth.uid(), 'INSERT', 'voting_proposals', v_proposal.id,
-     jsonb_build_object('changed_fields', jsonb_build_array(
-       'title','description','category','image_url','status'
-     )));
-
-  return v_proposal;
-end;
-$function$;)
+       or p_image_path !~ ('^proposals/' || auth.uid()::text || '/[^/]+$')
        or position('/storage/v1/object/public/proposal-images/' || p_image_path in p_image_url) = 0 then
-      raise exception 'Proposal image path is not valid for this account.';
+      raise exception 'Proposal image URL and Storage path must identify an uploaded image in this account folder.';
     end if;
   elsif p_image_url is not null then
     raise exception 'A proposal image URL requires a matching uploaded image path.';
