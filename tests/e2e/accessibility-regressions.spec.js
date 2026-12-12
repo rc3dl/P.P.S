@@ -100,3 +100,67 @@ test("Admin form exposes an associated live error announcement", async ({ page }
   await expect(announcement).toHaveAttribute("aria-live", "assertive");
   await expect(email).toHaveAttribute("aria-describedby", "admin-auth-feedback");
 });
+
+test("Home controls meet the project's 44px mobile tap-target baseline", async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    const targets = [
+      page.locator(".canyon-hero .brand"),
+      page.locator(".pps-home-signoff .footer-main .brand"),
+      page.locator(".public-hub-results button"),
+      ...await page.locator(".pps-home-signoff .footer-bottom nav button").all()
+    ];
+    for (let index = 0; index < targets.length; index++) {
+      const target = targets[index];
+      await expect(target).toHaveCount(1);
+      const size = await target.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      });
+      expect(size.width, "tap target "+index+" width at "+width+"px").toBeGreaterThanOrEqual(24);
+      expect(size.height, "tap target "+index+" height at "+width+"px").toBeGreaterThanOrEqual(44);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow, "Home must not overflow horizontally at "+width+"px").toBe(false);
+  }
+});
+
+test("Historical report contrast failures are corrected on the measured surfaces", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  const result = await page.evaluate(() => {
+    const luminance = (color) => {
+      const values = color.match(/[\\d.]+/g)?.slice(0,3).map(Number);
+      if (!values || values.length !== 3) return null;
+      const channels = values.map(value => {
+        value /= 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return .2126*channels[0] + .7152*channels[1] + .0722*channels[2];
+    };
+    const ratio = (foreground, background) => {
+      const a=luminance(foreground), b=luminance(background);
+      return a===null||b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    };
+    const samples = [
+      [".student-step-indicator span:nth-of-type(2)", "#FFFFFF"],
+      [".canyon-divider", "#FFFFFF"],
+      [".canyon-terms", "#FFFFFF"],
+      [".public-hub-kicker", "#F5F7FC"],
+      [".public-hub-copy>span", "#F5F7FC"],
+      [".public-hub-results", "#F5F7FC"]
+    ];
+    return samples.flatMap(([selector,background]) =>
+      [...document.querySelectorAll(selector)].map((node,index)=>({
+        selector,index,foreground:getComputedStyle(node).color,background,
+        ratio:ratio(getComputedStyle(node).color,background)
+      }))
+    );
+  });
+  expect(result.length).toBeGreaterThanOrEqual(6);
+  for (const sample of result) {
+    expect(sample.ratio, sample.selector+"["+sample.index+"]").not.toBeNull();
+    expect(sample.ratio, sample.selector+"["+sample.index+"]").toBeGreaterThanOrEqual(4.5);
+  }
+});

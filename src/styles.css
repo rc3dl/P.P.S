@@ -3574,3 +3574,14 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
 .public-hub-kicker{color:#735900}
 .public-hub-results{color:#52617D}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none!important}}
+
+
+/* Mobile tap targets: project ergonomics baseline (44px, not a WCAG threshold claim). */
+.canyon-hero .brand,
+.pps-home-signoff .footer-main .brand{min-height:44px}
+.public-hub-results button{min-height:44px;padding:8px 0}
+.pps-home-signoff .footer-bottom nav button{min-height:44px;padding:8px 0}
+@media(max-width:760px){
+  .public-page-nav button{min-height:44px}
+  .pps-home-signoff .footer-bottom nav{gap:8px 14px}
+}
