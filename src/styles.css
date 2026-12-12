@@ -3091,3 +3091,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .pps-category-jump button,.pps-category-art svg *,.pps-vote-stamp,
   .public-result-track>span{animation:none!important;transition:none!important}
 }
+
+.pps-category-heading-main>div>span{
+  display:block;
+  margin-bottom:2px;
+  color:#9A7B24;
+  font:700 8px var(--pps-font-mono);
+  letter-spacing:.13em
+}
