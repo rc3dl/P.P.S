@@ -433,3 +433,94 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .feature-card,.results-inner>div:first-child,.results-placeholder,.participate-band>div,.participate-band>button,.inner-page>.section-heading,.content-panel,.admin-access,.permission-note,.admin-modules article,.access-steps>div{animation:none!important}
   .access-card-mark,.inner-page:after{animation:none!important}
 }
+
+
+/* Canyon Blue — school-adapted hero composition. */
+.canyon-hero{
+  min-height:calc(100svh - 112px);
+  padding:28px clamp(22px,5vw,80px) 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  isolation:isolate;
+  overflow:hidden;
+}
+.canyon-hero .hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.canyon-layout{
+  position:relative;z-index:1;width:100%;max-width:1440px;margin:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);
+  align-items:center;gap:clamp(36px,5vw,76px);
+}
+.canyon-left{align-self:stretch;min-height:570px;display:flex;flex-direction:column}
+.canyon-left>.brand{align-self:flex-start;color:#fff}
+.canyon-left .brand-mark{background:#fff;color:#3A52E8;border:0;box-shadow:0 8px 28px rgba(8,16,70,.18)}
+.canyon-left .brand-mark i{color:#3A52E8}
+.canyon-left .brand-copy small{color:rgba(255,255,255,.72)}
+.canyon-pitch{margin:auto 0;padding:55px 0 38px}
+.canyon-eyebrow{display:inline-flex;align-items:center;gap:10px;color:rgba(255,255,255,.78);font:600 10px var(--mono);letter-spacing:.17em}
+.canyon-eyebrow:before{content:"";width:28px;height:1px;background:#F4E11B}
+.canyon-pitch h1{
+  max-width:12ch;margin-top:24px;color:#fff;
+  font:700 clamp(48px,5.7vw,86px)/.99 var(--display);
+  letter-spacing:-.055em;text-shadow:0 4px 30px rgba(10,20,80,.36)
+}
+.canyon-pitch h1 span{color:#F4E11B}
+.canyon-pitch>p{max-width:470px;margin-top:22px;color:rgba(255,255,255,.8);font:400 17px/1.65 var(--body)}
+.canyon-quote{display:flex;align-items:center;gap:14px;max-width:470px;margin-top:34px}
+.canyon-quote-mark{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:linear-gradient(135deg,#DCE7FF,#3A52E8);color:#fff;font:700 13px var(--mono);box-shadow:0 8px 24px rgba(8,16,70,.2)}
+.canyon-quote p{color:#fff;font:500 14px/1.45 var(--body)}
+.canyon-quote strong{font-weight:700}
+.canyon-quote small{display:block;margin-top:4px;color:rgba(255,255,255,.7);font:400 11px var(--body)}
+.canyon-footerline{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.64);font:9px var(--mono);letter-spacing:.12em}
+.canyon-footerline span:first-child{display:flex;align-items:center;gap:9px}
+.canyon-footerline i{width:7px;height:7px;border-radius:50%;background:#F4E11B;box-shadow:0 0 14px rgba(244,225,27,.7)}
+.canyon-auth-card{
+  width:100%;padding:clamp(26px,3vw,36px);border:1px solid rgba(255,255,255,.7);
+  border-radius:24px;background:rgba(255,255,255,.96);color:#0F1A4A;
+  box-shadow:0 40px 120px rgba(8,16,70,.42);backdrop-filter:blur(16px);
+  animation:cardArrive 1s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay:calc(var(--d,0) * 1ms)
+}
+.canyon-card-kicker{display:block;margin-bottom:12px;color:#3A52E8;font:600 9px var(--mono);letter-spacing:.16em}
+.canyon-auth-card h2{font:700 clamp(25px,2.4vw,30px)/1.12 var(--display);letter-spacing:-.04em;color:#0F1A4A}
+.canyon-auth-card h2 span{color:#3A52E8}
+.canyon-card-description{margin-top:11px;color:rgba(15,26,74,.62);font:400 13px/1.7 var(--body)}
+.canyon-google,.canyon-email-submit{
+  width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:12px;font:600 13px var(--body);transition:transform .22s,box-shadow .22s,background .22s
+}
+.canyon-google{margin-top:23px;border:1px solid rgba(15,26,74,.14);background:#fff;color:#0F1A4A}
+.canyon-google:hover:not(:disabled){background:#F3F5FF;border-color:rgba(58,82,232,.4);transform:translateY(-2px)}
+.canyon-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:rgba(15,26,74,.43);font:600 9px var(--mono);letter-spacing:.1em;white-space:nowrap}
+.canyon-divider:before,.canyon-divider:after{content:"";height:1px;flex:1;background:rgba(15,26,74,.12)}
+.canyon-auth-card label{display:block;margin:0 0 7px;color:#0F1A4A;font:600 12px var(--body)}
+.canyon-auth-card input{width:100%;height:48px;padding:0 14px;border:1px solid rgba(15,26,74,.16);border-radius:11px;background:#fff;color:#0F1A4A;font:400 14px var(--body);outline:0}
+.canyon-auth-card input:focus{border-color:#3A52E8;box-shadow:0 0 0 4px rgba(58,82,232,.13)}
+.canyon-email-submit{margin-top:14px;border:0;background:#3A52E8;color:#fff;box-shadow:0 10px 24px rgba(58,82,232,.2)}
+.canyon-email-submit svg{margin-left:auto}
+.canyon-email-submit:hover:not(:disabled){background:#2C43D6;transform:translateY(-2px);box-shadow:0 14px 28px rgba(58,82,232,.28)}
+.canyon-auth-card button:disabled,.canyon-auth-card input:disabled{cursor:not-allowed;opacity:.62}
+.canyon-terms{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:16px;color:rgba(15,26,74,.48);font:400 10px/1.5 var(--body);text-align:center}
+.canyon-terms svg{flex:none;color:#3A52E8}
+@media(max-width:900px){
+ .canyon-hero{min-height:0;padding-top:34px;padding-bottom:34px}
+ .canyon-layout{grid-template-columns:1fr;gap:34px;max-width:620px}
+ .canyon-left{min-height:0}
+ .canyon-pitch{padding:62px 0 30px}
+ .canyon-pitch h1{font-size:clamp(48px,8vw,76px)}
+ .canyon-auth-card{max-width:520px;justify-self:start}
+}
+@media(max-width:600px){
+ .canyon-hero{padding:26px 5% 34px}
+ .canyon-layout{gap:26px}
+ .canyon-pitch{padding:48px 0 24px}
+ .canyon-pitch h1{font-size:clamp(43px,11.5vw,64px);line-height:1.01}
+ .canyon-pitch>p{font-size:14px;margin-top:16px}
+ .canyon-quote{margin-top:25px}
+ .canyon-auth-card{padding:25px 22px;border-radius:20px}
+ .canyon-footerline{font-size:7px;letter-spacing:.07em}
+}
+@media(prefers-reduced-motion:reduce){
+ .canyon-auth-card{animation:none!important}
+ .canyon-google,.canyon-email-submit{transition:none!important}
+}
