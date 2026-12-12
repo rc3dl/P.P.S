@@ -538,7 +538,7 @@ function App() {
     const names = ["first_name", "second_name", "last_name", "second_last_name"];
     const patch = Object.fromEntries(names.map((field) => [
       field,
-      String(fields?.[field] ?? "").trim().replace(/\\s+/g, " "),
+      String(fields?.[field] ?? "").trim().replace(/\s+/g, " "),
     ]));
     if (names.some((field) => !patch[field] || patch[field].length > 70)) {
       throw new Error("Completa los cuatro campos de nombres y apellidos (máximo 70 caracteres cada uno).");
@@ -591,7 +591,7 @@ function App() {
             authUser={authUser}
             participant={authRole === "student" ? participant : null}
             onNavigate={navigate}
-            onProfileUpdated={setParticipant}
+            onUpdateProfile={updateStudentProfile}
           />
         )}
         {page === "admin" && (
