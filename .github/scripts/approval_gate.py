@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 import argparse
+import hashlib
+import io
 import json
 import os
 import re
 import sys
 import urllib.request
+import zipfile
 from datetime import datetime
 
 OWNER = "rc3dl"
@@ -84,6 +87,58 @@ def api_get(url,token):
     with urllib.request.urlopen(req,timeout=30) as response:
         return json.loads(response.read().decode("utf-8"))
 
+def download_artifact_bytes(url,token):
+    req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,
+        "X-GitHub-Api-Version":"2022-11-28","User-Agent":"pps-gpt6-approval-gate"})
+    with urllib.request.urlopen(req,timeout=90) as response:
+        return response.read()
+
+def validate_evidence_packet(payload,run,artifacts,archive_bytes):
+    errors=[]
+    run_number=str(run.get("run_number"))
+    evidence=next((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+run_number and not a.get("expired")),None)
+    if evidence is None:
+        return ["required evidence artifact is missing or expired"]
+    actual_digest="sha256:"+hashlib.sha256(archive_bytes).hexdigest()
+    if evidence.get("digest") and evidence.get("digest")!=actual_digest:
+        errors.append("downloaded evidence ZIP digest does not match GitHub artifact metadata")
+    try:
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+            names=archive.namelist()
+            manifest_paths=[n for n in names if n.endswith("/artifacts/skills-audit/pages-artifact-manifest.txt") or n=="artifacts/skills-audit/pages-artifact-manifest.txt"]
+            report_paths=[n for n in names if n.endswith("/artifacts/skills-audit/candidate-verification.json") or n=="artifacts/skills-audit/candidate-verification.json"]
+            if len(manifest_paths)!=1 or len(report_paths)!=1:
+                return errors+["evidence ZIP must contain exactly one candidate manifest record and verification report"]
+            lines=archive.read(manifest_paths[0]).decode("utf-8").splitlines()
+            values={}
+            for line in lines:
+                if "=" in line:
+                    key,value=line.split("=",1)
+                    if key in values:
+                        errors.append("duplicate key in candidate manifest evidence: "+key)
+                    values[key]=value
+            expected={
+                "MANIFEST_SHA256":payload.get("manifest_sha256"),
+                "candidate_artifact_digest":payload.get("candidate_artifact_digest"),
+                "candidate_archive_verified":"true",
+                "candidate_verified_sha":payload.get("commit_sha"),
+                "candidate_verified_run_id":str(run.get("id")),
+            }
+            for key,value in expected.items():
+                if values.get(key)!=value:
+                    errors.append("evidence manifest value mismatch: "+key)
+            candidate=next((a for a in artifacts if a.get("name")=="pps-pages-candidate-"+run_number and not a.get("expired")),None)
+            if candidate and values.get("candidate_artifact_id")!=str(candidate.get("id")):
+                errors.append("evidence manifest candidate artifact ID mismatch")
+            report=json.loads(archive.read(report_paths[0]).decode("utf-8"))
+            if report.get("status")!="verified" or report.get("commit_sha")!=payload.get("commit_sha") or report.get("audit_run_id")!=run.get("id"):
+                errors.append("candidate verification report is not bound to the approved SHA and audit run")
+            if report.get("artifact_digest")!=payload.get("candidate_artifact_digest") or report.get("manifest_sha256")!=payload.get("manifest_sha256"):
+                errors.append("candidate verification report digest values do not match the approval")
+    except Exception as error:
+        errors.append("unable to parse or verify the evidence artifact: "+str(error))
+    return errors
+
 def fetch_comments(token, repo, issue):
     items=[]
     for page in range(1,21):
@@ -140,7 +195,19 @@ def main():
     api_root="https://api.github.com/repos/"+args.repo
     audit=api_get(api_root+"/actions/runs/"+str(run_id),token)
     artifact_response=api_get(api_root+"/actions/runs/"+str(run_id)+"/artifacts?per_page=100",token)
-    errors=validate_remote_evidence(payload,audit,artifact_response.get("artifacts",[]),args.sha,latest["created_at"])
+    artifacts=artifact_response.get("artifacts",[])
+    errors=validate_remote_evidence(payload,audit,artifacts,args.sha,latest["created_at"])
+    if errors:
+        for error in errors: print("BLOCKED: "+error,file=sys.stderr)
+        return 1
+    evidence=next((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+str(audit.get("run_number")) and not a.get("expired")),None)
+    if not evidence or not evidence.get("archive_download_url"):
+        print("BLOCKED: downloadable evidence artifact is missing",file=sys.stderr); return 1
+    try:
+        evidence_bytes=download_artifact_bytes(evidence["archive_download_url"],token)
+    except Exception as error:
+        print("BLOCKED: unable to download exact audit evidence artifact: "+str(error),file=sys.stderr); return 1
+    errors=validate_evidence_packet(payload,audit,artifacts,evidence_bytes)
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)
         return 1
