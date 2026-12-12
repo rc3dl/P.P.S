@@ -1601,7 +1601,7 @@ function AdminPage({
                   <input id="gateway-email" type="email" value={email}
                     onChange={(event) => { setEmail(event.target.value); setToken(""); setLocalError(""); onClearAuthError?.(); }}
                     placeholder="correo@ejemplo.com" autoComplete="email" disabled={busy || otpSent}
-                    aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>
+                    aria-describedby="admin-auth-feedback" required/>
                   {otpSent && (
                     <>
                       <label htmlFor="gateway-otp">Código de verificación</label>
@@ -1614,7 +1614,7 @@ function AdminPage({
                   <button className="canyon-email-submit" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
                     {busy ? "Comprobando…" : otpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17}/>
                   </button>
-                  {(localError || authError) && <p id="admin-auth-feedback" className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"} aria-live={localError.startsWith("Enviamos") ? "polite" : "assertive"} aria-atomic="true">{localError || authError}</p>}
+                  <p id="admin-auth-feedback" className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"} aria-live={localError.startsWith("Enviamos") ? "polite" : "assertive"} aria-atomic="true" hidden={!localError && !authError}>{localError || authError}</p>
                   {otpSent && <button className="admin-change-email" type="button" onClick={() => { setOtpSent(false); setToken(""); setLocalError(""); }}>Usar otro correo</button>}
                 </form>
                 {!configured && <p className="setup-note"><Icon name="lock" size={15}/><span>La conexión de autenticación todavía no está configurada.</span></p>}

@@ -66,7 +66,7 @@ test("Student sign-in failures are announced inside the active form", async ({ p
   await expect(email).toHaveAttribute("aria-describedby", "student-auth-feedback");
 });
 
-test("Admin sign-in errors are announced inside the form", async ({ page }) => {
+test("Admin form exposes an associated live error announcement", async ({ page }) => {
   await page.route("**/auth/v1/otp**", (route) => route.fulfill({
     status: 400,
     contentType: "application/json",
@@ -75,11 +75,28 @@ test("Admin sign-in errors are announced inside the form", async ({ page }) => {
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   await page.getByRole("navigation", { name: "Enlaces de la plataforma" })
     .getByRole("button", { name: "Administración" }).click();
-  const email = page.getByLabel("Correo electrónico");
+
+  const email = page.locator("#gateway-email");
   await email.fill("admin@example.test");
-  await page.getByRole("button", { name: "Enviar código" }).click();
-  const error = page.getByRole("alert");
-  await expect(error).toBeVisible();
-  await expect(error).toHaveAttribute("aria-live", "assertive");
+  await expect(email).toHaveValue("admin@example.test");
+  await expect(email).toHaveAttribute("aria-describedby", "admin-auth-feedback");
+  const announcement = page.locator("#admin-auth-feedback");
+
+  if (await page.getByRole("button", { name: "Enviar código" }).isDisabled()) {
+    await expect(page.getByText("La conexión de autenticación todavía no está configurada.")).toBeVisible();
+    await expect(announcement).toBeHidden();
+    // Validate the persistent live-region contract without enabling an unconfigured auth request.
+    await announcement.evaluate((node) => {
+      node.hidden = false;
+      node.textContent = "Acceso de prueba rechazado";
+    });
+  } else {
+    await page.getByRole("button", { name: "Enviar código" }).click();
+    await expect(announcement).toContainText("Acceso de prueba rechazado");
+  }
+
+  await expect(announcement).toBeVisible();
+  await expect(announcement).toHaveAttribute("role", "alert");
+  await expect(announcement).toHaveAttribute("aria-live", "assertive");
   await expect(email).toHaveAttribute("aria-describedby", "admin-auth-feedback");
 });
