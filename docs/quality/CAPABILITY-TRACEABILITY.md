@@ -15,7 +15,7 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 | Admin authentication gateway | `AdminPage`, role lookup in `src/App.jsx` | Invalid email + intercepted OTP errors; live-region association | Positive login, expired session and unprivileged-account denial need Auth/role fixtures. |
 | Admin overview and reporting | `src/admin/AdminDashboard.jsx` | Source inventory only | Dashboard data aggregation and exports need seeded test project. |
 | Participant management | `AdminDashboard` full Owner edit; group-only Admin/Co-owner edit; `participants` update trigger | `tests/unit/permissions.test.mjs`; `tests/e2e/admin-proposals-profiles.spec.js` covers Admin group-only PATCH using synthetic participant fixtures; Playwright run #15 passed | Real RLS field-boundary, audit trigger, Owner full-edit and student cross-row denial require isolated Supabase identities; no live write executed. |
-| Proposal administration | `AdminDashboard`: atomic create, own draft edit/submit, Owner review/approve/return/reject, open/close/reopen, publish, image upload/cleanup | Unit capability matrix and static migration contract; `tests/e2e/admin-proposals-profiles.spec.js` covers Admin submit, Owner approve/open, return-to-draft and reject with intercepted synthetic data; Playwright run #15 passed | Run RPC/Storage/unique-option and lifecycle transitions against isolated Postgres/Supabase; browser mocks do not verify RLS or Storage authorization. |
+| Proposal administration | `AdminDashboard`: atomic create, own draft edit/submit, Owner review/approve/return/reject, open/close/reopen, publish, image upload/cleanup | Unit capability matrix and static migration contract; `tests/e2e/admin-proposals-profiles.spec.js` covers Admin draft save/edit/submit, Owner approve/open, return-to-draft and reject with intercepted synthetic data; Playwright run #32 pending at the time of this documentation update | Run RPC/Storage/unique-option and lifecycle transitions against isolated Postgres/Supabase; browser mocks do not verify RLS or Storage authorization. |
 | Vote review | `AdminDashboard.reviewVote` / `review_vote` RPC; vote delete | Source inventory only | Approve/reject, double review, audit row, private comment exposure and role boundaries need isolated fixtures. |
 | Team and invitation management | `admin_invites`, `user_roles`, `claim_admin_invite`; Owner/Co-owner invitation boundary | Unit permission matrix and static migration contract | Verify legacy invite claim ordering, owner immutability and all role transitions against isolated Supabase Auth/Postgres. |
 | Admin audit log | `admin_audit_log` | Source inventory only | Assert each permitted mutation produces one appropriate log entry; check private payload boundaries. |
@@ -39,7 +39,7 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 
 The following source changes are present on `feature/admin-proposals-profiles-permissions`:
 - Student **Mi perfil** screen and session state update.
-- Centralized UI capability map for Owner, Co-owner, Admin and Student.
+- Centralized UI capability map for Owner, Co-owner, Admin and Student; admin navigation now filters directly from the same capability map.
 - Admin/Co-owner group-only participant editing; Owner full participant management.
 - Proposal lifecycle states and review controls.
 - Atomic proposal + technical option creation RPC, single-option unique index and proposal image path tracking.
