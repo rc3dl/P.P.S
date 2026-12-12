@@ -368,42 +368,39 @@ function App() {
 function Home({ onLogin, onNavigate }) {
   return (
     <>
-      <section className="hero">
+      <section className="hero canyon-hero">
         <AnimatedBackdrop />
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <div className="hero-kicker rv" style={{ "--d": 80 }}><span className="kicker-line" /> ELECCIONES · PROMOCIÓN 2027</div>
-            <h1 className="rv" style={{ "--d": 170 }}>Tu voz.<br /><em>Nuestra</em><br />generación.</h1>
-            <p className="hero-description rv" style={{ "--d": 250 }}>Un espacio para participar, proponer y decidir juntos. La voz de cada estudiante construye nuestra promoción.</p>
-            <div className="hero-actions rv" style={{ "--d": 320 }}>
-              <button className="button button-gold" onClick={onLogin}>Participar en la votación <Icon name="arrow" size={16} /></button>
-              <button className="text-button" onClick={() => onNavigate("resultados")}>Ver resultados <span>↗</span></button>
+        <div className="canyon-layout">
+          <div className="canyon-left">
+            <Brand />
+            <div className="canyon-pitch">
+              <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
+              <h1 className="rv" style={{ "--d": 160 }}>Tu voz define<br />nuestra <span>generación.</span></h1>
+              <p className="rv" style={{ "--d": 280 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
+              <div className="canyon-quote rv" style={{ "--d": 400 }}>
+                <span className="canyon-quote-mark">27</span>
+                <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
+              </div>
             </div>
-            <div className="hero-footnote rv" style={{ "--d": 460 }}><span className="live-dot" /> PLATAFORMA DE PARTICIPACIÓN ESTUDIANTIL</div>
+            <div className="canyon-footerline rv" style={{ "--d": 520 }}>
+              <span><i /> PARTICIPACIÓN ESTUDIANTIL</span>
+              <span>P.P.S. · 2027</span>
+            </div>
           </div>
-          <aside className="hero-access-card rv" style={{ "--d": 380 }} aria-label="Acceso de estudiantes">
-            <div className="access-card-top">
-              <span className="access-card-mark"><span>P</span><i>27</i></span>
-              <span className="access-card-label">ESPACIO OFICIAL<br />DE PARTICIPACIÓN</span>
-            </div>
-            <span className="access-eyebrow">PROMOCIÓN 2027 · P.P.S.</span>
-            <h2>Tu lugar en la<br /><em>decisión colectiva.</em></h2>
-            <p>Identifícate como estudiante y participa en las votaciones de nuestra generación.</p>
-            <div className="access-steps">
-              <div><span>01</span><p><strong>Identifica tus datos</strong><small>Nombre completo y grupo de 12°.</small></p></div>
-              <div><span>02</span><p><strong>Accede con Google</strong><small>Una cuenta por estudiante.</small></p></div>
-              <div><span>03</span><p><strong>Haz escuchar tu voz</strong><small>Participa de forma segura.</small></p></div>
-            </div>
-            <button className="access-google-button" type="button" onClick={onLogin}>
-              <GoogleMark /> Preparar mi participación <Icon name="arrow" size={17} />
+
+          <form className="canyon-auth-card rv" style={{ "--d": 340 }} onSubmit={(event) => event.preventDefault()}>
+            <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
+            <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
+            <p className="canyon-card-description">Ingresa con tu correo o continúa con tu cuenta de Google para participar en las votaciones de la promoción.</p>
+            <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
+              <GoogleMark /> Continuar con Google
             </button>
-            <div className="access-card-note"><Icon name="lock" size={14} /> Acceso de Google pendiente de activación</div>
-          </aside>
-        </div>
-        <div className="hero-meta rv" style={{ "--d": 520 }}>
-          <span>01 — PARTICIPACIÓN</span>
-          <span>12° · PROM 2027</span>
-          <span>HECHO PARA NUESTRA GENERACIÓN</span>
+            <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+            <label htmlFor="student-email">Correo electrónico</label>
+            <input id="student-email" type="email" placeholder="tu.correo@ejemplo.com" autoComplete="email" disabled />
+            <button className="canyon-email-submit" type="submit" disabled>Continuar con correo <Icon name="arrow" size={17} /></button>
+            <p className="canyon-terms"><Icon name="lock" size={13} /> El acceso estará disponible cuando se habilite la autenticación.</p>
+          </form>
         </div>
       </section>
 
