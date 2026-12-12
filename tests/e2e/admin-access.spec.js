@@ -35,7 +35,7 @@ test("owner dashboard loads synthetic data and keeps the edit modal keyboard-saf
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toBeVisible();
  await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
- await expect(nav.getByRole("button",{name:"Actividad"})).toBeVisible();
+ await expect(nav.getByRole("button",{name:/^Actividad\\s+Historial de cambios$/})).toBeVisible();
  await nav.getByRole("button",{name:"Participantes"}).click();
  await expect(page.getByRole("heading",{name:"Participantes"})).toBeVisible();
  await expect(page.getByText("estudiante-fixture@example.test")).toBeVisible();
@@ -65,7 +65,7 @@ test("co-owner can access invitations but not owner-only review or audit modules
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
  await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toHaveCount(0);
- await expect(nav.getByRole("button",{name:"Actividad"})).toHaveCount(0);
+ await expect(nav.getByRole("button",{name:/^Actividad\\s+Historial de cambios$/})).toHaveCount(0);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 

@@ -4,9 +4,13 @@ Plataforma de participación y votaciones estudiantiles para el Pedro Pablo Sán
 
 ## Sitio y despliegue
 
-**Sitio publicado:** https://rc3dl.github.io/P.P.S/
+**URL histórica de referencia:** https://rc3dl.github.io/P.P.S/
 
-GitHub Pages publica desde `main` mediante GitHub Actions. El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`; el cliente también utiliza la URL y la clave publishable del proyecto P.P.S. como valores de respaldo.
+**Estado del pipeline en el repositorio:** publicación bloqueada. `.github/workflows/deploy.yml` es un interlock fail-closed que termina en `BLOCKED`; no construye, no sube un Pages artifact y no ejecuta una acción de despliegue. La configuración externa de GitHub Pages no está verificada desde la conexión disponible, por lo que esta documentación no afirma que Pages esté deshabilitado ni que exista una publicación automática vigente.
+
+La auditoría de ingeniería conserva el build candidate como evidencia, pero un candidato, un build exitoso o la existencia de la URL no constituyen autorización de publicación. Mantén Pages y Deploy sin cambios hasta una autorización independiente.
+
+El build acepta las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`; el cliente también utiliza la URL y la clave publishable del proyecto P.P.S. como valores de respaldo.
 
 ## Autenticación y registro estudiantil
 

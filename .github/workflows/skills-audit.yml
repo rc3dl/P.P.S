@@ -29,10 +29,10 @@ jobs:
 
     steps:
       - name: Checkout exact audited commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 · Node 24
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          fetch-depth: 20
 
       - name: Prepare evidence directories outside the repository
         run: |
@@ -40,12 +40,12 @@ jobs:
           mkdir -p artifacts/skills-audit artifacts/screenshots "$RUNNER_TEMP/pps-skills"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 · Node 24
         with:
           node-version: 22
 
       - name: Set up Python for the original webapp-testing Skill
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 · Node 24
         with:
           python-version: "3.12"
 
@@ -55,16 +55,26 @@ jobs:
       - name: Install Node Playwright Chromium and operating system libraries
         run: npx playwright install --with-deps chromium
 
-      - name: Install Python Playwright runtime for webapp-testing
+      - name: Install the matching Python Playwright client
+        run: python -m pip install --disable-pip-version-check playwright==1.65.2
+
+      - name: Verify Node and Python Playwright share the same Chromium revision
+        shell: bash
         run: |
-          python -m pip install --disable-pip-version-check playwright
-          python -m playwright install chromium
+          set -euo pipefail
+          NODE_CHROME="$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")"
+          PYTHON_CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          test -x "$NODE_CHROME"
+          if [ "$NODE_CHROME" != "$PYTHON_CHROME" ]; then
+            echo "Playwright browser mismatch: Node=$NODE_CHROME Python=$PYTHON_CHROME"
+            exit 1
+          fi
+          echo "Node and Python Playwright use the same Chromium executable: $NODE_CHROME"
 
       - name: Export the exact Chromium executable for browser-based Skill tools
         shell: bash
         run: |
           CHROME_PATH="$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")"
-          test -x "$CHROME_PATH"
           test -x "$CHROME_PATH"
           WRAPPER="$RUNNER_TEMP/chrome-for-skill-checkers"
           {
@@ -143,35 +153,6 @@ jobs:
           export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
           node .github/scripts/skill-probes.mjs
 
-      - name: Create a SHA-256 manifest for the exact tested Pages candidate
-        if: success()
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/artifact_manifest.py create --root dist --sha "${GITHUB_SHA}" --run-id "${GITHUB_RUN_ID}" --run-number "${GITHUB_RUN_NUMBER}" --run-attempt "${GITHUB_RUN_ATTEMPT}" | tee artifacts/skills-audit/pages-artifact-manifest.txt
-
-      - name: Preserve the exact tested build for an approved later deployment
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pps-pages-candidate-${{ github.run_number }}
-          path: dist/
-          include-hidden-files: true
-          retention-days: 30
-          compression-level: 6
-          if-no-files-found: error
-
-      - name: Independently download and verify the exact uploaded Pages candidate
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/verify_uploaded_candidate.py
-
-      - name: Simulate the approval gate with the real downloaded candidate (no Issue #1 writes)
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/simulate_real_candidate_gate.py
-
       - name: Validate Knowledge Graph core and multiproject fixtures
         if: success()
         run: npm run kge:test
@@ -193,12 +174,41 @@ jobs:
 
       - name: Upload independent Knowledge Graph snapshot
         if: always() && steps.build_kge_snapshot.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 · Node 24
         with:
           name: pps-knowledge-graph-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/knowledge-graph/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Create a SHA-256 manifest for the exact tested Pages candidate
+        if: success()
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/artifact_manifest.py create --root dist --sha "${GITHUB_SHA}" --run-id "${GITHUB_RUN_ID}" --run-number "${GITHUB_RUN_NUMBER}" --run-attempt "${GITHUB_RUN_ATTEMPT}" | tee artifacts/skills-audit/pages-artifact-manifest.txt
+
+      - name: Preserve the exact tested build for an approved later deployment
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 · Node 24
+        with:
+          name: pps-pages-candidate-${{ github.run_number }}
+          path: dist/
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 6
+          if-no-files-found: error
+
+      - name: Independently download and verify the exact uploaded Pages candidate
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/verify_uploaded_candidate.py
+
+      - name: Simulate the approval gate with the real downloaded candidate (no Issue #1 writes)
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/simulate_real_candidate_gate.py
 
       - name: Generate the ChatGPT GPT-6 review packet
         if: always()
@@ -212,7 +222,7 @@ jobs:
 
       - name: Upload Skills, inventories, reports, traces and screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 · Node 24
         with:
           name: pps-skills-evidence-${{ github.run_number }}
           path: |
@@ -221,6 +231,7 @@ jobs:
             playwright-report/
             test-results/
             artifacts/screenshots/
+            package-lock.json
           retention-days: 30
           compression-level: 6
           if-no-files-found: error
