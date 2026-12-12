@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 MANIFEST = "pps-artifact-manifest.json"
 
@@ -20,7 +20,11 @@ def create(root, sha, run_id, run_number):
     if not (root / "index.html").is_file():
         raise SystemExit("BLOCKED: dist/index.html is missing")
     files = {}
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and p.relative_to(root).as_posix() != MANIFEST):
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise SystemExit("BLOCKED: symlinks are not allowed in a Pages candidate: " + str(path))
+        if not path.is_file() or path.relative_to(root).as_posix() == MANIFEST:
+            continue
         rel = path.relative_to(root).as_posix()
         files[rel] = {"sha256": digest(path), "bytes": path.stat().st_size}
     document = {
@@ -49,12 +53,25 @@ def verify(root, sha, run_id, expected_manifest_sha):
     expected = document.get("files")
     if not isinstance(expected, dict) or "index.html" not in expected:
         raise SystemExit("BLOCKED: candidate manifest file inventory is invalid")
-    actual_paths = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p != target}
-    if actual_paths != set(expected):
-        raise SystemExit("BLOCKED: downloaded candidate file set differs from the approved manifest")
     for rel, metadata in expected.items():
-        path = root / rel
-        if digest(path) != metadata.get("sha256") or path.stat().st_size != metadata.get("bytes"):
+        relative = PurePosixPath(rel)
+        if relative.is_absolute() or not relative.parts or any(part in ("", ".", "..") for part in relative.parts):
+            raise SystemExit("BLOCKED: unsafe path in candidate manifest: " + str(rel))
+        if not isinstance(metadata, dict) or not isinstance(metadata.get("sha256"), str) or len(metadata["sha256"]) != 64 or type(metadata.get("bytes")) is not int:
+            raise SystemExit("BLOCKED: malformed file metadata in candidate manifest: " + str(rel))
+    actual_paths = set()
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise SystemExit("BLOCKED: symlinks are not allowed in downloaded candidate: " + str(path))
+        if path.is_file() and path != target:
+            actual_paths.add(path.relative_to(root).as_posix())
+    if actual_paths != set(expected):
+        missing = sorted(set(expected) - actual_paths)
+        extra = sorted(actual_paths - set(expected))
+        raise SystemExit("BLOCKED: downloaded candidate file set differs from manifest; missing=" + repr(missing) + "; extra=" + repr(extra))
+    for rel, metadata in expected.items():
+        path = root.joinpath(*PurePosixPath(rel).parts)
+        if not path.is_file() or digest(path) != metadata.get("sha256") or path.stat().st_size != metadata.get("bytes"):
             raise SystemExit("BLOCKED: downloaded candidate file failed SHA-256 verification: " + rel)
     print("PASS: downloaded Pages candidate matches the approved manifest (" + str(len(expected)) + " files)")
 
