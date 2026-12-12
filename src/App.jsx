@@ -544,7 +544,6 @@ function App() {
 
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
-    setLoginOpen(false);
     setAuthError("");
     navigate("inicio");
   };
