@@ -618,3 +618,15 @@
 
 .pps-audit-list>article>div{min-width:0}
 .pps-audit-list>article>div small{display:block;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+
+
+/* Allow long audit identifiers to wrap instead of being visually truncated. */
+.pps-audit-list>article>div small{
+  min-width:0;
+  max-width:100%;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  text-overflow:clip;
+  white-space:normal;
+}
