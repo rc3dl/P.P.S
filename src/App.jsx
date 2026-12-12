@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
@@ -322,8 +323,88 @@ function AnimatedBackdrop() {
 function App() {
   const [page, setPage] = useState("inicio");
   const [loginOpen, setLoginOpen] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
+  const [authRole, setAuthRole] = useState(null);
+  const [participant, setParticipant] = useState(null);
+  const [registration, setRegistration] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authIntent, setAuthIntent] = useState("student");
+  const [authError, setAuthError] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminToken, setAdminToken] = useState("");
+  const [adminOtpSent, setAdminOtpSent] = useState(false);
   const firstFieldRef = useRef(null);
   const lastFocusRef = useRef(null);
+
+  const refreshAccount = async (user) => {
+    if (!supabase || !user) return;
+    try {
+      await supabase.rpc("claim_admin_invite");
+      const [roleResult, participantResult, requestResult] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+        supabase.from("participants").select("id, first_name, last_name, group_name, is_active").eq("user_id", user.id).maybeSingle(),
+        supabase.from("registration_requests").select("status, first_name, last_name, group_name, reviewed_at").eq("user_id", user.id).maybeSingle(),
+      ]);
+      setAuthRole(roleResult.data?.role ?? null);
+      setParticipant(participantResult.data ?? null);
+      setRegistration(requestResult.data ?? null);
+      if (roleResult.error) setAuthError("No se pudo verificar el rol de esta cuenta.");
+    } catch {
+      setAuthError("No se pudo consultar el estado de tu cuenta. Inténtalo nuevamente.");
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase) {
+      setAuthReady(true);
+      return undefined;
+    }
+
+    const hydrate = async (session) => {
+      if (!active) return;
+      const user = session?.user ?? null;
+      setAuthUser(user);
+      if (!user) {
+        setAuthRole(null);
+        setParticipant(null);
+        setRegistration(null);
+        setAuthReady(true);
+        return;
+      }
+      setAuthReady(false);
+      await refreshAccount(user);
+      if (active) setAuthReady(true);
+    };
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setAuthError(error.message);
+      hydrate(data?.session);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user ?? null);
+      if (!session?.user) {
+        setAuthRole(null);
+        setParticipant(null);
+        setRegistration(null);
+        setAuthReady(true);
+        return;
+      }
+      setAuthReady(false);
+      window.setTimeout(() => {
+        if (active) refreshAccount(session.user).finally(() => {
+          if (active) setAuthReady(true);
+        });
+      }, 0);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const syncPage = () => {
@@ -334,6 +415,17 @@ function App() {
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
   }, []);
+
+  useEffect(() => {
+    if (!loginOpen || !authRole) return;
+    if (["owner", "coowner", "admin"].includes(authRole)) {
+      setLoginOpen(false);
+      setAuthError("");
+      navigate("admin");
+    } else if (authIntent === "admin") {
+      setAuthError("Esta cuenta no tiene permisos de administración. Accede con una cuenta autorizada.");
+    }
+  }, [loginOpen, authRole, authIntent]);
 
   useEffect(() => {
     if (!loginOpen) return undefined;
@@ -367,16 +459,16 @@ function App() {
 
   const navigate = (target) => {
     if (!validPages.has(target)) return;
-    if (window.location.hash === `#${target}`) {
-      setPage(target);
-    } else {
-      window.location.hash = target;
-    }
+    if (window.location.hash === `#${target}`) setPage(target);
+    else window.location.hash = target;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const openLogin = (event) => {
     lastFocusRef.current = event?.currentTarget ?? document.activeElement;
+    setAuthIntent("admin");
+    setAuthError("");
+    setAdminOtpSent(false);
     setLoginOpen(true);
   };
 
@@ -385,38 +477,134 @@ function App() {
     window.setTimeout(() => lastFocusRef.current?.focus?.(), 0);
   };
 
+  const signInWithGoogle = async (intent = "student") => {
+    setAuthIntent(intent);
+    setAuthError("");
+    if (!supabase) {
+      setAuthError("La conexión todavía no está configurada. Revisa las variables de Supabase.");
+      return;
+    }
+    const redirectTo = new URL(import.meta.env.BASE_URL || "/", window.location.origin).toString();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo, queryParams: { prompt: "select_account" } },
+    });
+    if (error) setAuthError(error.message);
+  };
+
+  const sendEmailOtp = async (email) => {
+    if (!supabase) return new Error("La conexión con Supabase todavía no está configurada.");
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true },
+    });
+    return error;
+  };
+
+  const verifyEmailOtp = async (email, token) => {
+    if (!supabase) return new Error("La conexión con Supabase todavía no está configurada.");
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: token.trim(),
+      type: "email",
+    });
+    return error;
+  };
+
+  const submitRegistration = async (details) => {
+    if (!supabase || !authUser) return { error: new Error("Inicia sesión primero.") };
+    const { data, error } = await supabase.from("registration_requests").insert({
+      user_id: authUser.id,
+      email: authUser.email.toLowerCase(),
+      first_name: details.firstName.trim(),
+      last_name: details.lastName.trim(),
+      group_name: details.groupName.trim().toUpperCase(),
+      status: "pending",
+    }).select("status, first_name, last_name, group_name, reviewed_at").single();
+    if (!error) setRegistration(data);
+    return { data, error };
+  };
+
+  const signOut = async () => {
+    if (supabase) await supabase.auth.signOut();
+    setLoginOpen(false);
+    setAuthError("");
+    navigate("inicio");
+  };
+
   return (
     <div className="app-shell">
       <main id="main-content" key={page} className="page-transition">
-        {page === "inicio" && <Home onLogin={openLogin} onNavigate={navigate} />}
+        {page === "inicio" && (
+          <Home
+            onLogin={openLogin}
+            onNavigate={navigate}
+            onGoogleLogin={() => signInWithGoogle("student")}
+            onSendOtp={sendEmailOtp}
+            onVerifyOtp={verifyEmailOtp}
+            onSubmitRegistration={submitRegistration}
+            onSignOut={signOut}
+            authUser={authUser}
+            authRole={authRole}
+            participant={participant}
+            registration={registration}
+            authReady={authReady}
+            configured={isSupabaseConfigured}
+          />
+        )}
         {page === "votaciones" && <VotingPage onLogin={openLogin} />}
         {page === "resultados" && <ResultsPage />}
-        {page === "admin" && <AdminPage onLogin={openLogin} onNavigate={navigate} />}
+        {page === "admin" && (
+          <AdminPage
+            onLogin={openLogin}
+            onNavigate={navigate}
+            onGoogleLogin={() => signInWithGoogle("admin")}
+            onSignOut={signOut}
+            authUser={authUser}
+            authRole={authRole}
+            authReady={authReady}
+          />
+        )}
       </main>
 
       {loginOpen && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeLogin();
-          }}
-        >
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeLogin();
+        }}>
           <section className="login-modal admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
             <button ref={firstFieldRef} className="modal-close" type="button" aria-label="Cerrar ventana" onClick={closeLogin}>
               <Icon name="close" />
             </button>
             <span className="modal-kicker">P.P.S. · PROMOCIÓN 2027 · ÁREA PRIVADA</span>
             <h2 id="login-title">Acceso<br /><em>administrativo.</em></h2>
-            <p id="login-description">Esta zona está reservada para las cuentas autorizadas por la administración de la promoción.</p>
-            <div className="admin-login-mark"><Icon name="shield" size={23} /><span>IDENTIDAD Y PERMISOS VERIFICADOS AL CONECTAR EL SISTEMA</span></div>
-            <button className="button button-dark button-full google-login-button" type="button" disabled aria-disabled="true">
+            <p id="login-description">Inicia sesión con el correo o la cuenta de Google autorizados.</p>
+            <div className="admin-login-mark"><Icon name="shield" size={23} /><span>IDENTIDAD Y PERMISOS VERIFICADOS POR EL SISTEMA</span></div>
+            <button className="button button-dark button-full google-login-button" type="button" onClick={() => signInWithGoogle("admin")}>
               <GoogleMark /> Continuar con Google
             </button>
-            <div className="setup-note">
-              <Icon name="lock" size={15} />
-              <span>El acceso administrativo se habilitará al conectar Google y validar los correos autorizados.</span>
-            </div>
+            <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+            <form className="admin-email-auth" onSubmit={async (event) => {
+              event.preventDefault();
+              setAuthError("");
+              if (!adminOtpSent) {
+                const error = await sendEmailOtp(adminEmail);
+                if (error) setAuthError(error.message);
+                else setAdminOtpSent(true);
+              } else {
+                const error = await verifyEmailOtp(adminEmail, adminToken);
+                if (error) setAuthError(error.message);
+              }
+            }}>
+              <label htmlFor="admin-email">Correo electrónico</label>
+              <input id="admin-email" type="email" value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} placeholder="correo@ejemplo.com" autoComplete="email" required />
+              {adminOtpSent && <>
+                <label htmlFor="admin-otp">Código de verificación</label>
+                <input id="admin-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={adminToken} onChange={(event) => setAdminToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" required />
+              </>}
+              <button className="canyon-email-submit" type="submit">{adminOtpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17} /></button>
+            </form>
+            {authError && <p className="auth-feedback auth-feedback-error" role="alert">{authError}</p>}
+            {!isSupabaseConfigured && <p className="setup-note"><Icon name="lock" size={15} /><span>Faltan las variables de conexión de Supabase para activar el acceso.</span></p>}
           </section>
         </div>
       )}
@@ -424,35 +612,66 @@ function App() {
   );
 }
 
-function Home({ onLogin, onNavigate }) {
+function Home({
+  onLogin, onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp,
+  onSubmitRegistration, onSignOut, authUser, authRole, participant,
+  registration, authReady, configured
+}) {
   const [studentStep, setStudentStep] = useState(1);
   const [studentEmail, setStudentEmail] = useState("");
+  const [studentToken, setStudentToken] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [studentGroup, setStudentGroup] = useState("");
-  const [previewReady, setPreviewReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const firstProfileField = useRef(null);
 
-  const handleStudentSubmit = (event) => {
+  const handleAccessSubmit = async (event) => {
     event.preventDefault();
-    setPreviewReady(false);
-    if (studentStep === 1) {
-      setStudentStep(2);
-      window.requestAnimationFrame(() => firstProfileField.current?.focus());
-      return;
+    setFeedback("");
+    setBusy(true);
+    try {
+      if (studentStep === 1) {
+        const error = await onSendOtp(studentEmail);
+        if (error) throw error;
+        setStudentStep(2);
+        setFeedback("Te enviamos un código de seis dígitos. Revisa tu bandeja de entrada y spam.");
+      } else {
+        const error = await onVerifyOtp(studentEmail, studentToken);
+        if (error) throw error;
+        setFeedback("Correo verificado. Comprobando tu registro escolar…");
+      }
+    } catch (error) {
+      setFeedback(error?.message || "No se pudo completar el acceso. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
     }
-    setPreviewReady(true);
   };
+
+  const handleRegistrationSubmit = async (event) => {
+    event.preventDefault();
+    setFeedback("");
+    setBusy(true);
+    try {
+      const { error } = await onSubmitRegistration({ firstName, lastName, groupName: studentGroup });
+      if (error) throw error;
+      setFeedback("Tu solicitud fue enviada. La administración debe validar tus datos antes de habilitar el voto.");
+    } catch (error) {
+      setFeedback(error?.message || "No se pudo enviar tu solicitud.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const isStaff = ["owner", "coowner", "admin"].includes(authRole);
 
   return (
     <>
     <section className="hero canyon-hero">
       <AnimatedBackdrop />
-
       <aside className="admin-access-entry rv" style={{ "--d": 120 }} aria-label="Acceso de administración">
-        <button type="button" onClick={() => onNavigate("admin")}>
-          Acceder como administrador
-        </button>
+        <button type="button" onClick={() => onNavigate("admin")}>Acceder como administrador</button>
       </aside>
 
       <div className="canyon-layout">
@@ -468,57 +687,114 @@ function Home({ onLogin, onNavigate }) {
             </div>
           </div>
           <div className="canyon-footerline rv" style={{ "--d": 520 }}>
-            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span>
-            <span>P.P.S. · 2027</span>
+            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span><span>P.P.S. · 2027</span>
           </div>
         </div>
 
-        <form className={studentStep === 2 ? "canyon-auth-card student-profile-card rv is-profile-step" : "canyon-auth-card student-profile-card rv"} style={{ "--d": 340 }} onSubmit={handleStudentSubmit}>
-          <div className="student-step-indicator" aria-label={`Paso ${studentStep} de 2`}>
-            <span className={studentStep >= 1 ? "is-active" : ""}>01</span><i className={studentStep >= 2 ? "is-active" : ""} /><span className={studentStep >= 2 ? "is-active" : ""}>02</span>
-            <small>{studentStep === 1 ? "ACCESO" : "IDENTIFICACIÓN"}</small>
+        <div className="canyon-auth-card student-profile-card rv" style={{ "--d": 340 }}>
+          <div className="student-step-indicator" aria-label="Estado de acceso">
+            <span className="is-active">01</span><i className={authUser ? "is-active" : ""} /><span className={authUser ? "is-active" : ""}>02</span>
+            <small>{authUser ? "CUENTA" : studentStep === 1 ? "ACCESO" : "VERIFICACIÓN"}</small>
           </div>
 
-          {studentStep === 1 ? (
+          {!authUser ? (
             <>
-              <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
-              <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
-              <p className="canyon-card-description">Comienza con tu correo electrónico. Luego completaremos tus datos escolares para identificar correctamente tu participación.</p>
-              <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
-                <GoogleMark /> Continuar con Google
-              </button>
-              <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
-              <label htmlFor="student-email">Correo electrónico</label>
-              <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" required />
-              <button className="canyon-email-submit" type="submit">Continuar <Icon name="arrow" size={17} /></button>
-              <p className="canyon-terms"><Icon name="lock" size={13} /> El registro se activará cuando se conecte la autenticación.</p>
+              {studentStep === 1 ? (
+                <>
+                  <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
+                  <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
+                  <p className="canyon-card-description">Accede con Google o recibe un código de verificación en cualquier correo electrónico válido.</p>
+                  <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
+                    <GoogleMark /> Continuar con Google
+                  </button>
+                  <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+                  <form onSubmit={handleAccessSubmit}>
+                    <label htmlFor="student-email">Correo electrónico</label>
+                    <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" required />
+                    <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código"} <Icon name="arrow" size={17} /></button>
+                  </form>
+                  <p className="canyon-terms"><Icon name="lock" size={13} /> El correo se verifica antes de solicitar la validación escolar.</p>
+                </>
+              ) : (
+                <>
+                  <span className="canyon-card-kicker">VERIFICACIÓN DE CORREO · PASO 2</span>
+                  <h2>Revisa tu<br /><span>bandeja de entrada.</span></h2>
+                  <p className="canyon-card-description">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
+                  <form onSubmit={handleAccessSubmit}>
+                    <label htmlFor="student-otp">Código de verificación</label>
+                    <input id="student-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" required />
+                    <button className="canyon-email-submit" type="submit" disabled={busy || studentToken.length !== 6}>{busy ? "Verificando…" : "Verificar código"} <Icon name="arrow" size={17} /></button>
+                  </form>
+                  <button className="text-button" type="button" onClick={() => { setStudentStep(1); setStudentToken(""); setFeedback(""); }}>Cambiar correo</button>
+                </>
+              )}
+            </>
+          ) : !authReady ? (
+            <>
+              <span className="canyon-card-kicker">CUENTA VERIFICADA</span>
+              <h2>Comprobando<br /><span>tu identificación.</span></h2>
+              <p className="canyon-card-description">Estamos consultando tus permisos y tu registro escolar.</p>
+            </>
+          ) : isStaff ? (
+            <>
+              <span className="canyon-card-kicker">ACCESO ADMINISTRATIVO</span>
+              <h2>Sesión<br /><span>verificada.</span></h2>
+              <p className="canyon-card-description">{authUser.email} · {authRole}</p>
+              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("admin")}>Ir a administración <Icon name="arrow" size={17} /></button>
+              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
+            </>
+          ) : participant?.is_active ? (
+            <>
+              <span className="canyon-card-kicker">IDENTIDAD ESCOLAR VALIDADA</span>
+              <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
+              <p className="canyon-card-description">{participant.last_name} · {participant.group_name}</p>
+              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones")}>Ver votaciones <Icon name="arrow" size={17} /></button>
+              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
+            </>
+          ) : registration?.status === "pending" ? (
+            <>
+              <span className="canyon-card-kicker">SOLICITUD RECIBIDA</span>
+              <h2>Estamos validando<br /><span>tu identificación.</span></h2>
+              <p className="canyon-card-description">Tu solicitud está pendiente de revisión. Podrás votar cuando la administración confirme tus datos.</p>
+              <p className="student-email-chip"><Icon name="mail" size={15} /><span>{authUser.email}</span></p>
+              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
+            </>
+          ) : registration?.status === "rejected" ? (
+            <>
+              <span className="canyon-card-kicker">VALIDACIÓN NO COMPLETADA</span>
+              <h2>Contacta con<br /><span>la administración.</span></h2>
+              <p className="canyon-card-description">No fue posible validar esta solicitud. Solicita ayuda al equipo de la promoción.</p>
+              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : (
             <>
               <span className="canyon-card-kicker">IDENTIFICACIÓN ESCOLAR · PASO 2</span>
               <h2>Completa tus<br /><span>datos de estudiante.</span></h2>
-              <p className="canyon-card-description">Estos datos permitirán organizar la participación por grupo y evitar confusiones entre estudiantes.</p>
-              <div className="student-email-chip"><Icon name="mail" size={15} /><span>{studentEmail}</span><button type="button" onClick={() => { setStudentStep(1); setPreviewReady(false); }}>Cambiar</button></div>
-              <div className="student-fields-grid">
-                <div className="student-field">
-                  <label htmlFor="student-first-name">Nombre</label>
-                  <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => { setFirstName(event.target.value); setPreviewReady(false); }} placeholder="Tu nombre" autoComplete="given-name" maxLength={70} required />
+              <p className="canyon-card-description">Tu correo está verificado. Envía tus datos para que la administración confirme que perteneces a la Promoción 2027.</p>
+              <form onSubmit={handleRegistrationSubmit}>
+                <div className="student-fields-grid">
+                  <div className="student-field">
+                    <label htmlFor="student-first-name">Nombre</label>
+                    <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Tu nombre" autoComplete="given-name" maxLength={70} required />
+                  </div>
+                  <div className="student-field">
+                    <label htmlFor="student-last-name">Apellido</label>
+                    <input id="student-last-name" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Tu apellido" autoComplete="family-name" maxLength={70} required />
+                  </div>
+                  <div className="student-field student-group-field">
+                    <label htmlFor="student-group">Grupo</label>
+                    <input id="student-group" type="text" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value.toUpperCase())} placeholder="Ej. 12° A" autoComplete="off" maxLength={12} required />
+                  </div>
                 </div>
-                <div className="student-field">
-                  <label htmlFor="student-last-name">Apellido</label>
-                  <input id="student-last-name" type="text" value={lastName} onChange={(event) => { setLastName(event.target.value); setPreviewReady(false); }} placeholder="Tu apellido" autoComplete="family-name" maxLength={70} required />
-                </div>
-                <div className="student-field student-group-field">
-                  <label htmlFor="student-group">Grupo</label>
-                  <input id="student-group" type="text" value={studentGroup} onChange={(event) => { setStudentGroup(event.target.value.toUpperCase()); setPreviewReady(false); }} placeholder="Ej. 12° A" autoComplete="off" maxLength={12} required />
-                </div>
-              </div>
-              <button className="canyon-email-submit" type="submit">Revisar identificación <Icon name="arrow" size={17} /></button>
-              {previewReady && <p className="student-preview-confirmation"><Icon name="check" size={15} /> Identificación lista en esta vista previa. El registro se activará al conectar el sistema.</p>}
-              <p className="canyon-terms"><Icon name="lock" size={13} /> Los datos no se envían ni se guardan hasta habilitar el registro.</p>
+                <button className="canyon-email-submit" type="submit" disabled={busy}>{busy ? "Enviando…" : "Enviar para validación"} <Icon name="arrow" size={17} /></button>
+              </form>
+              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           )}
-        </form>
+
+          {feedback && <p className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role="status">{feedback}</p>}
+          {!configured && !authUser && <p className="canyon-terms"><Icon name="lock" size={13} /> La autenticación espera la configuración de las variables de Supabase.</p>}
+        </div>
       </div>
     </section>
 
@@ -529,28 +805,20 @@ function Home({ onLogin, onNavigate }) {
           <h2 id="purpose-title">Un espacio para <em>decidir en comunidad.</em></h2>
           <p>Esta plataforma reúne las propuestas y votaciones de la Promoción 2027 del Pedro Pablo Sánchez. Su propósito es que los estudiantes puedan informarse, participar y conocer los resultados de las decisiones que construyen como generación.</p>
         </div>
-
         <div className="public-purpose-grid">
           <article className="public-purpose-card">
-            <span className="public-purpose-card-index">01 / PROPUESTAS</span>
-            <span className="public-purpose-card-icon"><Icon name="vote" size={22} /></span>
-            <h3>Ideas sobre la mesa.</h3>
-            <p>El equipo autorizado reúne y añade las propuestas que podrán ser consideradas por la promoción.</p>
+            <span className="public-purpose-card-index">01 / PROPUESTAS</span><span className="public-purpose-card-icon"><Icon name="vote" size={22} /></span>
+            <h3>Ideas sobre la mesa.</h3><p>El equipo autorizado reúne y añade las propuestas que podrán ser consideradas por la promoción.</p>
           </article>
           <article className="public-purpose-card">
-            <span className="public-purpose-card-index">02 / PARTICIPACIÓN</span>
-            <span className="public-purpose-card-icon"><Icon name="users" size={22} /></span>
-            <h3>Una voz por estudiante.</h3>
-            <p>Los estudiantes podrán conocer las opciones y participar en las votaciones habilitadas mediante su identificación escolar.</p>
+            <span className="public-purpose-card-index">02 / PARTICIPACIÓN</span><span className="public-purpose-card-icon"><Icon name="users" size={22} /></span>
+            <h3>Una voz por estudiante.</h3><p>Los estudiantes podrán conocer las opciones y participar en las votaciones habilitadas mediante su identificación escolar.</p>
           </article>
           <article className="public-purpose-card">
-            <span className="public-purpose-card-index">03 / TRANSPARENCIA</span>
-            <span className="public-purpose-card-icon"><Icon name="chart" size={22} /></span>
-            <h3>Resultados a la vista.</h3>
-            <p>Cuando se publiquen, los resultados estarán disponibles para que toda la comunidad pueda consultarlos.</p>
+            <span className="public-purpose-card-index">03 / TRANSPARENCIA</span><span className="public-purpose-card-icon"><Icon name="chart" size={22} /></span>
+            <h3>Resultados a la vista.</h3><p>Cuando se publiquen, los resultados estarán disponibles para que toda la comunidad pueda consultarlos.</p>
           </article>
         </div>
-
         <div className="public-purpose-actions">
           <p><strong>Participar también es construir nuestra promoción.</strong><span>Infórmate, conoce las propuestas y mantente al tanto de cada votación.</span></p>
           <div className="public-purpose-links">
