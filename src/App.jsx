@@ -1403,36 +1403,32 @@ function ResultsPage({ onNavigate }) {
     ...category,
     count: results.filter((proposal) => proposal.category === category.id).length,
   }));
-  const jumpToCategory = (categoryId) => {
-    setActiveCategory(categoryId);
-    document.getElementById(`results-category-${categoryId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  useEffect(() => {
-    if (loading || loadError || !("IntersectionObserver" in window)) return undefined;
-    const sections = PROPOSAL_CATEGORIES
-      .map((category) => document.getElementById(`results-category-${category.id}`))
-      .filter(Boolean);
-    if (!sections.length) return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target.dataset.category) setActiveCategory(visible[0].target.dataset.category);
-    }, { rootMargin: "-22% 0px -62% 0px", threshold: 0 });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [loading, loadError, results.length]);
+  const currentCategory = PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory) ?? PROPOSAL_CATEGORIES[0];
+  const categoryResults = results.filter((proposal) => proposal.category === currentCategory.id);
+  const categoryTotal = categoryResults.reduce((sum, proposal) => sum + proposal.totalVotes, 0);
+  const highestCount = Math.max(0, ...categoryResults.map((proposal) => proposal.totalVotes));
+  const leaders = categoryResults.filter((proposal) => proposal.totalVotes === highestCount);
 
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
       <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-      <SectionHeading
-        eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
-        title={<>Resultados<br /><em>publicados.</em></>}
-        description="Cada cifra corresponde a una propuesta individual. Las propuestas se comparan dentro de su categoría; solo se muestran los resultados que la administración ha publicado oficialmente."
-      />
-      {!loading && !loadError && <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} purpose="resultados"/>}
+      <div className="pps-results-hero">
+        <SectionHeading
+          eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
+          title={<>Resultados<br /><em>publicados.</em></>}
+          description="Cada cifra corresponde a una propuesta individual. Las propuestas se comparan dentro de su categoría; solo se muestran los resultados que la administración ha publicado oficialmente."
+        />
+        <div className="pps-results-hero-number" aria-label="Promoción 2027">
+          <span className="pps-results-hero-number-kicker">PROMOCIÓN</span>
+          <strong>27</strong>
+          <span className="pps-results-hero-number-rule"><i/> P.P.S. <i/></span>
+          <span className="pps-results-hero-number-year">DOS MIL VEINTISIETE · LA CHORRERA</span>
+        </div>
+      </div>
+
+      {!loading && !loadError && (
+        <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={setActiveCategory} purpose="resultados"/>
+      )}
 
       {loading ? (
         <div className="content-panel public-loading" role="status">Cargando resultados publicados…</div>
@@ -1442,60 +1438,59 @@ function ResultsPage({ onNavigate }) {
           <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
         </div>
       ) : (
-        <div className="public-category-stack">
-          {PROPOSAL_CATEGORIES.map((category) => {
-            const categoryResults = results.filter((proposal) => proposal.category === category.id);
-            const categoryTotal = categoryResults.reduce((sum, proposal) => sum + proposal.totalVotes, 0);
-            const highestCount = Math.max(0, ...categoryResults.map((proposal) => proposal.totalVotes));
-            const leaders = categoryResults.filter((proposal) => proposal.totalVotes === highestCount);
-            return (
-              <section id={`results-category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id} public-results-category`} key={category.id} tabIndex={-1}>
-                <div className="public-category-heading">
-                  <div className="pps-category-heading-main">
-                    <CategoryArtwork category={category.id}/>
-                    <div><span>{category.eyebrow} · RESULTADOS OFICIALES</span><h2>{category.label}</h2><p>Comparación de votos entre las propuestas publicadas de esta categoría.</p></div>
-                  </div>
-                  <strong>{categoryTotal.toLocaleString("es-PA")} <small>votos</small></strong>
-                </div>
-                {categoryResults.length ? <>
-                {categoryResults.length > 1 && highestCount > 0 && (
-                  <p className="public-category-insight">
-                    {leaders.length > 1
-                      ? `Empate en el mayor recuento publicado: ${leaders.map((proposal) => proposal.title).join(" · ")}.`
-                      : `Mayor recuento entre las propuestas publicadas: ${leaders[0].title}.`}
-                  </p>
-                )}
-                <div className="public-proposal-grid">
-                  {categoryResults.map((proposal) => {
-                    const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
-                    return (
-                      <article className={`public-proposal-card public-proposal-${category.id}`} key={proposal.id}>
-                        {category.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
-                        <div className="public-proposal-content">
-                          <div className="public-proposal-topline"><span className="public-proposal-label">{category.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>
-                          <h2>{proposal.title}</h2>
-                          {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
-                          <div className="public-result-total"><strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong><span>{proposal.totalVotes === 1 ? "voto recibido" : "votos recibidos"}</span></div>
-                          <div className="public-result-option">
-                            <div className="public-result-label"><strong>Porcentaje de los votos de esta categoría</strong><span>{percentage}%</span></div>
-                            <div className="public-result-track" role="progressbar" aria-label={`Porcentaje de los votos de esta categoría para ${proposal.title}: ${proposal.totalVotes} de ${categoryTotal} votos`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}><span style={{ width: `${percentage}%` }}/></div>
-                          </div>
-                          <p className="public-result-denominator">{proposal.totalVotes.toLocaleString("es-PA")} de {categoryTotal.toLocaleString("es-PA")} votos publicados en esta categoría.</p>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-                </> : <CategoryEmpty category={category} isResults/>}
-              </section>
-            );
-          })}
-        </div>
+        <section
+          id={`results-category-${currentCategory.id}`}
+          data-category={currentCategory.id}
+          className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category`}
+          aria-labelledby="pps-results-category-title"
+          aria-live="polite"
+        >
+          <div className="public-category-heading">
+            <div className="pps-category-heading-main">
+              <CategoryArtwork category={currentCategory.id}/>
+              <div>
+                <span>{currentCategory.eyebrow} · RESULTADOS OFICIALES</span>
+                <h2 id="pps-results-category-title">{currentCategory.label}</h2>
+                <p>Comparación de votos entre las propuestas publicadas de esta categoría.</p>
+              </div>
+            </div>
+            <strong>{categoryTotal.toLocaleString("es-PA")} <small>votos</small></strong>
+          </div>
+          {categoryResults.length ? <>
+            {categoryResults.length > 1 && highestCount > 0 && (
+              <p className="public-category-insight">
+                {leaders.length > 1
+                  ? `Empate en el mayor recuento publicado: ${leaders.map((proposal) => proposal.title).join(" · ")}.`
+                  : `Mayor recuento entre las propuestas publicadas: ${leaders[0].title}.`}
+              </p>
+            )}
+            <div className="public-proposal-grid">
+              {categoryResults.map((proposal) => {
+                const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
+                return (
+                  <article className={`public-proposal-card public-proposal-${currentCategory.id}`} key={proposal.id}>
+                    {currentCategory.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
+                    <div className="public-proposal-content">
+                      <div className="public-proposal-topline"><span className="public-proposal-label">{currentCategory.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>
+                      <h2>{proposal.title}</h2>
+                      {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
+                      <div className="public-result-total"><strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong><span>{proposal.totalVotes === 1 ? "voto recibido" : "votos recibidos"}</span></div>
+                      <div className="public-result-option">
+                        <div className="public-result-label"><strong>Porcentaje de los votos de esta categoría</strong><span>{percentage}%</span></div>
+                        <div className="public-result-track" role="progressbar" aria-label={`Porcentaje de los votos de esta categoría para ${proposal.title}: ${proposal.totalVotes} de ${categoryTotal} votos`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}><span style={{ width: `${percentage}%` }}/></div>
+                      </div>
+                      <p className="public-result-denominator">{proposal.totalVotes.toLocaleString("es-PA")} de {categoryTotal.toLocaleString("es-PA")} votos publicados en esta categoría.</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </> : <CategoryEmpty category={currentCategory} isResults/>}
+        </section>
       )}
     </section>
   );
 }
-
 function AdminPage({
   onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp, onSignOut, onClearAuthError,
   authError, configured, authUser, authRole, authReady
