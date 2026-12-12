@@ -630,3 +630,13 @@
   text-overflow:clip;
   white-space:normal;
 }
+
+
+@media(max-width:760px){
+  .pps-audit-heading{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .pps-audit-heading>div{width:100%}
+  .pps-audit-heading>button{align-self:flex-start}
+}
