@@ -210,10 +210,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [participantFilter, setParticipantFilter] = useState("all");
   const [requestFilter, setRequestFilter] = useState("pending");
   const [proposalFilter, setProposalFilter] = useState("all");
+  const [proposalCategoryFilter, setProposalCategoryFilter] = useState("all");
   const [selectedChartProposal, setSelectedChartProposal] = useState("");
   const [participantDraft, setParticipantDraft] = useState({ first_name: "", last_name: "", email: "", group_name: "" });
   const [participantEditor, setParticipantEditor] = useState(null);
-  const [proposalDraft, setProposalDraft] = useState({ title: "", description: "", options: "", starts_at: "", ends_at: "" });
+  const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
   const [inviteDraft, setInviteDraft] = useState({ email: "", role: isOwner ? "admin" : "admin" });
 
@@ -223,7 +224,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const baseQueries = await Promise.all([
       supabase.from("participants").select("id, email, first_name, last_name, group_name, user_id, is_active, created_at").order("created_at", { ascending: false }),
       supabase.from("registration_requests").select("user_id, email, first_name, last_name, group_name, status, created_at, reviewed_at, reviewed_by").order("created_at", { ascending: false }),
-      supabase.from("voting_proposals").select("id, title, description, status, starts_at, ends_at, results_published, created_by, created_at, updated_at").order("created_at", { ascending: false }),
+      supabase.from("voting_proposals").select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at").order("created_at", { ascending: false }),
       supabase.from("voting_options").select("id, proposal_id, label, description, sort_order, created_by, created_at").order("sort_order", { ascending: true }),
     ]);
 
@@ -335,7 +336,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     return queryMatches && statusMatches;
   });
   const shownRequests = data.requests.filter((row) => requestFilter === "all" || row.status === requestFilter);
-  const shownProposals = data.proposals.filter((row) => proposalFilter === "all" || row.status === proposalFilter);
+  const shownProposals = data.proposals.filter((row) =>
+    (proposalFilter === "all" || row.status === proposalFilter) &&
+    (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
+  );
   const roleByUser = new Map(data.roles.map((row) => [row.user_id, row]));
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
@@ -346,12 +350,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Fecha de solicitud", "Fecha de revisión"],
     data.requests.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.status, dateLabel(row.created_at, true), dateLabel(row.reviewed_at, true)]));
   const exportProposals = () => downloadCsv("pps-propuestas.csv",
-    ["Propuesta", "Descripción", "Estado", "Opciones", "Inicio", "Cierre", "Resultados públicos"],
+    ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
     data.proposals.map((proposal) => [
+      proposal.category || "libre",
       proposal.title,
       proposal.description,
+      proposal.image_url || "",
       proposal.status,
-      data.options.filter((option) => option.proposal_id === proposal.id).map((option) => option.label).join(" | "),
+      data.votes.filter((vote) => vote.proposal_id === proposal.id).length,
       dateLabel(proposal.starts_at, true),
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
@@ -362,31 +368,27 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const optionsById = new Map(data.options.map((row) => [row.id, row]));
     const proposalsById = new Map(data.proposals.map((row) => [row.id, row]));
     downloadCsv("pps-votos-y-resultados.csv",
-      ["Propuesta", "Opción", "Nombre", "Apellido", "Correo", "Grupo", "Fecha del voto"],
+      ["Categoría", "Propuesta individual", "Nombre", "Apellido", "Correo", "Grupo", "Fecha del voto"],
       data.votes.map((vote) => {
         const participant = participantsByUser.get(vote.user_id) || {};
-        return [proposalsById.get(vote.proposal_id)?.title || "", optionsById.get(vote.option_id)?.label || "", participant.first_name || "", participant.last_name || "", participant.email || "", participant.group_name || "", dateLabel(vote.created_at, true)];
+        const proposal = proposalsById.get(vote.proposal_id) || {};
+        return [proposal.category || "libre", proposal.title || "", participant.first_name || "", participant.last_name || "", participant.email || "", participant.group_name || "", dateLabel(vote.created_at, true)];
       }));
   };
   const exportResults = () => {
     if (!isOwner) return;
-    const rows = [];
-    data.proposals.forEach((proposal) => {
-      const options = data.options.filter((option) => option.proposal_id === proposal.id);
+    const rows = data.proposals.map((proposal) => {
       const total = data.votes.filter((vote) => vote.proposal_id === proposal.id).length;
-      options.forEach((option) => {
-        const count = data.votes.filter((vote) => vote.option_id === option.id).length;
-        rows.push([
-          proposal.title,
-          option.label,
-          count,
-          total ? Math.round((count / total) * 100) : 0,
-          total,
-          proposal.results_published ? "Publicado" : "Privado",
-        ]);
-      });
+      return [
+        proposal.category || "libre",
+        proposal.title,
+        proposal.description,
+        total,
+        proposal.status,
+        proposal.results_published ? "Publicado" : "Privado",
+      ];
     });
-    downloadCsv("pps-resultados-por-opcion.csv", ["Propuesta", "Opción", "Votos", "Porcentaje", "Total de votos", "Visibilidad"], rows);
+    downloadCsv("pps-resultados-por-propuesta.csv", ["Categoría", "Propuesta", "Descripción", "Votos", "Estado", "Visibilidad"], rows);
   };
 
   const addParticipant = async (event) => {
@@ -468,119 +470,143 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { notify("success", "Participante eliminado."); refreshAll(true); }
   };
 
+  const selectProposalImage = (event, setter) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      notify("error", "Usa una imagen JPG, PNG o WebP.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notify("error", "La imagen no puede superar los 5 MB.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setter((current) => ({ ...current, imageFile: file, imagePreview: String(reader.result || "") }));
+    reader.onerror = () => notify("error", "No se pudo leer la imagen seleccionada.");
+    reader.readAsDataURL(file);
+  };
+
+  const uploadProposalImage = async (file) => {
+    if (!file) return null;
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[file.type];
+    const path = `proposals/${authUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+    const { error } = await supabase.storage.from("proposal-images").upload(path, file, { cacheControl: "3600", upsert: false });
+    if (error) throw error;
+    const { data: publicData } = supabase.storage.from("proposal-images").getPublicUrl(path);
+    return { path, url: publicData.publicUrl };
+  };
+
   const addProposal = async (event) => {
     event.preventDefault();
-    const optionLabels = proposalDraft.options.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
-    if (!proposalDraft.title.trim() || optionLabels.length < 2) {
-      notify("error", "Cada propuesta necesita un título y al menos dos opciones.");
+    if (!proposalDraft.title.trim()) {
+      notify("error", "Escribe el nombre o título de la propuesta.");
       return;
     }
     if (proposalDraft.starts_at && proposalDraft.ends_at && new Date(proposalDraft.ends_at) <= new Date(proposalDraft.starts_at)) {
       notify("error", "La fecha de cierre debe ser posterior a la fecha de apertura.");
       return;
     }
+
     setBusy(true);
-    const { data: inserted, error } = await supabase.from("voting_proposals").insert({
-      title: proposalDraft.title.trim(),
-      description: proposalDraft.description.trim(),
-      status: "draft",
-      starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
-      ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
-      results_published: false,
-      created_by: authUser.id,
-    }).select("id").single();
-    if (error || !inserted) {
-      setBusy(false);
+    let uploadedImage = null;
+    try {
+      if (proposalDraft.category === "prenda" && proposalDraft.imageFile) {
+        uploadedImage = await uploadProposalImage(proposalDraft.imageFile);
+      }
+      const { data: inserted, error } = await supabase.from("voting_proposals").insert({
+        title: proposalDraft.title.trim(),
+        description: proposalDraft.description.trim(),
+        category: proposalDraft.category,
+        image_url: uploadedImage?.url || null,
+        status: "draft",
+        starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
+        ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
+        results_published: false,
+        created_by: authUser.id,
+      }).select("id").single();
+      if (error || !inserted) throw error || new Error("No se pudo crear la propuesta.");
+
+      // Una opción técnica mantiene el esquema de votos existente; visualmente la ficha es la propuesta completa.
+      const { error: optionError } = await supabase.from("voting_options").insert({
+        proposal_id: inserted.id,
+        label: "Voto por esta propuesta",
+        description: "",
+        sort_order: 0,
+        created_by: authUser.id,
+      });
+      if (optionError) {
+        notify("error", "La propuesta quedó guardada, pero no se pudo preparar el registro de voto: " + optionError.message);
+      } else {
+        setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
+        notify("success", "Propuesta individual guardada como borrador. El propietario puede abrirla cuando esté lista.");
+      }
+    } catch (error) {
+      if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
       notify("error", error?.message || "No se pudo crear la propuesta.");
-      return;
+    } finally {
+      setBusy(false);
+      refreshAll(true);
     }
-    const { error: optionsError } = await supabase.from("voting_options").insert(optionLabels.map((label, index) => ({
-      proposal_id: inserted.id, label, description: "", sort_order: index, created_by: authUser.id,
-    })));
-    setBusy(false);
-    if (optionsError) notify("error", "La propuesta se creó, pero faltaron opciones: " + optionsError.message);
-    else {
-      setProposalDraft({ title: "", description: "", options: "", starts_at: "", ends_at: "" });
-      notify("success", "Propuesta creada como borrador. El propietario puede publicarla cuando esté lista.");
-    }
-    refreshAll(true);
   };
 
   const editProposal = (proposal) => {
     setProposalEditor({
       ...proposal,
+      category: proposal.category || "libre",
       starts_at: dateTimeInput(proposal.starts_at),
       ends_at: dateTimeInput(proposal.ends_at),
-      options: data.options.filter((option) => option.proposal_id === proposal.id).map((option) => ({ ...option })),
+      imageFile: null,
+      imagePreview: proposal.image_url || "",
     });
   };
+
   const updateProposal = async (event) => {
     event.preventDefault();
     if (!isOwner || !proposalEditor) return;
+    if (!proposalEditor.title.trim()) {
+      notify("error", "El título de la propuesta no puede quedar vacío.");
+      return;
+    }
     if (proposalEditor.starts_at && proposalEditor.ends_at && new Date(proposalEditor.ends_at) <= new Date(proposalEditor.starts_at)) {
       notify("error", "La fecha de cierre debe ser posterior a la apertura.");
       return;
     }
-    const optionLabels = proposalEditor.options.map((option) => option.label.trim()).filter(Boolean);
-    if (optionLabels.length < 2) {
-      notify("error", "Una votación debe conservar al menos dos opciones.");
-      return;
-    }
     setBusy(true);
-    const { error: proposalError } = await supabase.from("voting_proposals").update({
-      title: proposalEditor.title.trim(),
-      description: proposalEditor.description.trim(),
-      starts_at: proposalEditor.starts_at ? new Date(proposalEditor.starts_at).toISOString() : null,
-      ends_at: proposalEditor.ends_at ? new Date(proposalEditor.ends_at).toISOString() : null,
-    }).eq("id", proposalEditor.id);
-    if (proposalError) {
-      setBusy(false); notify("error", proposalError.message); return;
-    }
-
-    const existing = data.options.filter((option) => option.proposal_id === proposalEditor.id);
-    const retainedIds = proposalEditor.options.filter((option) => option.id).map((option) => option.id);
-    const removed = existing.filter((option) => !retainedIds.includes(option.id));
-    const containsVotes = removed.some((option) => data.votes.some((vote) => vote.option_id === option.id));
-    const changedVotedOption = proposalEditor.options.some((option) =>
-      option.id &&
-      data.votes.some((vote) => vote.option_id === option.id) &&
-      existing.find((original) => original.id === option.id)?.label !== option.label.trim()
-    );
-    if (containsVotes || changedVotedOption) {
-      setBusy(false);
-      notify("error", containsVotes
-        ? "No puedes eliminar una opción que ya tiene votos."
-        : "No puedes cambiar el texto de una opción que ya recibió votos; conserva la referencia del historial.");
-      return;
-    }
-    let optionError = null;
-    for (let index = 0; index < proposalEditor.options.length; index += 1) {
-      const option = proposalEditor.options[index];
-      if (!option.label.trim()) continue;
-      if (option.id) {
-        const result = await supabase.from("voting_options").update({ label: option.label.trim(), description: option.description || "", sort_order: index }).eq("id", option.id);
-        if (result.error) { optionError = result.error; break; }
-      } else {
-        const result = await supabase.from("voting_options").insert({ proposal_id: proposalEditor.id, label: option.label.trim(), description: option.description || "", sort_order: index, created_by: authUser.id });
-        if (result.error) { optionError = result.error; break; }
+    let uploadedImage = null;
+    try {
+      if (proposalEditor.category === "prenda" && proposalEditor.imageFile) {
+        uploadedImage = await uploadProposalImage(proposalEditor.imageFile);
       }
+      const patch = {
+        title: proposalEditor.title.trim(),
+        description: proposalEditor.description.trim(),
+        category: proposalEditor.category,
+        image_url: uploadedImage?.url || (proposalEditor.category === "prenda" ? proposalEditor.image_url || null : null),
+        starts_at: proposalEditor.starts_at ? new Date(proposalEditor.starts_at).toISOString() : null,
+        ends_at: proposalEditor.ends_at ? new Date(proposalEditor.ends_at).toISOString() : null,
+      };
+      const { error } = await supabase.from("voting_proposals").update(patch).eq("id", proposalEditor.id);
+      if (error) throw error;
+      notify("success", "Propuesta actualizada.");
+      setProposalEditor(null);
+      refreshAll(true);
+    } catch (error) {
+      if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+      notify("error", error?.message || "No se pudo actualizar la propuesta.");
+    } finally {
+      setBusy(false);
     }
-    if (!optionError && removed.length) {
-      const result = await supabase.from("voting_options").delete().in("id", removed.map((option) => option.id));
-      optionError = result.error;
-    }
-    setBusy(false);
-    if (optionError) notify("error", "La propuesta se actualizó, pero una opción no pudo guardarse: " + optionError.message);
-    else notify("success", "Propuesta y opciones actualizadas.");
-    setProposalEditor(null);
-    refreshAll(true);
   };
 
   const setProposalStatus = async (proposal, status) => {
     if (!isOwner) return;
     if (status === "open") {
       const optionCount = data.options.filter((option) => option.proposal_id === proposal.id).length;
-      if (optionCount < 2) { notify("error", "Añade al menos dos opciones antes de abrir esta votación."); return; }
+      if (optionCount < 1) { notify("error", "Esta propuesta todavía no tiene habilitado su registro de voto."); return; }
       if (proposal.ends_at && new Date(proposal.ends_at) <= new Date()) { notify("error", "La fecha de cierre ya pasó. Ajusta las fechas antes de abrirla."); return; }
       if (!window.confirm("¿Abrir la votación «" + proposal.title + "»? Los participantes elegibles podrán votar.")) return;
     }
@@ -829,31 +855,91 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderProposals = () => (
     <>
       <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">NUEVA PROPUESTA</span><h2>Preparar una votación</h2><p>Las propuestas se crean como borradores. Solo el propietario puede abrirlas al público.</p></div><span className="pps-panel-mark"><Glyph name="layers"/></span></div>
+        <div className="pps-panel-heading">
+          <div>
+            <span className="pps-overline">NUEVA PROPUESTA</span>
+            <h2>Crear una propuesta</h2>
+            <p>Elige una categoría y prepara una ficha individual. Cada ficha tendrá su propio conteo de votos.</p>
+          </div>
+          <span className="pps-panel-mark"><Glyph name="layers"/></span>
+        </div>
         <form className="pps-proposal-form" onSubmit={addProposal}>
+          <div className="pps-category-choice" role="group" aria-label="Categoría de la propuesta">
+            <button type="button" className={proposalDraft.category === "prenda" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "prenda", imageFile: null, imagePreview: "" })}>
+              <span>01</span><strong>Prenda</strong><small>Diseños y vestuario</small>
+            </button>
+            <button type="button" className={proposalDraft.category === "nombre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "nombre", imageFile: null, imagePreview: "" })}>
+              <span>02</span><strong>Nombre</strong><small>Identidad y conceptos</small>
+            </button>
+            <button type="button" className={proposalDraft.category === "libre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "libre", imageFile: null, imagePreview: "" })}>
+              <span>03</span><strong>Libre</strong><small>Otras ideas</small>
+            </button>
+          </div>
+
           <div className="pps-form-grid">
-            <label className="pps-span-two">Título de la propuesta<input required maxLength={140} value={proposalDraft.title} onChange={(event) => setProposalDraft({ ...proposalDraft, title: event.target.value })} placeholder="Ej. Diseño de la camiseta de promoción"/></label>
-            <label className="pps-span-two">Descripción<textarea rows={3} maxLength={1200} value={proposalDraft.description} onChange={(event) => setProposalDraft({ ...proposalDraft, description: event.target.value })} placeholder="Contexto y detalles para que los estudiantes puedan decidir."/></label>
+            <label className="pps-span-two">
+              {proposalDraft.category === "prenda" ? "Nombre de la prenda" : proposalDraft.category === "nombre" ? "Nombre propuesto" : "Título de la idea"}
+              <input required maxLength={140} value={proposalDraft.title} onChange={(event) => setProposalDraft({ ...proposalDraft, title: event.target.value })} placeholder={proposalDraft.category === "prenda" ? "Ej. Hoodie oficial de la promoción" : proposalDraft.category === "nombre" ? "Ej. Generación Áurea" : "Ej. Mural de recuerdos de 12°"}/>
+            </label>
+            <label className="pps-span-two">
+              {proposalDraft.category === "prenda" ? "Detalles del diseño" : proposalDraft.category === "nombre" ? "¿Qué representa este nombre?" : "Explica la propuesta"}
+              <textarea rows={3} maxLength={1200} value={proposalDraft.description} onChange={(event) => setProposalDraft({ ...proposalDraft, description: event.target.value })} placeholder={proposalDraft.category === "prenda" ? "Describe colores, estilo, material o detalles importantes." : proposalDraft.category === "nombre" ? "Cuenta el significado o la razón de esta sugerencia." : "Describe cómo funcionaría y por qué sería valiosa para la promoción."}/>
+            </label>
+
+            {proposalDraft.category === "prenda" && (
+              <div className="pps-image-field pps-span-two">
+                <div><strong>Imagen de referencia</strong><small>Opcional · JPG, PNG o WebP · máximo 5 MB</small></div>
+                <label className="pps-image-picker">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectProposalImage(event, setProposalDraft)}/>
+                  <span><Glyph name="image" size={19}/><strong>{proposalDraft.imageFile ? "Cambiar imagen" : "Añadir imagen"}</strong><small>Selecciona una imagen del diseño</small></span>
+                </label>
+                {proposalDraft.imagePreview && <img className="pps-image-preview" src={proposalDraft.imagePreview} alt="Vista previa de la propuesta"/>}
+              </div>
+            )}
+
             <label>Inicio previsto<input type="datetime-local" value={proposalDraft.starts_at} onChange={(event) => setProposalDraft({ ...proposalDraft, starts_at: event.target.value })}/></label>
             <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
-            <label className="pps-span-two">Opciones <small>Una opción por línea · mínimo dos</small><textarea rows={4} required value={proposalDraft.options} onChange={(event) => setProposalDraft({ ...proposalDraft, options: event.target.value })} placeholder={"Opción A\nOpción B\nOpción C"}/></label>
           </div>
-          <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar como borrador</button></div>
+          <div className="pps-proposal-form-foot">
+            <p><Glyph name="info" size={14}/> Los estudiantes podrán votar una vez por esta propuesta, sin elegir entre opciones.</p>
+            <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar propuesta</button>
+          </div>
         </form>
       </section>
+
       <section className="pps-panel">
-        <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas y votaciones <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Control total de publicación, calendario, opciones y cierre." : "Puedes crear propuestas. Las existentes no se pueden modificar desde tu cuenta."}</p></div>
-          <div className="pps-toolbar-actions"><button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
-            <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)}><option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option></select>
+        <div className="pps-panel-heading pps-panel-heading-wrap">
+          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Control total de publicación, calendario y cierre." : "Puedes añadir propuestas; las existentes permanecen en solo lectura."}</p></div>
+          <div className="pps-toolbar-actions">
+            <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
+            <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
+              <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
+            </select>
+            <select value={proposalFilter} onChange={(event) => setProposalFilter(event.target.value)} aria-label="Filtrar por estado">
+              <option value="all">Todos los estados</option><option value="draft">Borrador</option><option value="open">Abierta</option><option value="closed">Cerrada</option>
+            </select>
           </div>
         </div>
         <div className="pps-proposal-list">
           {shownProposals.map((proposal) => {
-            const proposalOptions = data.options.filter((option) => option.proposal_id === proposal.id);
             const proposalVotes = metrics.filter((vote) => vote.proposal_id === proposal.id).reduce((sum, vote) => sum + vote.quantity, 0);
+            const categoryLabel = proposal.category === "prenda" ? "Prenda" : proposal.category === "nombre" ? "Nombre" : "Libre";
             return (
               <article className="pps-proposal-row" key={proposal.id}>
-                <div className="pps-proposal-row-main"><div className="pps-proposal-row-heading"><span className={proposal.status === "open" ? "pps-status is-active" : proposal.status === "closed" ? "pps-status is-muted" : "pps-status is-draft"}><i/>{proposal.status === "open" ? "Abierta" : proposal.status === "closed" ? "Cerrada" : "Borrador"}</span>{proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}</div><h3>{proposal.title}</h3>{proposal.description && <p>{proposal.description}</p>}<div className="pps-proposal-meta"><span><Glyph name="vote" size={13}/>{proposalOptions.length} opciones</span><span><Glyph name="chart" size={13}/>{moneylessNumber(proposalVotes)} votos{!isOwner && proposal.status !== "draft" ? " publicados" : ""}</span><span><Glyph name="calendar" size={13}/>{proposal.ends_at ? "Cierra " + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span></div></div>
+                <div className="pps-proposal-row-main">
+                  <div className="pps-proposal-row-heading">
+                    <span className={proposal.status === "open" ? "pps-status is-active" : proposal.status === "closed" ? "pps-status is-muted" : "pps-status is-draft"}><i/>{proposal.status === "open" ? "Abierta" : proposal.status === "closed" ? "Cerrada" : "Borrador"}</span>
+                    <span className={`pps-category-badge is-${proposal.category || "libre"}`}>{categoryLabel}</span>
+                    {proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}
+                  </div>
+                  {proposal.image_url && <img className="pps-proposal-thumb" src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/>}
+                  <h3>{proposal.title}</h3>
+                  {proposal.description && <p>{proposal.description}</p>}
+                  <div className="pps-proposal-meta">
+                    <span><Glyph name="vote" size={13}/>{moneylessNumber(proposalVotes)} votos en esta propuesta</span>
+                    <span><Glyph name="calendar" size={13}/>{proposal.ends_at ? "Cierra " + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span>
+                  </div>
+                </div>
                 <div className="pps-proposal-actions">
                   {isOwner ? <>
                     <button type="button" className="pps-secondary-button" onClick={() => editProposal(proposal)}><Glyph name="edit" size={14}/> Editar</button>
@@ -867,7 +953,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </article>
             );
           })}
-          {!shownProposals.length && <EmptyPanel title="Todavía no hay propuestas" text="Crea la primera propuesta para preparar una votación de la promoción."/>}
+          {!shownProposals.length && <EmptyPanel title="No hay propuestas en esta vista" text="Crea una propuesta en Prendas, Nombres o Ideas libres para preparar una nueva papeleta individual."/>}
         </div>
       </section>
     </>
@@ -1024,7 +1110,31 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
       {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}><label>Nombre<input required value={participantEditor.first_name} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label><label>Apellido<input required value={participantEditor.last_name} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label><label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label><label>Grupo<input required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value.toUpperCase() })}/></label><label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div></form></section></div>}
 
-      {proposalEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setProposalEditor(null)}><section className="pps-modal pps-proposal-modal" role="dialog" aria-modal="true" aria-labelledby="pps-proposal-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE PROPUESTA</span><h2 id="pps-proposal-edit-title">Editar votación</h2></div><button type="button" onClick={() => setProposalEditor(null)}><Glyph name="close"/></button></div><form className="pps-proposal-form" onSubmit={updateProposal}><div className="pps-form-grid"><label className="pps-span-two">Título<input required value={proposalEditor.title} onChange={(event) => setProposalEditor({ ...proposalEditor, title: event.target.value })}/></label><label className="pps-span-two">Descripción<textarea rows={3} value={proposalEditor.description} onChange={(event) => setProposalEditor({ ...proposalEditor, description: event.target.value })}/></label><label>Inicio<input type="datetime-local" value={proposalEditor.starts_at} onChange={(event) => setProposalEditor({ ...proposalEditor, starts_at: event.target.value })}/></label><label>Cierre<input type="datetime-local" value={proposalEditor.ends_at} onChange={(event) => setProposalEditor({ ...proposalEditor, ends_at: event.target.value })}/></label></div><div className="pps-modal-option-head"><strong>Opciones de respuesta</strong><button type="button" className="pps-secondary-button" onClick={() => setProposalEditor({ ...proposalEditor, options: [...proposalEditor.options, { label: "", description: "", sort_order: proposalEditor.options.length }] })}><Glyph name="plus" size={14}/> Añadir opción</button></div><div className="pps-edit-option-list">{proposalEditor.options.map((option, index) => <div key={option.id || "new-" + index}><input aria-label={"Opción " + (index + 1)} value={option.label} onChange={(event) => setProposalEditor({ ...proposalEditor, options: proposalEditor.options.map((item, itemIndex) => itemIndex === index ? { ...item, label: event.target.value } : item) })} placeholder={"Opción " + (index + 1)}/><button type="button" aria-label="Quitar opción" onClick={() => setProposalEditor({ ...proposalEditor, options: proposalEditor.options.filter((_, itemIndex) => itemIndex !== index) })}><Glyph name="trash" size={15}/></button></div>)}</div><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setProposalEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar propuesta</button></div></form></section></div>}
+      {proposalEditor && (
+        <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setProposalEditor(null)}>
+          <section className="pps-modal pps-proposal-modal" role="dialog" aria-modal="true" aria-labelledby="pps-proposal-edit-title">
+            <div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE PROPUESTA</span><h2 id="pps-proposal-edit-title">Editar propuesta</h2></div><button type="button" onClick={() => setProposalEditor(null)}><Glyph name="close"/></button></div>
+            <form className="pps-proposal-form" onSubmit={updateProposal}>
+              <div className="pps-form-grid">
+                <label>Categoría<select value={proposalEditor.category} onChange={(event) => setProposalEditor({ ...proposalEditor, category: event.target.value, imageFile: null, imagePreview: event.target.value === "prenda" ? proposalEditor.image_url || "" : "" })}><option value="prenda">Prenda</option><option value="nombre">Nombre</option><option value="libre">Libre</option></select></label>
+                <label className="pps-span-two">Título<input required value={proposalEditor.title} onChange={(event) => setProposalEditor({ ...proposalEditor, title: event.target.value })}/></label>
+                <label className="pps-span-two">Descripción<textarea rows={3} value={proposalEditor.description} onChange={(event) => setProposalEditor({ ...proposalEditor, description: event.target.value })}/></label>
+                {proposalEditor.category === "prenda" && (
+                  <div className="pps-image-field pps-span-two">
+                    <div><strong>Imagen de referencia</strong><small>JPG, PNG o WebP · máximo 5 MB</small></div>
+                    <label className="pps-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectProposalImage(event, setProposalEditor)}/><span><Glyph name="image" size={19}/><strong>{proposalEditor.imageFile ? "Cambiar imagen" : "Actualizar imagen"}</strong><small>Selecciona una imagen</small></span></label>
+                    {proposalEditor.imagePreview && <img className="pps-image-preview" src={proposalEditor.imagePreview} alt="Vista previa de la imagen"/>}
+                  </div>
+                )}
+                <label>Inicio<input type="datetime-local" value={proposalEditor.starts_at} onChange={(event) => setProposalEditor({ ...proposalEditor, starts_at: event.target.value })}/></label>
+                <label>Cierre<input type="datetime-local" value={proposalEditor.ends_at} onChange={(event) => setProposalEditor({ ...proposalEditor, ends_at: event.target.value })}/></label>
+              </div>
+              <p className="pps-edit-vote-note"><Glyph name="lock" size={14}/> El historial de votos se conserva; solo se actualizan los datos descriptivos de la propuesta.</p>
+              <div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setProposalEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar propuesta</button></div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
