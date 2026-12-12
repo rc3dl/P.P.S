@@ -132,8 +132,6 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
             elif candidate.get("digest")!=payload.get("candidate_artifact_digest"):
                 errors.append("evidence manifest candidate artifact digest differs from the approved digest")
             report=json.loads(archive.read(report_paths[0]).decode("utf-8"))
-            expected_candidate_name="pps-pages-candidate-"+run_number
-            candidate=next((a for a in artifacts if a.get("name")==expected_candidate_name and not a.get("expired",False)),None)
             if (report.get("schema")!=1 or report.get("status")!="verified" or
                 report.get("repository")!=REPO or report.get("commit_sha")!=payload.get("commit_sha") or
                 report.get("audit_run_id")!=run.get("id") or report.get("audit_run_attempt")!=run.get("run_attempt") or report.get("artifact_name")!=expected_candidate_name or

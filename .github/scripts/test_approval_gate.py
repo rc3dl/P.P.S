@@ -101,6 +101,11 @@ class ApprovalGateTests(unittest.TestCase):
                 target.writestr(item.filename,data)
         self.assertTrue(gate.validate_evidence_packet(self.payload,self.run,self.artifacts,stream.getvalue()))
 
+    def test_evidence_binds_candidate_id_when_multiple_attempt_artifacts_exist(self):
+        old={"id":54,"name":"pps-pages-candidate-9","expired":False,"digest":"sha256:"+"d"*64}
+        artifacts=[self.artifacts[0],old,self.artifacts[1]]
+        self.assertEqual([],gate.validate_evidence_packet(self.payload,self.run,artifacts,self.evidence_zip))
+
     def test_evidence_report_artifact_id_mismatch_blocks(self):
         stream=io.BytesIO()
         with zipfile.ZipFile(io.BytesIO(self.evidence_zip),"r") as source, zipfile.ZipFile(stream,"w") as target:
