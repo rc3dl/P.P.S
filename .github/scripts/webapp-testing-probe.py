@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import json
-import playwright
+from importlib.metadata import version
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -37,7 +37,7 @@ with sync_playwright() as p:
 result = {
     "skill": "webapp-testing",
     "status": "executed-and-passed",
-    "runtime": "Python Playwright " + getattr(playwright, "__version__", "version-unavailable") + " with headless Chromium",
+    "runtime": "Python Playwright " + version("playwright") + " with headless Chromium",
     "assertions": ["local page opened", "form labels resolved", "button interaction", "form fill and submit", "live result state", "no page exceptions"],
     "screenshot": str(out / "webapp-testing-probe.png"),
     "page_errors": errors
