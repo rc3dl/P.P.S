@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
+import { csvCell } from "../lib/csv.js";
 import { canEditParticipant } from "../lib/permissions.js";
 import "./AdminDashboard.css";
 
@@ -86,10 +87,6 @@ function dateTimeInput(value) {
   if (Number.isNaN(date.getTime())) return "";
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 16);
-}
-function csvCell(value) {
-  const raw = value == null ? "" : String(value);
-  return '"' + raw.replace(/"/g, '""') + '"';
 }
 function downloadCsv(filename, headers, rows) {
   const text = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
