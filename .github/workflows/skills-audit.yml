@@ -153,6 +153,12 @@ jobs:
           compression-level: 6
           if-no-files-found: error
 
+      - name: Capture the immutable GitHub Pages artifact digest
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/record_candidate_artifact.py
+
       - name: Generate the ChatGPT GPT-6 review packet
         if: always()
         run: |
