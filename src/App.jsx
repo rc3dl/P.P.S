@@ -49,7 +49,7 @@ function Icon({ name, size = 18 }) {
 
 function Brand() {
   return (
-    <a className="brand" href="#inicio" aria-label="P.P.S. Promoción 2027, inicio">
+    <a className="brand" href="#main-content" aria-label="P.P.S. Promoción 2027, volver al contenido principal">
       <span className="brand-mark"><span>P</span><i>27</i></span>
       <span className="brand-copy"><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></span>
     </a>
@@ -113,7 +113,7 @@ function AnimatedBackdrop() {
     let pageVisible = document.visibilityState !== "hidden";
     const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
     const ripples = [];
-    const particles = Array.from({ length: window.innerWidth < 700 ? 34 : 62 }, (_, index) => ({
+    const particles = Array.from({ length: window.innerWidth < 700 ? 16 : 30 }, (_, index) => ({
       x: ((index * 67) % 101) / 101,
       y: ((index * 37) % 97) / 97,
       radius: 0.8 + (index % 5) * 0.48,
@@ -169,10 +169,10 @@ function AnimatedBackdrop() {
       context.globalAlpha = 0.2;
       context.strokeStyle = "#FBEA75";
       context.lineWidth = 1;
-      for (let layer = 0; layer < 5; layer += 1) {
+      for (let layer = 0; layer < 3; layer += 1) {
         context.beginPath();
         const baseline = height * (0.14 + layer * 0.19);
-        for (let x = -24; x <= width + 24; x += 10) {
+        for (let x = -24; x <= width + 24; x += 18) {
           const influence = Math.exp(-Math.pow((x / width - pointer.x) * 2.2, 2)) * pointer.energy;
           const y = baseline
             + Math.sin(x * 0.0035 + t * (1.5 + layer * 0.12) + layer) * (22 + layer * 11)
@@ -181,27 +181,6 @@ function AnimatedBackdrop() {
           if (x === -24) context.moveTo(x, y);
           else context.lineTo(x, y);
         }
-        context.stroke();
-      }
-      context.restore();
-
-      context.save();
-      context.globalAlpha = 0.12;
-      context.strokeStyle = "#D9E4FF";
-      context.lineWidth = 1;
-      const spacing = 58;
-      const shiftX = (pointer.x - 0.5) * 16;
-      const shiftY = (pointer.y - 0.5) * 16;
-      for (let x = -spacing; x < width + spacing; x += spacing) {
-        context.beginPath();
-        context.moveTo(x + shiftX, 0);
-        context.lineTo(x - shiftX * 0.35, height);
-        context.stroke();
-      }
-      for (let y = -spacing; y < height + spacing; y += spacing) {
-        context.beginPath();
-        context.moveTo(0, y + shiftY);
-        context.lineTo(width, y - shiftY * 0.35);
         context.stroke();
       }
       context.restore();
@@ -265,7 +244,7 @@ function AnimatedBackdrop() {
 
     const movePointer = (event) => {
       const bounds = scene.getBoundingClientRect();
-      if (reduceMotion) return;
+      if (reduceMotion || event.pointerType === "touch") return;
       pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
       pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
       pointer.targetEnergy = 1;
@@ -298,7 +277,7 @@ function AnimatedBackdrop() {
     };
 
     const animate = (time) => {
-      if (time - lastDraw > 28) {
+      if (time - lastDraw > 40) {
         draw(time);
         lastDraw = time;
       }
@@ -311,7 +290,7 @@ function AnimatedBackdrop() {
       lastDraw = 0;
     };
     const syncAnimation = () => {
-      const shouldAnimate = !reduceMotion && sceneVisible && pageVisible;
+      const shouldAnimate = !reduceMotion && window.innerWidth >= 700 && sceneVisible && pageVisible;
       if (shouldAnimate && !animationId) {
         lastDraw = 0;
         animationId = window.requestAnimationFrame(animate);
@@ -705,17 +684,24 @@ function Home({
     <>
     <section id="inicio" className="hero canyon-hero">
       <AnimatedBackdrop />
-      <aside className="admin-access-entry" aria-label="Acceso de administración">
-        <button type="button" onClick={() => onNavigate("admin")}>Acceder como administrador</button>
-      </aside>
+      <header className="canyon-topbar">
+        <Brand />
+        <nav className="canyon-top-nav" aria-label="Navegación principal">
+          <button type="button" onClick={() => onNavigate("votaciones")}>Votaciones</button>
+          <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
+          <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>
+            Explorar votaciones <Icon name="arrow" size={15} />
+          </button>
+        </nav>
+        <button className="canyon-admin-link" type="button" onClick={() => onNavigate("admin")}>Administración</button>
+      </header>
 
       <div className="canyon-layout">
         <div className="canyon-left">
-          <Brand />
           <div className="canyon-pitch">
             <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
-            <h1 className="rv" style={{ "--d": 160 }}>Tu voz define<br />nuestra <span>generación.</span></h1>
-            <p className="rv" style={{ "--d": 280 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
+            <h1 className="rv" style={{ "--d": 120 }}>Votaciones de la<br /><span>Promoción 2027.</span></h1>
+            <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y participa en las decisiones de tu promoción.</p>
             <div className="canyon-quote rv" style={{ "--d": 400 }}>
               <span className="canyon-quote-mark">27</span>
               <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
@@ -737,16 +723,16 @@ function Home({
               {studentStep === 1 ? (
                 <>
                   <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
-                  <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
-                  <p className="canyon-card-description">Accede con Google o recibe un código de verificación en cualquier correo electrónico válido.</p>
+                  <h2>Accede para<br /><span>participar.</span></h2>
+                  <p className="canyon-card-description">Inicia sesión con Google o recibe un código de acceso en tu correo.</p>
                   <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
-                    <GoogleMark /> Continuar con Google
+                    <GoogleMark /> Acceder con Google
                   </button>
                   <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
                   <form onSubmit={handleAccessSubmit}>
                     <label htmlFor="student-email">Correo electrónico</label>
                     <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
-                    <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código"} <Icon name="arrow" size={17} /></button>
+                    <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código de acceso"} <Icon name="arrow" size={17} /></button>
                     {feedback && <p id="student-auth-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
                   <p className="canyon-terms"><Icon name="lock" size={13} /> Verifica tu correo para completar tu registro escolar.</p>
@@ -885,7 +871,7 @@ function Home({
         <div className="public-hub-heading">
           <div>
             <span className="public-hub-kicker">P.P.S. · PROMOCIÓN 2027</span>
-            <h2 id="public-hub-title">Consulta la actividad.</h2>
+            <h2 id="public-hub-title">Explora las votaciones.</h2>
           </div>
           <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
         </div>
@@ -920,7 +906,10 @@ function Home({
         </div>
         <div className="public-hub-results">
           <span>¿Buscas una decisión que ya se cerró?</span>
-          <button type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados <Icon name="arrow" size={15}/></button>
+          <div className="public-hub-result-actions">
+            <button type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados <Icon name="arrow" size={15}/></button>
+            <button className="public-hub-primary" type="button" onClick={() => onNavigate("votaciones")}>Explorar votaciones <Icon name="arrow" size={15}/></button>
+          </div>
         </div>
       </div>
     </section>

@@ -3614,3 +3614,248 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .student-profile-editor-actions{align-items:stretch}
   .student-profile-editor-actions .canyon-email-submit{width:100%}
 }
+
+
+/* P.P.S. public entry refinement — clear navigation, balanced hierarchy and mobile-first access. */
+.canyon-hero{
+  min-height:100svh;
+  padding:clamp(16px,2.2vw,28px) clamp(18px,5vw,80px) 28px;
+  justify-content:flex-start;
+  gap:clamp(18px,3vh,30px);
+}
+.canyon-topbar{
+  position:relative;
+  z-index:5;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(12px,2.5vw,34px);
+  width:min(1440px,100%);
+  min-height:58px;
+  margin:0 auto;
+  padding:8px 0 14px;
+  border-bottom:1px solid rgba(255,255,255,.2);
+}
+.canyon-topbar>.brand{color:#fff}
+.canyon-topbar .brand-mark{
+  width:38px;height:38px;
+  background:#fff;color:#233C9C;border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 5px 18px rgba(5,13,61,.18);
+}
+.canyon-topbar .brand-mark i{color:#233C9C}
+.canyon-topbar .brand-copy small{color:rgba(239,244,255,.72)}
+.canyon-top-nav{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,1.8vw,25px);
+  min-width:0;
+}
+.canyon-top-nav button,.canyon-admin-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:42px;
+  padding:0 10px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:rgba(245,248,255,.88);
+  font:600 11px var(--pps-font-body);
+  white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.canyon-top-nav button:hover,.canyon-admin-link:hover{
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);
+  color:#fff;
+}
+.canyon-top-nav .canyon-primary-link{
+  padding:0 14px;
+  border-color:rgba(255,230,116,.55);
+  background:#FFE36C;
+  color:#172A78;
+  box-shadow:0 7px 20px rgba(4,12,61,.16);
+}
+.canyon-top-nav .canyon-primary-link:hover{
+  border-color:#FFF0A4;
+  background:#FFF0A4;
+  color:#13256F;
+  transform:translateY(-1px);
+}
+.canyon-admin-link{
+  border-color:rgba(255,255,255,.25);
+  background:rgba(8,20,78,.18);
+}
+.canyon-layout{
+  flex:1;
+  min-height:0;
+  width:min(1440px,100%);
+  max-width:1440px;
+  margin:0 auto;
+  grid-template-columns:minmax(0,1fr) minmax(340px,440px);
+  gap:clamp(28px,5vw,76px);
+}
+.canyon-left{min-height:0}
+.canyon-pitch{padding:32px 0 22px}
+.canyon-pitch h1{
+  max-width:13ch;
+  margin:20px 0 0;
+  font-size:clamp(46px,5.5vw,78px);
+  line-height:1.01;
+  text-wrap:balance;
+}
+.canyon-pitch>p{
+  max-width:42ch;
+  margin-top:17px;
+  color:rgba(255,255,255,.9);
+  font-size:clamp(14px,1.25vw,17px);
+  line-height:1.6;
+}
+.canyon-quote{margin-top:26px}
+.canyon-auth-card{align-self:center}
+.canyon-card-description{color:#46516F}
+.canyon-auth-card .canyon-google{font-weight:700}
+.public-hub-section{padding-block:clamp(44px,6vw,74px)}
+.public-hub-shell{width:min(1160px,100%)}
+.public-hub-heading h2{font-size:clamp(30px,3.5vw,39px)}
+.public-hub-heading>p{color:#4E5B78;font-size:12px}
+.public-hub-results{
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px 20px;
+  margin-top:22px;
+  padding-top:18px;
+  border-top:0;
+}
+.public-hub-result-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.public-hub-results button{
+  min-height:44px;
+  padding:9px 12px;
+  border-radius:9px;
+  font-size:11px;
+}
+.public-hub-results .public-hub-primary{
+  background:#203D9A;
+  color:#fff;
+  box-shadow:0 8px 20px rgba(20,38,100,.12);
+}
+.public-hub-results .public-hub-primary:hover{
+  background:#142B7A;
+  color:#fff;
+}
+.public-hub-card:focus-visible,.public-hub-results button:focus-visible{
+  outline:3px solid #14245F!important;
+  outline-offset:4px;
+}
+.canyon-topbar button:focus-visible{
+  outline:3px solid #FFE36C!important;
+  outline-offset:3px;
+}
+.canyon-topbar .brand:focus-visible{
+  outline:3px solid #FFE36C;
+  outline-offset:5px;
+}
+.canyon-pitch .rv{
+  animation:pps-canyon-enter 520ms cubic-bezier(.22,.8,.25,1) both;
+  animation-delay:calc(var(--d,0) * 1ms);
+}
+@keyframes pps-canyon-enter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* Replace repeated edge stripes with complete surfaces and borders. */
+.login-modal:before,.hero-access-card:before,
+.admin-page .admin-modules article:before,
+.admin-role-card.is-owner:before{display:none!important}
+.admin-role-card.is-owner{border-width:1px;border-style:solid}
+.admin-page .admin-modules article{border:1px solid var(--line)}
+.canyon-auth-card:after{display:none!important}
+@media(max-width:900px){
+  .canyon-hero{min-height:0;padding-top:18px;padding-bottom:30px}
+  .canyon-layout{
+    flex:none;
+    grid-template-columns:minmax(0,1fr);
+    max-width:650px;
+    gap:20px;
+  }
+  .canyon-left{min-height:0}
+  .canyon-pitch{padding:22px 0 12px}
+  .canyon-pitch h1{font-size:clamp(44px,7vw,66px)}
+  .canyon-auth-card{max-width:100%}
+}
+@media(max-width:600px){
+  .canyon-hero{
+    min-height:100svh;
+    padding:12px 5% 20px;
+    gap:12px;
+  }
+  .canyon-topbar{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px;
+    min-height:0;
+    padding:3px 0 9px;
+  }
+  .canyon-topbar .brand{gap:8px;min-height:42px}
+  .canyon-topbar .brand-mark{width:34px;height:34px;font-size:19px}
+  .canyon-topbar .brand-copy strong{font-size:16px}
+  .canyon-topbar .brand-copy small{font-size:7px}
+  .canyon-top-nav{
+    grid-column:1/-1;
+    grid-row:2;
+    justify-content:space-between;
+    gap:4px;
+  }
+  .canyon-top-nav button,.canyon-admin-link{
+    min-height:39px;
+    padding:0 8px;
+    font-size:10px;
+  }
+  .canyon-top-nav .canyon-primary-link{padding-inline:10px}
+  .canyon-layout{gap:10px}
+  .canyon-pitch{padding:9px 0 5px}
+  .canyon-eyebrow{font-size:7px;letter-spacing:.1em}
+  .canyon-eyebrow:before{width:15px}
+  .canyon-pitch h1{
+    max-width:12ch;
+    margin-top:10px;
+    font-size:clamp(34px,9.5vw,42px);
+    line-height:1.02;
+    letter-spacing:-.045em;
+  }
+  .canyon-pitch>p{max-width:38ch;margin-top:9px;font-size:12px;line-height:1.45}
+  .canyon-quote,.canyon-footerline{display:none}
+  .canyon-auth-card{padding:17px 17px 15px;border-radius:16px}
+  .student-step-indicator{margin:-1px 0 11px}
+  .student-step-indicator>span{width:22px;height:22px}
+  .student-step-indicator>i{width:25px}
+  .canyon-card-kicker{margin-bottom:7px;font-size:8px}
+  .canyon-auth-card h2{font-size:22px;line-height:1.08}
+  .canyon-card-description{margin-top:6px;font-size:11px;line-height:1.4}
+  .canyon-google,.canyon-email-submit{min-height:42px;margin-top:12px;font-size:11px}
+  .canyon-divider{margin:10px 0;font-size:7px}
+  .canyon-auth-card label{margin-bottom:5px;font-size:10px}
+  .canyon-auth-card input{height:42px;font-size:12px}
+  .canyon-terms{margin-top:9px;font-size:8px;line-height:1.35}
+  .auth-feedback{margin-top:8px;font-size:11px}
+  .canyon-pitch .rv{animation-duration:420ms}
+}
+@media(max-width:370px){
+  .canyon-hero{padding:9px 4% 15px;gap:9px}
+  .canyon-topbar .brand-copy small{letter-spacing:.08em}
+  .canyon-top-nav button,.canyon-admin-link{min-height:37px;padding-inline:6px;font-size:9px}
+  .canyon-top-nav{gap:2px}
+  .canyon-pitch{padding:5px 0 3px}
+  .canyon-pitch h1{font-size:34px}
+  .canyon-pitch>p{font-size:11px}
+  .canyon-auth-card{padding:15px 14px 13px}
+  .canyon-auth-card h2{font-size:20px}
+  .canyon-google,.canyon-email-submit{min-height:40px;margin-top:9px}
+  .canyon-divider{margin:8px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .canyon-pitch .rv{animation:none!important;opacity:1!important;transform:none!important}
+  .canyon-top-nav button,.canyon-admin-link,.public-hub-results button{transition:none!important}
+  .public-hub-card:after{display:none!important}
+}
