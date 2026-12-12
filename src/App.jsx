@@ -47,11 +47,14 @@ function Icon({ name, size = 18 }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-function Brand() {
+function Brand({ compact = false }) {
   return (
     <a className="brand" href="#main-content" aria-label="P.P.S. Promoción 2027, volver al contenido principal">
       <span className="brand-mark"><span>P</span><i aria-hidden="true"></i></span>
-      <span className="brand-copy"><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></span>
+      <span className="brand-copy">
+        <strong>P.P.S.</strong>
+        {!compact && <small>PROMOCIÓN 2027</small>}
+      </span>
     </a>
   );
 }
@@ -458,7 +461,7 @@ function Home({
     <section id="inicio" className="hero canyon-hero">
       <AnimatedBackdrop />
       <header className="canyon-topbar">
-        <Brand />
+        <Brand compact />
         <nav className="canyon-top-nav" aria-label="Navegación principal">
           <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
           <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>

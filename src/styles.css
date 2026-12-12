@@ -4137,3 +4137,13 @@ html:focus-within{scroll-behavior:auto!important}
   outline:3px solid #FFE36C!important;outline-offset:4px!important;
   box-shadow:0 0 0 2px #14245F,0 0 0 6px rgba(255,227,108,.28)!important;
 }
+
+
+/* The header lockup keeps its descriptor visual without turning the linked wordmark into a wrapped text block. */
+.canyon-topbar .brand-copy::after{
+  content:"PROMOCIÓN 2027";
+  flex:none;
+  color:rgba(239,244,255,.72);
+  font:500 7px/1 var(--pps-font-mono);
+  letter-spacing:.12em;
+}

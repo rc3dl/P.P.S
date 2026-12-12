@@ -73,3 +73,8 @@ The remaining FAIL set includes generic heuristics that are not adopted blindly 
 ## Landing-page keyboard navigation — run #313 findings
 
 Run #313 passed the full pipeline and reduced the design-taste report to 23 FAIL / 15 WARN. The remaining actionable issues are the email CTA's distinct border token, logo badge text participating in the brand link's line-wrap heuristic, a narrow-screen Administration label, and keyboard focus visibility during smooth scrolling. The next patch aligns the primary button border, moves the 27 mark into a decorative pseudo-element, shortens the mobile admin label while preserving its accessible name, and tests actual Tab navigation to proposal cards and the footer brand.
+
+
+## Header wordmark heuristic refinement — run #314
+
+The #314 Skills report reduced to 17 FAIL / 15 WARN. The only remaining non-structural FAIL was the wordmark link's line-wrap heuristic, even though the screenshot showed the logo and descriptor visually aligned. The header now renders the descriptor as a decorative CSS label while the linked wordmark text remains a single line; the footer retains its full semantic brand label.
