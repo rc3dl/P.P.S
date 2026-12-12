@@ -540,30 +540,99 @@ function ResultsPage() {
 function AdminPage({ onLogin, onNavigate }) {
   return (
     <section className="inner-page section-wrap admin-page">
-      <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}><Icon name="arrow" size={15} /> Volver al inicio</button>
-      <SectionHeading
-        eyebrow="ZONA RESTRINGIDA"
-        title={<>Centro de<br /><em>administración.</em></>}
-        description="Herramientas de gestión, seguimiento y análisis para las personas autorizadas."
-      />
-      <div className="admin-access">
-        <div className="admin-lock"><Icon name="lock" size={26} /></div>
-        <div>
-          <span className="eyebrow">ACCESO PRIVADO</span>
-          <h3>Solo personal autorizado.</h3>
-          <p>El acceso se validará por correo de Google. Los paneles y los datos administrativos permanecerán ocultos hasta comprobar el rol de cada cuenta.</p>
-          <button className="button button-dark" onClick={onLogin}>Continuar con Google <Icon name="arrow" size={15} /></button>
+      <div className="admin-page-topline">
+        <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}>
+          <Icon name="arrow" size={15} /> Volver al inicio
+        </button>
+        <span className="admin-reference">P.P.S. <i /> PROMOCIÓN 2027</span>
+      </div>
+
+      <div className="admin-hero-layout">
+        <div className="admin-intro">
+          <span className="admin-overline"><i /> PLATAFORMA DE PARTICIPACIÓN</span>
+          <h1>Administración<br /><em>de la promoción.</em></h1>
+          <p>Un espacio reservado para organizar las votaciones, mantener los datos de la generación y supervisar la participación.</p>
+          <div className="admin-intro-foot">
+            <span>01</span>
+            <i />
+            <small>GESTIÓN · TRANSPARENCIA · CONTROL</small>
+          </div>
+        </div>
+
+        <div className="admin-access admin-login-card">
+          <div className="admin-lock"><Icon name="lock" size={25} /></div>
+          <div className="admin-login-copy">
+            <span className="admin-access-kicker">ACCESO PRIVADO</span>
+            <h2>Solo personal<br /><em>autorizado.</em></h2>
+            <p>Entra con tu cuenta de Google. El sistema verificará que tu correo tenga permisos de administración.</p>
+            <button className="button button-dark" onClick={onLogin}>
+              Continuar con Google <Icon name="arrow" size={15} />
+            </button>
+          </div>
+          <div className="admin-login-foot">
+            <Icon name="shield" size={14} />
+            <span>Los módulos se habilitarán al conectar la autenticación y validar los permisos.</span>
+          </div>
         </div>
       </div>
-      <div className="admin-modules">
-        <article><Icon name="users" /><strong>Participantes</strong><span>Consultar y corregir nombres y grupos.</span></article>
-        <article><Icon name="plus" /><strong>Opciones de votación</strong><span>Añadir propuestas, candidatos y opciones para votar.</span></article>
-        <article><Icon name="chart" /><strong>Estadísticas</strong><span>Gráficos de resultados y participación por grupo.</span></article>
-        <article><Icon name="shield" /><strong>Permisos protegidos</strong><span>Acceso secundario limitado y control total del propietario.</span></article>
+
+      <div className="admin-section-heading">
+        <span>01 / HERRAMIENTAS DE GESTIÓN</span>
+        <h2>Todo en orden, desde un solo lugar.</h2>
+        <p>Las áreas disponibles para mantener la información de la promoción organizada.</p>
       </div>
-      <div className="permission-note">
-        <span className="permission-icon"><Icon name="shield" size={18} /></span>
-        <p><strong>Los votos no se editan desde cuentas secundarias.</strong> Los administradores secundarios podrán corregir datos de participantes y añadir opciones de votación. La gestión de votos y permisos quedará reservada al superadministrador.</p>
+
+      <div className="admin-modules">
+        <article>
+          <span className="admin-module-index">01 / REGISTRO</span>
+          <span className="admin-module-icon"><Icon name="users" size={21} /></span>
+          <strong>Participantes</strong>
+          <span>Consultar y corregir nombres, apellidos y grupos de los estudiantes.</span>
+        </article>
+        <article>
+          <span className="admin-module-index">02 / CONTENIDO</span>
+          <span className="admin-module-icon"><Icon name="plus" size={21} /></span>
+          <strong>Opciones de votación</strong>
+          <span>Añadir propuestas, candidatos y opciones para las votaciones.</span>
+        </article>
+        <article>
+          <span className="admin-module-index">03 / SEGUIMIENTO</span>
+          <span className="admin-module-icon"><Icon name="chart" size={21} /></span>
+          <strong>Estadísticas</strong>
+          <span>Consultar gráficos de resultados y participación por grupo.</span>
+        </article>
+        <article>
+          <span className="admin-module-index">04 / SEGURIDAD</span>
+          <span className="admin-module-icon"><Icon name="shield" size={21} /></span>
+          <strong>Permisos protegidos</strong>
+          <span>Mantener los niveles de acceso y las responsabilidades de cada cuenta.</span>
+        </article>
+      </div>
+
+      <div className="admin-permissions-panel">
+        <div className="admin-permissions-heading">
+          <span>02 / NIVELES DE ACCESO</span>
+          <h2>Responsabilidades bien definidas.</h2>
+          <p>La administración se organiza en dos niveles para proteger la integridad de cada votación.</p>
+        </div>
+        <div className="admin-role-list">
+          <article>
+            <span className="admin-role-number">01</span>
+            <div>
+              <strong>Superadministrador</strong>
+              <p>Conserva el control general de la plataforma y la gestión de permisos.</p>
+            </div>
+            <span className="admin-role-tag">CONTROL PRINCIPAL</span>
+          </article>
+          <article>
+            <span className="admin-role-number">02</span>
+            <div>
+              <strong>Administrador secundario</strong>
+              <p>Puede corregir datos de participantes y añadir opciones, pero no modificar votos.</p>
+            </div>
+            <span className="admin-role-tag is-limited">PERMISOS LIMITADOS</span>
+          </article>
+        </div>
       </div>
     </section>
   );
