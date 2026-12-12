@@ -181,7 +181,7 @@ class CandidateArchiveTests(unittest.TestCase):
 
     def test_wrong_manifest_digest_is_rejected(self):
         with self.assertRaises(SystemExit):
-            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,"0"*64,self.destination)
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,"0"*64,self.destination)
 
     def test_zip_path_traversal_is_rejected(self):
         bad=self.root/"bad.zip"
