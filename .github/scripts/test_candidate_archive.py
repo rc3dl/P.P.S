@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import hashlib
 import importlib.util
+import io
+import urllib.error
+from email.message import Message
+from unittest.mock import patch
 import tempfile
 import unittest
 import zipfile
@@ -10,6 +14,10 @@ HERE=Path(__file__).parent
 spec=importlib.util.spec_from_file_location("candidate_archive",HERE/"verify_candidate_archive.py")
 candidate=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(candidate)
+download_spec=importlib.util.spec_from_file_location("uploaded_candidate",HERE/"verify_uploaded_candidate.py")
+uploaded=importlib.util.module_from_spec(download_spec)
+download_spec.loader.exec_module(uploaded)
+
 manifest_spec=importlib.util.spec_from_file_location("artifact_manifest",HERE/"artifact_manifest.py")
 manifest=importlib.util.module_from_spec(manifest_spec)
 manifest_spec.loader.exec_module(manifest)
@@ -41,6 +49,25 @@ class CandidateArchiveTests(unittest.TestCase):
             for path in sorted(source.rglob("*")):
                 if path.is_file():
                     archive.write(path,path.relative_to(source).as_posix())
+
+    def test_artifact_download_uses_signed_redirect_without_forwarding_token(self):
+        headers=Message()
+        headers["Location"]="https://blob.example/signed-artifact"
+        redirect=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",headers,None)
+        class FakeOpener:
+            request=None
+            def open(self,request,timeout):
+                self.request=request
+                raise redirect
+        fake=FakeOpener()
+        target=self.root/"downloaded.zip"
+        with patch.object(uploaded.urllib.request,"build_opener",return_value=fake):
+            with patch.object(uploaded.urllib.request,"urlopen",return_value=io.BytesIO(b"exact-zip")) as signed_fetch:
+                uploaded.download("https://api.github.com/artifact.zip","fixture-token",target)
+        self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
+        signed_request=signed_fetch.call_args.args[0]
+        self.assertNotIn("Authorization",signed_request.headers)
+        self.assertEqual(target.read_bytes(),b"exact-zip")
 
     def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
         candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)
