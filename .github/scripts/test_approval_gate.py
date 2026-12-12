@@ -32,7 +32,7 @@ class ApprovalGateTests(unittest.TestCase):
         ]
 
     def make_evidence_zip(self):
-        manifest_text="\n".join([
+        manifest_text=chr(10).join([
             "MANIFEST_SHA256="+self.payload["manifest_sha256"],
             "MANIFEST_FILES=5",
             "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
@@ -367,7 +367,7 @@ class ModularApprovalGateTests(unittest.TestCase):
                 "candidate_verified_run_id=123456",
                 "candidate_validation_job_id=77",
                 "candidate_validation_attempt="+manifest_attempt,
-            ])+"\\n"
+        ])+chr(10)
             index={
                 "schema":2,
                 "candidate":{
