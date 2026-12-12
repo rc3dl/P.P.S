@@ -548,3 +548,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .hero-access-card,.results-preview:before,.participate-band:before{animation:none!important}
   .feature-card:hover,.admin-modules article:hover,.button:hover{transform:none}
 }
+
+
+/* Coordinated entrance choreography for the full experience. */
+@keyframes backgroundPan{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.results-preview{background-size:180% 180%;animation:backgroundPan 24s ease-in-out infinite}
+.feature-card{animation:revealRise .82s cubic-bezier(.2,.7,.2,1) both}
+.feature-card:nth-child(1){animation-delay:.08s}
+.feature-card:nth-child(2){animation-delay:.17s}
+.feature-card:nth-child(3){animation-delay:.26s}
+.results-inner>div:first-child{animation:revealRise .85s cubic-bezier(.2,.7,.2,1) .08s both}
+.results-placeholder{animation:revealRise .9s cubic-bezier(.2,.7,.2,1) .2s both}
+.participate-band>div{animation:revealRise .85s cubic-bezier(.2,.7,.2,1) .06s both}
+.participate-band>button{animation:revealRise .85s cubic-bezier(.2,.7,.2,1) .2s both}
+.inner-page>.section-heading{animation:revealRise .8s cubic-bezier(.2,.7,.2,1) .04s both}
+.content-panel,.admin-access,.permission-note{animation:revealRise .88s cubic-bezier(.2,.7,.2,1) .14s both}
+.admin-modules article{animation:revealRise .8s cubic-bezier(.2,.7,.2,1) both}
+.admin-modules article:nth-child(1){animation-delay:.12s}
+.admin-modules article:nth-child(2){animation-delay:.2s}
+.admin-modules article:nth-child(3){animation-delay:.28s}
+.admin-modules article:nth-child(4){animation-delay:.36s}
+.access-card-mark{animation:softFloat 6s ease-in-out infinite}
+.access-steps>div{animation:revealRise .6s cubic-bezier(.2,.7,.2,1) both}
+.access-steps>div:nth-child(1){animation-delay:.42s}
+.access-steps>div:nth-child(2){animation-delay:.52s}
+.access-steps>div:nth-child(3){animation-delay:.62s}
+.access-google-button{position:relative;overflow:hidden}
+.access-google-button:before{content:"";position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.24) 48%,transparent 70%);transition:transform .65s}
+.access-google-button:hover:before{transform:translateX(130%)}
+.inner-page:after{content:"";position:absolute;z-index:-1;top:68px;right:max(3%,calc((100vw - 1380px)/2));width:210px;height:210px;border:1px solid rgba(199,211,255,.22);border-radius:42% 58% 51% 49%;box-shadow:0 0 0 22px rgba(199,211,255,.045),0 0 0 52px rgba(199,211,255,.025);animation:softFloat 12s ease-in-out infinite;pointer-events:none}
+@media(max-width:820px){.inner-page:after{width:150px;height:150px;top:54px;right:3%}}
+@media(prefers-reduced-motion:reduce){
+  .results-preview{animation:none!important;background-position:50% 50%}
+  .feature-card,.results-inner>div:first-child,.results-placeholder,.participate-band>div,.participate-band>button,.inner-page>.section-heading,.content-panel,.admin-access,.permission-note,.admin-modules article,.access-steps>div{animation:none!important}
+  .access-card-mark,.inner-page:after{animation:none!important}
+}
