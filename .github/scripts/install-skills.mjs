@@ -47,7 +47,10 @@ try {
       fs.mkdirSync(repoDir, { recursive: true });
       run("git", ["init", "-q", repoDir]);
       run("git", ["-C", repoDir, "remote", "add", "origin", "https://github.com/" + skill.repo + ".git"]);
-      run("git", ["-C", repoDir, "fetch", "--quiet", "--depth=1", "origin", skill.ref]);
+      run("git", ["-C", repoDir, "config", "remote.origin.promisor", "true"]);
+      run("git", ["-C", repoDir, "config", "remote.origin.partialclonefilter", "blob:none"]);
+      run("git", ["-C", repoDir, "fetch", "--quiet", "--filter=blob:none", "--depth=1", "origin", skill.ref]);
+      console.log("FETCHED " + skill.repo + " with Git partial clone filter=blob:none; only selected Skill/resource blobs are hydrated by git archive.");
       const fetched = run("git", ["-C", repoDir, "rev-parse", "FETCH_HEAD"]);
       if (fetched !== skill.ref) throw new Error("Upstream SHA mismatch for " + skill.repo + ": " + fetched);
       repos.set(skill.repo, repoDir);
