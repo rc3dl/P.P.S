@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
-import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
+import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
+import { canEditParticipant } from "../lib/permissions.js";
 import "./AdminDashboard.css";
 
 const ROLE_LABELS = {
@@ -248,14 +249,18 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
   const [participantFilter, setParticipantFilter] = useState("all");
+  const [participantGroupFilter, setParticipantGroupFilter] = useState("all");
   const [proposalFilter, setProposalFilter] = useState("all");
   const [proposalCategoryFilter, setProposalCategoryFilter] = useState("all");
   const [selectedChartProposal, setSelectedChartProposal] = useState("");
-  const [participantDraft, setParticipantDraft] = useState({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", group_name: "" });
+  const [participantDraft, setParticipantDraft] = useState({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", academic_year: "12°", group_name: "" });
   const [voteFilter, setVoteFilter] = useState("pending");
   const [participantEditor, setParticipantEditor] = useState(null);
   const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
+  const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
   const [inviteDraft, setInviteDraft] = useState({ email: "", role: "admin" });
   const modalRestoreFocus = useRef(null);
   const modalOpen = Boolean(participantEditor || proposalEditor);
@@ -302,12 +307,71 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     };
   }, [modalOpen]);
 
+  const tutorialKey = `pps-coowner-tutorial-v1:${authUser?.id || "unknown"}`;
+  const tutorialSteps = [
+    { title: "Bienvenido a P.P.S.", text: "Co-owner es un rol delegado. Puedes apoyar la gestión de participantes y propuestas; las decisiones finales siguen perteneciendo a Owner.", tab: "overview" },
+    { title: "Gestiona participantes", text: "Busca por nombre o correo, filtra por grupo y corrige nombres, apellidos, grado y grupo. La lista mantiene el orden Grupo → Nombre.", tab: "participants" },
+    { title: "Prepara propuestas", text: "Crea una propuesta, completa su información y añade una imagen si corresponde. Guardar crea un borrador privado, no lo publica.", tab: "proposals" },
+    { title: "Revisa antes de enviar", text: "Usa Vista previa para comprobar la ficha. Después selecciona Enviar a revisión para remitirla al Owner.", tab: "proposals" },
+    { title: "Sigue el estado", text: "Podrás ver si el borrador fue enviado, devuelto para cambios, aprobado o rechazado. Enviar a revisión no hace que los estudiantes la vean.", tab: "proposals" },
+    { title: "Qué requiere al Owner", text: "Solo Owner puede aprobar o rechazar propuestas, abrir o publicar votaciones, revisar votos y gestionar roles privilegiados. Deja la propuesta en el estado correcto y solicita esa intervención.", tab: "proposals" },
+  ];
+  const closeTutorial = (completed = false) => {
+    try { window.localStorage.setItem(tutorialKey, completed ? "completed" : "dismissed"); } catch { /* storage may be disabled */ }
+    setTutorialOpen(false);
+  };
+  const reopenTutorial = () => { setTutorialStep(0); setTutorialOpen(true); };
+
+  useEffect(() => {
+    if (authRole !== "coowner" || !authUser?.id) {
+      setTutorialOpen(false);
+      return;
+    }
+    let state = "";
+    try { state = window.localStorage.getItem(tutorialKey) || ""; } catch { state = ""; }
+    if (!state) {
+      setTutorialStep(0);
+      setTutorialOpen(true);
+    }
+  }, [authRole, authUser?.id]);
+
   const notify = (kind, message) => setNotice({ kind, message });
   const refreshAll = async (silent = false) => {
     if (!silent) setLoading(true);
+    const loadParticipants = async () => {
+      const modern = await supabase.from("participants")
+        .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
+        .order("created_at", { ascending: false });
+      if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
+          String(modern.error.message || "").includes("academic_year")) {
+        const legacy = await supabase.from("participants")
+          .select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id, is_active, created_at")
+          .order("created_at", { ascending: false });
+        return { ...legacy, data: (legacy.data || []).map((row) => ({
+          ...row,
+          academic_year: academicYearFromLegacyGroup(row.group_name) || null,
+        })) };
+      }
+      return modern;
+    };
+    const loadProposals = async () => {
+      const modern = await supabase.from("voting_proposals")
+        .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, reviewed_by, review_note")
+        .order("created_at", { ascending: false });
+      if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
+          /submitted_at|reviewed_at|reviewed_by|review_note/.test(String(modern.error.message || ""))) {
+        const legacy = await supabase.from("voting_proposals")
+          .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at")
+          .order("created_at", { ascending: false });
+        return { ...legacy, data: (legacy.data || []).map((row) => ({
+          ...row, submitted_at: null, reviewed_at: null, reviewed_by: null, review_note: null,
+        })) };
+      }
+      return modern;
+    };
     const baseQueries = await Promise.all([
-      supabase.from("participants").select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id, is_active, created_at").order("created_at", { ascending: false }),
-      supabase.from("voting_proposals").select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at").order("created_at", { ascending: false }),
+      loadParticipants(),
+      loadProposals(),
       supabase.from("voting_options").select("id, proposal_id, label, description, sort_order, created_by, created_at").order("sort_order", { ascending: true }),
     ]);
 
@@ -424,7 +488,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const text = [row.first_name, row.second_name, row.last_name, row.second_last_name, row.email, row.group_name].join(" ").toLowerCase();
     const queryMatches = text.includes(search.toLowerCase());
     const statusMatches = participantFilter === "all" || (participantFilter === "active" ? row.is_active : !row.is_active);
-    return queryMatches && statusMatches;
+    const normalisedGroup = normaliseGroup(row.group_name);
+    const groupMatches = participantGroupFilter === "all" || normalisedGroup === participantGroupFilter;
+    return queryMatches && statusMatches && groupMatches;
   }).sort(compareParticipants);
   const shownProposals = data.proposals.filter((row) =>
     (proposalFilter === "all" || row.status === proposalFilter) &&
@@ -434,10 +500,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
   const exportParticipants = () => downloadCsv("pps-participantes.csv",
-    ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
+    ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grado/año", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
     [...data.participants].sort(compareParticipants).map((row) => [
       row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
-      row.email, row.group_name, row.is_active ? "Activo" : "Inactivo",
+      row.email, row.academic_year || academicYearFromLegacyGroup(row.group_name), normaliseGroup(row.group_name) || row.group_name, row.is_active ? "Activo" : "Inactivo",
       row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),
     ]));
   const exportProposals = () => downloadCsv("pps-propuestas.csv",
@@ -504,6 +570,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       last_name: participantDraft.last_name.trim(),
       second_last_name: participantDraft.second_last_name.trim(),
       email: participantDraft.email.trim().toLowerCase(),
+      academic_year: normaliseAcademicYear(participantDraft.academic_year) || "12°",
       group_name: participantDraft.group_name,
       is_active: true,
       user_id: null,
@@ -512,7 +579,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     setBusy(false);
     if (error) notify("error", error.message);
     else {
-      setParticipantDraft({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", group_name: "" });
+      setParticipantDraft({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", academic_year: "12°", group_name: "" });
       notify("success", "Participante añadido correctamente.");
       refreshAll(true);
     }
@@ -530,7 +597,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     try {
       const source = await file.text();
       const parsed = parseParticipantCsv(source);
-      const rows = parsed.map((row) => ({ ...row, is_active: true, user_id: null, created_by: authUser.id }));
+      const rows = parsed.map((row) => ({ ...row, academic_year: "12°", is_active: true, user_id: null, created_by: authUser.id }));
       const { error } = await supabase.from("participants").insert(rows);
       if (error) throw error;
       notify("success", "Se importaron " + moneylessNumber(rows.length) + " participantes.");
@@ -542,23 +609,36 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
   };
 
+  const openParticipantEditor = (row) => setParticipantEditor({
+    ...row,
+    group_name: normaliseGroup(row.group_name) || "",
+    academic_year: row.academic_year || academicYearFromLegacyGroup(row.group_name) || "12°",
+  });
+
   const saveParticipant = async (event) => {
     event.preventDefault();
-    if (!isOwner || !participantEditor) return;
+    if (!canEditParticipant(authRole, "group_name") || !participantEditor) return;
+    const group = normaliseGroup(participantEditor.group_name);
+    const academicYear = normaliseAcademicYear(participantEditor.academic_year);
+    if (!participantEditor.first_name.trim() || !participantEditor.last_name.trim() || !group || !academicYear) {
+      notify("error", "Completa nombres, apellidos, grado y un grupo institucional válido.");
+      return;
+    }
     setBusy(true);
-    const { error } = await supabase.from("participants").update({
-      first_name: participantEditor.first_name.trim(),
-      second_name: (participantEditor.second_name || "").trim() || null,
-      last_name: participantEditor.last_name.trim(),
-      second_last_name: (participantEditor.second_last_name || "").trim() || null,
-      email: participantEditor.email.trim().toLowerCase(),
-      group_name: participantEditor.group_name,
-      is_active: participantEditor.is_active,
-    }).eq("id", participantEditor.id);
+    const { error } = await supabase.rpc("update_participant_profile", {
+      p_participant_id: participantEditor.id,
+      p_first_name: participantEditor.first_name.trim(),
+      p_second_name: (participantEditor.second_name || "").trim(),
+      p_last_name: participantEditor.last_name.trim(),
+      p_second_last_name: (participantEditor.second_last_name || "").trim(),
+      p_academic_year: academicYear,
+      p_group_name: group,
+      p_is_active: isOwner ? Boolean(participantEditor.is_active) : null,
+    });
     setBusy(false);
     if (error) notify("error", error.message);
     else {
-      notify("success", "Información del participante actualizada.");
+      notify("success", "Perfil del participante actualizado y registrado.");
       setParticipantEditor(null);
       refreshAll(true);
     }
@@ -905,6 +985,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <label>Primer apellido<input required maxLength={70} value={participantDraft.last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, last_name: event.target.value })} placeholder="Primer apellido"/></label>
           <label>Segundo apellido<input required maxLength={70} value={participantDraft.second_last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, second_last_name: event.target.value })} placeholder="Segundo apellido"/></label>
           <label>Correo electrónico<input required type="email" value={participantDraft.email} onChange={(event) => setParticipantDraft({ ...participantDraft, email: event.target.value })} placeholder="estudiante@correo.com"/></label>
+          <label>Grado / año<select required value={participantDraft.academic_year} onChange={(event) => setParticipantDraft({ ...participantDraft, academic_year: event.target.value })}><option value="12°">12°</option></select></label>
           <label>Grupo<select required value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
         </form>
@@ -919,28 +1000,32 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         </div>
         <div className="pps-table-tools">
           <label className="pps-search"><Glyph name="search" size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar nombre, correo o grupo"/></label>
+          <select value={participantGroupFilter} onChange={(event) => setParticipantGroupFilter(event.target.value)} aria-label="Filtrar participantes por grupo">
+            <option value="all">Todos los grupos</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}
+          </select>
           <select value={participantFilter} onChange={(event) => setParticipantFilter(event.target.value)}>
             <option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
           </select>
         </div>
         <div className="pps-table-wrap">
           <table className="pps-table pps-participants-table">
-            <thead><tr><th>Participante</th><th>Grupo</th><th>Cuenta</th><th>Estado</th>{isOwner && <th>Acciones</th>}</tr></thead>
+            <thead><tr><th>Participante</th><th>Grado</th><th>Grupo</th><th>Cuenta</th><th>Estado</th>{canEditParticipant(authRole, "group_name") && <th>Acciones</th>}</tr></thead>
             <tbody>
               {searchedParticipants.map((row) => (
                 <tr key={row.id}>
                   <td><div className="pps-person-cell"><strong>{participantFullName(row)}</strong><small>{row.email}</small></div></td>
-                  <td><span className="pps-group-chip">{row.group_name}</span></td>
+                  <td>{row.academic_year || academicYearFromLegacyGroup(row.group_name) || "Sin definir"}</td>
+                  <td><span className="pps-group-chip">{normaliseGroup(row.group_name) || row.group_name}</span></td>
                   <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
                   <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
-                  {isOwner && <td><div className="pps-row-actions"><button type="button" title="Editar participante" onClick={() => setParticipantEditor({ ...row })}><Glyph name="edit" size={15}/></button><button type="button" title="Eliminar participante" onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button></div></td>}
+                  {canEditParticipant(authRole, "group_name") && <td><div className="pps-row-actions"><button type="button" title="Editar participante" onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>{isOwner && <button type="button" title="Eliminar participante" onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
                 </tr>
               ))}
-              {!searchedParticipants.length && <tr><td colSpan={isOwner ? 5 : 4}><EmptyPanel icon="users" title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
+              {!searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 6 : 5}><EmptyPanel icon="users" title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
             </tbody>
           </table>
         </div>
-        <div className="pps-table-foot"><span>Mostrando {moneylessNumber(searchedParticipants.length)} de {moneylessNumber(data.participants.length)} registros</span><span>{isOwner ? "Edición y eliminación reservadas al propietario." : "Puedes añadir registros; la información existente es de solo lectura."}</span></div>
+        <div className="pps-table-foot"><span>Mostrando {moneylessNumber(searchedParticipants.length)} de {moneylessNumber(data.participants.length)} registros</span><span>{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span></div>
       </section>
     </>
   );
@@ -1259,7 +1344,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <div className="pps-admin-main">
         <header className="pps-admin-topbar">
           <div><span>Pedro Pablo Sánchez <i/> Promoción 2027</span><strong>Panel de administración</strong></div>
-          <div className="pps-topbar-right"><span className="pps-sync-indicator" title="Momento de la última consulta a Supabase">{lastQueriedAt ? "Consultado " + new Intl.DateTimeFormat("es-PA", { hour: "2-digit", minute: "2-digit" }).format(lastQueriedAt) : "Sin consultar"}</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
+          <div className="pps-topbar-right">{isCoowner && <button type="button" className="pps-secondary-button" onClick={reopenTutorial}>Ayuda / Tutorial</button>}<span className="pps-sync-indicator" title="Momento de la última consulta a Supabase">{lastQueriedAt ? "Consultado " + new Intl.DateTimeFormat("es-PA", { hour: "2-digit", minute: "2-digit" }).format(lastQueriedAt) : "Sin consultar"}</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
         </header>
 
         <div className="pps-admin-content">
@@ -1270,14 +1355,39 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <footer className="pps-admin-footer"><span>P.P.S. · PROMOCIÓN 2027</span><span>Los permisos se validan desde Supabase · {roleLabel}</span></footer>
       </div>
 
-      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" aria-label="Cerrar edición de participante" data-modal-initial-focus onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}>
+      {isCoowner && tutorialOpen && (
+        <div className="pps-modal-backdrop pps-tutorial-backdrop" role="presentation">
+          <section className="pps-modal pps-tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="pps-coowner-tutorial-title">
+            <div className="pps-modal-heading">
+              <div><span className="pps-overline">GUÍA DE INICIO · CO-OWNER</span><h2 id="pps-coowner-tutorial-title">{tutorialSteps[tutorialStep].title}</h2></div>
+              <button type="button" aria-label="Cerrar tutorial" onClick={() => closeTutorial(false)}><Glyph name="close"/></button>
+            </div>
+            <p>{tutorialSteps[tutorialStep].text}</p>
+            <div className="pps-tutorial-progress" aria-label={`Paso ${tutorialStep + 1} de ${tutorialSteps.length}`}>
+              {tutorialSteps.map((step, index) => <i key={step.title} className={index <= tutorialStep ? "is-active" : ""}/>)}
+            </div>
+            <div className="pps-tutorial-actions">
+              <button type="button" className="pps-secondary-button" onClick={() => { setActiveTab(tutorialSteps[tutorialStep].tab); closeTutorial(false); }}>Ir a esta sección</button>
+              <div>
+                {tutorialStep > 0 && <button type="button" className="pps-secondary-button" onClick={() => setTutorialStep((step) => step - 1)}>Atrás</button>}
+                {tutorialStep < tutorialSteps.length - 1
+                  ? <button type="button" className="pps-primary-button" onClick={() => setTutorialStep((step) => step + 1)}>Siguiente</button>
+                  : <button type="button" className="pps-primary-button" onClick={() => closeTutorial(true)}>Finalizar tutorial</button>}
+              </div>
+            </div>
+            <p className="pps-tutorial-foot">Puedes volver a abrir esta guía desde Ayuda / Tutorial. Las acciones de aprobación, publicación y revisión de votos requieren Owner.</p>
+          </section>
+        </div>
+      )}
+      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" aria-label="Cerrar edición de participante" data-modal-initial-focus onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><p className="pps-edit-vote-note">Los campos de identidad autenticada, correo, roles e historial de votos están protegidos y no se editan desde este formulario.</p><form className="pps-form-grid" onSubmit={saveParticipant}>
         <label>Primer nombre<input required maxLength={70} value={participantEditor.first_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label>
         <label>Segundo nombre<input maxLength={70} value={participantEditor.second_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, second_name: event.target.value })}/></label>
         <label>Primer apellido<input required maxLength={70} value={participantEditor.last_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label>
         <label>Segundo apellido<input maxLength={70} value={participantEditor.second_last_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, second_last_name: event.target.value })}/></label>
-        <label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label>
-        <label>Grupo<select required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value })}>{!GROUP_SET.has(participantEditor.group_name) && <option value={participantEditor.group_name}>Valor histórico: {participantEditor.group_name}</option>}{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
-        <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>
+        <label>Correo vinculado<input type="email" value={participantEditor.email || ""} readOnly aria-readonly="true"/></label>
+        <label>Grado / año<select required value={participantEditor.academic_year || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, academic_year: event.target.value })}>{participantEditor.academic_year && participantEditor.academic_year !== "12°" && <option value={participantEditor.academic_year}>Valor histórico: {participantEditor.academic_year}</option>}<option value="12°">12°</option></select></label>
+        <label>Grupo<select required value={participantEditor.group_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
+        {isOwner && <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>}
         <div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div>
       </form></section></div>}
 
