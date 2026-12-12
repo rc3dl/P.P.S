@@ -451,3 +451,16 @@
   .pps-trend-column{grid-template-rows:14px minmax(75px,1fr) 18px;gap:6px}
   .pps-trend-value,.pps-trend-column small{font-size:6px}
 }
+
+.pps-vote-option-select{
+  width:100%;
+  min-width:125px;
+  min-height:30px;
+  padding:5px 8px;
+  border:1px solid #E2E7F0;
+  border-radius:7px;
+  background:#FBFCFE;
+  color:#52617F;
+  font-size:8px;
+}
+.pps-vote-option-select:focus{outline:0;border-color:#8092D1;box-shadow:0 0 0 3px rgba(64,88,178,.1)}
