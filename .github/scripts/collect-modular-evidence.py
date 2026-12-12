@@ -364,6 +364,24 @@ def main():
                 raise ValueError("candidate validation job ID differs from selected job")
             if report.get("candidate_validation_attempt")!=candidate_unit.get("run_attempt"):
                 raise ValueError("candidate validation attempt differs from selected job")
+            expected_candidate_name=candidate_artifact_name(run_number,int(candidate_unit["run_attempt"]))
+            if report.get("artifact_name")!=expected_candidate_name:
+                raise ValueError("candidate artifact name does not match candidate-validation producer attempt")
+            source_build=report.get("source_app_build")
+            app_unit=jobs["app-quality"]
+            app_artifact=app_unit.get("role_artifact") or {}
+            if not isinstance(source_build,dict):
+                raise ValueError("candidate report is missing source app-quality provenance")
+            expected_source={
+                "repository":repo,"commit_sha":sha,"run_id":run_id,
+                "job_id":app_unit.get("job_id"),"job_name":"app-quality",
+                "run_attempt":app_unit.get("run_attempt"),
+                "artifact_id":app_artifact.get("id"),"artifact_name":app_artifact.get("name"),
+                "artifact_digest":app_artifact.get("digest"),
+            }
+            for key,value in expected_source.items():
+                if source_build.get(key)!=value:
+                    raise ValueError("candidate source app-quality provenance mismatch: "+key)
             if manifest_values.get("MANIFEST_SHA256")!=report.get("manifest_sha256"):
                 raise ValueError("candidate manifest SHA does not match verification report")
             if manifest_values.get("candidate_artifact_id")!=str(artifact_id):
@@ -381,7 +399,7 @@ def main():
                     candidate_zip,actual,sha,run_id,int(candidate_unit["run_attempt"]),
                     str(report.get("manifest_sha256")),extracted,
                     producer_job_id=int(candidate_unit["job_id"]),producer_job_name="candidate-validation",
-                    suite=suite,
+                    suite=suite,source_app_build=source_build,require_schema2=True,
                 )
             finally:
                 shutil.rmtree(candidate_stage,ignore_errors=True)
@@ -395,7 +413,7 @@ def main():
                 "status":"verified","repository":repo,"commit_sha":sha,"run_id":run_id,
                 "job_id":candidate_unit["job_id"],"run_attempt":candidate_unit["run_attempt"],
                 "artifact":{"id":candidate_metadata["id"],"name":candidate_metadata["name"],"digest":candidate_metadata["digest"],"expired":False},
-                "manifest_sha256":report["manifest_sha256"],"source_app_build":report.get("source_app_build"),
+                "manifest_sha256":report["manifest_sha256"],"source_app_build":source_build,
                 "verification":report.get("verification"),
             }
         except Exception as error:
