@@ -98,3 +98,8 @@ The new 768px probe identified six real tablet-only issues: the stacked hero cop
 ## Tablet grid refinement — run #318
 
 The first 768px pass exposed two issues caused by the initial three-column tablet experiment: the artwork collided with the category labels, and the footerline's two labels were individually off-center. The grid now retains two columns and centers the third card at the same width as the first two; the footerline stacks and centers both labels. The tablet E2E test asserts equal card widths, centered placement, no overlap, and the page's horizontal bounds.
+
+
+## Tablet artwork collision correction — run #319
+
+The 768px visual evidence showed a genuine collision: `.public-hub-art` kept its 76px artwork while the tablet grid track was reduced to 56px (the earlier override mistakenly targeted `.public-hub-icon`, which these cards do not use). The tablet grid track now reserves 78px and the actual `.public-hub-art` keeps its 76×82px composition. The E2E regression test now measures the rendered artwork-to-copy gap on all three cards and requires at least 8px, in addition to equal card widths and centered placement.

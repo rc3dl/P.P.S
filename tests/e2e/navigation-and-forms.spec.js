@@ -41,6 +41,14 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
   expect(tabletCards.tracks).toBe(2);
   expect(Math.abs(tabletCards.cards[0].width - tabletCards.cards[2].width)).toBeLessThanOrEqual(2);
   expect(Math.abs(tabletCards.cards[2].center - layout.viewport / 2)).toBeLessThanOrEqual(2);
+  const artworkClearance = await page.locator(".public-hub-card").evaluateAll(cards =>
+    cards.map(card => {
+      const art = card.querySelector(".public-hub-art").getBoundingClientRect();
+      const copy = card.querySelector(".public-hub-copy").getBoundingClientRect();
+      return copy.left - art.right;
+    })
+  );
+  expect(artworkClearance.every(gap => gap >= 8)).toBe(true);
   const pitchCenter = await page.locator(".canyon-pitch").evaluate(node => {
     const rect = node.getBoundingClientRect();
     return rect.left + rect.width / 2;
