@@ -151,6 +151,7 @@ jobs:
         with:
           name: pps-pages-candidate-${{ github.run_number }}
           path: dist/
+          include-hidden-files: true
           retention-days: 30
           compression-level: 6
           if-no-files-found: error
