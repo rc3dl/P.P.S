@@ -85,7 +85,6 @@ function AnimatedBackdrop() {
 
     const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const reduceMotion = motionPreference?.matches ?? false;
-    const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
     const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
     const ripples = [];
     const particles = Array.from({ length: window.innerWidth < 700 ? 34 : 62 }, (_, index) => ({
@@ -98,10 +97,8 @@ function AnimatedBackdrop() {
     const tiltTargets = [scene.querySelector(".canyon-auth-card"), scene.querySelector(".admin-access-entry")].filter(Boolean);
     let width = 0;
     let height = 0;
-    let frame = 0;
     let animationId = 0;
     let lastDraw = 0;
-    let touchReset = 0;
 
     const resize = () => {
       const bounds = scene.getBoundingClientRect();
@@ -273,7 +270,6 @@ function AnimatedBackdrop() {
     };
 
     const animate = (time) => {
-      frame += 1;
       if (time - lastDraw > 28) {
         draw(time);
         lastDraw = time;
@@ -298,7 +294,6 @@ function AnimatedBackdrop() {
       scene.removeEventListener("pointerdown", downPointer);
       scene.removeEventListener("pointerup", resetPointer);
       scene.removeEventListener("pointerleave", resetPointer);
-      window.clearTimeout(touchReset);
     };
   }, []);
 
