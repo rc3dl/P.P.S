@@ -24,7 +24,8 @@ test("small graph supports load, search, filter, selection, path, impact and dif
  await useGraph(page,demo);
  await page.goto("/");
  await expect(page.getByRole("heading",{name:"Graph Explorer"})).toBeVisible();
- await expect(page.getByText("14",{exact:true})).toBeVisible();
+ await expect(page.locator(".metric-row > div:first-child strong")).toHaveText("14");
+  await expect(page.locator(".metric-row > div:nth-child(2) strong")).toHaveText("12");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("loadData");
  await expect(page.getByRole("button",{name:/loadData/})).toBeVisible();
  await page.locator(".node-row").filter({hasText:"loadData"}).click();
@@ -45,7 +46,8 @@ test("large graph remains searchable and keeps its textual alternative",async({p
  const graph=largeGraph(1200);await useGraph(page,graph);
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto("/");
- await expect(page.getByText("1,201",{exact:true})).toBeVisible();
+ await expect(page.locator(".metric-row > div:first-child strong")).toHaveText("1,201");
+  await expect(page.locator(".metric-row > div:nth-child(2) strong")).toHaveText("1,200");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("component-1199");
  await expect(page.getByRole("button",{name:/component-1199/})).toBeVisible();
  await page.locator(".node-row").filter({hasText:"component-1199"}).click();
@@ -62,7 +64,7 @@ test("keyboard focus, responsive layout and reduced motion are supported",async(
  await expect(focused).toBeVisible();
  const media=await page.locator("body").evaluate(el=>getComputedStyle(el).fontFamily);
  expect(media).toContain("system-ui");
- await expect(page.getByLabel("Alternativa textual del grafo")).toBeVisible();
+ await expect(page.locator('.node-list[aria-label="Alternativa textual del grafo"]')).toBeVisible();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
  expect(overflow).toBe(false);
 });
