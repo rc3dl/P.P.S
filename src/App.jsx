@@ -180,6 +180,21 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!supabase || !authUser?.id) return undefined;
+    const refreshAuthorization = () => {
+      if (document.visibilityState !== "hidden") {
+        refreshAccount(authUser);
+      }
+    };
+    window.addEventListener("focus", refreshAuthorization);
+    document.addEventListener("visibilitychange", refreshAuthorization);
+    return () => {
+      window.removeEventListener("focus", refreshAuthorization);
+      document.removeEventListener("visibilitychange", refreshAuthorization);
+    };
+  }, [authUser]);
+
+  useEffect(() => {
     const syncPage = () => {
       const [requested, category] = window.location.hash.slice(1).split("/");
       const nextPage = validPages.has(requested) ? requested : "inicio";

@@ -70,3 +70,8 @@ Se añadió `supabase/migrations/20261212230000_require_student_role_for_voting.
 ## Restricción de voto por rol
 
 Se cerró también la brecha de interfaz: `VotingPage` recibe el rol y estado de autenticación, solo consulta votos propios para cuentas Student y no muestra controles de papeleta a Admin/Co-owner aunque exista un registro de participante activo. La autorización de base de datos se prepara en la migración anterior; ambas capas quedan alineadas, pero el comportamiento real de RLS/RPC aún requiere Preview.
+
+
+## Revalidación de rol durante la sesión
+
+La aplicación vuelve a consultar el rol y el participante cuando la pestaña recupera el foco o vuelve a estar visible. Esto actualiza la interfaz después de cambios de privilegios en Supabase; las políticas y RPC continúan siendo el control definitivo del backend. Se añadió una prueba E2E simulada para una cuenta administrativa degradada a Student durante la sesión.

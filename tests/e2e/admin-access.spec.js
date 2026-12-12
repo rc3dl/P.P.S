@@ -69,6 +69,19 @@ test("co-owner can access invitations but not owner-only review or audit modules
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
+test("administrative role changes are refreshed when the session regains focus",async({page})=>{
+ const mock=await mockSupabase(page,{role:"owner",userId:ownerId});
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+
+ mock.data.roles[0].role="student";
+ await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+
+ await expect(page.getByRole("heading",{name:/Cuenta sin permisos/})).toBeVisible({timeout:10000});
+ await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
+});
+
 test("student session cannot enter the administration dashboard",async({page})=>{
  const mock=await mockSupabase(page,{role:"student",userId:ownerId});
  await seedSupabaseSession(page,{userId:ownerId,email:"student@example.test"});
