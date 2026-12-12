@@ -295,6 +295,10 @@ begin
     return new;
   end if;
 
+  if new.id is distinct from old.id then
+    raise exception 'Participant record identifiers are immutable.';
+  end if;
+
   if new.user_id is distinct from old.user_id then
     raise exception 'The authentication-to-participant link cannot be changed here.';
   end if;
