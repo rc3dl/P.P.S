@@ -3519,7 +3519,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     min-height:152px;
   }
   .pps-results-hero-number strong{
-    font-size:clamp(94px,29vw,126px);
+    font-size:clamp(86px,26vw,112px);
   }
   .pps-results-hero-number-rule{
     gap:5px;
