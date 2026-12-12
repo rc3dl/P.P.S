@@ -2028,3 +2028,201 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(prefers-reduced-motion:reduce){
   .admin-role-card{transition:none!important}
 }
+
+
+/* Public explainer: give the landing page context beyond the sign-in hero. */
+.public-purpose-section{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(64px,8vw,108px) 24px clamp(52px,7vw,88px);
+  background:#F5F7FC;
+  color:#14245F;
+}
+.public-purpose-section:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 8% 10%,rgba(45,79,202,.08),transparent 32%),
+    radial-gradient(ellipse at 94% 84%,rgba(240,205,54,.12),transparent 28%);
+}
+.public-purpose-shell{
+  position:relative;
+  width:min(1120px,100%);
+  margin-inline:auto;
+}
+.public-purpose-heading{max-width:760px;margin-bottom:38px}
+.public-purpose-kicker{
+  color:#9A790B;
+  font:700 9px var(--mono);
+  letter-spacing:.16em;
+}
+.public-purpose-heading h2{
+  margin:15px 0 16px;
+  color:#14245F;
+  font:700 clamp(34px,4.8vw,58px)/1.03 var(--display);
+  letter-spacing:-.045em;
+}
+.public-purpose-heading h2 em{color:#3153C0;font-style:normal}
+.public-purpose-heading>p{
+  max-width:700px;
+  color:#5E6987;
+  font:400 14px/1.85 var(--body);
+}
+.public-purpose-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+.public-purpose-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:245px;
+  padding:23px 23px 25px;
+  border:1px solid rgba(25,48,140,.1);
+  border-radius:17px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 15px 38px rgba(20,38,100,.055);
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.public-purpose-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(49,83,192,.24);
+  box-shadow:0 22px 46px rgba(20,38,100,.1);
+}
+.public-purpose-card-index{
+  color:#8290B1;
+  font:700 8px var(--mono);
+  letter-spacing:.13em;
+}
+.public-purpose-card-icon{
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  margin:24px 0 18px;
+  border:1px solid rgba(233,193,43,.45);
+  border-radius:13px;
+  background:linear-gradient(145deg,#FFF4B8,#FFE16A);
+  color:#1A348F;
+}
+.public-purpose-card h3{
+  margin:0 0 9px;
+  color:#172B78;
+  font:700 20px/1.15 var(--display);
+  letter-spacing:-.02em;
+}
+.public-purpose-card p{
+  color:#687391;
+  font:400 11px/1.75 var(--body);
+}
+.public-purpose-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-top:22px;
+  padding:22px 24px;
+  border:1px solid rgba(28,53,151,.1);
+  border-radius:15px;
+  background:#EAEFFA;
+}
+.public-purpose-actions>p{display:grid;gap:5px}
+.public-purpose-actions>p strong{
+  color:#172B78;
+  font:700 13px var(--display);
+}
+.public-purpose-actions>p span{
+  color:#677391;
+  font:400 10px/1.6 var(--body);
+}
+.public-purpose-links{display:flex;flex-wrap:wrap;gap:10px}
+.public-purpose-links button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:40px;
+  padding:0 14px;
+  border:1px solid rgba(34,61,159,.2);
+  border-radius:10px;
+  background:#fff;
+  color:#1C347F;
+  font:700 10px var(--body);
+  cursor:pointer;
+  transition:transform .2s,background .2s,border-color .2s;
+}
+.public-purpose-links button:first-child{
+  border-color:#1E3B9F;
+  background:#1E3B9F;
+  color:#fff;
+}
+.public-purpose-links button:hover{transform:translateY(-2px);border-color:#D3AE25}
+.public-purpose-links button:first-child:hover{background:#284BB8}
+@media(max-width:760px){
+  .public-purpose-section{padding:58px 20px}
+  .public-purpose-grid{grid-template-columns:1fr;gap:11px}
+  .public-purpose-card{min-height:0;padding:20px}
+  .public-purpose-card-icon{margin:17px 0 13px}
+  .public-purpose-actions{align-items:flex-start;flex-direction:column;padding:20px}
+}
+@media(max-width:480px){
+  .public-purpose-section{padding:50px 17px}
+  .public-purpose-heading h2{font-size:36px}
+  .public-purpose-heading>p{font-size:12px}
+  .public-purpose-links{width:100%;display:grid;grid-template-columns:1fr}
+}
+
+/* Administration is an access gate only; role details stay out of the public UI. */
+.admin-page.admin-gateway{
+  display:flex;
+  flex-direction:column;
+  min-height:100svh;
+  padding:clamp(22px,3.5vw,40px) clamp(20px,4vw,54px);
+}
+.admin-gateway .admin-page-topline{width:100%;margin-bottom:0}
+.admin-gateway-content{
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:30px;
+  flex:1;
+  width:min(650px,100%);
+  margin:0 auto;
+  padding:55px 0 75px;
+  text-align:center;
+}
+.admin-gateway-heading .admin-overline{justify-content:center}
+.admin-gateway-heading h1{
+  margin:17px 0 12px;
+  color:#fff;
+  font:700 clamp(38px,5vw,58px)/1.02 var(--display);
+  letter-spacing:-.05em;
+}
+.admin-gateway-heading h1 em{color:#FFE36C;font-style:normal}
+.admin-gateway-heading>p{
+  max-width:440px;
+  margin-inline:auto;
+  color:rgba(241,245,255,.72);
+  font:400 12px/1.75 var(--body);
+}
+.admin-page .admin-gateway-card{
+  grid-template-columns:48px minmax(0,1fr);
+  max-width:550px;
+  margin:0;
+  padding:clamp(23px,3vw,32px);
+  text-align:left;
+}
+.admin-gateway-card .admin-lock{width:48px;height:48px}
+.admin-gateway-card .admin-login-copy h2{font-size:26px}
+.admin-gateway-card .admin-login-foot{text-align:left}
+@media(max-width:560px){
+  .admin-page.admin-gateway{padding:22px 17px}
+  .admin-gateway-content{gap:24px;padding:52px 0 60px}
+  .admin-gateway-heading h1{font-size:42px}
+  .admin-page .admin-gateway-card{grid-template-columns:1fr;padding:22px 19px}
+  .admin-gateway-card .admin-login-foot{grid-column:1}
+}
