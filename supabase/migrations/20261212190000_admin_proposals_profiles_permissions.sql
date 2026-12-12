@@ -66,14 +66,16 @@ begin
 
   if exists (
     select 1 from public.user_roles
-    where role::text not in ('owner','coowner','admin','student')
+    where user_id is null or role is null
+       or role::text not in ('owner','coowner','admin','student')
   ) then
     raise exception 'P.P.S. migration blocked: user_roles contains an unknown role. Review the existing role assignments manually.';
   end if;
 
   if exists (
     select 1 from public.admin_invites
-    where role::text not in ('admin','coowner')
+    where email is null or role is null
+       or role::text not in ('admin','coowner')
   ) then
     raise exception 'P.P.S. migration blocked: admin_invites contains an unsupported or Owner invitation. Review those rows manually.';
   end if;
@@ -240,8 +242,10 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if tg_op <> 'DELETE' and new.role::text not in ('owner','coowner','admin','student') then
-    raise exception 'Invalid platform role.';
+  if tg_op <> 'DELETE' then
+    if new.role::text not in ('owner','coowner','admin','student') then
+      raise exception 'Invalid platform role.';
+    end if;
   end if;
 
   if tg_op = 'DELETE' then
