@@ -42,6 +42,16 @@ begin
       check (review_note is null or char_length(review_note) <= 1000) not valid;
   end if;
 
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.voting_proposals'::regclass
+      and conname = 'voting_proposals_public_states_have_no_review_note'
+  ) then
+    alter table public.voting_proposals
+      add constraint voting_proposals_public_states_have_no_review_note
+      check (status not in ('approved','open','closed') or review_note is null) not valid;
+  end if;
+
   if exists (
     select 1 from public.voting_proposals
     where status not in (
@@ -55,6 +65,9 @@ $migration$;
 
 alter table public.voting_proposals
   validate constraint voting_proposals_review_note_length;
+alter table public.voting_proposals
+  validate constraint voting_proposals_public_states_have_no_review_note;
+
 
 alter table public.voting_proposals
   drop constraint if exists voting_proposals_status_check;
@@ -667,8 +680,8 @@ begin
   set status = v_decision,
       reviewed_at = now(),
       reviewed_by = auth.uid(),
-      review_note = v_note,
-      updated_at = now()
+      review_note = case when v_decision in ('rejected','changes_requested') then v_note else null end,
+       updated_at = now()
   where id = p_proposal_id
   returning * into v_proposal;
 
@@ -777,7 +790,9 @@ comment on column public.participants.academic_year is
   'Institutional academic year. NULL preserves legacy rows until reviewed or corrected.';
 
 comment on column public.voting_proposals.review_note is
-  'Owner-only review context for proposal authors; must not be published to students.';
+  'Private Owner review feedback visible only to the Owner and proposal author; public states must keep it null.';
+create index if not exists voting_proposals_reviewed_by_idx
+  on public.voting_proposals(reviewed_by);
 
 
 create or replace function private.guard_single_institutional_admin_invite()
