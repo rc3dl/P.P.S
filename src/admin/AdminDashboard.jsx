@@ -893,6 +893,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <section className="pps-panel">
         <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(data.invites.length)}</small></h2><p>Las invitaciones se activan cuando la persona inicia sesión con el mismo correo.</p></div></div>
         <div className="pps-team-list">
+          <article className="pps-team-row">
+            <div className="pps-team-avatar"><Glyph name="shield" size={18}/></div>
+            <div className="pps-team-info"><strong>{authUser.email}</strong><span>{isOwner ? "Propietario actual" : "Co-owner actual"}</span><small>Sesión administrativa activa</small></div>
+            <div className="pps-team-actions"><span className="pps-status is-active"><i/>En línea</span></div>
+          </article>
           {data.invites.map((invite) => {
             const member = invite.claimed_by ? roleByUser.get(invite.claimed_by) : null;
             const currentRole = member?.role || invite.role;
@@ -909,14 +914,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           {!data.invites.length && <EmptyPanel title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
         </div>
       </section>
-      {isOwner && <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">POLÍTICA DE ACCESO</span><h2>Jerarquía aplicada</h2><p>Los permisos se verifican en la base de datos. Este resumen no concede acceso por sí mismo.</p></div></div>
-        <div className="pps-role-grid">
-          <article className="is-owner"><span>01 · CONTROL TOTAL</span><h3>Propietario</h3><p>Gestiona participantes, equipo, propuestas, votaciones, resultados, roles y auditoría.</p></article>
-          <article><span>02 · ALTAS AUTORIZADAS</span><h3>Co-owner</h3><p>Puede añadir participantes, propuestas e invitar administradores. No puede editar ni eliminar registros existentes ni controlar votos o resultados.</p></article>
-          <article><span>03 · COLABORACIÓN</span><h3>Administrador</h3><p>Puede añadir participantes y propuestas. No puede gestionar cuentas administrativas ni modificar información existente.</p></article>
-        </div>
-      </section>}
     </>
   );
 
