@@ -13,6 +13,8 @@ La matriz de React se centraliza en `src/lib/permissions.js`. Es una guía de in
 
 La cuenta autenticada se asocia a una fila mediante `participants.user_id = auth.uid()`. La sección **Mi perfil** permite editar primer nombre, segundo nombre, primer apellido, segundo apellido y grupo. El grupo está limitado a A–Y con Ñ. El correo de autenticación, `user_id`, el estado activo y los roles no se exponen como campos editables. La respuesta confirmada actualiza el estado de participante en React sin cerrar la sesión.
 
+El registro histórico también conserva su mecanismo seguro de vinculación por correo: solo una cuenta Student autenticada con correo confirmado puede reclamar una fila activa todavía no vinculada cuyo correo escolar coincide con el de Auth. El trigger permite solo `user_id = auth.uid()` y completar nombres vacíos; no permite apropiarse de una fila ya vinculada ni sobrescribir datos históricos.
+
 ## Participantes y auditoría
 
 Owner edita la ficha completa (nombres, apellidos, correo escolar, grupo y estado), conservando la asociación con Auth. Co-owner y Admin solo modifican `group_name`; la política de base de datos y el trigger de guardia comparan los campos antiguos y nuevos para impedir cambios adicionales. Estudiante solo modifica los cinco campos de su propia fila vinculada.
@@ -61,4 +63,5 @@ La migración nueva no se ha aplicado. El proyecto Supabase de P.P.S. no está d
 
 - `npm run test:unit`: pruebas de la matriz de capacidades y contratos estáticos de migración.
 - `npm run build` y `npm run test:e2e`: compilación y regresión de navegador.
+- Cinco E2E sintéticos cubren edición de perfil, grupo por Admin, envío, aprobación/apertura, devolución y rechazo; no ejecutan operaciones reales de Supabase.
 - RLS, RPC, Storage, auditoría transaccional y escenarios negativos con identidades sintéticas: requieren una base Supabase aislada; no se consideran verificados por los tests de interfaz o por inspección de SQL.
