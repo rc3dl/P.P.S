@@ -22,7 +22,7 @@ async function fixture(){
   "large.json":"x".repeat(1024*1024+50)
  };
  for(const [name,content] of Object.entries(files)){const full=path.join(root,name);await fs.mkdir(path.dirname(full),{recursive:true});await fs.writeFile(full,content);}
- await fs.mkdir(path.join(root,"bin"),{recursive:true});await fs.writeFile(path.join(root,"bin","payload.dat"),Buffer.from([0,1,2]));
+ await fs.mkdir(path.join(root,"bin"),{recursive:true});await fs.writeFile(path.join(root,"bin","payload.json"),Buffer.from([0,1,2]));
  try{await fs.symlink(path.join(root,"main.py"),path.join(root,"escape.py"));}catch{}
  return root;
 }
