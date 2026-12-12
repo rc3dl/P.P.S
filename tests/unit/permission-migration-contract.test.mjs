@@ -77,6 +77,16 @@ test("Storage writes are restricted to validated proposal images in the caller's
   assert.match(migration, /pps_proposal_images_anon_delete_deny[\s\S]*?using \(bucket_id <> 'proposal-images'\)/);
 });
 
+test("migration fails closed when required schema or existing roles are incompatible", () => {
+  assert.match(migration, /storage\.buckets where id = 'proposal-images'/);
+  assert.match(migration, /table_name = 'objects'[\s\S]*?column_name = 'metadata'/);
+  assert.match(migration, /table_name = 'user_roles'[\s\S]*?column_name in \('user_id','role'\)/);
+  assert.match(migration, /table_name = 'admin_invites'[\s\S]*?claimed_at/);
+  assert.match(migration, /unknown role/);
+  assert.match(migration, /unsupported or Owner invitation/);
+  assert.match(migration, /Invalid platform role/);
+});
+
 test("role escalation and broad policy bypass are not introduced", () => {
   assert.match(migration, /pps_guard_owner_role/);
   assert.match(migration, /before insert or update or delete on public\.user_roles/);
