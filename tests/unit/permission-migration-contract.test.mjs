@@ -93,12 +93,13 @@ test("only the invited email can claim an invitation without gaining role-edit a
     "pps_admin_invites_select_claimant",
     "auth.jwt() ->> 'email'",
     "claimed_by = auth.uid()",
+    "u.email_confirmed_at is not null",
+    "coalesce(v_email_confirmed, false)",
     "Only Owner may edit or revoke administrative invitations.",
   ]) {
     assert.ok(migration.includes(item), "missing invitation guard: " + item);
   }
 });
-
 test("Storage policies validate proposal image uploads without blocking other buckets", () => {
   for (const item of [
     "bucket_id = 'proposal-images'",
