@@ -56,7 +56,7 @@ class ArtifactManifestTests(unittest.TestCase):
         target=self.root/manifest.MANIFEST
         data=json.loads(target.read_text(encoding="utf-8"))
         data["files"]["../outside.txt"]={"sha256":"0"*64,"bytes":0}
-        target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\\n",encoding="utf-8")
+        target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
         with self.assertRaises(SystemExit):
             manifest.verify(self.root,self.sha,123456,manifest.digest(target))
 
