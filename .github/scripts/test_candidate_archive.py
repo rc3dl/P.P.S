@@ -64,7 +64,7 @@ class CandidateArchiveTests(unittest.TestCase):
     def test_artifact_download_uses_signed_redirect_without_forwarding_token(self):
         headers=Message()
         headers["Location"]="https://blob.example/signed-artifact"
-        redirect=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",headers,None)
+        redirect=urllib.error.HTTPError("https://api.github.com/repos/example/repo/actions/artifacts/7/zip",302,"Found",headers,None)
         class FakeOpener:
             request=None
             def open(self,request,timeout):
@@ -74,7 +74,7 @@ class CandidateArchiveTests(unittest.TestCase):
         target=self.root/"downloaded.zip"
         with patch.object(artifact_download,"build_opener",return_value=fake):
             with patch.object(artifact_download,"urlopen",return_value=io.BytesIO(b"exact-zip")) as signed_fetch:
-                uploaded.download("https://api.github.com/artifact.zip","fixture-token",target)
+                uploaded.download("https://api.github.com/repos/example/repo/actions/artifacts/7/zip","fixture-token",target)
         self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
         signed_request=signed_fetch.call_args.args[0]
         self.assertNotIn("Authorization",signed_request.headers)
@@ -83,7 +83,7 @@ class CandidateArchiveTests(unittest.TestCase):
     def test_evidence_download_does_not_forward_token_to_signed_storage(self):
         headers=Message()
         headers["Location"]="https://blob.example/signed-evidence"
-        redirect=urllib.error.HTTPError("https://api.github.com/evidence.zip",302,"Found",headers,None)
+        redirect=urllib.error.HTTPError("https://api.github.com/repos/example/repo/actions/artifacts/8/zip",302,"Found",headers,None)
         class FakeOpener:
             request=None
             def open(self,request,timeout):
@@ -92,13 +92,13 @@ class CandidateArchiveTests(unittest.TestCase):
         fake=FakeOpener()
         with patch.object(artifact_download,"build_opener",return_value=fake):
             with patch.object(artifact_download,"urlopen",return_value=io.BytesIO(b"evidence")) as signed_fetch:
-                data=artifact_download.download_artifact_bytes("https://api.github.com/evidence.zip","fixture-token")
+                data=artifact_download.download_artifact_bytes("https://api.github.com/repos/example/repo/actions/artifacts/8/zip","fixture-token")
         self.assertEqual(data,b"evidence")
         self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
         self.assertNotIn("Authorization",signed_fetch.call_args.args[0].headers)
 
     def test_initial_download_url_must_be_authenticated_github_api_https(self):
-        for url in ("http://api.github.com/artifact.zip","https://example.com/artifact.zip","https://user:pass@api.github.com/artifact.zip"):
+        for url in ("http://api.github.com/repos/example/repo/actions/artifacts/7/zip","https://example.com/artifact.zip","https://user:pass@api.github.com/repos/example/repo/actions/artifacts/7/zip","https://api.github.com/repos/example/repo/issues/1"):
             with self.subTest(url=url):
                 with self.assertRaises(SystemExit):
                     artifact_download.open_artifact_download(url,"fixture-token")
@@ -106,18 +106,18 @@ class CandidateArchiveTests(unittest.TestCase):
     def test_insecure_redirect_target_is_rejected(self):
         headers=Message()
         headers["Location"]="http://blob.example/signed-artifact"
-        redirect=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",headers,None)
+        redirect=urllib.error.HTTPError("https://api.github.com/repos/example/repo/actions/artifacts/7/zip",302,"Found",headers,None)
         class FakeOpener:
             def open(self,request,timeout):
                 raise redirect
         with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
             with self.assertRaises(SystemExit):
-                artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+                artifact_download.open_artifact_download("https://api.github.com/repos/example/repo/actions/artifacts/7/zip","fixture-token")
 
     def test_redirect_limit_is_enforced(self):
         first_headers=Message()
         first_headers["Location"]="https://blob.example/0"
-        first=urllib.error.HTTPError("https://api.github.com/artifact.zip",302,"Found",first_headers,None)
+        first=urllib.error.HTTPError("https://api.github.com/repos/example/repo/actions/artifacts/7/zip",302,"Found",first_headers,None)
         def next_redirect(request,timeout):
             index=redirected.call_count
             headers=Message()
@@ -129,17 +129,17 @@ class CandidateArchiveTests(unittest.TestCase):
         with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
             with patch.object(artifact_download,"urlopen",side_effect=next_redirect) as redirected:
                 with self.assertRaises(SystemExit):
-                    artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+                    artifact_download.open_artifact_download("https://api.github.com/repos/example/repo/actions/artifacts/7/zip","fixture-token")
                 self.assertEqual(redirected.call_count,5)
 
     def test_unexpected_github_http_error_is_not_a_download(self):
-        failure=urllib.error.HTTPError("https://api.github.com/artifact.zip",403,"Forbidden",Message(),None)
+        failure=urllib.error.HTTPError("https://api.github.com/repos/example/repo/actions/artifacts/7/zip",403,"Forbidden",Message(),None)
         class FakeOpener:
             def open(self,request,timeout):
                 raise failure
         with patch.object(artifact_download,"build_opener",return_value=FakeOpener()):
             with self.assertRaises(urllib.error.HTTPError):
-                artifact_download.open_artifact_download("https://api.github.com/artifact.zip","fixture-token")
+                artifact_download.open_artifact_download("https://api.github.com/repos/example/repo/actions/artifacts/7/zip","fixture-token")
 
     def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
         candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)

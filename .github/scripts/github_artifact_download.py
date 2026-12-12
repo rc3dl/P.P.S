@@ -2,6 +2,7 @@
 """Download GitHub Actions artifacts without leaking GitHub credentials to redirect hosts."""
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
+import re
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 USER_AGENT = "pps-github-artifact-download"
@@ -15,7 +16,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 def open_artifact_download(url, token, timeout=90):
     initial = urlsplit(url)
-    if initial.scheme != "https" or initial.hostname != "api.github.com" or initial.username or initial.password:
+    if (initial.scheme != "https" or initial.hostname != "api.github.com" or initial.username or initial.password or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/artifacts/[0-9]+/zip", initial.path)):
         raise SystemExit("BLOCKED: artifact download must begin at the authenticated GitHub API")
     request = Request(url, headers={
         "Accept": "application/vnd.github+json",

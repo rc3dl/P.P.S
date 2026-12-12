@@ -133,3 +133,28 @@ El último comando valida solo el formato del payload; no prueba un comentario r
 ## Estado de despliegue durante esta implementación
 
 No se ejecutó Deploy ni se modificó Supabase, autenticación, RLS, datos ni lógica de votación. La infraestructura está integrada en `main` mediante el PR #2 y las correcciones posteriores. El inventario de `.github/workflows` devuelve exactamente dos archivos: `skills-audit.yml` y `deploy.yml`. El primero solo instala/audita y tiene permisos de lectura; el segundo permanece bloqueado con un job que rechaza la publicación. No hay otro workflow de Pages detectado en ese directorio. La conexión devuelve cero rulesets, pero el endpoint de protección de `main` devuelve 403 y no se puede leer el Environment `github-pages`; por tanto la protección de rama queda inaccesible y la configuración del Environment no verificada. El propietario debe configurarlos manualmente antes de habilitar publicación. La rama de trabajo autorizada es `main`.
+
+
+## Actualización de auditoría — 12-12-2026
+
+El run #94 (ID 48976864096) auditó el SHA 2b4b8b2efb7504834c967147103982123c9d24cc y finalizó con éxito. Se completaron los 22 pasos principales, con 10/10 Skills verificadas, build Vite, seis pruebas E2E, fixture Python Playwright y comprobación independiente del candidato.
+
+Candidato #94:
+- Artifact ID 16617558387; ZIP digest sha256:0dc28f741cafa3c8aef897493d7474b6bd74cea5670a0e69a967e832d0b5f1ea.
+- Manifiesto SHA-256 30ebdc22cf88655dca4a3bf1240d7d40eb8d983c7fb701715a5c315aaa399699.
+- Cinco archivos declarados y encontrados, incluidos los archivos ocultos; los tamaños y hashes individuales coinciden.
+- Evidencia ID 16617338823; ZIP digest sha256:7f758c8f52a1f0f8c25de5ef3b10897f13b594cc403ed8247ea93bfcb27d58d3.
+
+La revisión visual de #94 registró incumplimientos heurísticos y posibles defectos reales: contraste de texto y foco, enlaces de marca hacia #inicio sin destino, tamaños de objetivos táctiles y estructura de navegación. El adaptador Taste encontró 9 observaciones desktop y 6 mobile, sin overflow horizontal ni errores de página. El checker original de layout sigue siendo parcialmente incompatible con la estructura DOM de esta SPA. Impeccable produjo advertencias heurísticas. Ninguno de estos hallazgos fue corregido en la interfaz; requieren revisión y priorización separadas.
+
+El run #91 falló por NameError: urllib no estaba importado en verify_uploaded_candidate.py. La importación fue corregida y la descarga/verificación volvió a pasar en #94.
+
+## Plataforma y publicación
+
+La API de ramas informó main.protected=false y skills-integration/bootstrap.protected=false; la consulta de rulesets del repositorio devolvió cero elementos. La lectura de branch protection clásica devolvió 403 por permisos de la integración. La configuración de Pages no pudo consultarse con la conexión disponible. Por tanto, no se puede afirmar que branch protection, required checks, Environment github-pages o la fuente de Pages estén correctamente configurados.
+
+deploy.yml sigue siendo un interlock que falla siempre, con workflow_dispatch y solo contents:read. No hay job de publicación ni reconstrucción durante Deploy; tampoco existe todavía un publicador protegido que recupere el candidato aprobado. El Issue #1 continúa sin comentarios de aprobación. No se ha publicado ni habilitado Pages.
+
+No se ha demostrado una serialización atómica entre una revocación y una publicación concurrente. La prueba de revocación unitaria no demuestra una condición de carrera real; esa garantía queda pendiente mientras Deploy siga bloqueado.
+
+record_candidate_artifact.py no forma parte del camino activo del workflow; el paso utilizado actualmente es verify_uploaded_candidate.py.

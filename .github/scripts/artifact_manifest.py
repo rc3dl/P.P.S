@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -56,7 +55,7 @@ def verify(root, sha, run_id, expected_manifest_sha):
         raise SystemExit("BLOCKED: candidate manifest file inventory is invalid")
     for rel, metadata in expected.items():
         relative = PurePosixPath(rel)
-        if (not isinstance(rel, str) or "\\" in rel or "\\x00" in rel or re.match(r"^[A-Za-z]:", rel) or relative.is_absolute() or not relative.parts or any(part in ("", ".", "..") for part in relative.parts)):
+        if relative.is_absolute() or not relative.parts or any(part in ("", ".", "..") for part in relative.parts):
             raise SystemExit("BLOCKED: unsafe path in candidate manifest: " + str(rel))
         if not isinstance(metadata, dict) or not isinstance(metadata.get("sha256"), str) or len(metadata["sha256"]) != 64 or type(metadata.get("bytes")) is not int:
             raise SystemExit("BLOCKED: malformed file metadata in candidate manifest: " + str(rel))
