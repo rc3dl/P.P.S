@@ -6,8 +6,6 @@ const viewports = [
   { name: "mobile-390x844", width: 390, height: 844 },
 ];
 
-for (const viewport of viewports) {
-  
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -26,6 +24,8 @@ test("landing navigation fits narrow screens and exposes the admin route in the 
   await expect(page.getByRole("contentinfo").getByRole("button", { name: "Administración" })).toBeVisible();
 });
 
+for (const viewport of viewports) {
+  
 test("Navegación pública y validación de acceso sin enviar OTP · " + viewport.name, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const supabaseMock = await mockSupabase(page);

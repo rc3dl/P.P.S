@@ -471,7 +471,7 @@ function Home({
         <div className="canyon-left">
           <div className="canyon-pitch">
             <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
-            <h1 className="rv" style={{ "--d": 120 }}>Votaciones estudiantiles<br /><span>Promoción 2027.</span></h1>
+            <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
             <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y participa en las decisiones de tu promoción.</p>
             <div className="canyon-quote rv" style={{ "--d": 400 }}>
               <span className="canyon-quote-mark">27</span>
