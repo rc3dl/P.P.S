@@ -10,7 +10,12 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "kge": "node tools/knowledge-graph/cli.mjs",
+    "kge:build": "node tools/knowledge-graph/cli.mjs build --root . --project pps --repository rc3dl/P.P.S --out artifacts/knowledge-graph",
+    "kge:test": "node --test tools/knowledge-graph/tests/*.test.mjs",
+    "kge:viewer:build": "vite build --config tools/knowledge-graph/viewer/vite.config.js",
+    "kge:viewer": "vite --config tools/knowledge-graph/viewer/vite.config.js --host 127.0.0.1 --port 4174"
   },
   "engines": {
     "node": ">=22.12.0"

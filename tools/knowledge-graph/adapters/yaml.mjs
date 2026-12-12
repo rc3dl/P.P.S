@@ -33,14 +33,25 @@ export const yamlAdapter={
       }else if(currentStep){
         const field=line.match(/^        (uses|run):\s*(.*)$/);
         if(field){
-          currentStep.metadata[field[1]]=field[2].trim().replace(/^['"]|['"]$/g,"");
+          let fieldValue=field[2].trim().replace(/^["']|["']$/g,"");
+          if(field[1]==="run" && ["|",">","|-",">-","|+",">+"].includes(fieldValue)){
+            const body=[];let j=i+1;
+            while(j<lines.length){
+              const next=lines[j],indentation=(next.match(/^\s*/)||[""])[0].length;
+              if(next.trim() && indentation<10)break;
+              body.push(next.trim()?next.replace(/^\s{10}/,""):"");
+              j++;
+            }
+            i=j-1;fieldValue=body.join("\n");
+          }
+          currentStep.metadata[field[1]]=fieldValue;
           if(field[1]==="uses"){
             const tool=builder.addNode({type:"tool",key:field[2].trim(),name:field[2].trim(),state:"declared",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"yaml-actions",rule:"action-reference"},metadata:{kind:"github-action"}});
             builder.addEdge({from:currentStep.id,to:tool.id,type:"uses",state:"declared",source:{path:file.path,lineStart:i+1,adapter:"yaml-actions"}});
           }else{
-            const command=field[2],matches=[...command.matchAll(/(?:python3?|node)\s+((?:\.github|tools)\/[^\s"';&|]+)/g)];
+            const command=fieldValue,matches=[...command.matchAll(/(?:python3?|node)\s+((?:\.github|tools)\/[^\s"';&|]+)/g)];
             for(const match of matches){
-              const scriptId=lookup.get("file:"+match[1]);
+              const scriptId=lookup.get("script:"+match[1])||lookup.get("file:"+match[1]);
               if(scriptId)builder.addEdge({from:currentStep.id,to:scriptId,type:"executes",state:"declared",source:{path:file.path,lineStart:i+1,lineEnd:i+1,adapter:"yaml-actions"},metadata:{command:"fixed-path-reference"}});
             }
           }

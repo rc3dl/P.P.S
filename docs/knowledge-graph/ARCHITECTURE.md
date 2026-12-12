@@ -1,0 +1,37 @@
+# Knowledge Graph Engine — Architecture
+
+## Purpose and trust boundary
+
+KGE is a read-only, deterministic inventory and evidence graph for software repositories. The core has no P.P.S-specific dependencies; `adapters/pps.mjs` is the first project mapping. It never executes files discovered in a repository, grants permissions, decides approval, publishes pages, accesses Supabase or reads student data.
+
+## Pipeline
+
+`Discover → Normalize → Build → Validate → Compare → Snapshot → Analyze`
+
+- **Discover:** bounded filesystem reads and static parsers. Git metadata is collected with fixed read-only Git arguments only.
+- **Normalize:** stable ordering and canonical JSON; timestamps do not affect the digest.
+- **Build:** canonical namespaced IDs, nodes and directed relationships.
+- **Validate:** node/edge schemas, duplicate IDs, edge endpoints, provenance states, and cycles only for acyclic semantic relations.
+- **Compare:** node and edge additions, removals and modifications.
+- **Snapshot:** repository, SHA, workflow run/attempt, engine/schema version and canonical digest.
+- **Analyze:** dependency traversal, traceability, impact and coverage summaries.
+
+## Core modules
+
+`core/schema.mjs`, `registry.mjs`, `normalize.mjs`, `builder.mjs`, `validator.mjs`, `query.mjs`, `diff.mjs`, `impact.mjs`, `evolution.mjs`, `export.mjs` and `engine.mjs` are separate modules. File discovery is bounded in `discovery/walk.mjs`. Adapters live independently in `adapters/`.
+
+## CLI
+
+- `npm run kge:build`: P.P.S-specific safe static discovery and graph package.
+- `npm run kge:test`: unit, adapter and evolution tests.
+- `npm run kge:viewer:build`: builds the independent local Graph Explorer.
+- `npm run kge:viewer`: starts the viewer on loopback port 4174 (requires a graph package).
+- `npm run kge -- query --action node --id pps:skill:animate`: inspect a node.
+- `npm run kge -- query --action deps --id pps:component:src/App.jsx`: dependency query.
+- `npm run kge -- query --action path --id FROM --to TO`: shortest directed path.
+- `npm run kge -- diff --before OLD/snapshot.json --after NEW/snapshot.json`: compare snapshots.
+- `npm run kge -- impact --graph artifacts/knowledge-graph/graph.json --changed pps:file:package.json`: impact analysis.
+
+## Package outputs
+
+A successful build writes graph JSON, versioned schema, snapshot, provenance, inventory, capability and coverage reports, validation, diff, impact, Mermaid and a package manifest containing per-file SHA-256 values. The canonical digest excludes generation timestamps. Full rebuild is the authoritative baseline; incremental generation is not used.

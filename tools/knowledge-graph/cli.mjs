@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildGraph } from "./core/engine.mjs";
+import { writeGraphPackage } from "./core/export.mjs";
+import { diffGraphs } from "./core/diff.mjs";
+import { analyzeImpact } from "./core/impact.mjs";
+import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation } from "./core/query.mjs";
+import { ppsAdapter } from "./adapters/pps.mjs";
+import { createGenericRepositoryAdapter } from "./adapters/generic.mjs";
+
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../");
+function parseArgs(values){
+  const result={_:[]};
+  for(let i=0;i<values.length;i++){
+    const item=values[i];
+    if(!item.startsWith("--")){result._.push(item);continue;}
+    const key=item.slice(2),value=values[i+1];
+    if(value&&!value.startsWith("--")){result[key]=value;i++;}else result[key]=true;
+  }
+  return result;
+}
+async function readJson(file){return JSON.parse(await fs.readFile(file,"utf8"));}
+function print(value){process.stdout.write(JSON.stringify(value,null,2)+"\n");}
+async function build(options){
+  const root=path.resolve(options.root||ROOT),project=String(options.project||"pps");
+  const output=path.resolve(options.out||"artifacts/knowledge-graph");
+  const previous=options.previous?await readJson(path.resolve(options.previous)):null;
+  const adapter=options.adapter==="generic"?createGenericRepositoryAdapter({project,repository:options.repository||""}):ppsAdapter;
+  const {graph,validation}=await buildGraph({
+    project,repository:options.repository||process.env.GITHUB_REPOSITORY||"",
+    sha:options.sha||process.env.GITHUB_SHA||"",runId:options["run-id"]||process.env.GITHUB_RUN_ID||null,
+    runAttempt:Number(options["run-attempt"]||process.env.GITHUB_RUN_ATTEMPT||0)||null,
+    sourceRoot:root,adapters:[adapter]
+  });
+  if(!validation.ok){print({status:"invalid",validation});process.exitCode=1;return;}
+  let diff=null,impact=null;
+  if(previous?.graph){
+    diff=diffGraphs(previous.graph,graph);
+    const changed=[...diff.nodes.added,...diff.nodes.modified.map(x=>x.id),...diff.edges.added];
+    impact=analyzeImpact(graph,changed);
+  }
+  const unvalidated=nodesWithoutValidation(graph),unimplemented=capabilitiesWithoutImplementation(graph);
+  const inventory={
+    nodeCount:graph.nodes.length,edgeCount:graph.edges.length,sourceCount:graph.sources.length,
+    dimensions:Object.fromEntries(["structural","functional","operational","evidence"].map(d=>[d,graph.nodes.filter(n=>n.dimension===d).length])),
+    byType:Object.fromEntries([...new Set(graph.nodes.map(n=>n.type))].sort().map(t=>[t,graph.nodes.filter(n=>n.type===t).length])),
+    skippedSources:graph.findings.filter(x=>x.code==="source-excluded").length
+  };
+  const summary=await writeGraphPackage(graph,output,{
+    validation,diff,impact,inventory,
+    capabilities:{total:graph.nodes.filter(n=>n.type==="capability").length,items:graph.nodes.filter(n=>n.type==="capability"),withoutImplementation:unimplemented.map(n=>n.id)},
+    coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)}
+  });
+  print({status:"built",output,summary,validation:{ok:validation.ok,warnings:validation.warnings.length,errors:validation.errors.length},digest:summary.digest,inventory});
+}
+async function query(options){
+  const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json")),id=options.id;
+  if(options.action==="deps")return print({node:getNode(graph,id),dependencies:dependencies(graph,id,{transitive:options.transitive===true})});
+  if(options.action==="path")return print({path:shortestPath(graph,id,options.to),from:id,to:options.to});
+  if(options.action==="unvalidated")return print(nodesWithoutValidation(graph));
+  if(options.action==="unimplemented")return print(capabilitiesWithoutImplementation(graph));
+  if(options.action==="node")return print({node:getNode(graph,id),edges:graph.edges.filter(e=>e.from===id||e.to===id)});
+  throw new Error("query --action node|deps|path|unvalidated|unimplemented required");
+}
+async function impact(options){
+  const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
+  const changed=String(options.changed||"").split(",").filter(Boolean);
+  print(analyzeImpact(graph,changed));
+}
+async function diff(options){
+  const before=await readJson(path.resolve(options.before)),after=await readJson(path.resolve(options.after));
+  const result=diffGraphs(before.graph||before,after.graph||after);
+  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(result,null,2)+"\n","utf8");
+  print(result);
+}
+async function serve(options){
+  const {startViewerServer}=await import("./viewer/server.mjs");
+  const server=await startViewerServer({graphPath:path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"),outDir:path.resolve(options.out||"tools/knowledge-graph/viewer/dist"),port:Number(options.port||4174),host:"127.0.0.1"});
+  print({status:"serving",url:server.url,localOnly:true});
+}
+const args=parseArgs(process.argv.slice(2)),command=args._[0];
+try{
+  if(command==="build")await build(args);
+  else if(command==="query")await query(args);
+  else if(command==="impact")await impact(args);
+  else if(command==="diff")await diff(args);
+  else if(command==="serve")await serve(args);
+  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|deps|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
+  else throw new Error("Unknown command: "+command);
+}catch(error){process.stderr.write("KGE ERROR: "+String(error.stack||error)+"\n");process.exitCode=1;}

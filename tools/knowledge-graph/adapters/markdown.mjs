@@ -1,3 +1,4 @@
+import { posix } from "node:path";
 import { canonicalId } from "../core/schema.mjs";
 
 export const markdownAdapter={
@@ -19,7 +20,8 @@ export const markdownAdapter={
         const target=link[1].split("#")[0];
         if(!target||/^(https?:|mailto:|#)/i.test(link[1]))continue;
         const normalized=target.replace(/^\.\//,"");
-        const targetPath=file.path.includes("/")?file.path.slice(0,file.path.lastIndexOf("/")+1)+normalized:normalized;
+        const targetPath=posix.normalize(posix.join(file.path.includes("/")?file.path.slice(0,file.path.lastIndexOf("/")):"",normalized));
+        if(targetPath===".."||targetPath.startsWith("../")||targetPath.startsWith("/"))continue;
         const targetId=lookup?.get("file:"+targetPath);
         if(targetId)builder.addEdge({from:document.id,to:targetId,type:"documents",state:"observed",source:{path:file.path,lineStart:i+1,lineEnd:i+1,adapter:"markdown"},metadata:{link:link[1]}});
         else builder.finding({code:"markdown-link-unresolved",severity:"info",message:"Markdown relative link has no indexed target: "+link[1],source:{path:file.path,lineStart:i+1}});
