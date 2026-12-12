@@ -374,6 +374,34 @@ def validate_modular_index(
         if candidate.get("artifact", {}).get("digest") != index.get("candidate_artifact_digest"):
             errors.append("candidate artifact digest differs from the modular audit index")
 
+        app_unit = jobs.get("app-quality")
+        app_role = app_unit.get("role_artifact") if isinstance(app_unit, dict) else None
+        source_build = candidate.get("source_app_build")
+        if not isinstance(source_build, dict):
+            errors.append("candidate source app build provenance is missing")
+        elif not isinstance(app_unit, dict) or not isinstance(app_role, dict):
+            errors.append("selected app-quality role artifact is missing for candidate source build")
+        else:
+            expected_source_build = {
+                "repository": identity.get("repository"),
+                "commit_sha": identity.get("commit_sha"),
+                "run_id": identity.get("run_id"),
+                "job_id": app_unit.get("job_id"),
+                "job_name": "app-quality",
+                "run_attempt": app_unit.get("run_attempt"),
+                "artifact_id": app_role.get("id"),
+                "artifact_name": app_role.get("name"),
+                "artifact_digest": app_role.get("digest"),
+            }
+            for key, expected_value in expected_source_build.items():
+                actual_value = source_build.get(key)
+                if type(expected_value) is int:
+                    matches = type(actual_value) is int and actual_value == expected_value
+                else:
+                    matches = actual_value == expected_value
+                if not matches:
+                    errors.append("candidate source app build producer identity mismatch: " + key)
+
     if index.get("candidate_eligible") is not True:
         errors.append("modular audit index does not declare candidate eligibility")
     return errors

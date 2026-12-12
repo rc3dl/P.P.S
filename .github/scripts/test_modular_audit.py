@@ -135,11 +135,19 @@ class ModularEvidenceIndexTests(unittest.TestCase):
             jobs[name]=unit
         candidate_artifact={"id":9999,"name":"pps-pages-candidate-44-attempt-2","digest":"sha256:"+"c"*64,"expired":False}
         artifacts.append(candidate_artifact)
+        app_role = jobs["app-quality"]["role_artifact"]
+        source_app_build = {
+            "repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
+            "job_id":jobs["app-quality"]["job_id"],"job_name":"app-quality",
+            "run_attempt":jobs["app-quality"]["run_attempt"],
+            "artifact_id":app_role["id"],"artifact_name":app_role["name"],
+            "artifact_digest":app_role["digest"],
+        }
         candidate={
             "status":"verified","repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
             "job_id":jobs["candidate-validation"]["job_id"],"run_attempt":2,
             "artifact":{"id":9999,"name":candidate_artifact["name"],"digest":candidate_artifact["digest"]},
-            "manifest_sha256":"d"*64,
+            "manifest_sha256":"d"*64,"source_app_build":source_app_build,
         }
         index={
             "schema":2,"identity":{"repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
@@ -155,6 +163,37 @@ class ModularEvidenceIndexTests(unittest.TestCase):
     def test_mixed_attempt_valid_evidence_index_passes(self):
         index,run,artifacts,records=self._valid_index()
         self.assertEqual(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records),[])
+
+    def test_candidate_source_app_attempt_must_match_selected_app_quality_attempt(self):
+        index,run,artifacts,records=self._valid_index()
+        source=index["candidate"]["source_app_build"]
+        self.assertEqual(source["run_attempt"],1)
+        self.assertEqual(index["jobs"]["candidate-validation"]["run_attempt"],2)
+        index["candidate"]["source_app_build"]={**source,"run_attempt":2}
+        errors=validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records)
+        self.assertIn(
+            "candidate source app build producer identity mismatch: run_attempt",
+            errors,
+        )
+
+    def test_candidate_source_app_artifact_must_match_selected_app_quality_role(self):
+        mutations={
+            "job_id":999,
+            "artifact_id":999,
+            "artifact_name":"pps-app-dist-44-attempt-2",
+            "artifact_digest":"sha256:"+"f"*64,
+        }
+        for key,bad_value in mutations.items():
+            with self.subTest(key=key):
+                index,run,artifacts,records=self._valid_index()
+                index["candidate"]["source_app_build"]={
+                    **index["candidate"]["source_app_build"],key:bad_value
+                }
+                errors=validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records)
+                self.assertIn(
+                    "candidate source app build producer identity mismatch: "+key,
+                    errors,
+                )
 
     def test_latest_failed_rerun_blocks_previous_success(self):
         index,run,artifacts,records=self._valid_index()
