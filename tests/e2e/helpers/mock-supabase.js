@@ -21,8 +21,13 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={}}={}){
   const requests=[];
+  const data={
+    participants:[],proposals:openProposals,options,votes:[],tallies,
+    invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
+    audit:[],...fixtures
+  };
   await page.route("**/rest/v1/**",async route=>{
     const request=route.request(),url=new URL(request.url()),table=url.pathname.split("/").pop();
     requests.push({method:request.method(),path:url.pathname,intercepted:true});
@@ -30,20 +35,25 @@ export async function mockSupabase(page){
       await route.fulfill({status:204,body:""});return;
     }
     if(request.method()==="GET"&&table==="voting_proposals"){
-      const data=url.searchParams.get("status")==="eq.open"?openProposals:
-        url.searchParams.get("results_published")==="eq.true"?publishedProposals:[];
-      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});return;
+      const rows=data.proposals||[];
+      const result=url.searchParams.get("status")==="eq.open"?rows.filter(item=>item.status==="open"):
+        url.searchParams.get("results_published")==="eq.true"?rows.filter(item=>item.results_published):rows;
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});return;
     }
     if(request.method()==="GET"&&table==="voting_options"){
-      const ids=idsFrom(url),data=ids?options.filter(item=>ids.has(item.proposal_id)):options;
-      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});return;
+      const rows=data.options||[],ids=idsFrom(url),result=ids?rows.filter(item=>ids.has(item.proposal_id)):rows;
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});return;
     }
     if(request.method()==="GET"&&table==="vote_tallies"){
-      const ids=idsFrom(url),data=ids?tallies.filter(item=>ids.has(item.proposal_id)):tallies;
-      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});return;
+      const rows=data.tallies||[],ids=idsFrom(url),result=ids?rows.filter(item=>ids.has(item.proposal_id)):rows;
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});return;
     }
-    if(request.method()==="GET"&&["participants","user_roles","votes"].includes(table)){
-      await route.fulfill({status:200,contentType:"application/json",body:"[]"});return;
+    if(request.method()==="GET"&&["participants","user_roles","votes","admin_invites","admin_audit_log"].includes(table)){
+      const rows=table==="participants"?data.participants:
+        table==="user_roles"?data.roles:
+        table==="votes"?data.votes:
+        table==="admin_invites"?data.invites:data.audit;
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(rows||[])});return;
     }
     await route.fulfill({status:404,contentType:"application/json",body:JSON.stringify({code:"mock_endpoint_not_allowlisted"})});
   });
@@ -53,4 +63,25 @@ export async function mockSupabase(page){
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
   return {requests};
+}
+
+export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){
+  const now=Math.floor(Date.now()/1000);
+  const encode=value=>Buffer.from(JSON.stringify(value)).toString("base64url");
+  const accessToken=encode({alg:"HS256",typ:"JWT"})+"."+encode({
+    sub:userId,aud:"authenticated",role:"authenticated",email,exp:now+3600,iat:now,
+    app_metadata:{provider:"email",providers:["email"]},user_metadata:{}
+  })+".synthetic-signature";
+  const session={
+    access_token:accessToken,refresh_token:"synthetic-refresh-token",token_type:"bearer",
+    expires_in:3600,expires_at:now+3600,user:{
+      id:userId,aud:"authenticated",role:"authenticated",email,
+      app_metadata:{provider:"email",providers:["email"]},user_metadata:{},
+      created_at:"2026-01-01T00:00:00.000Z"
+    }
+  };
+  await page.addInitScript(({storageKey,value})=>localStorage.setItem(storageKey,value),{
+    storageKey:"sb-arkojjyaqufiztrycksl-auth-token",value:JSON.stringify(session)
+  });
+  return {userId,email};
 }
