@@ -100,7 +100,7 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
     if evidence is None:
         return ["required evidence artifact is missing or expired"]
     actual_digest="sha256:"+hashlib.sha256(archive_bytes).hexdigest()
-    if evidence.get("digest") and evidence.get("digest")!=actual_digest:
+    if not evidence.get("digest") or evidence.get("digest")!=actual_digest:
         errors.append("downloaded evidence ZIP digest does not match GitHub artifact metadata")
     try:
         with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
@@ -131,8 +131,13 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
             if candidate and values.get("candidate_artifact_id")!=str(candidate.get("id")):
                 errors.append("evidence manifest candidate artifact ID mismatch")
             report=json.loads(archive.read(report_paths[0]).decode("utf-8"))
-            if report.get("status")!="verified" or report.get("commit_sha")!=payload.get("commit_sha") or report.get("audit_run_id")!=run.get("id"):
-                errors.append("candidate verification report is not bound to the approved SHA and audit run")
+            expected_candidate_name="pps-pages-candidate-"+run_number
+            candidate=next((a for a in artifacts if a.get("name")==expected_candidate_name and not a.get("expired",False)),None)
+            if (report.get("schema")!=1 or report.get("status")!="verified" or
+                report.get("repository")!=REPO or report.get("commit_sha")!=payload.get("commit_sha") or
+                report.get("audit_run_id")!=run.get("id") or report.get("artifact_name")!=expected_candidate_name or
+                candidate is None or report.get("artifact_id")!=candidate.get("id")):
+                errors.append("candidate verification report is not bound to the approved repository, SHA, run and exact artifact")
             if report.get("artifact_digest")!=payload.get("candidate_artifact_digest") or report.get("manifest_sha256")!=payload.get("manifest_sha256"):
                 errors.append("candidate verification report digest values do not match the approval")
     except Exception as error:
