@@ -174,7 +174,7 @@ test("Co-owner can correct a participant profile without changing email or activ
   const editDialog = page.getByRole("dialog", { name: "Modificar participante" });
   await expect(editDialog).toBeVisible();
   await expect(editDialog.getByLabel("Correo vinculado")).toHaveValue("managed-student@example.test");
-  await expect(editDialog.getByLabel("Correo vinculado")).toBeDisabled();
+  await expect(editDialog.getByLabel("Correo vinculado")).toHaveAttribute("readonly");
   await expect(editDialog.getByLabel("Participante activo y habilitado")).toHaveCount(0);
 
   await editDialog.getByLabel("Primer nombre").fill("María Elena");
@@ -203,7 +203,7 @@ test("CSV import shows a preview before adding new participants", async ({ page 
   const csv = [
     "primer_nombre,segundo_nombre,primer_apellido,segundo_apellido,correo,grado,grupo",
     "Lucía,María,Gómez,Ruiz,lucia.fixture@example.test,12°,Ñ",
-  ].join("\\n");
+  ].join("\n");
   await page.locator('input[type="file"][accept*=".csv"]').setInputFiles({
     name: "participantes.csv",
     mimeType: "text/csv",
@@ -236,7 +236,7 @@ test("CSV import refuses an email that already exists", async ({ page }) => {
   const csv = [
     "primer_nombre,segundo_nombre,primer_apellido,segundo_apellido,correo,grado,grupo",
     "Otra,Ana,Gómez,Ruiz,duplicate.fixture@example.test,12°,A",
-  ].join("\\n");
+  ].join("\n");
   await page.locator('input[type="file"][accept*=".csv"]').setInputFiles({
     name: "duplicado.csv",
     mimeType: "text/csv",
