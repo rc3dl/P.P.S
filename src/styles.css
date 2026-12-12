@@ -2686,3 +2686,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .public-hub-card:after{display:none}
   .public-proposal-card{transition:none}
 }
+
+
+/* The first category heading continues the blue page-title band; keep its labels high-contrast. */
+.public-list-page .public-category-section:first-child .public-category-heading{
+  border-bottom-color:rgba(235,241,255,.22);
+}
+.public-list-page .public-category-section:first-child .public-category-heading>div>span{
+  color:#F3D875;
+}
+.public-list-page .public-category-section:first-child .public-category-heading h2{
+  color:#FFFFFF;
+}
+.public-list-page .public-category-section:first-child .public-category-heading p{
+  color:rgba(239,244,255,.8);
+}
+.public-list-page .public-category-section:first-child .public-category-heading>strong{
+  color:#FFFFFF;
+}
+.public-list-page .public-category-section:first-child .public-category-heading>strong small{
+  color:rgba(239,244,255,.72);
+}
