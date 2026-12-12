@@ -113,7 +113,7 @@ test("git adapter records a real local history and associates the repository wit
  assert.ok(repository);
  const commits=graph.nodes.filter(n=>n.type==="execution"&&n.metadata.kind==="git-commit");
  assert.equal(commits.length,2);
- const head=commits.find(n=>n.state==="verified");
+ const head=commits.find(n=>n.provenance?.state==="verified");
  assert.ok(head);
  assert.ok(graph.edges.some(e=>e.from===head.id&&e.to===repository.id&&e.type==="belongs_to"));
  assert.ok(graph.edges.some(e=>e.type==="precedes"&&e.from!==e.to));
