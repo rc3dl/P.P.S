@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  actions: read
 
 concurrency:
   group: pps-skills-audit-${{ github.ref }}
@@ -75,6 +77,29 @@ jobs:
         run: |
           python .github/scripts/test_approval_gate.py
           python .github/scripts/approval_gate.py --sha "${{ github.sha }}" --self-test
+
+      - name: Prove the real Deploy gate blocks this unapproved bootstrap SHA
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 .github/scripts/approval_gate.py --repo "${GITHUB_REPOSITORY}" --issue 1 --owner rc3dl --sha "${GITHUB_SHA}" > "$RUNNER_TEMP/pps-deploy-gate-negative.log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "ERROR: the real Deploy gate accepted an unapproved bootstrap SHA."
+            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+            exit 1
+          fi
+          if ! grep -q '^BLOCKED:' "$RUNNER_TEMP/pps-deploy-gate-negative.log"; then
+            echo "ERROR: the Deploy gate failed for an unexpected reason; this is not a valid negative test."
+            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
+          echo "PASS: the live approval gate rejected the unapproved SHA; no deployment was attempted."
 
       - name: Install the ten pinned upstream Skills into runner temp
         run: |
