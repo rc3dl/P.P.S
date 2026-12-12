@@ -10,6 +10,10 @@ import urllib.request
 import zipfile
 from datetime import datetime
 from github_artifact_download import download_artifact_bytes as _download_artifact_bytes
+from modular_audit import (
+    aggregate_evidence_artifact_name, candidate_artifact_name, find_artifact_by_id,
+    validate_modular_index,
+)
 
 OWNER = "rc3dl"
 REPO = "rc3dl/P.P.S"
@@ -61,24 +65,37 @@ def validate_payload(payload, author, expected_sha):
 
 def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_created_at):
     errors=[]
-    try: run_id=int(payload["report"].rstrip("/").split("/")[-1])
-    except Exception: return ["invalid report run URL"]
+    try:
+        run_id=int(payload["report"].rstrip("/").split("/")[-1])
+    except Exception:
+        return ["invalid report run URL"]
     if run.get("id")!=run_id: errors.append("report run ID mismatch")
-    if type(run.get("run_attempt")) is not int or run.get("run_attempt") < 1: errors.append("audit run attempt is missing or invalid")
+    if type(run.get("run_attempt")) is not int or run.get("run_attempt") < 1:
+        errors.append("audit run attempt is missing or invalid")
     if run.get("head_sha")!=expected_sha: errors.append("audit run SHA mismatch")
     if run.get("head_branch")!="main": errors.append("audit run must be for main")
     if run.get("event") not in ("push","workflow_dispatch"): errors.append("unsupported audit event")
-    if run.get("status")!="completed" or run.get("conclusion")!="success": errors.append("audit workflow did not complete successfully")
-    if run.get("path")!=WORKFLOW or run.get("name")!=WORKFLOW_NAME: errors.append("report does not belong to the required audit workflow")
-    expected="pps-skills-evidence-"+str(run.get("run_number"))
-    if not any(a.get("name")==expected and not a.get("expired",False) for a in artifacts):
-        errors.append("required audit evidence artifact is missing or expired")
-    candidate_name="pps-pages-candidate-"+str(run.get("run_number"))
-    candidates=[a for a in artifacts if a.get("name")==candidate_name and not a.get("expired",False) and a.get("digest")==payload.get("candidate_artifact_digest")]
-    if not candidates:
-        errors.append("tested Pages build artifact with the approved digest is missing or expired")
-    if not run.get("updated_at"): errors.append("audit run completion timestamp is missing")
-    elif parse_time(comment_created_at)<=parse_time(run["updated_at"]): errors.append("approval comment predates audit completion")
+    if run.get("status")!="completed" or run.get("conclusion")!="success":
+        errors.append("audit workflow did not complete successfully")
+    if run.get("path")!=WORKFLOW or run.get("name")!=WORKFLOW_NAME:
+        errors.append("report does not belong to the required audit workflow")
+    if type(run.get("run_number")) is not int or run.get("run_number")<1:
+        errors.append("workflow run number is missing or invalid")
+    else:
+        expected_evidence=aggregate_evidence_artifact_name(run["run_number"],run["run_attempt"])
+        evidence=[a for a in artifacts if a.get("name")==expected_evidence and not a.get("expired",False)]
+        if len(evidence)!=1:
+            errors.append("exact modular aggregate evidence artifact for the latest finalizer attempt is missing, expired or ambiguous")
+        candidate_prefix="pps-pages-candidate-"+str(run["run_number"])
+        candidates=[a for a in artifacts if isinstance(a.get("name"),str) and
+                    (a.get("name")==candidate_prefix or re.fullmatch(re.escape(candidate_prefix)+r"-attempt-[1-9][0-9]*",a.get("name"))) and
+                    not a.get("expired",False) and a.get("digest")==payload.get("candidate_artifact_digest")]
+        if len(candidates)!=1:
+            errors.append("exact tested Pages candidate artifact/digest is missing, expired or ambiguous")
+    if not run.get("updated_at"):
+        errors.append("audit run completion timestamp is missing")
+    elif parse_time(comment_created_at)<=parse_time(run["updated_at"]):
+        errors.append("approval comment predates audit completion")
     return errors
 
 def api_get(url,token):
@@ -91,20 +108,27 @@ def download_artifact_bytes(url,token):
     return _download_artifact_bytes(url,token)
 
 
-def validate_evidence_packet(payload,run,artifacts,archive_bytes):
+def validate_evidence_packet(payload,run,artifacts,archive_bytes,attempt_job_records=None,require_modular=False):
     errors=[]
-    run_number=str(run.get("run_number"))
+    run_number=run.get("run_number")
+    run_attempt=run.get("run_attempt")
+    if type(run_number) is not int or type(run_attempt) is not int:
+        return ["workflow run number/attempt is missing or invalid"]
+    expected_evidence_name=aggregate_evidence_artifact_name(run_number,run_attempt)
     actual_digest="sha256:"+hashlib.sha256(archive_bytes).hexdigest()
-    evidence_matches=[a for a in artifacts if a.get("name")=="pps-skills-evidence-"+run_number and not a.get("expired") and a.get("digest")==actual_digest]
+    evidence_matches=[a for a in artifacts if a.get("name")==expected_evidence_name and not a.get("expired") and a.get("digest")==actual_digest]
     if len(evidence_matches)!=1:
-        errors.append("downloaded evidence ZIP does not identify exactly one artifact for this audit run and attempt")
+        errors.append("downloaded aggregate evidence ZIP does not identify exactly one artifact for the latest finalizer attempt")
     try:
         with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
             names=archive.namelist()
             manifest_paths=[n for n in names if n.endswith("/artifacts/skills-audit/pages-artifact-manifest.txt") or n=="artifacts/skills-audit/pages-artifact-manifest.txt"]
             report_paths=[n for n in names if n.endswith("/artifacts/skills-audit/candidate-verification.json") or n=="artifacts/skills-audit/candidate-verification.json"]
+            index_paths=[n for n in names if n.endswith("/artifacts/skills-audit/audit-evidence-index.json") or n=="artifacts/skills-audit/audit-evidence-index.json"]
             if len(manifest_paths)!=1 or len(report_paths)!=1:
-                return errors+["evidence ZIP must contain exactly one candidate manifest record and verification report"]
+                return errors+["aggregate evidence ZIP must contain exactly one candidate manifest and verification report"]
+            if require_modular and len(index_paths)!=1:
+                return errors+["modular aggregate evidence ZIP must contain exactly one audit-evidence-index.json"]
             lines=archive.read(manifest_paths[0]).decode("utf-8").splitlines()
             values={}
             for line in lines:
@@ -113,35 +137,71 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
                     if key in values:
                         errors.append("duplicate key in candidate manifest evidence: "+key)
                     values[key]=value
-            expected={
+            for key,value in {
                 "MANIFEST_SHA256":payload.get("manifest_sha256"),
                 "candidate_artifact_digest":payload.get("candidate_artifact_digest"),
                 "candidate_archive_verified":"true",
                 "candidate_verified_sha":payload.get("commit_sha"),
                 "candidate_verified_run_id":str(run.get("id")),
-                "candidate_verified_run_attempt":str(run.get("run_attempt")),
-            }
-            for key,value in expected.items():
+            }.items():
                 if values.get(key)!=value:
                     errors.append("evidence manifest value mismatch: "+key)
-            expected_candidate_name="pps-pages-candidate-"+run_number
-            candidate_id=values.get("candidate_artifact_id")
-            candidate=next((a for a in artifacts if a.get("name")==expected_candidate_name and str(a.get("id"))==candidate_id and not a.get("expired")),None)
-            if candidate is None:
-                errors.append("evidence manifest candidate artifact ID does not identify an active candidate from this run")
-            elif candidate.get("digest")!=payload.get("candidate_artifact_digest"):
-                errors.append("evidence manifest candidate artifact digest differs from the approved digest")
             report=json.loads(archive.read(report_paths[0]).decode("utf-8"))
-            if (report.get("schema")!=1 or report.get("status")!="verified" or
-                report.get("repository")!=REPO or report.get("commit_sha")!=payload.get("commit_sha") or
-                report.get("audit_run_id")!=run.get("id") or report.get("audit_run_attempt")!=run.get("run_attempt") or report.get("artifact_name")!=expected_candidate_name or
-                candidate is None or report.get("artifact_id")!=candidate.get("id")):
-                errors.append("candidate verification report is not bound to the approved repository, SHA, run and exact artifact")
-            if report.get("artifact_digest")!=payload.get("candidate_artifact_digest") or report.get("manifest_sha256")!=payload.get("manifest_sha256"):
-                errors.append("candidate verification report digest values do not match the approval")
+            candidate_id=report.get("artifact_id")
+            candidate=find_artifact_by_id(artifacts,candidate_id)
+            if candidate is None:
+                errors.append("candidate artifact ID is missing or ambiguous in this run")
+            else:
+                if candidate.get("expired"):
+                    errors.append("candidate artifact is expired")
+                if candidate.get("name")!=report.get("artifact_name"):
+                    errors.append("candidate artifact name differs from its verification report")
+                if candidate.get("digest")!=payload.get("candidate_artifact_digest"):
+                    errors.append("candidate artifact digest differs from the approved digest")
+            if (report.get("status")!="verified" or report.get("repository")!=REPO or
+                report.get("commit_sha")!=payload.get("commit_sha") or
+                report.get("audit_run_id")!=run.get("id") or candidate is None or
+                report.get("artifact_id")!=candidate.get("id") or
+                report.get("artifact_digest")!=payload.get("candidate_artifact_digest") or
+                report.get("manifest_sha256")!=payload.get("manifest_sha256")):
+                errors.append("candidate verification report is not bound to the approved repository, SHA, run and artifact")
+            if require_modular:
+                if report.get("schema")!=2:
+                    errors.append("modular candidate verification report schema 2 is required")
+                if report.get("candidate_validation_job_name")!="candidate-validation":
+                    errors.append("candidate report producer job name mismatch")
+                if report.get("candidate_validation_attempt")!=values.get("candidate_validation_attempt"):
+                    errors.append("candidate report/manifest producer attempt mismatch")
+                if report.get("candidate_validation_job_id")!=int(values.get("candidate_validation_job_id","-1")):
+                    errors.append("candidate report/manifest producer job ID mismatch")
+                if report.get("artifact_name")!=candidate.get("name"):
+                    errors.append("candidate report artifact name is not the exact active artifact")
+                if report.get("source_app_build") is None:
+                    errors.append("candidate report omits app-quality source build provenance")
+                if len(index_paths)==1:
+                    index=json.loads(archive.read(index_paths[0]).decode("utf-8"))
+                    errors.extend(validate_modular_index(
+                        index,run=run,artifacts=artifacts,attempt_job_records=attempt_job_records
+                    ))
+                    candidate_index=index.get("candidate") or {}
+                    if candidate_index.get("job_id")!=report.get("candidate_validation_job_id"):
+                        errors.append("modular index candidate job ID differs from candidate report")
+                    if candidate_index.get("run_attempt")!=report.get("candidate_validation_attempt"):
+                        errors.append("modular index candidate attempt differs from candidate report")
+                    if candidate_index.get("artifact",{}).get("id")!=report.get("artifact_id"):
+                        errors.append("modular index candidate artifact ID differs from candidate report")
+                    if candidate_index.get("source_app_build")!=report.get("source_app_build"):
+                        errors.append("modular index source app build differs from candidate report")
+            else:
+                if report.get("schema")!=1:
+                    errors.append("legacy evidence verifier accepts only schema 1 when modular enforcement is disabled")
+                if report.get("audit_run_attempt")!=run_attempt:
+                    errors.append("legacy candidate report run attempt mismatch")
     except Exception as error:
         errors.append("unable to parse or verify the evidence artifact: "+str(error))
     return errors
+
+
 
 def api_list(token, url, key, max_pages=1000):
     items=[]
@@ -170,6 +230,22 @@ def latest_owner_marker(comments, owner):
     markers=[item for item in comments if item.get("user",{}).get("login","").lower()==owner.lower()
              and (APPROVAL_MARKER in item.get("body","") or REVOKE_MARKER in item.get("body",""))]
     return sorted(markers,key=lambda item:item.get("created_at",""))[-1] if markers else None
+
+def fetch_attempt_job_records(token, repo, run_id, latest_attempt):
+    records=[]
+    api_root="https://api.github.com/repos/"+repo
+    for attempt in range(1,int(latest_attempt)+1):
+        batch=api_list(
+            token,
+            api_root+"/actions/runs/"+str(run_id)+"/attempts/"+str(attempt)+"/jobs",
+            "jobs",
+        )
+        for job in batch:
+            item=dict(job)
+            item["run_attempt"]=attempt
+            records.append(item)
+    return records
+
 
 def main():
     parser=argparse.ArgumentParser()
@@ -211,20 +287,31 @@ def main():
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)
         return 1
-    evidence_candidates=sorted((a for a in artifacts if a.get("name")=="pps-skills-evidence-"+str(audit.get("run_number")) and not a.get("expired") and a.get("archive_download_url")),key=lambda a:a.get("created_at",""),reverse=True)
-    verified_evidence=None
-    for evidence in evidence_candidates:
-        try:
-            evidence_bytes=download_artifact_bytes(evidence["archive_download_url"],token)
-        except Exception:
-            continue
-        evidence_errors=validate_evidence_packet(payload,audit,artifacts,evidence_bytes)
-        if not evidence_errors:
-            verified_evidence=evidence
-            break
-    if verified_evidence is None:
-        print("BLOCKED: no downloadable evidence artifact matches the current run attempt, candidate ID and approved digests",file=sys.stderr)
+    try:
+        attempt_job_records=fetch_attempt_job_records(token,args.repo,run_id,audit.get("run_attempt"))
+    except Exception as error:
+        print("BLOCKED: unable to retrieve every job attempt for modular evidence verification: "+str(error),file=sys.stderr)
         return 1
+    expected_evidence_name=aggregate_evidence_artifact_name(int(audit["run_number"]),int(audit["run_attempt"]))
+    evidence_candidates=[a for a in artifacts if a.get("name")==expected_evidence_name and not a.get("expired") and a.get("archive_download_url")]
+    if len(evidence_candidates)!=1:
+        print("BLOCKED: exact aggregate evidence artifact for the latest finalizer attempt is missing or ambiguous",file=sys.stderr)
+        return 1
+    evidence=evidence_candidates[0]
+    try:
+        evidence_bytes=download_artifact_bytes(evidence["archive_download_url"],token)
+    except Exception as error:
+        print("BLOCKED: unable to download aggregate evidence: "+str(error),file=sys.stderr)
+        return 1
+    evidence_errors=validate_evidence_packet(
+        payload,audit,artifacts,evidence_bytes,
+        attempt_job_records=attempt_job_records,require_modular=True
+    )
+    if evidence_errors:
+        for error in evidence_errors:
+            print("BLOCKED: "+error,file=sys.stderr)
+        return 1
+    verified_evidence=evidence
     if args.github_output:
         with open(args.github_output,"a",encoding="utf-8") as output:
             output.write("audit_run_id="+str(run_id)+"\n")

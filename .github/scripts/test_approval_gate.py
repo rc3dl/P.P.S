@@ -251,5 +251,38 @@ class ApprovalGateTests(unittest.TestCase):
         self.assertEqual(artifacts[-1]["id"],101)
         self.assertEqual(request.call_count,2)
 
+class ModularApprovalGateTests(unittest.TestCase):
+    def test_evidence_attempt_name_tracks_latest_finalizer_attempt(self):
+        self.assertEqual(gate.aggregate_evidence_artifact_name(9,1),"pps-skills-evidence-9")
+        self.assertEqual(gate.aggregate_evidence_artifact_name(9,2),"pps-skills-evidence-9-attempt-2")
+
+    def test_attempt_job_lookup_queries_each_attempt_endpoint(self):
+        pages=[
+            {"jobs":[{"id":10,"name":"security-contracts","conclusion":"success"}]},
+            {"jobs":[{"id":20,"name":"kge-core","conclusion":"success"}]},
+        ]
+        with patch.object(gate,"api_get",side_effect=pages) as request:
+            result=gate.fetch_attempt_job_records("token","rc3dl/P.P.S",123,2)
+        self.assertEqual([(item["id"],item["run_attempt"]) for item in result],[(10,1),(20,2)])
+        self.assertIn("/attempts/1/jobs",request.call_args_list[0].args[0])
+        self.assertIn("/attempts/2/jobs",request.call_args_list[1].args[0])
+
+    def test_modular_evidence_cannot_be_accepted_without_index(self):
+        self.assertTrue(any("audit-evidence-index" in error for error in
+            gate.validate_evidence_packet(self.payload,self.run,self.artifacts,self.evidence_zip,require_modular=True)))
+
+    def test_latest_finalizer_evidence_artifact_must_match_run_attempt(self):
+        payload=self.payload
+        run=dict(self.run,run_attempt=2)
+        artifacts=[
+            {"id":1,"name":"pps-skills-evidence-9","expired":False,"digest":"sha256:"+"a"*64},
+            {"id":2,"name":"pps-skills-evidence-9-attempt-2","expired":False,"digest":"sha256:"+"b"*64},
+            {"id":3,"name":"pps-pages-candidate-9","expired":False,"digest":payload["candidate_artifact_digest"]},
+        ]
+        errors=gate.validate_remote_evidence(payload,run,artifacts,self.sha,"2026-12-12T10:01:00Z")
+        self.assertFalse(any("aggregate evidence artifact" in error for error in errors))
+        self.assertTrue(any("candidate" in error for error in errors))
+
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
