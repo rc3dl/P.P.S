@@ -642,7 +642,7 @@ function Home({
       if (error) throw error;
       setFeedback("Registro completado. Tu cuenta ya está habilitada para participar; no necesitas esperar una aprobación.");
     } catch (error) {
-      setFeedback(error?.message || "No se pudo enviar tu solicitud.");
+      setFeedback("No se pudo completar el registro. " + (error?.message || "Inténtalo nuevamente."));
     } finally {
       setBusy(false);
     }
@@ -700,7 +700,7 @@ function Home({
                     <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código"} <Icon name="arrow" size={17} /></button>
                   </form>
-                  <p className="canyon-terms"><Icon name="lock" size={13} /> El correo se verifica antes de solicitar la validación escolar.</p>
+                  <p className="canyon-terms"><Icon name="lock" size={13} /> Verifica tu correo para completar tu registro escolar.</p>
                 </>
               ) : (
                 <>
