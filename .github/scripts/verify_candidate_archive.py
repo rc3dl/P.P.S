@@ -46,12 +46,27 @@ def verify_archive(archive_path, expected_digest, sha, run_id, run_attempt, mani
     actual_digest = "sha256:" + sha256(archive_path)
     if actual_digest != expected_digest:
         raise SystemExit("BLOCKED: downloaded candidate ZIP digest differs from the owner-approved digest")
-    destination = Path(destination)
-    if destination.exists():
-        if any(destination.iterdir()) if destination.is_dir() else True:
+    destination = Path(os.path.abspath(destination))
+    # Inspect every existing component with lstat before creating or writing into it.
+    for component in reversed((destination, *destination.parents)):
+        try:
+            component_stat = component.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(component_stat.st_mode):
+            raise SystemExit("BLOCKED: extraction destination path contains a symbolic link: " + str(component))
+        if component != destination and not stat.S_ISDIR(component_stat.st_mode):
+            raise SystemExit("BLOCKED: extraction destination parent is not a directory: " + str(component))
+    if destination.exists() or destination.is_symlink():
+        destination_stat = destination.lstat()
+        if stat.S_ISLNK(destination_stat.st_mode) or not stat.S_ISDIR(destination_stat.st_mode):
+            raise SystemExit("BLOCKED: extraction destination must be a real directory, not a symlink or file")
+        if any(destination.iterdir()):
             raise SystemExit("BLOCKED: extraction destination must be absent or empty")
     else:
         destination.mkdir(parents=True)
+    if destination.resolve(strict=True) != destination:
+        raise SystemExit("BLOCKED: extraction destination resolves through a symbolic link")
     with zipfile.ZipFile(archive_path) as archive:
         members = safe_members(archive)
         for info in members:

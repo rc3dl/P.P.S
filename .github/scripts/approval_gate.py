@@ -143,13 +143,21 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes):
         errors.append("unable to parse or verify the evidence artifact: "+str(error))
     return errors
 
-def fetch_comments(token, repo, issue):
+def api_list(token, url, key, max_pages=1000):
     items=[]
-    for page in range(1,21):
-        batch=api_get("https://api.github.com/repos/"+repo+"/issues/"+str(issue)+"/comments?per_page=100&page="+str(page),token)
+    for page in range(1,max_pages+1):
+        separator="&" if "?" in url else "?"
+        response=api_get(url+separator+"per_page=100&page="+str(page),token)
+        batch=response if isinstance(response,list) else response.get(key) if isinstance(response,dict) else None
+        if not isinstance(batch,list):
+            raise RuntimeError("GitHub API pagination returned an invalid "+key+" page")
         items.extend(batch)
-        if len(batch)<100: break
-    return items
+        if len(batch)<100:
+            return items
+    raise RuntimeError("GitHub API pagination exceeded "+str(max_pages)+" pages; refusing incomplete "+key+" inventory")
+
+def fetch_comments(token, repo, issue):
+    return api_list(token,"https://api.github.com/repos/"+repo+"/issues/"+str(issue)+"/comments","comments")
 
 def extract_payload(body):
     if APPROVAL_MARKER not in body: return None
@@ -198,8 +206,7 @@ def main():
     run_id=int(payload["report"].rstrip("/").split("/")[-1])
     api_root="https://api.github.com/repos/"+args.repo
     audit=api_get(api_root+"/actions/runs/"+str(run_id),token)
-    artifact_response=api_get(api_root+"/actions/runs/"+str(run_id)+"/artifacts?per_page=100",token)
-    artifacts=artifact_response.get("artifacts",[])
+    artifacts=api_list(token,api_root+"/actions/runs/"+str(run_id)+"/artifacts","artifacts")
     errors=validate_remote_evidence(payload,audit,artifacts,args.sha,latest["created_at"])
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)

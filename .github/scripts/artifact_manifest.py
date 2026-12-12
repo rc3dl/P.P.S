@@ -9,6 +9,31 @@ from pathlib import Path, PurePosixPath
 
 MANIFEST = "pps-artifact-manifest.json"
 
+def require_real_directory(root):
+    absolute = Path(root).absolute()
+    try:
+        resolved = absolute.resolve(strict=True)
+    except FileNotFoundError:
+        raise SystemExit("BLOCKED: artifact root directory does not exist")
+    if resolved != absolute:
+        raise SystemExit("BLOCKED: artifact root resolves through a symbolic link")
+    current = absolute
+    while True:
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            raise SystemExit("BLOCKED: artifact root path has a missing component")
+        if current == absolute and not info.st_mode:
+            raise SystemExit("BLOCKED: artifact root is invalid")
+        if current.is_symlink():
+            raise SystemExit("BLOCKED: artifact root path contains a symbolic link: " + str(current))
+        if not current.is_dir():
+            raise SystemExit("BLOCKED: artifact root path contains a non-directory component: " + str(current))
+        if current.parent == current:
+            break
+        current = current.parent
+    return absolute
+
 def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as stream:
@@ -17,7 +42,7 @@ def digest(path):
     return h.hexdigest()
 
 def create(root, sha, run_id, run_number, run_attempt):
-    root = Path(root)
+    root = require_real_directory(root)
     if not (root / "index.html").is_file():
         raise SystemExit("BLOCKED: dist/index.html is missing")
     files = {}
@@ -42,7 +67,7 @@ def create(root, sha, run_id, run_number, run_attempt):
     print("MANIFEST_FILES=" + str(len(files)))
 
 def verify(root, sha, run_id, run_attempt, expected_manifest_sha):
-    root = Path(root)
+    root = require_real_directory(root)
     target = root / MANIFEST
     if not target.is_file():
         raise SystemExit("BLOCKED: candidate manifest is missing")
