@@ -820,6 +820,23 @@ function Home({
         </div>
       </div>
     </section>
+
+    <footer className="site-footer pps-home-signoff">
+      <div className="footer-main">
+        <Brand/>
+        <p>Pedro Pablo Sánchez · Promoción 2027<br/>La Chorrera, Panamá</p>
+        <div className="footer-seal">P.P.S. <b>/</b> 2027</div>
+      </div>
+      <div className="footer-bottom">
+        <span>PLATAFORMA DE PARTICIPACIÓN · PROMOCIÓN 2027</span>
+        <nav aria-label="Enlaces de la plataforma">
+          <button type="button" onClick={() => onNavigate("inicio")}>Inicio</button>
+          <button type="button" onClick={() => onNavigate("votaciones")}>Votaciones</button>
+          <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
+          <button type="button" onClick={() => onNavigate("admin")}>Administración</button>
+        </nav>
+      </div>
+    </footer>
     </>
   );
 }
@@ -1372,3 +1389,5 @@ function AdminPage({
     </section>
   );
 }
+
+export default App;

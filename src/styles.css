@@ -2804,3 +2804,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 
 .public-retry-action{display:flex;justify-content:center;margin:4px 0 15px}
 .public-retry-action .public-action-button{min-width:180px}
+
+.pps-home-signoff .footer-bottom nav{display:flex;align-items:center;gap:17px}
+.pps-home-signoff .footer-bottom nav button{
+  padding:6px 0;border:0;background:transparent;color:#C4D2EC;
+  font:500 10px 'Onest',sans-serif;cursor:pointer;transition:color .18s
+}
+.pps-home-signoff .footer-bottom nav button:hover{color:#FFEF83}
+.pps-home-signoff .footer-bottom nav button:focus-visible{outline:2px solid #F4E11B;outline-offset:3px}
+@media(max-width:680px){
+  .pps-home-signoff .footer-bottom{height:auto;min-height:48px;align-items:flex-start;flex-direction:column;gap:8px;padding:12px 0}
+  .pps-home-signoff .footer-bottom nav{flex-wrap:wrap;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pps-home-signoff .footer-bottom nav button{transition:none}
+}
