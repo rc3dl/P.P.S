@@ -441,7 +441,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const queryMatches = text.includes(search.toLowerCase());
     const statusMatches = participantFilter === "all" || (participantFilter === "active" ? row.is_active : !row.is_active);
     return queryMatches && statusMatches;
-  });
+  }).sort(compareParticipants);
   const shownProposals = data.proposals.filter((row) =>
     (proposalFilter === "all" || row.status === proposalFilter) &&
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
@@ -451,7 +451,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const exportParticipants = () => downloadCsv("pps-participantes.csv",
     ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
-    data.participants.map((row) => [
+    [...data.participants].sort(compareParticipants).map((row) => [
       row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
       row.email, row.group_name, row.is_active ? "Activo" : "Inactivo",
       row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),

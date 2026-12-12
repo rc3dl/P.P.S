@@ -1,26 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import AdminDashboard from "./admin/AdminDashboard.jsx";
+import { STUDENT_GROUPS } from "./lib/participant-utils.js";
+import { ROLE_PERMISSIONS } from "./lib/permissions.js";
+
+export { ROLE_PERMISSIONS };
 
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
-const STUDENT_GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
-
-// Política de permisos: co-dueños y administradores pueden añadir propuestas;
-// solo el dueño puede modificar la configuración general y controlar votaciones.
-export const ROLE_PERMISSIONS = Object.freeze({
-  owner: Object.freeze([
-    "participants:create", "participants:manage",
-    "admins:create", "proposals:create", "proposals:manage",
-    "voting:manage", "results:manage", "platform:manage"
-  ]),
-  coowner: Object.freeze([
-    "participants:create", "admins:create", "proposals:create"
-  ]),
-  admin: Object.freeze([
-    "participants:create", "proposals:create"
-  ])
-});
 
 function Icon({ name, size = 18 }) {
   const common = {
@@ -543,6 +530,25 @@ function App() {
     return { data, error };
   };
 
+  const updateOwnStudentProfile = async (details) => {
+    if (!supabase || !authUser || authRole !== "student" || !participant?.is_active) {
+      return { error: new Error("No tienes permiso para editar este perfil.") };
+    }
+    const payload = {
+      p_first_name: String(details.first_name ?? "").trim(),
+      p_second_name: String(details.second_name ?? "").trim(),
+      p_last_name: String(details.last_name ?? "").trim(),
+      p_second_last_name: String(details.second_last_name ?? "").trim(),
+      p_group_name: details.group_name,
+    };
+    const { data, error } = await supabase.rpc("update_own_student_profile", payload);
+    if (!error) {
+      const updated = Array.isArray(data) ? data[0] : data;
+      if (updated) setParticipant(updated);
+    }
+    return { data, error };
+  };
+
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
     setAuthError("");
@@ -560,6 +566,7 @@ function App() {
             onSendOtp={sendEmailOtp}
             onVerifyOtp={verifyEmailOtp}
             onSubmitRegistration={submitRegistration}
+            onUpdateProfile={updateOwnStudentProfile}
             onSignOut={signOut}
             authUser={authUser}
             authRole={authRole}
@@ -592,7 +599,7 @@ function App() {
 
 function Home({
   onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp,
-  onSubmitRegistration, onSignOut, authUser, authRole, participant,
+  onSubmitRegistration, onUpdateProfile, onSignOut, authUser, authRole, participant,
   authReady, configured
 }) {
   const [studentStep, setStudentStep] = useState(1);
@@ -605,6 +612,12 @@ function Home({
   const [studentGroup, setStudentGroup] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileFeedback, setProfileFeedback] = useState("");
+  const [profileDraft, setProfileDraft] = useState({
+    first_name: "", second_name: "", last_name: "", second_last_name: "", group_name: "",
+  });
   const firstProfileField = useRef(null);
 
   const handleAccessSubmit = async (event) => {
@@ -646,6 +659,40 @@ function Home({
       setFeedback("No se pudo completar el registro. " + (error?.message || "Inténtalo nuevamente."));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const beginProfileEdit = () => {
+    setProfileDraft({
+      first_name: participant?.first_name || "",
+      second_name: participant?.second_name || "",
+      last_name: participant?.last_name || "",
+      second_last_name: participant?.second_last_name || "",
+      group_name: participant?.group_name || "",
+    });
+    setProfileFeedback("");
+    setProfileEditing(true);
+  };
+
+  const handleProfileSubmit = async (event) => {
+    event.preventDefault();
+    setProfileFeedback("");
+    const required = [profileDraft.first_name, profileDraft.last_name];
+    if (required.some((value) => !String(value || "").trim()) ||
+        !STUDENT_GROUPS.includes(profileDraft.group_name)) {
+      setProfileFeedback("Revisa tus nombres, apellidos y selecciona un grupo válido.");
+      return;
+    }
+    setProfileSaving(true);
+    try {
+      const { error } = await onUpdateProfile(profileDraft);
+      if (error) throw error;
+      setProfileEditing(false);
+      setProfileFeedback("Perfil actualizado. Tus nombres, apellidos y grupo ya están guardados.");
+    } catch (error) {
+      setProfileFeedback(error?.message || "No se pudo actualizar tu perfil. Inténtalo nuevamente.");
+    } finally {
+      setProfileSaving(false);
     }
   };
 
@@ -739,6 +786,47 @@ function Home({
               <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
               <p className="canyon-card-description">{participantFullName} · Grupo {participant.group_name}</p>
               <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
+              {!profileEditing ? (
+                <button className="text-button" type="button" onClick={beginProfileEdit}>Editar mi perfil</button>
+              ) : (
+                <form className="student-profile-editor" onSubmit={handleProfileSubmit}>
+                  <div className="student-profile-editor-heading">
+                    <strong>Mi perfil</strong>
+                    <small>Puedes corregir tus nombres, apellidos y grupo. Tu cuenta y tus votos no se modifican.</small>
+                  </div>
+                  <div className="student-fields-grid student-fields-four">
+                    <div className="student-field">
+                      <label htmlFor="profile-first-name">Primer nombre</label>
+                      <input id="profile-first-name" maxLength={70} required value={profileDraft.first_name} onChange={(event) => setProfileDraft({ ...profileDraft, first_name: event.target.value })}/>
+                    </div>
+                    <div className="student-field">
+                      <label htmlFor="profile-second-name">Segundo nombre</label>
+                      <input id="profile-second-name" maxLength={70} value={profileDraft.second_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_name: event.target.value })}/>
+                    </div>
+                    <div className="student-field">
+                      <label htmlFor="profile-last-name">Primer apellido</label>
+                      <input id="profile-last-name" maxLength={70} required value={profileDraft.last_name} onChange={(event) => setProfileDraft({ ...profileDraft, last_name: event.target.value })}/>
+                    </div>
+                    <div className="student-field">
+                      <label htmlFor="profile-second-last-name">Segundo apellido</label>
+                      <input id="profile-second-last-name" maxLength={70} value={profileDraft.second_last_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_last_name: event.target.value })}/>
+                    </div>
+                    <div className="student-field student-group-field">
+                      <label htmlFor="profile-group">Grupo</label>
+                      <select id="profile-group" required value={profileDraft.group_name} onChange={(event) => setProfileDraft({ ...profileDraft, group_name: event.target.value })}>
+                        <option value="">Selecciona tu grupo</option>
+                        {STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="student-profile-editor-actions">
+                    <button className="text-button" type="button" disabled={profileSaving} onClick={() => setProfileEditing(false)}>Cancelar</button>
+                    <button className="canyon-email-submit" type="submit" disabled={profileSaving}>{profileSaving ? "Guardando…" : "Guardar perfil"} <Icon name="arrow" size={17}/></button>
+                  </div>
+                  {profileFeedback && <p className="auth-feedback" role="status" aria-live="polite">{profileFeedback}</p>}
+                </form>
+              )}
+              {!profileEditing && profileFeedback && <p className="auth-feedback" role="status" aria-live="polite">{profileFeedback}</p>}
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : participant && !participant.is_active ? (

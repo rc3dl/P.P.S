@@ -3585,3 +3585,32 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .public-page-nav button{min-height:45px}
   .pps-home-signoff .footer-bottom nav{gap:8px 14px}
 }
+
+
+/* Student profile self-service */
+.student-profile-editor{
+  display:grid;
+  gap:14px;
+  margin-top:18px;
+  padding:18px;
+  border:1px solid rgba(15,26,74,.14);
+  border-radius:14px;
+  background:rgba(255,255,255,.82);
+}
+.student-profile-editor-heading{display:grid;gap:5px}
+.student-profile-editor-heading strong{color:#101b53;font:700 16px var(--pps-font-display)}
+.student-profile-editor-heading small{color:#5f6889;font:400 12px/1.5 var(--pps-font-body)}
+.student-profile-editor .student-fields-grid{margin-top:2px}
+.student-profile-editor select{
+  width:100%;min-height:46px;padding:0 12px;border:1px solid rgba(15,26,74,.16);
+  border-radius:11px;background:#fff;color:#0F1A4A;font:400 14px var(--pps-font-body)
+}
+.student-profile-editor select:focus{outline:0;border-color:#3A52E8;box-shadow:0 0 0 4px rgba(58,82,232,.13)}
+.student-profile-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.student-profile-editor-actions .canyon-email-submit{width:auto;min-width:160px;margin:0}
+.student-profile-editor .auth-feedback{margin:0}
+@media(max-width:560px){
+  .student-profile-editor{padding:14px}
+  .student-profile-editor-actions{align-items:stretch}
+  .student-profile-editor-actions .canyon-email-submit{width:100%}
+}

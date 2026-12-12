@@ -204,6 +204,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Build unchanged P.P.S application
         run: npm run build
+      - name: Run shared participant, group and permissions unit tests
+        run: npm run test:unit
       - name: Run complete existing Chromium E2E suite
         run: npm run test:e2e
       - name: Preserve reports, screenshots and traces
