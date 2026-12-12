@@ -782,6 +782,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
     setBusy(true);
     let uploadedImage = null;
+    let proposalUpdated = false;
     try {
       const proposalOwnerId = proposalEditor.created_by || authUser.id;
       const previousImagePath = proposalImageStoragePath(proposalEditor.image_url);
@@ -806,13 +807,18 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         p_ends_at: patch.ends_at,
       });
       if (error) throw error;
+      proposalUpdated = true;
 
       const previousImageBelongsToProposal = previousImagePath.startsWith(`proposals/${proposalOwnerId}/`);
       const imageWasReplacedOrRemoved = proposalEditor.image_url && patch.image_url !== proposalEditor.image_url;
       let cleanupError = null;
       if (previousImageBelongsToProposal && imageWasReplacedOrRemoved) {
-        const { error: removeError } = await supabase.storage.from("proposal-images").remove([previousImagePath]);
-        cleanupError = removeError;
+        try {
+          const { error: removeError } = await supabase.storage.from("proposal-images").remove([previousImagePath]);
+          cleanupError = removeError;
+        } catch (removeError) {
+          cleanupError = removeError;
+        }
       }
 
       notify(
@@ -824,10 +830,16 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       setProposalEditor(null);
       refreshAll(true);
     } catch (error) {
-      if (uploadedImage?.path) {
-        await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+      let cleanupMessage = "";
+      if (uploadedImage?.path && !proposalUpdated) {
+        try {
+          const { error: removeError } = await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+          if (removeError) cleanupMessage = " No se pudo retirar el archivo temporal: " + removeError.message;
+        } catch (removeError) {
+          cleanupMessage = " No se pudo retirar el archivo temporal: " + removeError.message;
+        }
       }
-      notify("error", error?.message || "No se pudo actualizar la propuesta.");
+      notify("error", (error?.message || "No se pudo actualizar la propuesta.") + cleanupMessage);
     } finally {
       setBusy(false);
     }
