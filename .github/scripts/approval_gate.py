@@ -12,7 +12,7 @@ from datetime import datetime
 from github_artifact_download import download_artifact_bytes as _download_artifact_bytes
 from modular_audit import (
     aggregate_evidence_artifact_name, candidate_artifact_name, find_artifact_by_id,
-    validate_modular_index,
+    review_packet_artifact_name, validate_modular_index,
 )
 
 OWNER = "rc3dl"
@@ -86,6 +86,10 @@ def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_crea
         evidence=[a for a in artifacts if a.get("name")==expected_evidence and not a.get("expired",False)]
         if len(evidence)!=1:
             errors.append("exact modular aggregate evidence artifact for the latest finalizer attempt is missing, expired or ambiguous")
+        expected_packet=review_packet_artifact_name(run["run_number"],run["run_attempt"])
+        packets=[a for a in artifacts if a.get("name")==expected_packet and not a.get("expired",False)]
+        if len(packets)!=1:
+            errors.append("exact GPT-6 review packet for the latest finalizer attempt is missing, expired or ambiguous")
         candidate_prefix="pps-pages-candidate-"+str(run["run_number"])
         candidates=[a for a in artifacts if isinstance(a.get("name"),str) and
                     (a.get("name")==candidate_prefix or re.fullmatch(re.escape(candidate_prefix)+r"-attempt-[1-9][0-9]*",a.get("name"))) and

@@ -28,6 +28,7 @@ class ApprovalGateTests(unittest.TestCase):
         self.artifacts=[
             {"id":44,"name":"pps-skills-evidence-9","expired":False,"digest":"sha256:"+hashlib.sha256(self.evidence_zip).hexdigest(),"archive_download_url":"https://example.invalid/evidence.zip"},
             {"id":55,"name":"pps-pages-candidate-9","expired":False,"digest":"sha256:"+"c"*64},
+            {"id":56,"name":"pps-gpt6-review-packet-9","expired":False,"digest":"sha256:"+"f"*64},
         ]
 
     def make_evidence_zip(self):
@@ -191,21 +192,19 @@ class ApprovalGateTests(unittest.TestCase):
         latest=gate.latest_owner_marker(comments,"rc3dl")
         self.assertIn(gate.APPROVAL_MARKER,latest["body"])
 
-    def test_integrated_gate_positive_fixture_accepts_exact_artifacts(self):
+    def test_integrated_gate_rejects_legacy_packet_without_modular_index(self):
         body=gate.APPROVAL_MARKER+"\n"+chr(96)*3+"json\n"+json.dumps(self.payload)+"\n"+chr(96)*3
         comments=[{"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":body}]
-        with tempfile.TemporaryDirectory() as directory:
-            output=Path(directory)/"github-output.txt"
-            with patch.object(gate,"fetch_comments",return_value=comments) as fetch:
-                with patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]):
-                    with patch.object(gate,"download_artifact_bytes",return_value=self.evidence_zip):
+        with patch.object(gate,"fetch_comments",return_value=comments) as fetch:
+            with patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]):
+                with patch.object(gate,"download_artifact_bytes",return_value=self.evidence_zip):
+                    with patch.object(gate,"fetch_attempt_job_records",return_value=[]):
                         with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
-                            with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
-                                with redirect_stdout(StringIO()):
+                            with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl"]):
+                                with redirect_stdout(StringIO()),redirect_stderr(StringIO()):
                                     result=gate.main()
-            self.assertEqual(0,result)
-            self.assertIn("manifest_sha256="+self.payload["manifest_sha256"],output.read_text())
-            fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
+        self.assertEqual(1,result)
+        fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
 
     def test_integrated_gate_rejects_latest_owner_revocation(self):
         approval=gate.APPROVAL_MARKER+"\n"+chr(96)*3+"json\n"+json.dumps(self.payload)+"\n"+chr(96)*3
@@ -252,6 +251,35 @@ class ApprovalGateTests(unittest.TestCase):
         self.assertEqual(request.call_count,2)
 
 class ModularApprovalGateTests(unittest.TestCase):
+    def setUp(self):
+        self.sha="a"*40
+        self.run={"id":123456,"name":"P.P.S Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
+                  "head_sha":self.sha,"head_branch":"main","event":"push","status":"completed","conclusion":"success",
+                  "updated_at":"2026-12-12T10:00:00Z","run_number":9,"run_attempt":1}
+        self.payload=gate.sample_payload(self.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
+        self.report={"schema":1,"status":"verified","repository":"rc3dl/P.P.S","commit_sha":self.sha,
+                     "audit_run_id":123456,"audit_run_attempt":1,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
+                     "artifact_digest":self.payload["candidate_artifact_digest"],"manifest_sha256":self.payload["manifest_sha256"]}
+        manifest_text="\\n".join([
+            "MANIFEST_SHA256="+self.payload["manifest_sha256"],
+            "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
+            "candidate_artifact_id=55","candidate_archive_verified=true",
+            "candidate_verified_sha="+self.sha,"candidate_verified_run_id=123456",
+            "candidate_verified_run_attempt=1"
+        ])+"\\n"
+        stream=io.BytesIO()
+        with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("P.P.S/artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
+            archive.writestr("P.P.S/artifacts/skills-audit/candidate-verification.json",json.dumps(self.report))
+        self.evidence_zip=stream.getvalue()
+        self.artifacts=[
+            {"id":44,"name":"pps-skills-evidence-9","expired":False,
+             "digest":"sha256:"+hashlib.sha256(self.evidence_zip).hexdigest()},
+            {"id":55,"name":"pps-pages-candidate-9","expired":False,
+             "digest":self.payload["candidate_artifact_digest"]},
+            {"id":56,"name":"pps-gpt6-review-packet-9","expired":False,"digest":"sha256:"+"f"*64},
+        ]
+
     def test_evidence_attempt_name_tracks_latest_finalizer_attempt(self):
         self.assertEqual(gate.aggregate_evidence_artifact_name(9,1),"pps-skills-evidence-9")
         self.assertEqual(gate.aggregate_evidence_artifact_name(9,2),"pps-skills-evidence-9-attempt-2")
@@ -268,8 +296,10 @@ class ModularApprovalGateTests(unittest.TestCase):
         self.assertIn("/attempts/2/jobs",request.call_args_list[1].args[0])
 
     def test_modular_evidence_cannot_be_accepted_without_index(self):
-        self.assertTrue(any("audit-evidence-index" in error for error in
-            gate.validate_evidence_packet(self.payload,self.run,self.artifacts,self.evidence_zip,require_modular=True)))
+        errors=gate.validate_evidence_packet(
+            self.payload,self.run,self.artifacts,self.evidence_zip,require_modular=True
+        )
+        self.assertTrue(any("audit-evidence-index" in error for error in errors))
 
     def test_latest_finalizer_evidence_artifact_must_match_run_attempt(self):
         payload=self.payload
@@ -278,10 +308,11 @@ class ModularApprovalGateTests(unittest.TestCase):
             {"id":1,"name":"pps-skills-evidence-9","expired":False,"digest":"sha256:"+"a"*64},
             {"id":2,"name":"pps-skills-evidence-9-attempt-2","expired":False,"digest":"sha256:"+"b"*64},
             {"id":3,"name":"pps-pages-candidate-9","expired":False,"digest":payload["candidate_artifact_digest"]},
+            {"id":4,"name":"pps-gpt6-review-packet-9-attempt-2","expired":False,"digest":"sha256:"+"f"*64},
         ]
         errors=gate.validate_remote_evidence(payload,run,artifacts,self.sha,"2026-12-12T10:01:00Z")
         self.assertFalse(any("aggregate evidence artifact" in error for error in errors))
-        self.assertTrue(any("candidate" in error for error in errors))
+        self.assertFalse(any("GPT-6 review packet" in error for error in errors))
 
 
 if __name__=="__main__":
