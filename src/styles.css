@@ -3504,7 +3504,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     font-size:10px;
   }
   .pps-results-hero{
-    grid-template-columns:minmax(0,1fr) minmax(120px,.62fr);
+    grid-template-columns:minmax(0,1fr) minmax(100px,.56fr);
     gap:8px;
   }
   .pps-results-hero .section-heading h2{
@@ -3519,6 +3519,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     min-height:152px;
   }
   .pps-results-hero-number strong{
+    margin-right:0;
     font-size:clamp(82px,25vw,98px);
   }
   .pps-results-hero-number-rule{
