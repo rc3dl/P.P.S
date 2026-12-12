@@ -31,7 +31,7 @@ class ApprovalGateTests(unittest.TestCase):
         ]
 
     def make_evidence_zip(self):
-        manifest_text="\\n".join([
+        manifest_text="\n".join([
             "MANIFEST_SHA256="+self.payload["manifest_sha256"],
             "MANIFEST_FILES=5",
             "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
@@ -39,7 +39,7 @@ class ApprovalGateTests(unittest.TestCase):
             "candidate_archive_verified=true",
             "candidate_verified_sha="+self.sha,
             "candidate_verified_run_id=123456",
-        ])+"\\n"
+        ])+"\n"
         report={"schema":1,"status":"verified","repository":"rc3dl/P.P.S","commit_sha":self.sha,
                 "audit_run_id":123456,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
                 "artifact_digest":self.payload["candidate_artifact_digest"],"manifest_sha256":self.payload["manifest_sha256"]}
@@ -142,8 +142,8 @@ class ApprovalGateTests(unittest.TestCase):
                     with patch.object(gate,"download_artifact_bytes",return_value=self.evidence_zip):
                         with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
                             with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
-                            with redirect_stdout(StringIO()):
-                                result=gate.main()
+                                with redirect_stdout(StringIO()):
+                                    result=gate.main()
             self.assertEqual(0,result)
             self.assertIn("manifest_sha256="+self.payload["manifest_sha256"],output.read_text())
             fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
