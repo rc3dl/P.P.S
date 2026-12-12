@@ -832,24 +832,37 @@ function Home({
           <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
         </div>
         <div className="public-hub-grid">
-          <button className="public-hub-card" type="button" onClick={() => onNavigate("votaciones")}>
-            <span className="public-hub-icon"><Icon name="vote" size={22} /></span>
+          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones")}>
+            <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>
             <span className="public-hub-copy">
-              <small>PARTICIPACIÓN</small>
-              <strong>Votaciones abiertas</strong>
-              <span>Consulta las propuestas y sus opciones.</span>
+              <small>01 · VESTUARIO</small>
+              <strong>Prendas</strong>
+              <span>Diseños, piezas y propuestas para vestir la promoción.</span>
             </span>
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
-          <button className="public-hub-card" type="button" onClick={() => onNavigate("resultados")}>
-            <span className="public-hub-icon"><Icon name="chart" size={22} /></span>
+          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones")}>
+            <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>
             <span className="public-hub-copy">
-              <small>TRANSPARENCIA</small>
-              <strong>Resultados publicados</strong>
-              <span>Revisa los resultados disponibles para todos.</span>
+              <small>02 · IDENTIDAD</small>
+              <strong>Nombres</strong>
+              <span>Ideas para nombrar lo que nos representará.</span>
             </span>
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
+          <button className="public-hub-card public-hub-card-libre" type="button" onClick={() => onNavigate("votaciones")}>
+            <span className="public-hub-art public-hub-art-libre" aria-hidden="true"><i/><b/><em/><strong>✳</strong></span>
+            <span className="public-hub-copy">
+              <small>03 · IMAGINACIÓN</small>
+              <strong>Ideas libres</strong>
+              <span>Propuestas diferentes que también merecen ser escuchadas.</span>
+            </span>
+            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
+          </button>
+        </div>
+        <div className="public-hub-results">
+          <span>¿Buscas una decisión que ya se cerró?</span>
+          <button type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados <Icon name="arrow" size={15}/></button>
         </div>
       </div>
     </section>
@@ -857,10 +870,15 @@ function Home({
   );
 }
 
+const PROPOSAL_CATEGORIES = [
+  { id: "prenda", label: "Prendas", eyebrow: "01 · VESTUARIO", description: "Diseños y piezas que podrían formar parte del uniforme o recuerdo de la promoción." },
+  { id: "nombre", label: "Nombres", eyebrow: "02 · IDENTIDAD", description: "Nombres, conceptos y formas de llamar aquello que nos representará." },
+  { id: "libre", label: "Ideas libres", eyebrow: "03 · PROPUESTAS ABIERTAS", description: "Ideas que no encajan en las otras categorías, pero pueden mejorar nuestra promoción." },
+];
+
 function VotingPage({ onStudentLogin, authUser, participant }) {
   const [proposals, setProposals] = useState([]);
   const [ownVotes, setOwnVotes] = useState([]);
-  const [selectedOptions, setSelectedOptions] = useState({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [busyProposal, setBusyProposal] = useState(null);
@@ -879,13 +897,13 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
 
       const { data: proposalRows, error: proposalError } = await supabase
         .from("voting_proposals")
-        .select("id, title, description, starts_at, ends_at, created_at")
+        .select("id, title, description, category, image_url, starts_at, ends_at, created_at")
         .eq("status", "open")
         .order("created_at", { ascending: false });
 
       if (proposalError) {
         if (active) {
-          setLoadError("No se pudieron cargar las votaciones. Inténtalo nuevamente.");
+          setLoadError("No se pudieron cargar las propuestas. Inténtalo nuevamente.");
           setLoading(false);
         }
         return;
@@ -901,7 +919,7 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
           .order("sort_order", { ascending: true });
         if (error) {
           if (active) {
-            setLoadError("No se pudieron cargar las opciones de las votaciones.");
+            setLoadError("No se pudieron cargar los datos de las propuestas.");
             setLoading(false);
           }
           return;
@@ -923,6 +941,7 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
         .filter((proposal) => !proposal.ends_at || new Date(proposal.ends_at).getTime() > now)
         .map((proposal) => ({
           ...proposal,
+          category: PROPOSAL_CATEGORIES.some((category) => category.id === proposal.category) ? proposal.category : "libre",
           options: optionRows.filter((option) => option.proposal_id === proposal.id),
         }));
 
@@ -935,7 +954,7 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
 
     loadPublicVotes().catch(() => {
       if (active) {
-        setLoadError("Ocurrió un error al consultar las votaciones.");
+        setLoadError("Ocurrió un error al consultar las propuestas.");
         setLoading(false);
       }
     });
@@ -944,18 +963,15 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
   }, [authUser?.id]);
 
   const submitVote = async (proposal) => {
-    if (!authUser) {
-      onStudentLogin();
-      return;
-    }
-    if (!participant?.is_active) {
+    if (!authUser || !participant?.is_active) {
       onStudentLogin();
       return;
     }
 
-    const optionId = selectedOptions[proposal.id];
+    // Una propuesta es una papeleta individual: solo necesita su opción técnica de voto.
+    const optionId = proposal.options[0]?.id;
     if (!optionId) {
-      setVoteFeedback({ proposalId: proposal.id, error: true, message: "Selecciona una opción antes de continuar." });
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "Esta propuesta todavía no está lista para recibir votos." });
       return;
     }
 
@@ -997,106 +1013,115 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
   };
 
   const now = Date.now();
+  const eligible = Boolean(authUser && participant?.is_active);
 
   return (
     <section className="inner-page section-wrap public-list-page">
       <SectionHeading
-        eyebrow="PROMOCIÓN 2027 · CONSULTA PÚBLICA"
-        title={<>Votaciones<br /><em>abiertas.</em></>}
-        description="Consulta las propuestas vigentes y sus opciones. Para emitir un voto necesitas iniciar sesión con tu cuenta de estudiante y tener tu identificación escolar validada."
+        eyebrow="PROMOCIÓN 2027 · PARTICIPACIÓN"
+        title={<>Vota por las<br /><em>propuestas.</em></>}
+        description="Cada ficha es una propuesta individual. Puedes apoyar tantas propuestas como quieras, pero solo una vez por cada una. Las propuestas están organizadas en tres categorías."
       />
 
       {loading ? (
-        <div className="content-panel public-loading" role="status">Cargando votaciones públicas…</div>
+        <div className="content-panel public-loading" role="status">Cargando propuestas…</div>
       ) : loadError ? (
         <div className="content-panel"><EmptyState icon="clock" title="No se pudo cargar la información" text={loadError} /></div>
       ) : proposals.length === 0 ? (
         <div className="content-panel">
-          <EmptyState icon="vote" title="No hay votaciones abiertas" text="Cuando se habilite una nueva votación, aparecerá aquí con sus propuestas y fechas." />
+          <EmptyState icon="vote" title="Todavía no hay propuestas abiertas" text="Cuando se publique una propuesta de prendas, nombres o ideas libres, aparecerá aquí para que puedas apoyarla." />
         </div>
       ) : (
-        <div className="public-proposal-list">
-          {proposals.map((proposal) => {
-            const startsAt = proposal.starts_at ? new Date(proposal.starts_at).getTime() : null;
-            const endsAt = proposal.ends_at ? new Date(proposal.ends_at).getTime() : null;
-            const scheduled = startsAt !== null && startsAt > now;
-            const canVoteNow = !scheduled && (endsAt === null || endsAt > now);
-            const existingVote = ownVotes.find((vote) => vote.proposal_id === proposal.id);
-            const existingOption = proposal.options.find((option) => option.id === existingVote?.option_id);
-            const eligible = Boolean(authUser && participant?.is_active);
-
+        <div className="public-category-stack">
+          {PROPOSAL_CATEGORIES.map((category) => {
+            const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
+            if (!categoryProposals.length) return null;
             return (
-              <article className="public-proposal-card" key={proposal.id}>
-                <div className="public-proposal-topline">
-                  <span className="public-proposal-label">PROPUESTA DE LA PROMOCIÓN</span>
-                  <span className={scheduled ? "public-status is-scheduled" : "public-status is-open"}>
-                    <i /> {scheduled ? "Programada" : "Abierta"}
-                  </span>
-                </div>
-                <h2>{proposal.title}</h2>
-                {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
-                <p className="public-proposal-date">
-                  <Icon name="clock" size={14} />
-                  {scheduled
-                    ? `Abre el ${formatPublicDate(proposal.starts_at)}`
-                    : endsAt
-                      ? `Cierra el ${formatPublicDate(proposal.ends_at)}`
-                      : "Votación disponible"}
-                </p>
-
-                <div className="public-option-list" aria-label="Opciones de la propuesta">
-                  {proposal.options.length ? proposal.options.map((option) => (
-                    <label className={eligible && canVoteNow && !existingVote ? "public-option is-selectable" : "public-option"} key={option.id}>
-                      {eligible && canVoteNow && !existingVote && (
-                        <input
-                          type="radio"
-                          name={`proposal-${proposal.id}`}
-                          value={option.id}
-                          checked={selectedOptions[proposal.id] === option.id}
-                          onChange={() => setSelectedOptions((current) => ({ ...current, [proposal.id]: option.id }))}
-                        />
-                      )}
-                      <span className="public-option-copy">
-                        <strong>{option.label}</strong>
-                        {option.description && <small>{option.description}</small>}
-                      </span>
-                    </label>
-                  )) : <p className="public-no-options">Las opciones todavía no están disponibles.</p>}
-                </div>
-
-                {existingVote ? (
-                  <div className="public-vote-state" role="status">
-                    <Icon name="check" size={16} />
-                    Ya registraste tu voto{existingOption ? `: ${existingOption.label}` : ""}.
+              <section className={`public-category-section public-category-${category.id}`} key={category.id}>
+                <div className="public-category-heading">
+                  <div>
+                    <span>{category.eyebrow}</span>
+                    <h2>{category.label}</h2>
+                    <p>{category.description}</p>
                   </div>
-                ) : canVoteNow && eligible ? (
-                  <button
-                    className="public-action-button"
-                    type="button"
-                    disabled={!selectedOptions[proposal.id] || busyProposal === proposal.id || !proposal.options.length}
-                    onClick={() => submitVote(proposal)}
-                  >
-                    {busyProposal === proposal.id ? "Registrando…" : "Confirmar mi voto"}
-                    <Icon name="arrow" size={16} />
-                  </button>
-                ) : canVoteNow ? (
-                  <div className="public-vote-access">
-                    <p>{authUser ? "Completa la validación de tu identificación escolar para poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
-                    <button className="public-action-button" type="button" onClick={onStudentLogin}>
-                      {authUser ? "Completar acceso escolar" : "Iniciar sesión para votar"}
-                      <Icon name="arrow" size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <p className="public-scheduled-note">La votación todavía no está habilitada.</p>
-                )}
+                  <strong>{String(categoryProposals.length).padStart(2, "0")} <small>{categoryProposals.length === 1 ? "propuesta" : "propuestas"}</small></strong>
+                </div>
+                <div className="public-proposal-grid">
+                  {categoryProposals.map((proposal) => {
+                    const startsAt = proposal.starts_at ? new Date(proposal.starts_at).getTime() : null;
+                    const endsAt = proposal.ends_at ? new Date(proposal.ends_at).getTime() : null;
+                    const scheduled = startsAt !== null && startsAt > now;
+                    const canVoteNow = !scheduled && (endsAt === null || endsAt > now);
+                    const existingVote = ownVotes.find((vote) => vote.proposal_id === proposal.id);
+                    const canCast = canVoteNow && proposal.options.length > 0;
 
-                {voteFeedback?.proposalId === proposal.id && (
-                  <p className={voteFeedback.error ? "public-vote-feedback is-error" : "public-vote-feedback"} role="status">
-                    {voteFeedback.message}
-                  </p>
-                )}
-              </article>
+                    return (
+                      <article className={`public-proposal-card public-proposal-${category.id}`} key={proposal.id}>
+                        {category.id === "prenda" && (
+                          <div className="public-proposal-image">
+                            {proposal.image_url
+                              ? <img src={proposal.image_url} alt={`Imagen de la propuesta ${proposal.title}`} loading="lazy" />
+                              : <div className="public-proposal-image-empty"><span>P.P.S.</span><small>PROPUESTA DE VESTUARIO</small></div>}
+                          </div>
+                        )}
+                        <div className="public-proposal-content">
+                          <div className="public-proposal-topline">
+                            <span className="public-proposal-label">{category.eyebrow} · PROPUESTA INDIVIDUAL</span>
+                            <span className={scheduled ? "public-status is-scheduled" : "public-status is-open"}>
+                              <i /> {scheduled ? "Programada" : "Abierta"}
+                            </span>
+                          </div>
+                          <h2>{proposal.title}</h2>
+                          {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
+                          <p className="public-proposal-date">
+                            <Icon name="clock" size={14} />
+                            {scheduled
+                              ? `Abre el ${formatPublicDate(proposal.starts_at)}`
+                              : endsAt
+                                ? `Cierra el ${formatPublicDate(proposal.ends_at)}`
+                                : "Votación disponible"}
+                          </p>
+
+                          {existingVote ? (
+                            <div className="public-vote-state" role="status">
+                              <Icon name="check" size={16} />
+                              Ya registraste tu voto para esta propuesta.
+                            </div>
+                          ) : canCast && eligible ? (
+                            <button
+                              className="public-action-button"
+                              type="button"
+                              disabled={busyProposal === proposal.id}
+                              onClick={() => submitVote(proposal)}
+                            >
+                              {busyProposal === proposal.id ? "Registrando…" : "Votar por esta propuesta"}
+                              <Icon name="arrow" size={16} />
+                            </button>
+                          ) : canVoteNow ? (
+                            <div className="public-vote-access">
+                              <p>{!proposal.options.length ? "Esta propuesta todavía se está preparando." : authUser ? "Completa la validación de tu identificación escolar para poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
+                              {!authUser || !participant?.is_active ? (
+                                <button className="public-action-button" type="button" onClick={onStudentLogin}>
+                                  {authUser ? "Completar acceso escolar" : "Iniciar sesión para votar"}
+                                  <Icon name="arrow" size={16} />
+                                </button>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <p className="public-scheduled-note">La votación todavía no está habilitada.</p>
+                          )}
+
+                          {voteFeedback?.proposalId === proposal.id && (
+                            <p className={voteFeedback.error ? "public-vote-feedback is-error" : "public-vote-feedback"} role="status">
+                              {voteFeedback.message}
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>
@@ -1123,7 +1148,7 @@ function ResultsPage() {
 
       const { data: proposals, error: proposalError } = await supabase
         .from("voting_proposals")
-        .select("id, title, description, updated_at")
+        .select("id, title, description, category, image_url, updated_at")
         .eq("results_published", true)
         .order("updated_at", { ascending: false });
 
@@ -1170,7 +1195,11 @@ function ResultsPage() {
           votes: Number(tallies.find((tally) => tally.option_id === option.id)?.vote_count ?? 0),
         }));
         const totalVotes = rows.reduce((sum, option) => sum + option.votes, 0);
-        return { ...proposal, options: rows, totalVotes };
+        return {
+          ...proposal,
+          category: PROPOSAL_CATEGORIES.some((category) => category.id === proposal.category) ? proposal.category : "libre",
+          totalVotes,
+        };
       });
 
       if (active) {
@@ -1192,9 +1221,9 @@ function ResultsPage() {
   return (
     <section className="inner-page section-wrap public-list-page">
       <SectionHeading
-        eyebrow="PROMOCIÓN 2027 · CONSULTA PÚBLICA"
+        eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
         title={<>Resultados<br /><em>publicados.</em></>}
-        description="Consulta los resultados que la administración haya decidido publicar. Las cifras no se muestran hasta que estén habilitadas oficialmente."
+        description="Cada cifra corresponde a una propuesta individual. Las propuestas se comparan dentro de su categoría; solo se muestran los resultados que la administración ha publicado oficialmente."
       />
 
       {loading ? (
@@ -1203,41 +1232,44 @@ function ResultsPage() {
         <div className="content-panel"><EmptyState icon="chart" title="No se pudo cargar la información" text={loadError} /></div>
       ) : results.length === 0 ? (
         <div className="content-panel">
-          <EmptyState icon="chart" title="Aún no hay resultados publicados" text="Cuando los resultados de una votación estén disponibles públicamente, aparecerán aquí." />
+          <EmptyState icon="chart" title="Aún no hay resultados publicados" text="Cuando se cierre una categoría y se publiquen sus resultados, aparecerán aquí." />
         </div>
       ) : (
-        <div className="public-proposal-list public-results-list">
-          {results.map((proposal) => (
-            <article className="public-proposal-card" key={proposal.id}>
-              <div className="public-proposal-topline">
-                <span className="public-proposal-label">RESULTADO OFICIAL</span>
-                <span className="public-status is-published"><i /> Publicado</span>
-              </div>
-              <h2>{proposal.title}</h2>
-              {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
-              <div className="public-result-total">
-                <strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong>
-                <span>{proposal.totalVotes === 1 ? "voto registrado" : "votos registrados"}</span>
-              </div>
-              <div className="public-result-options">
-                {proposal.options.map((option) => {
-                  const percentage = proposal.totalVotes > 0 ? Math.round((option.votes / proposal.totalVotes) * 100) : 0;
-                  return (
-                    <div className="public-result-option" key={option.id}>
-                      <div className="public-result-label">
-                        <strong>{option.label}</strong>
-                        <span>{option.votes.toLocaleString("es-PA")} · {percentage}%</span>
-                      </div>
-                      <div className="public-result-track" role="progressbar" aria-label={`Resultado de ${option.label}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}>
-                        <span style={{ width: `${percentage}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="public-result-updated">Última actualización: {formatPublicDate(proposal.updated_at)}</p>
-            </article>
-          ))}
+        <div className="public-category-stack">
+          {PROPOSAL_CATEGORIES.map((category) => {
+            const categoryResults = results.filter((proposal) => proposal.category === category.id);
+            if (!categoryResults.length) return null;
+            const categoryTotal = categoryResults.reduce((sum, proposal) => sum + proposal.totalVotes, 0);
+            return (
+              <section className={`public-category-section public-category-${category.id} public-results-category`} key={category.id}>
+                <div className="public-category-heading">
+                  <div><span>{category.eyebrow} · RESULTADOS OFICIALES</span><h2>{category.label}</h2><p>Comparación de votos entre las propuestas publicadas de esta categoría.</p></div>
+                  <strong>{categoryTotal.toLocaleString("es-PA")} <small>votos</small></strong>
+                </div>
+                <div className="public-proposal-grid">
+                  {categoryResults.map((proposal) => {
+                    const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
+                    return (
+                      <article className={`public-proposal-card public-proposal-${category.id}`} key={proposal.id}>
+                        {category.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
+                        <div className="public-proposal-content">
+                          <div className="public-proposal-topline"><span className="public-proposal-label">{category.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>
+                          <h2>{proposal.title}</h2>
+                          {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
+                          <div className="public-result-total"><strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong><span>{proposal.totalVotes === 1 ? "voto recibido" : "votos recibidos"}</span></div>
+                          <div className="public-result-option">
+                            <div className="public-result-label"><strong>Participación dentro de {category.label.toLowerCase()}</strong><span>{percentage}%</span></div>
+                            <div className="public-result-track" role="progressbar" aria-label={`Participación de ${proposal.title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}><span style={{ width: `${percentage}%` }}/></div>
+                          </div>
+                          <p className="public-result-updated">Última actualización: {formatPublicDate(proposal.updated_at)}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </section>
