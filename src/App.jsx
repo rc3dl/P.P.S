@@ -960,30 +960,39 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
 
     setBusyProposal(proposal.id);
     setVoteFeedback(null);
-    const { error } = await supabase.from("votes").insert({
-      proposal_id: proposal.id,
-      option_id: optionId,
-      user_id: authUser.id,
-    });
+    try {
+      const { error } = await supabase.from("votes").insert({
+        proposal_id: proposal.id,
+        option_id: optionId,
+        user_id: authUser.id,
+      });
 
-    if (error) {
-      const alreadyVoted = error.code === "23505";
+      if (error) {
+        const alreadyVoted = error.code === "23505";
+        setVoteFeedback({
+          proposalId: proposal.id,
+          error: true,
+          message: alreadyVoted
+            ? "Tu voto para esta propuesta ya está registrado."
+            : "No se pudo registrar el voto. Comprueba tu identificación escolar e inténtalo nuevamente.",
+        });
+        if (alreadyVoted) {
+          const { data } = await supabase.from("votes").select("proposal_id, option_id").eq("user_id", authUser.id);
+          if (data) setOwnVotes(data);
+        }
+      } else {
+        setOwnVotes((current) => [...current, { proposal_id: proposal.id, option_id: optionId }]);
+        setVoteFeedback({ proposalId: proposal.id, error: false, message: "Tu voto quedó registrado correctamente." });
+      }
+    } catch {
       setVoteFeedback({
         proposalId: proposal.id,
         error: true,
-        message: alreadyVoted
-          ? "Tu voto para esta propuesta ya está registrado."
-          : "No se pudo registrar el voto. Comprueba tu identificación escolar e inténtalo nuevamente.",
+        message: "No se pudo conectar con el sistema de votaciones. Inténtalo nuevamente.",
       });
-      if (alreadyVoted) {
-        const { data } = await supabase.from("votes").select("proposal_id, option_id").eq("user_id", authUser.id);
-        if (data) setOwnVotes(data);
-      }
-    } else {
-      setOwnVotes((current) => [...current, { proposal_id: proposal.id, option_id: optionId }]);
-      setVoteFeedback({ proposalId: proposal.id, error: false, message: "Tu voto quedó registrado correctamente." });
+    } finally {
+      setBusyProposal(null);
     }
-    setBusyProposal(null);
   };
 
   const now = Date.now();
