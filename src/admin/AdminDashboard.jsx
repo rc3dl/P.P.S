@@ -666,57 +666,37 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
     setBusy(true);
     let uploadedImage = null;
-    let createdProposalId = null;
     try {
       if (proposalDraft.category === "prenda" && proposalDraft.imageFile) {
         uploadedImage = await uploadProposalImage(proposalDraft.imageFile);
       }
-      const { data: inserted, error } = await supabase.from("voting_proposals").insert({
-        title: proposalDraft.title.trim(),
-        description: proposalDraft.description.trim(),
-        category: proposalDraft.category,
-        image_url: uploadedImage?.url || null,
-        image_path: uploadedImage?.path || null,
-        status: "draft",
-        starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
-        ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
-        results_published: false,
-        created_by: authUser.id,
-      }).select("id").single();
-      if (error || !inserted) throw error || new Error("No se pudo crear la propuesta.");
-      createdProposalId = inserted.id;
-
-      // Each proposal remains a single-option ballot. The database migration adds a unique guard.
-      const { error: optionError } = await supabase.from("voting_options").insert({
-        proposal_id: inserted.id,
-        label: "Voto por esta propuesta",
-        description: "",
-        sort_order: 0,
-        created_by: authUser.id,
+      const { error } = await supabase.rpc("create_proposal_with_option", {
+        p_title: proposalDraft.title.trim(),
+        p_description: proposalDraft.description.trim(),
+        p_category: proposalDraft.category,
+        p_image_url: uploadedImage?.url || null,
+        p_image_path: uploadedImage?.path || null,
+        p_starts_at: proposalDraft.starts_at ? new Date(proposalDraft.starts_at).toISOString() : null,
+        p_ends_at: proposalDraft.ends_at ? new Date(proposalDraft.ends_at).toISOString() : null,
+        p_submit_for_review: intent === "review",
       });
-      if (optionError) throw new Error("No se pudo preparar la papeleta única de esta propuesta: " + optionError.message);
-
-      if (intent === "review") {
-        const { error: reviewError } = await supabase.rpc("submit_proposal_for_review", {
-          p_proposal_id: inserted.id,
-        });
-        if (reviewError) {
-          setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
-          notify("error", "La propuesta se guardó como borrador, pero no pudo enviarse a revisión: " + reviewError.message);
-          return;
-        }
-      }
+      if (error) throw error;
 
       setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
       notify("success", intent === "review"
         ? "Propuesta enviada al Owner. Todavía no aparece en las votaciones públicas."
         : "Propuesta guardada como borrador. Solo el Owner puede autorizar su publicación.");
     } catch (error) {
-      if (createdProposalId) {
-        await supabase.from("voting_proposals").delete().eq("id", createdProposalId);
+      if (uploadedImage?.path) {
+        const { error: cleanupError } = await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+        if (cleanupError) {
+          notify("error", "No se pudo guardar la propuesta y tampoco se pudo limpiar la imagen subida. " + cleanupError.message);
+        } else {
+          notify("error", error?.message || "No se pudo crear la propuesta.");
+        }
+      } else {
+        notify("error", error?.message || "No se pudo crear la propuesta.");
       }
-      if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
-      notify("error", error?.message || "No se pudo crear la propuesta.");
     } finally {
       setBusy(false);
       refreshAll(true);
