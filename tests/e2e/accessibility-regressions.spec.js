@@ -45,6 +45,20 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   expect(cardFocus.outlineStyle).not.toBe("none");
   expect(parseFloat(cardFocus.outlineWidth)).toBeGreaterThanOrEqual(3);
   expect(cardFocus.outlineColor).toBe("rgb(33, 63, 150)");
+  const allCards = page.locator(".public-hub-card");
+  await expect(allCards).toHaveCount(3);
+  for (let index = 0; index < 3; index++) {
+    const candidate = allCards.nth(index);
+    await candidate.focus();
+    const ring = await candidate.evaluate(node => ({
+      width: parseFloat(getComputedStyle(node).outlineWidth),
+      style: getComputedStyle(node).outlineStyle,
+      color: getComputedStyle(node).outlineColor,
+    }));
+    expect(ring.style, "card "+index+" focus style").not.toBe("none");
+    expect(ring.width, "card "+index+" focus width").toBeGreaterThanOrEqual(3);
+    expect(ring.color, "card "+index+" focus color").toBe("rgb(33, 63, 150)");
+  }
 
   await brandLinks.first().click();
   await expect(page.locator("#inicio")).toBeInViewport();
@@ -131,7 +145,13 @@ test("Historical report contrast failures are corrected on the measured surfaces
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   const result = await page.evaluate(() => {
     const luminance = (color) => {
-      const values = color.match(/[\\d.]+/g)?.slice(0,3).map(Number);
+      let values;
+      const hex = String(color).match(/^#([0-9a-f]{6})$/i);
+      if (hex) {
+        values = [0,2,4].map(index => parseInt(hex[1].slice(index,index+2),16));
+      } else {
+        values = String(color).match(/[\\d.]+/g)?.slice(0,3).map(Number);
+      }
       if (!values || values.length !== 3) return null;
       const channels = values.map(value => {
         value /= 255;
