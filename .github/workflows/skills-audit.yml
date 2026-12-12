@@ -156,33 +156,6 @@ jobs:
           retention-days: 30
           compression-level: 6
           if-no-files-found: error
-          include-hidden-files: true
-
-      - name: Download and independently verify the exact uploaded Pages candidate
-        if: success()
-        uses: actions/download-artifact@v4
-        with:
-          name: pps-pages-candidate-${{ github.run_number }}
-          path: ${{ runner.temp }}/pps-pages-candidate
-
-      - name: Verify downloaded candidate file set, hashes, source SHA and audit run
-        if: success()
-        shell: bash
-        run: |
-          set -euo pipefail
-          MANIFEST_SHA="$(sha256sum "${RUNNER_TEMP}/pps-pages-candidate/pps-artifact-manifest.json" | awk '{print $1}')"
-          python3 .github/scripts/artifact_manifest.py verify \\
-            --root "${RUNNER_TEMP}/pps-pages-candidate" \\
-            --sha "${GITHUB_SHA}" \\
-            --run-id "${GITHUB_RUN_ID}" \\
-            --manifest-sha256 "${MANIFEST_SHA}"
-          echo "PASS: downloaded artifact is byte-for-byte represented by its source/run-bound manifest."
-
-      - name: Capture the immutable GitHub Pages artifact digest
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/record_candidate_artifact.py
 
       - name: Independently download and verify the exact uploaded Pages candidate
         if: success()
