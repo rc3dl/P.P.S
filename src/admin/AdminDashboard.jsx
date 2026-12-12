@@ -916,10 +916,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <i><Glyph name="plus" size={18}/></i>
         </summary>
         <form className="pps-form-grid" onSubmit={addParticipant}>
-          <label>Nombre<input required maxLength={70} value={participantDraft.first_name} onChange={(event) => setParticipantDraft({ ...participantDraft, first_name: event.target.value })} placeholder="Nombre"/></label>
-          <label>Apellido<input required maxLength={70} value={participantDraft.last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, last_name: event.target.value })} placeholder="Apellido"/></label>
+          <label>Primer nombre<input required maxLength={70} value={participantDraft.first_name} onChange={(event) => setParticipantDraft({ ...participantDraft, first_name: event.target.value })} placeholder="Primer nombre"/></label>
+          <label>Segundo nombre<input required maxLength={70} value={participantDraft.second_name} onChange={(event) => setParticipantDraft({ ...participantDraft, second_name: event.target.value })} placeholder="Segundo nombre"/></label>
+          <label>Primer apellido<input required maxLength={70} value={participantDraft.last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, last_name: event.target.value })} placeholder="Primer apellido"/></label>
+          <label>Segundo apellido<input required maxLength={70} value={participantDraft.second_last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, second_last_name: event.target.value })} placeholder="Segundo apellido"/></label>
           <label>Correo electrónico<input required type="email" value={participantDraft.email} onChange={(event) => setParticipantDraft({ ...participantDraft, email: event.target.value })} placeholder="estudiante@correo.com"/></label>
-          <label>Grupo<input required maxLength={16} value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value.toUpperCase() })} placeholder="12° A"/></label>
+          <label>Grupo<select required value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
         </form>
       </details>
@@ -943,7 +945,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             <tbody>
               {searchedParticipants.map((row) => (
                 <tr key={row.id}>
-                  <td><div className="pps-person-cell"><strong>{row.first_name} {row.last_name}</strong><small>{row.email}</small></div></td>
+                  <td><div className="pps-person-cell"><strong>{participantFullName(row)}</strong><small>{row.email}</small></div></td>
                   <td><span className="pps-group-chip">{row.group_name}</span></td>
                   <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
                   <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
@@ -957,30 +959,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-table-foot"><span>Mostrando {moneylessNumber(searchedParticipants.length)} de {moneylessNumber(data.participants.length)} registros</span><span>{isOwner ? "Edición y eliminación reservadas al propietario." : "Puedes añadir registros; la información existente es de solo lectura."}</span></div>
       </section>
     </>
-  );
-
-  const renderRequests = () => (
-    <section className="pps-panel">
-      <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">VALIDACIÓN DE IDENTIDAD</span><h2>Solicitudes de registro <small>{moneylessNumber(pendingRequests.length)} pendientes</small></h2><p>Revisa los datos enviados por estudiantes antes de habilitarles el voto.</p></div>
-        <div className="pps-toolbar-actions"><button className="pps-secondary-button" type="button" onClick={exportRequests}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
-          <select value={requestFilter} onChange={(event) => setRequestFilter(event.target.value)}><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="all">Todas</option></select>
-        </div>
-      </div>
-      <div className="pps-request-list">
-        {shownRequests.map((request) => (
-          <article className="pps-request-row" key={request.user_id}>
-            <div className="pps-request-avatar">{(request.first_name || "?").slice(0,1).toUpperCase()}{(request.last_name || "?").slice(0,1).toUpperCase()}</div>
-            <div className="pps-request-main"><div><strong>{request.first_name} {request.last_name}</strong><span className={request.status === "pending" ? "pps-status is-pending" : request.status === "approved" ? "pps-status is-active" : "pps-status is-muted"}><i/>{request.status === "pending" ? "Pendiente" : request.status === "approved" ? "Aprobada" : "Rechazada"}</span></div><p>{request.email} · Grupo {request.group_name}</p><small>Enviada el {dateLabel(request.created_at, true)}</small></div>
-            <div className="pps-request-actions">
-              {request.status === "pending" ? <><button className="pps-primary-button" type="button" disabled={busy} onClick={() => reviewRequest(request, "approved")}><Glyph name="check" size={15}/> Aprobar</button><button className="pps-danger-light" type="button" disabled={busy} onClick={() => reviewRequest(request, "rejected")}>Rechazar</button></> : <small>{request.reviewed_at ? "Revisada " + dateLabel(request.reviewed_at, true) : "Sin fecha de revisión"}</small>}
-              {isOwner && <button className="pps-icon-button" type="button" title="Eliminar solicitud" onClick={() => deleteRequest(request)}><Glyph name="trash" size={15}/></button>}
-            </div>
-          </article>
-        ))}
-        {!shownRequests.length && <EmptyPanel icon="inbox" title="No hay solicitudes en esta vista" text="Las solicitudes nuevas aparecerán aquí cuando un estudiante complete su registro."/>}
-      </div>
-      <p className="pps-permission-note">Las revisiones crean o vinculan participantes desde el procedimiento protegido de Supabase. No se modifica el historial escolar existente.</p>
-    </section>
   );
 
   const renderProposals = () => (
