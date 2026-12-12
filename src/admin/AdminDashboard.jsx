@@ -154,6 +154,22 @@ function BarChart({ items, emptyText = "Todavía no hay datos suficientes para g
     </div>
   );
 }
+
+function TrendChart({ items }) {
+  const max = Math.max(1, ...items.map((item) => item.value));
+  return (
+    <div className="pps-trend-chart">
+      {items.map((item) => (
+        <div className="pps-trend-column" key={item.id}>
+          <div className="pps-trend-value">{item.value ? moneylessNumber(item.value) : ""}</div>
+          <div className="pps-trend-track"><i style={{ height: Math.max(item.value > 0 ? 4 : 0, (item.value / max) * 100) + "%" }}/></div>
+          <small>{item.label}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function DonutChart({ items, total }) {
   const colors = ["#344FC2", "#E7BC42", "#5E9B87", "#8B81C8", "#A8B5D3", "#CB8B6B"];
   let running = 0;
@@ -290,6 +306,22 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     return Array.from(groups.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   }, [activeParticipants]);
   const votedUsers = useMemo(() => new Set(data.votes.map((row) => row.user_id)).size, [data.votes]);
+  const participationRate = activeParticipants.length ? Math.round((votedUsers / activeParticipants.length) * 100) : 0;
+  const weeklyVoteStats = useMemo(() => {
+    const days = [];
+    const today = new Date();
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+      const dayKey = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      const value = data.votes.filter((vote) => {
+        const voteDate = new Date(vote.created_at);
+        const voteKey = voteDate.getFullYear() + "-" + String(voteDate.getMonth() + 1).padStart(2, "0") + "-" + String(voteDate.getDate()).padStart(2, "0");
+        return voteKey === dayKey;
+      }).length;
+      days.push({ id: dayKey, label: new Intl.DateTimeFormat("es-PA", { weekday: "short", day: "numeric" }).format(date), value });
+    }
+    return days;
+  }, [data.votes]);
   const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
   const optionChart = selectedProposal ? data.options.filter((option) => option.proposal_id === selectedProposal.id).map((option) => ({
     id: option.id,
@@ -643,7 +675,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <StatCard label="Participantes activos" value={moneylessNumber(activeParticipants.length)} note={moneylessNumber(data.participants.length - activeParticipants.length) + " inactivos"} icon="users"/>
         <StatCard label="Solicitudes pendientes" value={moneylessNumber(pendingRequests.length)} note="Esperan validación escolar" icon="inbox" accent={pendingRequests.length ? "gold" : ""}/>
         <StatCard label="Votaciones abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
-        <StatCard label={isOwner ? "Votos registrados" : "Votos publicados"} value={moneylessNumber(totalVotes)} note={isOwner ? "Recuento interno de todas las propuestas" : "Solo cifras ya publicadas"} icon="chart" accent="blue"/>
+        <StatCard label={isOwner ? "Votos registrados" : "Votos publicados"} value={moneylessNumber(totalVotes)} note={isOwner ? participationRate + "% del padrón activo ya participó" : "Solo cifras ya publicadas"} icon="chart" accent="blue"/>
       </div>
 
       <div className="pps-dashboard-grid">
@@ -664,6 +696,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           </div>
           {selectedProposal ? <BarChart items={optionChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
         </section>
+        {isOwner && <section className="pps-panel pps-chart-panel pps-wide-panel">
+          <div className="pps-panel-heading"><div><span className="pps-overline">ACTIVIDAD RECIENTE</span><h2>Votos por día · últimos 7 días</h2><p>Ritmo de participación registrado en la base de datos.</p></div><span className="pps-panel-mark"><Glyph name="calendar"/></span></div>
+          <TrendChart items={weeklyVoteStats}/>
+        </section>}
       </div>
 
       <section className="pps-panel pps-quick-panel">
