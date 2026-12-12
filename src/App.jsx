@@ -27,6 +27,7 @@ function Icon({ name, size = 18 }) {
     menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
     close: <><path d="m18 6-12 12" /><path d="m6 6 12 12" /></>,
     google: <><path d="M20.2 12.2a8.2 8.2 0 1 1-2.4-5.8" /><path d="M20.2 4.5v5.2H15" /></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     vote: <><path d="M5 4h14v16H5z" /><path d="m8 12 2.5 2.5L16 9" /></>,
   };
@@ -79,24 +80,32 @@ function AnimatedBackdrop() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d", { alpha: false });
-    if (!canvas || !context) return undefined;
+    const scene = canvas?.closest(".canyon-hero");
+    if (!canvas || !context || !scene) return undefined;
 
     const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const reduceMotion = motionPreference?.matches ?? false;
+    const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+    const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
+    const ripples = [];
+    const particles = Array.from({ length: window.innerWidth < 700 ? 34 : 62 }, (_, index) => ({
+      x: ((index * 67) % 101) / 101,
+      y: ((index * 37) % 97) / 97,
+      radius: 0.8 + (index % 5) * 0.48,
+      phase: index * 1.7,
+      speed: 0.5 + (index % 4) * 0.12,
+    }));
+    const tiltTargets = [scene.querySelector(".canyon-auth-card"), scene.querySelector(".admin-access-entry")].filter(Boolean);
     let width = 0;
     let height = 0;
     let frame = 0;
     let animationId = 0;
-    const particles = Array.from({ length: 34 }, (_, index) => ({
-      x: ((index * 67) % 101) / 101,
-      y: ((index * 37) % 97) / 97,
-      radius: 0.7 + (index % 4) * 0.45,
-      phase: index * 1.7,
-    }));
+    let lastDraw = 0;
+    let touchReset = 0;
 
     const resize = () => {
-      const bounds = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.7);
+      const bounds = scene.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
       width = Math.max(1, bounds.width);
       height = Math.max(1, bounds.height);
       canvas.width = Math.round(width * ratio);
@@ -105,74 +114,191 @@ function AnimatedBackdrop() {
       draw(0);
     };
 
+    const glow = (x, y, radius, inner, outer) => {
+      const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, inner);
+      gradient.addColorStop(1, outer);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+    };
+
     const draw = (time) => {
-      const t = reduceMotion ? 0 : time * 0.00022;
+      const t = reduceMotion ? 0 : time * 0.00024;
+      pointer.x += (pointer.targetX - pointer.x) * (reduceMotion ? 1 : 0.075);
+      pointer.y += (pointer.targetY - pointer.y) * (reduceMotion ? 1 : 0.075);
+      pointer.energy += (pointer.targetEnergy - pointer.energy) * 0.08;
       context.clearRect(0, 0, width, height);
-      const base = context.createLinearGradient(0, 0, width, height);
-      base.addColorStop(0, "#111F70");
-      base.addColorStop(0.48, "#263FC1");
-      base.addColorStop(1, "#14267D");
+
+      const base = context.createLinearGradient(width * (0.05 + pointer.x * 0.12), 0, width, height);
+      base.addColorStop(0, "#101B66");
+      base.addColorStop(0.42, "#2445C8");
+      base.addColorStop(0.76, "#18349D");
+      base.addColorStop(1, "#101B66");
       context.fillStyle = base;
       context.fillRect(0, 0, width, height);
 
-      const glow = (x, y, radius, inner, outer) => {
-        const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-        gradient.addColorStop(0, inner);
-        gradient.addColorStop(1, outer);
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, width, height);
-      };
-
-      glow(width * (0.23 + Math.sin(t * 1.1) * 0.08), height * (0.35 + Math.cos(t) * 0.06), width * 0.62, "rgba(82,112,255,.42)", "rgba(82,112,255,0)");
-      glow(width * (0.82 + Math.cos(t * 0.8) * 0.07), height * (0.74 + Math.sin(t * 1.2) * 0.08), width * 0.58, "rgba(57,157,255,.24)", "rgba(57,157,255,0)");
+      glow(width * (0.18 + Math.sin(t * 0.8) * 0.05), height * 0.24, width * 0.7, "rgba(67,111,255,.5)", "rgba(67,111,255,0)");
+      glow(width * (0.8 + Math.cos(t * 0.7) * 0.06), height * 0.8, width * 0.56, "rgba(33,150,255,.28)", "rgba(33,150,255,0)");
+      glow(pointer.x * width, pointer.y * height, Math.max(width, height) * (0.34 + pointer.energy * 0.18), `rgba(255,222,53,${0.15 + pointer.energy * 0.22})`, "rgba(255,222,53,0)");
 
       context.save();
-      context.globalAlpha = 0.13;
-      context.strokeStyle = "#C7D3FF";
+      context.globalCompositeOperation = "screen";
+      context.globalAlpha = 0.2;
+      context.strokeStyle = "#FBEA75";
       context.lineWidth = 1;
-      for (let layer = 0; layer < 4; layer += 1) {
+      for (let layer = 0; layer < 5; layer += 1) {
         context.beginPath();
-        const baseline = height * (0.23 + layer * 0.2);
-        for (let x = -20; x <= width + 20; x += 12) {
-          const y = baseline + Math.sin(x * 0.004 + t * 2.2 + layer) * (24 + layer * 9) + Math.cos(x * 0.008 - t + layer) * 10;
-          if (x === -20) context.moveTo(x, y);
+        const baseline = height * (0.14 + layer * 0.19);
+        for (let x = -24; x <= width + 24; x += 10) {
+          const influence = Math.exp(-Math.pow((x / width - pointer.x) * 2.2, 2)) * pointer.energy;
+          const y = baseline
+            + Math.sin(x * 0.0035 + t * (1.5 + layer * 0.12) + layer) * (22 + layer * 11)
+            + Math.cos(x * 0.007 - t * 1.2 + layer) * 12
+            + influence * Math.sin(x * 0.012 + t * 3 + layer) * 26;
+          if (x === -24) context.moveTo(x, y);
           else context.lineTo(x, y);
         }
         context.stroke();
       }
       context.restore();
 
-      particles.forEach((particle) => {
-        const drift = reduceMotion ? 0 : Math.sin(t * 2 + particle.phase) * 0.012;
-        const x = (particle.x + drift + 1) % 1;
-        const y = (particle.y + (reduceMotion ? 0 : Math.cos(t * 1.4 + particle.phase) * 0.009) + 1) % 1;
+      context.save();
+      context.globalAlpha = 0.12;
+      context.strokeStyle = "#D9E4FF";
+      context.lineWidth = 1;
+      const spacing = 58;
+      const shiftX = (pointer.x - 0.5) * 16;
+      const shiftY = (pointer.y - 0.5) * 16;
+      for (let x = -spacing; x < width + spacing; x += spacing) {
         context.beginPath();
-        context.arc(x * width, y * height, particle.radius, 0, Math.PI * 2);
-        context.fillStyle = "rgba(235,241,255,.64)";
+        context.moveTo(x + shiftX, 0);
+        context.lineTo(x - shiftX * 0.35, height);
+        context.stroke();
+      }
+      for (let y = -spacing; y < height + spacing; y += spacing) {
+        context.beginPath();
+        context.moveTo(0, y + shiftY);
+        context.lineTo(width, y - shiftY * 0.35);
+        context.stroke();
+      }
+      context.restore();
+
+      particles.forEach((particle, index) => {
+        const drift = reduceMotion ? 0 : Math.sin(t * particle.speed + particle.phase) * 0.012;
+        const x = (particle.x + drift + 1) % 1;
+        const y = (particle.y + (reduceMotion ? 0 : Math.cos(t * 1.15 + particle.phase) * 0.009) + 1) % 1;
+        const px = x * width;
+        const py = y * height;
+        const distance = Math.hypot(px - pointer.x * width, py - pointer.y * height);
+        const proximity = Math.max(0, 1 - distance / (Math.max(width, height) * 0.42));
+        const size = particle.radius + proximity * pointer.energy * 2.5;
+        context.beginPath();
+        context.arc(px, py, size, 0, Math.PI * 2);
+        context.fillStyle = index % 5 === 0
+          ? `rgba(255,232,105,${0.38 + proximity * 0.5})`
+          : `rgba(230,239,255,${0.38 + proximity * 0.3})`;
         context.fill();
+        if (proximity > 0.72 && pointer.energy > 0.2) {
+          context.beginPath();
+          context.moveTo(px, py);
+          context.lineTo(pointer.x * width, pointer.y * height);
+          context.strokeStyle = `rgba(255,229,93,${proximity * pointer.energy * 0.16})`;
+          context.stroke();
+        }
       });
 
+      for (let index = ripples.length - 1; index >= 0; index -= 1) {
+        const ripple = ripples[index];
+        ripple.radius += reduceMotion ? 0 : 3.1;
+        ripple.alpha *= 0.965;
+        context.beginPath();
+        context.arc(ripple.x * width, ripple.y * height, ripple.radius, 0, Math.PI * 2);
+        context.strokeStyle = `rgba(255,229,93,${ripple.alpha})`;
+        context.lineWidth = 1.5;
+        context.stroke();
+        if (ripple.alpha < 0.035) ripples.splice(index, 1);
+      }
+
+      if (pointer.energy > 0.03) {
+        const radius = 24 + pointer.energy * 26;
+        context.beginPath();
+        context.arc(pointer.x * width, pointer.y * height, radius, 0, Math.PI * 2);
+        context.strokeStyle = `rgba(255,239,139,${pointer.energy * 0.42})`;
+        context.lineWidth = 1;
+        context.stroke();
+        context.beginPath();
+        context.arc(pointer.x * width, pointer.y * height, 4 + pointer.energy * 3, 0, Math.PI * 2);
+        context.fillStyle = "rgba(255,242,171,.9)";
+        context.fill();
+      }
+
       const edge = context.createLinearGradient(0, 0, 0, height);
-      edge.addColorStop(0, "rgba(3,12,55,.18)");
+      edge.addColorStop(0, "rgba(3,12,55,.26)");
       edge.addColorStop(0.5, "rgba(3,12,55,0)");
-      edge.addColorStop(1, "rgba(3,12,55,.28)");
+      edge.addColorStop(1, "rgba(3,12,55,.34)");
       context.fillStyle = edge;
       context.fillRect(0, 0, width, height);
     };
 
+    const movePointer = (event) => {
+      const bounds = scene.getBoundingClientRect();
+      pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+      pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+      pointer.targetEnergy = 1;
+      tiltTargets.forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        const strength = event.pointerType === "touch" ? 1.1 : 1.8;
+        element.style.setProperty("--tilt-x", `${Math.max(-2, Math.min(2, -y * strength))}deg`);
+        element.style.setProperty("--tilt-y", `${Math.max(-2.8, Math.min(2.8, x * strength))}deg`);
+      });
+    };
+
+    const downPointer = (event) => {
+      const bounds = scene.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+      ripples.push({ x, y, radius: 8, alpha: 0.72 });
+      pointer.targetEnergy = 1;
+      if (ripples.length > 5) ripples.shift();
+    };
+
+    const resetPointer = () => {
+      pointer.targetEnergy = 0;
+      tiltTargets.forEach((element) => {
+        element.style.setProperty("--tilt-x", "0deg");
+        element.style.setProperty("--tilt-y", "0deg");
+      });
+    };
+
     const animate = (time) => {
       frame += 1;
-      if (frame % 2 === 0) draw(time);
+      if (time - lastDraw > 28) {
+        draw(time);
+        lastDraw = time;
+      }
       animationId = window.requestAnimationFrame(animate);
     };
 
     resize();
-    window.addEventListener("resize", resize);
-    if (!reduceMotion) animationId = window.requestAnimationFrame(animate);
+    window.addEventListener("resize", resize, { passive: true });
+    if (!reduceMotion) {
+      scene.addEventListener("pointermove", movePointer, { passive: true });
+      scene.addEventListener("pointerdown", downPointer, { passive: true });
+      scene.addEventListener("pointerup", resetPointer, { passive: true });
+      scene.addEventListener("pointerleave", resetPointer, { passive: true });
+      animationId = window.requestAnimationFrame(animate);
+    }
 
     return () => {
       window.cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
+      scene.removeEventListener("pointermove", movePointer);
+      scene.removeEventListener("pointerdown", downPointer);
+      scene.removeEventListener("pointerup", resetPointer);
+      scene.removeEventListener("pointerleave", resetPointer);
+      window.clearTimeout(touchReset);
     };
   }, []);
 
@@ -182,8 +308,6 @@ function AnimatedBackdrop() {
 function App() {
   const [page, setPage] = useState("inicio");
   const [loginOpen, setLoginOpen] = useState(false);
-  const [fullName, setFullName] = useState("");
-  const [group, setGroup] = useState("");
   const firstFieldRef = useRef(null);
   const lastFocusRef = useRef(null);
 
@@ -264,39 +388,20 @@ function App() {
             if (event.target === event.currentTarget) closeLogin();
           }}
         >
-          <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
-            <button className="modal-close" type="button" aria-label="Cerrar ventana" onClick={closeLogin}>
+          <section className="login-modal admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
+            <button ref={firstFieldRef} className="modal-close" type="button" aria-label="Cerrar ventana" onClick={closeLogin}>
               <Icon name="close" />
             </button>
-            <span className="modal-kicker">PROMOCIÓN 2027 · P.P.S.</span>
-            <h2 id="login-title">Tu participación<br />comienza aquí.</h2>
-            <p id="login-description">Cuando se active el acceso, podrás identificarte con tus datos escolares y tu cuenta de Google.</p>
-
-            <label htmlFor="student-name">Nombre completo</label>
-            <input
-              ref={firstFieldRef}
-              id="student-name"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder="Como aparece en la lista escolar"
-              autoComplete="name"
-              maxLength={120}
-            />
-            <label htmlFor="student-group">Grupo</label>
-            <input
-              id="student-group"
-              value={group}
-              onChange={(event) => setGroup(event.target.value)}
-              placeholder="Ej. 12° A"
-              maxLength={12}
-            />
-
+            <span className="modal-kicker">P.P.S. · PROMOCIÓN 2027 · ÁREA PRIVADA</span>
+            <h2 id="login-title">Acceso<br /><em>administrativo.</em></h2>
+            <p id="login-description">Esta zona está reservada para las cuentas autorizadas por la administración de la promoción.</p>
+            <div className="admin-login-mark"><Icon name="shield" size={23} /><span>IDENTIDAD Y PERMISOS VERIFICADOS AL CONECTAR EL SISTEMA</span></div>
             <button className="button button-dark button-full google-login-button" type="button" disabled aria-disabled="true">
               <GoogleMark /> Continuar con Google
             </button>
             <div className="setup-note">
               <Icon name="lock" size={15} />
-              <span>Google todavía no está conectado. Tus datos son una vista previa y no se envían ni se guardan.</span>
+              <span>El acceso administrativo se habilitará al conectar Google y validar los correos autorizados.</span>
             </div>
           </section>
         </div>
@@ -306,6 +411,25 @@ function App() {
 }
 
 function Home({ onLogin, onNavigate }) {
+  const [studentStep, setStudentStep] = useState(1);
+  const [studentEmail, setStudentEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [studentGroup, setStudentGroup] = useState("");
+  const [previewReady, setPreviewReady] = useState(false);
+  const firstProfileField = useRef(null);
+
+  const handleStudentSubmit = (event) => {
+    event.preventDefault();
+    setPreviewReady(false);
+    if (studentStep === 1) {
+      setStudentStep(2);
+      window.requestAnimationFrame(() => firstProfileField.current?.focus());
+      return;
+    }
+    setPreviewReady(true);
+  };
+
   return (
     <section className="hero canyon-hero">
       <AnimatedBackdrop />
@@ -335,18 +459,51 @@ function Home({ onLogin, onNavigate }) {
           </div>
         </div>
 
-        <form className="canyon-auth-card rv" style={{ "--d": 340 }} onSubmit={(event) => event.preventDefault()}>
-          <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
-          <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
-          <p className="canyon-card-description">Ingresa con tu correo o continúa con tu cuenta de Google para participar en las votaciones de la promoción.</p>
-          <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
-            <GoogleMark /> Continuar con Google
-          </button>
-          <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
-          <label htmlFor="student-email">Correo electrónico</label>
-          <input id="student-email" type="email" placeholder="tu.correo@ejemplo.com" autoComplete="email" disabled />
-          <button className="canyon-email-submit" type="submit" disabled>Continuar con correo <Icon name="arrow" size={17} /></button>
-          <p className="canyon-terms"><Icon name="lock" size={13} /> El acceso estará disponible cuando se habilite la autenticación.</p>
+        <form className={studentStep === 2 ? "canyon-auth-card student-profile-card rv is-profile-step" : "canyon-auth-card student-profile-card rv"} style={{ "--d": 340 }} onSubmit={handleStudentSubmit}>
+          <div className="student-step-indicator" aria-label={`Paso ${studentStep} de 2`}>
+            <span className={studentStep >= 1 ? "is-active" : ""}>01</span><i className={studentStep >= 2 ? "is-active" : ""} /><span className={studentStep >= 2 ? "is-active" : ""}>02</span>
+            <small>{studentStep === 1 ? "ACCESO" : "IDENTIFICACIÓN"}</small>
+          </div>
+
+          {studentStep === 1 ? (
+            <>
+              <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
+              <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
+              <p className="canyon-card-description">Comienza con tu correo electrónico. Luego completaremos tus datos escolares para identificar correctamente tu participación.</p>
+              <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
+                <GoogleMark /> Continuar con Google
+              </button>
+              <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+              <label htmlFor="student-email">Correo electrónico</label>
+              <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" required />
+              <button className="canyon-email-submit" type="submit">Continuar <Icon name="arrow" size={17} /></button>
+              <p className="canyon-terms"><Icon name="lock" size={13} /> El registro se activará cuando se conecte la autenticación.</p>
+            </>
+          ) : (
+            <>
+              <span className="canyon-card-kicker">IDENTIFICACIÓN ESCOLAR · PASO 2</span>
+              <h2>Completa tus<br /><span>datos de estudiante.</span></h2>
+              <p className="canyon-card-description">Estos datos permitirán organizar la participación por grupo y evitar confusiones entre estudiantes.</p>
+              <div className="student-email-chip"><Icon name="mail" size={15} /><span>{studentEmail}</span><button type="button" onClick={() => { setStudentStep(1); setPreviewReady(false); }}>Cambiar</button></div>
+              <div className="student-fields-grid">
+                <div className="student-field">
+                  <label htmlFor="student-first-name">Nombre</label>
+                  <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => { setFirstName(event.target.value); setPreviewReady(false); }} placeholder="Tu nombre" autoComplete="given-name" maxLength={70} required />
+                </div>
+                <div className="student-field">
+                  <label htmlFor="student-last-name">Apellido</label>
+                  <input id="student-last-name" type="text" value={lastName} onChange={(event) => { setLastName(event.target.value); setPreviewReady(false); }} placeholder="Tu apellido" autoComplete="family-name" maxLength={70} required />
+                </div>
+                <div className="student-field student-group-field">
+                  <label htmlFor="student-group">Grupo</label>
+                  <input id="student-group" type="text" value={studentGroup} onChange={(event) => { setStudentGroup(event.target.value.toUpperCase()); setPreviewReady(false); }} placeholder="Ej. 12° A" autoComplete="off" maxLength={12} required />
+                </div>
+              </div>
+              <button className="canyon-email-submit" type="submit">Revisar identificación <Icon name="arrow" size={17} /></button>
+              {previewReady && <p className="student-preview-confirmation"><Icon name="check" size={15} /> Identificación lista en esta vista previa. El registro se activará al conectar el sistema.</p>}
+              <p className="canyon-terms"><Icon name="lock" size={13} /> Los datos no se envían ni se guardan hasta habilitar el registro.</p>
+            </>
+          )}
         </form>
       </div>
     </section>
