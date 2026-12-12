@@ -148,16 +148,16 @@ function parseParticipantCsv(source) {
   const secondSurnameIndex = indexFor(["segundo_apellido", "second_last_name", "secondsurname"]);
   const emailIndex = indexFor(["correo", "email", "correo_electronico"]);
   const groupIndex = indexFor(["grupo", "seccion", "group", "group_name"]);
-  if ([firstIndex, surnameIndex, emailIndex, groupIndex].some((index) => index < 0)) {
-    throw new Error("El CSV debe incluir primer nombre, primer apellido, correo y grupo. Los otros dos campos de nombre son compatibles como columnas opcionales.");
+  if ([firstIndex, secondIndex, surnameIndex, secondSurnameIndex, emailIndex, groupIndex].some((index) => index < 0)) {
+    throw new Error("El CSV debe incluir primer nombre, segundo nombre, primer apellido, segundo apellido, correo y grupo.");
   }
   const rows = lines.slice(1).map((line) => {
     const values = parseCsvLine(line, delimiter);
     return {
       first_name: (values[firstIndex] || "").trim(),
-      second_name: secondIndex >= 0 ? (values[secondIndex] || "").trim() : "",
+      second_name: (values[secondIndex] || "").trim(),
       last_name: (values[surnameIndex] || "").trim(),
-      second_last_name: secondSurnameIndex >= 0 ? (values[secondSurnameIndex] || "").trim() : "",
+      second_last_name: (values[secondSurnameIndex] || "").trim(),
       email: (values[emailIndex] || "").trim().toLowerCase(),
       group_name: normaliseGroup(values[groupIndex]),
     };
