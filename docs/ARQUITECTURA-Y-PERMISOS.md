@@ -7,7 +7,7 @@
 - **Admin:** puede corregir únicamente el grupo de participantes y crear/editar sus propios borradores para enviarlos al Owner. No puede crear/importar participantes, modificar nombres/apellidos/correos/estado, eliminar, invitar, cambiar roles, revisar votos o controlar votaciones.
 - **Estudiante:** puede consultar propuestas abiertas, emitir votos bajo las reglas actuales, consultar resultados publicados y editar exclusivamente su propio perfil escolar.
 
-La matriz de React se centraliza en `src/lib/permissions.js`. Es una guía de interfaz, no la frontera de seguridad. La base de datos debe imponer las restricciones con RLS restrictiva, triggers y RPC con `auth.uid()`.
+La matriz de React se centraliza en `src/lib/permissions.js`; la navegación administrativa utiliza esas mismas capacidades. Es una guía de interfaz, no la frontera de seguridad. La base de datos debe imponer las restricciones con RLS restrictiva, triggers y RPC con `auth.uid()`.
 
 ## Perfil del estudiante
 
@@ -17,7 +17,7 @@ El registro histórico también conserva su mecanismo seguro de vinculación por
 
 ## Participantes y auditoría
 
-Owner edita la ficha completa (nombres, apellidos, correo escolar, grupo y estado), conservando la asociación con Auth. Co-owner y Admin solo modifican `group_name`; la política de base de datos y el trigger de guardia comparan los campos antiguos y nuevos para impedir cambios adicionales. Estudiante solo modifica los cinco campos de su propia fila vinculada.
+Owner edita la ficha completa (nombres, apellidos, correo escolar, grupo y estado), conservando la asociación con Auth. El `id` y `user_id` no se pueden editar. Owner puede corregir el correo escolar de una fila todavía no vinculada; si la fila ya está asociada a Auth, primero debe cambiarse y confirmarse el correo de autenticación y el correo escolar nuevo debe coincidir con esa identidad verificada. Co-owner y Admin solo modifican `group_name`; la política de base de datos y el trigger de guardia comparan los campos antiguos y nuevos para impedir cambios adicionales. Estudiante solo modifica los cinco campos de su propia fila vinculada.
 
 Las correcciones quedan registradas en `admin_audit_log` con actor, tabla, registro y nombres de campos modificados. No se copian comentarios privados de votos ni datos completos innecesarios al registro.
 
@@ -63,5 +63,6 @@ La migración nueva no se ha aplicado. El proyecto Supabase de P.P.S. no está d
 
 - `npm run test:unit`: pruebas de la matriz de capacidades y contratos estáticos de migración.
 - `npm run build` y `npm run test:e2e`: compilación y regresión de navegador.
-- Cinco E2E sintéticos cubren edición de perfil, grupo por Admin, envío, aprobación/apertura, devolución y rechazo; no ejecutan operaciones reales de Supabase.
+- Siete E2E sintéticos cubren perfil propio, grupo por Admin, edición completa por Owner, guardado/edición de borrador por Admin, envío, aprobación/apertura, devolución y rechazo; no ejecutan operaciones reales de Supabase.
+- Run #38 del workflow independiente pasó 19 pruebas unitarias, `npm run build` y 22 pruebas Playwright en Chromium (SHA `83488378e1cf27a2893a88fc9f53ed55e4578c22`).
 - RLS, RPC, Storage, auditoría transaccional y escenarios negativos con identidades sintéticas: requieren una base Supabase aislada; no se consideran verificados por los tests de interfaz o por inspección de SQL.
