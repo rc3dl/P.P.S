@@ -324,11 +324,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     return days;
   }, [data.votes]);
   const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
-  const optionChart = selectedProposal ? data.options.filter((option) => option.proposal_id === selectedProposal.id).map((option) => ({
-    id: option.id,
-    label: option.label,
-    value: metrics.filter((row) => row.option_id === option.id).reduce((sum, row) => sum + row.quantity, 0),
-  })) : [];
+  const selectedProposalChart = selectedProposal ? [{
+    id: selectedProposal.id,
+    label: selectedProposal.title,
+    value: metrics.filter((row) => row.proposal_id === selectedProposal.id).reduce((sum, row) => sum + row.quantity, 0),
+  }] : [];
   const searchedParticipants = data.participants.filter((row) => {
     const text = [row.first_name, row.last_name, row.email, row.group_name].join(" ").toLowerCase();
     const queryMatches = text.includes(search.toLowerCase());
@@ -754,13 +754,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <DonutChart items={groupStats} total={activeParticipants.length}/>
         </section>
         <section className="pps-panel pps-chart-panel pps-wide-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">RESULTADO POR OPCIÓN</span><h2>Detalle de una votación</h2><p>{isOwner ? "Análisis interno de votos, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{isOwner ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
             <select value={selectedProposal?.id || ""} onChange={(event) => setSelectedChartProposal(event.target.value)}>
               <option value="">Selecciona una propuesta</option>
               {data.proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.title}</option>)}
             </select>
           </div>
-          {selectedProposal ? <BarChart items={optionChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
+          {selectedProposal ? <BarChart items={selectedProposalChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
         </section>
         {isOwner && <section className="pps-panel pps-chart-panel pps-wide-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ACTIVIDAD RECIENTE</span><h2>Votos por día · últimos 7 días</h2><p>Ritmo de participación registrado en la base de datos.</p></div><span className="pps-panel-mark"><Glyph name="calendar"/></span></div>
@@ -962,10 +962,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderResults = () => {
     const topProposals = data.proposals.map((proposal) => ({
       proposal,
-      options: data.options.filter((option) => option.proposal_id === proposal.id).map((option) => ({
-        ...option,
-        count: data.votes.filter((vote) => vote.option_id === option.id).length,
-      })),
+      count: data.votes.filter((vote) => vote.proposal_id === proposal.id).length,
     }));
     return (
       <>
@@ -978,29 +975,36 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         </div>
         <section className="pps-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS DE VOTOS</span><h2>Distribución por propuesta</h2><p>Los gráficos usan votos registrados en Supabase, no datos de ejemplo.</p></div></div>
-          {topProposals.length ? topProposals.map(({ proposal, options }) => {
-            const total = options.reduce((sum, option) => sum + option.count, 0);
+          {topProposals.length ? topProposals.map(({ proposal, count }) => {
+            const categoryTotal = topProposals
+              .filter((item) => (item.proposal.category || "libre") === (proposal.category || "libre"))
+              .reduce((sum, item) => sum + item.count, 0);
+            const percentage = categoryTotal ? Math.round((count / categoryTotal) * 100) : 0;
+            const categoryLabel = proposal.category === "prenda" ? "PRENDA" : proposal.category === "nombre" ? "NOMBRE" : "LIBRE";
             return (
               <div className="pps-result-card" key={proposal.id}>
-                <div className="pps-result-card-head"><div><span className="pps-overline">{proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div><strong>{moneylessNumber(total)} <small>votos</small></strong></div>
-                {options.map((option) => {
-                  const percentage = total ? Math.round((option.count / total) * 100) : 0;
-                  return <div className="pps-result-bar" key={option.id}><div><span>{option.label}</span><b>{moneylessNumber(option.count)} · {percentage}%</b></div><i><span style={{ width: percentage + "%" }}/></i></div>;
-                })}
+                <div className="pps-result-card-head">
+                  <div><span className="pps-overline">{categoryLabel} · {proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div>
+                  <strong>{moneylessNumber(count)} <small>votos</small></strong>
+                </div>
+                <div className="pps-result-bar">
+                  <div><span>Participación dentro de su categoría</span><b>{percentage}%</b></div>
+                  <i><span style={{ width: percentage + "%" }}/></i>
+                </div>
                 {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
               </div>
             );
-          }) : <EmptyPanel title="No hay votaciones todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
+          }) : <EmptyPanel title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
         </section>
 
         <section className="pps-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">REGISTRO DE VOTOS</span><h2>Votos individuales <small>{moneylessNumber(data.votes.length)}</small></h2><p>Vista de supervisión reservada al propietario. Anular un voto actualiza el recuento y deja rastro en la auditoría.</p></div></div>
-          <div className="pps-table-wrap"><table className="pps-table"><thead><tr><th>Estudiante</th><th>Propuesta</th><th>Opción</th><th>Fecha</th><th> </th></tr></thead><tbody>
+          <div className="pps-table-wrap"><table className="pps-table"><thead><tr><th>Estudiante</th><th>Categoría</th><th>Propuesta individual</th><th>Fecha</th><th> </th></tr></thead><tbody>
             {data.votes.slice(0, 100).map((vote) => {
               const participant = data.participants.find((row) => row.user_id === vote.user_id);
               const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
-              const option = data.options.find((row) => row.id === vote.option_id);
-              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td>{proposal?.title || "Propuesta eliminada"}</td><td><select className="pps-vote-option-select" aria-label="Corregir opción del voto" value={vote.option_id} onChange={(event) => changeVoteOption(vote, event.target.value)} disabled={busy}>{data.options.filter((candidate) => candidate.proposal_id === vote.proposal_id).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}{!option && <option value={vote.option_id}>Opción eliminada</option>}</select></td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
+              const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Libre";
+              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td><span className={`pps-category-badge is-${proposal?.category || "libre"}`}>{categoryLabel}</span></td><td>{proposal?.title || "Propuesta eliminada"}</td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
             })}
             {!data.votes.length && <tr><td colSpan="5"><EmptyPanel title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
           </tbody></table></div>
