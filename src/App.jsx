@@ -283,7 +283,7 @@ function App() {
         </nav>
         <div className="header-actions">
           <button className="admin-link" onClick={() => navigate("admin")}><Icon name="lock" size={15} /> Administración</button>
-          <button className="button button-dark button-small" onClick={openLogin}>Acceder <Icon name="arrow" size={15} /></button>
+          <button className="button button-dark button-small" onClick={openLogin}>Acceder con Google <Icon name="arrow" size={15} /></button>
         </div>
         <button
           className="menu-toggle"
