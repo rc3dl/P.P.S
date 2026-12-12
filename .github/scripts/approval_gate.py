@@ -61,6 +61,9 @@ def validate_remote_evidence(payload, run, artifacts, expected_sha, comment_crea
     expected="pps-skills-evidence-"+str(run.get("run_number"))
     if not any(a.get("name")==expected and not a.get("expired",False) for a in artifacts):
         errors.append("required audit evidence artifact is missing or expired")
+    candidate="pps-pages-candidate-"+str(run.get("run_number"))
+    if not any(a.get("name")==candidate and not a.get("expired",False) for a in artifacts):
+        errors.append("tested Pages build artifact is missing or expired")
     if not run.get("updated_at"): errors.append("audit run completion timestamp is missing")
     elif parse_time(comment_created_at)<=parse_time(run["updated_at"]): errors.append("approval comment predates audit completion")
     return errors
@@ -93,6 +96,7 @@ def main():
     parser.add_argument("--issue",type=int,default=ISSUE)
     parser.add_argument("--owner",default=OWNER)
     parser.add_argument("--self-test",action="store_true")
+    parser.add_argument("--github-output")
     args=parser.parse_args()
     if args.self_test:
         payload=sample_payload(args.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
@@ -127,7 +131,11 @@ def main():
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)
         return 1
-    print("APPROVED: GPT-6 owner confirmation and successful audit artifact match "+args.sha)
+    if args.github_output:
+        with open(args.github_output,"a",encoding="utf-8") as output:
+            output.write("audit_run_id="+str(run_id)+"\\n")
+            output.write("audit_run_number="+str(run.get("run_number"))+"\\n")
+    print("APPROVED: GPT-6 owner confirmation and successful audit evidence plus Pages candidate match "+args.sha)
     print("Evidence: "+payload["report"])
     return 0
 
