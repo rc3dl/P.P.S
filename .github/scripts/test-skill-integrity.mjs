@@ -75,7 +75,7 @@ test("installer rejects symlink destinations and unsafe relative paths", (t) => 
   const link=path.join(runnerTemp,"pps-skills");
   try { fs.symlinkSync(outside,link,"dir"); } catch { t.skip("symlink creation is unavailable"); }
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  assert.throws(()=>assertSafeSkillDestination(link,{workspace,tempRoot:runnerTemp}),/dedicated runner-temp/);
+  assert.throws(()=>assertSafeSkillDestination(link,{workspace,tempRoot:runnerTemp}),/symbolic link/);
   for(const unsafe of ["../escape","/absolute","C:/escape","a"+String.fromCharCode(92)+"b","a//b","./x",""]) {
     assert.equal(isSafeRelativePath(unsafe),false,unsafe);
   }
