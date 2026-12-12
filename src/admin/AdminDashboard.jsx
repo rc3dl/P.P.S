@@ -127,6 +127,12 @@ function parseParticipantCsv(source) {
   })).filter((row) => row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && row.group_name);
 }
 
+function CategoryArt({ category }) {
+  if (category === "prenda") return <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>;
+  if (category === "nombre") return <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>;
+  return <span className="public-hub-art public-hub-art-libre" aria-hidden="true"><i/><b/><em/><strong>✳</strong></span>;
+}
+
 function StatCard({ label, value, note, icon, accent }) {
   return (
     <article className={"pps-stat-card" + (accent ? " is-" + accent : "")}>
@@ -136,10 +142,10 @@ function StatCard({ label, value, note, icon, accent }) {
     </article>
   );
 }
-function EmptyPanel({ title, text, action }) {
+function EmptyPanel({ title, text, action, icon = "layers" }) {
   return (
     <div className="pps-empty">
-      <span><Glyph name="layers" size={21}/></span>
+      <span><Glyph name={icon} size={21}/></span>
       <h3>{title}</h3>
       <p>{text}</p>
       {action || null}
@@ -210,6 +216,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     publishedTallies: [], invites: [], roles: [], audit: [],
   });
   const [loading, setLoading] = useState(true);
+  const [lastQueriedAt, setLastQueriedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
@@ -281,6 +288,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       audit: auditRows,
     });
     const firstError = errors.find(Boolean);
+    setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
     if (!silent) setLoading(false);
   };
@@ -312,7 +320,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     activeParticipants.forEach((row) => groups.set(row.group_name, (groups.get(row.group_name) || 0) + 1));
     return Array.from(groups.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   }, [activeParticipants]);
-  const votedUsers = useMemo(() => new Set(data.votes.map((row) => row.user_id)).size, [data.votes]);
+  const activeParticipantUserIds = useMemo(
+    () => new Set(activeParticipants.map((row) => row.user_id).filter(Boolean)),
+    [activeParticipants]
+  );
+  const votedUsers = useMemo(
+    () => new Set(data.votes.filter((row) => activeParticipantUserIds.has(row.user_id)).map((row) => row.user_id)).size,
+    [data.votes, activeParticipantUserIds]
+  );
   const participationRate = activeParticipants.length ? Math.round((votedUsers / activeParticipants.length) * 100) : 0;
   const weeklyVoteStats = useMemo(() => {
     const days = [];
@@ -725,11 +740,28 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const renderOverview = () => (
     <>
-      <div className="pps-stat-grid">
+      {isOwner ? (
+        <section className="pps-participation-hero" aria-labelledby="pps-participation-title">
+          <div className="pps-participation-copy">
+            <span className="pps-overline">PARTICIPACIÓN DEL PADRÓN ACTIVO</span>
+            <h2 id="pps-participation-title">{activeParticipants.length ? participationRate + "%" : "—"}</h2>
+            <p>{moneylessNumber(votedUsers)} de {moneylessNumber(activeParticipants.length)} participantes activos han emitido al menos un voto.</p>
+          </div>
+          <div className="pps-participation-meter" role="progressbar" aria-label="Participación de estudiantes únicos sobre el padrón activo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={activeParticipants.length ? participationRate : 0}>
+            <span style={{ width: (activeParticipants.length ? participationRate : 0) + "%" }}/>
+          </div>
+          <small>El porcentaje utiliza estudiantes únicos; los votos por propuesta pueden ser más numerosos.</small>
+        </section>
+      ) : (
+        <section className="pps-public-count-lead">
+          <div><span className="pps-overline">RECUENTOS DISPONIBLES</span><strong>{moneylessNumber(totalVotes)}</strong></div>
+          <p>Votos correspondientes únicamente a propuestas cuyos resultados han sido publicados. No representa el número de estudiantes únicos.</p>
+        </section>
+      )}
+      <div className="pps-stat-grid pps-stat-grid-secondary">
         <StatCard label="Participantes activos" value={moneylessNumber(activeParticipants.length)} note={moneylessNumber(data.participants.length - activeParticipants.length) + " inactivos"} icon="users"/>
         <StatCard label="Solicitudes pendientes" value={moneylessNumber(pendingRequests.length)} note="Esperan validación escolar" icon="inbox" accent={pendingRequests.length ? "gold" : ""}/>
-        <StatCard label="Votaciones abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
-        <StatCard label={isOwner ? "Votos registrados" : "Votos publicados"} value={moneylessNumber(totalVotes)} note={isOwner ? participationRate + "% del padrón activo ya participó" : "Solo cifras ya publicadas"} icon="chart" accent="blue"/>
+        <StatCard label="Propuestas abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
       </div>
 
       <div className="pps-dashboard-grid">
@@ -770,8 +802,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const renderParticipants = () => (
     <>
-      <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">NUEVO REGISTRO</span><h2>Añadir participante</h2><p>Incorpora a un estudiante a la lista autorizada de la promoción.</p></div></div>
+      <details className="pps-panel pps-form-disclosure">
+        <summary>
+          <span><small className="pps-overline">NUEVO REGISTRO</small><strong>Añadir participante</strong><small>Incorpora un estudiante a la lista autorizada de la promoción.</small></span>
+          <i><Glyph name="plus" size={18}/></i>
+        </summary>
         <form className="pps-form-grid" onSubmit={addParticipant}>
           <label>Nombre<input required maxLength={70} value={participantDraft.first_name} onChange={(event) => setParticipantDraft({ ...participantDraft, first_name: event.target.value })} placeholder="Nombre"/></label>
           <label>Apellido<input required maxLength={70} value={participantDraft.last_name} onChange={(event) => setParticipantDraft({ ...participantDraft, last_name: event.target.value })} placeholder="Apellido"/></label>
@@ -779,7 +814,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <label>Grupo<input required maxLength={16} value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value.toUpperCase() })} placeholder="12° A"/></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
         </form>
-      </section>
+      </details>
 
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(data.participants.length)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
@@ -807,7 +842,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   {isOwner && <td><div className="pps-row-actions"><button type="button" title="Editar participante" onClick={() => setParticipantEditor({ ...row })}><Glyph name="edit" size={15}/></button><button type="button" title="Eliminar participante" onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button></div></td>}
                 </tr>
               ))}
-              {!searchedParticipants.length && <tr><td colSpan={isOwner ? 5 : 4}><EmptyPanel title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
+              {!searchedParticipants.length && <tr><td colSpan={isOwner ? 5 : 4}><EmptyPanel icon="users" title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
             </tbody>
           </table>
         </div>
@@ -834,7 +869,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             </div>
           </article>
         ))}
-        {!shownRequests.length && <EmptyPanel title="No hay solicitudes en esta vista" text="Las solicitudes nuevas aparecerán aquí cuando un estudiante complete su registro."/>}
+        {!shownRequests.length && <EmptyPanel icon="inbox" title="No hay solicitudes en esta vista" text="Las solicitudes nuevas aparecerán aquí cuando un estudiante complete su registro."/>}
       </div>
       <p className="pps-permission-note">Las revisiones crean o vinculan participantes desde el procedimiento protegido de Supabase. No se modifica el historial escolar existente.</p>
     </section>
@@ -853,14 +888,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         </div>
         <form className="pps-proposal-form" onSubmit={addProposal}>
           <div className="pps-category-choice" role="group" aria-label="Categoría de la propuesta">
-            <button type="button" className={proposalDraft.category === "prenda" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "prenda", imageFile: null, imagePreview: "" })}>
-              <span>01</span><strong>Prenda</strong><small>Diseños y vestuario</small>
+            <button type="button" aria-pressed={proposalDraft.category === "prenda"} className={proposalDraft.category === "prenda" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "prenda", imageFile: null, imagePreview: "" })}>
+              <CategoryArt category="prenda"/><span>01 · VESTUARIO</span><strong>Prenda</strong><small>Diseños y vestuario</small>
             </button>
-            <button type="button" className={proposalDraft.category === "nombre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "nombre", imageFile: null, imagePreview: "" })}>
-              <span>02</span><strong>Nombre</strong><small>Identidad y conceptos</small>
+            <button type="button" aria-pressed={proposalDraft.category === "nombre"} className={proposalDraft.category === "nombre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "nombre", imageFile: null, imagePreview: "" })}>
+              <CategoryArt category="nombre"/><span>02 · IDENTIDAD</span><strong>Nombre</strong><small>Identidad y conceptos</small>
             </button>
-            <button type="button" className={proposalDraft.category === "libre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "libre", imageFile: null, imagePreview: "" })}>
-              <span>03</span><strong>Libre</strong><small>Otras ideas</small>
+            <button type="button" aria-pressed={proposalDraft.category === "libre"} className={proposalDraft.category === "libre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "libre", imageFile: null, imagePreview: "" })}>
+              <CategoryArt category="libre"/><span>03 · IDEAS</span><strong>Libre</strong><small>Otras ideas</small>
             </button>
           </div>
 
@@ -941,7 +976,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </article>
             );
           })}
-          {!shownProposals.length && <EmptyPanel title="No hay propuestas en esta vista" text="Crea una propuesta en Prendas, Nombres o Ideas libres para preparar una nueva papeleta individual."/>}
+          {!shownProposals.length && <EmptyPanel icon="layers" title="No hay propuestas en esta vista" text="Crea una propuesta en Prendas, Nombres o Ideas libres para preparar una nueva papeleta individual."/>}
         </div>
       </section>
     </>
@@ -982,7 +1017,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                 {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
               </div>
             );
-          }) : <EmptyPanel title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
+          }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
         </section>
 
         <section className="pps-panel">
@@ -994,7 +1029,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Libre";
               return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td><span className={`pps-category-badge is-${proposal?.category || "libre"}`}>{categoryLabel}</span></td><td>{proposal?.title || "Propuesta eliminada"}</td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
             })}
-            {!data.votes.length && <tr><td colSpan="5"><EmptyPanel title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
+            {!data.votes.length && <tr><td colSpan="5"><EmptyPanel icon="vote" title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
           </tbody></table></div>
           {data.votes.length > 100 && <p className="pps-table-foot">Se muestran los 100 votos más recientes. La exportación incluye el conjunto completo.</p>}
         </section>
@@ -1033,7 +1068,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </div>
             </article>;
           })}
-          {!data.invites.length && <EmptyPanel title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
+          {!data.invites.length && <EmptyPanel icon="shield" title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
         </div>
       </section>
     </>
@@ -1041,10 +1076,36 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const renderAudit = () => (
     <section className="pps-panel">
-      <div className="pps-panel-heading pps-audit-heading"><div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Registro de altas, ediciones y eliminaciones generadas por los disparadores de auditoría de Supabase.</p></div><button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button></div>
+      <div className="pps-panel-heading pps-audit-heading">
+        <div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Historial de acciones realizadas en los registros de la promoción.</p></div>
+        <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>
+      </div>
       <div className="pps-audit-list">
-        {data.audit.map((row) => <article key={row.id}><span className={"pps-audit-action is-" + row.action.toLowerCase()}>{row.action}</span><div><strong>{row.table_name}</strong><small>{row.record_id || "Registro" } · {row.actor_id || "Sistema"}</small></div><time>{dateLabel(row.created_at, true)}</time><details><summary>Ver datos</summary><pre>{JSON.stringify(row.record_data, null, 2)}</pre></details></article>)}
-        {!data.audit.length && <EmptyPanel title="Todavía no hay actividad" text="Las acciones administrativas aparecerán aquí con su fecha y registro afectado."/>}
+        {data.audit.map((row) => {
+          const actor = data.participants.find((participant) => participant.user_id === row.actor_id);
+          const actorRole = roleByUser.get(row.actor_id)?.role;
+          const actorName = actor
+            ? actor.first_name + " " + actor.last_name
+            : row.actor_id === authUser.id
+              ? authUser.email
+              : row.actor_id
+                ? (ROLE_LABELS[actorRole] || "Cuenta administrativa")
+                : "Sistema";
+          const actionLabel = ({ INSERT: "Creó", UPDATE: "Actualizó", DELETE: "Eliminó" })[row.action] || row.action;
+          return (
+            <article className="pps-audit-event" key={row.id}>
+              <span className={"pps-audit-action is-" + row.action.toLowerCase()}>{actionLabel}</span>
+              <div><strong>{row.table_name}</strong><small>Por {actorName}</small></div>
+              <time>{dateLabel(row.created_at, true)}</time>
+              <details>
+                <summary>Detalles técnicos</summary>
+                <small>Registro: {row.record_id || "—"} · Actor: {row.actor_id || "Sistema"}</small>
+                <pre>{JSON.stringify(row.record_data, null, 2)}</pre>
+              </details>
+            </article>
+          );
+        })}
+        {!data.audit.length && <EmptyPanel icon="history" title="Todavía no hay actividad" text="Las acciones administrativas aparecerán aquí con su fecha y registro afectado."/>}
       </div>
     </section>
   );
@@ -1089,7 +1150,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <div className="pps-admin-main">
         <header className="pps-admin-topbar">
           <div><span>Pedro Pablo Sánchez <i/> Promoción 2027</span><strong>Panel de administración</strong></div>
-          <div className="pps-topbar-right"><span className="pps-live-indicator"><i/> SISTEMA CONECTADO</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
+          <div className="pps-topbar-right"><span className="pps-sync-indicator" title="Momento de la última consulta a Supabase">{lastQueriedAt ? "Consultado " + new Intl.DateTimeFormat("es-PA", { hour: "2-digit", minute: "2-digit" }).format(lastQueriedAt) : "Sin consultar"}</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
         </header>
 
         <div className="pps-admin-content">

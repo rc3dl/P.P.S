@@ -120,7 +120,9 @@ function AnimatedBackdrop() {
     if (!canvas || !context || !scene) return undefined;
 
     const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const reduceMotion = motionPreference?.matches ?? false;
+    let reduceMotion = motionPreference?.matches ?? false;
+    let sceneVisible = true;
+    let pageVisible = document.visibilityState !== "hidden";
     const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
     const ripples = [];
     const particles = Array.from({ length: window.innerWidth < 700 ? 34 : 62 }, (_, index) => ({
@@ -275,6 +277,7 @@ function AnimatedBackdrop() {
 
     const movePointer = (event) => {
       const bounds = scene.getBoundingClientRect();
+      if (reduceMotion) return;
       pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
       pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
       pointer.targetEnergy = 1;
@@ -289,6 +292,7 @@ function AnimatedBackdrop() {
     };
 
     const downPointer = (event) => {
+      if (reduceMotion) return;
       const bounds = scene.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
       const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
@@ -313,19 +317,57 @@ function AnimatedBackdrop() {
       animationId = window.requestAnimationFrame(animate);
     };
 
+    const stopAnimation = () => {
+      if (animationId) window.cancelAnimationFrame(animationId);
+      animationId = 0;
+      lastDraw = 0;
+    };
+    const syncAnimation = () => {
+      const shouldAnimate = !reduceMotion && sceneVisible && pageVisible;
+      if (shouldAnimate && !animationId) {
+        lastDraw = 0;
+        animationId = window.requestAnimationFrame(animate);
+      } else if (!shouldAnimate) {
+        stopAnimation();
+        pointer.targetEnergy = 0;
+        draw(0);
+      }
+    };
+    const handleMotionChange = (event) => {
+      reduceMotion = event.matches;
+      if (reduceMotion) resetPointer();
+      syncAnimation();
+    };
+    const handleVisibilityChange = () => {
+      pageVisible = document.visibilityState !== "hidden";
+      syncAnimation();
+    };
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => {
+          sceneVisible = Boolean(entries[0]?.isIntersecting);
+          syncAnimation();
+        }, { threshold: 0.01 })
+      : null;
+
     resize();
     window.addEventListener("resize", resize, { passive: true });
-    if (!reduceMotion) {
-      scene.addEventListener("pointermove", movePointer, { passive: true });
-      scene.addEventListener("pointerdown", downPointer, { passive: true });
-      scene.addEventListener("pointerup", resetPointer, { passive: true });
-      scene.addEventListener("pointerleave", resetPointer, { passive: true });
-      animationId = window.requestAnimationFrame(animate);
-    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    observer?.observe(scene);
+    scene.addEventListener("pointermove", movePointer, { passive: true });
+    scene.addEventListener("pointerdown", downPointer, { passive: true });
+    scene.addEventListener("pointerup", resetPointer, { passive: true });
+    scene.addEventListener("pointerleave", resetPointer, { passive: true });
+    if (motionPreference?.addEventListener) motionPreference.addEventListener("change", handleMotionChange);
+    else motionPreference?.addListener?.(handleMotionChange);
+    syncAnimation();
 
     return () => {
-      window.cancelAnimationFrame(animationId);
+      stopAnimation();
+      observer?.disconnect();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionPreference?.removeEventListener?.("change", handleMotionChange);
+      motionPreference?.removeListener?.(handleMotionChange);
       scene.removeEventListener("pointermove", movePointer);
       scene.removeEventListener("pointerdown", downPointer);
       scene.removeEventListener("pointerup", resetPointer);
@@ -338,19 +380,13 @@ function AnimatedBackdrop() {
 
 function App() {
   const [page, setPage] = useState("inicio");
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [authUser, setAuthUser] = useState(null);
   const [authRole, setAuthRole] = useState(null);
   const [participant, setParticipant] = useState(null);
   const [registration, setRegistration] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [authIntent, setAuthIntent] = useState("student");
   const [authError, setAuthError] = useState("");
-  const [adminEmail, setAdminEmail] = useState("");
-  const [adminToken, setAdminToken] = useState("");
-  const [adminOtpSent, setAdminOtpSent] = useState(false);
-  const firstFieldRef = useRef(null);
-  const lastFocusRef = useRef(null);
 
   const refreshAccount = async (user) => {
     if (!supabase || !user) return;
@@ -424,73 +460,27 @@ function App() {
 
   useEffect(() => {
     const syncPage = () => {
-      const requested = window.location.hash.slice(1) || "inicio";
-      setPage(validPages.has(requested) ? requested : "inicio");
+      const [requested, category] = window.location.hash.slice(1).split("/");
+      const nextPage = validPages.has(requested) ? requested : "inicio";
+      setPage(nextPage);
+      setSelectedCategory(nextPage === "votaciones" && ["prenda", "nombre", "libre"].includes(category) ? category : "");
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
   }, []);
 
-  useEffect(() => {
-    if (!loginOpen || !authRole) return;
-    if (["owner", "coowner", "admin"].includes(authRole)) {
-      setLoginOpen(false);
-      setAuthError("");
-      navigate("admin");
-    } else if (authIntent === "admin") {
-      setAuthError("Esta cuenta no tiene permisos de administración. Accede con una cuenta autorizada.");
-    }
-  }, [loginOpen, authRole, authIntent]);
-
-  useEffect(() => {
-    if (!loginOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusTimer = window.requestAnimationFrame(() => firstFieldRef.current?.focus());
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeLogin();
-      if (event.key === "Tab") {
-        const dialog = document.querySelector(".login-modal");
-        const focusable = dialog?.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href]");
-        if (!focusable?.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [loginOpen]);
-
-  const navigate = (target) => {
+  const navigate = (target, category = "") => {
     if (!validPages.has(target)) return;
-    if (window.location.hash === `#${target}`) setPage(target);
-    else window.location.hash = target;
+    const nextCategory = target === "votaciones" && ["prenda", "nombre", "libre"].includes(category) ? category : "";
+    const nextHash = nextCategory ? `${target}/${nextCategory}` : target;
+    if (window.location.hash.slice(1) === nextHash) {
+      setPage(target);
+      setSelectedCategory(nextCategory);
+    } else {
+      window.location.hash = nextHash;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const openLogin = (event) => {
-    lastFocusRef.current = event?.currentTarget ?? document.activeElement;
-    setAuthIntent("admin");
-    setAuthError("");
-    setAdminOtpSent(false);
-    setLoginOpen(true);
-  };
-
-  const closeLogin = () => {
-    setLoginOpen(false);
-    window.setTimeout(() => lastFocusRef.current?.focus?.(), 0);
   };
 
   const openStudentLogin = () => {
@@ -505,8 +495,7 @@ function App() {
     });
   };
 
-  const signInWithGoogle = async (intent = "student") => {
-    setAuthIntent(intent);
+  const signInWithGoogle = async () => {
     setAuthError("");
     if (!supabase) {
       setAuthError("La conexión todavía no está configurada. Revisa las variables de Supabase.");
@@ -565,7 +554,6 @@ function App() {
       <main id="main-content" key={page} className="page-transition">
         {page === "inicio" && (
           <Home
-            onLogin={openLogin}
             onNavigate={navigate}
             onGoogleLogin={() => signInWithGoogle("student")}
             onSendOtp={sendEmailOtp}
@@ -580,68 +568,30 @@ function App() {
             configured={isSupabaseConfigured}
           />
         )}
-        {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} participant={participant} />}
-        {page === "resultados" && <ResultsPage />}
+        {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} participant={participant} selectedCategory={selectedCategory} onNavigate={navigate} />}
+        {page === "resultados" && <ResultsPage onNavigate={navigate} />}
         {page === "admin" && (
           <AdminPage
-            onLogin={openLogin}
             onNavigate={navigate}
-            onGoogleLogin={() => signInWithGoogle("admin")}
+            onGoogleLogin={signInWithGoogle}
+            onSendOtp={sendEmailOtp}
+            onVerifyOtp={verifyEmailOtp}
             onSignOut={signOut}
+            onClearAuthError={() => setAuthError("")}
+            authError={authError}
+            configured={isSupabaseConfigured}
             authUser={authUser}
             authRole={authRole}
             authReady={authReady}
           />
         )}
       </main>
-
-      {loginOpen && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closeLogin();
-        }}>
-          <section className="login-modal admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-description">
-            <button ref={firstFieldRef} className="modal-close" type="button" aria-label="Cerrar ventana" onClick={closeLogin}>
-              <Icon name="close" />
-            </button>
-            <span className="modal-kicker">P.P.S. · PROMOCIÓN 2027 · ÁREA PRIVADA</span>
-            <h2 id="login-title">Acceso<br /><em>administrativo.</em></h2>
-            <p id="login-description">Inicia sesión con el correo o la cuenta de Google autorizados.</p>
-            <div className="admin-login-mark"><Icon name="shield" size={23} /><span>IDENTIDAD Y PERMISOS VERIFICADOS POR EL SISTEMA</span></div>
-            <button className="button button-dark button-full google-login-button" type="button" onClick={() => signInWithGoogle("admin")}>
-              <GoogleMark /> Continuar con Google
-            </button>
-            <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
-            <form className="admin-email-auth" onSubmit={async (event) => {
-              event.preventDefault();
-              setAuthError("");
-              if (!adminOtpSent) {
-                const error = await sendEmailOtp(adminEmail);
-                if (error) setAuthError(error.message);
-                else setAdminOtpSent(true);
-              } else {
-                const error = await verifyEmailOtp(adminEmail, adminToken);
-                if (error) setAuthError(error.message);
-              }
-            }}>
-              <label htmlFor="admin-email">Correo electrónico</label>
-              <input id="admin-email" type="email" value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} placeholder="correo@ejemplo.com" autoComplete="email" required />
-              {adminOtpSent && <>
-                <label htmlFor="admin-otp">Código de verificación</label>
-                <input id="admin-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={adminToken} onChange={(event) => setAdminToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" required />
-              </>}
-              <button className="canyon-email-submit" type="submit">{adminOtpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17} /></button>
-            </form>
-            {authError && <p className="auth-feedback auth-feedback-error" role="alert">{authError}</p>}
-            {!isSupabaseConfigured && <p className="setup-note"><Icon name="lock" size={15} /><span>Faltan las variables de conexión de Supabase para activar el acceso.</span></p>}
-          </section>
-        </div>
-      )}
     </div>
   );
 }
 
 function Home({
-  onLogin, onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp,
+  onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp,
   onSubmitRegistration, onSignOut, authUser, authRole, participant,
   registration, authReady, configured
 }) {
@@ -776,7 +726,7 @@ function Home({
               <span className="canyon-card-kicker">IDENTIDAD ESCOLAR VALIDADA</span>
               <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
               <p className="canyon-card-description">{participant.last_name} · {participant.group_name}</p>
-              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones")}>Ver votaciones <Icon name="arrow" size={17} /></button>
+              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : registration?.status === "pending" ? (
@@ -836,7 +786,7 @@ function Home({
           <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
         </div>
         <div className="public-hub-grid">
-          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones")}>
+          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "nombre")}>
             <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>
             <span className="public-hub-copy">
               <small>01 · VESTUARIO</small>
@@ -845,7 +795,7 @@ function Home({
             </span>
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
-          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones")}>
+          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones", "libre")}>
             <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>
             <span className="public-hub-copy">
               <small>02 · IDENTIDAD</small>
@@ -880,13 +830,28 @@ const PROPOSAL_CATEGORIES = [
   { id: "libre", label: "Ideas libres", eyebrow: "03 · PROPUESTAS ABIERTAS", description: "Ideas que no encajan en las otras categorías, pero pueden mejorar nuestra promoción." },
 ];
 
-function VotingPage({ onStudentLogin, authUser, participant }) {
+function PublicPageNav({ active, onNavigate }) {
+  const links = [{ id: "inicio", label: "Inicio" }, { id: "votaciones", label: "Votaciones" }, { id: "resultados", label: "Resultados" }];
+  return (
+    <nav className="public-page-nav" aria-label="Navegación principal">
+      {links.map((link) => (
+        <button key={link.id} type="button" className={active === link.id ? "is-active" : ""}
+          aria-current={active === link.id ? "page" : undefined} onClick={() => onNavigate(link.id)}>
+          {link.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, onNavigate }) {
   const [proposals, setProposals] = useState([]);
   const [ownVotes, setOwnVotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [busyProposal, setBusyProposal] = useState(null);
   const [voteFeedback, setVoteFeedback] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -964,7 +929,15 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
     });
 
     return () => { active = false; };
-  }, [authUser?.id]);
+  }, [authUser?.id, reloadKey]);
+
+  useEffect(() => {
+    if (!selectedCategory || loading || loadError) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`category-${selectedCategory}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedCategory, loading, loadError, proposals.length]);
 
   const submitVote = async (proposal) => {
     if (!authUser || !participant?.is_active) {
@@ -1021,6 +994,7 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
 
   return (
     <section className="inner-page section-wrap public-list-page">
+      <PublicPageNav active="votaciones" onNavigate={onNavigate}/>
       <SectionHeading
         eyebrow="PROMOCIÓN 2027 · PARTICIPACIÓN"
         title={<>Vota por las<br /><em>propuestas.</em></>}
@@ -1030,7 +1004,10 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
       {loading ? (
         <div className="content-panel public-loading" role="status">Cargando propuestas…</div>
       ) : loadError ? (
-        <div className="content-panel"><EmptyState icon="clock" title="No se pudo cargar la información" text={loadError} /></div>
+        <div className="content-panel">
+          <EmptyState icon="clock" title="No se pudo cargar la información" text={loadError}/>
+          <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
+        </div>
       ) : proposals.length === 0 ? (
         <div className="content-panel">
           <EmptyState icon="vote" title="Todavía no hay propuestas abiertas" text="Cuando se publique una propuesta de prendas, nombres o ideas libres, aparecerá aquí para que puedas apoyarla." />
@@ -1041,7 +1018,7 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
             const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
             if (!categoryProposals.length) return null;
             return (
-              <section className={`public-category-section public-category-${category.id}`} key={category.id}>
+              <section id={`category-${category.id}`} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
                 <div className="public-category-heading">
                   <div>
                     <span>{category.eyebrow}</span>
@@ -1134,10 +1111,11 @@ function VotingPage({ onStudentLogin, authUser, participant }) {
   );
 }
 
-function ResultsPage() {
+function ResultsPage({ onNavigate }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -1152,9 +1130,9 @@ function ResultsPage() {
 
       const { data: proposals, error: proposalError } = await supabase
         .from("voting_proposals")
-        .select("id, title, description, category, image_url, updated_at")
+        .select("id, title, description, category, image_url, created_at")
         .eq("results_published", true)
-        .order("updated_at", { ascending: false });
+        .order("created_at", { ascending: false });
 
       if (proposalError) {
         if (active) {
@@ -1220,10 +1198,11 @@ function ResultsPage() {
     });
 
     return () => { active = false; };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <section className="inner-page section-wrap public-list-page">
+      <PublicPageNav active="resultados" onNavigate={onNavigate}/>
       <SectionHeading
         eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
         title={<>Resultados<br /><em>publicados.</em></>}
@@ -1233,7 +1212,10 @@ function ResultsPage() {
       {loading ? (
         <div className="content-panel public-loading" role="status">Cargando resultados publicados…</div>
       ) : loadError ? (
-        <div className="content-panel"><EmptyState icon="chart" title="No se pudo cargar la información" text={loadError} /></div>
+        <div className="content-panel">
+          <EmptyState icon="chart" title="No se pudo cargar la información" text={loadError}/>
+          <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
+        </div>
       ) : results.length === 0 ? (
         <div className="content-panel">
           <EmptyState icon="chart" title="Aún no hay resultados publicados" text="Cuando se cierre una categoría y se publiquen sus resultados, aparecerán aquí." />
@@ -1244,12 +1226,21 @@ function ResultsPage() {
             const categoryResults = results.filter((proposal) => proposal.category === category.id);
             if (!categoryResults.length) return null;
             const categoryTotal = categoryResults.reduce((sum, proposal) => sum + proposal.totalVotes, 0);
+            const highestCount = Math.max(0, ...categoryResults.map((proposal) => proposal.totalVotes));
+            const leaders = categoryResults.filter((proposal) => proposal.totalVotes === highestCount);
             return (
               <section className={`public-category-section public-category-${category.id} public-results-category`} key={category.id}>
                 <div className="public-category-heading">
                   <div><span>{category.eyebrow} · RESULTADOS OFICIALES</span><h2>{category.label}</h2><p>Comparación de votos entre las propuestas publicadas de esta categoría.</p></div>
                   <strong>{categoryTotal.toLocaleString("es-PA")} <small>votos</small></strong>
                 </div>
+                {categoryResults.length > 1 && highestCount > 0 && (
+                  <p className="public-category-insight">
+                    {leaders.length > 1
+                      ? `Empate en el mayor recuento publicado: ${leaders.map((proposal) => proposal.title).join(" · ")}.`
+                      : `Mayor recuento entre las propuestas publicadas: ${leaders[0].title}.`}
+                  </p>
+                )}
                 <div className="public-proposal-grid">
                   {categoryResults.map((proposal) => {
                     const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
@@ -1262,10 +1253,10 @@ function ResultsPage() {
                           {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
                           <div className="public-result-total"><strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong><span>{proposal.totalVotes === 1 ? "voto recibido" : "votos recibidos"}</span></div>
                           <div className="public-result-option">
-                            <div className="public-result-label"><strong>Participación dentro de {category.label.toLowerCase()}</strong><span>{percentage}%</span></div>
-                            <div className="public-result-track" role="progressbar" aria-label={`Participación de ${proposal.title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}><span style={{ width: `${percentage}%` }}/></div>
+                            <div className="public-result-label"><strong>Porcentaje de los votos de esta categoría</strong><span>{percentage}%</span></div>
+                            <div className="public-result-track" role="progressbar" aria-label={`Porcentaje de los votos de esta categoría para ${proposal.title}: ${proposal.totalVotes} de ${categoryTotal} votos`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}><span style={{ width: `${percentage}%` }}/></div>
                           </div>
-                          <p className="public-result-updated">Última actualización: {formatPublicDate(proposal.updated_at)}</p>
+                          <p className="public-result-denominator">{proposal.totalVotes.toLocaleString("es-PA")} de {categoryTotal.toLocaleString("es-PA")} votos publicados en esta categoría.</p>
                         </div>
                       </article>
                     );
@@ -1280,76 +1271,104 @@ function ResultsPage() {
   );
 }
 
-function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authReady }) {
+function AdminPage({
+  onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp, onSignOut, onClearAuthError,
+  authError, configured, authUser, authRole, authReady
+}) {
   const authorized = ["owner", "coowner", "admin"].includes(authRole);
-  const roleNames = {
-    owner: "Propietario",
-    coowner: "Co-owner",
-    admin: "Administrador",
+  const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [localError, setLocalError] = useState("");
+
+  const submitEmailAccess = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setLocalError("");
+    onClearAuthError?.();
+    try {
+      const error = otpSent ? await onVerifyOtp(email, token) : await onSendOtp(email);
+      if (error) throw error;
+      if (!otpSent) {
+        setOtpSent(true);
+        setLocalError("Enviamos un código de seis dígitos. Revisa tu correo y la carpeta de spam.");
+      }
+    } catch (error) {
+      setLocalError(error?.message || "No se pudo completar el acceso. Inténtalo nuevamente.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (authorized && authReady) {
-    return (
-      <AdminDashboard
-        authUser={authUser}
-        authRole={authRole}
-        onSignOut={onSignOut}
-        onNavigate={onNavigate}
-      />
-    );
+    return <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>;
   }
 
   return (
     <section className="inner-page section-wrap admin-page admin-gateway">
       <div className="admin-page-topline">
-        <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}>
-          <Icon name="arrow" size={15} /> Volver al inicio
-        </button>
-        <span className="admin-reference">P.P.S. <i /> PROMOCIÓN 2027</span>
+        <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}><Icon name="arrow" size={15}/> Volver al inicio</button>
+        <span className="admin-reference">P.P.S. <i/> PROMOCIÓN 2027</span>
       </div>
-
       <div className="admin-gateway-content">
         <div className="admin-gateway-heading">
-          <span className="admin-overline"><i /> ÁREA PRIVADA</span>
+          <span className="admin-overline"><i/> ÁREA PRIVADA</span>
           <h1>Acceso <em>administrativo.</em></h1>
-          <p>Esta sección está reservada para las cuentas autorizadas de la plataforma.</p>
+          <p>Identifícate con el método vinculado a tu cuenta. Los permisos se verifican después de iniciar sesión.</p>
         </div>
-
         <div className="admin-access admin-login-card admin-gateway-card">
-          <div className="admin-lock"><Icon name={authUser && !authReady ? "clock" : authorized ? "shield" : "lock"} size={25} /></div>
+          <div className="admin-lock"><Icon name={authUser && !authReady ? "clock" : authorized ? "shield" : "lock"} size={25}/></div>
           <div className="admin-login-copy">
             {authUser && !authReady ? (
               <>
                 <span className="admin-access-kicker">VERIFICACIÓN</span>
                 <h2>Comprobando <em>permisos.</em></h2>
-                <p>Estamos validando tu cuenta con el sistema.</p>
+                <p>Estamos validando tu cuenta con los permisos guardados en el sistema.</p>
               </>
             ) : authUser ? (
               <>
                 <span className="admin-access-kicker">ACCESO NO AUTORIZADO</span>
                 <h2>Cuenta sin <em>permisos.</em></h2>
-                <p>{authUser.email} no tiene un rol administrativo asignado.</p>
+                <p>{authUser.email} no tiene un rol administrativo asignado. Inicia sesión con una cuenta autorizada.</p>
                 <button className="button button-dark" type="button" onClick={onSignOut}>Cerrar sesión</button>
               </>
             ) : (
               <>
-                <span className="admin-access-kicker">INICIO DE SESIÓN</span>
-                <h2>Identifícate para<br /><em>continuar.</em></h2>
-                <p>Utiliza Google o el correo electrónico que tiene permisos de administración.</p>
-                <button className="button button-dark" type="button" onClick={onLogin}>
-                  Continuar <Icon name="arrow" size={15} />
+                <span className="admin-access-kicker">IDENTIDAD Y ACCESO</span>
+                <h2>Continúa con tu<br/><em>cuenta autorizada.</em></h2>
+                <p>Accede directamente con Google o solicita un código de verificación por correo.</p>
+                <button className="button button-dark button-full google-login-button" type="button" onClick={onGoogleLogin} disabled={!configured || busy}>
+                  <GoogleMark/> Continuar con Google
                 </button>
+                <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+                <form className="admin-email-auth admin-gateway-auth" onSubmit={submitEmailAccess}>
+                  <label htmlFor="gateway-email">Correo electrónico</label>
+                  <input id="gateway-email" type="email" value={email}
+                    onChange={(event) => { setEmail(event.target.value); setToken(""); setLocalError(""); onClearAuthError?.(); }}
+                    placeholder="correo@ejemplo.com" autoComplete="email" disabled={busy || otpSent} required/>
+                  {otpSent && (
+                    <>
+                      <label htmlFor="gateway-otp">Código de verificación</label>
+                      <input id="gateway-otp" type="text" inputMode="numeric" autoComplete="one-time-code"
+                        maxLength={6} pattern="[0-9]{6}" value={token}
+                        onChange={(event) => { setToken(event.target.value.replace(/\D/g, "").slice(0, 6)); setLocalError(""); onClearAuthError?.(); }}
+                        placeholder="000000" required/>
+                    </>
+                  )}
+                  <button className="canyon-email-submit" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
+                    {busy ? "Comprobando…" : otpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17}/>
+                  </button>
+                  {otpSent && <button className="admin-change-email" type="button" onClick={() => { setOtpSent(false); setToken(""); setLocalError(""); }}>Usar otro correo</button>}
+                </form>
+                {(localError || authError) && <p className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"}>{localError || authError}</p>}
+                {!configured && <p className="setup-note"><Icon name="lock" size={15}/><span>La conexión de autenticación todavía no está configurada.</span></p>}
               </>
             )}
           </div>
-          <div className="admin-login-foot">
-            <Icon name="shield" size={14} />
-            <span>La autorización se comprueba contra los permisos almacenados en Supabase.</span>
-          </div>
+          <div className="admin-login-foot"><Icon name="shield" size={14}/><span>Iniciar sesión no concede permisos por sí solo. La autorización se comprueba contra Supabase.</span></div>
         </div>
       </div>
     </section>
   );
 }
-
-export default App;
