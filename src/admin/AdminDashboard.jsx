@@ -770,7 +770,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const updateProposal = async (event) => {
     event.preventDefault();
-    if (!(isOwner || data.proposals.some((row) => row.id === proposalEditor.id && row.created_by === authUser.id)) || !proposalEditor) return;
+    if (!proposalEditor ||
+        !(isOwner || data.proposals.some((row) => row.id === proposalEditor.id && row.created_by === authUser.id))) return;
     if (!proposalEditor.title.trim()) {
       notify("error", "El título de la propuesta no puede quedar vacío.");
       return;
@@ -782,8 +783,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     setBusy(true);
     let uploadedImage = null;
     try {
+      const proposalOwnerId = proposalEditor.created_by || authUser.id;
+      const previousImagePath = proposalImageStoragePath(proposalEditor.image_url);
       if (proposalEditor.category === "prenda" && proposalEditor.imageFile) {
-        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, proposalEditor.created_by || authUser.id);
+        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, proposalOwnerId);
       }
       const patch = {
         title: proposalEditor.title.trim(),
@@ -803,11 +806,27 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         p_ends_at: patch.ends_at,
       });
       if (error) throw error;
-      notify("success", "Propuesta actualizada.");
+
+      const previousImageBelongsToProposal = previousImagePath.startsWith(`proposals/${proposalOwnerId}/`);
+      const imageWasReplacedOrRemoved = proposalEditor.image_url && patch.image_url !== proposalEditor.image_url;
+      let cleanupError = null;
+      if (previousImageBelongsToProposal && imageWasReplacedOrRemoved) {
+        const { error: removeError } = await supabase.storage.from("proposal-images").remove([previousImagePath]);
+        cleanupError = removeError;
+      }
+
+      notify(
+        cleanupError ? "error" : "success",
+        cleanupError
+          ? "La propuesta se actualizó, pero no se pudo retirar la imagen anterior. " + cleanupError.message
+          : "Propuesta actualizada.",
+      );
       setProposalEditor(null);
       refreshAll(true);
     } catch (error) {
-      if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+      if (uploadedImage?.path) {
+        await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
+      }
       notify("error", error?.message || "No se pudo actualizar la propuesta.");
     } finally {
       setBusy(false);
