@@ -36,7 +36,7 @@ test("export returns summary metadata and writes every package resource with SHA
 
   const required = [
     "graph.json", "snapshot.json", "schema.json", "validation.json", "diff.json",
-    "impact.json", "inventory.json", "capabilities.json", "coverage.json",
+    "impact.json", "inventory.json", "capabilities.json", "coverage.json", "evolution.json",
     "provenance.json", "summary.json", "graph.mmd", "package-manifest.json",
   ];
   const names = new Set(await fs.readdir(out));
@@ -48,7 +48,9 @@ test("export returns summary metadata and writes every package resource with SHA
   assert.equal(manifest.runId, 41);
   assert.equal(manifest.runAttempt, 2);
   assert.equal(manifest.graphDigest, summary.digest);
-  assert.equal(manifest.files.length, 12);
+  assert.equal(manifest.files.length, 13);
+  const evolution = JSON.parse(await fs.readFile(path.join(out, "evolution.json"), "utf8"));
+  assert.deepEqual(evolution.proposals, []);
   assert.ok(manifest.files.every((entry) => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(out, "summary.json"), "utf8")), summary);
 });
