@@ -11,7 +11,7 @@ export const NODE_TYPES = new Set([
 
 export const RELATION_TYPES = new Set([
   "contains","depends_on","imports","calls","uses","installs","executes","precedes",
-  "produces","consumes","validates","reviews","implements","documents","protects",
+  "produces","consumes","validates","tests","declares","reviews","implements","documents","protects",
   "requires","supersedes","belongs_to","enables","related_to","evidenced_by"
 ]);
 

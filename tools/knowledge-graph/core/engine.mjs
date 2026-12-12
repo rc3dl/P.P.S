@@ -5,9 +5,9 @@ import { dependencies,shortestPath,nodesWithoutValidation,capabilitiesWithoutImp
 import { analyzeImpact } from "./impact.mjs";
 import { diffGraphs } from "./diff.mjs";
 
-export function buildGraph({project,repository,sha,runId,runAttempt,sourceRoot=".",adapters=[]}={}) {
+export async function buildGraph({project,repository,sha,runId,runAttempt,sourceRoot=".",adapters=[]}={}) {
   const graph=createGraph({project,repository,sha,runId,runAttempt,sourceRoot}),builder=new GraphBuilder(graph);
-  for(const adapter of adapters) adapter.discover({root:sourceRoot,graph,builder,project});
+  for(const adapter of adapters) await adapter.discover({root:sourceRoot,graph,builder,project,repository,sha,runId,runAttempt});
   const normalized=normalizeGraph(graph),validation=validateGraph(normalized);
   normalized.digest=graphDigest(normalized);
   return {graph:normalized,validation};
