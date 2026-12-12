@@ -21,6 +21,14 @@ const ref=process.env.GITHUB_REF||"unknown";
 const runUrl="https://github.com/"+repo+"/actions/runs/"+(runId||"unknown");
 const apiBase=(process.env.GITHUB_API_URL||"https://api.github.com").replace(/\/+$/,"");
 const token=process.env.GITHUB_TOKEN||"";
+
+if(finalized && process.env.PPS_MODULAR_AUDIT==="true"){
+ const { generateModularReviewPacket }=await import("./generate-modular-review-packet.mjs");
+ await generateModularReviewPacket({
+  evidenceRoot,outputRoot,repository:repo,sha,runId,runNumber,attempt,event,ref,runUrl
+ });
+ process.exit(0);
+}
 const auditJobName="Install Skills, run specialized probes and verify Chromium";
 
 function json(file){try{return JSON.parse(fs.readFileSync(file,"utf8"));}catch{return null;}}
