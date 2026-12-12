@@ -14,7 +14,8 @@ begin
      or to_regclass('public.voting_options') is null
      or to_regclass('public.votes') is null
      or to_regclass('public.admin_audit_log') is null
-     or to_regclass('storage.objects') is null then
+     or to_regclass('storage.objects') is null
+     or to_regclass('storage.buckets') is null then
     raise exception 'P.P.S. permission migration preflight failed: one or more required tables are missing.';
   end if;
 
@@ -55,6 +56,25 @@ begin
   end if;
 end;
 $preflight$;
+
+do $storage_preflight$
+begin
+  if not exists (
+    select 1 from storage.buckets where id = 'proposal-images'
+  ) then
+    raise exception 'P.P.S. migration blocked: the existing proposal-images bucket is missing.';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'storage'
+      and table_name = 'objects'
+      and column_name = 'metadata'
+  ) then
+    raise exception 'P.P.S. migration blocked: storage.objects.metadata is missing; review the active Storage schema before continuing.';
+  end if;
+end;
+$storage_preflight$;
 
 -- Extend the proposal image metadata without changing historical image URLs.
 alter table public.voting_proposals
