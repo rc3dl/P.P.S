@@ -225,8 +225,8 @@ grant execute on function private.pps_has_role(text[]) to anon, authenticated;
 -- promote another Owner, and the existing Owner cannot be demoted or relinked.
 do $owner_preflight$
 begin
-  if (select count(*) from public.user_roles where role::text = 'owner') > 1 then
-    raise exception 'P.P.S. migration blocked: more than one Owner role already exists. Resolve the existing identities manually; no role will be changed by this migration.';
+  if (select count(*) from public.user_roles where role::text = 'owner') <> 1 then
+    raise exception 'P.P.S. migration blocked: exactly one existing Owner role is required. Verify the official account manually; this migration will not assign or change Owner.';
   end if;
 end;
 $owner_preflight$;
