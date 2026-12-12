@@ -695,6 +695,19 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     reader.readAsDataURL(file);
   };
 
+  const proposalImageStoragePath = (imageUrl) => {
+    if (!imageUrl) return "";
+    try {
+      const url = new URL(imageUrl);
+      const marker = "/storage/v1/object/public/proposal-images/";
+      const markerIndex = url.pathname.indexOf(marker);
+      if (markerIndex < 0) return "";
+      return decodeURIComponent(url.pathname.slice(markerIndex + marker.length));
+    } catch {
+      return "";
+    }
+  };
+
   const uploadProposalImage = async (file, ownerId = authUser.id) => {
     if (!file) return null;
     const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[file.type];
