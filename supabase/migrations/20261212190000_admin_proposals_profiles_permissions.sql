@@ -408,9 +408,7 @@ begin
       and (p.proname ilike '%audit%'
         or pg_get_functiondef(t.tgfoid) ilike '%admin_audit_log%')
   ) then
-    create trigger pps_audit_participant_updates
-    after update on public.participants
-    for each row execute function private.pps_audit_changed_fields();
+    execute 'create trigger pps_audit_participant_updates after update on public.participants for each row execute function private.pps_audit_changed_fields()';
   end if;
 
   if not exists (
@@ -421,9 +419,7 @@ begin
       and (p.proname ilike '%audit%'
         or pg_get_functiondef(t.tgfoid) ilike '%admin_audit_log%')
   ) then
-    create trigger pps_audit_proposal_updates
-    after update on public.voting_proposals
-    for each row execute function private.pps_audit_changed_fields();
+    execute 'create trigger pps_audit_proposal_updates after update on public.voting_proposals for each row execute function private.pps_audit_changed_fields()';
   end if;
 end;
 $audit_triggers$;
@@ -586,9 +582,8 @@ begin
 end;
 $function$;
 
--- Participants:
- staff can inspect the roster, students can inspect only their
--- own linked row. The restrictive policies cap all older permissive policies.
+-- Participants: staff can inspect the roster; students can inspect only their own
+-- linked row. Restrictive policies cap all older permissive policies.
 alter table public.participants enable row level security;
 
 drop policy if exists pps_participants_select_allowed on public.participants;
