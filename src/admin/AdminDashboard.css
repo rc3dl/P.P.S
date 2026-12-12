@@ -819,3 +819,120 @@
   .pps-participants-table .pps-group-chip,.pps-participants-table .pps-inline-state,
   .pps-participants-table .pps-status,.pps-votes-table .pps-category-badge{font-size:10px}
 }
+
+
+/* Admin shell scroll context: sticky navigation must not inherit the public shell clip. */
+.app-shell:has(.pps-admin-shell){overflow:visible}
+.app-shell:has(.pps-admin-shell)>.page-transition{animation:none!important;transform:none!important}
+.pps-admin-shell{align-items:stretch}
+.pps-admin-sidebar{
+  position:sticky;
+  top:0;
+  align-self:start;
+  height:100vh;
+  max-height:100vh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(218,230,255,.28) transparent
+}
+.pps-admin-sidebar::-webkit-scrollbar{width:5px}
+.pps-admin-sidebar::-webkit-scrollbar-thumb{border-radius:99px;background:rgba(218,230,255,.23)}
+.pps-admin-main{min-height:100vh}
+.pps-admin-topbar{align-self:stretch}
+.pps-admin-content{scroll-margin-top:82px}
+
+/* A P.P.S. visual signature for the seven administrative destinations. */
+.pps-admin-nav{gap:6px}
+.pps-admin-nav button{
+  min-height:55px;
+  gap:10px;
+  padding:7px 10px;
+  border-radius:10px;
+  transition:background .18s,border-color .18s,color .18s,transform .18s
+}
+.pps-admin-nav button:hover{transform:translateX(2px)}
+.pps-admin-nav button:focus-visible{
+  outline:2px solid #F4E11B;
+  outline-offset:2px;
+  background:rgba(255,255,255,.09)
+}
+.pps-admin-nav-art{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:31px;
+  height:31px;
+  color:#C8D5F5;
+  transition:color .18s,transform .18s
+}
+.pps-admin-nav-art svg{display:block;width:26px;height:26px;overflow:visible}
+.pps-nav-fill{fill:#E8C45B;stroke:#FBE79D;stroke-width:.8}
+.pps-nav-fill-secondary{fill:#8DA6EA;stroke:#CEDAFF;stroke-width:.8;opacity:.72}
+.pps-nav-line{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.pps-nav-line-accent{fill:none;stroke:#F4D46F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pps-nav-dot{fill:#F4E11B;stroke:#A98628;stroke-width:.8}
+.pps-admin-nav button.is-active .pps-admin-nav-art{color:#FFF0B4;transform:scale(1.04)}
+.pps-admin-nav button:hover .pps-admin-nav-art{color:#fff}
+.pps-admin-nav-copy{display:grid;gap:3px;min-width:0}
+.pps-admin-nav-copy strong{
+  display:block;
+  overflow:hidden;
+  color:inherit;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+  text-overflow:ellipsis
+}
+.pps-admin-nav-copy small{
+  display:block;
+  overflow:hidden;
+  color:#9EACD0;
+  font-size:8px;
+  font-weight:450;
+  line-height:1.2;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.pps-admin-nav button.is-active .pps-admin-nav-copy small{color:#D3DDF6}
+.pps-admin-nav button b{margin-left:auto;flex:none}
+.pps-admin-sidebar .pps-sidebar-caption{padding-top:23px;padding-bottom:10px}
+@media(max-width:1180px) and (min-width:761px){
+  .pps-admin-shell{grid-template-columns:226px minmax(0,1fr)}
+  .pps-admin-sidebar{width:226px;padding-inline:13px}
+  .pps-admin-nav button{gap:8px;padding-inline:8px}
+  .pps-admin-nav-art{width:28px;height:28px}
+  .pps-admin-nav-art svg{width:24px;height:24px}
+  .pps-admin-nav-copy strong{font-size:10px}
+  .pps-admin-nav-copy small{font-size:7px}
+}
+@media(max-width:760px){
+  .app-shell:has(.pps-admin-shell)>.page-transition{animation:none!important;transform:none!important}
+  .pps-admin-sidebar{position:relative;top:auto;width:100%;height:auto;max-height:none;min-height:0;overflow:visible}
+  .pps-admin-nav{align-items:stretch;gap:5px;padding:9px 0 3px}
+  .pps-admin-nav button{
+    flex:none;
+    width:auto;
+    min-height:40px;
+    padding:5px 9px;
+    gap:6px;
+    transform:none!important
+  }
+  .pps-admin-nav-art{width:22px;height:22px}
+  .pps-admin-nav-art svg{width:21px;height:21px}
+  .pps-admin-nav-copy{display:block}
+  .pps-admin-nav-copy strong{font-size:9px;white-space:nowrap}
+  .pps-admin-nav-copy small{display:none}
+  .pps-admin-nav button b{min-width:16px;height:16px;font-size:8px}
+}
+@media(max-width:480px){
+  .pps-admin-nav{padding-top:8px}
+  .pps-admin-nav button{min-height:38px;padding:4px 8px}
+  .pps-admin-nav-art{width:20px;height:20px}
+  .pps-admin-nav-art svg{width:19px;height:19px}
+  .pps-admin-nav-copy strong{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pps-admin-nav button,.pps-admin-nav-art{transition:none!important}
+}
