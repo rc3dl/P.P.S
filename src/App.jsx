@@ -934,3 +934,5 @@ function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authRea
     </section>
   );
 }
+
+export default App;
