@@ -1,10 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-const navItems = [
-  ["inicio", "Inicio"],
-  ["votaciones", "Votaciones"],
-  ["resultados", "Resultados"],
-];
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
@@ -245,7 +240,6 @@ function App() {
   const openLogin = (event) => {
     lastFocusRef.current = event?.currentTarget ?? document.activeElement;
     setLoginOpen(true);
-    setMenuOpen(false);
   };
 
   const closeLogin = () => {
