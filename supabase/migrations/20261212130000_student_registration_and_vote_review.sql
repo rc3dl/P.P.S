@@ -26,7 +26,10 @@ alter table public.votes
     check (status = any (array['pending','approved','rejected']::text[])),
   drop constraint if exists votes_comment_check,
   add constraint votes_comment_check
-    check (comment is null or (char_length(comment) <= 500 and length(btrim(comment)) > 0));
+    check (
+    comment is null
+    or (char_length(comment) <= 500 and comment !~ '^[[:space:]]*$')
+  );
 
 -- Exact group allow-list. Historical values are left unchanged unless a group is edited.
 create or replace function private.enforce_participant_group()
@@ -184,7 +187,11 @@ begin
 
     -- Link the pre-existing roster row without overwriting historical identity data.
     update public.participants
-    set user_id = v_user_id
+    set user_id = v_user_id,
+        first_name = coalesce(nullif(btrim(first_name), ''), v_first_name),
+        second_name = coalesce(nullif(btrim(second_name), ''), v_second_name),
+        last_name = coalesce(nullif(btrim(last_name), ''), v_last_name),
+        second_last_name = coalesce(nullif(btrim(second_last_name), ''), v_second_last_name)
     where id = v_participant.id and user_id is null
     returning * into v_participant;
 
@@ -243,7 +250,7 @@ begin
     if char_length(new.comment) > 500 then
       raise exception 'A vote comment cannot exceed 500 characters.';
     end if;
-    if length(btrim(new.comment)) = 0 then
+    if new.comment ~ '^[[:space:]]*$' then
       raise exception 'A comment cannot contain only whitespace.';
     end if;
     new.comment := btrim(new.comment);
