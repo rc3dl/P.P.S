@@ -37,5 +37,5 @@ export async function writeGraphPackage(graph,outDir,{validation,diff=null,impac
   const names=[...Object.keys(outputs),"graph.mmd"].sort(),entries=[];
   for(const name of names){const bytes=await fs.readFile(path.join(outDir,name));entries.push({path:name,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex")});}
   await fs.writeFile(path.join(outDir,"package-manifest.json"),JSON.stringify({schemaVersion:1,engineVersion:normalized.engineVersion,repository:normalized.meta.repository,sha:normalized.meta.sha,runId:normalized.meta.runId,runAttempt:normalized.meta.runAttempt,graphDigest:normalized.digest,files:entries},null,2)+"\n","utf8");
-  return outputs.summary.json;
+  return outputs["summary.json"];
 }
