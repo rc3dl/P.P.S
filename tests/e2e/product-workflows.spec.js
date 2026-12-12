@@ -96,7 +96,8 @@ test("staff can save a proposal draft and explicitly submit it for Owner review"
   expect(mock.rpcCalls.some(call => call.name === "create_proposal_with_option" && call.body.p_title === title)).toBe(true);
 
   await page.getByRole("button", { name: "Enviar a revisión" }).click();
-  await expect(page.getByText("En revisión", { exact: true })).toBeVisible();
+  const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: title });
+  await expect(proposalCard.locator(".pps-status")).toHaveText("En revisión");
   expect(mock.rpcCalls.some(call => call.name === "submit_proposal_for_review")).toBe(true);
   await expect(page.getByRole("button", { name: "Aprobar", exact: true })).toHaveCount(0);
 });
@@ -139,13 +140,14 @@ test("Owner can review and open a proposal after approval", async ({ page }) => 
   await page.getByRole("navigation", { name: "Navegación administrativa" })
     .getByRole("button", { name: "Propuestas" }).click();
 
-  await expect(page.getByText("En revisión", { exact: true })).toBeVisible();
+  const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: proposal.title });
+  await expect(proposalCard.locator(".pps-status")).toHaveText("En revisión");
   await page.getByRole("button", { name: "Aprobar", exact: true }).click();
-  await expect(page.getByText("Aprobada", { exact: true })).toBeVisible();
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Aprobada");
   expect(mock.rpcCalls.some(call => call.name === "review_proposal" && call.body.p_decision === "approved")).toBe(true);
 
   await page.getByRole("button", { name: "Aprobar y abrir" }).click();
-  await expect(page.getByText("Abierta / Publicada", { exact: true })).toBeVisible();
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Abierta / Publicada");
   expect(mock.rpcCalls.some(call => call.name === "set_proposal_status" && call.body.p_status === "open")).toBe(true);
 });
 
