@@ -6,6 +6,32 @@ const viewports = [
   { name: "mobile-390x844", width: 390, height: 844 },
 ];
 
+test("landing hero and navigation remain aligned at tablet width", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Resultados", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Explorar votaciones" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Administración", exact: true })).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const pitch = document.querySelector(".canyon-pitch").getBoundingClientRect();
+    const card = document.querySelector(".canyon-auth-card").getBoundingClientRect();
+    return {
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      pitchBottom: pitch.bottom,
+      cardTop: card.top,
+      cardLeft: card.left,
+      cardRight: card.right,
+    };
+  });
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.cardTop).toBeGreaterThanOrEqual(layout.pitchBottom - 1);
+  expect(layout.cardLeft).toBeGreaterThanOrEqual(16);
+  expect(layout.cardRight).toBeLessThanOrEqual(layout.viewport - 16);
+});
+
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });

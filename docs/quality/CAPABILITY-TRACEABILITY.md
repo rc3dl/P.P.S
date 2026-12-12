@@ -83,3 +83,8 @@ The #314 Skills report reduced to 17 FAIL / 15 WARN. The only remaining non-stru
 ## Desktop hero typography — run #315
 
 Run #315 completed successfully. The Skills probe now reports 15 FAIL / 15 WARN, with zero FAIL at the 390px mobile viewport. All remaining FAILs are structural heuristics about section height, one-heading-per-screen, one universal container grid and top-aligned split columns; these are intentionally not forced where they would add empty space or damage the established editorial layout. The desktop hero headline is being tightened to two lines for better balance against the access card.
+
+
+## Tablet viewport coverage — run #316
+
+Run #316 passed the complete audit and retained 15 structural-only FAIL / 15 WARN, with zero mobile FAIL. The layout adapter now uses an explicit desktop 1440px, tablet 768px and mobile 390px matrix. A Chromium regression test checks tablet navigation, no horizontal overflow, and vertical separation of the hero copy and student access card.

@@ -59,7 +59,7 @@ const taste = path.join(skillsRoot, "design-taste-frontend");
 execSkill("design-taste-frontend","copy-lint","node",[path.join(taste,"scripts/copy-lint.mjs"),"dist/index.html","--kind","software","--json"],{timeout:90000,findingCodes:[1]});
 execSkill("design-taste-frontend","consistency","node",[
   path.join(taste,"scripts/consistency.mjs"),baseUrl,
-  "--widths","1440,390","--rhythm-widths","1440,390",
+  "--widths","1440,768,390","--rhythm-widths","1440,768,390",
   "--profile",path.join(temp,"taste-consistency-profile"),
   "--category","votaciones estudiantiles","--primary","Explorar votaciones",
   "--page","software","--quick","--json",
@@ -68,7 +68,7 @@ execSkill("design-taste-frontend","consistency","node",[
 execSkill("design-taste-frontend","layout-check","node",[
   path.join(taste,"assets/layout/check.mjs"),"--url",baseUrl,
   "--profile",path.join(temp,"taste-layout-profile"),
-  "--sizes","1440x900,390x844",
+  "--sizes","1440x900,768x1024,390x844",
   "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
 ],{timeout:240000,findingCodes:[1]});
 execSkill("design-taste-frontend","layout-adapter","node",[
