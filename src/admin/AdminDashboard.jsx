@@ -257,10 +257,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       roles: roleRows,
       audit: auditRows,
     });
-    if (errors.length) {
-      const firstError = errors[0];
-      if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
-    }
+    const firstError = errors.find(Boolean);
+    if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
     if (!silent) setLoading(false);
   };
 
@@ -277,11 +275,15 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     return data.publishedTallies.map((row) => ({ ...row, quantity: Number(row.vote_count || 0) }));
   }, [data.votes, data.publishedTallies, isOwner]);
   const totalVotes = metrics.reduce((sum, row) => sum + row.quantity, 0);
-  const proposalVoteStats = useMemo(() => data.proposals.map((proposal) => ({
-    id: proposal.id,
-    label: proposal.title,
-    value: metrics.filter((row) => row.proposal_id === proposal.id).reduce((sum, row) => sum + row.quantity, 0),
-  })).sort((a, b) => b.value - a.value).slice(0, 6), [data.proposals, metrics]);
+  const proposalVoteStats = useMemo(() => data.proposals
+    .filter((proposal) => isOwner || proposal.results_published)
+    .map((proposal) => ({
+      id: proposal.id,
+      label: proposal.title,
+      value: metrics.filter((row) => row.proposal_id === proposal.id).reduce((sum, row) => sum + row.quantity, 0),
+    }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 6), [data.proposals, metrics, isOwner]);
   const groupStats = useMemo(() => {
     const groups = new Map();
     activeParticipants.forEach((row) => groups.set(row.group_name, (groups.get(row.group_name) || 0) + 1));
@@ -324,12 +326,23 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (!isOwner) return;
     const optionById = new Map(data.options.map((row) => [row.id, row]));
     const proposalById = new Map(data.proposals.map((row) => [row.id, row]));
-    const rows = data.votes.map((vote) => [
-      proposalById.get(vote.proposal_id)?.title || "",
-      optionById.get(vote.option_id)?.label || "",
-      dateLabel(vote.created_at, true),
-    ]);
-    downloadCsv("pps-resultados-detallados.csv", ["Propuesta", "Opción elegida", "Fecha"], rows);
+    const rows = [];
+    data.proposals.forEach((proposal) => {
+      const options = data.options.filter((option) => option.proposal_id === proposal.id);
+      const total = data.votes.filter((vote) => vote.proposal_id === proposal.id).length;
+      options.forEach((option) => {
+        const count = data.votes.filter((vote) => vote.option_id === option.id).length;
+        rows.push([
+          proposal.title,
+          option.label,
+          count,
+          total ? Math.round((count / total) * 100) : 0,
+          total,
+          proposal.results_published ? "Publicado" : "Privado",
+        ]);
+      });
+    });
+    downloadCsv("pps-resultados-por-opcion.csv", ["Propuesta", "Opción", "Votos", "Porcentaje", "Total de votos", "Visibilidad"], rows);
   };
 
   const addParticipant = async (event) => {
@@ -483,6 +496,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const existing = data.options.filter((option) => option.proposal_id === proposalEditor.id);
     const retainedIds = proposalEditor.options.filter((option) => option.id).map((option) => option.id);
     const removed = existing.filter((option) => !retainedIds.includes(option.id));
+    const containsVotes = removed.some((option) => data.votes.some((vote) => vote.option_id === option.id));
+    if (containsVotes) {
+      setBusy(false);
+      notify("error", "No puedes eliminar una opción que ya tiene votos. Conserva el historial y cambia su texto si es necesario.");
+      return;
+    }
     let optionError = null;
     for (let index = 0; index < proposalEditor.options.length; index += 1) {
       const option = proposalEditor.options[index];
