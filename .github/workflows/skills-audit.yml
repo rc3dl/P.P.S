@@ -210,14 +210,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/simulate_real_candidate_gate.py
 
-      - name: Generate the ChatGPT GPT-6 review packet
+      - name: Generate generation-time GPT-6 diagnostic packet
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if test -f artifacts/skills-audit/skills-install.json && test -f artifacts/skills-audit/skills-verification.json; then
             node .github/scripts/generate-review-packet.mjs
           else
             mkdir -p artifacts/skills-audit
-            printf '%s\n' "GPT-6 review packet unavailable: installation or verification did not complete." > artifacts/skills-audit/GPT6-REVIEW-PACKET-INCOMPLETE.txt
+            printf '%s\n' 'GPT-6 diagnostic packet incomplete: installation or verification did not complete.' > artifacts/skills-audit/GPT6-REVIEW-PACKET-INCOMPLETE.txt
           fi
 
       - name: Upload Skills, inventories, reports, traces and screenshots
@@ -232,6 +234,50 @@ jobs:
             test-results/
             artifacts/screenshots/
             package-lock.json
+          retention-days: 30
+          compression-level: 6
+          if-no-files-found: error
+
+  finalize-review:
+    name: Finalize GPT-6 review packet
+    needs: audit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact audited commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 · Node 24
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 · Node 24
+        with:
+          node-version: 22
+      - name: Download raw evidence from completed audit job
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0 · Node 24
+        with:
+          name: pps-skills-evidence-${{ github.run_number }}
+          path: artifacts/raw-evidence
+          run-id: ${{ github.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+      - name: Generate final GPT-6 packet from exact run evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/generate-review-packet.mjs --finalize --evidence-root artifacts/raw-evidence --out-dir artifacts/final-review
+      - name: Upload final GPT-6 review packet
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 · Node 24
+        with:
+          name: pps-gpt6-review-packet-${{ github.run_number }}
+          path: artifacts/final-review/
           retention-days: 30
           compression-level: 6
           if-no-files-found: error
