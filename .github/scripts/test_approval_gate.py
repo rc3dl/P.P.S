@@ -123,7 +123,7 @@ class ApprovalGateTests(unittest.TestCase):
 
     def test_malformed_approval_json_is_rejected(self):
         with self.assertRaises(Exception):
-            gate.extract_payload(gate.APPROVAL_MARKER+"\\n"+chr(96)*3+"json\\n{not-json}\\n"+chr(96)*3)
+            gate.extract_payload(gate.APPROVAL_MARKER+"\n"+chr(96)*3+"json\n{not-json}\n"+chr(96)*3)
 
     def test_non_owner_approval_is_ignored(self):
         comments=[{"user":{"login":"someone-else"},"created_at":"2026-12-12T10:01:00Z","body":gate.APPROVAL_MARKER}]
