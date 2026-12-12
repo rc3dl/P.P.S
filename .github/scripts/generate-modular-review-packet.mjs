@@ -103,6 +103,8 @@ function markdown(index,summary,identity,runUrl,collectionError){
  add("- Candidate status: **"+md(candidate.status||"missing")+"**");
  if(candidate.artifact)add("- Candidate artifact: "+md(candidate.artifact.name)+" · ID "+md(candidate.artifact.id)+" · "+md(candidate.artifact.digest));
  add("- Candidate producer job/attempt: "+md(candidate.job_id??"not recorded")+" / "+md(candidate.run_attempt??"not recorded"));
+ add("- Candidate producer conclusion: "+md(candidate.producer_job_conclusion||"not recorded"));
+ if(candidate.note)add("- Candidate note: "+md(candidate.note));
  add("- Manifest SHA-256: "+md(candidate.manifest_sha256||"not available"));
  if(candidate.source_app_build)add("- Source app build: job "+md(candidate.source_app_build.job_id)+", attempt "+md(candidate.source_app_build.run_attempt)+", artifact "+md(candidate.source_app_build.artifact_name)+", digest "+md(candidate.source_app_build.artifact_digest)+".");
  for(const error of safeList(candidate.errors))add("- BLOCKER: "+md(error));

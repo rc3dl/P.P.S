@@ -47,8 +47,8 @@ class ApprovalGateTests(unittest.TestCase):
                 "artifact_digest":self.payload["candidate_artifact_digest"],"manifest_sha256":self.payload["manifest_sha256"]}
         stream=io.BytesIO()
         with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("P.P.S/artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
-            archive.writestr("P.P.S/artifacts/skills-audit/candidate-verification.json",json.dumps(report))
+            archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
+            archive.writestr("artifacts/skills-audit/candidate-verification.json",json.dumps(report))
         return stream.getvalue()
 
     def test_positive_exact_commit_evidence_and_artifact_digest(self):
@@ -269,8 +269,8 @@ class ModularApprovalGateTests(unittest.TestCase):
         ])+"\\n"
         stream=io.BytesIO()
         with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("P.P.S/artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
-            archive.writestr("P.P.S/artifacts/skills-audit/candidate-verification.json",json.dumps(self.report))
+            archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
+            archive.writestr("artifacts/skills-audit/candidate-verification.json",json.dumps(self.report))
         self.evidence_zip=stream.getvalue()
         self.artifacts=[
             {"id":44,"name":"pps-skills-evidence-9","expired":False,
@@ -294,6 +294,30 @@ class ModularApprovalGateTests(unittest.TestCase):
         self.assertEqual([(item["id"],item["run_attempt"]) for item in result],[(10,1),(20,2)])
         self.assertIn("/attempts/1/jobs",request.call_args_list[0].args[0])
         self.assertIn("/attempts/2/jobs",request.call_args_list[1].args[0])
+
+    def test_evidence_zip_uses_only_canonical_aggregate_paths(self):
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt","canonical")
+            archive.writestr("artifacts/skills-audit/candidate-verification.json","{}")
+            archive.writestr("units/candidate-validation/artifacts/job-evidence/artifacts/skills-audit/pages-artifact-manifest.txt","raw per-job copy")
+            archive.writestr("units/candidate-validation/artifacts/job-evidence/artifacts/skills-audit/candidate-verification.json","raw per-job copy")
+        with zipfile.ZipFile(io.BytesIO(data.getvalue())) as archive:
+            names=archive.namelist()
+        manifest_paths=[name for name in names if name=="artifacts/skills-audit/pages-artifact-manifest.txt"]
+        report_paths=[name for name in names if name=="artifacts/skills-audit/candidate-verification.json"]
+        self.assertEqual(len(manifest_paths),1)
+        self.assertEqual(len(report_paths),1)
+
+    def test_duplicate_canonical_candidate_records_remain_ambiguous(self):
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt","one")
+            archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt","two")
+            archive.writestr("artifacts/skills-audit/candidate-verification.json","{}")
+        with zipfile.ZipFile(io.BytesIO(data.getvalue())) as archive:
+            names=archive.namelist()
+        self.assertEqual(sum(name=="artifacts/skills-audit/pages-artifact-manifest.txt" for name in names),2)
 
     def test_modular_evidence_cannot_be_accepted_without_index(self):
         errors=gate.validate_evidence_packet(

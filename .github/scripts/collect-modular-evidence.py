@@ -331,7 +331,7 @@ def main():
 
     candidate_unit=jobs["candidate-validation"]
     candidate=None
-    if candidate_unit.get("conclusion")=="success":
+    if candidate_unit.get("evidence_validation",{}).get("status")=="verified":
         candidate_evidence_dir=out/"units"/"candidate-validation"/"artifacts"/"job-evidence"
         report_path=candidate_evidence_dir/"artifacts"/"skills-audit"/"candidate-verification.json"
         if not report_path.is_file():
@@ -412,14 +412,18 @@ def main():
             candidate={
                 "status":"verified","repository":repo,"commit_sha":sha,"run_id":run_id,
                 "job_id":candidate_unit["job_id"],"run_attempt":candidate_unit["run_attempt"],
+                "producer_job_status":candidate_unit.get("status"),
+                "producer_job_conclusion":candidate_unit.get("conclusion"),
+                "eligible":candidate_unit.get("conclusion")=="success",
                 "artifact":{"id":candidate_metadata["id"],"name":candidate_metadata["name"],"digest":candidate_metadata["digest"],"expired":False},
                 "manifest_sha256":report["manifest_sha256"],"source_app_build":source_build,
                 "verification":report.get("verification"),
+                "note":None if candidate_unit.get("conclusion")=="success" else "Candidate ZIP and manifest verified, but candidate-validation job did not conclude successfully; approval eligibility remains blocked.",
             }
         except Exception as error:
             candidate={"status":"invalid","errors":[str(error)]}
     else:
-        candidate={"status":"not-created","reason":"candidate-validation did not complete successfully"}
+        candidate={"status":"not-created","reason":"candidate-validation did not publish a verifiable job-evidence artifact containing candidate records"}
 
     required_ok=all(
         jobs[name].get("conclusion")=="success" and

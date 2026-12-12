@@ -126,9 +126,12 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes,attempt_job_rec
     try:
         with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
             names=archive.namelist()
-            manifest_paths=[n for n in names if n.endswith("/artifacts/skills-audit/pages-artifact-manifest.txt") or n=="artifacts/skills-audit/pages-artifact-manifest.txt"]
-            report_paths=[n for n in names if n.endswith("/artifacts/skills-audit/candidate-verification.json") or n=="artifacts/skills-audit/candidate-verification.json"]
-            index_paths=[n for n in names if n.endswith("/artifacts/skills-audit/audit-evidence-index.json") or n=="artifacts/skills-audit/audit-evidence-index.json"]
+            # Only the canonical aggregate paths are approval evidence.
+            # Raw per-job copies under units/<job>/ remain available for review,
+            # but must not create duplicate/ambiguous gate inputs.
+            manifest_paths=[n for n in names if n=="artifacts/skills-audit/pages-artifact-manifest.txt"]
+            report_paths=[n for n in names if n=="artifacts/skills-audit/candidate-verification.json"]
+            index_paths=[n for n in names if n=="artifacts/skills-audit/audit-evidence-index.json"]
             if len(manifest_paths)!=1 or len(report_paths)!=1:
                 return errors+["aggregate evidence ZIP must contain exactly one candidate manifest and verification report"]
             if require_modular and len(index_paths)!=1:
