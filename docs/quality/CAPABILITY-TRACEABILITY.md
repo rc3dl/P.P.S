@@ -68,3 +68,8 @@ The P.P.S. production ledger contains 18 migrations. The current repository cont
 Run #312 completed the full validation chain successfully: 32 Chromium E2E tests, nine Student-role migration source-contract tests, Graph Explorer, KGE, Skills integrity, Skills probes and candidate validation all passed. The visual consistency probe reduced its findings from 32 FAIL / 19 WARN in #305 to 24 FAIL / 16 WARN in #312.
 
 The remaining FAIL set includes generic heuristics that are not adopted blindly (forcing every compact section to a full viewport, imposing a single-heading-per-screen rule, treating the React root div as a layout defect, and demanding one universal page grid). The next implementation pass addresses actionable issues: brand lockup wrapping, primary button consistency, visible keyboard focus, semantic footer placement, and Spanish probe metadata.
+
+
+## Landing-page keyboard navigation — run #313 findings
+
+Run #313 passed the full pipeline and reduced the design-taste report to 23 FAIL / 15 WARN. The remaining actionable issues are the email CTA's distinct border token, logo badge text participating in the brand link's line-wrap heuristic, a narrow-screen Administration label, and keyboard focus visibility during smooth scrolling. The next patch aligns the primary button border, moves the 27 mark into a decorative pseudo-element, shortens the mobile admin label while preserving its accessible name, and tests actual Tab navigation to proposal cards and the footer brand.

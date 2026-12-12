@@ -50,7 +50,7 @@ function Icon({ name, size = 18 }) {
 function Brand() {
   return (
     <a className="brand" href="#main-content" aria-label="P.P.S. Promoción 2027, volver al contenido principal">
-      <span className="brand-mark"><span>P</span><i>27</i></span>
+      <span className="brand-mark"><span>P</span><i aria-hidden="true"></i></span>
       <span className="brand-copy"><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></span>
     </a>
   );
@@ -464,7 +464,7 @@ function Home({
           <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>
             Explorar votaciones <Icon name="arrow" size={15} />
           </button>
-          <button className="canyon-admin-link" type="button" onClick={() => onNavigate("admin")}>Administración</button>
+          <button className="canyon-admin-link" type="button" aria-label="Administración" onClick={() => onNavigate("admin")}><span className="canyon-admin-label-full">Administración</span><span className="canyon-admin-label-short">Admin</span></button>
         </nav>
       </header>
 

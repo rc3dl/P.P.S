@@ -74,6 +74,45 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
     expect(ring.color, "card "+index+" focus color").toBe("rgb(33, 63, 150)");
   }
 
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  let reachedCardByKeyboard = false;
+  for (let step = 0; step < 24; step++) {
+    await page.keyboard.press("Tab");
+    reachedCardByKeyboard = await page.evaluate(() =>
+      document.activeElement?.matches(".public-hub-card") ?? false
+    );
+    if (reachedCardByKeyboard) break;
+  }
+  expect(reachedCardByKeyboard, "Keyboard navigation must reach the first proposal card").toBe(true);
+  const keyboardCard = page.locator(".public-hub-card").first();
+  await expect(keyboardCard).toBeFocused();
+  const keyboardCardRing = await keyboardCard.evaluate(node => ({
+    style: getComputedStyle(node).outlineStyle,
+    width: parseFloat(getComputedStyle(node).outlineWidth),
+    color: getComputedStyle(node).outlineColor,
+  }));
+  expect(keyboardCardRing.style).not.toBe("none");
+  expect(keyboardCardRing.width).toBeGreaterThanOrEqual(3);
+  expect(keyboardCardRing.color).toBe("rgb(33, 63, 150)");
+
+  let reachedFooterBrand = false;
+  for (let step = 0; step < 24; step++) {
+    await page.keyboard.press("Tab");
+    reachedFooterBrand = await page.evaluate(() =>
+      document.activeElement?.matches(".site-footer a.brand") ?? false
+    );
+    if (reachedFooterBrand) break;
+  }
+  expect(reachedFooterBrand, "Keyboard navigation must reach the footer brand").toBe(true);
+  const footerRing = await page.locator(".site-footer a.brand").evaluate(node => ({
+    style: getComputedStyle(node).outlineStyle,
+    width: parseFloat(getComputedStyle(node).outlineWidth),
+    color: getComputedStyle(node).outlineColor,
+  }));
+  expect(footerRing.style).not.toBe("none");
+  expect(footerRing.width).toBeGreaterThanOrEqual(3);
+  expect(footerRing.color).toBe("rgb(255, 227, 108)");
+
   await brandLinks.first().click();
   await expect(page.locator("#main-content")).toBeInViewport();
 });
