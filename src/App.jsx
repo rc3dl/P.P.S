@@ -865,7 +865,14 @@ function ResultsPage() {
   );
 }
 
-function AdminPage({ onLogin, onNavigate }) {
+function AdminPage({ onLogin, onNavigate, onSignOut, authUser, authRole, authReady }) {
+  const authorized = ["owner", "coowner", "admin"].includes(authRole);
+  const roleNames = {
+    owner: "Propietario",
+    coowner: "Copropietario",
+    admin: "Administrador",
+  };
+
   return (
     <section className="inner-page section-wrap admin-page admin-gateway">
       <div className="admin-page-topline">
@@ -883,22 +890,47 @@ function AdminPage({ onLogin, onNavigate }) {
         </div>
 
         <div className="admin-access admin-login-card admin-gateway-card">
-          <div className="admin-lock"><Icon name="lock" size={25} /></div>
+          <div className="admin-lock"><Icon name={authorized ? "shield" : "lock"} size={25} /></div>
           <div className="admin-login-copy">
-            <span className="admin-access-kicker">INICIO DE SESIÓN</span>
-            <h2>Identifícate para<br /><em>continuar.</em></h2>
-            <p>Utiliza la cuenta de Google autorizada para acceder al área de administración.</p>
-            <button className="button button-dark" onClick={onLogin}>
-              Continuar con Google <Icon name="arrow" size={15} />
-            </button>
+            {authorized ? (
+              <>
+                <span className="admin-access-kicker">IDENTIDAD VERIFICADA</span>
+                <h2>Acceso <em>confirmado.</em></h2>
+                <p>{authUser?.email}</p>
+                <p className="admin-role-label">{roleNames[authRole] || authRole}</p>
+                <div className="auth-feedback">Tu cuenta tiene permisos administrativos. La autenticación y el control de acceso están activos.</div>
+                <button className="button button-dark" type="button" onClick={onSignOut}>Cerrar sesión</button>
+              </>
+            ) : authUser && !authReady ? (
+              <>
+                <span className="admin-access-kicker">VERIFICACIÓN</span>
+                <h2>Comprobando <em>permisos.</em></h2>
+                <p>Estamos validando tu cuenta con el sistema.</p>
+              </>
+            ) : authUser ? (
+              <>
+                <span className="admin-access-kicker">ACCESO NO AUTORIZADO</span>
+                <h2>Cuenta sin <em>permisos.</em></h2>
+                <p>{authUser.email} no tiene un rol administrativo asignado.</p>
+                <button className="button button-dark" type="button" onClick={onSignOut}>Cerrar sesión</button>
+              </>
+            ) : (
+              <>
+                <span className="admin-access-kicker">INICIO DE SESIÓN</span>
+                <h2>Identifícate para<br /><em>continuar.</em></h2>
+                <p>Utiliza Google o el correo electrónico que tiene permisos de administración.</p>
+                <button className="button button-dark" onClick={onLogin}>
+                  Continuar <Icon name="arrow" size={15} />
+                </button>
+              </>
+            )}
           </div>
           <div className="admin-login-foot">
             <Icon name="shield" size={14} />
-            <span>El acceso se habilitará al conectar la autenticación y validar las cuentas autorizadas.</span>
+            <span>La autorización se comprueba contra los permisos almacenados en Supabase.</span>
           </div>
         </div>
       </div>
     </section>
   );
 }
-export default App;
