@@ -23,6 +23,7 @@ function idsFrom(url){
 }
 export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={}}={}){
   const requests=[];
+  const rpcCalls=[];
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
@@ -33,6 +34,67 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:url.pathname,intercepted:true});
     if(request.method()==="POST"&&url.pathname==="/rest/v1/rpc/claim_admin_invite"){
       await route.fulfill({status:204,body:""});return;
+    }
+    if(request.method()==="POST"&&url.pathname.startsWith("/rest/v1/rpc/")){
+      const name=table;
+      const body=request.postDataJSON()||{};
+      rpcCalls.push({name,body});
+      const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
+      let result=null;
+      if(name==="update_own_student_profile"){
+        if(role!=="student") { await fail("student only"); return; }
+        result=(data.participants||[]).find(row=>row.user_id===userId&&row.is_active);
+        if(!result) { await fail("participant missing",404); return; }
+        Object.assign(result,{
+          first_name:body.p_first_name,second_name:body.p_second_name||null,
+          last_name:body.p_last_name,second_last_name:body.p_second_last_name||null,
+          group_name:body.p_group_name
+        });
+      }else if(name==="update_participant_profile"){
+        if(!["owner","coowner","admin"].includes(role)) { await fail("staff only"); return; }
+        if(role!=="owner"&&body.p_is_active!=null) { await fail("owner only"); return; }
+        result=(data.participants||[]).find(row=>row.id===body.p_participant_id);
+        if(!result) { await fail("participant missing",404); return; }
+        Object.assign(result,{
+          first_name:body.p_first_name,second_name:body.p_second_name||null,
+          last_name:body.p_last_name,second_last_name:body.p_second_last_name||null,
+          academic_year:body.p_academic_year,group_name:body.p_group_name
+        });
+        if(role==="owner"&&body.p_is_active!=null) result.is_active=body.p_is_active;
+      }else if(name==="create_proposal_with_option"){
+        if(!["owner","coowner","admin"].includes(role)) { await fail("staff only"); return; }
+        const id="00000000-0000-4000-8000-000000000801";
+        result={
+          id,title:body.p_title,description:body.p_description,category:body.p_category,
+          image_url:body.p_image_url,status:"draft",starts_at:body.p_starts_at,
+          ends_at:body.p_ends_at,results_published:false,created_by:userId,
+          created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-04T12:00:00Z"
+        };
+        data.proposals.push(result);
+        data.options.push({id:"00000000-0000-4000-8000-000000000802",proposal_id:id,label:body.p_option_label,description:"",sort_order:0,created_by:userId});
+      }else if(name==="update_proposal_draft"){
+        result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id);
+        if(!result||(!["owner"].includes(role)&&result.created_by!==userId)) { await fail("not allowed"); return; }
+        Object.assign(result,{title:body.p_title,description:body.p_description,category:body.p_category,image_url:body.p_image_url,starts_at:body.p_starts_at,ends_at:body.p_ends_at});
+      }else if(name==="submit_proposal_for_review"){
+        result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id);
+        if(!result||(!["owner"].includes(role)&&result.created_by!==userId)) { await fail("not allowed"); return; }
+        result.status="pending_review";result.submitted_at="2026-01-04T12:00:00Z";
+      }else if(name==="review_proposal"){
+        if(role!=="owner") { await fail("owner only"); return; }
+        result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id&&row.status==="pending_review");
+        if(!result) { await fail("not pending",409); return; }
+        Object.assign(result,{status:body.p_decision,review_note:body.p_note||null,reviewed_by:userId,reviewed_at:"2026-01-05T12:00:00Z"});
+      }else if(name==="set_proposal_status"){
+        if(role!=="owner") { await fail("owner only"); return; }
+        result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id);
+        if(!result||!["approved","closed"].includes(result.status)&&body.p_status==="open") { await fail("invalid transition",409); return; }
+        result.status=body.p_status;
+      }else{
+        await fail("mock_rpc_not_allowlisted: "+name,404);return;
+      }
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+      return;
     }
     if(request.method()==="GET"&&table==="voting_proposals"){
       const rows=data.proposals||[];
@@ -62,7 +124,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:new URL(request.url()).pathname,intercepted:true});
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
-  return {requests};
+  return {requests,rpcCalls,data};
 }
 
 export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){

@@ -887,7 +887,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const email = inviteDraft.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notify("error", "Introduce un correo electrónico válido."); return; }
     if (email === (authUser.email || "").toLowerCase()) { notify("error", "No puedes crear una invitación para tu propia cuenta."); return; }
-    if (!isOwner && inviteDraft.role !== "admin") { notify("error", "El co-owner solo puede invitar administradores."); return; }
+    if (!isOwner && inviteDraft.role !== "admin") { notify("error", "El co-owner solo puede invitar al Admin institucional."); return; }
+    if (inviteDraft.role === "admin" && invitedAdminCount > 0) {
+      notify("error", "P.P.S. solo admite una cuenta Admin institucional. La cuenta designada es 2027 PPS Prom.");
+      return;
+    }
     if (data.invites.some((invite) => invite.email === email)) { notify("error", "Ya existe una invitación para ese correo."); return; }
     setBusy(true);
     const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
@@ -1294,10 +1298,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderTeam = () => (
     <>
       <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Invitar a un administrador</h2><p>{isOwner ? "Puedes invitar administradores y co-owners." : "Tu cuenta puede invitar administradores. No puede crear otros co-owners."}</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
+        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Admin institucional</h2><p>La única cuenta Admin corresponde a 2027 PPS Prom. Usa el correo verificado de esa cuenta; Owner conserva las decisiones finales.</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
         <form className="pps-form-grid pps-invite-form" onSubmit={addInvite}>
-          <label className="pps-span-two">Correo de la persona<input required type="email" value={inviteDraft.email} onChange={(event) => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="persona@correo.com"/></label>
-          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="admin">Administrador</option>{isOwner && <option value="coowner">Co-owner</option>}</select></label>
+          <label className="pps-span-two">Correo de la persona<input required type="email" value={inviteDraft.email} onChange={(event) => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="Correo institucional verificado"/></label>
+          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="admin">Admin institucional · 2027 PPS Prom</option>{isOwner && <option value="coowner">Co-owner</option>}</select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="mail" size={15}/> Crear invitación</button></div>
         </form>
       </section>
