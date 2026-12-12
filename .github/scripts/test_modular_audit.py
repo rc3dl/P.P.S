@@ -2,7 +2,8 @@ import unittest
 from modular_audit import (
     REQUIRED_UNITS, aggregate_evidence_artifact_name, candidate_artifact_name,
     evidence_artifact_name, is_diagnostic_suite, requested_jobs,
-    select_latest_job_records, verify_provenance
+    role_artifact_name, kge_artifact_name, select_latest_job_records,
+    validate_modular_index, verify_provenance
 )
 
 class ModularAuditContractTests(unittest.TestCase):
@@ -88,6 +89,104 @@ class ModularAuditContractTests(unittest.TestCase):
         self.assertEqual(verify_provenance(provenance,**kwargs),[])
         self.assertTrue(verify_provenance(provenance,**{**kwargs,"run_attempt":1}))
         self.assertTrue(verify_provenance(provenance,**{**kwargs,"job_id":999}))
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
+
+
+class ModularEvidenceIndexTests(unittest.TestCase):
+    def _artifact(self, artifact_id, name, digest):
+        return {"id":artifact_id,"name":name,"digest":digest,"expired":False}
+
+    def _provenance(self, job_name, job_id, attempt, name, role="job-evidence"):
+        return {
+            "schema":1,"repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
+            "run_number":44,"run_attempt":attempt,"job_id":job_id,"job_name":job_name,
+            "suite":"full","artifact_role":role,"artifact_name":name,
+            "generated_at":"2026-12-12T18:00:00Z",
+            "files":[{"path":"report.json","sha256":"b"*64,"bytes":10}]
+        }
+
+    def _valid_index(self):
+        jobs={}
+        artifacts=[]
+        api_records=[]
+        job_id=100
+        for name in REQUIRED_UNITS+("candidate-validation",):
+            job_id+=1
+            attempt=1 if name=="app-quality" else 2
+            evidence_name=evidence_artifact_name(name,44,attempt)
+            digest="sha256:"+str(job_id).zfill(64)[-64:]
+            artifacts.append(self._artifact(job_id,evidence_name,digest))
+            unit={
+                "job_name":name,"job_id":job_id,"run_attempt":attempt,
+                "status":"completed","conclusion":"success",
+                "evidence_artifact":{"id":job_id,"name":evidence_name,"digest":digest},
+                "evidence_validation":{"status":"verified"},
+                "provenance":self._provenance(name,job_id,attempt,evidence_name)
+            }
+            api_records.append({"name":name,"id":job_id,"run_attempt":attempt,"conclusion":"success","status":"completed"})
+            if name in ("skills-integrity","app-quality","kge-core"):
+                role=("skills-bundle" if name=="skills-integrity" else "app-dist" if name=="app-quality" else "knowledge-graph")
+                role_name=role_artifact_name(role,44,attempt) if role!="knowledge-graph" else kge_artifact_name(7,attempt)
+                role_id=job_id+1000
+                role_digest="sha256:"+str(role_id).zfill(64)[-64:]
+                artifacts.append(self._artifact(role_id,role_name,role_digest))
+                role_type=("skills-installation-bundle" if name=="skills-integrity" else "tested-application-build" if name=="app-quality" else "knowledge-graph-snapshot")
+                unit["role_artifact"]={"id":role_id,"name":role_name,"digest":role_digest}
+                unit["role_artifact_validation"]={"status":"verified"}
+                unit["role_provenance"]=self._provenance(name,job_id,attempt,role_name,role_type)
+            jobs[name]=unit
+        candidate_artifact={"id":9999,"name":"pps-pages-candidate-44-attempt-2","digest":"sha256:"+"c"*64,"expired":False}
+        artifacts.append(candidate_artifact)
+        candidate={
+            "status":"verified","repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
+            "job_id":jobs["candidate-validation"]["job_id"],"run_attempt":2,
+            "artifact":{"id":9999,"name":candidate_artifact["name"],"digest":candidate_artifact["digest"]},
+            "manifest_sha256":"d"*64,
+        }
+        index={
+            "schema":2,"identity":{"repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
+                "run_number":44,"latest_run_attempt":2,"suite":"full","diagnostic_only":False,
+                "event":"push","ref":"refs/heads/main"},
+            "jobs":jobs,"candidate":candidate,"candidate_manifest_sha256":"d"*64,
+            "candidate_artifact_digest":candidate_artifact["digest"],"candidate_eligible":True
+        }
+        run={"id":7,"head_sha":"a"*40,"run_number":44,"run_attempt":2,
+             "head_branch":"main","event":"push","repository":{"full_name":"rc3dl/P.P.S"}}
+        return index,run,artifacts,api_records
+
+    def test_mixed_attempt_valid_evidence_index_passes(self):
+        index,run,artifacts,records=self._valid_index()
+        self.assertEqual(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records),[])
+
+    def test_latest_failed_rerun_blocks_previous_success(self):
+        index,run,artifacts,records=self._valid_index()
+        previous=dict(records[4],run_attempt=1,id=500,conclusion="success")
+        latest=dict(records[4],run_attempt=2,id=501,conclusion="failure")
+        records=[item for item in records if item["name"]!="kge-core"]+[previous,latest]
+        index["jobs"]["kge-core"]["job_id"]=500
+        self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
+
+    def test_diagnostic_suite_never_becomes_eligible(self):
+        index,run,artifacts,records=self._valid_index()
+        index["identity"]["suite"]="graph-explorer"
+        index["identity"]["diagnostic_only"]=True
+        self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
+
+    def test_wrong_attempt_artifact_name_and_expired_role_artifact_block(self):
+        index,run,artifacts,records=self._valid_index()
+        index["jobs"]["app-quality"]["evidence_artifact"]["name"]="pps-evidence-app-quality-44-attempt-2"
+        self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
+        index,run,artifacts,records=self._valid_index()
+        role=index["jobs"]["skills-integrity"]["role_artifact"]
+        next(item for item in artifacts if item["id"]==role["id"])["expired"]=True
+        self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
+
+    def test_duplicate_artifact_id_is_ambiguous(self):
+        index,run,artifacts,records=self._valid_index()
+        artifacts.append(dict(artifacts[0]))
+        self.assertTrue(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records))
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

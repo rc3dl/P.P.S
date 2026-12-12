@@ -187,8 +187,9 @@ def check_producer_artifact(repo,sha,run_id,run_number,suite,unit,artifact,role,
     }
     if record["name"]!=expected_name:
         return None,{"status":"invalid","errors":["artifact name does not match producer attempt"]}
-    temp_zip=Path(tempfile.mktemp(prefix="pps-artifact-",suffix=".zip"))
-    extract_dir=Path(tempfile.mkdtemp(prefix="pps-artifact-stage-"))/"content"
+    stage_root=Path(tempfile.mkdtemp(prefix="pps-artifact-stage-"))
+    temp_zip=stage_root/"artifact.zip"
+    extract_dir=stage_root/"content"
     try:
         digest=download_artifact(repo,token,artifact,temp_zip)
         extract_verified_zip(temp_zip,extract_dir)
@@ -216,10 +217,7 @@ def check_producer_artifact(repo,sha,run_id,run_number,suite,unit,artifact,role,
     except Exception as error:
         return record,{"status":"invalid","errors":[str(error)]}
     finally:
-        try: temp_zip.unlink(missing_ok=True)
-        except Exception: pass
-        try: shutil.rmtree(extract_dir.parent,ignore_errors=True)
-        except Exception: pass
+        shutil.rmtree(stage_root,ignore_errors=True)
 
 
 def main():
@@ -295,10 +293,12 @@ def main():
                 "name":artifact["name"],"id":artifact["id"],"digest":artifact.get("digest"),
                 "size_bytes":artifact.get("size_in_bytes"),"expired":bool(artifact.get("expired")),
             }
-            _,validation=check_producer_artifact(
+            artifact_record,validation=check_producer_artifact(
                 repo,sha,run_id,run_number,suite,unit,artifact,"job-evidence",evidence_name,token,out
             )
             unit["evidence_validation"]=validation
+            if artifact_record and validation.get("status")=="verified":
+                unit["provenance"]=artifact_record.get("producer_provenance")
         jobs[name]=unit
 
     # Verify additional immutable outputs from the selected producer attempts.
@@ -324,6 +324,8 @@ def main():
             )
             unit["role_artifact"]=record
             unit["role_artifact_validation"]=validation
+            if record and validation.get("status")=="verified":
+                unit["role_provenance"]=record.get("producer_provenance")
         except Exception as error:
             unit["role_artifact_validation"]={"status":"invalid","errors":[str(error)]}
 
@@ -368,8 +370,9 @@ def main():
                 raise ValueError("candidate artifact ID in manifest differs from verification report")
             if report.get("source_app_build",{}).get("attempt")!=jobs["app-quality"].get("run_attempt"):
                 raise ValueError("candidate source dist was not produced by the selected app-quality attempt")
-            candidate_zip=Path(tempfile.mktemp(prefix="pps-pages-candidate-",suffix=".zip"))
-            extracted=Path(tempfile.mkdtemp(prefix="pps-pages-candidate-extracted-"))/"candidate"
+            candidate_stage=Path(tempfile.mkdtemp(prefix="pps-pages-candidate-stage-"))
+            candidate_zip=candidate_stage/"candidate.zip"
+            extracted=candidate_stage/"candidate"
             try:
                 download_artifact_to(candidate_metadata["archive_download_url"],token,candidate_zip,timeout=180)
                 actual="sha256:"+digest_file(candidate_zip)
@@ -381,10 +384,13 @@ def main():
                     suite=suite,
                 )
             finally:
-                candidate_zip.unlink(missing_ok=True)
-                shutil.rmtree(extracted.parent,ignore_errors=True)
+                shutil.rmtree(candidate_stage,ignore_errors=True)
             shutil.copy2(report_path,out/"candidate-verification.json")
             shutil.copy2(manifest_path,out/"pages-artifact-manifest.txt")
+            skills_dir=out/"artifacts"/"skills-audit"
+            skills_dir.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(report_path,skills_dir/"candidate-verification.json")
+            shutil.copy2(manifest_path,skills_dir/"pages-artifact-manifest.txt")
             candidate={
                 "status":"verified","repository":repo,"commit_sha":sha,"run_id":run_id,
                 "job_id":candidate_unit["job_id"],"run_attempt":candidate_unit["run_attempt"],
@@ -434,6 +440,11 @@ def main():
              "status":item.get("status"),"conclusion":item.get("conclusion")}
             for item in jobs_by_attempt if item.get("name")==name
         ] for name in ALL_UNITS+("finalize-review",)},
+        "attempt_job_records":[
+            {"name":item.get("name"),"id":int(item.get("id")),"run_attempt":int(item.get("run_attempt")),
+             "status":item.get("status"),"conclusion":item.get("conclusion")}
+            for item in jobs_by_attempt if item.get("name") in ALL_UNITS+("finalize-review",)
+        ],
         "finalizer":{
             "job_id":int(finalizer_record["id"]) if finalizer_record else None,
             "run_attempt":int(finalizer_record["run_attempt"]) if finalizer_record else latest_attempt,
@@ -447,6 +458,9 @@ def main():
     }
     index_path=out/"audit-evidence-index.json"
     index_path.write_text(json.dumps(index,indent=2)+"\n",encoding="utf-8")
+    skills_dir=out/"artifacts"/"skills-audit"
+    skills_dir.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(index_path,skills_dir/"audit-evidence-index.json")
     summary={
         "complete_audit":complete,"candidate_eligible":candidate_eligible,
         "diagnostic_only":suite!="full","selected_attempts":{name:unit.get("run_attempt") for name,unit in jobs.items()},

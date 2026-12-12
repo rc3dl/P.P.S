@@ -282,6 +282,39 @@ def validate_modular_index(
             expected_name = evidence_artifact_name(name, int(identity["run_number"]), int(attempt))
             if reference.get("name") != expected_name:
                 errors.append("evidence artifact attempt name mismatch: " + name)
+        role_required = {
+            "skills-integrity": ("skills-bundle", role_artifact_name("skills-bundle", int(identity["run_number"]), int(attempt)), "skills-installation-bundle"),
+            "app-quality": ("app-dist", role_artifact_name("app-dist", int(identity["run_number"]), int(attempt)), "tested-application-build"),
+            "kge-core": ("knowledge-graph", kge_artifact_name(int(identity["run_id"]), int(attempt)), "knowledge-graph-snapshot"),
+        }
+        if name in role_required:
+            role, expected_role_name, expected_role_type = role_required[name]
+            role_reference = unit.get("role_artifact")
+            errors.extend([name + " role artifact: " + message for message in verify_artifact_reference(
+                role_reference, artifacts, expected_prefix=expected_role_name
+            )])
+            if isinstance(role_reference, dict) and role_reference.get("name") != expected_role_name:
+                errors.append("role artifact name/attempt mismatch: " + name)
+            role_validation = unit.get("role_artifact_validation") or {}
+            if role_validation.get("status") != "verified":
+                errors.append("role artifact was not independently verified: " + name)
+            role_provenance = unit.get("role_provenance")
+            if not isinstance(role_provenance, dict):
+                errors.append("role artifact provenance is missing: " + name)
+            else:
+                errors.extend([name + " role artifact: " + message for message in verify_provenance(
+                    role_provenance,
+                    repository=str(identity.get("repository")),
+                    commit_sha=str(identity.get("commit_sha")),
+                    run_id=int(identity.get("run_id") or 0),
+                    run_number=int(identity.get("run_number") or 0),
+                    job_id=int(job_id or 0),
+                    job_name=name,
+                    run_attempt=int(attempt or 0),
+                    suite="full",
+                    artifact_role=expected_role_type,
+                    artifact_name=expected_role_name,
+                )])
         provenance = unit.get("provenance")
         if isinstance(provenance, dict):
             errors.extend([name + ": " + message for message in verify_provenance(
@@ -334,10 +367,6 @@ def validate_modular_index(
 
 
 def candidate_artifact_name(run_number: int, attempt: int) -> str:
-    return candidate_artifact_name_impl(run_number, attempt)
-
-
-def candidate_artifact_name_impl(run_number: int, attempt: int) -> str:
     if type(run_number) is not int or run_number < 1 or type(attempt) is not int or attempt < 1:
         raise ValueError("run_number and attempt must be positive integers")
     suffix = "" if attempt == 1 else f"-attempt-{attempt}"
