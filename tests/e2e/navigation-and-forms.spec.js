@@ -8,7 +8,7 @@ const viewports = [
 
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("button", { name: "Votaciones" })).toBeVisible();
@@ -21,7 +21,7 @@ test("landing navigation fits narrow screens and exposes the admin route in the 
   }));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(dimensions.nav).toBeLessThanOrEqual(dimensions.viewport + 1);
-  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Administración" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Enlaces de la plataforma" }).getByRole("button", { name: "Administración" })).toBeVisible();
 });
 
 for (const viewport of viewports) {
