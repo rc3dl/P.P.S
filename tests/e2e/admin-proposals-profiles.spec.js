@@ -337,3 +337,157 @@ test("Owner can return a proposal to draft or reject it during review", async ({
     { p_proposal_id: rejectId, p_decision: "rejected" },
   ]);
 });
+
+
+test("Admin can save and edit only their own draft and cannot open voting", async ({ page }) => {
+  const proposal = {
+    id: "00000000-0000-4000-8000-000000000931",
+    title: "Fixture · Borrador inicial",
+    description: "Borrador sintético.",
+    category: "prenda",
+    image_url: null,
+    image_path: null,
+    status: "draft",
+    starts_at: null,
+    ends_at: null,
+    results_published: false,
+    created_by: ids.admin,
+    created_at: "2026-01-04T00:00:00Z",
+    updated_at: "2026-01-04T00:00:00Z",
+  };
+  const proposals = [];
+  const options = [];
+  await mockSupabase(page, {
+    role: "admin",
+    userId: ids.admin,
+    fixtures: { participants: [], proposals, options, roles: roleRows("admin", ids.admin) },
+  });
+
+  const rpcCalls = [];
+  const patches = [];
+  await page.route("**/rest/v1/rpc/create_proposal_with_option", async (route) => {
+    const body = route.request().postDataJSON();
+    rpcCalls.push(body);
+    Object.assign(proposal, {
+      title: body.p_title,
+      description: body.p_description,
+      category: body.p_category,
+      status: body.p_submit_for_review ? "pending_review" : "draft",
+      image_url: body.p_image_url,
+      image_path: body.p_image_path,
+    });
+    proposals.push(proposal);
+    options.push({
+      id: "00000000-0000-4000-8000-000000000932",
+      proposal_id: proposal.id,
+      label: "Voto por esta propuesta",
+      description: "",
+      sort_order: 0,
+      created_by: ids.admin,
+    });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(proposal) });
+  });
+  await page.route("**/rest/v1/voting_proposals**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "PATCH") return route.fallback();
+    const url = new URL(request.url());
+    const patch = request.postDataJSON();
+    patches.push({ url: request.url(), patch });
+    Object.assign(proposal, patch);
+    await route.fulfill({ status: 204, body: "" });
+  });
+
+  await seedSupabaseSession(page, { userId: ids.admin, email: "admin@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Propuestas" }).click();
+
+  await page.getByLabel("Nombre de la prenda").fill("Fixture · Borrador inicial");
+  await page.getByLabel("Detalles del diseño").fill("Borrador sintético para edición.");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+
+  await expect(page.getByText("Propuesta guardada como borrador.", { exact: false })).toBeVisible();
+  expect(rpcCalls).toHaveLength(1);
+  expect(rpcCalls[0].p_submit_for_review).toBe(false);
+  const article = page.locator(".pps-proposal-row").filter({ hasText: "Fixture · Borrador inicial" });
+  await expect(article.getByText("Borrador", { exact: true })).toBeVisible();
+  await expect(article.getByRole("button", { name: "Editar borrador" })).toBeVisible();
+  await expect(article.getByRole("button", { name: "Abrir votación" })).toHaveCount(0);
+
+  await article.getByRole("button", { name: "Editar borrador" }).click();
+  const dialog = page.getByRole("dialog", { name: "Editar propuesta" });
+  await dialog.getByLabel("Título").fill("Fixture · Borrador editado por su autor");
+  await dialog.getByLabel("Descripción").fill("Versión corregida por el mismo Admin.");
+  await dialog.getByRole("button", { name: "Guardar propuesta" }).click();
+
+  await expect(page.getByText("Propuesta actualizada.", { exact: false })).toBeVisible();
+  expect(patches).toHaveLength(1);
+  expect(new URL(patches[0].url).searchParams.get("id")).toBe("eq." + proposal.id);
+  expect(new URL(patches[0].url).searchParams.get("created_by")).toBe("eq." + ids.admin);
+  expect(patches[0].patch.title).toBe("Fixture · Borrador editado por su autor");
+  expect(patches[0].patch.description).toBe("Versión corregida por el mismo Admin.");
+  expect(patches[0].patch.status).toBeUndefined();
+  await expect(page.locator(".pps-proposal-row").filter({ hasText: "Fixture · Borrador editado por su autor" })).toBeVisible();
+});
+
+test("Owner can edit the full school record while preserving its auth link field", async ({ page }) => {
+  const participant = {
+    id: "00000000-0000-4000-8000-000000000941",
+    user_id: null,
+    first_name: "Nombre",
+    second_name: "Segundo",
+    last_name: "Apellido",
+    second_last_name: "Segundo Apellido",
+    email: "old-student@example.test",
+    group_name: "A",
+    is_active: true,
+    created_at: "2026-01-05T00:00:00Z",
+  };
+  await mockSupabase(page, {
+    role: "owner",
+    userId: ids.owner,
+    fixtures: { participants: [participant], proposals: [], options: [], votes: [], roles: roleRows("owner", ids.owner), invites: [], audit: [] },
+  });
+
+  const patches = [];
+  await page.route("**/rest/v1/participants**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "PATCH") return route.fallback();
+    const patch = request.postDataJSON();
+    patches.push({ url: request.url(), patch });
+    Object.assign(participant, patch);
+    await route.fulfill({ status: 204, body: "" });
+  });
+
+  await seedSupabaseSession(page, { userId: ids.owner, email: "owner@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Participantes" }).click();
+
+  await page.getByRole("button", { name: "Editar participante Nombre Segundo Apellido Segundo Apellido" }).click();
+  const dialog = page.getByRole("dialog", { name: "Modificar participante" });
+  await dialog.getByLabel("Primer nombre").fill("Nombre corregido");
+  await dialog.getByLabel("Segundo nombre").fill("Segundo corregido");
+  await dialog.getByLabel("Primer apellido").fill("Apellido corregido");
+  await dialog.getByLabel("Segundo apellido").fill("Segundo Apellido corregido");
+  await dialog.getByLabel("Correo").fill("new-school-email@example.test");
+  await dialog.getByLabel("Grupo").selectOption("B");
+  await dialog.getByLabel("Participante activo y habilitado").uncheck();
+  await dialog.getByRole("button", { name: "Guardar cambios" }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Información del participante actualizada." })).toBeVisible();
+  expect(patches).toHaveLength(1);
+  expect(new URL(patches[0].url).searchParams.get("id")).toBe("eq." + participant.id);
+  expect(patches[0].patch).toEqual({
+    first_name: "Nombre corregido",
+    second_name: "Segundo corregido",
+    last_name: "Apellido corregido",
+    second_last_name: "Segundo Apellido corregido",
+    email: "new-school-email@example.test",
+    group_name: "B",
+    is_active: false,
+  });
+  expect(patches[0].patch.user_id).toBeUndefined();
+});
