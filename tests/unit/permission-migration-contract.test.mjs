@@ -22,6 +22,9 @@ test("participant updates have database-side field guards and audit evidence", (
   assert.match(migration, /pps_participants_delete_ceiling/);
   assert.match(migration, /pps_audit_changed_fields/);
   assert.match(migration, /changed_fields/);
+  assert.match(migration, /before insert or update on public\\.participants/);
+  assert.match(migration, /Participant record identifiers are immutable/);
+  assert.match(migration, /Only Owner or Co-owner may create an unlinked participant/);
 });
 
 test("proposal creation and state changes use restricted RPCs", () => {
@@ -35,6 +38,10 @@ test("proposal creation and state changes use restricted RPCs", () => {
   }
   assert.match(migration, /voting_options_one_per_proposal_uidx/);
   assert.match(migration, /Only Owner may review proposals/);
+  assert.match(migration, /p_image_path !~ \\('\^proposals\//);
+  assert.match(migration, /return v_proposal;\\s*end;\\s*\\$function\\$;/);
+  assert.match(migration, /revoke all on function public\\.create_proposal_with_option[^;]+from public, anon;/);
+  assert.match(migration, /grant execute on function public\\.create_proposal_with_option[^;]+to authenticated;/);
 });
 
 test("Storage writes are bounded to the authenticated user's proposal folder", () => {
@@ -47,6 +54,10 @@ test("Storage writes are bounded to the authenticated user's proposal folder", (
 
 test("role escalation and broad policy bypass are not introduced", () => {
   assert.match(migration, /pps_guard_owner_role/);
+  assert.match(migration, /before insert or update or delete on public\\.user_roles/);
+  assert.match(migration, /The official Owner role cannot be deleted/);
+  assert.match(migration, /pps_options_update_ceiling/);
+  assert.match(migration, /pps_options_delete_ceiling/);
   assert.match(migration, /pps_guard_admin_invite/);
   assert.match(migration, /AS RESTRICTIVE/i);
   assert.doesNotMatch(migration, /\b(drop\s+table|truncate\s+table)\b/i);
