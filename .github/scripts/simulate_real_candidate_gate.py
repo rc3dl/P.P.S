@@ -55,7 +55,7 @@ def zip_modular_evidence(root):
             source=root/name
             if not source.is_file():
                 raise SystemExit("BLOCKED: modular gate evidence is missing: "+name)
-            archive.write(source,"P.P.S/artifacts/skills-audit/"+name)
+            archive.write(source,"artifacts/skills-audit/"+name)
     return stream.getvalue()
 
 
