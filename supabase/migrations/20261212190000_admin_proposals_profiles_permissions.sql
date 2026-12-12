@@ -1117,40 +1117,17 @@ grant execute on function public.submit_proposal_for_review(uuid) to authenticat
 grant execute on function public.review_proposal(uuid,text) to authenticated;
 grant execute on function public.set_proposal_status(uuid,text) to authenticated;
 
--- Storage accepts staff uploads only in their own proposals/<auth.uid()> folder.
--- Owner may clean up any proposal image; clients cannot write arbitrary paths.
+-- Storage accepts validated image uploads only in the caller's unique folder.
+-- Replacements use unique paths; direct object updates are intentionally disabled.
 drop policy if exists pps_proposal_images_insert_allowed on storage.objects;
 create policy pps_proposal_images_insert_allowed
 on storage.objects as permissive for insert to authenticated
 with check (
   bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (storage.foldername(name))[2] = auth.uid()::text
-  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
-create policy pps_proposal_images_insert_ceiling
-on storage.objects as restrictive for insert to authenticated
-with check (
-  bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (storage.foldername(name))[2] = auth.uid()::text
-  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-)
+  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+$')
+  and name !~ '(^|/)\\.\\.?(/|$)'
   and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
-  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
-create policy pps_proposal_images_insert_ceiling
-on storage.objects as restrictive for insert to authenticated
-with check (
-  bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (storage.foldername(name))[2] = auth.uid()::text
-  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-
+  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
   and (metadata ->> 'size')::bigint <= 5242880
   and private.pps_has_role(array['owner','coowner','admin']::text[])
 );
@@ -1159,35 +1136,33 @@ create policy pps_proposal_images_insert_ceiling
 on storage.objects as restrictive for insert to authenticated
 with check (
   bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (storage.foldername(name))[2] = auth.uid()::text
-  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-)
+  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+$')
+  and name !~ '(^|/)\\.\\.?(/|$)'
   and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
-  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
-);
-
+  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
   and (metadata ->> 'size')::bigint <= 5242880
   and private.pps_has_role(array['owner','coowner','admin']::text[])
 );
--- Uploaded images are immutable: replacements use a new unique path and old
--- objects are deleted through the owner/folder-restricted DELETE policy.
+
 drop policy if exists pps_proposal_images_update_allowed on storage.objects;
 drop policy if exists pps_proposal_images_update_ceiling on storage.objects;
 create policy pps_proposal_images_update_ceiling
 on storage.objects as restrictive for update to authenticated
 using (false) with check (false);
+
 drop policy if exists pps_proposal_images_delete_allowed on storage.objects;
 create policy pps_proposal_images_delete_allowed
 on storage.objects as permissive for delete to authenticated
 using (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
+  and name !~ '(^|/)\\.\\.?(/|$)'
   and (
     private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
+    or (
+      (storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[])
+    )
   )
 );
 drop policy if exists pps_proposal_images_delete_ceiling on storage.objects;
@@ -1196,15 +1171,17 @@ on storage.objects as restrictive for delete to authenticated
 using (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
+  and name !~ '(^|/)\\.\\.?(/|$)'
   and (
     private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
+    or (
+      (storage.foldername(name))[2] = auth.uid()::text
+      and private.pps_has_role(array['coowner','admin']::text[])
+    )
   )
 );
 
--- Anonymous role is explicitly denied all proposal-image writes even if an
--- older permissive bucket policy exists.
+-- Anonymous users cannot upload, replace or remove proposal images.
 drop policy if exists pps_proposal_images_anon_insert_deny on storage.objects;
 create policy pps_proposal_images_anon_insert_deny
 on storage.objects as restrictive for insert to anon with check (false);
@@ -1214,7 +1191,6 @@ on storage.objects as restrictive for update to anon using (false) with check (f
 drop policy if exists pps_proposal_images_anon_delete_deny on storage.objects;
 create policy pps_proposal_images_anon_delete_deny
 on storage.objects as restrictive for delete to anon using (false);
-
 -- Private audit log: only Owner can inspect the audit stream.
 alter table public.admin_audit_log enable row level security;
 
