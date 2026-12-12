@@ -35,7 +35,7 @@ const lines=[
 "- Integrity verified: "+summary.skills_verified+"/10",
 "- Node Playwright dependency: "+summary.playwright,
 "- Deployment: NOT PERFORMED",
-"- Real candidate gate simulation: "+(gateSimulation?.status||"NOT RUN")+" (synthetic approval; no Issue #1 write),",
+"- Real candidate gate simulation: "+(gateSimulation?.status||"NOT RUN")+" (synthetic approval; no Issue #1 write)",
 "- GPT-6 semantic review: PENDING","",
 "## Required reading","",
 "Read skills-install.json, skills-verification.json, skill-probes.json, and every SKILL.md below before issuing a verdict. Then retrieve the repository tree and source files at the audited commit SHA through the GitHub connector and compare the tested dist with that source. The upstream directories are included byte-for-byte under the artifact _temp/pps-skills/ directory; source commit and per-file SHA-256 records are embedded in the inventory and each SOURCE.json.","",

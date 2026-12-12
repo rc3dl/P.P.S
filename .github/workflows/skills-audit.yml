@@ -77,6 +77,7 @@ jobs:
 
       - name: Test approval gate contract (positive and negative cases)
         run: |
+          node --test .github/scripts/test-skill-integrity.mjs
           python .github/scripts/test_approval_gate.py
           python .github/scripts/test_artifact_manifest.py
           python .github/scripts/test_candidate_archive.py

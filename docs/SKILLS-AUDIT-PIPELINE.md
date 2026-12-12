@@ -158,3 +158,80 @@ deploy.yml sigue siendo un interlock que falla siempre, con workflow_dispatch y 
 No se ha demostrado una serialización atómica entre una revocación y una publicación concurrente. La prueba de revocación unitaria no demuestra una condición de carrera real; esa garantía queda pendiente mientras Deploy siga bloqueado.
 
 record_candidate_artifact.py no forma parte del camino activo del workflow; el paso utilizado actualmente es verify_uploaded_candidate.py.
+
+
+## Auditoría integral con candidato real — run #105
+
+Fecha: 12-12-2026  
+SHA auditado: `c9401bef079268f7a833d158cb40bf4f945a4c24`  
+Run ID: `48985529272` · run number: `105` · attempt: `1`  
+Resultado: **SUCCESS**.
+
+### Candidato descargado y verificado
+
+- Artifact: `pps-pages-candidate-105`; ID `16620764659`.
+- Digest GitHub y descarga independiente: `sha256:0d78b4c61ca9e74dc8dfba824dee8c2f8b7f1afaab88d0d323d082dff449f104`.
+- SHA-256 del manifiesto: `e58d45bfec161e9b20b44d791e1c13af676872b58375abf16417d1b5fd97431b`.
+- Identidad: repositorio `rc3dl/P.P.S`, SHA `c9401bef079268f7a833d158cb40bf4f945a4c24`, run `48985529272`, attempt `1`.
+- Cinco archivos declarados y cinco encontrados; nombres, tamaños y hashes individuales coinciden. Se incluye `.nojekyll`. No hay archivos extra ni faltantes.
+
+### Evidencias
+
+- Artifact `pps-skills-evidence-105`; ID `16621950533`.
+- Digest GitHub: `sha256:0e0e6faa17f3187a7f259d6b163a435d14f2ef8814b6eb95df365fb6fef3ba83`.
+- Incluye inventario de Skills, pruebas, resultados de herramientas, capturas, manifiesto, informe de verificación y `gate-simulation.json`.
+
+### Pruebas y herramientas
+
+- Skills: 10/10 instaladas y verificadas comparando cada archivo con el inventario SHA-256 fijado durante la instalación.
+- Build Vite: correcto.
+- Playwright/Chromium: correcto.
+- E2E: 6/6.
+- Fixture Python Playwright: correcto.
+- Gate: 32 pruebas Python.
+- Manifiesto: 12 pruebas Python.
+- Archivo ZIP y descarga: 20 pruebas Python.
+- 17 probes especializados sin errores de ejecución.
+- Adaptador Taste: 9 observaciones desktop y 6 mobile; sin overflow horizontal ni errores de página. No modifica fuentes ni el DOM persistente.
+- Taste consistency: 51 observaciones heurísticas desktop y 21 mobile. No todas son defectos; contraste, foco y enlaces se separan de recomendaciones estéticas.
+- Impeccable: siete advertencias heurísticas de acento lateral y un advisory de fondo cuadriculado; no son bloqueadores automáticos.
+
+### Simulación integrada del gate
+
+`gate-simulation.json` documenta la aceptación positiva del candidato real y una aprobación sintética aislada, más 13 rechazos adversariales: SHA, digest, manifiesto, run ID, run attempt, candidato ausente, auditoría fallida, aprobación anterior a la auditoría, Skills incompletas, bloqueador pendiente, ID de artefacto manipulado, informe manipulado y revocación posterior.
+
+La simulación volvió a descargar y verificar el ZIP real. No creó comentarios en Issue #1 ni publicó. El ZIP de evidencia usado dentro de la simulación positiva se ensambla sintéticamente con el manifiesto y el informe reales antes de subir el paquete final; no equivale a una aprobación real ni a la validación de un comentario real.
+
+## Configuración externa pendiente del propietario
+
+La API visible informó `main.protected=false` y ningún ruleset a nivel de repositorio. La consulta de branch protection clásica devolvió 403. Pages y Environment no pudieron verificarse. No se debe afirmar que GitHub está protegido.
+
+Configurar manualmente antes de autorizar cualquier publicación:
+
+1. **Settings → Rules → Rulesets → New branch ruleset**
+   - Nombre: `P.P.S main protection`; Enforcement: `Active`; target: `main`.
+   - Bypass list vacía.
+   - Require a pull request before merging: activado; al menos 1 aprobación.
+   - Dismiss stale approvals y Require conversation resolution: activados.
+   - Require status checks: seleccionar `Install Skills, run specialized probes and verify Chromium`.
+   - Require branches to be up to date: activado.
+   - Block force pushes y branch deletion: activados.
+   - Incluir administradores; no conceder bypass administrativo.
+
+2. **Settings → Environments → New environment**
+   - Nombre exacto: `github-pages`.
+   - Required reviewers: propietario autorizado.
+   - Prevent self-review: activado.
+   - Deployment branches: `Selected branches`, solo `main`.
+   - Sin bypass.
+
+3. **Settings → Pages**
+   - Mantener Pages sin publicar durante esta fase.
+   - Cuando exista autorización independiente, usar `GitHub Actions` como única fuente de publicación; no desplegar desde una rama.
+
+4. **Settings → Actions → General**
+   - Mantener permisos mínimos.
+   - No conceder escritura a la auditoría.
+   - Reservar `pages: write` e `id-token: write` exclusivamente para un futuro job protegido por el gate.
+
+La integración actual no dispone de permisos suficientes para verificar ni modificar de forma fiable estos ajustes externos.
