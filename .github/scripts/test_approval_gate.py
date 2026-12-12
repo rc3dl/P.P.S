@@ -13,7 +13,7 @@ class ApprovalGateTests(unittest.TestCase):
         self.run={"id":123456,"name":"P.P.S · Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
                   "head_sha":self.sha,"head_branch":"main","event":"push","status":"completed","conclusion":"success",
                   "updated_at":"2026-12-12T10:00:00Z","run_number":9}
-        self.artifacts=[{"name":"pps-skills-evidence-9","expired":False}]
+        self.artifacts=[{"name":"pps-skills-evidence-9","expired":False},{"name":"pps-pages-candidate-9","expired":False}]
         self.payload=gate.sample_payload(self.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
 
     def test_positive_exact_commit_and_evidence(self):
