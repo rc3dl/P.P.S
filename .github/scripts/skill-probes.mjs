@@ -23,7 +23,9 @@ function execSkill(id, label, command, args, options = {}) {
   const stderr = run.stderr || "";
   const code = run.status === null ? 124 : run.status;
   const findingCodes = options.findingCodes || [];
-  const status = run.error ? "execution-error" : (code === 0 ? "executed" : (findingCodes.includes(code) ? "executed-with-findings" : "execution-error"));
+  const launchFailure = /Chrome exited early|Chrome did not start|failed to start Chrome|No Chrome, Edge or Chromium found|\b(?:Error|Traceback):/i.test(stderr);
+  const hasFindingEvidence = stdout.trim().length > 0;
+  const status = run.error || launchFailure ? "execution-error" : (code === 0 ? "executed" : (findingCodes.includes(code) && hasFindingEvidence ? "executed-with-findings" : "execution-error"));
   const record = {
     skill:id, probe:label, command:[command,...args].join(" "),
     started_at:started, finished_at:new Date().toISOString(),
