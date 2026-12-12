@@ -113,3 +113,32 @@ test("evolution engine proposes work without upgrading inferred findings to veri
  assert.ok(signals.proposals.every(p=>p.state==="proposed"));
  assert.ok(signals.capabilitiesWithoutImplementation.includes(capability.id));
 });
+
+test("indexed builder and iterative graph algorithms handle a 3,000-node chain",()=>{
+ const count=3000;
+ const graph=createGraph({project:"stress",repository:"fixture/stress",sha:"c".repeat(40)});
+ const builder=new GraphBuilder(graph);
+ const nodes=[];
+ for(let index=0;index<count;index++) {
+  nodes.push(builder.addNode({type:"module",key:"module-"+index,name:"module-"+index,state:"observed",source:{path:"module-"+index+".js"}}));
+ }
+ for(let index=1;index<count;index++) {
+  builder.addEdge({from:nodes[index-1].id,to:nodes[index].id,type:"depends_on"});
+ }
+ for(let index=0;index<100;index++) builder.addSource({path:"source-"+index+".js"});
+ assert.equal(graph.nodes.length,count);
+ assert.equal(graph.edges.length,count-1);
+ assert.equal(graph.sources.length,100);
+ assert.equal(dependencies(graph,nodes[0].id,{transitive:true}).length,count-1);
+ assert.equal(shortestPath(graph,nodes[0].id,nodes[count-1].id).length,count);
+ assert.equal(analyzeImpact(graph,[nodes[Math.floor(count/2)].id]).affected.length,count);
+ const validation=validateGraph(graph);
+ assert.equal(validation.ok,true,validation.errors.slice(0,3).join("; "));
+});
+
+test("shortestPath handles self paths and missing directed routes",()=>{
+ const {graph,component,service}=sample();
+ assert.deepEqual(shortestPath(graph,component.id,component.id),[component.id]);
+ const isolated=new GraphBuilder(graph).addNode({type:"module",key:"isolated",name:"isolated",state:"observed"});
+ assert.equal(shortestPath(graph,service.id,isolated.id),null);
+});

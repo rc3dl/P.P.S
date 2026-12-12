@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createGraph, GraphBuilder } from "../core/builder.mjs";
 import { validateGraph } from "../core/validator.mjs";
-import { writeGraphPackage } from "../core/export.mjs";
+import { writeGraphPackage, toMermaid } from "../core/export.mjs";
 
 test("export returns summary metadata and writes every package resource with SHA-256", async (t) => {
   const graph = createGraph({
@@ -49,6 +49,7 @@ test("export returns summary metadata and writes every package resource with SHA
   assert.equal(manifest.runAttempt, 2);
   assert.equal(manifest.graphDigest, summary.digest);
   assert.equal(manifest.files.length, 13);
+  assert.equal((await fs.readdir(out)).length, 14);
   const evolution = JSON.parse(await fs.readFile(path.join(out, "evolution.json"), "utf8"));
   assert.deepEqual(evolution.proposals, []);
   assert.ok(manifest.files.every((entry) => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
@@ -73,4 +74,31 @@ test("package manifests are deterministic for the same canonical graph", async (
     JSON.parse(await fs.readFile(path.join(root, "package-manifest.json"), "utf8"))
   ));
   assert.deepEqual(manifests[0].files, manifests[1].files);
+});
+
+
+test("Mermaid export uses collision-resistant IDs and encodes label control characters",()=>{
+ const graph=createGraph({project:"mermaid"});
+ const builder=new GraphBuilder(graph);
+ const first=builder.addNode({type:"component",key:"src/one.js",name:"Card ]--> [unsafe"});
+ const second=builder.addNode({type:"component",key:"src/two.js",name:"Quoted \"name\"\n#"});
+ builder.addEdge({from:first.id,to:second.id,type:"depends_on"});
+ const output=toMermaid(graph);
+ const ids=[...output.matchAll(/^\\s+(n[a-f0-9]{16})\\[/gm)].map(match=>match[1]);
+ assert.equal(ids.length,2);
+ assert.equal(new Set(ids).size,2);
+ assert.ok(output.includes("#93;"));
+ assert.ok(output.includes("#91;"));
+ assert.ok(output.includes("#34;"));
+ assert.ok(output.includes("#10;"));
+ assert.ok(!output.includes("Card ]--> [unsafe"));
+});
+
+test("graph package export rejects pre-existing unmanifested files",async t=>{
+ const out=await fs.mkdtemp(path.join(os.tmpdir(),"kge-export-extra-"));
+ t.after(()=>fs.rm(out,{recursive:true,force:true}));
+ await fs.writeFile(path.join(out,"unexpected.json"),"{}");
+ const graph=createGraph({project:"extra"});
+ new GraphBuilder(graph).addNode({type:"project",key:"extra",name:"Extra"});
+ await assert.rejects(()=>writeGraphPackage(graph,out),/Unexpected files/);
 });

@@ -13,7 +13,14 @@ export function createGraph({project,repository="",sha="",runId=null,runAttempt=
 }
 
 export class GraphBuilder {
-  constructor(graph) { this.graph=graph; this.nodeIds=new Set(graph.nodes.map(n=>n.id)); this.edgeIds=new Set(graph.edges.map(e=>e.id)); }
+  constructor(graph) {
+    this.graph=graph;
+    this.nodeById=new Map((graph.nodes||[]).map(node=>[node.id,node]));
+    this.edgeById=new Map((graph.edges||[]).map(edge=>[edge.id,edge]));
+    this.sourcePaths=new Set((graph.sources||[]).map(source=>source.path));
+    this.nodeIds=new Set(this.nodeById.keys());
+    this.edgeIds=new Set(this.edgeById.keys());
+  }
   addNode(input) {
     const id=input.id || canonicalId(input.project || this.graph.project,input.type,input.key || input.path || input.name);
     const node={
@@ -25,31 +32,42 @@ export class GraphBuilder {
       provenance:input.provenance || {state:input.state || "observed",source:input.source || null},
       metadata:input.metadata || {}
     };
-    if (!node.type || !node.id.includes(":")) throw new Error("Node requires a namespaced id and type");
-    const existing=this.graph.nodes.find(n=>n.id===id);
+    if (!node.type || typeof node.id!=="string" || !node.id.includes(":")) throw new Error("Node requires a namespaced id and type");
+    const existing=this.nodeById.get(id);
     if (existing) {
       existing.provenance ??= node.provenance;
       existing.metadata={...existing.metadata,...node.metadata};
       return existing;
     }
-    this.graph.nodes.push(node); this.nodeIds.add(id); return node;
+    this.graph.nodes.push(node);
+    this.nodeIds.add(id);
+    this.nodeById.set(id,node);
+    return node;
   }
   addEdge(input) {
-    if (!this.nodeIds.has(input.from) || !this.nodeIds.has(input.to)) throw new Error("Edge endpoints must already exist: "+input.from+" -> "+input.to);
+    if (!this.nodeIds.has(input.from) || !this.nodeIds.has(input.to)) {
+      throw new Error("Edge endpoints must already exist: "+input.from+" -> "+input.to);
+    }
     const edge={
       id:input.id || "edge:"+hashText([input.from,input.type,input.to].join("|")).slice(0,24),
       from:input.from,to:input.to,type:input.type,direction:input.direction || "directed",
       status:input.status || "active",state:input.state || "observed",
       source:input.source || null,metadata:input.metadata || {}
     };
-    if (this.edgeIds.has(edge.id)) return this.graph.edges.find(e=>e.id===edge.id);
-    this.graph.edges.push(edge);this.edgeIds.add(edge.id);return edge;
+    if (this.edgeIds.has(edge.id)) return this.edgeById.get(edge.id) || null;
+    this.graph.edges.push(edge);
+    this.edgeIds.add(edge.id);
+    this.edgeById.set(edge.id,edge);
+    return edge;
   }
   addSource(source) {
     const path=String(source.path || "");
     if (!path) throw new Error("Source path is required");
     const item={path,sha256:source.sha256 || null,adapter:source.adapter || "unknown",bytes:source.bytes ?? null};
-    if (!this.graph.sources.some(s=>s.path===path)) this.graph.sources.push(item);
+    if (!this.sourcePaths.has(path)) {
+      this.graph.sources.push(item);
+      this.sourcePaths.add(path);
+    }
     return item;
   }
   finding({code,severity="info",message,source=null,metadata={}}) {
