@@ -205,7 +205,8 @@ begin
 end;
 $function$;
 
-revoke all on function private.register_student_participant_impl(text,text,text,text,text) from public, anon, authenticated;
+revoke all on function private.register_student_participant_impl(text,text,text,text,text) from public, anon;
+grant execute on function private.register_student_participant_impl(text,text,text,text,text) to authenticated;
 
 create or replace function public.register_student_participant(
   p_first_name text,
@@ -216,7 +217,7 @@ create or replace function public.register_student_participant(
 )
 returns public.participants
 language sql
-security definer
+security invoker
 set search_path = ''
 as $function$
   select private.register_student_participant_impl(
@@ -371,12 +372,13 @@ begin
 end;
 $function$;
 
-revoke all on function private.review_vote_impl(uuid,text) from public, anon, authenticated;
+revoke all on function private.review_vote_impl(uuid,text) from public, anon;
+grant execute on function private.review_vote_impl(uuid,text) to authenticated;
 
 create or replace function public.review_vote(p_vote_id uuid, p_decision text)
 returns public.votes
 language sql
-security definer
+security invoker
 set search_path = ''
 as $function$
   select private.review_vote_impl(p_vote_id, p_decision);
@@ -400,5 +402,7 @@ revoke all on function private.enforce_participant_group() from public, anon, au
 revoke all on function private.validate_new_participant_identity() from public, anon, authenticated;
 revoke all on function private.guard_vote_insert() from public, anon, authenticated;
 revoke all on function private.sync_vote_tally() from public, anon, authenticated;
+
+create index if not exists votes_reviewed_by_idx on public.votes(reviewed_by);
 
 commit;
