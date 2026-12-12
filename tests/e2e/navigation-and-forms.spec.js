@@ -30,15 +30,29 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
   expect(layout.cardTop).toBeGreaterThanOrEqual(layout.pitchBottom - 1);
   expect(layout.cardLeft).toBeGreaterThanOrEqual(16);
   expect(layout.cardRight).toBeLessThanOrEqual(layout.viewport - 16);
-  const tabletGridColumns = await page.locator(".public-hub-grid").evaluate(node =>
-    getComputedStyle(node).gridTemplateColumns.split(" ").length
-  );
-  expect(tabletGridColumns).toBe(3);
+  const tabletCards = await page.locator(".public-hub-grid").evaluate(node => {
+    const tracks = getComputedStyle(node).gridTemplateColumns.split(" ").length;
+    const cards = [...node.querySelectorAll(".public-hub-card")].map(card => {
+      const rect = card.getBoundingClientRect();
+      return { width: rect.width, center: rect.left + rect.width / 2 };
+    });
+    return { tracks, cards };
+  });
+  expect(tabletCards.tracks).toBe(2);
+  expect(Math.abs(tabletCards.cards[0].width - tabletCards.cards[2].width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(tabletCards.cards[2].center - layout.viewport / 2)).toBeLessThanOrEqual(2);
   const pitchCenter = await page.locator(".canyon-pitch").evaluate(node => {
     const rect = node.getBoundingClientRect();
     return rect.left + rect.width / 2;
   });
   expect(Math.abs(pitchCenter - layout.viewport / 2)).toBeLessThanOrEqual(2);
+  const footerlineCenters = await page.locator(".canyon-footerline > span").evaluateAll(nodes =>
+    nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    })
+  );
+  expect(footerlineCenters.every(center => Math.abs(center - layout.viewport / 2) <= 2)).toBe(true);
 });
 
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {

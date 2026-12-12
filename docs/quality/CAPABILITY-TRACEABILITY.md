@@ -93,3 +93,8 @@ Run #316 passed the complete audit and retained 15 structural-only FAIL / 15 WAR
 ## Tablet layout correction — run #317
 
 The new 768px probe identified six real tablet-only issues: the stacked hero copy was left-aligned instead of centered, the footerline labels were spread across the row, the three public entry cards used a two-column grid with a stretched final card, and the hub section margin did not match the page grid. The follow-up aligns the stacked hero and card, centers the footerline, uses a balanced three-card tablet grid, and aligns section gutters to 5vw. The layout adapter now also captures 768px.
+
+
+## Tablet grid refinement — run #318
+
+The first 768px pass exposed two issues caused by the initial three-column tablet experiment: the artwork collided with the category labels, and the footerline's two labels were individually off-center. The grid now retains two columns and centers the third card at the same width as the first two; the footerline stacks and centers both labels. The tablet E2E test asserts equal card widths, centered placement, no overlap, and the page's horizontal bounds.

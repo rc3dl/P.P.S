@@ -4204,3 +4204,28 @@ html:focus-within{scroll-behavior:auto!important}
   .public-hub-copy strong{font-size:16px}
   .public-hub-copy>span{font-size:9px}
 }
+
+
+/* Tablet cards retain the desktop two-column rhythm; center the final card at the same width. */
+@media(min-width:700px) and (max-width:900px){
+  .canyon-footerline{
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    text-align:center;
+  }
+  .canyon-footerline>span{
+    justify-content:center;
+    text-align:center;
+  }
+  .public-hub-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .public-hub-card:last-child{
+    grid-column:1/-1!important;
+    width:calc((100% - 10px)/2);
+    justify-self:center;
+  }
+}
