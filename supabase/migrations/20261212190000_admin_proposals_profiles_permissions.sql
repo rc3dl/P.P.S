@@ -194,7 +194,7 @@ $function$;
 
 drop trigger if exists pps_guard_owner_role_before_write on public.user_roles;
 create trigger pps_guard_owner_role_before_write
-before insert or update of role, user_id or delete on public.user_roles
+before insert or update or delete on public.user_roles
 for each row execute function private.pps_guard_owner_role();
 
 -- Prevent Co-owner/Admin escalation through invitation rows. An invite may only
@@ -317,7 +317,7 @@ begin
   if new.second_name is distinct from old.second_name then
     v_value := regexp_replace(btrim(coalesce(new.second_name, '')), '\s+', ' ', 'g');
     if char_length(v_value) > 70 then raise exception 'Second name must not exceed 70 characters.'; end if;
-    new.second_name := nullif(v_value, '');
+    new.second_name := v_value;
   end if;
   if new.last_name is distinct from old.last_name then
     new.last_name := regexp_replace(btrim(coalesce(new.last_name, '')), '\s+', ' ', 'g');
@@ -328,7 +328,7 @@ begin
   if new.second_last_name is distinct from old.second_last_name then
     v_value := regexp_replace(btrim(coalesce(new.second_last_name, '')), '\s+', ' ', 'g');
     if char_length(v_value) > 70 then raise exception 'Second surname must not exceed 70 characters.'; end if;
-    new.second_last_name := nullif(v_value, '');
+    new.second_last_name := v_value;
   end if;
 
   if private.pps_has_role(array['owner']::text[]) then
@@ -885,6 +885,17 @@ with check (
       and (p.created_by = auth.uid() or private.pps_has_role(array['owner']::text[]))
   )
 );
+
+-- Ballot options are immutable once created. The atomic proposal RPC is the
+-- only client-facing creation path; cascade deletes follow parent proposal deletion.
+drop policy if exists pps_options_update_ceiling on public.voting_options;
+create policy pps_options_update_ceiling
+on public.voting_options as restrictive for update to authenticated
+using (false) with check (false);
+drop policy if exists pps_options_delete_ceiling on public.voting_options;
+create policy pps_options_delete_ceiling
+on public.voting_options as restrictive for delete to authenticated
+using (false);
 
 -- Dedicated lifecycle RPCs. SECURITY DEFINER is isolated to the private schema,
 -- uses a fixed search_path and checks auth.uid()/database roles explicitly.
