@@ -67,6 +67,123 @@ function EmptyState({ icon = "chart", title, text }) {
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg className="google-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/>
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
+      <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
+      <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/>
+    </svg>
+  );
+}
+
+function AnimatedBackdrop() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d", { alpha: false });
+    if (!canvas || !context) return undefined;
+
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const reduceMotion = motionPreference?.matches ?? false;
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let animationId = 0;
+    const particles = Array.from({ length: 34 }, (_, index) => ({
+      x: ((index * 67) % 101) / 101,
+      y: ((index * 37) % 97) / 97,
+      radius: 0.7 + (index % 4) * 0.45,
+      phase: index * 1.7,
+    }));
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.7);
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw(0);
+    };
+
+    const draw = (time) => {
+      const t = reduceMotion ? 0 : time * 0.00022;
+      context.clearRect(0, 0, width, height);
+      const base = context.createLinearGradient(0, 0, width, height);
+      base.addColorStop(0, "#111F70");
+      base.addColorStop(0.48, "#263FC1");
+      base.addColorStop(1, "#14267D");
+      context.fillStyle = base;
+      context.fillRect(0, 0, width, height);
+
+      const glow = (x, y, radius, inner, outer) => {
+        const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+        gradient.addColorStop(0, inner);
+        gradient.addColorStop(1, outer);
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+      };
+
+      glow(width * (0.23 + Math.sin(t * 1.1) * 0.08), height * (0.35 + Math.cos(t) * 0.06), width * 0.62, "rgba(82,112,255,.42)", "rgba(82,112,255,0)");
+      glow(width * (0.82 + Math.cos(t * 0.8) * 0.07), height * (0.74 + Math.sin(t * 1.2) * 0.08), width * 0.58, "rgba(57,157,255,.24)", "rgba(57,157,255,0)");
+
+      context.save();
+      context.globalAlpha = 0.13;
+      context.strokeStyle = "#C7D3FF";
+      context.lineWidth = 1;
+      for (let layer = 0; layer < 4; layer += 1) {
+        context.beginPath();
+        const baseline = height * (0.23 + layer * 0.2);
+        for (let x = -20; x <= width + 20; x += 12) {
+          const y = baseline + Math.sin(x * 0.004 + t * 2.2 + layer) * (24 + layer * 9) + Math.cos(x * 0.008 - t + layer) * 10;
+          if (x === -20) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        }
+        context.stroke();
+      }
+      context.restore();
+
+      particles.forEach((particle) => {
+        const drift = reduceMotion ? 0 : Math.sin(t * 2 + particle.phase) * 0.012;
+        const x = (particle.x + drift + 1) % 1;
+        const y = (particle.y + (reduceMotion ? 0 : Math.cos(t * 1.4 + particle.phase) * 0.009) + 1) % 1;
+        context.beginPath();
+        context.arc(x * width, y * height, particle.radius, 0, Math.PI * 2);
+        context.fillStyle = "rgba(235,241,255,.64)";
+        context.fill();
+      });
+
+      const edge = context.createLinearGradient(0, 0, 0, height);
+      edge.addColorStop(0, "rgba(3,12,55,.18)");
+      edge.addColorStop(0.5, "rgba(3,12,55,0)");
+      edge.addColorStop(1, "rgba(3,12,55,.28)");
+      context.fillStyle = edge;
+      context.fillRect(0, 0, width, height);
+    };
+
+    const animate = (time) => {
+      frame += 1;
+      if (frame % 2 === 0) draw(time);
+      animationId = window.requestAnimationFrame(animate);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    if (!reduceMotion) animationId = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(animationId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />;
+}
+
 function App() {
   const [page, setPage] = useState("inicio");
   const [loginOpen, setLoginOpen] = useState(false);
@@ -234,12 +351,12 @@ function App() {
               maxLength={12}
             />
 
-            <button className="button button-dark button-full" type="button" disabled aria-disabled="true">
-              <Icon name="google" /> Continuar con Google
+            <button className="button button-dark button-full google-login-button" type="button" disabled aria-disabled="true">
+              <GoogleMark /> Continuar con Google
             </button>
             <div className="setup-note">
               <Icon name="lock" size={15} />
-              <span>Google todavía no está conectado. Estos campos son una vista previa: no se envían ni se guardan.</span>
+              <span>Google todavía no está conectado. Tus datos son una vista previa y no se envían ni se guardan.</span>
             </div>
           </section>
         </div>
@@ -252,26 +369,38 @@ function Home({ onLogin, onNavigate }) {
   return (
     <>
       <section className="hero">
+        <AnimatedBackdrop />
         <div className="hero-grid">
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="kicker-line" /> ELECCIONES · PROMOCIÓN 2027</div>
-            <h1>Tu voz.<br /><em>Nuestra</em><br />generación.</h1>
-            <p className="hero-description">Un espacio para participar, proponer y decidir juntos. La voz de cada estudiante construye nuestra promoción.</p>
-            <div className="hero-actions">
+            <div className="hero-kicker rv" style={{ "--d": 80 }}><span className="kicker-line" /> ELECCIONES · PROMOCIÓN 2027</div>
+            <h1 className="rv" style={{ "--d": 170 }}>Tu voz.<br /><em>Nuestra</em><br />generación.</h1>
+            <p className="hero-description rv" style={{ "--d": 250 }}>Un espacio para participar, proponer y decidir juntos. La voz de cada estudiante construye nuestra promoción.</p>
+            <div className="hero-actions rv" style={{ "--d": 320 }}>
               <button className="button button-gold" onClick={onLogin}>Participar en la votación <Icon name="arrow" size={16} /></button>
               <button className="text-button" onClick={() => onNavigate("resultados")}>Ver resultados <span>↗</span></button>
             </div>
-            <div className="hero-footnote"><span className="live-dot" /> PLATAFORMA DE PARTICIPACIÓN ESTUDIANTIL</div>
+            <div className="hero-footnote rv" style={{ "--d": 460 }}><span className="live-dot" /> PLATAFORMA DE PARTICIPACIÓN ESTUDIANTIL</div>
           </div>
-          <div className="hero-art" role="img" aria-label="Composición gráfica de la Promoción 2027 del P.P.S.">
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="art-stamp"><span>GENERACIÓN</span><strong>27</strong><span>P.P.S. · LA CHORRERA</span></div>
-            <div className="art-side-label">PEDRO PABLO SÁNCHEZ</div>
-            <div className="art-bottom"><span>PARTICIPAR</span><span>·</span><span>PROPONER</span><span>·</span><span>DECIDIR</span></div>
-          </div>
+          <aside className="hero-access-card rv" style={{ "--d": 380 }} aria-label="Acceso de estudiantes">
+            <div className="access-card-top">
+              <span className="access-card-mark"><span>P</span><i>27</i></span>
+              <span className="access-card-label">ESPACIO OFICIAL<br />DE PARTICIPACIÓN</span>
+            </div>
+            <span className="access-eyebrow">PROMOCIÓN 2027 · P.P.S.</span>
+            <h2>Tu lugar en la<br /><em>decisión colectiva.</em></h2>
+            <p>Identifícate como estudiante y participa en las votaciones de nuestra generación.</p>
+            <div className="access-steps">
+              <div><span>01</span><p><strong>Identifica tus datos</strong><small>Nombre completo y grupo de 12°.</small></p></div>
+              <div><span>02</span><p><strong>Accede con Google</strong><small>Una cuenta por estudiante.</small></p></div>
+              <div><span>03</span><p><strong>Haz escuchar tu voz</strong><small>Participa de forma segura.</small></p></div>
+            </div>
+            <button className="access-google-button" type="button" onClick={onLogin}>
+              <GoogleMark /> Preparar mi participación <Icon name="arrow" size={17} />
+            </button>
+            <div className="access-card-note"><Icon name="lock" size={14} /> Acceso de Google pendiente de activación</div>
+          </aside>
         </div>
-        <div className="hero-meta">
+        <div className="hero-meta rv" style={{ "--d": 520 }}>
           <span>01 — PARTICIPACIÓN</span>
           <span>12° · PROM 2027</span>
           <span>HECHO PARA NUESTRA GENERACIÓN</span>
