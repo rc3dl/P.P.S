@@ -851,12 +851,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <div className="pps-participation-copy">
             <span className="pps-overline">PARTICIPACIÓN DEL PADRÓN ACTIVO</span>
             <h2 id="pps-participation-title">{activeParticipants.length ? participationRate + "%" : "—"}</h2>
-            <p>{moneylessNumber(votedUsers)} de {moneylessNumber(activeParticipants.length)} participantes activos han emitido al menos un voto.</p>
+            <p>{moneylessNumber(votedUsers)} de {moneylessNumber(activeParticipants.length)} participantes activos tienen al menos un voto aprobado.</p>
           </div>
           <div className="pps-participation-meter" role="progressbar" aria-label="Participación de estudiantes únicos sobre el padrón activo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={activeParticipants.length ? participationRate : 0}>
             <span style={{ width: (activeParticipants.length ? participationRate : 0) + "%" }}/>
           </div>
-          <small>El porcentaje utiliza estudiantes únicos; los votos por propuesta pueden ser más numerosos.</small>
+          <small>El porcentaje utiliza estudiantes únicos con votos aprobados; cada estudiante puede votar en varias propuestas.</small>
         </section>
       ) : (
         <section className="pps-public-count-lead">
@@ -874,7 +874,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
       <div className="pps-dashboard-grid">
         <section className="pps-panel pps-chart-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>Comparación del volumen de participación en cada votación.</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>{isOwner ? "Comparación basada en votos aprobados." : "Comparación limitada a resultados publicados."}</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
           <BarChart items={proposalVoteStats} emptyText="Los gráficos aparecerán cuando se registren votos."/>
         </section>
         <section className="pps-panel pps-chart-panel">
@@ -900,9 +900,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
         <div className="pps-quick-actions">
           <button type="button" onClick={() => changeTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
-          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos pendientes <Glyph name="arrow" size={14}/></button>}
+          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos y resultados <Glyph name="arrow" size={14}/></button>}
           <button type="button" onClick={() => changeTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
-          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="chart"/> Control de resultados <Glyph name="arrow" size={14}/></button>}
+          {canInvite && <button type="button" onClick={() => changeTab("team")}><Glyph name="shield"/> Administradores <Glyph name="arrow" size={14}/></button>}
         </div>
       </section>
     </>
