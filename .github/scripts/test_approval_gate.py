@@ -10,7 +10,7 @@ SPEC.loader.exec_module(gate)
 class ApprovalGateTests(unittest.TestCase):
     def setUp(self):
         self.sha="a"*40
-        self.run={"id":123456,"name":"P.P.S · Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
+        self.run={"id":123456,"name":"P.P.S Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
                   "head_sha":self.sha,"head_branch":"main","event":"push","status":"completed","conclusion":"success",
                   "updated_at":"2026-12-12T10:00:00Z","run_number":9}
         self.artifacts=[{"name":"pps-skills-evidence-9","expired":False},{"name":"pps-pages-candidate-9","expired":False}]
