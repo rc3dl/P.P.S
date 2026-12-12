@@ -3924,3 +3924,11 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
     animation:none!important;opacity:1!important;transform:none!important;filter:none!important;
   }
 }
+
+
+/* Mobile fold: keep the student access form in the first screen, not below the hero. */
+@media(max-width:600px){
+  .canyon-left{display:contents}
+  .canyon-pitch{margin:0!important}
+  .canyon-auth-card{justify-self:stretch;align-self:start}
+}

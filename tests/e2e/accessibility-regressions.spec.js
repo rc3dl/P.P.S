@@ -244,3 +244,43 @@ test("Historical report contrast failures are corrected on the measured surfaces
     expect(sample.ratio, sample.selector + "[" + sample.index + "]").toBeGreaterThanOrEqual(4.5);
   }
 });
+
+
+test("Student access stays reachable on the first mobile screen", async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    const title = page.getByRole("heading", { level: 1 });
+    const accessAction = page.getByRole("button", { name: "Enviar código de acceso" });
+    await expect(title).toBeVisible();
+    await expect(accessAction).toBeVisible();
+    const bounds = await accessAction.boundingBox();
+    expect(bounds, "Student access action must have a layout box").not.toBeNull();
+    expect(bounds.y + bounds.height, "Student access action must fit in the first screen at " + viewport.width + "px")
+      .toBeLessThanOrEqual(viewport.height);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow, "Home must not overflow horizontally at " + viewport.width + "px").toBe(false);
+  }
+});
+
+test("Landing remains readable with reduced motion and across desktop breakpoints", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const viewport of [
+    { width: 768, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    const title = page.getByRole("heading", { level: 1 });
+    await expect(title).toBeVisible();
+    const visualState = await title.evaluate(node => ({
+      filter: getComputedStyle(node).filter,
+      opacity: getComputedStyle(node).opacity,
+    }));
+    expect(visualState.filter).toBe("none");
+    expect(visualState.opacity).toBe("1");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow, "Home must not overflow horizontally at " + viewport.width + "px").toBe(false);
+  }
+});
