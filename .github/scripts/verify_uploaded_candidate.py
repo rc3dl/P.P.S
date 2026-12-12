@@ -3,10 +3,9 @@
 import json
 import os
 import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
 
+from github_artifact_download import download_artifact_to
 from verify_candidate_archive import verify_archive
 
 
@@ -21,37 +20,8 @@ def github_json(url, token):
         return json.loads(response.read().decode("utf-8"))
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, message, headers, new_url):
-        return None
-
-
 def download(url, token, target):
-    request=urllib.request.Request(url,headers={
-        "Accept":"application/vnd.github+json",
-        "Authorization":"Bearer "+token,
-        "X-GitHub-Api-Version":"2022-11-28",
-        "User-Agent":"pps-candidate-verifier",
-    })
-    opener=urllib.request.build_opener(NoRedirect)
-    try:
-        response=opener.open(request,timeout=90)
-    except urllib.error.HTTPError as error:
-        if error.code not in (301,302,303,307,308):
-            raise
-        signed_url=error.headers.get("Location")
-        error.close()
-        if not signed_url:
-            raise SystemExit("BLOCKED: GitHub artifact redirect did not include a signed download URL")
-        # The API token is deliberately NOT forwarded to GitHub's signed blob-storage URL.
-        signed_request=urllib.request.Request(signed_url,headers={"User-Agent":"pps-candidate-verifier"})
-        response=urllib.request.urlopen(signed_request,timeout=90)
-    with response, Path(target).open("wb") as output:
-        while True:
-            chunk=response.read(1024*1024)
-            if not chunk:
-                break
-            output.write(chunk)
+    download_artifact_to(url,token,target,timeout=90)
 
 
 def main():
