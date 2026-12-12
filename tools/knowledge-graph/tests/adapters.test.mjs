@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {execFileSync} from "node:child_process";
+import {gitAdapter} from "../adapters/git.mjs";
 import {createGraph,GraphBuilder} from "../core/builder.mjs";
 import {validateGraph} from "../core/validator.mjs";
 import {discoverFiles} from "../discovery/walk.mjs";
@@ -92,4 +94,28 @@ test("evidence adapter indexes taste findings and screenshot digests without cop
  assert.ok(screenshot);
  assert.ok(graph.edges.some(e=>e.from===finding.id&&e.to===screenshot.id&&e.type==="evidenced_by"));
  assert.equal(JSON.stringify(graph).includes("base64"),false);
+});
+
+test("git adapter records a real local history and associates the repository without undefined context",async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-git-"));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const run=(args)=>execFileSync("git",["-C",root,...args],{stdio:"pipe"});
+ run(["init","-q"]);
+ run(["config","user.name","KGE Fixture"]);
+ run(["config","user.email","kge-fixture@example.invalid"]);
+ await fs.writeFile(path.join(root,"README.md"),"# fixture\n");
+ run(["add","README.md"]);run(["commit","-qm","initial"]);
+ await fs.writeFile(path.join(root,"README.md"),"# fixture updated\n");
+ run(["add","README.md"]);run(["commit","-qm","second"]);
+ const graph=createGraph({project:"fixture"}),builder=new GraphBuilder(graph);
+ await gitAdapter.discover({root,builder,project:"fixture",repository:"fixture/git"});
+ const repository=graph.nodes.find(n=>n.type==="repository"&&n.name==="fixture/git");
+ assert.ok(repository);
+ const commits=graph.nodes.filter(n=>n.type==="execution"&&n.metadata.kind==="git-commit");
+ assert.equal(commits.length,2);
+ const head=commits.find(n=>n.state==="verified");
+ assert.ok(head);
+ assert.ok(graph.edges.some(e=>e.from===head.id&&e.to===repository.id&&e.type==="belongs_to"));
+ assert.ok(graph.edges.some(e=>e.type==="precedes"&&e.from!==e.to));
+ assert.equal(validateGraph(graph).ok,true);
 });
