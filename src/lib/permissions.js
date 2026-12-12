@@ -4,6 +4,7 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "participants:create",
     "participants:update:any",
     "participants:activate",
+    "participants:delete",
     "proposals:create",
     "proposals:update:any",
     "proposals:review",

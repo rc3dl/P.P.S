@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
 import { csvCell } from "../lib/csv.js";
-import { canEditParticipant } from "../lib/permissions.js";
+import { can, canEditParticipant } from "../lib/permissions.js";
 import "./AdminDashboard.css";
 
 const ROLE_LABELS = {
@@ -12,12 +12,12 @@ const ROLE_LABELS = {
   student: "Estudiante",
 };
 const NAV_ITEMS = [
-  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", roles: ["owner", "coowner", "admin"] },
-  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", roles: ["owner", "coowner", "admin"] },
-  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", roles: ["owner", "coowner", "admin"] },
-  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", roles: ["owner"] },
-  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", roles: ["owner", "coowner"] },
-  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", roles: ["owner"] },
+  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["participants:read"] },
+  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", capabilities: ["participants:read"] },
+  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", capabilities: ["proposals:create"] },
+  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", capabilities: ["results:manage"] },
+  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", capabilities: ["invites:manage", "invites:create:admin"] },
+  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", capabilities: ["audit:read"] },
 ];
 
 function AdminNavArtwork({ name }) {
@@ -231,9 +231,9 @@ function DonutChart({ items, total }) {
 }
 
 export default function AdminDashboard({ authUser, authRole, onSignOut, onNavigate }) {
-  const isOwner = authRole === "owner";
+  const isOwner = can(authRole, "proposals:review");
   const isCoowner = authRole === "coowner";
-  const canInvite = isOwner || isCoowner;
+  const canInvite = can(authRole, "invites:manage") || can(authRole, "invites:create:admin");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState({
@@ -1394,7 +1394,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.roles.includes(authRole)).map((item) => (
+          {NAV_ITEMS.filter((item) => item.capabilities.some((capability) => can(authRole, capability))).map((item) => (
             <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
               aria-current={activeTab === item.id ? "page" : undefined}
               title={item.description}

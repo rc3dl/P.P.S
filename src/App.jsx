@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import AdminDashboard from "./admin/AdminDashboard.jsx";
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
-import { ROLE_PERMISSIONS } from "./lib/permissions.js";
+import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
 
 export { ROLE_PERMISSIONS };
 
@@ -531,7 +531,7 @@ function App() {
   };
 
   const updateOwnStudentProfile = async (details) => {
-    if (!supabase || !authUser || authRole !== "student" || !participant?.is_active) {
+    if (!supabase || !authUser || !can(authRole, "profile:update:own") || !participant?.is_active) {
       return { error: new Error("No tienes permiso para editar este perfil.") };
     }
     const payload = {
