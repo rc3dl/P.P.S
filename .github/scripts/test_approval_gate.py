@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
+import hashlib
 import importlib.util
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import zipfile
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from unittest.mock import patch
@@ -20,11 +23,31 @@ class ApprovalGateTests(unittest.TestCase):
         self.run={"id":123456,"name":"P.P.S Skills and Quality Audit","path":".github/workflows/skills-audit.yml",
                   "head_sha":self.sha,"head_branch":"main","event":"push","status":"completed","conclusion":"success",
                   "updated_at":"2026-12-12T10:00:00Z","run_number":9}
-        self.artifacts=[
-            {"name":"pps-skills-evidence-9","expired":False},
-            {"name":"pps-pages-candidate-9","expired":False,"digest":"sha256:"+"c"*64},
-        ]
         self.payload=gate.sample_payload(self.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
+        self.evidence_zip=self.make_evidence_zip()
+        self.artifacts=[
+            {"id":44,"name":"pps-skills-evidence-9","expired":False,"digest":"sha256:"+hashlib.sha256(self.evidence_zip).hexdigest(),"archive_download_url":"https://example.invalid/evidence.zip"},
+            {"id":55,"name":"pps-pages-candidate-9","expired":False,"digest":"sha256:"+"c"*64},
+        ]
+
+    def make_evidence_zip(self):
+        manifest_text="\\n".join([
+            "MANIFEST_SHA256="+self.payload["manifest_sha256"],
+            "MANIFEST_FILES=5",
+            "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
+            "candidate_artifact_id=55",
+            "candidate_archive_verified=true",
+            "candidate_verified_sha="+self.sha,
+            "candidate_verified_run_id=123456",
+        ])+"\\n"
+        report={"schema":1,"status":"verified","repository":"rc3dl/P.P.S","commit_sha":self.sha,
+                "audit_run_id":123456,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
+                "artifact_digest":self.payload["candidate_artifact_digest"],"manifest_sha256":self.payload["manifest_sha256"]}
+        stream=io.BytesIO()
+        with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("P.P.S/artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
+            archive.writestr("P.P.S/artifacts/skills-audit/candidate-verification.json",json.dumps(report))
+        return stream.getvalue()
 
     def test_positive_exact_commit_evidence_and_artifact_digest(self):
         self.assertEqual([],gate.validate_payload(self.payload,"rc3dl",self.sha))
@@ -58,6 +81,24 @@ class ApprovalGateTests(unittest.TestCase):
     def test_wrong_artifact_digest_blocks(self):
         broken=dict(self.payload); broken["candidate_artifact_digest"]="sha256:"+"e"*64
         self.assertTrue(gate.validate_remote_evidence(broken,self.run,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_downloaded_evidence_binds_manifest_and_candidate(self):
+        self.assertEqual([],gate.validate_evidence_packet(self.payload,self.run,self.artifacts,self.evidence_zip))
+
+    def test_evidence_manifest_digest_mismatch_blocks(self):
+        broken=dict(self.payload); broken["manifest_sha256"]="e"*64
+        self.assertTrue(gate.validate_evidence_packet(broken,self.run,self.artifacts,self.evidence_zip))
+
+    def test_evidence_candidate_id_mismatch_blocks(self):
+        bad=self.evidence_zip
+        stream=io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(bad),"r") as source, zipfile.ZipFile(stream,"w") as target:
+            for item in source.infolist():
+                data=source.read(item.filename)
+                if item.filename.endswith("pages-artifact-manifest.txt"):
+                    data=data.replace(b"candidate_artifact_id=55",b"candidate_artifact_id=99")
+                target.writestr(item.filename,data)
+        self.assertTrue(gate.validate_evidence_packet(self.payload,self.run,self.artifacts,stream.getvalue()))
 
     def test_missing_manifest_digest_blocks(self):
         broken=dict(self.payload); broken.pop("manifest_sha256")
@@ -98,7 +139,8 @@ class ApprovalGateTests(unittest.TestCase):
             output=Path(directory)/"github-output.txt"
             with patch.object(gate,"fetch_comments",return_value=comments) as fetch:
                 with patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]):
-                    with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
+                    with patch.object(gate,"download_artifact_bytes",return_value=self.evidence_zip):
+                        with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
                         with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
                             with redirect_stdout(StringIO()):
                                 result=gate.main()
