@@ -8,6 +8,10 @@ from unittest.mock import patch
 import tempfile
 import unittest
 import zipfile
+from email.message import Message
+from unittest.mock import patch
+import urllib.error
+import github_artifact_download as artifact_download
 from pathlib import Path
 
 HERE=Path(__file__).parent
@@ -68,6 +72,23 @@ class CandidateArchiveTests(unittest.TestCase):
         signed_request=signed_fetch.call_args.args[0]
         self.assertNotIn("Authorization",signed_request.headers)
         self.assertEqual(target.read_bytes(),b"exact-zip")
+
+    def test_evidence_download_does_not_forward_token_to_signed_storage(self):
+        headers=Message()
+        headers["Location"]="https://blob.example/signed-evidence"
+        redirect=urllib.error.HTTPError("https://api.github.com/evidence.zip",302,"Found",headers,None)
+        class FakeOpener:
+            request=None
+            def open(self,request,timeout):
+                self.request=request
+                raise redirect
+        fake=FakeOpener()
+        with patch.object(artifact_download,"build_opener",return_value=fake):
+            with patch.object(artifact_download,"urlopen",return_value=io.BytesIO(b"evidence")) as signed_fetch:
+                data=artifact_download.download_artifact_bytes("https://api.github.com/evidence.zip","fixture-token")
+        self.assertEqual(data,b"evidence")
+        self.assertEqual(fake.request.headers.get("Authorization"),"Bearer fixture-token")
+        self.assertNotIn("Authorization",signed_fetch.call_args.args[0].headers)
 
     def test_exact_candidate_archive_passes_and_keeps_hidden_file(self):
         candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.manifest_sha,self.destination)
