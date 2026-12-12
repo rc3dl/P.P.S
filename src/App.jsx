@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import AdminDashboard from "./admin/AdminDashboard.jsx";
-import { STUDENT_GROUPS } from "./lib/participant-utils.js";
+import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS } from "./lib/permissions.js";
 
 export { ROLE_PERMISSIONS };
@@ -668,7 +668,7 @@ function Home({
       second_name: participant?.second_name || "",
       last_name: participant?.last_name || "",
       second_last_name: participant?.second_last_name || "",
-      group_name: participant?.group_name || "",
+      group_name: normaliseGroup(participant?.group_name) || "",
     });
     setProfileFeedback("");
     setProfileEditing(true);

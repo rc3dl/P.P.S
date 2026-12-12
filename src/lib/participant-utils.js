@@ -57,7 +57,7 @@ export function compareParticipants(left, right) {
 
 export function academicYearFromLegacyGroup(value) {
   const raw = String(value ?? "").trim().toLocaleUpperCase("es");
-  return /^12\\s*[°º]?\\s*(?:[A-YÑ])?$/u.test(raw) ? "12°" : "";
+  return /^12\s*[°º]?\s*(?:[A-YÑ])?$/u.test(raw) ? "12°" : "";
 }
 
 export function normaliseAcademicYear(value) {

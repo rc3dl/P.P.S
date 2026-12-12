@@ -21,6 +21,9 @@ test("legacy group values are recognized without changing unknown values", () =>
   assert.equal(normaliseGroup("12°Ñ"), "Ñ");
   assert.equal(normaliseGroup("12"), "");
   assert.equal(normaliseGroup("Z"), "");
+  assert.equal(academicYearFromLegacyGroup("12 ° A"), "12°");
+  assert.equal(academicYearFromLegacyGroup("12"), "12°");
+  assert.equal(academicYearFromLegacyGroup("11 B"), "");
 });
 
 test("academic year normalizes only the value already established by the product", () => {

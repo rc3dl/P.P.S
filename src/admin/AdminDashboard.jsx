@@ -672,10 +672,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     reader.readAsDataURL(file);
   };
 
-  const uploadProposalImage = async (file) => {
+  const uploadProposalImage = async (file, ownerId = authUser.id) => {
     if (!file) return null;
     const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[file.type];
-    const path = `proposals/${authUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+    const path = `proposals/${ownerId}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
     const { error } = await supabase.storage.from("proposal-images").upload(path, file, { cacheControl: "3600", upsert: false });
     if (error) throw error;
     const { data: publicData } = supabase.storage.from("proposal-images").getPublicUrl(path);
@@ -747,7 +747,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     let uploadedImage = null;
     try {
       if (proposalEditor.category === "prenda" && proposalEditor.imageFile) {
-        uploadedImage = await uploadProposalImage(proposalEditor.imageFile);
+        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, proposalEditor.created_by || authUser.id);
       }
       const patch = {
         title: proposalEditor.title.trim(),
