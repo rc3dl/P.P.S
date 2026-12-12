@@ -3273,3 +3273,100 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .pps-vote-status-pending .pps-vote-stamp svg path{stroke:#97761A}
 .pps-vote-status-rejected .pps-vote-stamp{border-color:rgba(169,77,77,.25);background:#FFF4F3;color:#A24D4D}
 .pps-vote-status-rejected .pps-vote-stamp svg path{stroke:#A24D4D}
+
+
+/* P.P.S. Results — editorial 27 and one focused category at a time. */
+.public-results-page:after{content:none!important;display:none!important}
+.public-results-page:before{
+  background:linear-gradient(118deg,#101D68 0%,#243FC1 58%,#172D91 100%)!important;
+  border-radius:0!important;
+}
+.public-results-page .section-heading{margin-bottom:0}
+.pps-results-hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);
+  align-items:center;
+  gap:clamp(24px,5vw,76px);
+  min-height:260px;
+  margin:0 0 28px;
+  position:relative;
+  isolation:isolate;
+}
+.pps-results-hero>.section-heading{max-width:690px;position:relative;z-index:1}
+.pps-results-hero-number{
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:230px;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-end;
+  padding:0 clamp(10px,3vw,42px) 0 0;
+  overflow:hidden;
+  color:#F8F9FF;
+  animation:pps-results-number-enter .72s cubic-bezier(.2,.72,.22,1) both;
+}
+.pps-results-hero-number:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:12% 0 10% 13%;
+  background:linear-gradient(105deg,transparent,rgba(255,239,131,.055) 38%,rgba(255,239,131,.13));
+  clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);
+}
+.pps-results-hero-number-kicker,
+.pps-results-hero-number-rule,
+.pps-results-hero-number-year{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:rgba(255,239,131,.88);
+  font:700 9px var(--pps-font-mono);
+  letter-spacing:.2em;
+}
+.pps-results-hero-number strong{
+  display:block;
+  margin:2px -.07em -5px 0;
+  color:#FFEF83;
+  font:800 clamp(180px,24vw,330px)/.76 var(--pps-font-display);
+  letter-spacing:-.115em;
+  text-shadow:0 15px 45px rgba(3,12,55,.18);
+  transform-origin:78% 55%;
+}
+.pps-results-hero-number-rule{width:100%;justify-content:flex-end;margin-top:16px;color:#F8F9FF}
+.pps-results-hero-number-rule i{display:block;width:clamp(20px,4vw,56px);height:1px;background:rgba(255,239,131,.55)}
+.pps-results-hero-number-year{margin-top:9px;color:rgba(220,231,255,.64);font-size:7px;letter-spacing:.16em}
+@keyframes pps-results-number-enter{
+  from{opacity:0;transform:translate3d(0,15px,0) scale(.965)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.pps-results-active-category{animation:pps-results-category-enter .32s ease-out both}
+@keyframes pps-results-category-enter{
+  from{opacity:.55;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.public-results-page .pps-category-jump{margin-top:0}
+.public-results-page .pps-category-jump button:focus-visible{outline:3px solid rgba(244,225,27,.9);outline-offset:2px}
+.public-results-page .public-category-heading{margin-top:4px}
+@media(max-width:760px){
+  .pps-results-hero{grid-template-columns:minmax(0,1fr) minmax(110px,.55fr);gap:10px;min-height:205px;margin-bottom:23px}
+  .pps-results-hero-number{min-height:190px;padding-right:4px}
+  .pps-results-hero-number strong{font-size:clamp(112px,24vw,190px)}
+  .pps-results-hero-number-kicker{font-size:7px;letter-spacing:.13em}
+  .pps-results-hero-number-rule{margin-top:11px;font-size:7px}
+  .pps-results-hero-number-year{font-size:5px;letter-spacing:.08em;text-align:right}
+}
+@media(max-width:480px){
+  .pps-results-hero{grid-template-columns:minmax(0,1fr) 104px;gap:5px;min-height:188px}
+  .pps-results-hero .section-heading h2{font-size:clamp(32px,9vw,43px);margin:13px 0}
+  .pps-results-hero .section-heading p{font-size:11px;line-height:1.55}
+  .pps-results-hero-number{min-height:165px}
+  .pps-results-hero-number strong{font-size:112px}
+  .pps-results-hero-number-rule{gap:5px;font-size:6px}
+  .pps-results-hero-number-rule i{width:13px}
+  .pps-results-hero-number-year{font-size:4.5px;white-space:nowrap}
+  .public-results-page .pps-category-jump{margin-bottom:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pps-results-hero-number,.pps-results-active-category{animation:none!important}
+}
