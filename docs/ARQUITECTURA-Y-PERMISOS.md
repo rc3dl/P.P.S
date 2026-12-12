@@ -41,6 +41,7 @@ La revisión de votos es independiente del registro. La tabla `registration_requ
 ## Votaciones y privacidad
 
 - La base de datos impone unicidad por propuesta y usuario.
+- La autorización de voto exige explícitamente rol `student`, participante activo y propuesta/opción vigente.
 - La opción debe pertenecer a la propuesta y la votación debe estar abierta.
 - El comentario del voto es opcional y privado.
 - El insert del voto fija estado inicial pendiente; el navegador no puede autoaprobarlo.

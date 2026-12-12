@@ -39,3 +39,5 @@
 - La revisión de votos sí corresponde a Owner y permanece separada del registro.
 - No guardar Client Secret de Google, credenciales SMTP ni claves Supabase secret/service_role en el repositorio ni en variables `VITE_*`. La clave publishable sí está diseñada para el cliente.
 - No ejecutar migraciones ni SQL de escritura contra producción sin autorización humana explícita para esa operación concreta.
+
+- [ ] Validar en Preview la migración `20261212230000_require_student_role_for_voting.sql`, que exige rol `student` además de participante activo para emitir votos.

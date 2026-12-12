@@ -46,6 +46,8 @@ Los grupos históricos anteriores a esta regla permanecen intactos. En el formul
 
 El navegador no puede decidir que un voto esté aprobado, aunque intentara incluir `status = 'approved'` en la inserción.
 
+La migración `20261212230000_require_student_role_for_voting.sql` añade una comprobación explícita del rol `student` dentro de `private.can_cast_vote`, además de la condición de participante activo. Está preparada en el repositorio y pendiente de validación en Preview; no se ha aplicado a producción.
+
 ## 4. Revisión administrativa
 
 El módulo de revisión de votos está disponible para Owner, porque el permiso existente para controlar votaciones y resultados corresponde a ese rol. Co-owner y Admin no reciben nuevos permisos ni acceso a votos individuales.

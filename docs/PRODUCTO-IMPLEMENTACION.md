@@ -58,3 +58,10 @@ Las otras doce migraciones remotas corresponden a la historia inicial del esquem
 - Verificar/corregir la conciliación de migraciones antes de usar Supabase CLI.
 - Asignar Owner y verificar el correo de `2027 PPS Prom`.
 - El workflow de Pages sigue deshabilitado; la rama `main` no reporta protección activa y no se ha verificado un Environment `github-pages` con revisor obligatorio. La publicación permanece bloqueada hasta disponer de esos controles.
+
+
+## Corrección de seguridad preparada (pendiente de Preview)
+
+La revisión de `private.can_cast_vote` encontró que la condición existente comprobaba participante activo y propuesta abierta, pero no exigía explícitamente el rol `student`. En la producción inspeccionada no se encontraron cuentas de staff vinculadas a participantes activos, por lo que no se observó una vía de voto administrativo activa; aun así, el contrato de autorización era incompleto.
+
+Se añadió `supabase/migrations/20261212230000_require_student_role_for_voting.sql` para exigir ambos controles en la base de datos y se amplió el contrato SQL. Esta migración no se ha aplicado ni probado en producción. Requiere Preview y aprobación específica antes de cualquier ejecución productiva.

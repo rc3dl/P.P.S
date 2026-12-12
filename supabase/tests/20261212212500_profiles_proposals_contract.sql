@@ -97,6 +97,10 @@ begin
     raise exception 'Staff-owned proposal image cleanup policy is missing';
   end if;
 
+  if position('ur.role = ''student''' in pg_get_functiondef('private.can_cast_vote(uuid,uuid)'::regprocedure)) = 0 then
+    raise exception 'Vote authorization must explicitly require the student role';
+  end if;
+
   if has_table_privilege('anon', 'public.registration_requests', 'SELECT')
      or has_table_privilege('authenticated', 'public.registration_requests', 'SELECT')
      or has_table_privilege('authenticated', 'public.registration_requests', 'INSERT') then
