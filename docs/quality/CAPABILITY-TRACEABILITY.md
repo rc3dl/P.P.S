@@ -78,3 +78,8 @@ Run #313 passed the full pipeline and reduced the design-taste report to 23 FAIL
 ## Header wordmark heuristic refinement — run #314
 
 The #314 Skills report reduced to 17 FAIL / 15 WARN. The only remaining non-structural FAIL was the wordmark link's line-wrap heuristic, even though the screenshot showed the logo and descriptor visually aligned. The header now renders the descriptor as a decorative CSS label while the linked wordmark text remains a single line; the footer retains its full semantic brand label.
+
+
+## Desktop hero typography — run #315
+
+Run #315 completed successfully. The Skills probe now reports 15 FAIL / 15 WARN, with zero FAIL at the 390px mobile viewport. All remaining FAILs are structural heuristics about section height, one-heading-per-screen, one universal container grid and top-aligned split columns; these are intentionally not forced where they would add empty space or damage the established editorial layout. The desktop hero headline is being tightened to two lines for better balance against the access card.

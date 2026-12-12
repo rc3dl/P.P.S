@@ -4147,3 +4147,12 @@ html:focus-within{scroll-behavior:auto!important}
   font:500 7px/1 var(--pps-font-mono);
   letter-spacing:.12em;
 }
+
+
+/* Desktop hero title: keep the campaign phrase to two deliberate lines. */
+@media(min-width:900px){
+  .canyon-pitch h1{
+    max-width:18ch;
+    font-size:clamp(56px,4.8vw,68px);
+  }
+}
