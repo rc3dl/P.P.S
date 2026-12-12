@@ -104,7 +104,6 @@ jobs:
       contents: read
       actions: read
     env:
-      SKILLS_ROOT: ${{ runner.temp }}/pps-skills
       PPS_JOB_NAME: skills-integrity
     outputs:
       producer_job_id: ${{ steps.capture_bundle.outputs.producer_job_id }}
@@ -130,7 +129,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/skills-audit
-          node .github/scripts/install-skills.mjs .github/skills/manifest.json "$SKILLS_ROOT" artifacts/skills-audit/skills-install.json
+          mkdir -p "$RUNNER_TEMP/pps-skills"
+          node .github/scripts/install-skills.mjs .github/skills/manifest.json "$RUNNER_TEMP/pps-skills" artifacts/skills-audit/skills-install.json
       - name: Verify official identities, original files and required resources
         run: node .github/scripts/verify-skills.mjs
       - name: Assemble and provenance-bind exact Skills bundle
@@ -142,7 +142,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/skills-bundle
-          cp -a "$SKILLS_ROOT" artifacts/skills-bundle/skills
+          cp -a "$RUNNER_TEMP/pps-skills" artifacts/skills-bundle/skills
           cp artifacts/skills-audit/skills-install.json artifacts/skills-bundle/
           cp artifacts/skills-audit/skills-verification.json artifacts/skills-bundle/
           cp .github/skills/manifest.json artifacts/skills-bundle/manifest.json
