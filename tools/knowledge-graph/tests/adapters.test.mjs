@@ -7,6 +7,7 @@ import {createGraph,GraphBuilder} from "../core/builder.mjs";
 import {validateGraph} from "../core/validator.mjs";
 import {discoverFiles} from "../discovery/walk.mjs";
 import {createGenericRepositoryAdapter} from "../adapters/generic.mjs";
+import {evidenceAdapter} from "../adapters/evidence.mjs";
 
 async function fixture(){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-fixture-"));
@@ -56,6 +57,10 @@ test("generic adapter discovers JSON, YAML, Markdown, JavaScript and Python with
  assert.ok(graph.edges.some(e=>e.type==="imports"));
  assert.ok(graph.edges.some(e=>e.type==="executes"));
  assert.ok(graph.edges.some(e=>e.type==="uses"));
+ const runStep=graph.nodes.find(n=>n.type==="step"&&n.name==="Run tests");
+ assert.equal(runStep.metadata.runPresent,true);
+ assert.equal(Object.hasOwn(runStep.metadata,"run"),false);
+ assert.equal(JSON.stringify(graph).includes("node tools/check.mjs"),false);
 });
 
 test("generic core handles a repository with no Skills and no Actions",async t=>{
@@ -68,4 +73,23 @@ test("generic core handles a repository with no Skills and no Actions",async t=>
  assert.equal(graph.nodes.filter(n=>n.type==="skill").length,0);
  assert.equal(graph.nodes.filter(n=>n.type==="workflow").length,0);
  assert.equal(validateGraph(graph).ok,true);
+});
+
+test("evidence adapter indexes taste findings and screenshot digests without copying image bytes",async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-evidence-"));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const dir=path.join(root,"artifacts","skills-audit","taste-consistency");
+ await fs.mkdir(dir,{recursive:true});
+ const report={counts:{FAIL:1,WARN:0},widths:[{width:390,findings:[{check:"focus-visible",sev:"FAIL",sel:".card",msg:"Focus ring not visible",fix:"Use an opaque ring",crop:"390-focus.jpg"}]}],narrow:null};
+ await fs.writeFile(path.join(dir,"report.json"),JSON.stringify(report));
+ await fs.writeFile(path.join(dir,"390-focus.jpg"),Buffer.from([0xff,0xd8,0xff,0xd9]));
+ const graph=createGraph({project:"evidence"}),builder=new GraphBuilder(graph);
+ await evidenceAdapter.discover({root,builder,project:"evidence"});
+ assert.ok(graph.nodes.some(n=>n.type==="audit"&&n.name==="Visual consistency and accessibility probe"));
+ const finding=graph.nodes.find(n=>n.type==="finding"&&n.metadata.check==="focus-visible");
+ const screenshot=graph.nodes.find(n=>n.type==="evidence"&&n.name.includes("390-focus.jpg"));
+ assert.ok(finding);
+ assert.ok(screenshot);
+ assert.ok(graph.edges.some(e=>e.from===finding.id&&e.to===screenshot.id&&e.type==="evidenced_by"));
+ assert.equal(JSON.stringify(graph).includes("base64"),false);
 });

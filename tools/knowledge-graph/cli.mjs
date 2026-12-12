@@ -6,7 +6,8 @@ import { buildGraph } from "./core/engine.mjs";
 import { writeGraphPackage } from "./core/export.mjs";
 import { diffGraphs } from "./core/diff.mjs";
 import { analyzeImpact } from "./core/impact.mjs";
-import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation } from "./core/query.mjs";
+import { evolutionSignals } from "./core/evolution.mjs";
+import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation,directConnections,testsFor,artifactsProducedBy,evidenceForRelation } from "./core/query.mjs";
 import { ppsAdapter } from "./adapters/pps.mjs";
 import { createGenericRepositoryAdapter } from "./adapters/generic.mjs";
 
@@ -42,6 +43,7 @@ async function build(options){
     impact=analyzeImpact(graph,changed);
   }
   const unvalidated=nodesWithoutValidation(graph),unimplemented=capabilitiesWithoutImplementation(graph);
+  const evolution=evolutionSignals(graph,validation);
   const inventory={
     nodeCount:graph.nodes.length,edgeCount:graph.edges.length,sourceCount:graph.sources.length,
     dimensions:Object.fromEntries(["structural","functional","operational","evidence"].map(d=>[d,graph.nodes.filter(n=>n.dimension===d).length])),
@@ -51,18 +53,23 @@ async function build(options){
   const summary=await writeGraphPackage(graph,output,{
     validation,diff,impact,inventory,
     capabilities:{total:graph.nodes.filter(n=>n.type==="capability").length,items:graph.nodes.filter(n=>n.type==="capability"),withoutImplementation:unimplemented.map(n=>n.id)},
-    coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)}
+    coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)},
+    evolution
   });
   print({status:"built",output,summary,validation:{ok:validation.ok,warnings:validation.warnings.length,errors:validation.errors.length},digest:summary.digest,inventory});
 }
 async function query(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json")),id=options.id;
   if(options.action==="deps")return print({node:getNode(graph,id),dependencies:dependencies(graph,id,{transitive:options.transitive===true})});
+  if(options.action==="connections")return print({node:getNode(graph,id),connections:directConnections(graph,id,{direction:options.direction||"both"})});
+  if(options.action==="tests")return print({node:getNode(graph,id),validatingTests:testsFor(graph,id)});
+  if(options.action==="artifacts")return print({workflow:getNode(graph,id),artifacts:artifactsProducedBy(graph,id)});
+  if(options.action==="evidence")return print({relation:options.relation,evidence:evidenceForRelation(graph,options.relation)});
   if(options.action==="path")return print({path:shortestPath(graph,id,options.to),from:id,to:options.to});
   if(options.action==="unvalidated")return print(nodesWithoutValidation(graph));
   if(options.action==="unimplemented")return print(capabilitiesWithoutImplementation(graph));
   if(options.action==="node")return print({node:getNode(graph,id),edges:graph.edges.filter(e=>e.from===id||e.to===id)});
-  throw new Error("query --action node|deps|path|unvalidated|unimplemented required");
+  throw new Error("query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented required");
 }
 async function impact(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
@@ -87,6 +94,6 @@ try{
   else if(command==="impact")await impact(args);
   else if(command==="diff")await diff(args);
   else if(command==="serve")await serve(args);
-  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|deps|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
+  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
   else throw new Error("Unknown command: "+command);
 }catch(error){process.stderr.write("KGE ERROR: "+String(error.stack||error)+"\n");process.exitCode=1;}

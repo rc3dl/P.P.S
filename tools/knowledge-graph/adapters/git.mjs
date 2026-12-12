@@ -21,7 +21,7 @@ export const gitAdapter={
       if(headId)builder.addEdge({from:headId,to:builder.addNode({type:"repository",key:context.repository||project,name:context.repository||project,state:"observed",source:{path:".git",adapter:"git",rule:"repository-identity"}}).id,type:"belongs_to",source:{path:".git",adapter:"git",rule:"current-head"}});
       for(const [sha,id] of commits){
         const node=builder.graph.nodes.find(n=>n.id===id);
-        for(const parent of node.metadata.parents||[])if(commits.has(parent))builder.addEdge({from:id,to:commits.get(parent),type:"precedes",state:"observed",source:{path:".git",adapter:"git",rule:"git-parent-relationship"}});
+        for(const parent of node.metadata.parents||[])if(commits.has(parent))builder.addEdge({from:commits.get(parent),to:id,type:"precedes",state:"observed",source:{path:".git",adapter:"git",rule:"git-parent-relationship"}});
       }
     }catch(error){builder.finding({code:"git-metadata-unavailable",severity:"info",message:"Git history discovery unavailable: "+String(error.message||error).slice(0,160),source:{path:".git"}});}
   }

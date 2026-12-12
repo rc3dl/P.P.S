@@ -27,11 +27,15 @@ KGE is a read-only, deterministic inventory and evidence graph for software repo
 - `npm run kge:viewer:build`: builds the independent local Graph Explorer.
 - `npm run kge:viewer`: starts the viewer on loopback port 4174 (requires a graph package).
 - `npm run kge -- query --action node --id pps:skill:animate`: inspect a node.
-- `npm run kge -- query --action deps --id pps:component:src/App.jsx`: dependency query.
+- `npm run kge -- query --action connections --id pps:component:src/App.jsx --direction both`: direct incoming/outgoing relations.
+- `npm run kge -- query --action deps --id pps:component:src/App.jsx`: dependency query (add `--transitive` for traversal).
+- `npm run kge -- query --action tests --id pps:component:src/App.jsx`: tests linked by `validates` edges.
+- `npm run kge -- query --action artifacts --id pps:workflow:.github/workflows/skills-audit.yml`: artifacts produced by a workflow.
+- `npm run kge -- query --action evidence --relation EDGE_ID`: evidence attached to a relationship.
 - `npm run kge -- query --action path --id FROM --to TO`: shortest directed path.
 - `npm run kge -- diff --before OLD/snapshot.json --after NEW/snapshot.json`: compare snapshots.
 - `npm run kge -- impact --graph artifacts/knowledge-graph/graph.json --changed pps:file:package.json`: impact analysis.
 
 ## Package outputs
 
-A successful build writes graph JSON, versioned schema, snapshot, provenance, inventory, capability and coverage reports, validation, diff, impact, Mermaid and a package manifest containing per-file SHA-256 values. The canonical digest excludes generation timestamps. Full rebuild is the authoritative baseline; incremental generation is not used.
+A successful build writes graph JSON, versioned schema, snapshot, provenance, inventory, capability and coverage reports, validation, diff, impact, evolution proposals/signals, Mermaid and a package manifest containing per-file SHA-256 values. The canonical digest excludes generation timestamps. Full rebuild is the authoritative baseline; incremental generation is not used.

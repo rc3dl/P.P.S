@@ -15,7 +15,7 @@ export function toMermaid(graph) {
   for(const edge of graph.edges)if(labels.has(edge.from)&&labels.has(edge.to))lines.push("  "+labels.get(edge.from)+" -->|"+edge.type+"| "+labels.get(edge.to));
   return lines.join("\n")+"\n";
 }
-export async function writeGraphPackage(graph,outDir,{validation,diff=null,impact=null,inventory=null,capabilities=null,coverage=null}={}) {
+export async function writeGraphPackage(graph,outDir,{validation,diff=null,impact=null,inventory=null,capabilities=null,coverage=null,evolution=null}={}) {
   const normalized=normalizeGraph(graph);normalized.digest=graphDigest(normalized);
   const snapshot=createSnapshot(normalized);
   await fs.mkdir(outDir,{recursive:true});
@@ -29,6 +29,7 @@ export async function writeGraphPackage(graph,outDir,{validation,diff=null,impac
     "inventory.json":inventory||{nodes:normalized.nodes.length,edges:normalized.edges.length},
     "capabilities.json":capabilities||{total:normalized.nodes.filter(n=>n.type==="capability").length,items:normalized.nodes.filter(n=>n.type==="capability")},
     "coverage.json":coverage||{nodesWithoutValidation:[]},
+    "evolution.json":evolution||{orphanNodes:[],staleEvidence:[],invalidNodes:[],danglingReferences:[],proposals:[]},
     "provenance.json":{sources:normalized.sources,nodes:normalized.nodes.filter(n=>n.provenance?.source).map(n=>({id:n.id,...n.provenance}))},
     "summary.json":{schemaVersion:normalized.schemaVersion,engineVersion:normalized.engineVersion,project:normalized.project,repository:normalized.meta.repository,sha:normalized.meta.sha,runId:normalized.meta.runId,runAttempt:normalized.meta.runAttempt,digest:normalized.digest,nodeCount:normalized.nodes.length,edgeCount:normalized.edges.length,dimensions:Object.fromEntries(["structural","functional","operational","evidence"].map(d=>[d,normalized.nodes.filter(n=>n.dimension===d).length]))}
   };

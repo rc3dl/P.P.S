@@ -21,4 +21,4 @@ For reproducible standalone projects:
 node tools/knowledge-graph/cli.mjs build --adapter generic --root ./fixture --project fixture --repository local/fixture --sha <full-commit-sha> --out ./out
 ```
 
-Full rebuild is canonical. No incremental rebuild optimisation is enabled before equivalence against a full rebuild is demonstrated.
+Full rebuild is canonical. No incremental rebuild optimisation is enabled before equivalence against a full rebuild is demonstrated. The Evolution Engine emits suggested work as `proposed`; these items are not validation results and do not authorize a gate or Deploy.

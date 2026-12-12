@@ -21,7 +21,7 @@ export const jsonAdapter={
         if(!item||typeof item.id!=="string")continue;
         const skill=builder.addNode({type:"skill",key:item.id,name:item.id,description:item.description||"Skill declared in the repository manifest",state:"declared",source:{path:file.path,sha256:file.sha256,adapter:"json",rule:"official-skill-manifest"},metadata:{repository:item.repo||item.repository||null,ref:item.ref||item.commit||null,sourcePath:item.path||item.source_path||null,declaredName:item.declared_name||null,mode:item.mode||"unspecified",installed:false}});
         builder.addEdge({from:fileId,to:skill.id,type:"declares",state:"declared",source:{path:file.path,adapter:"json",rule:"official-skill-manifest"}});
-        const installer=lookup?.get("file:.github/scripts/install-skills.mjs");
+        const installer=lookup?.get("script:.github/scripts/install-skills.mjs")||lookup?.get("file:.github/scripts/install-skills.mjs");
         if(installer)builder.addEdge({from:installer,to:skill.id,type:"installs",state:"declared",source:{path:file.path,adapter:"json",rule:"skill-installer-manifest"}});
       }
     }

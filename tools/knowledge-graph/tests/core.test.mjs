@@ -6,7 +6,8 @@ import {graphDigest,canonicalize,normalizeGraph} from "../core/normalize.mjs";
 import {dependencies,shortestPath,testsFor,nodesWithoutValidation,capabilitiesWithoutImplementation} from "../core/query.mjs";
 import {diffGraphs} from "../core/diff.mjs";
 import {analyzeImpact} from "../core/impact.mjs";
-import {createSnapshot,compareSnapshots} from "../core/evolution.mjs";
+import {createSnapshot,compareSnapshots,evolutionSignals} from "../core/evolution.mjs";
+import {directConnections,artifactsProducedBy,evidenceForRelation} from "../core/query.mjs";
 
 function sample(){
  const graph=createGraph({project:"demo",repository:"fixture/demo",sha:"a".repeat(40),runId:1,runAttempt:1});
@@ -91,4 +92,24 @@ test("canonical digest ignores volatile timestamps and input ordering",()=>{
  assert.equal(graphDigest(graph),first);
  assert.equal(graphDigest(reversed),first);
  assert.equal(canonicalize({b:1,a:2}),canonicalize({a:2,b:1}));
+});
+
+test("query layer exposes directed connections, workflow artifacts and relation evidence",()=>{
+ const graph=createGraph({project:"ops"}),builder=new GraphBuilder(graph);
+ const workflow=builder.addNode({type:"workflow",key:"ci",name:"CI"});
+ const job=builder.addNode({type:"job",key:"ci#test",name:"test"});
+ const artifact=builder.addNode({type:"artifact",key:"report",name:"report"});
+ builder.addEdge({from:workflow.id,to:job.id,type:"contains"});
+ const produced=builder.addEdge({from:job.id,to:artifact.id,type:"produces",source:{path:".github/workflows/ci.yml",adapter:"yaml-actions"}});
+ assert.equal(directConnections(graph,workflow.id,{direction:"out"}).length,1);
+ assert.deepEqual(artifactsProducedBy(graph,workflow.id).map(n=>n.id),[artifact.id]);
+ assert.deepEqual(evidenceForRelation(graph,produced.id),[produced.source]);
+});
+
+test("evolution engine proposes work without upgrading inferred findings to verified",()=>{
+ const {graph,capability}=sample();
+ const signals=evolutionSignals(graph,validateGraph(graph));
+ assert.ok(signals.proposals.some(p=>p.type==="identify-implementation"&&p.target===capability.id));
+ assert.ok(signals.proposals.every(p=>p.state==="proposed"));
+ assert.ok(signals.capabilitiesWithoutImplementation.includes(capability.id));
 });

@@ -28,13 +28,14 @@ export const yamlAdapter={
         const usesMatch=text.match(/(?:^|\s)uses:\s*(.+)$/);
         const runMatch=text.match(/(?:^|\s)run:\s*(.+)$/);
         const name=(nameMatch?.[1]||usesMatch?.[1]||runMatch?.[1]||"step "+stepIndex).replace(/^["']|["']$/g,"").slice(0,120);
-        currentStep=builder.addNode({type:"step",key:file.path+"#"+currentJob.name+"#"+stepIndex,name,path:file.path,state:"observed",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"yaml-actions",rule:"step-entry"},metadata:{uses:usesMatch?.[1]?.trim()||null,run:runMatch?.[1]?.trim()||null}});
+        currentStep=builder.addNode({type:"step",key:file.path+"#"+currentJob.name+"#"+stepIndex,name,path:file.path,state:"observed",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"yaml-actions",rule:"step-entry"},metadata:{uses:usesMatch?.[1]?.trim()||null,runPresent:Boolean(runMatch),runKind:runMatch?"inline":null}});
         builder.addEdge({from:currentJob.id,to:currentStep.id,type:"contains",source:{path:file.path,lineStart:i+1,adapter:"yaml-actions"}});
       }else if(currentStep){
         const field=line.match(/^        (uses|run):\s*(.*)$/);
         if(field){
           let fieldValue=field[2].trim().replace(/^["']|["']$/g,"");
-          if(field[1]==="run" && ["|",">","|-",">-","|+",">+"].includes(fieldValue)){
+          const isBlockRun=field[1]==="run" && ["|",">","|-",">-","|+",">+"].includes(fieldValue);
+          if(isBlockRun){
             const body=[];let j=i+1;
             while(j<lines.length){
               const next=lines[j],indentation=(next.match(/^\s*/)||[""])[0].length;
@@ -44,9 +45,10 @@ export const yamlAdapter={
             }
             i=j-1;fieldValue=body.join("\n");
           }
-          currentStep.metadata[field[1]]=fieldValue;
+          if(field[1]==="uses")currentStep.metadata.uses=fieldValue;
+          else { currentStep.metadata.runPresent=true; currentStep.metadata.runKind=isBlockRun?"literal-block":"inline"; }
           if(field[1]==="uses"){
-            const tool=builder.addNode({type:"tool",key:field[2].trim(),name:field[2].trim(),state:"declared",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"yaml-actions",rule:"action-reference"},metadata:{kind:"github-action"}});
+            const tool=builder.addNode({type:"tool",key:fieldValue,name:fieldValue,state:"declared",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"yaml-actions",rule:"action-reference"},metadata:{kind:"github-action"}});
             builder.addEdge({from:currentStep.id,to:tool.id,type:"uses",state:"declared",source:{path:file.path,lineStart:i+1,adapter:"yaml-actions"}});
           }else{
             const command=fieldValue,matches=[...command.matchAll(/(?:python3?|node)\s+((?:\.github|tools)\/[^\s"';&|]+)/g)];
