@@ -14,7 +14,7 @@ from pathlib import Path
 
 import approval_gate as gate
 from github_artifact_download import download_artifact_bytes, download_artifact_to
-from modular_audit import aggregate_evidence_artifact_name, candidate_artifact_name
+from modular_audit import aggregate_evidence_artifact_name, candidate_artifact_name, capture_expected_rejection
 from verify_candidate_archive import verify_archive
 
 REPO=os.environ["GITHUB_REPOSITORY"]
@@ -122,11 +122,10 @@ def candidate_only(args):
     source=verify_real_candidate(report,matches[0],source_root=args.archive_copy)
     cases={}
     def reject(name,operation):
-        try: operation()
-        except Exception as error:
-            cases[name]={"status":"rejected","reason":str(error)}
-            return
-        raise SystemExit("BLOCKED: adversarial candidate check was unexpectedly accepted: "+name)
+        try:
+            cases[name]=capture_expected_rejection(operation)
+        except AssertionError:
+            raise SystemExit("BLOCKED: adversarial candidate check was unexpectedly accepted: "+name)
     reject("wrong_sha",lambda:verify_archive(
         Path(args.archive_copy),report["artifact_digest"],"b"*40,RUN_ID,
         report["candidate_validation_attempt"],report["manifest_sha256"],Path(args.reject_dir)/"sha",

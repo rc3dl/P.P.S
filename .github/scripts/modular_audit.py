@@ -42,6 +42,19 @@ def kge_artifact_name(run_id: int, attempt: int) -> str:
     return f"pps-knowledge-graph-{run_id}-{attempt}"
 
 
+def capture_expected_rejection(operation):
+    """Record an expected verifier rejection, including SystemExit-based fail-closed errors."""
+    try:
+        operation()
+    except SystemExit as error:
+        if error.code is None or error.code == 0:
+            raise
+        return {"status": "rejected", "reason": str(error.code)}
+    except Exception as error:
+        return {"status": "rejected", "reason": str(error)}
+    raise AssertionError("adversarial operation unexpectedly returned without rejection")
+
+
 def candidate_artifact_name(run_number: int, attempt: int) -> str:
     if type(run_number) is not int or run_number < 1 or type(attempt) is not int or attempt < 1:
         raise ValueError("run_number and attempt must be positive integers")

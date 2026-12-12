@@ -3,7 +3,7 @@ from modular_audit import (
     REQUIRED_UNITS, aggregate_evidence_artifact_name, candidate_artifact_name,
     evidence_artifact_name, is_diagnostic_suite, requested_jobs,
     role_artifact_name, kge_artifact_name, select_latest_job_records,
-    validate_modular_index, verify_provenance
+    capture_expected_rejection, validate_modular_index, verify_provenance
 )
 
 class ModularAuditContractTests(unittest.TestCase):
@@ -189,6 +189,23 @@ class ModularEvidenceIndexTests(unittest.TestCase):
     def test_candidate_artifact_name_uses_its_producer_attempt(self):
         self.assertEqual(candidate_artifact_name(54,1),"pps-pages-candidate-54")
         self.assertEqual(candidate_artifact_name(54,2),"pps-pages-candidate-54-attempt-2")
+
+
+
+    def test_expected_negative_checks_capture_system_exit_rejections(self):
+        def blocked():
+            raise SystemExit("BLOCKED: unsafe candidate")
+        result=capture_expected_rejection(blocked)
+        self.assertEqual(result["status"],"rejected")
+        self.assertIn("unsafe candidate",result["reason"])
+
+    def test_expected_negative_checks_do_not_hide_success_or_zero_exit(self):
+        with self.assertRaisesRegex(AssertionError,"unexpectedly returned"):
+            capture_expected_rejection(lambda:None)
+        def zero_exit():
+            raise SystemExit(0)
+        with self.assertRaises(SystemExit):
+            capture_expected_rejection(zero_exit)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
