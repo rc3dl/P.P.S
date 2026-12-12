@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockSupabase } from "./helpers/mock-supabase.js";
 
 const viewports = [
   { name: "desktop-1440x900", width: 1440, height: 900 },
@@ -8,6 +9,7 @@ const viewports = [
 for (const viewport of viewports) {
   test("Navegación pública y validación de acceso sin enviar OTP · " + viewport.name, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const supabaseMock = await mockSupabase(page);
 
     const consoleErrors = [];
     const pageErrors = [];
@@ -81,5 +83,8 @@ for (const viewport of viewports) {
     expect(consoleErrors, "La navegación no debe generar errores de consola").toEqual([]);
     expect(pageErrors, "La navegación no debe generar excepciones JavaScript").toEqual([]);
     expect(failedRequests, "La navegación no debe generar solicitudes fallidas").toEqual([]);
+    expect(supabaseMock.requests.length).toBeGreaterThan(0);
+    expect(supabaseMock.requests.every(request => request.intercepted), "Todas las peticiones Supabase deben resolverse en la capa de fixtures antes de tocar la red").toBe(true);
+    expect(supabaseMock.requests.every(request => ["/rest/v1/voting_proposals","/rest/v1/voting_options","/rest/v1/vote_tallies","/rest/v1/votes","/rest/v1/participants","/rest/v1/user_roles","/rest/v1/rpc/claim_admin_invite"].includes(request.path)), "La navegación solo puede consultar endpoints sintéticos permitidos").toBe(true);
   });
 }

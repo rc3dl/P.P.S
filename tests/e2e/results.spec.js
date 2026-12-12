@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import { mockSupabase } from "./helpers/mock-supabase.js";
 
 const viewportMatrix = [
   { name: "desktop-1440x900", width: 1440, height: 900 },
@@ -75,6 +76,7 @@ for (const viewport of viewportMatrix) {
   test("Resultados · " + viewport.name + " · diseño, categorías y capturas", async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const diagnostics = collectBrowserDiagnostics(page);
+    const supabaseMock = await mockSupabase(page);
 
     await page.goto("#resultados", { waitUntil: "domcontentloaded" });
     const banner = page.locator(".pps-results-banner");
@@ -170,6 +172,9 @@ for (const viewport of viewportMatrix) {
       failedRequests: [],
       badResponses: [],
     });
+    expect(supabaseMock.requests.some(request => request.path==="/rest/v1/voting_proposals"), "La fixture publicada debe haberse consultado").toBe(true);
+    expect(supabaseMock.requests.every(request => request.intercepted), "Las lecturas de resultados deben resolverse antes de salir del navegador").toBe(true);
+    expect(supabaseMock.requests.every(request => ["/rest/v1/voting_proposals","/rest/v1/voting_options","/rest/v1/vote_tallies"].includes(request.path)), "Resultados no debe consultar tablas fuera del fixture público").toBe(true);
   });
 }
 

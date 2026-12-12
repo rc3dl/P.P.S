@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mockSupabase } from "./helpers/mock-supabase.js";
 
 test("Skip link, brand anchors and keyboard focus remain visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -148,6 +149,7 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
 });
 
 test("Public section navigation keeps a 44px mobile hit area on voting and results", async ({ page }) => {
+  const supabaseMock = await mockSupabase(page);
   for (const width of [390, 320]) {
     for (const route of ["#votaciones", "#resultados"]) {
       await page.setViewportSize({ width, height: 844 });
@@ -170,9 +172,11 @@ test("Public section navigation keeps a 44px mobile hit area on voting and resul
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth
       );
-      expect(overflow, route + " must not overflow at " + width + "px").toBe(false);
+          expect(overflow, route + " must not overflow at " + width + "px").toBe(false);
     }
   }
+  expect(supabaseMock.requests.length).toBeGreaterThan(0);
+  expect(supabaseMock.requests.every(request => request.intercepted), "Las pruebas de navegación deben resolver Supabase con fixtures antes de la red").toBe(true);
 });
 
 test("Historical report contrast failures are corrected on the measured surfaces", async ({ page }) => {
