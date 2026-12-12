@@ -150,6 +150,18 @@ grant execute on function private.pps_has_role(text[]) to anon, authenticated;
 
 -- Protect the official Owner identity: an authenticated actor cannot create or
 -- promote another Owner, and the existing Owner cannot be demoted or relinked.
+do $owner_preflight$
+begin
+  if (select count(*) from public.user_roles where role::text = 'owner') > 1 then
+    raise exception 'P.P.S. migration blocked: more than one Owner role already exists. Resolve the existing identities manually; no role will be changed by this migration.';
+  end if;
+end;
+$owner_preflight$;
+
+create unique index if not exists user_roles_single_owner_uidx
+  on public.user_roles ((role::text))
+  where role::text = 'owner';
+
 create or replace function private.pps_guard_owner_role()
 returns trigger
 language plpgsql
@@ -695,10 +707,23 @@ drop policy if exists pps_admin_invites_select_allowed on public.admin_invites;
 create policy pps_admin_invites_select_allowed
 on public.admin_invites as permissive for select to authenticated
 using (private.pps_has_role(array['owner','coowner']::text[]));
+drop policy if exists pps_admin_invites_select_claimant on public.admin_invites;
+create policy pps_admin_invites_select_claimant
+on public.admin_invites as permissive for select to authenticated
+using (
+  claimed_at is null
+  and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+);
 drop policy if exists pps_admin_invites_select_ceiling on public.admin_invites;
 create policy pps_admin_invites_select_ceiling
 on public.admin_invites as restrictive for select to authenticated
-using (private.pps_has_role(array['owner','coowner']::text[]));
+using (
+  private.pps_has_role(array['owner','coowner']::text[])
+  or (
+    claimed_at is null
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  )
+);
 
 drop policy if exists pps_admin_invites_insert_allowed on public.admin_invites;
 create policy pps_admin_invites_insert_allowed
@@ -712,13 +737,41 @@ with check (private.pps_has_role(array['owner','coowner']::text[]));
 drop policy if exists pps_admin_invites_update_allowed on public.admin_invites;
 create policy pps_admin_invites_update_allowed
 on public.admin_invites as permissive for update to authenticated
-using (private.pps_has_role(array['owner']::text[]))
-with check (private.pps_has_role(array['owner']::text[]));
+using (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    claimed_at is null
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  )
+)
+with check (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    claimed_at is not null
+    and claimed_by = auth.uid()
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and role::text in ('admin','coowner')
+  )
+);
 drop policy if exists pps_admin_invites_update_ceiling on public.admin_invites;
 create policy pps_admin_invites_update_ceiling
 on public.admin_invites as restrictive for update to authenticated
-using (private.pps_has_role(array['owner']::text[]))
-with check (private.pps_has_role(array['owner']::text[]));
+using (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    claimed_at is null
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  )
+)
+with check (
+  private.pps_has_role(array['owner']::text[])
+  or (
+    claimed_at is not null
+    and claimed_by = auth.uid()
+    and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and role::text in ('admin','coowner')
+  )
+);
 
 drop policy if exists pps_admin_invites_delete_allowed on public.admin_invites;
 create policy pps_admin_invites_delete_allowed
@@ -768,6 +821,13 @@ with check (
   and created_by = auth.uid()
   and coalesce(results_published, false) = false
 );
+
+-- Direct inserts could bypass atomic option creation. Client writes must use the
+-- SECURITY DEFINER transaction above, which creates one and only one ballot option.
+drop policy if exists pps_proposals_atomic_insert_only on public.voting_proposals;
+create policy pps_proposals_atomic_insert_only
+on public.voting_proposals as restrictive for insert to authenticated
+with check (false);
 
 drop policy if exists pps_proposals_update_allowed on public.voting_proposals;
 create policy pps_proposals_update_allowed
@@ -884,6 +944,11 @@ with check (
       and (p.created_by = auth.uid() or private.pps_has_role(array['owner']::text[]))
   )
 );
+
+drop policy if exists pps_options_atomic_insert_only on public.voting_options;
+create policy pps_options_atomic_insert_only
+on public.voting_options as restrictive for insert to authenticated
+with check (false);
 
 -- Ballot options are immutable once created. The atomic proposal RPC is the
 -- only client-facing creation path; cascade deletes follow parent proposal deletion.
@@ -1056,7 +1121,7 @@ with check (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
   and (storage.foldername(name))[2] = auth.uid()::text
-  and private.pps_has_role(array['owner','coowner','admin']::text[])
+  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
 );
 drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
 create policy pps_proposal_images_insert_ceiling
@@ -1067,48 +1132,47 @@ with check (
   and (storage.foldername(name))[2] = auth.uid()::text
   and private.pps_has_role(array['owner','coowner','admin']::text[])
 );
-drop policy if exists pps_proposal_images_update_allowed on storage.objects;
-create policy pps_proposal_images_update_allowed
-on storage.objects as permissive for update to authenticated
-using (
-  bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (
-    private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
-  )
 )
+  and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
+  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
+create policy pps_proposal_images_insert_ceiling
+on storage.objects as restrictive for insert to authenticated
 with check (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
-  and (
-    private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
-  )
+  and (storage.foldername(name))[2] = auth.uid()::text
+  and private.pps_has_role(array['owner','coowner','admin']::text[])
 );
+
+  and (metadata ->> 'size')::bigint <= 5242880
+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+drop policy if exists pps_proposal_images_insert_ceiling on storage.objects;
+create policy pps_proposal_images_insert_ceiling
+on storage.objects as restrictive for insert to authenticated
+with check (
+  bucket_id = 'proposal-images'
+  and (storage.foldername(name))[1] = 'proposals'
+  and (storage.foldername(name))[2] = auth.uid()::text
+  and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+)
+  and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
+  and coalesce(metadata ->> 'size', '') ~ '^[0-9]+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+
+  and (metadata ->> 'size')::bigint <= 5242880
+  and private.pps_has_role(array['owner','coowner','admin']::text[])
+);
+-- Uploaded images are immutable: replacements use a new unique path and old
+-- objects are deleted through the owner/folder-restricted DELETE policy.
+drop policy if exists pps_proposal_images_update_allowed on storage.objects;
 drop policy if exists pps_proposal_images_update_ceiling on storage.objects;
 create policy pps_proposal_images_update_ceiling
 on storage.objects as restrictive for update to authenticated
-using (
-  bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (
-    private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
-  )
-)
-with check (
-  bucket_id = 'proposal-images'
-  and (storage.foldername(name))[1] = 'proposals'
-  and (
-    private.pps_has_role(array['owner']::text[])
-    or ((storage.foldername(name))[2] = auth.uid()::text
-      and private.pps_has_role(array['coowner','admin']::text[]))
-  )
-);
+using (false) with check (false);
 drop policy if exists pps_proposal_images_delete_allowed on storage.objects;
 create policy pps_proposal_images_delete_allowed
 on storage.objects as permissive for delete to authenticated
