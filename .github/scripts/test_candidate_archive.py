@@ -247,10 +247,6 @@ class CandidateArchiveTests(unittest.TestCase):
             candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,self.manifest_sha,file_target)
         self.assertEqual(file_target.read_text(encoding="utf-8"),"keep")
 
-if __name__=="__main__":
-    unittest.main(verbosity=2)
-
-
     def test_candidate_archive_rejects_wrong_producer_job_id(self):
         source={
             "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":self.run_id,

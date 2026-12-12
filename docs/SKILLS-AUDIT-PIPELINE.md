@@ -147,7 +147,7 @@ Durante la implementación, la conexión pudo leer la colección de rulesets y d
 
 Antes de habilitar una publicación real, el propietario debe completar estos pasos en la interfaz de GitHub:
 
-1. **Settings → Rules → Rulesets → New branch ruleset** (o **Settings → Branches** si usa la protección clásica). Apuntar a la rama `main`, activar la regla, exigir Pull Request, exigir el check `Install Skills, run specialized probes and verify Chromium`, bloquear force-push y borrado, y dejar vacía la lista de bypass ordinarios. Verificar que administradores también queden sujetos a la regla si la configuración del plan lo permite.
+1. **Settings → Rules → Rulesets → New branch ruleset** (o **Settings → Branches** si usa la protección clásica). Apuntar a la rama `main`, activar la regla, exigir Pull Request, exigir el check ``security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer``, bloquear force-push y borrado, y dejar vacía la lista de bypass ordinarios. Verificar que administradores también queden sujetos a la regla si la configuración del plan lo permite.
 2. **Protección de workflows:** añadir un segundo reviewer de confianza mediante CODEOWNERS para `.github/workflows/**`, `.github/scripts/**` y `.github/skills/**`. No inventar el usuario: debe ser una cuenta real y distinta de la del propietario. Exigir esa revisión en el ruleset. Si no existe un segundo revisor disponible, documentar que no hay independencia frente a cambios maliciosos del propietario.
 3. **Settings → Environments → github-pages:** crear o abrir el Environment, exigir revisores cuando el plan lo permita, impedir autoaprobación, y limitar las ramas de despliegue a `main`. Si GitHub no ofrece required reviewers en el plan actual, dejarlo explícito como limitación.
 4. **Settings → Pages → Build and deployment:** seleccionar `GitHub Actions` como fuente. No usar publicación desde una rama o carpeta.
@@ -253,7 +253,7 @@ Configurar manualmente antes de autorizar cualquier publicación:
    - Bypass list vacía.
    - Require a pull request before merging: activado; al menos 1 aprobación.
    - Dismiss stale approvals y Require conversation resolution: activados.
-   - Require status checks: seleccionar `Install Skills, run specialized probes and verify Chromium`.
+   - Require status checks: seleccionar ``security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer``.
    - Require branches to be up to date: activado.
    - Block force pushes y branch deletion: activados.
    - Incluir administradores; no conceder bypass administrativo.
@@ -304,16 +304,18 @@ El manifiesto y todos los cinco archivos del candidato se volvieron a comprobar 
 
 Esta sección describe el código actual. Los runs históricos #94, #105 y #106 siguen siendo evidencia de sus respectivos SHA; no deben presentarse como prueba de que un commit posterior pasó la auditoría.
 
-### Auditoría y paquete GPT-6
+### Auditoría modular y paquete GPT-6
 
-`.github/workflows/skills-audit.yml` mantiene dos jobs separados:
+El workflow vigente contiene ocho jobs independientes, no existe un job monolítico `audit`:
 
-- `audit`: instala y verifica diez Skills fijadas por SHA; ejecuta build Vite sin modificar el sitio público; ejecuta E2E Playwright, el flujo Python Playwright original y probes de herramientas; valida el KGE, genera el snapshot y compila/prueba Graph Explorer.
-- `finalize-review`: depende del resultado terminal de `audit` y corre con `if: always()`. Descarga `pps-skills-evidence-<run_number>`, vuelve a consultar por API el run, jobs y artefactos paginados, y publica `pps-gpt6-review-packet-<run_number>`.
+- Las seis unidades obligatorias `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer` conservan sus suites completas. Las cuatro primeras necesidades independientes se ejecutan en paralelo; `skills-probes` depende de Skills y del build probado.
+- `candidate-validation` solo se habilita en una auditoría `full` elegible de `main`, después del éxito de las seis unidades. Consume el `dist` verificado de `app-quality`, no reconstruye la app, y vuelve a descargar y verificar el ZIP final.
+- `finalize-review` depende de todas las unidades y ejecuta `if: always()`. Recoge resultados y artefactos de cada intento, incluso con fallos, cancelaciones u omisiones, y genera el índice de evidencia, el resumen y el paquete GPT-6.
+- La elegibilidad requiere tanto una auditoría completa con todas las evidencias verificadas como una simulación completa del gate aprobada. `complete_audit` no significa por sí solo `candidate_eligible`.
 
-El finalizador solo tiene `contents:read` y `actions:read`; no escribe Issues, no cambia Settings y no publica. El artefacto bruto de evidencia se conserva aunque una prueba falle para que el error pueda investigarse. El paquete final diferencia build generado, build probado, auditoría completa, candidato verificado, candidato elegible, aprobación y autorización de publicación. No marca una aprobación de GPT-6: la revisión semántica permanece pendiente hasta que el modelo lea el paquete y las fuentes originales.
+La ejecución #211 (SHA `3a54b467d375b7561177d11b7ad40f3d5e80b884`) terminó con todos los jobs en éxito, pero el expediente registró `complete_audit=true` y `candidate_eligible=false`: la simulación integrada del gate detectó una comparación de tipos entre el intento numérico del informe y el valor de texto del manifiesto. El candidato se bloqueó correctamente. La corrección y su regresión se incorporan después de ese SHA; el resultado #211 no se reutiliza para declarar elegible un commit posterior.
 
-El finalizador conoce la conclusión del job de auditoría, pero el workflow completo sigue en progreso mientras carga el paquete final. La conclusión global debe comprobarse en GitHub antes de tratar la auditoría como terminada.
+El finalizador solo tiene `contents:read` y `actions:read`; no escribe Issues, cambia Settings ni publica. La revisión semántica GPT-6 permanece separada de las pruebas ejecutadas por CI y no crea una aprobación automáticamente.
 
 ### Playwright y navegadores
 

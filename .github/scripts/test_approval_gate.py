@@ -339,5 +339,59 @@ class ModularApprovalGateTests(unittest.TestCase):
         self.assertFalse(any("GPT-6 review packet" in error for error in errors))
 
 
+
+    def test_modular_candidate_attempt_matches_numeric_report_to_text_manifest(self):
+        source_build={
+            "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":123456,
+            "job_id":88,"job_name":"app-quality","run_attempt":1,
+            "artifact_id":99,"artifact_name":"pps-app-dist-9-attempt-1",
+            "artifact_digest":"sha256:"+"a"*64
+        }
+
+        def validate(manifest_attempt):
+            report={
+                "schema":2,"status":"verified","repository":"rc3dl/P.P.S","commit_sha":self.sha,
+                "audit_run_id":123456,"artifact_id":55,"artifact_name":"pps-pages-candidate-9",
+                "artifact_digest":self.payload["candidate_artifact_digest"],
+                "manifest_sha256":self.payload["manifest_sha256"],
+                "candidate_validation_job_id":77,
+                "candidate_validation_job_name":"candidate-validation",
+                "candidate_validation_attempt":1,
+                "source_app_build":source_build
+            }
+            manifest_text="\\n".join([
+                "MANIFEST_SHA256="+self.payload["manifest_sha256"],
+                "candidate_artifact_digest="+self.payload["candidate_artifact_digest"],
+                "candidate_archive_verified=true",
+                "candidate_verified_sha="+self.sha,
+                "candidate_verified_run_id=123456",
+                "candidate_validation_job_id=77",
+                "candidate_validation_attempt="+manifest_attempt,
+            ])+"\\n"
+            index={
+                "schema":2,
+                "candidate":{
+                    "job_id":77,"run_attempt":1,"artifact":{"id":55},
+                    "source_app_build":source_build
+                }
+            }
+            stream=io.BytesIO()
+            with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("artifacts/skills-audit/pages-artifact-manifest.txt",manifest_text)
+                archive.writestr("artifacts/skills-audit/candidate-verification.json",json.dumps(report))
+                archive.writestr("artifacts/skills-audit/audit-evidence-index.json",json.dumps(index))
+            archive_bytes=stream.getvalue()
+            artifacts=[dict(item) for item in self.artifacts]
+            next(item for item in artifacts if item["id"]==44)["digest"]="sha256:"+hashlib.sha256(archive_bytes).hexdigest()
+            with patch.object(gate,"validate_modular_index",return_value=[]):
+                return gate.validate_evidence_packet(
+                    self.payload,self.run,artifacts,archive_bytes,
+                    attempt_job_records=[],require_modular=True
+                )
+
+        self.assertEqual([],validate("1"))
+        rejected=validate("2")
+        self.assertIn("candidate report/manifest producer attempt mismatch",rejected)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)

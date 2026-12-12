@@ -108,10 +108,6 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit,"symbolic link"):
             manifest.verify(alias,self.sha,123456,1,self.manifest_sha)
 
-if __name__=="__main__":
-    unittest.main(verbosity=2)
-
-
     def test_schema_two_binds_candidate_and_source_app_producers(self):
         source={
             "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":123456,

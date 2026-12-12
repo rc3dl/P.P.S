@@ -177,7 +177,10 @@ def validate_evidence_packet(payload,run,artifacts,archive_bytes,attempt_job_rec
                     errors.append("modular candidate verification report schema 2 is required")
                 if report.get("candidate_validation_job_name")!="candidate-validation":
                     errors.append("candidate report producer job name mismatch")
-                if report.get("candidate_validation_attempt")!=values.get("candidate_validation_attempt"):
+                report_attempt=report.get("candidate_validation_attempt")
+                manifest_attempt=values.get("candidate_validation_attempt")
+                if (type(report_attempt) is not int or report_attempt < 1 or
+                    manifest_attempt != str(report_attempt)):
                     errors.append("candidate report/manifest producer attempt mismatch")
                 if report.get("candidate_validation_job_id")!=int(values.get("candidate_validation_job_id","-1")):
                     errors.append("candidate report/manifest producer job ID mismatch")
