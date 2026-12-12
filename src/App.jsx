@@ -187,7 +187,6 @@ function AnimatedBackdrop() {
 function App() {
   const [page, setPage] = useState("inicio");
   const [loginOpen, setLoginOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [group, setGroup] = useState("");
   const firstFieldRef = useRef(null);
@@ -197,7 +196,6 @@ function App() {
     const syncPage = () => {
       const requested = window.location.hash.slice(1) || "inicio";
       setPage(validPages.has(requested) ? requested : "inicio");
-      setMenuOpen(false);
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
@@ -236,7 +234,6 @@ function App() {
 
   const navigate = (target) => {
     if (!validPages.has(target)) return;
-    setMenuOpen(false);
     if (window.location.hash === `#${target}`) {
       setPage(target);
     } else {
@@ -258,63 +255,12 @@ function App() {
 
   return (
     <div className="app-shell">
-      <div className="topline">
-        <span>LA CHORRERA, PANAMÁ</span>
-        <span>UNA GENERACIÓN · UNA VOZ</span>
-      </div>
-
-      <header className="site-header">
-        <Brand />
-        <nav id="primary-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Navegación principal">
-          {navItems.map(([id, label]) => (
-            <button
-              key={id}
-              className={page === id ? "nav-link active" : "nav-link"}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => navigate(id)}
-            >
-              {label}
-            </button>
-          ))}
-          <button className="mobile-admin-link" onClick={() => navigate("admin")}>
-            <Icon name="lock" size={15} /> Administración
-          </button>
-          <button className="mobile-login-link" onClick={openLogin}>Acceder con Google <Icon name="arrow" size={15} /></button>
-        </nav>
-        <div className="header-actions">
-          <button className="admin-link" onClick={() => navigate("admin")}><Icon name="lock" size={15} /> Administración</button>
-          <button className="button button-dark button-small" onClick={openLogin}>Acceder con Google <Icon name="arrow" size={15} /></button>
-        </div>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <Icon name={menuOpen ? "close" : "menu"} size={21} />
-        </button>
-      </header>
-
       <main id="main-content" key={page} className="page-transition">
         {page === "inicio" && <Home onLogin={openLogin} onNavigate={navigate} />}
         {page === "votaciones" && <VotingPage onLogin={openLogin} />}
         {page === "resultados" && <ResultsPage />}
-        {page === "admin" && <AdminPage onLogin={openLogin} />}
+        {page === "admin" && <AdminPage onLogin={openLogin} onNavigate={navigate} />}
       </main>
-
-      <footer className="site-footer">
-        <div className="footer-main">
-          <Brand />
-          <p>Una plataforma para la participación de la<br className="desktop-break" /> Promoción 2027 del Pedro Pablo Sánchez.</p>
-          <span className="footer-seal">P.P.S. <b>·</b> 2027</span>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2027 · P.P.S. PROMOCIÓN 2027</span>
-          <span>LA CHORRERA, PANAMÁ</span>
-        </div>
-      </footer>
 
       {loginOpen && (
         <div
@@ -367,101 +313,49 @@ function App() {
 
 function Home({ onLogin, onNavigate }) {
   return (
-    <>
-      <section className="hero canyon-hero">
-        <AnimatedBackdrop />
-        <div className="canyon-layout">
-          <div className="canyon-left">
-            <Brand />
-            <div className="canyon-pitch">
-              <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
-              <h1 className="rv" style={{ "--d": 160 }}>Tu voz define<br />nuestra <span>generación.</span></h1>
-              <p className="rv" style={{ "--d": 280 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
-              <div className="canyon-quote rv" style={{ "--d": 400 }}>
-                <span className="canyon-quote-mark">27</span>
-                <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
-              </div>
+    <section className="hero canyon-hero">
+      <AnimatedBackdrop />
+
+      <aside className="admin-access-entry rv" style={{ "--d": 120 }} aria-label="Acceso de administración">
+        <span className="admin-entry-kicker"><Icon name="shield" size={13} /> ESPACIO RESTRINGIDO</span>
+        <button type="button" onClick={() => onNavigate("admin")}>
+          Acceder como administrador <Icon name="arrow" size={16} />
+        </button>
+      </aside>
+
+      <div className="canyon-layout">
+        <div className="canyon-left">
+          <Brand />
+          <div className="canyon-pitch">
+            <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
+            <h1 className="rv" style={{ "--d": 160 }}>Tu voz define<br />nuestra <span>generación.</span></h1>
+            <p className="rv" style={{ "--d": 280 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
+            <div className="canyon-quote rv" style={{ "--d": 400 }}>
+              <span className="canyon-quote-mark">27</span>
+              <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
             </div>
-            <div className="canyon-footerline rv" style={{ "--d": 520 }}>
-              <span><i /> PARTICIPACIÓN ESTUDIANTIL</span>
-              <span>P.P.S. · 2027</span>
-            </div>
           </div>
-
-          <form className="canyon-auth-card rv" style={{ "--d": 340 }} onSubmit={(event) => event.preventDefault()}>
-            <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
-            <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
-            <p className="canyon-card-description">Ingresa con tu correo o continúa con tu cuenta de Google para participar en las votaciones de la promoción.</p>
-            <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
-              <GoogleMark /> Continuar con Google
-            </button>
-            <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
-            <label htmlFor="student-email">Correo electrónico</label>
-            <input id="student-email" type="email" placeholder="tu.correo@ejemplo.com" autoComplete="email" disabled />
-            <button className="canyon-email-submit" type="submit" disabled>Continuar con correo <Icon name="arrow" size={17} /></button>
-            <p className="canyon-terms"><Icon name="lock" size={13} /> El acceso estará disponible cuando se habilite la autenticación.</p>
-          </form>
-        </div>
-      </section>
-
-      <section className="intro-section section-wrap">
-        <div className="intro-number">01<span>/03</span></div>
-        <div className="intro-content">
-          <SectionHeading
-            eyebrow="MÁS QUE UNA VOTACIÓN"
-            title={<>Una generación que<br /><em>decide en conjunto.</em></>}
-            description="La plataforma reúne las votaciones de nuestra promoción en un solo lugar: participación identificada, resultados claros y una experiencia sencilla para todos."
-          />
-          <div className="feature-grid">
-            <article className="feature-card">
-              <span className="feature-index">01</span>
-              <span className="feature-icon"><Icon name="shield" size={20} /></span>
-              <h3>Participación protegida</h3>
-              <p>La identificación de cada estudiante permitirá aplicar las reglas de participación y evitar votos duplicados.</p>
-            </article>
-            <article className="feature-card">
-              <span className="feature-index">02</span>
-              <span className="feature-icon"><Icon name="chart" size={20} /></span>
-              <h3>Resultados en vivo</h3>
-              <p>Consulta los porcentajes de todas las opciones cuando los resultados estén habilitados.</p>
-            </article>
-            <article className="feature-card">
-              <span className="feature-index">03</span>
-              <span className="feature-icon"><Icon name="users" size={20} /></span>
-              <h3>Una sola promoción</h3>
-              <p>Una experiencia organizada para los grupos de 12° de nuestra generación.</p>
-            </article>
+          <div className="canyon-footerline rv" style={{ "--d": 520 }}>
+            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span>
+            <span>P.P.S. · 2027</span>
           </div>
         </div>
-      </section>
 
-      <section className="results-preview">
-        <div className="results-inner">
-          <div>
-            <span className="eyebrow eyebrow-light">SEGUIMIENTO PÚBLICO</span>
-            <h2>La participación<br /><em>se construye juntos.</em></h2>
-            <p>Cuando existan votaciones publicadas, aquí podrás consultar sus resultados y porcentajes. Los datos se actualizarán automáticamente al conectar el sistema.</p>
-            <button className="button button-outline" onClick={() => onNavigate("resultados")}>
-              Explorar resultados <Icon name="arrow" size={15} />
-            </button>
-          </div>
-          <div className="results-placeholder">
-            <div className="placeholder-ring"><Icon name="chart" size={28} /></div>
-            <strong>Resultados próximamente</strong>
-            <span>Esperando la primera votación publicada</span>
-            <div className="placeholder-bars" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="participate-band">
-        <div>
-          <span className="eyebrow">PROMOCIÓN 2027 · P.P.S.</span>
-          <h2>Tu opinión también<br /><em>hace historia.</em></h2>
-        </div>
-        <button className="button button-dark" onClick={onLogin}>Ingresar con mi cuenta <Icon name="arrow" size={16} /></button>
-      </section>
-    </>
+        <form className="canyon-auth-card rv" style={{ "--d": 340 }} onSubmit={(event) => event.preventDefault()}>
+          <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
+          <h2>Bienvenido a tu<br /><span>espacio de participación.</span></h2>
+          <p className="canyon-card-description">Ingresa con tu correo o continúa con tu cuenta de Google para participar en las votaciones de la promoción.</p>
+          <button className="canyon-google" type="button" onClick={onLogin} disabled aria-disabled="true">
+            <GoogleMark /> Continuar con Google
+          </button>
+          <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+          <label htmlFor="student-email">Correo electrónico</label>
+          <input id="student-email" type="email" placeholder="tu.correo@ejemplo.com" autoComplete="email" disabled />
+          <button className="canyon-email-submit" type="submit" disabled>Continuar con correo <Icon name="arrow" size={17} /></button>
+          <p className="canyon-terms"><Icon name="lock" size={13} /> El acceso estará disponible cuando se habilite la autenticación.</p>
+        </form>
+      </div>
+    </section>
   );
 }
 
@@ -498,9 +392,10 @@ function ResultsPage() {
   );
 }
 
-function AdminPage({ onLogin }) {
+function AdminPage({ onLogin, onNavigate }) {
   return (
     <section className="inner-page section-wrap admin-page">
+      <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}><Icon name="arrow" size={15} /> Volver al inicio</button>
       <SectionHeading
         eyebrow="ZONA RESTRINGIDA"
         title={<>Centro de<br /><em>administración.</em></>}
