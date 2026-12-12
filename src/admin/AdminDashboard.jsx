@@ -9,14 +9,27 @@ const ROLE_LABELS = {
   student: "Estudiante",
 };
 const NAV_ITEMS = [
-  { id: "overview", label: "Resumen", icon: "grid", roles: ["owner", "coowner", "admin"] },
-  { id: "participants", label: "Participantes", icon: "users", roles: ["owner", "coowner", "admin"] },
-  { id: "requests", label: "Solicitudes", icon: "inbox", roles: ["owner", "coowner", "admin"] },
-  { id: "proposals", label: "Propuestas", icon: "layers", roles: ["owner", "coowner", "admin"] },
-  { id: "results", label: "Votaciones y resultados", icon: "chart", roles: ["owner"] },
-  { id: "team", label: "Administradores", icon: "shield", roles: ["owner", "coowner"] },
-  { id: "audit", label: "Actividad", icon: "history", roles: ["owner"] },
+  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", roles: ["owner", "coowner", "admin"] },
+  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", roles: ["owner", "coowner", "admin"] },
+  { id: "requests", label: "Solicitudes", description: "Revisión de registros", icon: "inbox", roles: ["owner", "coowner", "admin"] },
+  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", roles: ["owner", "coowner", "admin"] },
+  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", roles: ["owner"] },
+  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", roles: ["owner", "coowner"] },
+  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", roles: ["owner"] },
 ];
+
+function AdminNavArtwork({ name }) {
+  const drawings = {
+    grid: <><rect className="pps-nav-fill" x="4" y="5" width="7" height="7" rx="1.5"/><rect className="pps-nav-fill-secondary" x="14" y="5" width="6" height="7" rx="1.5"/><rect className="pps-nav-fill-secondary" x="4" y="15" width="7" height="5" rx="1.5"/><path className="pps-nav-line" d="M14 17h6m-3-3v6"/></>,
+    users: <><circle className="pps-nav-fill" cx="9" cy="8" r="3.2"/><circle className="pps-nav-fill-secondary" cx="17" cy="9" r="2.4"/><path className="pps-nav-line" d="M3.5 20c.5-3.5 2.3-5.2 5.5-5.2s5 1.7 5.5 5.2m.4-4.2c2.5-.2 4.6 1.2 5.2 4.2"/></>,
+    inbox: <><path className="pps-nav-line" d="M5 4.5h10l4 4V20H5zM15 4.5v4h4M8 14h3l1.5 2 3-4"/></>,
+    layers: <><path className="pps-nav-fill-secondary" d="m12 3.5 8 4.3-8 4.3-8-4.3 8-4.3Z"/><path className="pps-nav-line" d="m4 12 8 4.4 8-4.4M4 16.5l8 4 8-4"/></>,
+    chart: <><path className="pps-nav-line" d="M5 4v16h15"/><path className="pps-nav-line-accent" d="m8 15 3.5-4 3 2 5-6"/><circle className="pps-nav-dot" cx="19.5" cy="7" r="2"/></>,
+    shield: <><path className="pps-nav-fill-secondary" d="M12 3 20 6v5.5c0 4.8-3.2 7.8-8 9.8-4.8-2-8-5-8-9.8V6l8-3Z"/><path className="pps-nav-line" d="m8.5 12 2.2 2.2 4.8-5"/><circle className="pps-nav-dot" cx="18" cy="5" r="2"/></>,
+    history: <><path className="pps-nav-line" d="M6 5h13v15H6zM9 9h7M9 12h5M9 16h7"/><path className="pps-nav-line-accent" d="M3 8v9"/><circle className="pps-nav-dot" cx="3" cy="6" r="2"/></>,
+  };
+  return <span className={`pps-admin-nav-art pps-admin-nav-art-${name}`} aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">{drawings[name]}</svg></span>;
+}
 
 function Glyph({ name, size = 18 }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
@@ -782,6 +795,17 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); }
   };
 
+  const changeTab = (tab) => {
+    setActiveTab(tab);
+    setNotice(null);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const behavior = reduced ? "auto" : "smooth";
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior });
+      document.querySelector(".pps-admin-main")?.scrollTo({ top: 0, behavior });
+    });
+  };
+
   const renderOverview = () => (
     <>
       {isOwner ? (
@@ -835,10 +859,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <section className="pps-panel pps-quick-panel">
         <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
         <div className="pps-quick-actions">
-          <button type="button" onClick={() => setActiveTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
-          <button type="button" onClick={() => setActiveTab("requests")}><Glyph name="inbox"/> Validar solicitudes <Glyph name="arrow" size={14}/></button>
-          <button type="button" onClick={() => setActiveTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
-          {isOwner && <button type="button" onClick={() => setActiveTab("results")}><Glyph name="chart"/> Control de resultados <Glyph name="arrow" size={14}/></button>}
+          <button type="button" onClick={() => changeTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
+          <button type="button" onClick={() => changeTab("requests")}><Glyph name="inbox"/> Validar solicitudes <Glyph name="arrow" size={14}/></button>
+          <button type="button" onClick={() => changeTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
+          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="chart"/> Control de resultados <Glyph name="arrow" size={14}/></button>}
         </div>
       </section>
     </>
@@ -1182,7 +1206,16 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.roles.includes(authRole)).map((item) => <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""} onClick={() => { setActiveTab(item.id); setNotice(null); }}><Glyph name={item.icon}/><span>{item.label}</span>{item.id === "requests" && pendingRequests.length > 0 && <b>{pendingRequests.length}</b>}</button>)}
+          {NAV_ITEMS.filter((item) => item.roles.includes(authRole)).map((item) => (
+            <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
+              aria-current={activeTab === item.id ? "page" : undefined}
+              title={item.description}
+              onClick={() => changeTab(item.id)}>
+              <AdminNavArtwork name={item.icon}/>
+              <span className="pps-admin-nav-copy"><strong>{item.label}</strong><small>{item.description}</small></span>
+              {item.id === "requests" && pendingRequests.length > 0 && <b aria-label={pendingRequests.length + " solicitudes pendientes"}>{pendingRequests.length}</b>}
+            </button>
+          ))}
         </nav>
         <div className="pps-sidebar-bottom">
           <div className="pps-account-chip"><span>{(authUser?.email || "P").slice(0,1).toUpperCase()}</span><div><strong>{authUser?.email || "Cuenta autorizada"}</strong><small>{roleLabel}</small></div></div>
