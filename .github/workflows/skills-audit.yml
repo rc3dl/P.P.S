@@ -76,6 +76,7 @@ jobs:
       - name: Test approval gate contract (positive and negative cases)
         run: |
           python .github/scripts/test_approval_gate.py
+          python .github/scripts/test_artifact_manifest.py
           python .github/scripts/approval_gate.py --sha "${{ github.sha }}" --self-test
 
       - name: Prove the real Deploy gate blocks this unapproved bootstrap SHA
@@ -141,6 +142,7 @@ jobs:
       - name: Create a SHA-256 manifest for the exact tested Pages candidate
         if: success()
         run: |
+          set -euo pipefail
           python3 .github/scripts/artifact_manifest.py create --root dist --sha "${GITHUB_SHA}" --run-id "${GITHUB_RUN_ID}" --run-number "${GITHUB_RUN_NUMBER}" | tee artifacts/skills-audit/pages-artifact-manifest.txt
 
       - name: Preserve the exact tested build for an approved later deployment
