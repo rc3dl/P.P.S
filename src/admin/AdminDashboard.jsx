@@ -708,24 +708,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { notify("success", "Invitación cancelada."); refreshAll(true); }
   };
 
-  const changeVoteOption = async (vote, optionId) => {
-    if (!isOwner || !optionId || optionId === vote.option_id) return;
-    const nextOption = data.options.find((option) => option.id === optionId);
-    if (!nextOption || nextOption.proposal_id !== vote.proposal_id) {
-      notify("error", "La opción seleccionada no pertenece a esta votación.");
-      return;
-    }
-    if (!window.confirm("¿Corregir el voto y cambiarlo a «" + nextOption.label + "»? El cambio quedará registrado en la auditoría.")) {
-      refreshAll(true);
-      return;
-    }
-    setBusy(true);
-    const { error } = await supabase.from("votes").update({ option_id: optionId }).eq("id", vote.id);
-    setBusy(false);
-    if (error) notify("error", error.message);
-    else { notify("success", "Voto corregido y recuento actualizado."); refreshAll(true); }
-  };
-
   const deleteVote = async (vote) => {
     if (!isOwner || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
     setBusy(true);
@@ -901,7 +883,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
           </div>
           <div className="pps-proposal-form-foot">
-            <p><Glyph name="info" size={14}/> Los estudiantes podrán votar una vez por esta propuesta, sin elegir entre opciones.</p>
+            <p><Glyph name="info" size={14}/> Cada estudiante puede apoyar una vez cada propuesta individual.</p>
             <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar propuesta</button>
           </div>
         </form>
