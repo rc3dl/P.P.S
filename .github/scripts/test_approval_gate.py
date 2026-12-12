@@ -96,12 +96,12 @@ class ApprovalGateTests(unittest.TestCase):
         comments=[{"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":body}]
         with tempfile.TemporaryDirectory() as directory:
             output=Path(directory)/"github-output.txt"
-            with patch.object(gate,"fetch_comments",return_value=comments) as fetch, \\
-                 patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]), \\
-                 patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}), \\
-                 patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]), \\
-                 redirect_stdout(StringIO()):
-                result=gate.main()
+            with patch.object(gate,"fetch_comments",return_value=comments) as fetch:
+                with patch.object(gate,"api_get",side_effect=[self.run,{"artifacts":self.artifacts}]):
+                    with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
+                        with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha,"--repo","rc3dl/P.P.S","--issue","1","--owner","rc3dl","--github-output",str(output)]):
+                            with redirect_stdout(StringIO()):
+                                result=gate.main()
             self.assertEqual(0,result)
             self.assertIn("manifest_sha256="+self.payload["manifest_sha256"],output.read_text())
             fetch.assert_called_once_with("fixture-token","rc3dl/P.P.S",1)
@@ -112,12 +112,12 @@ class ApprovalGateTests(unittest.TestCase):
             {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:01:00Z","body":approval},
             {"user":{"login":"rc3dl"},"created_at":"2026-12-12T10:02:00Z","body":gate.REVOKE_MARKER},
         ]
-        with patch.object(gate,"fetch_comments",return_value=comments), \\
-             patch.object(gate,"api_get") as api, \\
-             patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}), \\
-             patch.object(sys,"argv",["approval_gate.py","--sha",self.sha]), \\
-             redirect_stderr(StringIO()):
-            result=gate.main()
+        with patch.object(gate,"fetch_comments",return_value=comments):
+            with patch.object(gate,"api_get") as api:
+                with patch.dict(os.environ,{"GITHUB_TOKEN":"fixture-token"}):
+                    with patch.object(sys,"argv",["approval_gate.py","--sha",self.sha]):
+                        with redirect_stderr(StringIO()):
+                            result=gate.main()
         self.assertEqual(1,result)
         api.assert_not_called()
 
