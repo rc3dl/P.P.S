@@ -298,6 +298,7 @@ set search_path = ''
 as $function$
 declare
   v_email text;
+  v_email_confirmed boolean;
 begin
   if new.role::text = 'owner' then
     raise exception 'Owner invitations are not permitted.';
@@ -314,8 +315,8 @@ begin
     return new;
   end if;
 
-  -- Permit the existing claim_admin_invite flow to mark the signed-in user's
-  -- matching invitation as claimed, but not to change the invited role.
+  -- Only the signed-in account with a confirmed matching Auth email may claim
+  -- its own outstanding invitation, and only claim metadata may change.
   if old.claimed_at is null
      and new.claimed_at is not null
      and new.claimed_by = auth.uid()
@@ -327,10 +328,13 @@ begin
      ) is not distinct from (
        to_jsonb(old) - array['claimed_by','claimed_at']::text[]
      ) then
-    select lower(u.email) into v_email
+    select lower(u.email), (u.email_confirmed_at is not null)
+      into v_email, v_email_confirmed
     from auth.users u where u.id = auth.uid();
 
-    if v_email is not null and lower(new.email) = v_email
+    if coalesce(v_email_confirmed, false)
+       and v_email is not null
+       and lower(new.email) = v_email
        and new.role::text in ('admin','coowner') then
       return new;
     end if;
