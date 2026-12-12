@@ -32,7 +32,7 @@ test("small graph supports load, search, filter, selection, path, impact and dif
  await expect(page.getByText("demo:function:loadData")).toBeVisible();
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("");
  await page.getByLabel("Dimensión").selectOption("functional");
- await expect(page.getByRole("button",{name:/View dashboard/})).toBeVisible();
+ await expect(page.locator(".node-row").filter({hasText:"View dashboard"})).toBeVisible();
  await page.getByRole("tab",{name:"Ruta"}).click();
  await page.getByLabel("Destino").selectOption("demo:function:loadData");
  await page.getByRole("button",{name:"Calcular ruta más corta"}).click();
