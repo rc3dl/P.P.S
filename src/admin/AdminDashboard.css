@@ -936,3 +936,81 @@
 @media(prefers-reduced-motion:reduce){
   .pps-admin-nav button,.pps-admin-nav-art{transition:none!important}
 }
+
+
+/* Owner-only vote moderation: comments are readable, but never part of public results. */
+.pps-vote-review-panel .pps-table-tools{margin-bottom:12px}
+.pps-vote-review-panel .pps-votes-table{table-layout:fixed}
+.pps-vote-review-panel .pps-votes-table th:nth-child(1){width:19%}
+.pps-vote-review-panel .pps-votes-table th:nth-child(2){width:19%}
+.pps-vote-review-panel .pps-votes-table th:nth-child(3){width:28%}
+.pps-vote-review-panel .pps-votes-table th:nth-child(4){width:14%}
+.pps-vote-review-panel .pps-votes-table th:nth-child(5){width:20%}
+.pps-vote-proposal-title{
+  display:block;
+  margin-top:6px;
+  color:#31477E;
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere
+}
+.pps-vote-comment{
+  margin:0;
+  padding:9px 10px;
+  border-left:2px solid #E4C44E;
+  border-radius:0 7px 7px 0;
+  background:#FBFAF5;
+  color:#52617F;
+  font-size:10px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+.pps-vote-no-comment{
+  color:#9AA3B4;
+  font-size:10px;
+  font-style:italic
+}
+.pps-vote-reviewed-at{
+  display:block;
+  margin-top:6px;
+  color:#8993A8;
+  font-size:9px;
+  line-height:1.4
+}
+.pps-vote-review-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px
+}
+.pps-vote-review-actions .pps-primary-button,
+.pps-vote-review-actions .pps-danger-light{
+  min-height:31px;
+  padding:0 9px;
+  font-size:10px
+}
+.pps-vote-review-panel .pps-table td{vertical-align:middle}
+.pps-vote-review-panel .pps-person-cell strong{line-height:1.4}
+.pps-vote-review-panel .pps-person-cell small+small{margin-top:3px}
+@media(max-width:760px){
+  .pps-vote-review-panel .pps-votes-table{table-layout:auto}
+  .pps-vote-review-actions{align-items:flex-start}
+}
+@media(max-width:560px){
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(2)::before{content:"Propuesta"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(3)::before{content:"Comentario"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(4)::before{content:"Estado"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(5)::before{content:"Acciones"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(2),
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(3),
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(4){grid-column:1/-1}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(5){
+    grid-column:1/-1;
+    justify-self:stretch;
+    justify-content:flex-start;
+    padding-top:9px
+  }
+  .pps-vote-review-actions .pps-primary-button,
+  .pps-vote-review-actions .pps-danger-light{width:auto}
+}
