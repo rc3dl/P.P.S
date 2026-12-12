@@ -14,21 +14,60 @@ El runner no invoca a ChatGPT ni tiene acceso a esta conversación. No se utiliz
 
 Archivo: `.github/workflows/skills-audit.yml`
 
-Se ejecuta en push a `main`, en `pull_request` cuyo destino es `main` y mediante `workflow_dispatch`. El check de auditoría queda disponible para Rulesets/Branch protection en PR; una ejecución `pull_request` nunca puede autorizar Deploy, porque el gate solo acepta runs `main` de tipo `push` o `workflow_dispatch`.
+La arquitectura vigente es modular y sustituye el diseño anterior de un único job. Los identificadores de job son estables y las unidades sin dependencias se ejecutan en paralelo:
 
-- Node.js 22 y Python 3.12.
-- Dependencias existentes del proyecto.
-- Chromium de Playwright para Node y Python.
-- Las diez Skills se extraen por carpetas desde seis repositorios originales fijados a commits inmutables. El instalador usa `git fetch --filter=blob:none` y `git archive` para hidratar/copiar solo los blobs de las Skills, referencias, scripts y avisos seleccionados, en lugar de hacer un checkout completo.
-- Se validan nombres oficiales, recursos obligatorios y hashes SHA-256.
-- Se ejecuta `npm run build`, la suite E2E existente, dos nuevos recorridos de navegación pública y validación de formularios (1440×900 y 390×844), y un fixture de navegador separado para la Skill `webapp-testing`. Los formularios reales solo se prueban con correos inválidos para verificar que el navegador no emite una petición OTP; no se autentican usuarios ni se escriben datos.
-- Se ejecutan los checkers originales de Taste, los validadores y búsquedas de UI/UX Pro Max (diseño de producto, criterios UX y stack React) y el detector de Impeccable. Los hallazgos se conservan; una herramienta que haya terminado con hallazgos no se etiqueta como ausencia de problemas.
-- Se genera `pps-artifact-manifest.json` dentro de `dist/`, con SHA-256 y tamaño de cada archivo del build, además del SHA auditado y el ID del run. El SHA-256 del manifiesto y el digest SHA-256 del ZIP de GitHub Actions se registran en `pages-artifact-manifest.txt` dentro del paquete de evidencia.
-- Se generan reportes, capturas y un paquete de lectura GPT-6.
-- El artefacto candidato `pps-pages-candidate-<run_number>` se genera cuando la compilación y las pruebas pasan y los checkers pertinentes terminan sin errores de ejecución. Los hallazgos visuales y las compatibilidades parciales se mantienen en el informe para revisión de GPT-6; **la existencia del candidato no es aprobación ni autoriza Deploy**. La aprobación semántica requiere revisar las evidencias y el SHA exacto.
-- El artefacto `pps-skills-evidence-<run_number>` se conserva incluso cuando las comprobaciones fallan.
+```mermaid
+flowchart TD
+  SC[security-contracts] --> CV[candidate-validation]
+  SI[skills-integrity] --> SP[skills-probes]
+  AQ[app-quality] --> SP
+  SI --> CV
+  AQ --> CV
+  SP --> CV
+  KG[kge-core] --> CV
+  GE[graph-explorer] --> CV
+  SC --> FR[finalize-review]
+  SI --> FR
+  AQ --> FR
+  SP --> FR
+  KG --> FR
+  GE --> FR
+  CV --> FR
+```
 
-Las carpetas instaladas se mantienen en `RUNNER_TEMP/pps-skills`, nunca en el árbol versionado del proyecto. El artefacto incluye la carpeta `_temp/pps-skills`, inventarios, comprobaciones, scripts, capturas y reportes. Los dos artefactos tienen retención de 30 días.
+- `security-contracts`: ejecuta `test-skill-integrity.mjs`, pruebas del gate, manifiestos, ZIP, contratos de intentos/artefactos y una lectura real del Deploy gate que debe rechazar el SHA sin aprobación. No escribe en Issue #1.
+- `skills-integrity`: instala las diez Skills desde identidades y SHA fijados en `RUNNER_TEMP/pps-skills`, valida el contenido original e inventarios, y publica `pps-skills-bundle-<run_number>-attempt-<attempt>`.
+- `app-quality`: conserva `npm install` (el repositorio no tiene `package-lock.json` raíz), Node.js 22, Chromium, `npm run build` y `npm run test:e2e`. Publica el directorio `dist` exacto que superó el build/E2E como `pps-app-dist-<run_number>-attempt-<attempt>`.
+- `skills-probes`: depende únicamente de `skills-integrity` y `app-quality`. Descarga y verifica ambos artefactos exactos, conserva Python Playwright 1.65.2, comprueba que Node/Python resuelven el mismo Chromium, exporta `CHROME_PATH`, ejecuta el flujo original de `webapp-testing` y las probes visuales.
+- `kge-core`: ejecuta la suite completa `npm run kge:test`, crea el snapshot con SHA/run/attempt y publica `pps-knowledge-graph-<run_id>-<attempt>`.
+- `graph-explorer`: independiente de `kge-core`; valida sintaxis E2E, prueba servidor local y Execution Engine, construye Graph Explorer y ejecuta su Playwright dedicado. Conserva capturas, trazas e informes.
+- `candidate-validation`: solo corre cuando los seis jobs obligatorios han terminado con éxito, en `main`, y para una ejecución completa `full` de tipo `push` o `workflow_dispatch`. Descarga el `dist` de `app-quality`; no reconstruye la aplicación. El manifiesto schema 2 liga el productor candidato y el job/artefacto/attempt original de `app-quality`, sube el ZIP y vuelve a descargarlo para verificarlo.
+- `finalize-review`: declara dependencia de todas las unidades y usa `if: always()`. Consolida evidencia incluso si un job falla, se cancela, queda omitido o no tiene artefacto; no transforma un resultado ausente en éxito.
+
+### Selector de suites
+
+`workflow_dispatch` ofrece `full`, `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer`.
+
+- `full` ejecuta las seis unidades obligatorias y habilita `candidate-validation` solo si todas pasan.
+- `skills-probes` incluye automáticamente sus prerrequisitos `skills-integrity` y `app-quality`.
+- Las demás suites ejecutan la unidad seleccionada. No se ejecutan unidades no requeridas y el finalizador las registra como omitidas/no disponibles.
+- Toda suite parcial es diagnóstica. No puede crear candidato, producir una aprobación ni satisfacer el Deploy gate.
+- `push` y `pull_request` ejecutan la cobertura completa. Un PR nunca es candidato aprobable: la elegibilidad exige `refs/heads/main` y un evento permitido.
+- Una falla en KGE, Graph Explorer o una unidad independiente no detiene las pruebas de las demás. Sí bloquea el candidato final.
+
+### Contrato de evidencias y reejecución selectiva
+
+Cada unidad publica `pps-evidence-<job>-<run_number>-attempt-<attempt>`. Su `artifact-provenance.json` registra repositorio, SHA, run ID, número, attempt productor, ID/nombre del job, suite, rol, artefacto, fecha de creación e inventario SHA-256. El finalizador vuelve a enumerar los artefactos del run, comprueba su ID/digest y descarga cada ZIP para validar el inventario, rutas, enlaces simbólicos, nombres duplicados y contenido.
+
+Los artefactos de rol conservan sus nombres específicos: Skills, `dist` probado y snapshot KGE. El candidato mantiene compatibilidad con `pps-pages-candidate-<run_number>` en el intento 1 y añade `-attempt-<N>` en los siguientes. Los paquetes agregados usan `pps-skills-evidence-<run_number>` y `pps-gpt6-review-packet-<run_number>`, con sufijo de intento para reejecuciones del finalizador.
+
+GitHub puede conservar las salidas de jobs no seleccionados en una reejecución. Por eso no se exige que todos los artefactos tengan el mismo `run_attempt`: todos deben compartir repositorio, SHA y run ID, mientras el intento de cada artefacto debe coincidir con el job productor real. El expediente registra el historial de cada job y el intento seleccionado. Si el último intento de un job falla, se selecciona ese fallo y no se rescata su éxito previo. Un job omitido, ausente, cancelado o sin artefacto no se interpreta como aprobado. No se combinan evidencias de runs diferentes.
+
+El finalizador produce `audit-evidence-index.json`, `collection-summary.json`, el expediente `GPT6-REVIEW-PACKET.md` y `gpt6-review-manifest.json`. El índice schema 2 registra jobs, pasos, conclusiones, intentos, artefactos y digests, productores de artefactos de rol, candidato y elegibilidad. El gate exige ese índice, los seis jobs y los artefactos requeridos, el paquete GPT-6 del último intento del finalizador y el candidato exacto. Un paquete histórico o artefacto de nombre similar no basta.
+
+### Reproducibilidad y límites
+
+Se conservan Node.js 22, Python 3.12, Playwright 1.65.2, las acciones fijadas por SHA, Chromium compartido, checkout con 20 commits y `npm install`. No se añadió un lockfile artificial ni se cambió a `npm ci`. La sintaxis del workflow se valida en el workflow independiente `.github/workflows/audit-workflow-lint.yml` con actionlint.
 
 ## Skills y forma de uso
 
@@ -55,14 +94,15 @@ Por tanto, un workflow exitoso significa que la infraestructura se instaló y qu
 
 ## Cómo GPT-6 recupera la evidencia
 
-1. Abrir la ejecución de `P.P.S Skills and Quality Audit` correspondiente al SHA que se desea revisar.
-2. Descargar el artefacto `pps-skills-evidence-<run_number>` desde GitHub Actions.
-3. Leer `GPT6-REVIEW-PACKET.md`, `gpt6-review-manifest.json`, `skills-install.json`, `skills-verification.json` y `skill-probes.json`.
-4. Leer el `SKILL.md` original de cada Skill. Cargar también las referencias que ese archivo indica para la tarea (por ejemplo, `STANDARDS.md` para revisión de animaciones o `references/command.md` para Web Design Guidelines).
-5. Recuperar desde GitHub el árbol y los archivos de código del repositorio en el mismo SHA auditado. El artefacto contiene el build y la evidencia de navegador; no debe tratarse como sustituto del código fuente.
-6. Revisar las capturas de Chromium, los informes Playwright, los registros de consola/red, resultados de los checkers y hallazgos de UI/UX/React/animación. Separar falsos positivos justificados de bloqueadores reales y justificar cada excepción.
-7. Si hay hallazgos, GPT-6 emite una lista priorizada de correcciones. Las correcciones se implementan en una nueva revisión, se vuelve a ejecutar la auditoría y se revisan las nuevas evidencias.
-8. Solo tras aprobar el SHA final exacto, preparar el comentario de aprobación de Issue #1.
+1. Abrir el run de `P.P.S Skills and Quality Audit` y confirmar repositorio, SHA, run ID, run number, evento y conclusión del workflow.
+2. Descargar el artefacto agregado `pps-skills-evidence-<run_number>[-attempt-N]` y el paquete `pps-gpt6-review-packet-<run_number>[-attempt-N]` del mismo run.
+3. Leer primero `audit-evidence-index.json` schema 2 y `gpt6-review-manifest.json`. No dar por aprobada una unidad porque figure como ausente, omitida, cancelada o porque su artefacto no se pueda descargar.
+4. Para cada unidad, revisar job ID, intento productor, conclusión, pasos internos, fallos, omisiones, URL de Actions, artefacto, digest y estado de verificación. Comparar el intento seleccionado con `attempt_history` y `attempt_job_records`.
+5. Verificar que cada artefacto de rol y cada evidencia comparten el mismo repositorio, SHA y run ID. Los intentos pueden diferir entre jobs, pero deben corresponder al job productor concreto. Un intento fallido más reciente reemplaza el éxito anterior de ese mismo job.
+6. Leer `GPT6-REVIEW-PACKET.md`, manifiestos, informes de Skills, probes, capturas, trazas, resultados de KGE y Graph Explorer. Leer los `SKILL.md` originales y referencias indicadas: la instalación no equivale a una revisión semántica ni ejecuta una Skill de instrucciones.
+7. Recuperar el árbol y los archivos de código en el SHA exacto. El artefacto contiene los builds e informes, pero no sustituye la revisión del código fuente.
+8. Distinguir ejecución completa, diagnóstico parcial y PR. Un PR puede demostrar calidad, pero nunca es candidato elegible. Una suite parcial siempre tiene `diagnostic_only: true`.
+9. Si hay hallazgos, emitir correcciones priorizadas, implementarlas en una nueva revisión y revisar las nuevas evidencias. Solo después de la revisión humana/GPT-6 del SHA exacto puede considerarse un comentario de aprobación; la auditoría no lo publica automáticamente.
 
 Este mecanismo utiliza la conexión de GitHub y el paquete de archivos del propio Actions. No necesita API key de OpenAI ni un servicio de modelo de pago. La acción humana necesaria es solicitar/realizar la revisión de GPT-6 desde ChatGPT y registrar el resultado desde la cuenta propietaria.
 
@@ -310,3 +350,15 @@ El gate sigue verificando el SHA, la identidad exacta de run/attempt, el artifac
 El repositorio no contiene un `package-lock.json` raíz versionado y el workflow usa `npm install`. El lockfile producido dentro del runner se conserva como evidencia, pero no hace que la resolución de dependencias sea reproducible entre ejecuciones. No se debe afirmar que el workflow usa `npm ci`; su adopción requiere incorporar un lockfile raíz revisado y repetir la auditoría.
 
 La API visible ha informado `main.protected=false` y cero rulesets a nivel del repositorio. La consulta de protección clásica devolvió 403; Pages y el Environment no pudieron verificarse. Son límites de observación, no señales de que estén configurados correctamente. `deploy.yml` permanece como interlock fail-closed; no se habilitó publicación, no se modificó Pages, no se escribió en Issue #1 y la UI pública quedó fuera del alcance de esta auditoría.
+
+## Registro de la modularización — 12-12-2026
+
+El SHA `0475618e30d1aba79437c7140cb861b922ae47a0` es el primer estado con las correcciones inmediatas posteriores a la ejecución modular #179: el descargador ahora rechaza rutas Windows con prefijo de unidad, Playwright usa el `vite.config.js` relativo a su directorio de trabajo real y el generador GPT-6 usa `fileSha256` para no colisionar con el parámetro `sha`.
+
+Resultados históricos ligados a sus SHA (no trasladables al HEAD posterior):
+
+- #179, SHA `b8ba50a81e1571aa686261fa110ab2ab732581e3`: falló. `security-contracts` detectó la ruta Windows `C:/absolute`; `graph-explorer` no pudo arrancar Vite por duplicar la ruta de configuración; `finalize-review` recogió y subió los artefactos pero falló al calcular el manifiesto por una colisión de nombres. `app-quality`, `skills-integrity`, `skills-probes` y `kge-core` sí finalizaron correctamente. `candidate-validation` quedó omitido como exige el bloqueo por fallos.
+- Workflow de diagnóstico #3, SHA `0475618e30d1aba79437c7140cb861b922ae47a0`: `actionlint` terminó correctamente.
+- La auditoría #185, SHA `0475618e30d1aba79437c7140cb861b922ae47a0`, estaba en ejecución al iniciar esta actualización. No se declara completa ni aprobada hasta que termine y se inspeccione el paquete de evidencias.
+
+Durante esta modularización no se cambió la UI pública, la lógica de votaciones ni Supabase. Issue #1 no recibió comentarios, no se cambió la configuración de Pages y `deploy.yml` continúa como interlock fail-closed deshabilitado.

@@ -515,6 +515,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PPS_JOB_NAME: candidate-validation
         run: python .github/scripts/capture-job-artifact.py --job-only
+      - name: Prepare candidate evidence directory
+        run: mkdir -p artifacts/skills-audit
       - name: Bind selected app-quality producer and artifact identity
         id: source
         env:
