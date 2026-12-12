@@ -6,14 +6,15 @@ on:
 permissions:
   contents: read
 
-# Temporary fail-closed state while the approval protocol is upgraded to bind
-# the exact Pages artifact digest and manifest. No Pages permissions or deploy
-# actions are present.
+# Emergency safety interlock. This workflow intentionally has no build, Pages
+# upload, Pages write permission, or deploy action. Restore publishing only
+# after the GPT-6 approval gate, artifact digest verification, and GitHub
+# branch/Environment protections have been consolidated and audited.
 jobs:
   deployment-disabled:
     runs-on: ubuntu-latest
     steps:
       - name: Refuse publication
         run: |
-          echo "BLOCKED: Pages deployment remains disabled pending artifact-digest verification."
+          echo "BLOCKED: Pages deployment is disabled pending the protected Skills pipeline."
           exit 1
