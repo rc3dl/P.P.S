@@ -83,6 +83,17 @@ function EmptyState({ icon = "chart", title, text }) {
   );
 }
 
+
+function formatPublicDate(value, includeTime = true) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const options = includeTime
+    ? { dateStyle: "medium", timeStyle: "short" }
+    : { dateStyle: "medium" };
+  return new Intl.DateTimeFormat("es-PA", options).format(date);
+}
+
 function GoogleMark() {
   return (
     <svg className="google-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -477,6 +488,18 @@ function App() {
     window.setTimeout(() => lastFocusRef.current?.focus?.(), 0);
   };
 
+  const openStudentLogin = () => {
+    navigate("inicio");
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const accessCard = document.querySelector(".student-profile-card");
+        accessCard?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const field = document.querySelector("#student-email, #student-otp, #student-first-name");
+        field?.focus({ preventScroll: true });
+      });
+    });
+  };
+
   const signInWithGoogle = async (intent = "student") => {
     setAuthIntent(intent);
     setAuthError("");
@@ -552,7 +575,7 @@ function App() {
             configured={isSupabaseConfigured}
           />
         )}
-        {page === "votaciones" && <VotingPage onLogin={openLogin} />}
+        {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} participant={participant} />}
         {page === "resultados" && <ResultsPage />}
         {page === "admin" && (
           <AdminPage
@@ -798,33 +821,34 @@ function Home({
       </div>
     </section>
 
-    <section className="public-purpose-section" aria-labelledby="purpose-title">
-      <div className="public-purpose-shell">
-        <div className="public-purpose-heading">
-          <span className="public-purpose-kicker">P.P.S. · PROMOCIÓN 2027</span>
-          <h2 id="purpose-title">Un espacio para <em>decidir en comunidad.</em></h2>
-          <p>Esta plataforma reúne las propuestas y votaciones de la Promoción 2027 del Pedro Pablo Sánchez. Su propósito es que los estudiantes puedan informarse, participar y conocer los resultados de las decisiones que construyen como generación.</p>
-        </div>
-        <div className="public-purpose-grid">
-          <article className="public-purpose-card">
-            <span className="public-purpose-card-index">01 / PROPUESTAS</span><span className="public-purpose-card-icon"><Icon name="vote" size={22} /></span>
-            <h3>Ideas sobre la mesa.</h3><p>El equipo autorizado reúne y añade las propuestas que podrán ser consideradas por la promoción.</p>
-          </article>
-          <article className="public-purpose-card">
-            <span className="public-purpose-card-index">02 / PARTICIPACIÓN</span><span className="public-purpose-card-icon"><Icon name="users" size={22} /></span>
-            <h3>Una voz por estudiante.</h3><p>Los estudiantes podrán conocer las opciones y participar en las votaciones habilitadas mediante su identificación escolar.</p>
-          </article>
-          <article className="public-purpose-card">
-            <span className="public-purpose-card-index">03 / TRANSPARENCIA</span><span className="public-purpose-card-icon"><Icon name="chart" size={22} /></span>
-            <h3>Resultados a la vista.</h3><p>Cuando se publiquen, los resultados estarán disponibles para que toda la comunidad pueda consultarlos.</p>
-          </article>
-        </div>
-        <div className="public-purpose-actions">
-          <p><strong>Participar también es construir nuestra promoción.</strong><span>Infórmate, conoce las propuestas y mantente al tanto de cada votación.</span></p>
-          <div className="public-purpose-links">
-            <button type="button" onClick={() => onNavigate("votaciones")}>Ver votaciones <Icon name="arrow" size={15} /></button>
-            <button type="button" onClick={() => onNavigate("resultados")}>Consultar resultados</button>
+    <section className="public-hub-section" aria-labelledby="public-hub-title">
+      <div className="public-hub-shell">
+        <div className="public-hub-heading">
+          <div>
+            <span className="public-hub-kicker">P.P.S. · PROMOCIÓN 2027</span>
+            <h2 id="public-hub-title">Consulta la actividad.</h2>
           </div>
+          <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
+        </div>
+        <div className="public-hub-grid">
+          <button className="public-hub-card" type="button" onClick={() => onNavigate("votaciones")}>
+            <span className="public-hub-icon"><Icon name="vote" size={22} /></span>
+            <span className="public-hub-copy">
+              <small>PARTICIPACIÓN</small>
+              <strong>Votaciones abiertas</strong>
+              <span>Consulta las propuestas y sus opciones.</span>
+            </span>
+            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
+          </button>
+          <button className="public-hub-card" type="button" onClick={() => onNavigate("resultados")}>
+            <span className="public-hub-icon"><Icon name="chart" size={22} /></span>
+            <span className="public-hub-copy">
+              <small>TRANSPARENCIA</small>
+              <strong>Resultados publicados</strong>
+              <span>Revisa los resultados disponibles para todos.</span>
+            </span>
+            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
+          </button>
         </div>
       </div>
     </section>
@@ -832,35 +856,380 @@ function Home({
   );
 }
 
-function VotingPage({ onLogin }) {
+function VotingPage({ onStudentLogin, authUser, participant }) {
+  const [proposals, setProposals] = useState([]);
+  const [ownVotes, setOwnVotes] = useState([]);
+  const [selectedOptions, setSelectedOptions] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [busyProposal, setBusyProposal] = useState(null);
+  const [voteFeedback, setVoteFeedback] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadPublicVotes = async () => {
+      setLoading(true);
+      setLoadError("");
+      if (!supabase) {
+        setLoadError("La consulta pública no está disponible en este momento.");
+        setLoading(false);
+        return;
+      }
+
+      const { data: proposalRows, error: proposalError } = await supabase
+        .from("voting_proposals")
+        .select("id, title, description, starts_at, ends_at, created_at")
+        .eq("status", "open")
+        .order("created_at", { ascending: false });
+
+      if (proposalError) {
+        if (active) {
+          setLoadError("No se pudieron cargar las votaciones. Inténtalo nuevamente.");
+          setLoading(false);
+        }
+        return;
+      }
+
+      const ids = (proposalRows ?? []).map((proposal) => proposal.id);
+      let optionRows = [];
+      if (ids.length) {
+        const { data, error } = await supabase
+          .from("voting_options")
+          .select("id, proposal_id, label, description, sort_order")
+          .in("proposal_id", ids)
+          .order("sort_order", { ascending: true });
+        if (error) {
+          if (active) {
+            setLoadError("No se pudieron cargar las opciones de las votaciones.");
+            setLoading(false);
+          }
+          return;
+        }
+        optionRows = data ?? [];
+      }
+
+      let voteRows = [];
+      if (authUser?.id) {
+        const { data, error } = await supabase
+          .from("votes")
+          .select("proposal_id, option_id")
+          .eq("user_id", authUser.id);
+        if (!error) voteRows = data ?? [];
+      }
+
+      const now = Date.now();
+      const visibleProposals = (proposalRows ?? [])
+        .filter((proposal) => !proposal.ends_at || new Date(proposal.ends_at).getTime() > now)
+        .map((proposal) => ({
+          ...proposal,
+          options: optionRows.filter((option) => option.proposal_id === proposal.id),
+        }));
+
+      if (active) {
+        setProposals(visibleProposals);
+        setOwnVotes(voteRows);
+        setLoading(false);
+      }
+    };
+
+    loadPublicVotes().catch(() => {
+      if (active) {
+        setLoadError("Ocurrió un error al consultar las votaciones.");
+        setLoading(false);
+      }
+    });
+
+    return () => { active = false; };
+  }, [authUser?.id]);
+
+  const submitVote = async (proposal) => {
+    if (!authUser) {
+      onStudentLogin();
+      return;
+    }
+    if (!participant?.is_active) {
+      onStudentLogin();
+      return;
+    }
+
+    const optionId = selectedOptions[proposal.id];
+    if (!optionId) {
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "Selecciona una opción antes de continuar." });
+      return;
+    }
+
+    setBusyProposal(proposal.id);
+    setVoteFeedback(null);
+    const { error } = await supabase.from("votes").insert({
+      proposal_id: proposal.id,
+      option_id: optionId,
+      user_id: authUser.id,
+    });
+
+    if (error) {
+      const alreadyVoted = error.code === "23505";
+      setVoteFeedback({
+        proposalId: proposal.id,
+        error: true,
+        message: alreadyVoted
+          ? "Tu voto para esta propuesta ya está registrado."
+          : "No se pudo registrar el voto. Comprueba tu identificación escolar e inténtalo nuevamente.",
+      });
+      if (alreadyVoted) {
+        const { data } = await supabase.from("votes").select("proposal_id, option_id").eq("user_id", authUser.id);
+        if (data) setOwnVotes(data);
+      }
+    } else {
+      setOwnVotes((current) => [...current, { proposal_id: proposal.id, option_id: optionId }]);
+      setVoteFeedback({ proposalId: proposal.id, error: false, message: "Tu voto quedó registrado correctamente." });
+    }
+    setBusyProposal(null);
+  };
+
+  const now = Date.now();
+
   return (
-    <section className="inner-page section-wrap">
+    <section className="inner-page section-wrap public-list-page">
       <SectionHeading
-        eyebrow="PROMOCIÓN 2027"
-        title={<>Votaciones<br /><em>de la generación.</em></>}
-        description="Consulta las propuestas publicadas y participa con tu cuenta escolar."
+        eyebrow="PROMOCIÓN 2027 · CONSULTA PÚBLICA"
+        title={<>Votaciones<br /><em>abiertas.</em></>}
+        description="Consulta las propuestas vigentes y sus opciones. Para emitir un voto necesitas iniciar sesión con tu cuenta de estudiante y tener tu identificación escolar validada."
       />
-      <div className="content-panel">
-        <EmptyState icon="vote" title="Todavía no hay votaciones abiertas" text="Cuando se publique una votación, aparecerá aquí con sus opciones, fechas e información para participar." />
-        <button className="button button-dark" onClick={onLogin}>Acceder para participar <Icon name="arrow" size={15} /></button>
-        <p className="panel-footnote"><Icon name="clock" size={14} /> El sistema de votación se habilitará después de configurar la autenticación.</p>
-      </div>
+
+      {loading ? (
+        <div className="content-panel public-loading" role="status">Cargando votaciones públicas…</div>
+      ) : loadError ? (
+        <div className="content-panel"><EmptyState icon="clock" title="No se pudo cargar la información" text={loadError} /></div>
+      ) : proposals.length === 0 ? (
+        <div className="content-panel">
+          <EmptyState icon="vote" title="No hay votaciones abiertas" text="Cuando se habilite una nueva votación, aparecerá aquí con sus propuestas y fechas." />
+        </div>
+      ) : (
+        <div className="public-proposal-list">
+          {proposals.map((proposal) => {
+            const startsAt = proposal.starts_at ? new Date(proposal.starts_at).getTime() : null;
+            const endsAt = proposal.ends_at ? new Date(proposal.ends_at).getTime() : null;
+            const scheduled = startsAt !== null && startsAt > now;
+            const canVoteNow = !scheduled && (endsAt === null || endsAt > now);
+            const existingVote = ownVotes.find((vote) => vote.proposal_id === proposal.id);
+            const existingOption = proposal.options.find((option) => option.id === existingVote?.option_id);
+            const eligible = Boolean(authUser && participant?.is_active);
+
+            return (
+              <article className="public-proposal-card" key={proposal.id}>
+                <div className="public-proposal-topline">
+                  <span className="public-proposal-label">PROPUESTA DE LA PROMOCIÓN</span>
+                  <span className={scheduled ? "public-status is-scheduled" : "public-status is-open"}>
+                    <i /> {scheduled ? "Programada" : "Abierta"}
+                  </span>
+                </div>
+                <h2>{proposal.title}</h2>
+                {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
+                <p className="public-proposal-date">
+                  <Icon name="clock" size={14} />
+                  {scheduled
+                    ? `Abre el ${formatPublicDate(proposal.starts_at)}`
+                    : endsAt
+                      ? `Cierra el ${formatPublicDate(proposal.ends_at)}`
+                      : "Votación disponible"}
+                </p>
+
+                <div className="public-option-list" aria-label="Opciones de la propuesta">
+                  {proposal.options.length ? proposal.options.map((option) => (
+                    <label className={eligible && canVoteNow && !existingVote ? "public-option is-selectable" : "public-option"} key={option.id}>
+                      {eligible && canVoteNow && !existingVote && (
+                        <input
+                          type="radio"
+                          name={`proposal-${proposal.id}`}
+                          value={option.id}
+                          checked={selectedOptions[proposal.id] === option.id}
+                          onChange={() => setSelectedOptions((current) => ({ ...current, [proposal.id]: option.id }))}
+                        />
+                      )}
+                      <span className="public-option-copy">
+                        <strong>{option.label}</strong>
+                        {option.description && <small>{option.description}</small>}
+                      </span>
+                    </label>
+                  )) : <p className="public-no-options">Las opciones todavía no están disponibles.</p>}
+                </div>
+
+                {existingVote ? (
+                  <div className="public-vote-state" role="status">
+                    <Icon name="check" size={16} />
+                    Ya registraste tu voto{existingOption ? `: ${existingOption.label}` : ""}.
+                  </div>
+                ) : canVoteNow && eligible ? (
+                  <button
+                    className="public-action-button"
+                    type="button"
+                    disabled={!selectedOptions[proposal.id] || busyProposal === proposal.id || !proposal.options.length}
+                    onClick={() => submitVote(proposal)}
+                  >
+                    {busyProposal === proposal.id ? "Registrando…" : "Confirmar mi voto"}
+                    <Icon name="arrow" size={16} />
+                  </button>
+                ) : canVoteNow ? (
+                  <div className="public-vote-access">
+                    <p>{authUser ? "Completa la validación de tu identificación escolar para poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
+                    <button className="public-action-button" type="button" onClick={onStudentLogin}>
+                      {authUser ? "Completar acceso escolar" : "Iniciar sesión para votar"}
+                      <Icon name="arrow" size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <p className="public-scheduled-note">La votación todavía no está habilitada.</p>
+                )}
+
+                {voteFeedback?.proposalId === proposal.id && (
+                  <p className={voteFeedback.error ? "public-vote-feedback is-error" : "public-vote-feedback"} role="status">
+                    {voteFeedback.message}
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
 
 function ResultsPage() {
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const loadPublishedResults = async () => {
+      setLoading(true);
+      setLoadError("");
+      if (!supabase) {
+        setLoadError("La consulta pública no está disponible en este momento.");
+        setLoading(false);
+        return;
+      }
+
+      const { data: proposals, error: proposalError } = await supabase
+        .from("voting_proposals")
+        .select("id, title, description, updated_at")
+        .eq("results_published", true)
+        .order("updated_at", { ascending: false });
+
+      if (proposalError) {
+        if (active) {
+          setLoadError("No se pudieron cargar los resultados publicados.");
+          setLoading(false);
+        }
+        return;
+      }
+
+      const ids = (proposals ?? []).map((proposal) => proposal.id);
+      if (!ids.length) {
+        if (active) {
+          setResults([]);
+          setLoading(false);
+        }
+        return;
+      }
+
+      const [optionsResult, talliesResult] = await Promise.all([
+        supabase.from("voting_options")
+          .select("id, proposal_id, label, sort_order")
+          .in("proposal_id", ids)
+          .order("sort_order", { ascending: true }),
+        supabase.from("vote_tallies")
+          .select("proposal_id, option_id, vote_count")
+          .in("proposal_id", ids),
+      ]);
+
+      if (optionsResult.error || talliesResult.error) {
+        if (active) {
+          setLoadError("No se pudieron cargar los datos de los resultados.");
+          setLoading(false);
+        }
+        return;
+      }
+
+      const nextResults = (proposals ?? []).map((proposal) => {
+        const options = (optionsResult.data ?? []).filter((option) => option.proposal_id === proposal.id);
+        const tallies = talliesResult.data ?? [];
+        const rows = options.map((option) => ({
+          ...option,
+          votes: Number(tallies.find((tally) => tally.option_id === option.id)?.vote_count ?? 0),
+        }));
+        const totalVotes = rows.reduce((sum, option) => sum + option.votes, 0);
+        return { ...proposal, options: rows, totalVotes };
+      });
+
+      if (active) {
+        setResults(nextResults);
+        setLoading(false);
+      }
+    };
+
+    loadPublishedResults().catch(() => {
+      if (active) {
+        setLoadError("Ocurrió un error al consultar los resultados.");
+        setLoading(false);
+      }
+    });
+
+    return () => { active = false; };
+  }, []);
+
   return (
-    <section className="inner-page section-wrap">
+    <section className="inner-page section-wrap public-list-page">
       <SectionHeading
-        eyebrow="TRANSPARENCIA"
-        title={<>Resultados<br /><em>en tiempo real.</em></>}
-        description="Los porcentajes públicos se actualizarán automáticamente mientras la votación esté activa y los resultados estén habilitados."
+        eyebrow="PROMOCIÓN 2027 · CONSULTA PÚBLICA"
+        title={<>Resultados<br /><em>publicados.</em></>}
+        description="Consulta los resultados que la administración haya decidido publicar. Las cifras no se muestran hasta que estén habilitadas oficialmente."
       />
-      <div className="content-panel">
-        <EmptyState icon="chart" title="Aún no hay resultados para mostrar" text="Los gráficos aparecerán cuando exista una votación con resultados públicos. No mostramos datos de prueba ni cifras inventadas." />
-        <div className="realtime-status"><span className="status-dot" /> ACTUALIZACIÓN EN TIEMPO REAL · PENDIENTE DE CONFIGURACIÓN</div>
-      </div>
+
+      {loading ? (
+        <div className="content-panel public-loading" role="status">Cargando resultados publicados…</div>
+      ) : loadError ? (
+        <div className="content-panel"><EmptyState icon="chart" title="No se pudo cargar la información" text={loadError} /></div>
+      ) : results.length === 0 ? (
+        <div className="content-panel">
+          <EmptyState icon="chart" title="Aún no hay resultados publicados" text="Cuando los resultados de una votación estén disponibles públicamente, aparecerán aquí." />
+        </div>
+      ) : (
+        <div className="public-proposal-list public-results-list">
+          {results.map((proposal) => (
+            <article className="public-proposal-card" key={proposal.id}>
+              <div className="public-proposal-topline">
+                <span className="public-proposal-label">RESULTADO OFICIAL</span>
+                <span className="public-status is-published"><i /> Publicado</span>
+              </div>
+              <h2>{proposal.title}</h2>
+              {proposal.description && <p className="public-proposal-description">{proposal.description}</p>}
+              <div className="public-result-total">
+                <strong>{proposal.totalVotes.toLocaleString("es-PA")}</strong>
+                <span>{proposal.totalVotes === 1 ? "voto registrado" : "votos registrados"}</span>
+              </div>
+              <div className="public-result-options">
+                {proposal.options.map((option) => {
+                  const percentage = proposal.totalVotes > 0 ? Math.round((option.votes / proposal.totalVotes) * 100) : 0;
+                  return (
+                    <div className="public-result-option" key={option.id}>
+                      <div className="public-result-label">
+                        <strong>{option.label}</strong>
+                        <span>{option.votes.toLocaleString("es-PA")} · {percentage}%</span>
+                      </div>
+                      <div className="public-result-track" role="progressbar" aria-label={`Resultado de ${option.label}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percentage}>
+                        <span style={{ width: `${percentage}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="public-result-updated">Última actualización: {formatPublicDate(proposal.updated_at)}</p>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
