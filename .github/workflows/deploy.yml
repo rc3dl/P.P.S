@@ -1,4 +1,4 @@
-name: "P.P.S Deploy (GPT-6 approval required)"
+name: "P.P.S Pages deployment — DISABLED pending protected pipeline"
 
 on:
   workflow_dispatch:
@@ -6,106 +6,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: pps-protected-pages-deploy
-  cancel-in-progress: false
-
+# Temporary fail-closed state while the approval protocol is upgraded to bind
+# the exact Pages artifact digest and manifest. No Pages permissions or deploy
+# actions are present.
 jobs:
-  verify-gpt6-approval:
-    name: Verify GPT-6 approval for the exact main SHA
-    if: github.ref == 'refs/heads/main'
+  deployment-disabled:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      issues: read
-      actions: read
-    outputs:
-      audit_run_id: ${{ steps.approval.outputs.audit_run_id }}
-      audit_run_number: ${{ steps.approval.outputs.audit_run_number }}
     steps:
-      - name: Checkout the exact candidate commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-
-      - name: Reject deployment without owner approval and matching audit evidence
-        id: approval
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Refuse publication
         run: |
-          python3 .github/scripts/approval_gate.py --repo "${{ github.repository }}" --issue 1 --owner rc3dl --sha "${{ github.sha }}" --github-output "$GITHUB_OUTPUT"
-
-      - name: Confirm this remains the sole GitHub Pages publisher
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import sys
-          workflows = list(Path(".github/workflows").glob("*.yml")) + list(Path(".github/workflows").glob("*.yaml"))
-          publishers = []
-          for path in workflows:
-              text = path.read_text(encoding="utf-8")
-              if "actions/deploy-pages@" in text or "peaceiris/actions-gh-pages@" in text:
-                  publishers.append(str(path))
-          if publishers != [".github/workflows/deploy.yml"]:
-              print("BLOCKED: unexpected Pages publisher set: " + repr(publishers), file=sys.stderr)
-              sys.exit(1)
-          print("Pages publisher check: exactly the approval-gated deploy.yml")
-          PY
-
-  deploy:
-    name: Deploy the exact approved and tested build
-    if: github.ref == 'refs/heads/main'
-    needs: verify-gpt6-approval
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      issues: read
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout the exact approved SHA for a final approval recheck
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-
-      - name: Download the Pages candidate from the referenced audit run
-        uses: actions/download-artifact@v4
-        with:
-          name: pps-pages-candidate-${{ needs.verify-gpt6-approval.outputs.audit_run_number }}
-          path: candidate
-          repository: ${{ github.repository }}
-          run-id: ${{ needs.verify-gpt6-approval.outputs.audit_run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Verify approval is still current and main has not moved
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/approval_gate.py --repo "${{ github.repository }}" --issue 1 --owner rc3dl --sha "${{ github.sha }}"
-          CURRENT_MAIN="$(git ls-remote origin refs/heads/main | cut -f1)"
-          test "$CURRENT_MAIN" = "${{ github.sha }}" || {
-            echo "BLOCKED: main moved after this deployment was requested."
-            exit 1
-          }
-          test -s candidate/index.html
-
-      - name: Upload the exact tested candidate to Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: candidate
-
-      - name: Deploy approved Pages artifact
-        id: deployment
-        uses: actions/deploy-pages@v4
+          echo "BLOCKED: Pages deployment remains disabled pending artifact-digest verification."
+          exit 1
