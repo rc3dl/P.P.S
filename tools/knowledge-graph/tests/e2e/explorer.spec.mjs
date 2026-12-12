@@ -104,8 +104,8 @@ test("tablist supports arrow navigation, selected state and associated tab panel
  await expect(page.getByRole("tabpanel")).toHaveAttribute("id","panel-path");
  await expect(page.getByRole("tab",{name:"Ruta"})).toHaveAttribute("aria-selected","true");
  await page.keyboard.press("End");
- await expect(page.getByRole("tab",{name:"Diff / historial"})).toBeFocused();
- await expect(page.getByRole("tabpanel")).toHaveAttribute("id","panel-diff");
+ await expect(page.getByRole("tab",{name:"Ejecución"})).toBeFocused();
+ await expect(page.getByRole("tabpanel")).toHaveAttribute("id","panel-execution");
 });
 
 test("keyboard focus, SVG roving focus, responsive layout and reduced motion are supported",async({page})=>{
@@ -136,4 +136,34 @@ test("keyboard focus, SVG roving focus, responsive layout and reduced motion are
  await expect(page.locator('.node-list[aria-label="Alternativa textual del grafo"]')).toBeVisible();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
  expect(overflow).toBe(false);
+});
+
+test("Execution Engine tab builds and runs a read-only plan with traceable results",async({page})=>{
+ await useGraph(page,demo,{diff:null,impact:null});
+ await page.route("**/api/plan",async route=>{
+  const body=route.request().postDataJSON();
+  expect(body.steps).toHaveLength(1);
+  expect(body.steps[0].tool).toBe("graph.node");
+  expect(body.steps[0].input.id).toBe("demo:project:demo");
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+   schemaVersion:1,engineVersion:"0.1.0",graphDigest:"fixture-digest",planId:"a".repeat(64),
+   steps:[{id:"inspect-selected-node",tool:"graph.node",mode:"read-only",description:"Inspect node",status:"ready",support:{nodeIds:["demo:project:demo"],edgeIds:[],sourcePaths:["."],epistemicLevel:"observed"},blockedReasons:[]}]
+  })});
+ });
+ await page.route("**/api/execute",async route=>{
+  const body=route.request().postDataJSON();expect(body.plan.planId).toBe("a".repeat(64));
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+   policy:"read-only-queries-only",summary:{total:1,completed:1,blocked:0,skipped:0,failed:0,ok:true},
+   results:[{id:"inspect-selected-node",tool:"graph.node",status:"completed",resultSha256:"b".repeat(64),result:{node:{id:"demo:project:demo",name:"Demo Project"},connections:[]}}]
+  })});
+ });
+ await page.goto("/");
+ await page.getByRole("tab",{name:"Ejecución"}).click();
+ await page.getByRole("button",{name:"Usar nodo seleccionado"}).click();
+ await expect(page.getByLabel("Pasos JSON (máximo 100)")).toHaveValue(/demo:project:demo/);
+ await page.getByRole("button",{name:"Validar y generar plan"}).click();
+ await expect(page.getByText("Plan validado · 1 pasos")).toBeVisible();
+ await page.getByRole("button",{name:"Ejecutar plan"}).click();
+ await expect(page.getByText("Completado")).toBeVisible();
+ await expect(page.getByText("b".repeat(64))).toBeVisible();
 });

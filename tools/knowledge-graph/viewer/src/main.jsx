@@ -80,6 +80,8 @@ function App() {
   const [target,setTarget]=useState(""),[targetQuery,setTargetQuery]=useState(""),[pathResult,setPathResult]=useState(null),[pathAttempted,setPathAttempted]=useState(false);
   const [diffVisible,setDiffVisible]=useState(40),[zoom,setZoom]=useState(1),[pan,setPan]=useState({x:0,y:0}),[drag,setDrag]=useState(null);
   const tabRefs=useRef({});
+  const [executionRequests,setExecutionRequests]=useState("[]"),[executionPlan,setExecutionPlan]=useState(null);
+  const [executionResult,setExecutionResult]=useState(null),[executionError,setExecutionError]=useState(""),[executionBusy,setExecutionBusy]=useState(false);
 
   useEffect(()=>{
     let cancelled=false;
@@ -154,7 +156,7 @@ function App() {
   const focusPath=()=>{setPathResult(shortestPath(index,selected,target));setPathAttempted(true);setTab("path");};
   const zoomBy=delta=>setZoom(value=>Math.max(.55,Math.min(1.8,Number((value+delta).toFixed(2)))));
   const handleTabKey=(event,current)=>{
-    const order=["graph","path","impact","diff"];let next=null;
+    const order=["graph","path","impact","diff","execution"];let next=null;
     if(event.key==="ArrowRight")next=order[(order.indexOf(current)+1)%order.length];
     if(event.key==="ArrowLeft")next=order[(order.indexOf(current)-1+order.length)%order.length];
     if(event.key==="Home")next=order[0];if(event.key==="End")next=order.at(-1);
@@ -170,6 +172,35 @@ function App() {
       event.currentTarget.parentElement?.querySelectorAll(".graph-node")?.[nextIndex]?.focus();pick(nextId);return;
     }
     if(event.key==="Enter"||event.key===" "){event.preventDefault();pick(nodeId);}
+  };
+  async function requestExecution(endpoint,payload){
+    setExecutionBusy(true);setExecutionError("");
+    try{
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const data=await response.json().catch(()=>({error:"El servidor devolvió una respuesta no válida."}));
+      if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+      return data;
+    }catch(reason){setExecutionError(reason?.message||String(reason));return null;}
+    finally{setExecutionBusy(false);}
+  }
+  async function createExecutionPlan(){
+    try{
+      const parsed=JSON.parse(executionRequests);
+      const steps=Array.isArray(parsed)?parsed:parsed.steps;
+      if(!Array.isArray(steps))throw new Error("El JSON debe ser un array de pasos o un objeto { steps: [...] }.");
+      const plan=await requestExecution("/api/plan",{steps});
+      if(plan){setExecutionPlan(plan);setExecutionResult(null);}
+    }catch(reason){setExecutionError(reason?.message||String(reason));}
+  }
+  async function runExecutionPlan(){
+    if(!executionPlan)return;
+    const result=await requestExecution("/api/execute",{plan:executionPlan});
+    if(result)setExecutionResult(result);
+  }
+  const useSelectedNodePlan=()=>{
+    if(!selected)return;
+    setExecutionRequests(JSON.stringify([{id:"inspect-selected-node",tool:"graph.node",input:{id:selected}}],null,2));
+    setExecutionPlan(null);setExecutionResult(null);setExecutionError("");
   };
   if(error)return <main className="loading"><h1>Graph Explorer</h1><p role="alert">{error}</p></main>;
   if(!rawGraph)return <main className="loading"><span className="eyebrow">KGE · LOCAL DEVELOPER TOOL</span><h1>Preparando el grafo…</h1><p>Recuperando snapshot JSON y procedencia.</p></main>;
@@ -240,7 +271,7 @@ function App() {
           {(filtered.length>rendered.length||edges.length>renderedEdges.length)&&<div className="canvas-note">El canvas dibuja {rendered.length.toLocaleString("en-US")} nodos y {renderedEdges.length.toLocaleString("en-US")} relaciones. Usa la alternativa textual paginada y la búsqueda para recorrer el inventario completo.</div>}
         </div>
         <div className="tabs" role="tablist" aria-label="Paneles de análisis" onKeyDown={event=>handleTabKey(event,tab)}>
-          {[["graph","Nodo"],["path","Ruta"],["impact","Impacto"],["diff","Diff / historial"]].map(([id,title])=><button key={id} ref={element=>{tabRefs.current[id]=element;}} id={"tab-"+id} role="tab" aria-selected={tab===id} aria-controls={"panel-"+id} tabIndex={tab===id?0:-1} onClick={()=>setTab(id)}>{title}</button>)}
+          {[["graph","Nodo"],["path","Ruta"],["impact","Impacto"],["diff","Diff / historial"],["execution","Ejecución"]].map(([id,title])=><button key={id} ref={element=>{tabRefs.current[id]=element;}} id={"tab-"+id} role="tab" aria-selected={tab===id} aria-controls={"panel-"+id} tabIndex={tab===id?0:-1} onClick={()=>setTab(id)}>{title}</button>)}
         </div>
         {tab==="graph"&&<section id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" tabIndex={0} className="detail-panel" aria-live="polite">
           {active?<><div className="detail-head"><div><span className="eyebrow">SELECTED NODE</span><h2>{active.name||active.id}</h2></div><span className="type-pill">{active.type}</span></div>
@@ -287,6 +318,40 @@ function App() {
             </div>
             {(nodeChanges.length>diffVisible||edgeChanges.length>diffVisible)&&<button className="secondary" onClick={()=>setDiffVisible(value=>value+40)}>Mostrar más cambios</button>}
           </>:<p className="muted">No existe un diff previo para este snapshot.</p>}
+        </section>}
+        {tab==="execution"&&<section id="panel-execution" role="tabpanel" aria-labelledby="tab-execution" tabIndex={0} className="detail-panel execution-panel">
+          <h2>Execution Engine · consultas declarativas</h2>
+          <p className="muted">Construye un plan de consultas sobre este snapshot. Solo se admiten herramientas registradas de lectura; no se ejecutan comandos, scripts del repositorio ni escrituras.</p>
+          <div className="execution-toolbar">
+            <button className="secondary" onClick={useSelectedNodePlan} disabled={!selected}>Usar nodo seleccionado</button>
+            <button className="primary" onClick={createExecutionPlan} disabled={executionBusy}>Validar y generar plan</button>
+            <button className="secondary" onClick={runExecutionPlan} disabled={!executionPlan||executionBusy}>Ejecutar plan</button>
+          </div>
+          <label htmlFor="execution-requests">Pasos JSON (máximo 100)</label>
+          <textarea id="execution-requests" value={executionRequests} onChange={event=>{setExecutionRequests(event.target.value);setExecutionPlan(null);setExecutionResult(null);}} spellCheck="false" rows={9}/>
+          {executionBusy&&<p role="status">Procesando consulta de solo lectura…</p>}
+          {executionError&&<p className="execution-error" role="alert">{executionError}</p>}
+          {executionPlan&&<div className="source-meta" aria-live="polite">
+            <h3>Plan validado · {executionPlan.steps?.length||0} pasos</h3>
+            <p>Plan ID: <code>{executionPlan.planId}</code></p>
+            <p>Digest del grafo: <code>{executionPlan.graphDigest}</code></p>
+            <div className="execution-steps">{executionPlan.steps?.map(step=><article key={step.id} className="execution-step">
+              <div><strong>{step.id}</strong><span className={"execution-status "+step.status}>{step.status}</span></div>
+              <p>{step.tool} · {step.mode} · {step.description}</p>
+              <small>Soporte: {step.support?.nodeIds?.length||0} nodos · {step.support?.edgeIds?.length||0} relaciones · {step.support?.sourcePaths?.length||0} rutas · {step.support?.epistemicLevel||"—"}</small>
+              {step.blockedReasons?.length>0&&<p className="execution-error">{step.blockedReasons.join("; ")}</p>}
+            </article>)}</div>
+          </div>}
+          {executionResult&&<div className="source-meta" aria-live="polite">
+            <h3>Resultado de ejecución</h3>
+            <p><strong>{executionResult.summary?.ok?"Completado":"Con incidencias"}</strong> · {executionResult.summary?.completed||0}/{executionResult.summary?.total||0} completados · {executionResult.policy}</p>
+            {executionResult.results?.map(item=><article key={item.id} className="execution-step">
+              <div><strong>{item.id}</strong><span className={"execution-status "+item.status}>{item.status}</span></div>
+              {item.reason&&<p className="execution-error">{item.reason}</p>}
+              {item.resultSha256&&<small>SHA-256 resultado: {item.resultSha256}</small>}
+              {item.result&&<pre>{JSON.stringify(item.result,null,2)}</pre>}
+            </article>)}
+          </div>}
         </section>}
       </section>
     </section>

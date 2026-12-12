@@ -57,3 +57,7 @@ npm run kge -- execute --graph artifacts/knowledge-graph/graph.json --plan plan.
 ```
 
 Each step names a registered read-only tool, a unique ID, a validated input object and optional `dependsOn` step IDs. Plans are limited to 100 steps, include supporting graph references and are bound to the graph digest. Execution rejects stale/tampered plans, marks missing references blocked, skips dependants of unsuccessful prerequisites, and exits non-zero unless every step completes. The output file is valid JSON and includes a SHA-256 digest for each completed result. The engine does not execute shell commands or mutate repository, Supabase or deployment state.
+
+## Execution Engine
+
+Graph Explorer includes an **Ejecución** tab backed by the local server's `ExecutionEngine`, not a duplicate browser implementation. `GET /api/tools` lists registered read-only handlers; `POST /api/plan` validates declarative steps and prerequisites; `POST /api/execute` executes a validated plan against the local snapshot and returns provenance support, per-step states and result SHA-256. The editor accepts an array of up to 100 JSON steps and can generate a node-inspection request from the selected node. The API limits requests to 128 KiB, requires JSON, rejects cross-origin requests and remains loopback-only. It uses the built-in read-only registry and exposes no shell, filesystem-write, Supabase or deployment actions. Hashes provide integrity and traceability, not signatures or approval.
