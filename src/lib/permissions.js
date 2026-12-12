@@ -6,6 +6,8 @@ export const STUDENT_GROUPS = Object.freeze([
 // Single UI capability map. Supabase remains the enforcement boundary.
 export const ROLE_PERMISSIONS = Object.freeze({
   owner: Object.freeze([
+    "admin:access",
+    "participants:read",
     "participants:create",
     "participants:manage",
     "participants:group:update",
@@ -20,6 +22,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "platform:manage",
   ]),
   coowner: Object.freeze([
+    "admin:access",
+    "participants:read",
     "participants:create",
     "participants:group:update",
     "admin_invites:create",
@@ -28,6 +32,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     "proposals:submit_review",
   ]),
   admin: Object.freeze([
+    "admin:access",
+    "participants:read",
     "participants:group:update",
     "proposals:create",
     "proposals:manage_own",
