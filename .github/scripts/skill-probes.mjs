@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const skillsRoot = path.resolve(process.env.SKILLS_ROOT || path.join(process.env.RUNNER_TEMP || "/tmp", "pps-skills"));
+const outDir = path.resolve("artifacts/skills-audit");
+fs.mkdirSync(outDir, { recursive: true });
+const baseUrl = process.env.PPS_PREVIEW_URL || "http://127.0.0.1:4173/P.P.S/";
+const temp = process.env.RUNNER_TEMP || "/tmp";
+const results = [];
+function execSkill(id, label, command, args, timeout = 180000) {
+  const started = new Date().toISOString();
+  const run = spawnSync(command, args, {
+    encoding: "utf8",
+    timeout,
+    maxBuffer: 12 * 1024 * 1024,
+    env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH || "" }
+  });
+  const stdout = run.stdout || "";
+  const stderr = run.stderr || "";
+  const code = run.status === null ? 124 : run.status;
+  const status = run.error ? "execution-error" : (code === 0 ? "executed" : ((code === 1 || code === 2) ? "executed-with-findings-or-policy-exit" : "execution-error"));
+  const record = {
+    skill:id, probe:label, command:[command,...args].join(" "),
+    started_at:started, finished_at:new Date().toISOString(),
+    exit_code:code, status, signal:run.signal || null,
+    error:run.error ? String(run.error) : null,
+    stdout:stdout.slice(0,120000), stderr:stderr.slice(0,60000)
+  };
+  results.push(record);
+  fs.writeFileSync(path.join(outDir, "probe-" + id + "-" + label + ".json"), JSON.stringify(record,null,2)+"\n");
+  console.log("PROBE " + id + "/" + label + " " + status + " (exit " + code + ")");
+  return record;
+}
+
+const taste = path.join(skillsRoot, "design-taste-frontend");
+execSkill("design-taste-frontend", "copy-lint", "node", [path.join(taste,"scripts/copy-lint.mjs"), "dist/index.html", "--kind", "software", "--json"], 90000);
+execSkill("design-taste-frontend", "consistency", "node", [
+  path.join(taste,"scripts/consistency.mjs"), baseUrl,
+  "--widths","1440,390","--rhythm-widths","1440,390",
+  "--profile",path.join(temp,"taste-consistency-profile"),
+  "--category","student voting","--primary","Explore proposals",
+  "--page","software","--quick","--json",
+  "--out",path.join(outDir,"taste-consistency"),"--root","dist"
+], 240000);
+execSkill("design-taste-frontend", "layout-check", "node", [
+  path.join(taste,"assets/layout/check.mjs"),"--url",baseUrl,
+  "--profile",path.join(temp,"taste-layout-profile"),
+  "--sizes","1440x900,390x844",
+  "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
+], 240000);
+
+const uupm = path.join(skillsRoot,"ui-ux-pro-max");
+execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],90000);
+execSkill("ui-ux-pro-max","design-system-search","python3",[
+  path.join(uupm,"scripts/search.py"),
+  "student voting platform public proposals school community responsive dashboard",
+  "--design-system","--project-name","P.P.S.","--stack","react","--json",
+  "--variance","6","--motion","4","--density","5"
+],120000);
+
+const impeccable = path.join(skillsRoot,"impeccable","scripts/impeccable");
+execSkill("impeccable","deterministic-detect","sh",[impeccable,"detect","--json","src"],180000);
+
+for (const id of ["animate","review-animations","improve-animations","frontend-design","web-design-guidelines","vercel-react-best-practices"]) {
+  results.push({
+    skill:id, probe:"instruction-contract",
+    status:"readable-instructions-gpt6-required",
+    execution:"not-executable-as-a-standalone-script",
+    note:"The original SKILL.md contains model-directed instructions. This CI runner cannot invoke GPT-6; semantic application and review must be performed by ChatGPT from the published evidence package."
+  });
+}
+const webappResult = path.join(outDir,"webapp-testing","result.json");
+if (fs.existsSync(webappResult)) results.push(JSON.parse(fs.readFileSync(webappResult,"utf8")));
+const report = {schema:1,generated_at:new Date().toISOString(),base_url:baseUrl,results};
+fs.writeFileSync(path.join(outDir,"skill-probes.json"),JSON.stringify(report,null,2)+"\n");
