@@ -1,0 +1,249 @@
+import { test, expect } from "@playwright/test";
+import { mockSupabase, seedSupabaseSession } from "./helpers/mock-supabase.js";
+
+const ids = {
+  admin: "00000000-0000-4000-8000-000000000901",
+  student: "00000000-0000-4000-8000-000000000902",
+  owner: "00000000-0000-4000-8000-000000000903",
+  participant: "00000000-0000-4000-8000-000000000904",
+  proposal: "00000000-0000-4000-8000-000000000905",
+  option: "00000000-0000-4000-8000-000000000906",
+};
+
+function roleRows(role, userId) {
+  return [{ user_id: userId, role, assigned_by: ids.owner, created_at: "2026-01-01T00:00:00Z" }];
+}
+
+test("student can update only their five school profile fields without ending the session", async ({ page }) => {
+  const participant = {
+    id: ids.participant,
+    user_id: ids.student,
+    first_name: "Ana",
+    second_name: "María",
+    last_name: "Prueba",
+    second_last_name: "Sintética",
+    group_name: "A",
+    is_active: true,
+    email: "student@example.test",
+  };
+  await mockSupabase(page, {
+    role: "student",
+    userId: ids.student,
+    fixtures: { participants: [participant], roles: roleRows("student", ids.student) },
+  });
+
+  const updates = [];
+  await page.route("**/rest/v1/participants**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "PATCH") return route.fallback();
+
+    const url = new URL(request.url());
+    const patch = request.postDataJSON();
+    updates.push({ url: request.url(), patch });
+    Object.assign(participant, patch);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(participant),
+    });
+  });
+
+  await seedSupabaseSession(page, { userId: ids.student, email: "student@example.test" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByRole("button", { name: "Mi perfil" })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Mi perfil" }).click();
+
+  await page.getByLabel("Primer nombre").fill("Ana Lucía");
+  await page.getByLabel("Segundo nombre").fill("María Elena");
+  await page.getByLabel("Primer apellido").fill("Prueba Actualizada");
+  await page.getByLabel("Segundo apellido").fill("Perfil");
+  await page.getByLabel("Grupo").selectOption("Ñ");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Tu perfil se actualizó correctamente." })).toBeVisible();
+  expect(updates).toHaveLength(1);
+  expect(new URL(updates[0].url).searchParams.get("id")).toBe("eq." + ids.participant);
+  expect(new URL(updates[0].url).searchParams.get("user_id")).toBe("eq." + ids.student);
+  expect(Object.keys(updates[0].patch).sort()).toEqual([
+    "first_name", "group_name", "last_name", "second_last_name", "second_name",
+  ].sort());
+  expect(updates[0].patch.group_name).toBe("Ñ");
+  expect(updates[0].patch.email).toBeUndefined();
+  expect(updates[0].patch.user_id).toBeUndefined();
+  expect(updates[0].patch.is_active).toBeUndefined();
+
+  await page.getByRole("button", { name: "Volver al inicio" }).click();
+  await expect(page.getByText("Ana Lucía")).toBeVisible();
+  await expect(page.getByText("Grupo Ñ")).toBeVisible();
+});
+
+test("Admin can change only a participant group from the roster", async ({ page }) => {
+  const participant = {
+    id: ids.participant,
+    user_id: "00000000-0000-4000-8000-000000000910",
+    first_name: "Estudiante",
+    second_name: "De",
+    last_name: "Prueba",
+    second_last_name: "Sintética",
+    email: "participant@example.test",
+    group_name: "A",
+    is_active: true,
+    created_at: "2026-01-01T00:00:00Z",
+  };
+  await mockSupabase(page, {
+    role: "admin",
+    userId: ids.admin,
+    fixtures: { participants: [participant], roles: roleRows("admin", ids.admin) },
+  });
+
+  const patches = [];
+  await page.route("**/rest/v1/participants**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "PATCH") return route.fallback();
+
+    const url = new URL(request.url());
+    const patch = request.postDataJSON();
+    patches.push({ url: request.url(), patch });
+    Object.assign(participant, patch);
+    await route.fulfill({ status: 204, body: "" });
+  });
+
+  await seedSupabaseSession(page, { userId: ids.admin, email: "admin@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await expect(nav.getByRole("button", { name: "Votaciones y resultados" })).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: "Administradores" })).toHaveCount(0);
+  await nav.getByRole("button", { name: "Participantes" }).click();
+
+  await expect(page.getByText("participant@example.test")).toBeVisible();
+  await page.getByRole("button", { name: /Cambiar grupo de Estudiante De Prueba Sintética/ }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Actualizar grupo" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Grupo del estudiante").selectOption("Ñ");
+  await dialog.getByRole("button", { name: "Guardar grupo" }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Grupo del estudiante actualizado." })).toBeVisible();
+  expect(patches).toHaveLength(1);
+  expect(new URL(patches[0].url).searchParams.get("id")).toBe("eq." + ids.participant);
+  expect(patches[0].patch).toEqual({ group_name: "Ñ" });
+  await expect(page.locator(".pps-group-chip").filter({ hasText: "Ñ" })).toBeVisible();
+});
+
+test("Admin creates a proposal and submits it to Owner review; it is not visible in public voting", async ({ page }) => {
+  const proposals = [];
+  const options = [];
+  await mockSupabase(page, {
+    role: "admin",
+    userId: ids.admin,
+    fixtures: { participants: [], proposals, options, roles: roleRows("admin", ids.admin) },
+  });
+
+  const rpcCalls = [];
+  await page.route("**/rest/v1/rpc/create_proposal_with_option", async (route) => {
+    const body = route.request().postDataJSON();
+    rpcCalls.push(body);
+    const proposal = {
+      id: ids.proposal,
+      title: body.p_title,
+      description: body.p_description,
+      category: body.p_category,
+      image_url: body.p_image_url,
+      image_path: body.p_image_path,
+      status: body.p_submit_for_review ? "pending_review" : "draft",
+      starts_at: body.p_starts_at,
+      ends_at: body.p_ends_at,
+      results_published: false,
+      created_by: ids.admin,
+      created_at: "2026-01-02T00:00:00Z",
+      updated_at: "2026-01-02T00:00:00Z",
+    };
+    proposals.push(proposal);
+    options.push({
+      id: ids.option,
+      proposal_id: ids.proposal,
+      label: "Voto por esta propuesta",
+      description: "",
+      sort_order: 0,
+      created_by: ids.admin,
+    });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(proposal) });
+  });
+
+  await seedSupabaseSession(page, { userId: ids.admin, email: "admin@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Propuestas" }).click();
+  await page.getByLabel("Nombre de la prenda").fill("Fixture · Borrador para revisión");
+  await page.getByLabel("Detalles del diseño").fill("Propuesta sintética para comprobar el flujo.");
+  await page.getByRole("button", { name: "Enviar a revisión" }).click();
+
+  await expect(page.getByText("Propuesta enviada al Owner.", { exact: false })).toBeVisible();
+  expect(rpcCalls).toHaveLength(1);
+  expect(rpcCalls[0].p_submit_for_review).toBe(true);
+  expect(rpcCalls[0].p_title).toBe("Fixture · Borrador para revisión");
+  await expect(page.getByText("Pendiente de revisión")).toBeVisible();
+
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("Fixture · Borrador para revisión")).toHaveCount(0);
+});
+
+test("Owner can approve a pending proposal and open voting", async ({ page }) => {
+  const pending = {
+    id: ids.proposal,
+    title: "Fixture · Propuesta pendiente",
+    description: "Propuesta sintética.",
+    category: "prenda",
+    image_url: null,
+    image_path: null,
+    status: "pending_review",
+    starts_at: null,
+    ends_at: null,
+    results_published: false,
+    created_by: ids.admin,
+    created_at: "2026-01-02T00:00:00Z",
+    updated_at: "2026-01-02T00:00:00Z",
+  };
+  const proposals = [pending];
+  const options = [{
+    id: ids.option,
+    proposal_id: ids.proposal,
+    label: "Voto por esta propuesta",
+    description: "",
+    sort_order: 0,
+    created_by: ids.admin,
+  }];
+  await mockSupabase(page, {
+    role: "owner",
+    userId: ids.owner,
+    fixtures: { participants: [], proposals, options, roles: roleRows("owner", ids.owner) },
+  });
+
+  const decisions = [];
+  await page.route("**/rest/v1/rpc/review_proposal", async (route) => {
+    const body = route.request().postDataJSON();
+    decisions.push(body);
+    pending.status = body.p_decision;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(pending) });
+  });
+
+  page.on("dialog", (dialog) => dialog.accept());
+  await seedSupabaseSession(page, { userId: ids.owner, email: "owner@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Resumen general" })).toBeVisible({ timeout: 15000 });
+
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Propuestas" }).click();
+  await expect(page.getByText("Pendiente de revisión")).toBeVisible();
+  await page.getByRole("button", { name: "Aprobar y abrir" }).click();
+
+  await expect(page.getByText("Propuesta aprobada y votación abierta.")).toBeVisible();
+  expect(decisions).toEqual([{ p_proposal_id: ids.proposal, p_decision: "open" }]);
+  await expect(page.getByText("Abierta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cerrar votación" })).toBeVisible();
+});
