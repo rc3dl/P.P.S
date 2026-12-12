@@ -137,6 +137,22 @@ class ApprovalGateTests(unittest.TestCase):
         broken=dict(self.run,conclusion="failure")
         self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
 
+    def test_non_main_branch_audit_blocks(self):
+        broken=dict(self.run,head_branch="feature/audit")
+        self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_wrong_audit_workflow_path_blocks(self):
+        broken=dict(self.run,path=".github/workflows/deploy.yml")
+        self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_wrong_audit_workflow_name_blocks(self):
+        broken=dict(self.run,name="Other workflow")
+        self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
+    def test_pull_request_audit_cannot_authorize_deploy(self):
+        broken=dict(self.run,event="pull_request")
+        self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
+
     def test_wrong_audit_sha_blocks(self):
         broken=dict(self.run,head_sha="b"*40)
         self.assertTrue(gate.validate_remote_evidence(self.payload,broken,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
