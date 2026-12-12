@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { canonicalId } from "../core/schema.mjs";
 
 const ALLOW=new Set(["skills-install.json","skills-verification.json","candidate-verification.json","gate-simulation.json","pages-artifact-manifest.txt","GPT6-REVIEW-PACKET.md","taste-consistency/report.json"]);
@@ -14,6 +15,7 @@ export const evidenceAdapter={
       let content;
       try{const st=await fs.lstat(full);if(!st.isFile()||st.isSymbolicLink()||st.size>1024*1024)continue;content=await fs.readFile(full,"utf8");}
       catch{continue;}
+      const fileSha256=createHash("sha256").update(content,"utf8").digest("hex");
       if(/(?:gh[pousr]_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{12,}\.|-----BEGIN .*PRIVATE KEY-----)/.test(content)) {
         builder.finding({code:"evidence-secret-pattern",severity:"warning",message:"Evidence excluded due to a secret-like pattern.",source:{path:"artifacts/skills-audit/"+name}});
         continue;
@@ -23,9 +25,9 @@ export const evidenceAdapter={
       let data=null;
       if(name.endsWith(".json")){try{data=JSON.parse(content);}catch{}}
       if(name==="taste-consistency/report.json"&&data){
-        const report=builder.addNode({type:"audit",key:"taste-consistency:"+file.sha256,name:"Visual consistency and accessibility probe",
+        const report=builder.addNode({type:"audit",key:"taste-consistency:"+fileSha256,name:"Visual consistency and accessibility probe",
           description:"Static/browser visual report. FAIL/WARN labels are tool findings, not an independent WCAG certification.",state:"observed",
-          source:{path:"artifacts/skills-audit/"+name,sha256:file.sha256,adapter:"evidence",rule:"taste-consistency-report"},
+          source:{path:"artifacts/skills-audit/"+name,sha256:fileSha256,adapter:"evidence",rule:"taste-consistency-report"},
           metadata:{counts:data.counts||{},widths:(data.widths||[]).map(x=>x.width),narrowWidth:data.narrow?.width??null,notChecked:Array.isArray(data.notChecked)?data.notChecked.slice(0,30):[]}});
         const groups=[...(data.widths||[]),...(data.narrow?[data.narrow]:[])];
         for(const group of groups){
@@ -35,7 +37,7 @@ export const evidenceAdapter={
             const finding=builder.addNode({type:"finding",key:"taste:"+width+":"+String(item.check||"unknown")+":"+index,
               name:"Visual finding · "+String(item.check||"unknown")+" · "+width+"px",
               description:String(item.msg||"No description supplied by the probe.").slice(0,500),state:"observed",
-              source:{path:"artifacts/skills-audit/"+name,sha256:file.sha256,adapter:"evidence",rule:"taste-finding"},
+              source:{path:"artifacts/skills-audit/"+name,sha256:fileSha256,adapter:"evidence",rule:"taste-finding"},
               metadata:{check:String(item.check||"unknown"),toolSeverity:String(item.sev||"INFO"),selector,width,fix:String(item.fix||"").slice(0,500)}});
             builder.addEdge({from:report.id,to:finding.id,type:"contains",state:"observed",source:{path:"artifacts/skills-audit/"+name,adapter:"evidence",rule:"taste-report-finding"}});
             const crop=String(item.crop||"");

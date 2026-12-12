@@ -2,8 +2,9 @@ import {test,expect} from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../../..");
-const demo=JSON.parse(await fs.readFile(path.join(root,"viewer/fixtures/demo.json"),"utf8"));
+const kgeRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
+const demoPath=path.join(kgeRoot,"viewer/fixtures/demo.json");
+const demo=JSON.parse(await fs.readFile(demoPath,"utf8"));
 function largeGraph(count=1200){
  const nodes=[],edges=[];
  nodes.push({id:"large:project:fixture",type:"project",name:"Large Fixture",project:"large",dimension:"structural",provenance:{state:"observed",source:{path:"."}},metadata:{}});
