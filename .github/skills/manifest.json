@@ -12,7 +12,12 @@
         "SKILL.md",
         "RECIPES.md"
       ],
-      "mode": "instruction-only"
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 must read SKILL.md and RECIPES.md."
+      ],
+      "compatibility": "instruction-compatible; manual GPT-6 interpretation required",
+      "agent_specific": "No standalone executor in this repository."
     },
     {
       "id": "review-animations",
@@ -24,7 +29,12 @@
         "SKILL.md",
         "STANDARDS.md"
       ],
-      "mode": "instruction-only"
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 must read SKILL.md and STANDARDS.md."
+      ],
+      "compatibility": "instruction-compatible; manual GPT-6 review required",
+      "agent_specific": "disable-model-invocation is agent metadata; preserved verbatim and not interpreted as a ChatGPT hook."
     },
     {
       "id": "improve-animations",
@@ -37,7 +47,12 @@
         "AUDIT.md",
         "PLAN-TEMPLATE.md"
       ],
-      "mode": "instruction-only"
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 must read SKILL.md, AUDIT.md and PLAN-TEMPLATE.md."
+      ],
+      "compatibility": "instruction-compatible; manual GPT-6 audit required",
+      "agent_specific": "Model-directed read-only audit procedure; it does not implement source changes."
     },
     {
       "id": "frontend-design",
@@ -49,7 +64,12 @@
         "SKILL.md",
         "LICENSE.txt"
       ],
-      "mode": "instruction-only"
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 interprets the design brief and SKILL.md."
+      ],
+      "compatibility": "instruction-compatible; manual GPT-6 interpretation required",
+      "agent_specific": "No direct ChatGPT skill auto-loader."
     },
     {
       "id": "webapp-testing",
@@ -65,7 +85,14 @@
         "examples/console_logging.py",
         "examples/static_html_automation.py"
       ],
-      "mode": "executable-toolkit"
+      "mode": "executable-toolkit",
+      "dependencies": [
+        "Python 3.12 in CI.",
+        "Python Playwright package (installed in workflow).",
+        "Python Playwright-managed Chromium (installed in workflow)."
+      ],
+      "compatibility": "partially executable; original helper and Python Playwright fixture run in CI; GPT-6 reads original procedures",
+      "agent_specific": "No runtime-agent binding; runs as ordinary Python/Playwright tools."
     },
     {
       "id": "web-design-guidelines",
@@ -77,7 +104,12 @@
         "SKILL.md",
         "references/command.md"
       ],
-      "mode": "instruction-only"
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 reads SKILL.md and references/command.md."
+      ],
+      "compatibility": "instruction-compatible; GPT-6 performs semantic review",
+      "agent_specific": "Review instructions expect a model to inspect source files; no local review executable."
     },
     {
       "id": "vercel-react-best-practices",
@@ -92,7 +124,12 @@
         "metadata.json",
         "rules"
       ],
-      "mode": "instruction-and-reference-data"
+      "mode": "instruction-and-reference-data",
+      "dependencies": [
+        "No standalone runtime; GPT-6 reads SKILL.md, REFERENCE.md and the rules directory."
+      ],
+      "compatibility": "instruction-compatible; GPT-6 performs React-specific analysis",
+      "agent_specific": "The official frontmatter name is vercel-react-best-practices; preserved."
     },
     {
       "id": "design-taste-frontend",
@@ -108,7 +145,14 @@
         "assets/layout/check.mjs",
         "references/motion.md"
       ],
-      "mode": "executable-toolkit"
+      "mode": "executable-toolkit",
+      "dependencies": [
+        "Node.js 22+.",
+        "Chrome, Edge or Chromium; CHROME_PATH set in CI.",
+        "ffmpeg is optional."
+      ],
+      "compatibility": "partially executable; original Node/Chromium checkers run against P.P.S; GPT-6 interprets findings",
+      "agent_specific": "Original hook frontmatter references Claude environment variables/hooks; those hooks are not installed or claimed to run in ChatGPT."
     },
     {
       "id": "ui-ux-pro-max",
@@ -124,7 +168,13 @@
         "data/ux-guidelines.csv",
         "references/quick-reference.md"
       ],
-      "mode": "executable-toolkit"
+      "mode": "executable-toolkit",
+      "dependencies": [
+        "Python 3.x.",
+        "Bundled scripts use the Python standard library; no third-party Python package required for search/data validation."
+      ],
+      "compatibility": "partially executable; original data validator and design-system search run in CI; GPT-6 interprets recommendations",
+      "agent_specific": "Original source path is .claude/skills/ui-ux-pro-max; original files are preserved unchanged."
     },
     {
       "id": "impeccable",
@@ -140,7 +190,14 @@
         "reference/audit.md",
         "reference/critique.md"
       ],
-      "mode": "executable-toolkit"
+      "mode": "executable-toolkit",
+      "dependencies": [
+        "POSIX shell on Ubuntu.",
+        "Linux x86_64 engine binary downloaded or discovered by its original launcher and verified against engine-checksums.txt.",
+        "Network access to the official upstream release if no valid cached engine exists."
+      ],
+      "compatibility": "partially executable; original deterministic detect CLI is attempted in CI; GPT-6 provides the independent design assessment",
+      "agent_specific": "Skill documents Codex/Claude/Copilot workflows and optional agent hooks; those hooks are not invoked by GitHub Actions or ChatGPT."
     }
   ],
   "repository_files": {
