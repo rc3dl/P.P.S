@@ -369,6 +369,7 @@ declare
   v_group text;
   v_value text;
   v_verified_email text;
+  v_email_confirmed boolean;
   v_self_link boolean := false;
 begin
   if tg_op = 'INSERT' then
@@ -462,6 +463,13 @@ begin
     new.second_last_name := v_value;
   end if;
 
+  if new.email is distinct from old.email then
+    new.email := lower(btrim(coalesce(new.email, '')));
+    if new.email = '' or new.email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
+      raise exception 'Participant school email must be a valid email address.';
+    end if;
+  end if;
+
   if v_self_link then
     if btrim(coalesce(old.first_name, '')) <> ''
        and new.first_name is distinct from old.first_name then
@@ -489,6 +497,17 @@ begin
   end if;
 
   if private.pps_has_role(array['owner']::text[]) then
+    if new.email is distinct from old.email and new.user_id is not null then
+      select lower(btrim(u.email)), (u.email_confirmed_at is not null)
+        into v_verified_email, v_email_confirmed
+      from auth.users u
+      where u.id = new.user_id;
+
+      if not coalesce(v_email_confirmed, false)
+         or v_verified_email is distinct from new.email then
+        raise exception 'For a linked participant, change and verify the Auth email first; the school email must match it.';
+      end if;
+    end if;
     return new;
   end if;
 
