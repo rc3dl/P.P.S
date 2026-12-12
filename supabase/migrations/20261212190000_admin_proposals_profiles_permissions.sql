@@ -30,6 +30,57 @@ begin
 
   if not exists (
     select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'user_roles'
+      and column_name in ('user_id','role')
+    group by table_name having count(*) = 2
+  ) then
+    raise exception 'P.P.S. permission migration preflight failed: user_roles columns do not match the supported role model.';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'admin_invites'
+      and column_name in ('id','email','role','created_by','created_at','claimed_by','claimed_at')
+    group by table_name having count(*) = 7
+  ) then
+    raise exception 'P.P.S. permission migration preflight failed: admin_invites claim columns do not match the supported invitation model.';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'votes'
+      and column_name in ('id','proposal_id')
+    group by table_name having count(*) = 2
+  ) then
+    raise exception 'P.P.S. permission migration preflight failed: votes does not expose the proposal reference required for safe deletion checks.';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'storage' and table_name = 'objects'
+      and column_name in ('bucket_id','name','metadata')
+    group by table_name having count(*) = 3
+  ) then
+    raise exception 'P.P.S. permission migration preflight failed: Storage object metadata/path columns do not match the supported model.';
+  end if;
+
+  if exists (
+    select 1 from public.user_roles
+    where role::text not in ('owner','coowner','admin','student')
+  ) then
+    raise exception 'P.P.S. migration blocked: user_roles contains an unknown role. Review the existing role assignments manually.';
+  end if;
+
+  if exists (
+    select 1 from public.admin_invites
+    where role::text not in ('admin','coowner')
+  ) then
+    raise exception 'P.P.S. migration blocked: admin_invites contains an unsupported or Owner invitation. Review those rows manually.';
+  end if;
+
+
+  if not exists (
+    select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'voting_proposals'
       and column_name in ('id','title','description','category','image_url','status','starts_at','ends_at','results_published','created_by')
     group by table_name having count(*) = 10
@@ -189,6 +240,10 @@ security definer
 set search_path = ''
 as $function$
 begin
+  if tg_op <> 'DELETE' and new.role::text not in ('owner','coowner','admin','student') then
+    raise exception 'Invalid platform role.';
+  end if;
+
   if tg_op = 'DELETE' then
     if old.role::text = 'owner' then
       raise exception 'The official Owner role cannot be deleted.';
