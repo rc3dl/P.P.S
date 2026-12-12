@@ -5,6 +5,7 @@ import {
   GROUP_INDEX,
   normaliseGroup,
   normaliseAcademicYear,
+  academicYearFromLegacyGroup,
   compareParticipants,
 } from "../../src/lib/participant-utils.js";
 import { can, canEditParticipant } from "../../src/lib/permissions.js";
