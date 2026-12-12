@@ -331,6 +331,7 @@ where not exists (
 
 -- The client can only submit its own pending vote; the existing one-vote unique constraint remains.
 drop policy if exists "eligible students cast a vote once" on public.votes;
+drop policy if exists "eligible students submit pending votes once" on public.votes;
 create policy "eligible students submit pending votes once"
 on public.votes for insert to authenticated
 with check (
