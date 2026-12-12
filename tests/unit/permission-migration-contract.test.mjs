@@ -16,7 +16,7 @@ test("migration defines lifecycle states and keeps historical published results 
   assert.ok(migration.includes("pps_proposals_read_ceiling_anon"));
 });
 
-test("participant updates enforce field limits and audit changed field names", () => {
+test("participant updates enforce field limits, linked email consistency and audit changed fields", () => {
   for (const item of [
     "pps_guard_participant_update",
     "pps_participants_update_ceiling",
@@ -26,11 +26,12 @@ test("participant updates enforce field limits and audit changed field names", (
     "before insert or update on public.participants",
     "Participant record identifiers are immutable.",
     "Only Owner or Co-owner may create an unlinked participant.",
+    "Participant school email must be a valid email address.",
+    "For a linked participant, change and verify the Auth email first;",
   ]) {
     assert.ok(migration.includes(item), "missing participant guard: " + item);
   }
 });
-
 test("verified registration can link only the matching unclaimed roster row", () => {
   for (const item of [
     "v_self_link boolean := false",
@@ -153,7 +154,7 @@ test("role escalation and broad policy bypass are not introduced", () => {
     "pps_options_update_ceiling",
     "pps_options_delete_ceiling",
     "pps_guard_admin_invite",
-    "AS RESTRICTIVE",
+    "as restrictive",
   ]) {
     assert.ok(migration.includes(item), "missing role boundary: " + item);
   }
