@@ -10,6 +10,7 @@ const load=(name)=>{
 const install=load("skills-install.json");
 const verify=load("skills-verification.json");
 const probes=load("skill-probes.json");
+const gateSimulation=load("gate-simulation.json");
 const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));
 const sha=process.env.GITHUB_SHA||"unknown";
 const repo=process.env.GITHUB_REPOSITORY||"rc3dl/P.P.S";
@@ -20,6 +21,7 @@ const summary={
   skills_installed:install?.skills_installed??0,skills_verified:verify?.installed_count??0,
   skills_total:verify?.total??10,probe_count:probes?.results?.length??0,
   playwright:pkg.devDependencies?.["@playwright/test"]||null,
+  real_candidate_gate_simulation:gateSimulation?.status||"not-run",
   deployment:"not performed; deploy workflow is manual and approval-gated",
   gpt6_review:"pending; GPT-6 must retrieve this artifact and inspect original skill instructions and browser evidence"
 };
@@ -33,6 +35,7 @@ const lines=[
 "- Integrity verified: "+summary.skills_verified+"/10",
 "- Node Playwright dependency: "+summary.playwright,
 "- Deployment: NOT PERFORMED",
+"- Real candidate gate simulation: "+(gateSimulation?.status||"NOT RUN")+" (synthetic approval; no Issue #1 write),",
 "- GPT-6 semantic review: PENDING","",
 "## Required reading","",
 "Read skills-install.json, skills-verification.json, skill-probes.json, and every SKILL.md below before issuing a verdict. Then retrieve the repository tree and source files at the audited commit SHA through the GitHub connector and compare the tested dist with that source. The upstream directories are included byte-for-byte under the artifact _temp/pps-skills/ directory; source commit and per-file SHA-256 records are embedded in the inventory and each SOURCE.json.","",

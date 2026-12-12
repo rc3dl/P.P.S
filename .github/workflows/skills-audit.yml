@@ -165,6 +165,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/verify_uploaded_candidate.py
 
+      - name: Simulate the approval gate with the real downloaded candidate (no Issue #1 writes)
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/simulate_real_candidate_gate.py
+
       - name: Generate the ChatGPT GPT-6 review packet
         if: always()
         run: |
