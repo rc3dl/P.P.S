@@ -177,6 +177,7 @@ jobs:
         run: npm run kge:test
 
       - name: Build the P.P.S Knowledge Graph snapshot
+        id: build_kge_snapshot
         if: success()
         run: |
           set -euo pipefail
@@ -191,7 +192,7 @@ jobs:
           npx playwright test --config tools/knowledge-graph/viewer/playwright.config.js
 
       - name: Upload independent Knowledge Graph snapshot
-        if: success()
+        if: always() && steps.build_kge_snapshot.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: pps-knowledge-graph-${{ github.run_id }}-${{ github.run_attempt }}

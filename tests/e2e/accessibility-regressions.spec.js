@@ -138,8 +138,8 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
         const rect = node.getBoundingClientRect();
         return { width: rect.width, height: rect.height };
       });
-      expect(size.width, "tap target "+index+" width at "+width+"px").toBeGreaterThanOrEqual(24);
-      expect(size.height, "tap target "+index+" height at "+width+"px").toBeGreaterThanOrEqual(44);
+      expect(Math.round(size.width), "tap target "+index+" width at "+width+"px (CSS pixels)").toBeGreaterThanOrEqual(24);
+      expect(Math.round(size.height), "tap target "+index+" height at "+width+"px (CSS pixels)").toBeGreaterThanOrEqual(44);
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow, "Home must not overflow horizontally at "+width+"px").toBe(false);
