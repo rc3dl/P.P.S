@@ -363,15 +363,15 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     };
     const loadProposals = async () => {
       const modern = await supabase.from("voting_proposals")
-        .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, reviewed_by, review_note")
+        .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, review_note")
         .order("created_at", { ascending: false });
       if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
-          /submitted_at|reviewed_at|reviewed_by|review_note/.test(String(modern.error.message || ""))) {
+          /submitted_at|reviewed_at|review_note/.test(String(modern.error.message || ""))) {
         const legacy = await supabase.from("voting_proposals")
           .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at")
           .order("created_at", { ascending: false });
         return { ...legacy, data: (legacy.data || []).map((row) => ({
-          ...row, submitted_at: null, reviewed_at: null, reviewed_by: null, review_note: null,
+          ...row, submitted_at: null, reviewed_at: null, review_note: null,
         })) };
       }
       return modern;
@@ -379,7 +379,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const baseQueries = await Promise.all([
       loadParticipants(),
       loadProposals(),
-      supabase.from("voting_options").select("id, proposal_id, label, description, sort_order, created_by, created_at").order("sort_order", { ascending: true }),
+      supabase.from("voting_options").select("id, proposal_id, label, description, sort_order").order("sort_order", { ascending: true }),
     ]);
 
     const [participantsResult, proposalsResult, optionsResult] = baseQueries;
