@@ -51,7 +51,7 @@ for (const viewport of viewports) {
     await footerNavigation.getByRole("button", { name: "Votaciones" }).click();
     const publicNavigation = page.getByRole("navigation", { name: "Navegación principal" });
     await expect(publicNavigation).toBeVisible();
-    await expect(publicNavigation.getByRole("button", { name: "Votaciones" })).toHaveAttribute("aria-current", "page");
+    await expect(publicNavigation.getByRole("button", { name: "Votaciones", exact: true })).toHaveAttribute("aria-current", "page");
 
     await publicNavigation.getByRole("button", { name: "Resultados" }).click();
     await expect(page.locator('[data-testid="results-hero"]')).toBeVisible();

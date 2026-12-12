@@ -28,7 +28,7 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   expect(parseFloat(mainFocus.outlineWidth)).toBeGreaterThanOrEqual(2);
 
   await page.keyboard.press("Tab");
-  const adminButton = page.locator(".admin-access-entry button");
+  const adminButton = page.locator(".canyon-admin-link");
   await expect(adminButton).toBeFocused();
   const adminFocus = await adminButton.evaluate((node) => ({
     opacity: Number(getComputedStyle(node).opacity) * Number(getComputedStyle(node.parentElement).opacity),
@@ -256,6 +256,7 @@ test("Student access stays reachable on the first mobile screen", async ({ page 
     await expect(accessAction).toBeVisible();
     const bounds = await accessAction.boundingBox();
     expect(bounds, "Student access action must have a layout box").not.toBeNull();
+    expect(bounds.height, "Student access action must keep a 44px touch target").toBeGreaterThanOrEqual(44);
     expect(bounds.y + bounds.height, "Student access action must fit in the first screen at " + viewport.width + "px")
       .toBeLessThanOrEqual(viewport.height);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

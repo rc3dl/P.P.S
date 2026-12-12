@@ -3932,3 +3932,16 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .canyon-pitch{margin:0!important}
   .canyon-auth-card{justify-self:stretch;align-self:start}
 }
+
+
+/* Keep primary student controls at the project's 44px touch baseline. */
+@media(max-width:600px){
+  .canyon-auth-card .canyon-google,
+  .canyon-auth-card .canyon-email-submit{min-height:44px}
+  .canyon-auth-card input{height:44px}
+}
+@media(max-width:370px){
+  .canyon-auth-card .canyon-google,
+  .canyon-auth-card .canyon-email-submit{min-height:44px}
+  .canyon-auth-card input{height:44px}
+}
