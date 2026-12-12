@@ -1,0 +1,79 @@
+import {test,expect} from "@playwright/test";
+import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
+
+const ownerId="00000000-0000-4000-8000-000000000901";
+const participant={
+ id:"00000000-0000-4000-8000-000000000501",
+ user_id:"00000000-0000-4000-8000-000000000601",
+ email:"estudiante-fixture@example.test",
+ first_name:"Estudiante",second_name:"Prueba",last_name:"Sintético",second_last_name:"",
+ group_name:"12° A",is_active:true,created_at:"2026-01-04T12:00:00Z"
+};
+const proposal={
+ id:"00000000-0000-4000-8000-000000000701",
+ title:"Fixture · propuesta de panel",description:"No representa datos reales.",
+ category:"prenda",image_url:null,status:"open",
+ starts_at:"2026-01-01T00:00:00Z",ends_at:"2027-01-01T00:00:00Z",
+ results_published:false,created_by:ownerId,
+ created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-04T12:00:00Z"
+};
+
+test("owner dashboard loads synthetic data and keeps the edit modal keyboard-safe",async({page})=>{
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{
+   participants:[participant],proposals:[proposal],
+   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0}],
+   votes:[],tallies:[],invites:[],
+   roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
+  }
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toBeVisible();
+ await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
+ await expect(nav.getByRole("button",{name:/^Actividad\s+Historial de cambios$/})).toBeVisible();
+ await nav.getByRole("button",{name:"Participantes"}).click();
+ await expect(page.getByRole("heading",{name:"Participantes",exact:true,level:1})).toBeVisible();
+ await expect(page.getByText("estudiante-fixture@example.test")).toBeVisible();
+ const edit=page.locator('button[title="Editar participante"]').first();
+ await expect(edit).toBeVisible();
+ await edit.click();
+ const dialog=page.getByRole("dialog",{name:"Modificar participante"});
+ await expect(dialog).toBeVisible();
+ const close=dialog.locator("[data-modal-initial-focus]");
+ await expect(close).toBeFocused();
+ await page.keyboard.press("Shift+Tab");
+ await expect(dialog.locator("button").last()).toBeFocused();
+ await page.keyboard.press("Escape");
+ await expect(dialog).toHaveCount(0);
+ await expect(edit).toBeFocused();
+ expect(pageErrors).toEqual([]);
+ expect(mock.requests.length).toBeGreaterThan(0);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+ expect(mock.requests.some(request=>request.path==="/rest/v1/admin_audit_log")).toBe(true);
+});
+
+test("co-owner can access invitations but not owner-only review or audit modules",async({page})=>{
+ const mock=await mockSupabase(page,{role:"coowner",userId:ownerId});
+ await seedSupabaseSession(page,{userId:ownerId,email:"coowner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
+ await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toHaveCount(0);
+ await expect(nav.getByRole("button",{name:/^Actividad\s+Historial de cambios$/})).toHaveCount(0);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+test("student session cannot enter the administration dashboard",async({page})=>{
+ const mock=await mockSupabase(page,{role:"student",userId:ownerId});
+ await seedSupabaseSession(page,{userId:ownerId,email:"student@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:/Cuenta sin permisos/})).toBeVisible({timeout:15000});
+ await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
