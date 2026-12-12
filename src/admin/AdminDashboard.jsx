@@ -660,6 +660,24 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { notify("success", "Invitación cancelada."); refreshAll(true); }
   };
 
+  const changeVoteOption = async (vote, optionId) => {
+    if (!isOwner || !optionId || optionId === vote.option_id) return;
+    const nextOption = data.options.find((option) => option.id === optionId);
+    if (!nextOption || nextOption.proposal_id !== vote.proposal_id) {
+      notify("error", "La opción seleccionada no pertenece a esta votación.");
+      return;
+    }
+    if (!window.confirm("¿Corregir el voto y cambiarlo a «" + nextOption.label + "»? El cambio quedará registrado en la auditoría.")) {
+      refreshAll(true);
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("votes").update({ option_id: optionId }).eq("id", vote.id);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Voto corregido y recuento actualizado."); refreshAll(true); }
+  };
+
   const deleteVote = async (vote) => {
     if (!isOwner || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
     setBusy(true);
@@ -870,7 +888,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               const participant = data.participants.find((row) => row.user_id === vote.user_id);
               const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
               const option = data.options.find((row) => row.id === vote.option_id);
-              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td>{proposal?.title || "Propuesta eliminada"}</td><td>{option?.label || "Opción eliminada"}</td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
+              return <tr key={vote.id}><td><div className="pps-person-cell"><strong>{participant ? participant.first_name + " " + participant.last_name : "Cuenta validada"}</strong><small>{participant?.email || "Registro vinculado"}</small></div></td><td>{proposal?.title || "Propuesta eliminada"}</td><td><select className="pps-vote-option-select" aria-label="Corregir opción del voto" value={vote.option_id} onChange={(event) => changeVoteOption(vote, event.target.value)} disabled={busy}>{data.options.filter((candidate) => candidate.proposal_id === vote.proposal_id).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.label}</option>)}{!option && <option value={vote.option_id}>Opción eliminada</option>}</select></td><td>{dateLabel(vote.created_at, true)}</td><td><button className="pps-icon-button" type="button" title="Anular voto" onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button></td></tr>;
             })}
             {!data.votes.length && <tr><td colSpan="5"><EmptyPanel title="Sin votos registrados" text="Los votos aparecerán aquí en cuanto empiece una votación."/></td></tr>}
           </tbody></table></div>
