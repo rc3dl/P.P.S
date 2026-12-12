@@ -3,6 +3,22 @@ import { useEffect, useRef, useState } from "react";
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
+// Política de permisos: co-dueños y administradores pueden añadir propuestas;
+// solo el dueño puede modificar la configuración general y controlar votaciones.
+export const ROLE_PERMISSIONS = Object.freeze({
+  owner: Object.freeze([
+    "participants:create", "participants:manage",
+    "admins:create", "proposals:create", "proposals:manage",
+    "voting:manage", "results:manage", "platform:manage"
+  ]),
+  coowner: Object.freeze([
+    "participants:create", "admins:create", "proposals:create"
+  ]),
+  admin: Object.freeze([
+    "participants:create", "proposals:create"
+  ])
+});
+
 function Icon({ name, size = 18 }) {
   const common = {
     width: size,
@@ -429,6 +445,7 @@ function Home({ onLogin, onNavigate }) {
   };
 
   return (
+    <>
     <section className="hero canyon-hero">
       <AnimatedBackdrop />
 
@@ -504,6 +521,46 @@ function Home({ onLogin, onNavigate }) {
         </form>
       </div>
     </section>
+
+    <section className="public-purpose-section" aria-labelledby="purpose-title">
+      <div className="public-purpose-shell">
+        <div className="public-purpose-heading">
+          <span className="public-purpose-kicker">P.P.S. · PROMOCIÓN 2027</span>
+          <h2 id="purpose-title">Un espacio para <em>decidir en comunidad.</em></h2>
+          <p>Esta plataforma reúne las propuestas y votaciones de la Promoción 2027 del Pedro Pablo Sánchez. Su propósito es que los estudiantes puedan informarse, participar y conocer los resultados de las decisiones que construyen como generación.</p>
+        </div>
+
+        <div className="public-purpose-grid">
+          <article className="public-purpose-card">
+            <span className="public-purpose-card-index">01 / PROPUESTAS</span>
+            <span className="public-purpose-card-icon"><Icon name="vote" size={22} /></span>
+            <h3>Ideas sobre la mesa.</h3>
+            <p>El equipo autorizado reúne y añade las propuestas que podrán ser consideradas por la promoción.</p>
+          </article>
+          <article className="public-purpose-card">
+            <span className="public-purpose-card-index">02 / PARTICIPACIÓN</span>
+            <span className="public-purpose-card-icon"><Icon name="users" size={22} /></span>
+            <h3>Una voz por estudiante.</h3>
+            <p>Los estudiantes podrán conocer las opciones y participar en las votaciones habilitadas mediante su identificación escolar.</p>
+          </article>
+          <article className="public-purpose-card">
+            <span className="public-purpose-card-index">03 / TRANSPARENCIA</span>
+            <span className="public-purpose-card-icon"><Icon name="chart" size={22} /></span>
+            <h3>Resultados a la vista.</h3>
+            <p>Cuando se publiquen, los resultados estarán disponibles para que toda la comunidad pueda consultarlos.</p>
+          </article>
+        </div>
+
+        <div className="public-purpose-actions">
+          <p><strong>Participar también es construir nuestra promoción.</strong><span>Infórmate, conoce las propuestas y mantente al tanto de cada votación.</span></p>
+          <div className="public-purpose-links">
+            <button type="button" onClick={() => onNavigate("votaciones")}>Ver votaciones <Icon name="arrow" size={15} /></button>
+            <button type="button" onClick={() => onNavigate("resultados")}>Consultar resultados</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </>
   );
 }
 
@@ -542,7 +599,7 @@ function ResultsPage() {
 
 function AdminPage({ onLogin, onNavigate }) {
   return (
-    <section className="inner-page section-wrap admin-page">
+    <section className="inner-page section-wrap admin-page admin-gateway">
       <div className="admin-page-topline">
         <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}>
           <Icon name="arrow" size={15} /> Volver al inicio
@@ -550,147 +607,30 @@ function AdminPage({ onLogin, onNavigate }) {
         <span className="admin-reference">P.P.S. <i /> PROMOCIÓN 2027</span>
       </div>
 
-      <div className="admin-hero-layout">
-        <div className="admin-intro">
-          <span className="admin-overline"><i /> PLATAFORMA DE PARTICIPACIÓN</span>
-          <h1>Administración<br /><em>de la promoción.</em></h1>
-          <p>Un espacio reservado para organizar las votaciones, mantener los datos de la generación y supervisar la participación.</p>
-          <div className="admin-intro-foot">
-            <span>01</span>
-            <i />
-            <small>GESTIÓN · TRANSPARENCIA · CONTROL</small>
-          </div>
+      <div className="admin-gateway-content">
+        <div className="admin-gateway-heading">
+          <span className="admin-overline"><i /> ÁREA PRIVADA</span>
+          <h1>Acceso <em>administrativo.</em></h1>
+          <p>Esta sección está reservada para las cuentas autorizadas de la plataforma.</p>
         </div>
 
-        <div className="admin-access admin-login-card">
+        <div className="admin-access admin-login-card admin-gateway-card">
           <div className="admin-lock"><Icon name="lock" size={25} /></div>
           <div className="admin-login-copy">
-            <span className="admin-access-kicker">ACCESO PRIVADO</span>
-            <h2>Solo personal<br /><em>autorizado.</em></h2>
-            <p>Entra con tu cuenta de Google. El sistema verificará que tu correo tenga permisos de administración.</p>
+            <span className="admin-access-kicker">INICIO DE SESIÓN</span>
+            <h2>Identifícate para<br /><em>continuar.</em></h2>
+            <p>Utiliza la cuenta de Google autorizada para acceder al área de administración.</p>
             <button className="button button-dark" onClick={onLogin}>
               Continuar con Google <Icon name="arrow" size={15} />
             </button>
           </div>
           <div className="admin-login-foot">
             <Icon name="shield" size={14} />
-            <span>Los módulos se habilitarán al conectar la autenticación y validar los permisos.</span>
+            <span>El acceso se habilitará al conectar la autenticación y validar las cuentas autorizadas.</span>
           </div>
-        </div>
-      </div>
-
-      <div className="admin-section-heading">
-        <span>01 / JERARQUÍA DE ACCESO</span>
-        <h2>Tres niveles. Cada uno con su responsabilidad.</h2>
-        <p>El control de la plataforma pertenece al dueño. El resto de las cuentas tiene permisos específicos y limitados.</p>
-      </div>
-
-      <div className="admin-role-hierarchy">
-        <article className="admin-role-card is-owner">
-          <div className="admin-role-card-top">
-            <span className="admin-role-index">NIVEL 01 · MÁXIMA AUTORIDAD</span>
-            <span className="admin-role-badge"><Icon name="crown" size={13} /> DUEÑO</span>
-          </div>
-          <div className="admin-role-card-main">
-            <span className="admin-role-emblem"><Icon name="shield" size={25} /></span>
-            <div>
-              <h3>Dueño <em>/ Superadministrador</em></h3>
-              <p>Es la única cuenta con control total sobre toda la información y la configuración de la plataforma.</p>
-            </div>
-          </div>
-          <div className="admin-role-capabilities">
-            <span>Control de participantes</span>
-            <span>Votaciones y opciones</span>
-            <span>Resultados e información</span>
-            <span>Permisos y cuentas</span>
-          </div>
-        </article>
-
-        <div className="admin-role-branches">
-          <article className="admin-role-card is-coowner">
-            <div className="admin-role-card-top">
-              <span className="admin-role-index">NIVEL 02</span>
-              <span className="admin-role-badge">CO-DUEÑO</span>
-            </div>
-            <span className="admin-role-emblem"><Icon name="user-check" size={22} /></span>
-            <h3>Co-dueño</h3>
-            <p>Tiene los permisos de un administrador y, además, puede añadir nuevas cuentas de administrador.</p>
-            <div className="admin-role-capabilities">
-              <span>Añadir participantes</span>
-              <span>Añadir administradores</span>
-            </div>
-            <small>No tiene control total ni puede modificar la información existente.</small>
-          </article>
-
-          <article className="admin-role-card is-admin">
-            <div className="admin-role-card-top">
-              <span className="admin-role-index">NIVEL 03</span>
-              <span className="admin-role-badge">ADMINISTRADOR</span>
-            </div>
-            <span className="admin-role-emblem"><Icon name="user-plus" size={22} /></span>
-            <h3>Administrador</h3>
-            <p>Su función es añadir nuevos participantes a la lista de la promoción.</p>
-            <div className="admin-role-capabilities">
-              <span>Añadir participantes</span>
-            </div>
-            <small>No puede editar ni eliminar registros, cambiar votaciones, consultar controles generales ni añadir otros administradores.</small>
-          </article>
-        </div>
-      </div>
-
-      <div className="admin-permissions-panel">
-        <div className="admin-permissions-heading">
-          <span>02 / MATRIZ DE PERMISOS</span>
-          <h2>El alcance de cada cuenta.</h2>
-          <p>Solo el dueño puede intervenir en toda la información. Los permisos de apoyo no permiten modificar datos existentes.</p>
-        </div>
-        <div className="admin-permission-table-wrap">
-          <table className="admin-permission-table">
-            <thead>
-              <tr>
-                <th>Acción</th>
-                <th>Dueño</th>
-                <th>Co-dueño</th>
-                <th>Admin</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>Añadir participantes</th>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-              </tr>
-              <tr>
-                <th>Añadir administradores</th>
-                <td><Icon name="check" size={16} /></td>
-                <td><Icon name="check" size={16} /></td>
-                <td><span className="admin-permission-no">—</span></td>
-              </tr>
-              <tr>
-                <th>Editar o eliminar información</th>
-                <td><Icon name="check" size={16} /></td>
-                <td><span className="admin-permission-no">—</span></td>
-                <td><span className="admin-permission-no">—</span></td>
-              </tr>
-              <tr>
-                <th>Controlar votaciones y resultados</th>
-                <td><Icon name="check" size={16} /></td>
-                <td><span className="admin-permission-no">—</span></td>
-                <td><span className="admin-permission-no">—</span></td>
-              </tr>
-              <tr>
-                <th>Control total de la plataforma</th>
-                <td><Icon name="check" size={16} /></td>
-                <td><span className="admin-permission-no">—</span></td>
-                <td><span className="admin-permission-no">—</span></td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
   );
 }
-
 export default App;
