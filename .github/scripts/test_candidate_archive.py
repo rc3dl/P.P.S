@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import io
+import json
 import stat
 import urllib.error
 from email.message import Message
@@ -245,6 +246,36 @@ class CandidateArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit,"real directory"):
             candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,self.manifest_sha,file_target)
         self.assertEqual(file_target.read_text(encoding="utf-8"),"keep")
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
+
+
+    def test_candidate_archive_rejects_wrong_producer_job_id(self):
+        source={
+            "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":self.run_id,
+            "job_id":77,"job_name":"app-quality","run_attempt":1,
+            "artifact_id":88,"artifact_name":"pps-app-dist-54-attempt-1",
+            "artifact_digest":"sha256:"+"e"*64
+        }
+        data={
+            "schema":2,"commit_sha":self.sha,"run_id":self.run_id,"run_number":54,
+            "run_attempt":self.run_attempt,
+            "producer":{"job_id":123,"job_name":"candidate-validation","run_attempt":self.run_attempt,"suite":"full"},
+            "source_app_build":source,"generated_at":"2026-12-12T18:00:00Z",
+            "files":{rel:{"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"bytes":path.stat().st_size}
+                     for path in self.dist.rglob("*") if path.is_file() and path.name!=manifest.MANIFEST}
+        }
+        (self.dist/manifest.MANIFEST).write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
+        self.manifest_sha=manifest.digest(self.dist/manifest.MANIFEST)
+        self.write_zip(self.archive,self.dist)
+        self.artifact_digest="sha256:"+candidate.sha256(self.archive)
+        with self.assertRaisesRegex(SystemExit,"producer job ID mismatch"):
+            candidate.verify_archive(
+                self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,
+                self.manifest_sha,self.destination,producer_job_id=999,
+                producer_job_name="candidate-validation",suite="full",source_app_build=source,require_schema2=True
+            )
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
