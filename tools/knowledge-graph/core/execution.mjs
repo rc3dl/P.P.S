@@ -222,13 +222,13 @@ export class ExecutionEngine {
     if(plan.planId!==hash(payloadOf(plan))) throw new Error("Execution plan integrity check failed");
     const ordered=topologicalSteps(plan.steps),results=new Map(),outputs=[];
     for(const step of ordered) {
-      if(step.status!=="ready") {
-        const output={id:step.id,tool:step.tool,status:"blocked",reason:step.blockedReasons?.join("; ")||"Plan step is not ready.",support:step.support};
-        results.set(step.id,output);outputs.push(output);continue;
-      }
       const failedDependency=step.dependsOn.find(id=>results.get(id)?.status!=="completed");
       if(failedDependency) {
         const output={id:step.id,tool:step.tool,status:"skipped",reason:"Prerequisite step did not complete: "+failedDependency,support:step.support};
+        results.set(step.id,output);outputs.push(output);continue;
+      }
+      if(step.status!=="ready") {
+        const output={id:step.id,tool:step.tool,status:"blocked",reason:step.blockedReasons?.join("; ")||"Plan step is not ready.",support:step.support};
         results.set(step.id,output);outputs.push(output);continue;
       }
       const tool=this.registry.get(step.tool);

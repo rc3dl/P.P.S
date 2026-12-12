@@ -84,8 +84,9 @@ test("Mermaid export uses collision-resistant IDs and encodes label control char
  const second=builder.addNode({type:"component",key:"src/two.js",name:"Quoted \"name\"\n#"});
  builder.addEdge({from:first.id,to:second.id,type:"depends_on"});
  const output=toMermaid(graph);
- const ids=[...output.matchAll(/^\\s+(n[a-f0-9]{16})\\[/gm)].map(match=>match[1]);
+ const ids=output.split("\\n").filter(line=>line.startsWith("  n")&&line.includes('[\\"')).map(line=>line.trim().slice(0,line.indexOf("[")));
  assert.equal(ids.length,2);
+ assert.ok(ids.every(id=>/^n[a-f0-9]{16}$/.test(id)));
  assert.equal(new Set(ids).size,2);
  assert.ok(output.includes("#93;"));
  assert.ok(output.includes("#91;"));
