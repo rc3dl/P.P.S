@@ -51,3 +51,8 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 The run #305 Skills probe recorded visual issues rather than failing the workflow. The follow-up changes unify the main CTA treatment, integrate the administration route into the primary navigation instead of leaving it as a detached header action (the footer route remains available), prevent the brand monogram badge from colliding with its letter, clarify the hero headline as a two-line student-voting proposition, add a persistent form status hint and strengthen keyboard focus visibility. A mobile navigation regression test now checks the 390px layout and document overflow.
 
 The Skills suite also reports generic structural heuristics (full-screen section rhythm, root wrapper and footer nesting) that are not accepted blindly where they conflict with the actual single-page application structure. Those checks remain visible for human review; the product should not be distorted to satisfy arbitrary geometry at the expense of a compact, usable landing page.
+
+
+## Student-only vote authorization migration contract
+
+The migration `20261212230000_require_student_role_for_voting.sql` now has a CI static contract suite at `.github/scripts/test_student_vote_role_migration.py`. It checks the exact function signature, hardened execution context, Student role, active participant, open proposal/option/time window, grants, non-destructive scope and matching SQL database assertion. Passing this suite verifies the migration source shape only. The live SQL contract and positive/negative RLS/RPC behaviour still require the isolated P.P.S. Preview database; production remains read-only.
