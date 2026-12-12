@@ -450,11 +450,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
   const exportParticipants = () => downloadCsv("pps-participantes.csv",
-    ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
-    data.participants.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.is_active ? "Activo" : "Inactivo", row.user_id ? "Sí" : "No", dateLabel(row.created_at, true)]));
-  const exportRequests = () => downloadCsv("pps-solicitudes.csv",
-    ["Nombre", "Apellido", "Correo", "Grupo", "Estado", "Fecha de solicitud", "Fecha de revisión"],
-    data.requests.map((row) => [row.first_name, row.last_name, row.email, row.group_name, row.status, dateLabel(row.created_at, true), dateLabel(row.reviewed_at, true)]));
+    ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
+    data.participants.map((row) => [
+      row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
+      row.email, row.group_name, row.is_active ? "Activo" : "Inactivo",
+      row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),
+    ]));
   const exportProposals = () => downloadCsv("pps-propuestas.csv",
     ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
     data.proposals.map((proposal) => [
@@ -463,7 +464,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       proposal.description,
       proposal.image_url || "",
       proposal.status,
-      data.votes.filter((vote) => vote.proposal_id === proposal.id).length,
+      data.votes.filter((vote) => vote.proposal_id === proposal.id && vote.status === "approved").length,
       dateLabel(proposal.starts_at, true),
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
@@ -471,20 +472,26 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const exportVotes = () => {
     if (!isOwner) return;
     const participantsByUser = new Map(data.participants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
-    const optionsById = new Map(data.options.map((row) => [row.id, row]));
     const proposalsById = new Map(data.proposals.map((row) => [row.id, row]));
-    downloadCsv("pps-votos-y-resultados.csv",
-      ["Categoría", "Propuesta individual", "Nombre", "Apellido", "Correo", "Grupo", "Fecha del voto"],
+    downloadCsv("pps-votos-y-revision.csv",
+      ["Categoría", "Propuesta", "Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado del voto", "Comentario", "Fecha del voto", "Fecha de revisión"],
       data.votes.map((vote) => {
         const participant = participantsByUser.get(vote.user_id) || {};
         const proposal = proposalsById.get(vote.proposal_id) || {};
-        return [proposal.category || "libre", proposal.title || "", participant.first_name || "", participant.last_name || "", participant.email || "", participant.group_name || "", dateLabel(vote.created_at, true)];
+        return [
+          proposal.category || "libre", proposal.title || "",
+          participant.first_name || "", participant.second_name || "",
+          participant.last_name || "", participant.second_last_name || "",
+          participant.email || "", participant.group_name || "",
+          vote.status || "pending", vote.comment || "",
+          dateLabel(vote.created_at, true), dateLabel(vote.reviewed_at, true),
+        ];
       }));
   };
   const exportResults = () => {
     if (!isOwner) return;
     const rows = data.proposals.map((proposal) => {
-      const total = data.votes.filter((vote) => vote.proposal_id === proposal.id).length;
+      const total = data.votes.filter((vote) => vote.proposal_id === proposal.id && vote.status === "approved").length;
       return [
         proposal.category || "libre",
         proposal.title,
@@ -499,17 +506,21 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const addParticipant = async (event) => {
     event.preventDefault();
-    if (!participantDraft.first_name.trim() || !participantDraft.last_name.trim() ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participantDraft.email.trim()) || !participantDraft.group_name.trim()) {
-      notify("error", "Completa nombre, apellido, un correo válido y grupo.");
+    const names = [participantDraft.first_name, participantDraft.second_name, participantDraft.last_name, participantDraft.second_last_name];
+    if (names.some((value) => !value.trim()) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participantDraft.email.trim()) ||
+        !GROUP_SET.has(participantDraft.group_name)) {
+      notify("error", "Completa los cuatro campos de nombre y apellido, un correo válido y selecciona un grupo.");
       return;
     }
     setBusy(true);
     const { error } = await supabase.from("participants").insert({
       first_name: participantDraft.first_name.trim(),
+      second_name: participantDraft.second_name.trim(),
       last_name: participantDraft.last_name.trim(),
+      second_last_name: participantDraft.second_last_name.trim(),
       email: participantDraft.email.trim().toLowerCase(),
-      group_name: participantDraft.group_name.trim().toUpperCase(),
+      group_name: participantDraft.group_name,
       is_active: true,
       user_id: null,
       created_by: authUser.id,
@@ -517,7 +528,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     setBusy(false);
     if (error) notify("error", error.message);
     else {
-      setParticipantDraft({ first_name: "", last_name: "", email: "", group_name: "" });
+      setParticipantDraft({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", group_name: "" });
       notify("success", "Participante añadido correctamente.");
       refreshAll(true);
     }
@@ -535,7 +546,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     try {
       const source = await file.text();
       const parsed = parseParticipantCsv(source);
-      if (!parsed.length) throw new Error("No se encontraron filas completas. Revisa nombre, apellido, correo y grupo.");
       const rows = parsed.map((row) => ({ ...row, is_active: true, user_id: null, created_by: authUser.id }));
       const { error } = await supabase.from("participants").insert(rows);
       if (error) throw error;
@@ -554,9 +564,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     setBusy(true);
     const { error } = await supabase.from("participants").update({
       first_name: participantEditor.first_name.trim(),
+      second_name: (participantEditor.second_name || "").trim() || null,
       last_name: participantEditor.last_name.trim(),
+      second_last_name: (participantEditor.second_last_name || "").trim() || null,
       email: participantEditor.email.trim().toLowerCase(),
-      group_name: participantEditor.group_name.trim().toUpperCase(),
+      group_name: participantEditor.group_name,
       is_active: participantEditor.is_active,
     }).eq("id", participantEditor.id);
     setBusy(false);
