@@ -27,6 +27,17 @@ test("participant updates have database-side field guards and audit evidence", (
   assert.match(migration, /Only Owner or Co-owner may create an unlinked participant/);
 });
 
+test("verified registration can link only the matching unclaimed roster row", () => {
+  assert.match(migration, /v_self_link boolean := false/);
+  assert.match(migration, /old\.user_id is not null/);
+  assert.match(migration, /new\.user_id is distinct from auth\.uid\(\)/);
+  assert.match(migration, /u\.email_confirmed_at is not null/);
+  assert.match(migration, /old\.email/);
+  assert.match(migration, /only link the account and fill empty name fields/);
+  assert.match(migration, /cannot overwrite an existing first name while claiming a roster row/);
+  assert.match(migration, /The authentication-to-participant link cannot be changed here/);
+});
+
 test("proposal creation and state changes use restricted RPCs", () => {
   for (const rpc of [
     "create_proposal_with_option",
