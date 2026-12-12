@@ -24,7 +24,7 @@ test("local API lists tools and plans/executes read-only queries with graph prov
  const tools=await toolsResponse.json();
  assert.equal(tools.policy,"read-only-queries-only");
  assert.ok(tools.tools.some(tool=>tool.id==="graph.node"&&tool.mode==="read-only"));
- const planResponse=await fetch(base+"api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({steps:[{id:"inspect",tool:"graph.node",input:{id:node.id}}]})});
+ const planResponse=await fetch(base+"api/plan",{method:"POST",headers:{"Content-Type":"application/json; charset=utf-8"},body:JSON.stringify({steps:[{id:"inspect",tool:"graph.node",input:{id:node.id}}]})});
  assert.equal(planResponse.status,200);
  const plan=await planResponse.json();
  assert.equal(plan.steps[0].status,"ready");

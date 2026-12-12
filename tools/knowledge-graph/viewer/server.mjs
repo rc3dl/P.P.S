@@ -52,7 +52,7 @@ export async function startViewerServer({graphPath,outDir,port=4174,host="127.0.
         }
         if(!["/api/plan","/api/execute"].includes(pathname)){json(res,404,{error:"API route not found."});return;}
         if(req.method!=="POST"){json(res,405,{error:"Method not allowed."});return;}
-        if(!/^application\\/json(?:\\s*;|$)/i.test(String(req.headers["content-type"]||""))){
+        if(!/^application\/json(?:\s*;|$)/i.test(String(req.headers["content-type"]||""))){
           json(res,415,{error:"Content-Type must be application/json."});return;
         }
         const body=await readJsonBody(req),graph=await loadGraph(graphPath),engine=new ExecutionEngine(graph);
