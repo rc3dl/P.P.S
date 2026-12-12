@@ -17,7 +17,7 @@ export const ppsAdapter={
     const {root,builder,project}=context;
     const scan=await discoverFiles(root);
     const projectNode=builder.addNode({type:"project",key:project,name:"P.P.S",description:"Student voting and participation platform repository",state:"observed",source:{path:"",adapter:"pps",rule:"project-adapter"},metadata:{adapter:"pps"}});
-    const repo=builder.addNode({type:"repository",key:context.repository||"rc3dl/P.P.S",name:context.repository||"rc3dl/P.P.P.S",state:"observed",source:{path:".git",adapter:"pps",rule:"repository-config"}});
+    const repo=builder.addNode({type:"repository",key:context.repository||"rc3dl/P.P.S",name:context.repository||"rc3dl/P.P.S",state:"observed",source:{path:".git",adapter:"pps",rule:"repository-config"}});
     builder.addEdge({from:projectNode.id,to:repo.id,type:"contains",source:{path:".",adapter:"pps",rule:"project-repository"}});
     const lookup=new Map(),filesByPath=new Map(scan.files.map(f=>[f.path,f]));
     const directories=new Set();
