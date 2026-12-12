@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -44,6 +45,10 @@ def sha(file):
 def safe_path(name):
     if not isinstance(name,str) or not name or "\\" in name or "\x00" in name:
         raise ValueError("unsafe artifact ZIP path")
+    # PurePosixPath accepts Windows drive prefixes as ordinary path components;
+    # reject them explicitly so an archive cannot smuggle an absolute Windows path.
+    if re.match(r"^[A-Za-z]:",name):
+        raise ValueError("Windows drive-qualified artifact ZIP path rejected")
     relative=PurePosixPath(name)
     if relative.is_absolute() or any(part in ("",".","..") for part in relative.parts):
         raise ValueError("artifact ZIP path traversal")

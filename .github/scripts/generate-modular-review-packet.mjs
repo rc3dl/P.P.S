@@ -4,7 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
-function sha(file){return createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
+function fileSha256(file){return createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
 function readJson(file,fallback=null){try{return JSON.parse(fs.readFileSync(file,"utf8"));}catch{return fallback;}}
 function writeJson(file,value){
  fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -199,7 +199,7 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
    const st=fs.lstatSync(full);
    if(st.isSymbolicLink())throw new Error("Symlink in final review packet: "+rel);
    if(st.isDirectory())walk(full,rel);
-   else if(st.isFile()&&rel!=="gpt6-review-manifest.json")inventory.push({path:rel,bytes:st.size,sha256:sha(full)});
+   else if(st.isFile()&&rel!=="gpt6-review-manifest.json")inventory.push({path:rel,bytes:st.size,sha256:fileSha256(full)});
    else throw new Error("Non-regular file in final review packet: "+rel);
   }
  }
@@ -208,8 +208,8 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
   schema:2,repository,commit_sha:sha,run_id:runId,run_number:runNumber,run_attempt:attempt,
   generated_at:new Date().toISOString(),suite,diagnostic_only:suite!=="full",
   complete_audit:index.complete_audit===true,candidate_eligible:index.candidate_eligible===true,
-  audit_evidence_index_sha256:fs.existsSync(indexPath)?sha(indexPath):null,
-  packet_sha256:sha(packetPath),files:inventory,
+  audit_evidence_index_sha256:fs.existsSync(indexPath)?fileSha256(indexPath):null,
+  packet_sha256:fileSha256(packetPath),files:inventory,
   collection_status:collectionError?"partial":"complete",collection_error:collectionError,
   producer_attempts:Object.fromEntries(Object.entries(index.jobs||{}).map(([name,job])=>[name,{
    job_id:job.job_id??null,run_attempt:job.run_attempt??null,conclusion:job.conclusion??"missing"

@@ -21,7 +21,7 @@ class VerifiedRoleArtifactTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_rejects_unsafe_archive_paths(self):
-        for value in ("../outside","/absolute","C:/absolute","folder\\\\escape","folder/../outside",""):
+        for value in ("../outside","/absolute","C:/absolute","C:relative","C:\\\\absolute","folder\\\\escape","folder/../outside",""):
             with self.subTest(value=value),self.assertRaises(ValueError):
                 module.safe_path(value)
         self.assertEqual(module.safe_path("dist/index.html").as_posix(),"dist/index.html")

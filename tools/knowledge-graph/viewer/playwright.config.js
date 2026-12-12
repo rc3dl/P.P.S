@@ -14,5 +14,5 @@ export default defineConfig({
   outputDir:path.join(root,"test-results/kge-explorer"),
   use:{baseURL:"http://127.0.0.1:4174",trace:"retain-on-failure",screenshot:"only-on-failure",viewport:{width:1440,height:900}},
   projects:[{name:"chromium",use:{...devices["Desktop Chrome"],browserName:"chromium"}}],
-  webServer:{command:"npx vite --config tools/knowledge-graph/viewer/vite.config.js --host 127.0.0.1 --port 4174 --strictPort",url:"http://127.0.0.1:4174",reuseExistingServer:!process.env.CI,timeout:30_000,env:{KGE_OUT:graphOutput,KGE_GRAPH:graphSnapshot}}
+  webServer:{command:"npx vite --config vite.config.js --host 127.0.0.1 --port 4174 --strictPort",url:"http://127.0.0.1:4174",reuseExistingServer:!process.env.CI,timeout:30_000,env:{KGE_OUT:graphOutput,KGE_GRAPH:graphSnapshot}}
 });
