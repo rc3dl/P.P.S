@@ -71,6 +71,9 @@ execSkill("design-taste-frontend","layout-check","node",[
   "--sizes","1440x900,390x844",
   "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
 ],{timeout:240000,findingCodes:[1]});
+execSkill("design-taste-frontend","layout-adapter","node",[
+  path.join(path.resolve(".github/scripts"),"taste-layout-adapter.mjs")
+],{timeout:180000,findingCodes:[1]});
 
 const uupm = path.join(skillsRoot,"ui-ux-pro-max");
 execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],{timeout:90000});
