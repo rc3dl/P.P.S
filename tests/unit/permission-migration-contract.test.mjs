@@ -10,7 +10,7 @@ const migration = await readFile(migrationPath, "utf8");
 
 test("migration defines a review lifecycle without removing historical public results", () => {
   for (const state of ["draft", "pending_review", "open", "closed", "rejected"]) {
-    assert.match(migration, new RegExp(`'${state}'`));
+    assert.match(migration, new RegExp(\`'\${state}'\`));
   }
   assert.match(migration, /results_published\s*=\s*true/);
   assert.match(migration, /pps_proposals_read_ceiling_anon/);
@@ -34,11 +34,11 @@ test("proposal creation and state changes use restricted RPCs", () => {
     "review_proposal",
     "set_proposal_status",
   ]) {
-    assert.match(migration, new RegExp(`function public\\.${rpc}\\b`));
+    assert.match(migration, new RegExp(\`function public\\.\${rpc}\\b\`));
   }
   assert.match(migration, /voting_options_one_per_proposal_uidx/);
   assert.match(migration, /Only Owner may review proposals/);
-  assert.match(migration, /p_image_path !~ \('^proposals\//);
+  assert.ok(migration.includes("p_image_path !~ ('^proposals/"));
   assert.match(migration, /return v_proposal;\s*end;\s*\$function\$;/);
   assert.match(migration, /revoke all on function public\.create_proposal_with_option[^;]+from public, anon;/);
   assert.match(migration, /grant execute on function public\.create_proposal_with_option[^;]+to authenticated;/);
@@ -65,7 +65,7 @@ test("Storage writes are restricted to validated proposal images in the caller's
   assert.match(migration, /image\/png/);
   assert.match(migration, /image\/webp/);
   assert.match(migration, /5242880/);
-  assert.match(migration, /name ~ \('\^proposals\//);
+  assert.ok(migration.includes("name ~ ('^proposals/"));
   assert.match(migration, /proposal_images_anon_insert_deny/);
   assert.match(migration, /proposal_images_anon_update_deny/);
   assert.match(migration, /proposal_images_anon_delete_deny/);
