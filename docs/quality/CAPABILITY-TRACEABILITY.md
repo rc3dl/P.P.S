@@ -88,3 +88,8 @@ Run #315 completed successfully. The Skills probe now reports 15 FAIL / 15 WARN,
 ## Tablet viewport coverage — run #316
 
 Run #316 passed the complete audit and retained 15 structural-only FAIL / 15 WARN, with zero mobile FAIL. The layout adapter now uses an explicit desktop 1440px, tablet 768px and mobile 390px matrix. A Chromium regression test checks tablet navigation, no horizontal overflow, and vertical separation of the hero copy and student access card.
+
+
+## Tablet layout correction — run #317
+
+The new 768px probe identified six real tablet-only issues: the stacked hero copy was left-aligned instead of centered, the footerline labels were spread across the row, the three public entry cards used a two-column grid with a stretched final card, and the hub section margin did not match the page grid. The follow-up aligns the stacked hero and card, centers the footerline, uses a balanced three-card tablet grid, and aligns section gutters to 5vw. The layout adapter now also captures 768px.

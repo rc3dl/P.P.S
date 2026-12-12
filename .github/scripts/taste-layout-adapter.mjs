@@ -18,7 +18,7 @@ fs.mkdirSync(outDir,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const results=[];
 try {
-  for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+  for (const viewport of [{width:1440,height:900},{width:768,height:1024},{width:390,height:844}]) {
     const page=await browser.newPage({viewport});
     const pageErrors=[];
     page.on("pageerror",error=>pageErrors.push(error.message));

@@ -30,6 +30,15 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
   expect(layout.cardTop).toBeGreaterThanOrEqual(layout.pitchBottom - 1);
   expect(layout.cardLeft).toBeGreaterThanOrEqual(16);
   expect(layout.cardRight).toBeLessThanOrEqual(layout.viewport - 16);
+  const tabletGridColumns = await page.locator(".public-hub-grid").evaluate(node =>
+    getComputedStyle(node).gridTemplateColumns.split(" ").length
+  );
+  expect(tabletGridColumns).toBe(3);
+  const pitchCenter = await page.locator(".canyon-pitch").evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    return rect.left + rect.width / 2;
+  });
+  expect(Math.abs(pitchCenter - layout.viewport / 2)).toBeLessThanOrEqual(2);
 });
 
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
