@@ -64,6 +64,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      issues: read
       actions: read
       pages: write
       id-token: write
@@ -71,6 +72,12 @@ jobs:
       name: github-pages
       url: \${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout the exact approved SHA for a final approval recheck
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
       - name: Download the Pages candidate from the referenced audit run
         uses: actions/download-artifact@v4
         with:
@@ -80,8 +87,19 @@ jobs:
           run-id: \${{ needs.verify-gpt6-approval.outputs.audit_run_id }}
           github-token: \${{ github.token }}
 
-      - name: Verify downloaded candidate is non-empty
-        run: test -s candidate/index.html
+      - name: Verify approval is still current and main has not moved
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/approval_gate.py --repo "${{ github.repository }}" --issue 1 --owner rc3dl --sha "${{ github.sha }}"
+          CURRENT_MAIN="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$CURRENT_MAIN" = "${{ github.sha }}" || {
+            echo "BLOCKED: main moved after this deployment was requested."
+            exit 1
+          }
+          test -s candidate/index.html
 
       - name: Upload the exact tested candidate to Pages
         uses: actions/upload-pages-artifact@v3
