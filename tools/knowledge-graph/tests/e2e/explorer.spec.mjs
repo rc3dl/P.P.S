@@ -35,14 +35,16 @@ test("small graph supports full search, filtered list, route planning, selected-
  await expect(page.locator(".node-row").filter({hasText:"View dashboard"})).toBeVisible();
  await page.getByLabel("Dimensión").selectOption("all");
  await page.getByLabel("Buscar por nombre, ID o ruta").fill("App");
- await page.getByRole("button",{name:"App component",exact:true}).click();
+ const appRow=page.getByRole("button",{name:"App component",exact:true});
+ await appRow.click();
+ await expect(appRow).toHaveAttribute("aria-current","true");
  await page.getByRole("tab",{name:"Ruta"}).click();
  await page.getByLabel("Destino").fill("loadData");
  await page.locator(".target-result").filter({hasText:"loadData"}).click();
  await page.getByRole("button",{name:"Calcular ruta más corta"}).click();
  await expect(page.getByText("Application module → App → loadData")).toBeVisible();
  await page.getByRole("tab",{name:"Impacto"}).click();
- await expect(page.locator(".impact-list").getByText("loadData")).toBeVisible();
+ await expect(page.locator(".impact-list").getByRole("button",{name:"loadData",exact:true})).toBeVisible();
  await page.getByRole("tab",{name:"Diff \/ historial"}).click();
  await expect(page.getByRole("heading",{name:"Nodos cambiados (1)"})).toBeVisible();
  await expect(page.locator(".diff-item.added").filter({hasText:"x"})).toBeVisible();
