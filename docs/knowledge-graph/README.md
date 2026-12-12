@@ -46,3 +46,14 @@ See:
 - [Automation](AUTOMATION.md)
 - [Security](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
+
+## Declarative Execution Engine
+
+Create a JSON file containing an array of steps, then validate it into a graph-bound plan and execute it:
+
+```sh
+npm run kge -- plan --graph artifacts/knowledge-graph/graph.json --request requests.json --out plan.json
+npm run kge -- execute --graph artifacts/knowledge-graph/graph.json --plan plan.json --out result.json
+```
+
+Each step names a registered read-only tool, a unique ID, a validated input object and optional `dependsOn` step IDs. Plans are limited to 100 steps, include supporting graph references and are bound to the graph digest. Execution rejects stale/tampered plans, marks missing references blocked, skips dependants of unsuccessful prerequisites, and exits non-zero unless every step completes. The output file is valid JSON and includes a SHA-256 digest for each completed result. The engine does not execute shell commands or mutate repository, Supabase or deployment state.

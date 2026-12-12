@@ -77,7 +77,7 @@ async function planExecution(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
   const requests=await readJson(path.resolve(options.request));
   const plan=new ExecutionEngine(graph).plan(Array.isArray(requests)?requests:requests.steps);
-  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(plan,null,2)+"\\n","utf8");
+  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(plan,null,2)+"\n","utf8");
   print(plan);
 }
 async function executePlan(options){
@@ -85,7 +85,7 @@ async function executePlan(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
   const plan=await readJson(path.resolve(options.plan));
   const result=await new ExecutionEngine(graph).execute(plan);
-  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(result,null,2)+"\\n","utf8");
+  if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(result,null,2)+"\n","utf8");
   print(result);
   if(!result.summary.ok)process.exitCode=1;
 }
@@ -114,6 +114,6 @@ try{
   else if(command==="impact")await impact(args);
   else if(command==="diff")await diff(args);
   else if(command==="serve")await serve(args);
-  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
+  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | plan --graph PATH --request requests.json [--out plan.json] | execute --graph PATH --plan plan.json [--out result.json] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\\n");
   else throw new Error("Unknown command: "+command);
 }catch(error){process.stderr.write("KGE ERROR: "+String(error.stack||error)+"\n");process.exitCode=1;}

@@ -53,3 +53,7 @@ The P.P.S adapter distinguishes observed filesystem/code structure from inferred
 `core/execution.mjs` provides a declarative, extensible query execution registry. Plans contain explicit step IDs, registered read-only tool IDs, validated JSON inputs and step prerequisites. Each step records graph nodes, relationship IDs and source paths that support the request. Unknown tools, invalid inputs, missing graph references, dependency cycles and stale graph digests are rejected or reported as blocked; dependent work is skipped if a prerequisite does not complete.
 
 The engine executes only built-in or explicitly registered read-only handlers. It never invokes shell commands, evaluates discovered source files, or dynamically imports tools from the graph. Plan digests bind the ordered step inputs and graph identity; completed results receive SHA-256 digests. These hashes provide integrity and traceability, not a human signature or approval.
+
+## Execution plan CLI
+
+The CLI exposes two additional commands: `plan` reads a JSON array of declarative requests and writes a graph-bound plan; `execute` loads that plan against the same graph snapshot and writes a result report. Both output files are newline-terminated valid JSON. A plan is bounded to 100 steps, each step is bound to the canonical graph digest, and execution rejects stale digests or altered plan payloads. Failed/blocked prerequisites cause dependent steps to be skipped. Only tools registered in the local read-only registry are available; the CLI does not provide shell or arbitrary-code execution.
