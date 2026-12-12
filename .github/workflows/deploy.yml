@@ -1,4 +1,4 @@
-name: P.P.S · Deploy (GPT-6 approval required)
+name: "P.P.S Deploy (GPT-6 approval required)"
 
 on:
   workflow_dispatch:
