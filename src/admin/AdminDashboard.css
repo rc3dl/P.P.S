@@ -767,3 +767,28 @@
   color:#3554C6;font:600 11px 'Onest',sans-serif;cursor:pointer
 }
 .admin-change-email:hover{text-decoration:underline}
+
+
+/* Keep participant labels and contact information readable in compact mobile rows. */
+@media(max-width:560px){
+  .pps-participants-table tbody td:nth-child(2)::before,
+  .pps-participants-table tbody td:nth-child(3)::before,
+  .pps-participants-table tbody td:nth-child(4)::before,
+  .pps-votes-table tbody td:nth-child(2)::before,
+  .pps-votes-table tbody td:nth-child(3)::before,
+  .pps-votes-table tbody td:nth-child(4)::before{
+    font-size:9px;
+    letter-spacing:.06em
+  }
+  .pps-participants-table .pps-person-cell small,
+  .pps-votes-table .pps-person-cell small{
+    font-size:9px;
+    line-height:1.45
+  }
+  .pps-participants-table .pps-group-chip,
+  .pps-participants-table .pps-inline-state,
+  .pps-participants-table .pps-status,
+  .pps-votes-table .pps-category-badge{
+    font-size:9px
+  }
+}

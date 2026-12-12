@@ -2819,3 +2819,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(prefers-reduced-motion:reduce){
   .pps-home-signoff .footer-bottom nav button{transition:none}
 }
+
+
+/* Public list hero ends before the first category at every responsive width. */
+@media(max-width:1100px){
+  .public-list-page:before{height:380px}
+}
+@media(max-width:900px){
+  .public-list-page:before{height:355px}
+}
+@media(max-width:760px){
+  .public-list-page:before{height:320px}
+}
+@media(max-width:560px){
+  .public-list-page:before{height:335px}
+}
+@media(max-width:380px){
+  .public-list-page:before{height:360px}
+}
