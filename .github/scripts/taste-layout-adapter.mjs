@@ -22,7 +22,8 @@ try {
     const page=await browser.newPage({viewport});
     const pageErrors=[];
     page.on("pageerror",error=>pageErrors.push(error.message));
-    await page.goto(baseUrl,{waitUntil:"networkidle",timeout:45000});
+    await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
+    await page.locator("main").waitFor({state:"attached",timeout:30000});
     await page.evaluate(() => {
       const main=document.querySelector("main");
       if (!main) throw new Error("P.P.S main landmark not found");
@@ -40,7 +41,7 @@ try {
       ].join(";");
       main.prepend(anchor);
     });
-    await page.evaluate(() => document.fonts?.ready);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.addScriptTag({path:layoutSource});
     const report=await page.evaluate(() => window.lyCheck());
     report.size=viewport.width+"x"+viewport.height;
