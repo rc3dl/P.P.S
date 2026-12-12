@@ -74,8 +74,8 @@ test("student can update only their five school profile fields without ending th
   expect(updates[0].patch.is_active).toBeUndefined();
 
   await page.getByRole("button", { name: "Volver al inicio" }).click();
-  await expect(page.getByText("Ana Lucía")).toBeVisible();
-  await expect(page.getByText("Grupo Ñ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hola, Ana Lucía/ })).toBeVisible();
+  await expect(page.locator(".canyon-card-description").filter({ hasText: "Grupo Ñ" })).toBeVisible();
 });
 
 test("Admin can change only a participant group from the roster", async ({ page }) => {
@@ -187,7 +187,7 @@ test("Admin creates a proposal and submits it to Owner review; it is not visible
   expect(rpcCalls).toHaveLength(1);
   expect(rpcCalls[0].p_submit_for_review).toBe(true);
   expect(rpcCalls[0].p_title).toBe("Fixture · Borrador para revisión");
-  await expect(page.getByText("Pendiente de revisión")).toBeVisible();
+  await expect(page.getByRole("article").getByText("Pendiente de revisión")).toBeVisible();
 
   await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Fixture · Borrador para revisión")).toHaveCount(0);
@@ -239,7 +239,7 @@ test("Owner can approve a pending proposal and open voting", async ({ page }) =>
 
   const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
   await nav.getByRole("button", { name: "Propuestas" }).click();
-  await expect(page.getByText("Pendiente de revisión")).toBeVisible();
+  await expect(page.getByRole("article").getByText("Pendiente de revisión")).toBeVisible();
   await page.getByRole("button", { name: "Aprobar y abrir" }).click();
 
   await expect(page.getByText("Propuesta aprobada y votación abierta.")).toBeVisible();
