@@ -22,7 +22,7 @@ Ya no se crea una fila nueva en `registration_requests` ni se requiere aprobaci�
 
 La migración añade `second_name` y `second_last_name` como columnas nullable para conservar el directorio existente. Los dos registros históricos que no contienen estos datos se mantienen sin cambios; no se inventan nombres. Cuando se necesite mostrar el nombre, el frontend une en orden los campos disponibles.
 
-Los nuevos inserts de participantes exigen los cuatro campos mediante validación de frontend y un trigger de base de datos. El RPC de registro aplica la misma validación. El procedimiento conserva los datos de los participantes preexistentes al vincularlos por correo.
+Los nuevos inserts de participantes exigen los cuatro campos mediante validación de frontend y un trigger de base de datos. El RPC de registro aplica la misma validación. Si se vincula por correo una fila histórica cuyos campos de nombre estén vacíos, el procedimiento completa únicamente esos campos vacíos con los valores declarados por el estudiante; no sobrescribe nombres existentes ni cambia el grupo histórico.
 
 ## 2. Grupos permitidos
 
