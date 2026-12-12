@@ -30,7 +30,7 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_tampered_file_is_rejected(self):
         (self.root/"assets"/"app.js").write_text("tampered",encoding="utf-8")
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+            manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
     def test_wrong_sha_or_run_is_rejected(self):
         with self.assertRaises(SystemExit):
@@ -49,12 +49,12 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_extra_file_is_rejected(self):
         (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+            manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
     def test_missing_file_is_rejected(self):
         (self.root/"assets"/"app.js").unlink()
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+            manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
     def test_path_traversal_in_manifest_is_rejected(self):
         import json
@@ -68,7 +68,7 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_missing_hidden_file_is_rejected(self):
         (self.root/".nojekyll").unlink()
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+            manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
     def test_symlink_in_candidate_is_rejected(self):
         outside=self.root.parent/"pps-manifest-outside.txt"
@@ -79,7 +79,7 @@ class ArtifactManifestTests(unittest.TestCase):
         except (OSError,NotImplementedError):
             self.skipTest("symlinks are unavailable on this runner")
         with self.assertRaises(SystemExit):
-            manifest.create(self.root,self.sha,123456,9)
+            manifest.create(self.root,self.sha,123456,9,1)
         link.unlink()
         outside.unlink()
 
@@ -90,12 +90,12 @@ class ArtifactManifestTests(unittest.TestCase):
         data["files"][r"..\\outside.txt"]={"sha256":"0"*64,"bytes":0}
         target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
         with self.assertRaisesRegex(SystemExit,"unsafe path"):
-            manifest.verify(self.root,self.sha,123456,manifest.digest(target))
+            manifest.verify(self.root,self.sha,123456,1,manifest.digest(target))
 
     def test_unmanifested_extra_file_is_rejected(self):
         (self.root/"unexpected.txt").write_text("extra",encoding="utf-8")
         with self.assertRaises(SystemExit):
-            manifest.verify(self.root,self.sha,123456,self.manifest_sha)
+            manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
