@@ -25,6 +25,10 @@ La sección **Mi perfil** permite editar primer nombre, segundo nombre, primer a
 
 La actualización usa el ID del participante y `user_id = auth.uid()`. La sesión se mantiene y el estado de participante de React se actualiza con la respuesta confirmada por Supabase.
 
+## Edición administrativa del padrón
+
+Admin y Co-owner solo pueden modificar el grupo. El Owner puede editar nombres, apellidos, correo escolar, grupo y estado activo, pero `id` y `user_id` permanecen inmutables. Para una fila ya vinculada a Auth, el correo escolar nuevo debe coincidir con el correo Auth verificado; primero debe cambiarse y confirmarse el correo de autenticación por el proceso correspondiente. Para filas todavía no vinculadas, el Owner puede corregir el correo escolar directamente.
+
 El guard de base de datos también preserva el proceso histórico `register_student_participant`: una cuenta Student con correo verificado puede vincular únicamente una fila activa que todavía no tenga `user_id` y cuyo correo escolar coincida exactamente con el correo de Auth. Durante ese vínculo solo puede asignarse el propio `auth.uid()` y rellenar campos de nombre vacíos; no puede sobrescribir nombres históricos, grupo, correo ni otros datos. Si la fila ya pertenece a otra cuenta o el correo no coincide, el vínculo se rechaza.
 
 ## Matriz de permisos
@@ -72,7 +76,7 @@ La integración Supabase disponible para esta sesión no tiene acceso de lectura
 
 - `npm run test:unit`: matriz de permisos y contrato estático de la migración.
 - `npm run build`: compilación de la interfaz.
-- `npm run test:e2e`: regresiones de navegador y flujos existentes. `tests/e2e/admin-proposals-profiles.spec.js` añade cinco recorridos con datos sintéticos: perfil propio, edición de grupo por Admin, envío por Admin, aprobación/apertura por Owner y devolución/rechazo por Owner.
+- `npm run test:e2e`: regresiones de navegador y flujos existentes. `tests/e2e/admin-proposals-profiles.spec.js` añade siete recorridos con datos sintéticos: perfil propio, edición de grupo por Admin, edición completa por Owner, guardado/edición de borrador por Admin, envío por Admin, aprobación/apertura por Owner y devolución/rechazo por Owner.
 - Pruebas RLS con usuarios sintéticos Owner/Co-owner/Admin/Student: pendientes de un proyecto Supabase aislado.
 - Pruebas de Storage, RPC y transiciones contra Postgres real aislado: pendientes de ese entorno.
 
