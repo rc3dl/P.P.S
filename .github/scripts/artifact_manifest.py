@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-MANIFEST = ".pps-artifact-manifest.json"
+MANIFEST = "pps-artifact-manifest.json"
 
 def digest(path):
     h = hashlib.sha256()
