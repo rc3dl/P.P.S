@@ -42,7 +42,7 @@ test("small graph supports full search, filtered list, route planning, selected-
  await page.getByLabel("Destino").fill("loadData");
  await page.locator(".target-result").filter({hasText:"loadData"}).click();
  await page.getByRole("button",{name:"Calcular ruta más corta"}).click();
- await expect(page.getByText("Application module → App → loadData")).toBeVisible();
+ await expect(page.getByText("App → loadData")).toBeVisible();
  await page.getByRole("tab",{name:"Impacto"}).click();
  await expect(page.locator(".impact-list").getByRole("button",{name:"loadData",exact:true})).toBeVisible();
  await page.getByRole("tab",{name:"Diff \/ historial"}).click();
