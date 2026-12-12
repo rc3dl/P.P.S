@@ -259,7 +259,7 @@ class CandidateArchiveTests(unittest.TestCase):
             "run_attempt":self.run_attempt,
             "producer":{"job_id":123,"job_name":"candidate-validation","run_attempt":self.run_attempt,"suite":"full"},
             "source_app_build":source,"generated_at":"2026-12-12T18:00:00Z",
-            "files":{rel:{"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"bytes":path.stat().st_size}
+            "files":{path.relative_to(self.dist).as_posix():{"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"bytes":path.stat().st_size}
                      for path in self.dist.rglob("*") if path.is_file() and path.name!=manifest.MANIFEST}
         }
         (self.dist/manifest.MANIFEST).write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
