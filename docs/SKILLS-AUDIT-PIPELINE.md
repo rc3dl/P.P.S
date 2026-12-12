@@ -41,7 +41,7 @@ Las Skills que contienen únicamente instrucciones se entregan a GPT-6 para lect
 
 ## Compatibilidad observada en el proyecto P.P.S.
 
-La ejecución de Skills del SHA `4e60441f3a4f91437fbab96d7b1308f176611a04` (workflow run #29) terminó correctamente en GitHub Actions: instalación 10/10, verificación 10/10, build, Playwright E2E, fixture Python de `webapp-testing`, checkers de diseño y carga de los artefactos de evidencia y candidato Pages.
+La ejecución histórica #54 completó la instalación 10/10, verificación 10/10, build, Chromium, Playwright, fixture Python de `webapp-testing`, probes, manifiesto y carga de artefactos. La inspección independiente del ZIP #54 detectó que `.nojekyll` estaba ausente aunque figuraba en el manifiesto. Se corrigió el upload para incluir archivos ocultos y se añadió verificación del ZIP descargado desde GitHub; la ejecución de esa corrección debe comprobarse sobre el SHA final de `main` antes de aprobar el candidato.
 
 La compatibilidad no es uniforme:
 
@@ -66,22 +66,32 @@ Por tanto, un workflow exitoso significa que la infraestructura se instaló y qu
 
 Este mecanismo utiliza la conexión de GitHub y el paquete de archivos del propio Actions. No necesita API key de OpenAI ni un servicio de modelo de pago. La acción humana necesaria es solicitar/realizar la revisión de GPT-6 desde ChatGPT y registrar el resultado desde la cuenta propietaria.
 
-## Aprobación obligatoria y Deploy
+## Aprobación obligatoria y estado de Deploy
 
 Workflow: `.github/workflows/deploy.yml`
 
-- No tiene trigger `push`; es exclusivamente `workflow_dispatch`.
-- Solo continúa cuando se ejecuta desde `main`.
-- Lee los comentarios de Issue #1 usando el token de GitHub con permisos de lectura de Issues y Actions.
-- Exige marcador `<!-- GPT6_APPROVAL_V1 -->` publicado por `rc3dl`.
-- Exige SHA completo exacto, los diez identificadores oficiales, diez revisiones individuales aprobadas, cinco áreas aprobadas, reviewer declarado `ChatGPT GPT-6`, cero bloqueadores, URL canónica del run y un comentario posterior a la finalización de la auditoría.
-- Comprueba que el run referenciado corresponda al workflow y SHA exactos, a `main`, tenga conclusión `success` y conserve tanto el artefacto de evidencia como el candidato Pages. Exige el digest SHA-256 del ZIP candidato y el SHA-256 del manifiesto interno; la descarga se debe verificar contra ese manifiesto antes de transferir el contenido a Pages.
-- Un comentario posterior `<!-- GPT6_REVOKE_V1 -->` revoca la aprobación anterior.
-- La publicación protegida debe descargar el artefacto Pages exacto del run aprobado y verificar todos los archivos contra `pps-artifact-manifest.json`. No crea otro build. En el estado actual el workflow Pages permanece deliberadamente deshabilitado mientras se termina la prueba integrada del nuevo contrato de digest y se configuran las protecciones de plataforma.
-- El deploy vuelve a comprobar la aprobación y que `main` no se haya movido antes de publicar.
-- Todos los runs de Deploy comparten un grupo de concurrencia sin cancelación para evitar publicaciones simultáneas.
+**Estado actual: interlock fail-closed. No es todavía un publicador protegido.**
 
-La prueba positiva unitaria simula un payload completo y una ejecución/artefactos satisfactorios sin desplegar nada. Las pruebas negativas cubren SHA, autor, lista de Skills, áreas de auditoría, estados de revisión, bloqueadores, artefacto ausente, digest incorrecto, manifiesto ausente, conclusión fallida, SHA de auditoría incorrecto, aprobación anterior a la auditoría y revocación posterior. El self-test local valida el contrato del payload, no una aprobación remota ni un comentario real de Issue #1.
+- Solo tiene trigger `workflow_dispatch`; no tiene trigger `push`.
+- Tiene únicamente `contents: read`.
+- No solicita `pages: write` ni `id-token: write`.
+- No construye la aplicación, no sube un Pages artifact y no ejecuta `actions/deploy-pages`.
+- Su único job imprime `BLOCKED` y termina con error. No puede publicar aunque se invoque manualmente.
+
+El contrato de autorización está implementado en `.github/scripts/approval_gate.py` y probado por `test_approval_gate.py`:
+
+- Lee comentarios de Issue #1 con identidad autenticada de GitHub y considera solo los marcadores escritos por `rc3dl`.
+- Exige `<!-- GPT6_APPROVAL_V1 -->`, SHA completo, lista exacta de diez Skills, diez revisiones, cinco áreas, cero bloqueadores, reviewer declarado, URL canónica, digest SHA-256 del candidato y SHA-256 del manifiesto.
+- Comprueba que el run referenciado sea el workflow correcto, para `main` y el SHA exacto, esté completado con `success`, sea posterior a la aprobación y conserve los artefactos esperados.
+- Compara el digest GitHub del artefacto candidato con el valor declarado en la aprobación.
+- La última acción marcada por el propietario prevalece: una revocación posterior invalida la aprobación anterior.
+- El comentario `reviewer: "ChatGPT GPT-6"` es una declaración del dictamen, no una firma criptográfica del modelo.
+
+La auditoría construye `pps-artifact-manifest.json` dentro de `dist/`, sube el candidato con archivos ocultos incluidos y luego `verify_uploaded_candidate.py` vuelve a descargar el ZIP real desde GitHub. `verify_candidate_archive.py` compara el digest del ZIP, valida rutas, SHA de código, ID del run, SHA del manifiesto, inventario exacto de archivos y hashes de cada archivo. El informe `candidate-verification.json` registra el resultado.
+
+**Límite restante:** `approval_gate.py` comprueba el digest del candidato en los metadatos de GitHub y la forma del campo `manifest_sha256`; la verificación de que ese hash corresponde al manifiesto dentro del ZIP la realiza el verificador de artefacto en la auditoría. Antes de habilitar un publicador real, el job de Deploy debe volver a descargar el mismo artefacto del run aprobado y ejecutar `verify_candidate_archive.py` con ambos valores del comentario. No se debe considerar suficiente una verificación realizada únicamente durante el run de auditoría.
+
+Las pruebas positivas integradas simulan un payload y respuestas de GitHub sin crear un comentario real ni publicar. Las pruebas negativas cubren identidad, SHA, estados de revisión, bloqueadores, auditoría, digest, artefactos y revocación. La prueba remota de Actions confirma que Issue #1 sin aprobación devuelve `BLOCKED`.
 
 ### Esquema que GPT-6 debe registrar en Issue #1
 
@@ -114,4 +124,4 @@ El último comando valida solo el formato del payload; no prueba un comentario r
 
 ## Estado de despliegue durante esta implementación
 
-No se ejecutó Deploy ni se modificó Supabase, autenticación, RLS, datos ni la lógica de votación. La infraestructura fue integrada en `main` mediante el PR #2. El workflow Pages en `main` está deshabilitado de forma fail-closed y no tiene trigger `push`, permisos Pages ni acción de publicación. En esta sesión, las herramientas conectadas no exponen operaciones de lectura/escritura para branch protection, rulesets ni Environment protection; por ello el estado actual de esas protecciones queda **no verificado**, no se asume que estén activas ni ausentes. Deben comprobarse manualmente en GitHub Settings antes de activar un Deploy real. La rama de trabajo es `skills-integration/bootstrap`.
+No se ejecutó Deploy ni se modificó Supabase, autenticación, RLS, datos ni lógica de votación. La infraestructura está integrada en `main` mediante el PR #2 y las correcciones posteriores. El inventario de `.github/workflows` devuelve exactamente dos archivos: `skills-audit.yml` y `deploy.yml`. El primero solo instala/audita y tiene permisos de lectura; el segundo permanece bloqueado con un job que rechaza la publicación. No hay otro workflow de Pages detectado en ese directorio. La conexión devuelve cero rulesets, pero el endpoint de protección de `main` devuelve 403 y no se puede leer el Environment `github-pages`; por tanto la protección de rama queda inaccesible y la configuración del Environment no verificada. El propietario debe configurarlos manualmente antes de habilitar publicación. La rama de trabajo autorizada es `main`.
