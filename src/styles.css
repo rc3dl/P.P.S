@@ -4230,3 +4230,83 @@ html:focus-within{scroll-behavior:auto!important}
     justify-self:center;
   }
 }
+
+/* Tablet landing: keep the student access form fully visible beside the campaign message. */
+@media (min-width:740px) and (max-width:900px) {
+  .canyon-hero {
+    min-height:100svh;
+    padding-top:14px;
+    padding-bottom:22px;
+    gap:14px;
+  }
+  .canyon-layout {
+    flex:1 1 auto;
+    width:min(100%,740px);
+    max-width:740px;
+    grid-template-columns:minmax(0,1fr) minmax(330px,360px);
+    align-items:center;
+    justify-items:stretch;
+    gap:clamp(20px,3vw,28px);
+  }
+  .canyon-left {
+    width:100%;
+    min-width:0;
+    align-items:flex-start;
+    text-align:left;
+    gap:10px;
+  }
+  .canyon-pitch {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    text-align:left;
+  }
+  .canyon-eyebrow {
+    justify-content:flex-start;
+    font-size:9px;
+    letter-spacing:.1em;
+  }
+  .canyon-pitch h1 {
+    max-width:11ch;
+    margin:14px 0 0;
+    font-size:clamp(38px,5.2vw,44px);
+    line-height:1.02;
+    text-wrap:balance;
+  }
+  .canyon-pitch>p {
+    max-width:32ch;
+    margin:12px 0 0;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .canyon-quote {
+    max-width:100%;
+    justify-content:flex-start;
+    margin:18px 0 0;
+  }
+  .canyon-footerline {
+    display:none;
+  }
+  .canyon-auth-card {
+    width:100%;
+    max-width:360px;
+    justify-self:center;
+    align-self:center;
+    padding:22px;
+  }
+  .canyon-auth-card .canyon-card-description {
+    font-size:12px;
+    line-height:1.5;
+  }
+  .canyon-auth-card .canyon-divider {
+    margin:12px 0;
+  }
+  .canyon-auth-card .canyon-google,
+  .canyon-auth-card .canyon-email-submit {
+    min-height:44px;
+  }
+  .canyon-auth-card input {
+    height:44px;
+  }
+}

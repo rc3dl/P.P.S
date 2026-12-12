@@ -19,17 +19,21 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
     const card = document.querySelector(".canyon-auth-card").getBoundingClientRect();
     return {
       viewport: document.documentElement.clientWidth,
+      viewportHeight: window.innerHeight,
       document: document.documentElement.scrollWidth,
-      pitchBottom: pitch.bottom,
-      cardTop: card.top,
+      pitchRight: pitch.right,
       cardLeft: card.left,
       cardRight: card.right,
+      cardBottom: card.bottom,
+      cardWidth: card.width,
     };
   });
   expect(layout.document).toBeLessThanOrEqual(layout.viewport + 1);
-  expect(layout.cardTop).toBeGreaterThanOrEqual(layout.pitchBottom - 1);
+  expect(layout.cardLeft).toBeGreaterThan(layout.pitchRight + 16);
   expect(layout.cardLeft).toBeGreaterThanOrEqual(16);
   expect(layout.cardRight).toBeLessThanOrEqual(layout.viewport - 16);
+  expect(layout.cardWidth).toBeLessThanOrEqual(360);
+  expect(layout.cardBottom).toBeLessThanOrEqual(layout.viewportHeight - 16);
   const tabletCards = await page.locator(".public-hub-grid").evaluate(node => {
     const tracks = getComputedStyle(node).gridTemplateColumns.split(" ").length;
     const cards = [...node.querySelectorAll(".public-hub-card")].map(card => {
