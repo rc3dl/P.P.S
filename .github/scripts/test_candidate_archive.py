@@ -227,6 +227,26 @@ class CandidateArchiveTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.run_attempt,self.manifest_sha,self.destination)
 
+
+def test_empty_symlink_extraction_destination_is_rejected(self):
+        outside=self.root/"outside-empty"
+        outside.mkdir()
+        link=self.root/"out-link"
+        try:
+            link.symlink_to(outside,target_is_directory=True)
+        except (OSError,NotImplementedError):
+            self.skipTest("symlinks are unavailable on this runner")
+        with self.assertRaisesRegex(SystemExit,"symbolic link"):
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,self.manifest_sha,link)
+        self.assertEqual(list(outside.iterdir()),[])
+
+    def test_file_extraction_destination_is_rejected(self):
+        file_target=self.root/"not-a-directory"
+        file_target.write_text("keep",encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit,"real directory"):
+            candidate.verify_archive(self.archive,self.artifact_digest,self.sha,self.run_id,self.run_attempt,self.manifest_sha,file_target)
+        self.assertEqual(file_target.read_text(encoding="utf-8"),"keep")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
 

@@ -222,6 +222,36 @@ class ApprovalGateTests(unittest.TestCase):
         self.assertEqual(1,result)
         api.assert_not_called()
 
+
+def test_fetch_comments_paginates_beyond_twenty_pages(self):
+        pages=[]
+        for page in range(20):
+            pages.append([{"id":page*100+index} for index in range(100)])
+        pages.append([{"id":2000},{"id":2001},{"id":2002}])
+        with patch.object(gate,"api_get",side_effect=pages) as request:
+            comments=gate.fetch_comments("fixture-token","rc3dl/P.P.S",1)
+        self.assertEqual(len(comments),2003)
+        self.assertEqual(comments[-1]["id"],2002)
+        self.assertEqual(request.call_count,21)
+        self.assertIn("page=21",request.call_args_list[-1].args[0])
+
+    def test_artifact_pagination_fails_closed_at_the_hard_page_limit(self):
+        with patch.object(gate,"api_get",return_value={"artifacts":[{"id":1}]*100}) as request:
+            with self.assertRaisesRegex(RuntimeError,"refusing incomplete artifacts inventory"):
+                gate.api_list("fixture-token","https://api.github.com/repos/rc3dl/P.P.S/actions/runs/1/artifacts","artifacts",max_pages=2)
+        self.assertEqual(request.call_count,2)
+
+    def test_api_list_accepts_artifact_collections_across_pages(self):
+        responses=[
+            {"artifacts":[{"id":index} for index in range(100)]},
+            {"artifacts":[{"id":100},{"id":101}]}
+        ]
+        with patch.object(gate,"api_get",side_effect=responses) as request:
+            artifacts=gate.api_list("fixture-token","https://api.github.com/repos/rc3dl/P.P.S/actions/runs/1/artifacts","artifacts")
+        self.assertEqual(len(artifacts),102)
+        self.assertEqual(artifacts[-1]["id"],101)
+        self.assertEqual(request.call_count,2)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
 

@@ -97,6 +97,18 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             manifest.verify(self.root,self.sha,123456,1,self.manifest_sha)
 
+
+def test_manifest_rejects_symlink_root_for_create_and_verify(self):
+        alias = self.root / "candidate-alias"
+        try:
+            os.symlink(self.root, alias, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are unavailable on this runner")
+        with self.assertRaisesRegex(SystemExit,"symbolic link"):
+            manifest.create(alias,self.sha,123456,9,1)
+        with self.assertRaisesRegex(SystemExit,"symbolic link"):
+            manifest.verify(alias,self.sha,123456,1,self.manifest_sha)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
 
