@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "note": "Original upstream SKILL.md files are installed byte-for-byte. The name field inside each SKILL.md is authoritative.",
+  "skills": [
+    {
+      "id": "animate",
+      "declared_name": "animate",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/animate",
+      "required_paths": [
+        "SKILL.md",
+        "RECIPES.md"
+      ],
+      "mode": "instruction-only"
+    },
+    {
+      "id": "review-animations",
+      "declared_name": "review-animations",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/review-animations",
+      "required_paths": [
+        "SKILL.md",
+        "STANDARDS.md"
+      ],
+      "mode": "instruction-only"
+    },
+    {
+      "id": "improve-animations",
+      "declared_name": "improve-animations",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/improve-animations",
+      "required_paths": [
+        "SKILL.md",
+        "AUDIT.md",
+        "PLAN-TEMPLATE.md"
+      ],
+      "mode": "instruction-only"
+    },
+    {
+      "id": "frontend-design",
+      "declared_name": "frontend-design",
+      "repo": "anthropics/skills",
+      "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "source_path": "skills/frontend-design",
+      "required_paths": [
+        "SKILL.md",
+        "LICENSE.txt"
+      ],
+      "mode": "instruction-only"
+    },
+    {
+      "id": "webapp-testing",
+      "declared_name": "webapp-testing",
+      "repo": "anthropics/skills",
+      "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "source_path": "skills/webapp-testing",
+      "required_paths": [
+        "SKILL.md",
+        "LICENSE.txt",
+        "scripts/with_server.py",
+        "examples/element_discovery.py",
+        "examples/console_logging.py",
+        "examples/static_html_automation.py"
+      ],
+      "mode": "executable-toolkit"
+    },
+    {
+      "id": "web-design-guidelines",
+      "declared_name": "web-design-guidelines",
+      "repo": "vercel-labs/agent-skills",
+      "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "source_path": "skills/web-design-guidelines",
+      "required_paths": [
+        "SKILL.md",
+        "references/command.md"
+      ],
+      "mode": "instruction-only"
+    },
+    {
+      "id": "vercel-react-best-practices",
+      "declared_name": "vercel-react-best-practices",
+      "repo": "vercel-labs/agent-skills",
+      "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "source_path": "skills/react-best-practices",
+      "required_paths": [
+        "SKILL.md",
+        "REFERENCE.md",
+        "README.md",
+        "metadata.json",
+        "rules"
+      ],
+      "mode": "instruction-and-reference-data"
+    },
+    {
+      "id": "design-taste-frontend",
+      "declared_name": "design-taste-frontend",
+      "repo": "Leonxlnx/taste-skill",
+      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "source_path": "skills/taste-skill",
+      "required_paths": [
+        "SKILL.md",
+        "scripts/gate.mjs",
+        "scripts/consistency.mjs",
+        "scripts/copy-lint.mjs",
+        "assets/layout/check.mjs",
+        "references/motion.md"
+      ],
+      "mode": "executable-toolkit"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "declared_name": "ui-ux-pro-max",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "24355cfcc5296872bd9ebda9fe523f8b92230075",
+      "source_path": ".claude/skills/ui-ux-pro-max",
+      "required_paths": [
+        "SKILL.md",
+        "scripts/search.py",
+        "scripts/validate_data.py",
+        "data/styles.csv",
+        "data/ux-guidelines.csv",
+        "references/quick-reference.md"
+      ],
+      "mode": "executable-toolkit"
+    },
+    {
+      "id": "impeccable",
+      "declared_name": "impeccable",
+      "repo": "pbakaus/impeccable",
+      "ref": "576d05a77ec2ef4751301f5d1d557880b3234391",
+      "source_path": ".agents/skills/impeccable",
+      "required_paths": [
+        "SKILL.md",
+        "scripts/impeccable",
+        "scripts/engine-checksums.txt",
+        "reference/craft-floor.md",
+        "reference/audit.md",
+        "reference/critique.md"
+      ],
+      "mode": "executable-toolkit"
+    }
+  ],
+  "repository_files": {
+    "emilkowalski/skills": [
+      "LICENSE",
+      "README.md"
+    ],
+    "anthropics/skills": [
+      "README.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "vercel-labs/agent-skills": [
+      "README.md",
+      "package.json",
+      "package-lock.json"
+    ],
+    "Leonxlnx/taste-skill": [
+      "LICENSE",
+      "README.md"
+    ],
+    "nextlevelbuilder/ui-ux-pro-max-skill": [
+      "LICENSE",
+      "README.md",
+      "skill.json"
+    ],
+    "pbakaus/impeccable": [
+      "LICENSE",
+      "NOTICE.md",
+      "README.md",
+      "ENGINE_VERSION"
+    ]
+  }
+}
