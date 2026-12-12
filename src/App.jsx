@@ -1452,6 +1452,7 @@ function ResultsPage({ onNavigate }) {
           <span className="pps-results-hero-number-year">DOS MIL VEINTISIETE · LA CHORRERA</span>
         </div>
       </div>
+      </div>
 
       {!loading && !loadError && (
         <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={setActiveCategory} purpose="resultados"/>
