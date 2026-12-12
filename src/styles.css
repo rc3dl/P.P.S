@@ -1104,3 +1104,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .canyon-auth-card,.admin-access-entry,.admin-page .admin-access,.admin-page .admin-modules article{transform:none!important;transition:none!important}
   .canyon-email-submit:before,.admin-access-entry:before{display:none!important}
 }
+
+
+/* Keep the independent admin portal pinned to the upper-right corner. */
+.canyon-hero .admin-access-entry{
+  position:absolute;
+  z-index:4;
+  top:22px;
+  right:clamp(22px,5vw,80px);
+}
+@media(max-width:900px){
+  .canyon-hero .admin-access-entry{top:18px;right:5%}
+}
+@media(max-width:600px){
+  .canyon-hero .admin-access-entry{top:12px;right:5%;width:auto}
+}
