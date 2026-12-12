@@ -1218,7 +1218,7 @@ function ResultsPage({ onNavigate }) {
   }, [reloadKey]);
 
   return (
-    <section className="inner-page section-wrap public-list-page">
+    <section className="inner-page section-wrap public-list-page public-results-page">
       <PublicPageNav active="resultados" onNavigate={onNavigate}/>
       <SectionHeading
         eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
