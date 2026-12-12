@@ -4,6 +4,7 @@ import AdminDashboard from "./admin/AdminDashboard.jsx";
 
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
+const STUDENT_GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
 
 // Política de permisos: co-dueños y administradores pueden añadir propuestas;
 // solo el dueño puede modificar la configuración general y controlar votaciones.
@@ -384,7 +385,6 @@ function App() {
   const [authUser, setAuthUser] = useState(null);
   const [authRole, setAuthRole] = useState(null);
   const [participant, setParticipant] = useState(null);
-  const [registration, setRegistration] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
 
@@ -392,14 +392,14 @@ function App() {
     if (!supabase || !user) return;
     try {
       await supabase.rpc("claim_admin_invite");
-      const [roleResult, participantResult, requestResult] = await Promise.all([
+      const [roleResult, participantResult] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
-        supabase.from("participants").select("id, first_name, last_name, group_name, is_active").eq("user_id", user.id).maybeSingle(),
-        supabase.from("registration_requests").select("status, first_name, last_name, group_name, reviewed_at").eq("user_id", user.id).maybeSingle(),
+        supabase.from("participants")
+          .select("id, first_name, second_name, last_name, second_last_name, group_name, is_active")
+          .eq("user_id", user.id).maybeSingle(),
       ]);
       setAuthRole(roleResult.data?.role ?? null);
       setParticipant(participantResult.data ?? null);
-      setRegistration(requestResult.data ?? null);
       if (roleResult.error) setAuthError("No se pudo verificar el rol de esta cuenta.");
     } catch {
       setAuthError("No se pudo consultar el estado de tu cuenta. Inténtalo nuevamente.");
@@ -420,7 +420,6 @@ function App() {
       if (!user) {
         setAuthRole(null);
         setParticipant(null);
-        setRegistration(null);
         setAuthReady(true);
         return;
       }
@@ -440,7 +439,6 @@ function App() {
       if (!session?.user) {
         setAuthRole(null);
         setParticipant(null);
-        setRegistration(null);
         setAuthReady(true);
         return;
       }
@@ -530,15 +528,18 @@ function App() {
 
   const submitRegistration = async (details) => {
     if (!supabase || !authUser) return { error: new Error("Inicia sesión primero.") };
-    const { data, error } = await supabase.from("registration_requests").insert({
-      user_id: authUser.id,
-      email: authUser.email.toLowerCase(),
-      first_name: details.firstName.trim(),
-      last_name: details.lastName.trim(),
-      group_name: details.groupName.trim().toUpperCase(),
-      status: "pending",
-    }).select("status, first_name, last_name, group_name, reviewed_at").single();
-    if (!error) setRegistration(data);
+    const payload = {
+      p_first_name: details.firstName.trim(),
+      p_second_name: details.secondName.trim(),
+      p_last_name: details.lastName.trim(),
+      p_second_last_name: details.secondLastName.trim(),
+      p_group_name: details.groupName,
+    };
+    const { data, error } = await supabase.rpc("register_student_participant", payload);
+    if (!error) {
+      const registeredParticipant = Array.isArray(data) ? data[0] : data;
+      setParticipant(registeredParticipant ?? null);
+    }
     return { data, error };
   };
 
@@ -562,7 +563,6 @@ function App() {
             authUser={authUser}
             authRole={authRole}
             participant={participant}
-            registration={registration}
             authReady={authReady}
             configured={isSupabaseConfigured}
           />
@@ -592,13 +592,15 @@ function App() {
 function Home({
   onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp,
   onSubmitRegistration, onSignOut, authUser, authRole, participant,
-  registration, authReady, configured
+  authReady, configured
 }) {
   const [studentStep, setStudentStep] = useState(1);
   const [studentEmail, setStudentEmail] = useState("");
   const [studentToken, setStudentToken] = useState("");
   const [firstName, setFirstName] = useState("");
+  const [secondName, setSecondName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [secondLastName, setSecondLastName] = useState("");
   const [studentGroup, setStudentGroup] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -631,9 +633,14 @@ function Home({
     setFeedback("");
     setBusy(true);
     try {
-      const { error } = await onSubmitRegistration({ firstName, lastName, groupName: studentGroup });
+      const details = { firstName, secondName, lastName, secondLastName, groupName: studentGroup };
+      if ([firstName, secondName, lastName, secondLastName].some((value) => !value.trim())) {
+        throw new Error("Completa los cuatro campos de nombres y apellidos.");
+      }
+      if (!STUDENT_GROUPS.includes(studentGroup)) throw new Error("Selecciona uno de los grupos disponibles.");
+      const { error } = await onSubmitRegistration(details);
       if (error) throw error;
-      setFeedback("Tu solicitud fue enviada. La administración debe validar tus datos antes de habilitar el voto.");
+      setFeedback("Registro completado. Tu cuenta ya está habilitada para participar; no necesitas esperar una aprobación.");
     } catch (error) {
       setFeedback(error?.message || "No se pudo enviar tu solicitud.");
     } finally {
@@ -642,6 +649,9 @@ function Home({
   };
 
   const isStaff = ["owner", "coowner", "admin"].includes(authRole);
+  const participantFullName = participant
+    ? [participant.first_name, participant.second_name, participant.last_name, participant.second_last_name].filter(Boolean).join(" ")
+    : "";
 
   return (
     <>
@@ -722,48 +732,51 @@ function Home({
             </>
           ) : participant?.is_active ? (
             <>
-              <span className="canyon-card-kicker">IDENTIDAD ESCOLAR VALIDADA</span>
+              <span className="canyon-card-kicker">IDENTIDAD ESCOLAR REGISTRADA</span>
               <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
-              <p className="canyon-card-description">{participant.last_name} · {participant.group_name}</p>
+              <p className="canyon-card-description">{participantFullName} · Grupo {participant.group_name}</p>
               <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
-          ) : registration?.status === "pending" ? (
+          ) : participant && !participant.is_active ? (
             <>
-              <span className="canyon-card-kicker">SOLICITUD RECIBIDA</span>
-              <h2>Estamos validando<br /><span>tu identificación.</span></h2>
-              <p className="canyon-card-description">Tu solicitud está pendiente de revisión. Podrás votar cuando la administración confirme tus datos.</p>
-              <p className="student-email-chip"><Icon name="mail" size={15} /><span>{authUser.email}</span></p>
-              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
-            </>
-          ) : registration?.status === "rejected" ? (
-            <>
-              <span className="canyon-card-kicker">VALIDACIÓN NO COMPLETADA</span>
+              <span className="canyon-card-kicker">CUENTA INACTIVA</span>
               <h2>Contacta con<br /><span>la administración.</span></h2>
-              <p className="canyon-card-description">No fue posible validar esta solicitud. Solicita ayuda al equipo de la promoción.</p>
+              <p className="canyon-card-description">Tu registro escolar está inactivo. El equipo de la promoción debe ayudarte a resolverlo.</p>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : (
             <>
-              <span className="canyon-card-kicker">IDENTIFICACIÓN ESCOLAR · PASO 2</span>
+              <span className="canyon-card-kicker">REGISTRO ESCOLAR · PASO 2</span>
               <h2>Completa tus<br /><span>datos de estudiante.</span></h2>
-              <p className="canyon-card-description">Tu correo está verificado. Envía tus datos para que la administración confirme que perteneces a la Promoción 2027.</p>
+              <p className="canyon-card-description">Tu correo ya está verificado. Completa los cuatro campos y elige tu grupo para habilitar tu cuenta inmediatamente.</p>
               <form onSubmit={handleRegistrationSubmit}>
-                <div className="student-fields-grid">
+                <div className="student-fields-grid student-fields-four">
                   <div className="student-field">
-                    <label htmlFor="student-first-name">Nombre</label>
-                    <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Tu nombre" autoComplete="given-name" maxLength={70} required />
+                    <label htmlFor="student-first-name">Primer nombre</label>
+                    <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Primer nombre" autoComplete="given-name" maxLength={70} required />
                   </div>
                   <div className="student-field">
-                    <label htmlFor="student-last-name">Apellido</label>
-                    <input id="student-last-name" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Tu apellido" autoComplete="family-name" maxLength={70} required />
+                    <label htmlFor="student-second-name">Segundo nombre</label>
+                    <input id="student-second-name" type="text" value={secondName} onChange={(event) => setSecondName(event.target.value)} placeholder="Segundo nombre" maxLength={70} required />
+                  </div>
+                  <div className="student-field">
+                    <label htmlFor="student-first-surname">Primer apellido</label>
+                    <input id="student-first-surname" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Primer apellido" autoComplete="family-name" maxLength={70} required />
+                  </div>
+                  <div className="student-field">
+                    <label htmlFor="student-second-surname">Segundo apellido</label>
+                    <input id="student-second-surname" type="text" value={secondLastName} onChange={(event) => setSecondLastName(event.target.value)} placeholder="Segundo apellido" maxLength={70} required />
                   </div>
                   <div className="student-field student-group-field">
                     <label htmlFor="student-group">Grupo</label>
-                    <input id="student-group" type="text" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value.toUpperCase())} placeholder="Ej. 12° A" autoComplete="off" maxLength={12} required />
+                    <select id="student-group" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value)} required>
+                      <option value="">Selecciona tu grupo</option>
+                      {STUDENT_GROUPS.map((group) => <option key={group} value={group}>{group}</option>)}
+                    </select>
                   </div>
                 </div>
-                <button className="canyon-email-submit" type="submit" disabled={busy}>{busy ? "Enviando…" : "Enviar para validación"} <Icon name="arrow" size={17} /></button>
+                <button className="canyon-email-submit" type="submit" disabled={busy}>{busy ? "Registrando…" : "Completar registro y continuar"} <Icon name="arrow" size={17} /></button>
               </form>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
@@ -926,13 +939,17 @@ function CategoryEmpty({ category, isResults = false }) {
   }[category.id];
   return (
     <div className={`pps-category-empty pps-category-empty-${category.id}`} role="status">
-      <CategoryArtwork category={category.id}/>
+      <span className={`pps-category-empty-mark pps-category-empty-mark-${category.id}`} aria-hidden="true">
+        <b>{category.id === "prenda" ? "V" : category.id === "nombre" ? "N" : "I"}</b>
+        <small>27</small>
+        <i/>
+      </span>
       <div>
         <span className="pps-category-empty-kicker">{isResults ? "PUBLICACIÓN PENDIENTE" : "CATEGORÍA DISPONIBLE"}</span>
         <h3>{isResults ? copy.resultTitle : copy.voteTitle}</h3>
         <p>{isResults ? copy.resultText : copy.voteText}</p>
       </div>
-      <span className="pps-category-empty-number" aria-hidden="true">27</span>
+      <span className="pps-category-empty-number" aria-hidden="true">/ 2027</span>
     </div>
   );
 }
@@ -976,6 +993,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
   const [voteFeedback, setVoteFeedback] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [activeCategory, setActiveCategory] = useState(selectedCategory || "prenda");
+  const [commentDrafts, setCommentDrafts] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -1024,7 +1042,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
       if (authUser?.id) {
         const { data, error } = await supabase
           .from("votes")
-          .select("proposal_id, option_id")
+          .select("proposal_id, option_id, status")
           .eq("user_id", authUser.id);
         if (!error) voteRows = data ?? [];
       }
@@ -1094,6 +1112,17 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
       return;
     }
 
+    const rawComment = commentDrafts[proposal.id] ?? "";
+    const trimmedComment = rawComment.trim();
+    if (rawComment.length > 500) {
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "El comentario no puede superar los 500 caracteres." });
+      return;
+    }
+    if (rawComment.length > 0 && !trimmedComment) {
+      setVoteFeedback({ proposalId: proposal.id, error: true, message: "El comentario no puede contener únicamente espacios." });
+      return;
+    }
+
     setBusyProposal(proposal.id);
     setVoteFeedback(null);
     try {
@@ -1101,6 +1130,7 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
         proposal_id: proposal.id,
         option_id: optionId,
         user_id: authUser.id,
+        comment: trimmedComment || null,
       });
 
       if (error) {
@@ -1113,12 +1143,13 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
             : "No se pudo registrar el voto. Comprueba tu identificación escolar e inténtalo nuevamente.",
         });
         if (alreadyVoted) {
-          const { data } = await supabase.from("votes").select("proposal_id, option_id").eq("user_id", authUser.id);
+          const { data } = await supabase.from("votes").select("proposal_id, option_id, status").eq("user_id", authUser.id);
           if (data) setOwnVotes(data);
         }
       } else {
-        setOwnVotes((current) => [...current, { proposal_id: proposal.id, option_id: optionId }]);
-        setVoteFeedback({ proposalId: proposal.id, error: false, message: "Tu voto quedó registrado correctamente." });
+        setOwnVotes((current) => [...current, { proposal_id: proposal.id, option_id: optionId, status: "pending" }]);
+        setCommentDrafts((current) => ({ ...current, [proposal.id]: "" }));
+        setVoteFeedback({ proposalId: proposal.id, error: false, message: "Tu voto fue enviado y está pendiente de revisión. Se contabilizará cuando sea aprobado." });
       }
     } catch {
       setVoteFeedback({
@@ -1209,23 +1240,45 @@ function VotingPage({ onStudentLogin, authUser, participant, selectedCategory, o
                           </p>
 
                           {existingVote ? (
-                            <div className="public-vote-state" role="status">
+                            <div className={`public-vote-state pps-vote-status-${existingVote.status || "pending"}`} role="status">
                               <PublicVoteStamp/>
-                              <span>Ya registraste tu voto para esta propuesta.</span>
+                              <span>
+                                <strong>{existingVote.status === "approved" ? "Voto aprobado" : existingVote.status === "rejected" ? "Voto rechazado" : "Voto pendiente de revisión"}</strong>
+                                <small>{existingVote.status === "approved"
+                                  ? "Tu apoyo ya forma parte del recuento oficial."
+                                  : existingVote.status === "rejected"
+                                    ? "Este voto no se contabiliza. Contacta con la administración si necesitas aclararlo."
+                                    : "Tu voto se contabilizará en los resultados cuando sea aprobado."}</small>
+                              </span>
                             </div>
                           ) : canCast && eligible ? (
-                            <button
-                              className="public-action-button"
-                              type="button"
-                              disabled={busyProposal === proposal.id}
-                              onClick={() => submitVote(proposal)}
-                            >
-                              {busyProposal === proposal.id ? "Registrando…" : "Votar por esta propuesta"}
-                              <Icon name="arrow" size={16} />
-                            </button>
+                            <>
+                              <div className="pps-vote-comment-field">
+                                <label htmlFor={`vote-comment-${proposal.id}`}>¿Quieres dejar un comentario sobre tu elección? <span>Opcional</span></label>
+                                <textarea
+                                  id={`vote-comment-${proposal.id}`}
+                                  rows={3}
+                                  maxLength={500}
+                                  value={commentDrafts[proposal.id] ?? ""}
+                                  disabled={busyProposal === proposal.id}
+                                  onChange={(event) => setCommentDrafts((current) => ({ ...current, [proposal.id]: event.target.value }))}
+                                  placeholder="Escribe un comentario si deseas explicar tu elección..."
+                                />
+                                <small>{(commentDrafts[proposal.id] ?? "").length}/500 caracteres</small>
+                              </div>
+                              <button
+                                className="public-action-button"
+                                type="button"
+                                disabled={busyProposal === proposal.id}
+                                onClick={() => submitVote(proposal)}
+                              >
+                                {busyProposal === proposal.id ? "Enviando…" : "Enviar voto para revisión"}
+                                <Icon name="arrow" size={16} />
+                              </button>
+                            </>
                           ) : canVoteNow ? (
                             <div className="public-vote-access">
-                              <p>{!proposal.options.length ? "Esta propuesta todavía se está preparando." : authUser ? "Completa la validación de tu identificación escolar para poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
+                              <p>{!proposal.options.length ? "Esta propuesta todavía se está preparando." : authUser ? "Completa tu registro escolar para habilitar tu cuenta y poder votar." : "Inicia sesión con tu cuenta de estudiante para poder votar."}</p>
                               {!authUser || !participant?.is_active ? (
                                 <button className="public-action-button" type="button" onClick={onStudentLogin}>
                                   {authUser ? "Completar acceso escolar" : "Iniciar sesión para votar"}
