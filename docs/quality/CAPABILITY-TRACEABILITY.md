@@ -32,3 +32,15 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 ## Synthetic fixture boundary
 
 `tests/e2e/helpers/mock-supabase.js` intercepts `/rest/v1/**` and `/auth/v1/**` in the Playwright page before network access. It returns deterministic proposal, option and tally fixtures and rejects unlisted endpoints. It is a browser test harness, not a replacement for database integration tests. The production build remains configured with its normal application environment; the browser tests never execute write requests against real student data.
+
+
+## Estado de implementación funcional — 12/12/2026
+
+- Registro de estudiante sin aprobación manual; la revisión de votos sigue separada.
+- Perfil del estudiante: edición de nombres, apellidos y grupo A–Y incluyendo Ñ mediante una RPC propia; la migración está versionada y requiere prueba en Supabase Preview.
+- Directorio: orden español Grupo → Nombre, filtro por grupo y exportación con mitigación CSV formula injection.
+- Participantes: edición de nombres, apellidos, grado/año, grupo y activación únicamente por Owner; Admin y Co-owner no modifican correo/identidad ni activación.
+- Propuestas: creación atómica con opción inicial, borrador explícito, vista previa, envío a revisión, decisiones de Owner y apertura/cierre mediante RPC. La migración aún no se ha aplicado.
+- Co-owner: tutorial persistente por cuenta en el navegador, reabrible desde Ayuda.
+- Admin institucional: la migración limita a una cuenta Admin y una invitación pendiente; no se ha asignado ningún rol porque el correo de 2027 PPS Prom aún debe verificarse.
+- Integración real de RPC/RLS/Storage pendiente de rama Supabase de pruebas; la producción se mantiene sin escrituras.

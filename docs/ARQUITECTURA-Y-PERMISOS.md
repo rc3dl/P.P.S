@@ -43,3 +43,15 @@ Los metadatos editables del usuario no se utilizan para asignar roles ni autoriz
 ## Estado funcional
 
 La autenticación web y la base de datos de autorización están conectadas. Las pantallas de administración para revisar solicitudes, invitar cuentas, gestionar participantes y crear/publicar propuestas siguen pendientes; también faltan las interfaces de voto y resultados.
+
+
+## Estado de implementación funcional — 12/12/2026
+
+- Registro de estudiante sin aprobación manual; la revisión de votos sigue separada.
+- Perfil del estudiante: edición de nombres, apellidos y grupo A–Y incluyendo Ñ mediante una RPC propia; la migración está versionada y requiere prueba en Supabase Preview.
+- Directorio: orden español Grupo → Nombre, filtro por grupo y exportación con mitigación CSV formula injection.
+- Participantes: edición de nombres, apellidos, grado/año, grupo y activación únicamente por Owner; Admin y Co-owner no modifican correo/identidad ni activación.
+- Propuestas: creación atómica con opción inicial, borrador explícito, vista previa, envío a revisión, decisiones de Owner y apertura/cierre mediante RPC. La migración aún no se ha aplicado.
+- Co-owner: tutorial persistente por cuenta en el navegador, reabrible desde Ayuda.
+- Admin institucional: la migración limita a una cuenta Admin y una invitación pendiente; no se ha asignado ningún rol porque el correo de 2027 PPS Prom aún debe verificarse.
+- Integración real de RPC/RLS/Storage pendiente de rama Supabase de pruebas; la producción se mantiene sin escrituras.
