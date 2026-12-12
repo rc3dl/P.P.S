@@ -42,6 +42,17 @@ try {
       main.prepend(anchor);
     });
     await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.evaluate(async () => {
+      const finiteAnimations=document.getAnimations({subtree:true}).filter(animation => {
+        const timing=animation.effect?.getComputedTiming?.();
+        return timing && timing.iterations!==Infinity && animation.playState!=="finished";
+      });
+      await Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)));
+    });
+    await page.waitForFunction(() => {
+      const heading=document.querySelector("main h1");
+      return Boolean(heading?.textContent?.trim()) && getComputedStyle(heading).opacity==="1";
+    },{timeout:15000});
     await page.addScriptTag({path:layoutSource});
     const report=await page.evaluate(() => window.lyCheck());
     report.size=viewport.width+"x"+viewport.height;
