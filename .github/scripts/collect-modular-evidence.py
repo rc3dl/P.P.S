@@ -18,7 +18,7 @@ from modular_audit import (
     REQUIRED_UNITS, ALL_UNITS, select_latest_job_records,
     evidence_artifact_name, role_artifact_name, kge_artifact_name,
     candidate_artifact_name, aggregate_evidence_artifact_name,
-    verify_provenance,
+    find_artifact_by_id, verify_provenance,
 )
 from verify_candidate_archive import verify_archive
 

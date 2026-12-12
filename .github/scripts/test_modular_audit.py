@@ -90,10 +90,6 @@ class ModularAuditContractTests(unittest.TestCase):
         self.assertTrue(verify_provenance(provenance,**{**kwargs,"run_attempt":1}))
         self.assertTrue(verify_provenance(provenance,**{**kwargs,"job_id":999}))
 
-if __name__=="__main__":
-    unittest.main(verbosity=2)
-
-
 class ModularEvidenceIndexTests(unittest.TestCase):
     def _artifact(self, artifact_id, name, digest):
         return {"id":artifact_id,"name":name,"digest":digest,"expired":False}
