@@ -29,8 +29,8 @@ for (const spec of manifest.skills) {
   const skillFile = path.join(base, "SKILL.md");
   if (fs.existsSync(skillFile)) {
     const text = fs.readFileSync(skillFile, "utf8");
-    const frontmatter = text.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
-    declared = frontmatter?.[1]?.match(/^name:\\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, "") || null;
+    const frontmatter = text.match(/^---\s*\n([\s\S]*?)\n---/);
+    declared = frontmatter?.[1]?.match(/^name:\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, "") || null;
     if (declared !== spec.declared_name) missing.push("SKILL.md frontmatter name mismatch: expected " + spec.declared_name + ", got " + declared);
     if (text.length < 100) missing.push("SKILL.md unexpectedly short");
   }
@@ -95,5 +95,5 @@ const report = {
   skills: results,
   failures
 };
-fs.writeFileSync("artifacts/skills-audit/skills-verification.json", JSON.stringify(report, null, 2) + "\\n");
+fs.writeFileSync("artifacts/skills-audit/skills-verification.json", JSON.stringify(report, null, 2) + "\n");
 if (failures.length) process.exitCode = 1;
