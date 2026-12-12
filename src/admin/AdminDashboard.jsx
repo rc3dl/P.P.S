@@ -789,7 +789,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           </select>
         </div>
         <div className="pps-table-wrap">
-          <table className="pps-table">
+          <table className="pps-table pps-participants-table">
             <thead><tr><th>Participante</th><th>Grupo</th><th>Cuenta</th><th>Estado</th>{isOwner && <th>Acciones</th>}</tr></thead>
             <tbody>
               {searchedParticipants.map((row) => (
@@ -981,7 +981,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
         <section className="pps-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">REGISTRO DE VOTOS</span><h2>Votos individuales <small>{moneylessNumber(data.votes.length)}</small></h2><p>Vista de supervisión reservada al propietario. Anular un voto actualiza el recuento y deja rastro en la auditoría.</p></div></div>
-          <div className="pps-table-wrap"><table className="pps-table"><thead><tr><th>Estudiante</th><th>Categoría</th><th>Propuesta individual</th><th>Fecha</th><th> </th></tr></thead><tbody>
+          <div className="pps-table-wrap"><table className="pps-table pps-votes-table"><thead><tr><th>Estudiante</th><th>Categoría</th><th>Propuesta individual</th><th>Fecha</th><th> </th></tr></thead><tbody>
             {data.votes.slice(0, 100).map((vote) => {
               const participant = data.participants.find((row) => row.user_id === vote.user_id);
               const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
