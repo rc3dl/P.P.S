@@ -9,18 +9,21 @@ fs.mkdirSync(outDir, { recursive: true });
 const baseUrl = process.env.PPS_PREVIEW_URL || "http://127.0.0.1:4173/P.P.S/";
 const temp = process.env.RUNNER_TEMP || "/tmp";
 const results = [];
-function execSkill(id, label, command, args, timeout = 180000) {
+const executionErrors = [];
+
+function execSkill(id, label, command, args, options = {}) {
   const started = new Date().toISOString();
   const run = spawnSync(command, args, {
     encoding: "utf8",
-    timeout,
+    timeout: options.timeout || 180000,
     maxBuffer: 12 * 1024 * 1024,
     env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH || "" }
   });
   const stdout = run.stdout || "";
   const stderr = run.stderr || "";
   const code = run.status === null ? 124 : run.status;
-  const status = run.error ? "execution-error" : (code === 0 ? "executed" : ((code === 1 || code === 2) ? "executed-with-findings-or-policy-exit" : "execution-error"));
+  const findingCodes = options.findingCodes || [];
+  const status = run.error ? "execution-error" : (code === 0 ? "executed" : (findingCodes.includes(code) ? "executed-with-findings" : "execution-error"));
   const record = {
     skill:id, probe:label, command:[command,...args].join(" "),
     started_at:started, finished_at:new Date().toISOString(),
@@ -29,39 +32,43 @@ function execSkill(id, label, command, args, timeout = 180000) {
     stdout:stdout.slice(0,120000), stderr:stderr.slice(0,60000)
   };
   results.push(record);
+  if (status === "execution-error") executionErrors.push(id + "/" + label + ": " + (record.error || stderr.slice(0,500)));
   fs.writeFileSync(path.join(outDir, "probe-" + id + "-" + label + ".json"), JSON.stringify(record,null,2)+"\n");
   console.log("PROBE " + id + "/" + label + " " + status + " (exit " + code + ")");
   return record;
 }
 
+const webapp = path.join(skillsRoot, "webapp-testing");
+execSkill("webapp-testing","helper-help","python3",[path.join(webapp,"scripts/with_server.py"),"--help"],{timeout:30000});
+
 const taste = path.join(skillsRoot, "design-taste-frontend");
-execSkill("design-taste-frontend", "copy-lint", "node", [path.join(taste,"scripts/copy-lint.mjs"), "dist/index.html", "--kind", "software", "--json"], 90000);
-execSkill("design-taste-frontend", "consistency", "node", [
-  path.join(taste,"scripts/consistency.mjs"), baseUrl,
+execSkill("design-taste-frontend","copy-lint","node",[path.join(taste,"scripts/copy-lint.mjs"),"dist/index.html","--kind","software","--json"],{timeout:90000,findingCodes:[1]});
+execSkill("design-taste-frontend","consistency","node",[
+  path.join(taste,"scripts/consistency.mjs"),baseUrl,
   "--widths","1440,390","--rhythm-widths","1440,390",
   "--profile",path.join(temp,"taste-consistency-profile"),
   "--category","student voting","--primary","Explore proposals",
   "--page","software","--quick","--json",
   "--out",path.join(outDir,"taste-consistency"),"--root","dist"
-], 240000);
-execSkill("design-taste-frontend", "layout-check", "node", [
+],{timeout:240000,findingCodes:[1]});
+execSkill("design-taste-frontend","layout-check","node",[
   path.join(taste,"assets/layout/check.mjs"),"--url",baseUrl,
   "--profile",path.join(temp,"taste-layout-profile"),
   "--sizes","1440x900,390x844",
   "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
-], 240000);
+],{timeout:240000,findingCodes:[1]});
 
 const uupm = path.join(skillsRoot,"ui-ux-pro-max");
-execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],90000);
+execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],{timeout:90000});
 execSkill("ui-ux-pro-max","design-system-search","python3",[
   path.join(uupm,"scripts/search.py"),
   "student voting platform public proposals school community responsive dashboard",
   "--design-system","--project-name","P.P.S.","--stack","react","--json",
   "--variance","6","--motion","4","--density","5"
-],120000);
+],{timeout:120000});
 
 const impeccable = path.join(skillsRoot,"impeccable","scripts/impeccable");
-execSkill("impeccable","deterministic-detect","sh",[impeccable,"detect","--json","src"],180000);
+execSkill("impeccable","deterministic-detect","sh",[impeccable,"detect","--json","src"],{timeout:180000,findingCodes:[2]});
 
 for (const id of ["animate","review-animations","improve-animations","frontend-design","web-design-guidelines","vercel-react-best-practices"]) {
   results.push({
@@ -72,6 +79,14 @@ for (const id of ["animate","review-animations","improve-animations","frontend-d
   });
 }
 const webappResult = path.join(outDir,"webapp-testing","result.json");
-if (fs.existsSync(webappResult)) results.push(JSON.parse(fs.readFileSync(webappResult,"utf8")));
-const report = {schema:1,generated_at:new Date().toISOString(),base_url:baseUrl,results};
+if (fs.existsSync(webappResult)) {
+  const record = JSON.parse(fs.readFileSync(webappResult,"utf8"));
+  results.push(record);
+  if (record.status !== "executed-and-passed") executionErrors.push("webapp-testing/python-playwright");
+}
+const report = {schema:1,generated_at:new Date().toISOString(),base_url:baseUrl,results,execution_errors:executionErrors};
 fs.writeFileSync(path.join(outDir,"skill-probes.json"),JSON.stringify(report,null,2)+"\n");
+if (executionErrors.length) {
+  console.error("One or more executable Skill probes could not complete. See skill-probes.json.");
+  process.exitCode = 1;
+}
