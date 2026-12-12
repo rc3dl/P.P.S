@@ -1125,7 +1125,6 @@ on storage.objects as permissive for insert to authenticated
 with check (
   bucket_id = 'proposal-images'
   and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+$')
-  and name !~ '(^|/)\\.\\.?(/|$)'
   and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
   and coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
   and (metadata ->> 'size')::bigint <= 5242880
@@ -1137,7 +1136,6 @@ on storage.objects as restrictive for insert to authenticated
 with check (
   bucket_id = 'proposal-images'
   and name ~ ('^proposals/' || auth.uid()::text || '/[^/]+$')
-  and name !~ '(^|/)\\.\\.?(/|$)'
   and metadata ->> 'mimetype' = any (array['image/jpeg','image/png','image/webp']::text[])
   and coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
   and (metadata ->> 'size')::bigint <= 5242880
@@ -1156,7 +1154,6 @@ on storage.objects as permissive for delete to authenticated
 using (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
-  and name !~ '(^|/)\\.\\.?(/|$)'
   and (
     private.pps_has_role(array['owner']::text[])
     or (
@@ -1171,7 +1168,6 @@ on storage.objects as restrictive for delete to authenticated
 using (
   bucket_id = 'proposal-images'
   and (storage.foldername(name))[1] = 'proposals'
-  and name !~ '(^|/)\\.\\.?(/|$)'
   and (
     private.pps_has_role(array['owner']::text[])
     or (
