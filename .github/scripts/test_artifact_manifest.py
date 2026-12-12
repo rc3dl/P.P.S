@@ -83,9 +83,9 @@ class ArtifactManifestTests(unittest.TestCase):
         import json
         target=self.root/manifest.MANIFEST
         data=json.loads(target.read_text(encoding="utf-8"))
-        data[r"..\\outside.txt"]={"sha256":"0"*64,"bytes":0}
+        data["files"][r"..\\outside.txt"]={"sha256":"0"*64,"bytes":0}
         target.write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
-        with self.assertRaises(SystemExit):
+        with self.assertRaisesRegex(SystemExit,"unsafe path"):
             manifest.verify(self.root,self.sha,123456,manifest.digest(target))
 
     def test_unmanifested_extra_file_is_rejected(self):

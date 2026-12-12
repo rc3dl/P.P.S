@@ -172,7 +172,14 @@ class CandidateArchiveTests(unittest.TestCase):
         bad=self.root/"windows-traversal.zip"
         with zipfile.ZipFile(bad,"w") as archive:
             archive.writestr(r"..\\escape.txt","bad")
-        with self.assertRaises(SystemExit):
+        with self.assertRaisesRegex(SystemExit,"unsafe ZIP entry path"):
+            candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
+
+    def test_zip_drive_path_is_rejected(self):
+        bad=self.root/"drive-path.zip"
+        with zipfile.ZipFile(bad,"w") as archive:
+            archive.writestr("C:/outside.txt","bad")
+        with self.assertRaisesRegex(SystemExit,"unsafe ZIP entry path"):
             candidate.verify_archive(bad,"sha256:"+candidate.sha256(bad),self.sha,self.run_id,self.manifest_sha,self.destination)
 
     def test_zip_symbolic_link_is_rejected(self):
