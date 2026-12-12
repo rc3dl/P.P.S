@@ -10,7 +10,7 @@ const migration = await readFile(migrationPath, "utf8");
 
 test("migration defines a review lifecycle without removing historical public results", () => {
   for (const state of ["draft", "pending_review", "open", "closed", "rejected"]) {
-    assert.match(migration, new RegExp(\`'\${state}'\`));
+    assert.match(migration, new RegExp("'" + state + "'"));
   }
   assert.match(migration, /results_published\s*=\s*true/);
   assert.match(migration, /pps_proposals_read_ceiling_anon/);
@@ -34,7 +34,7 @@ test("proposal creation and state changes use restricted RPCs", () => {
     "review_proposal",
     "set_proposal_status",
   ]) {
-    assert.match(migration, new RegExp(\`function public\\.\${rpc}\\b\`));
+    assert.match(migration, new RegExp("function public\\." + rpc + "\\b"));
   }
   assert.match(migration, /voting_options_one_per_proposal_uidx/);
   assert.match(migration, /Only Owner may review proposals/);
