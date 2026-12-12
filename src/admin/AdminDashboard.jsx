@@ -130,6 +130,7 @@ function parseParticipantCsv(source) {
   const secondSurnameIndex = indexFor(["segundo_apellido", "second_last_name", "secondsurname"]);
   const emailIndex = indexFor(["correo", "email", "correo_electronico"]);
   const groupIndex = indexFor(["grupo", "seccion", "group", "group_name"]);
+  const yearIndex = indexFor(["grado", "grado_anio", "academic_year", "year"]);
   if ([firstIndex, secondIndex, surnameIndex, secondSurnameIndex, emailIndex, groupIndex].some((index) => index < 0)) {
     throw new Error("El CSV debe incluir primer nombre, segundo nombre, primer apellido, segundo apellido, correo y grupo.");
   }
@@ -141,14 +142,21 @@ function parseParticipantCsv(source) {
       last_name: (values[surnameIndex] || "").trim(),
       second_last_name: (values[secondSurnameIndex] || "").trim(),
       email: (values[emailIndex] || "").trim().toLowerCase(),
+      academic_year: yearIndex >= 0 ? normaliseAcademicYear(values[yearIndex]) : "12°",
       group_name: normaliseGroup(values[groupIndex]),
     };
   });
   const valid = rows.filter((row) =>
-    row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && GROUP_SET.has(row.group_name)
+    row.first_name && row.last_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) &&
+    GROUP_SET.has(row.group_name) && Boolean(row.academic_year)
   );
-  if (!valid.length) throw new Error("No hay filas válidas. Revisa los nombres, el correo y que cada grupo sea A–Y incluyendo Ñ.");
-  if (valid.length !== rows.length) throw new Error("Hay filas incompletas o grupos no permitidos. Corrige el CSV antes de importar; no se cargó ninguna fila.");
+  if (!valid.length) throw new Error("No hay filas válidas. Revisa los nombres, el correo, el grado y el grupo A–Y incluyendo Ñ.");
+  if (valid.length !== rows.length) throw new Error("Hay filas incompletas o con grado/grupo no permitido. Corrige el CSV antes de importar; no se cargó ninguna fila.");
+  const seenEmails = new Set();
+  for (const row of valid) {
+    if (seenEmails.has(row.email)) throw new Error("El CSV contiene correos duplicados; no se importó ninguna fila.");
+    seenEmails.add(row.email);
+  }
   return valid;
 }
 
@@ -253,7 +261,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [participantDraft, setParticipantDraft] = useState({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", academic_year: "12°", group_name: "" });
   const [voteFilter, setVoteFilter] = useState("pending");
   const [participantEditor, setParticipantEditor] = useState(null);
-  const [proposalDraft, setProposalDraft] = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
+  const [pendingImportRows, setPendingImportRows] = useState(null);
+  const [proposalDraft, setProposalDraft = useState({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
   const [proposalEditor, setProposalEditor] = useState(null);
   const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -590,17 +599,33 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("error", "Para importar desde Excel, guarda primero el archivo como CSV UTF-8.");
       return;
     }
-    setBusy(true);
     try {
       const source = await file.text();
       const parsed = parseParticipantCsv(source);
-      const rows = parsed.map((row) => ({ ...row, academic_year: "12°", is_active: true, user_id: null, created_by: authUser.id }));
+      const existingEmails = new Set(data.participants.map((row) => String(row.email || "").trim().toLowerCase()));
+      const existing = parsed.find((row) => existingEmails.has(row.email));
+      if (existing) throw new Error("El correo " + existing.email + " ya existe en el directorio. Corrige el CSV; no se sobrescribió ningún registro.");
+      setPendingImportRows(parsed);
+      notify("success", "Vista previa preparada. Revisa los datos antes de confirmar la importación.");
+    } catch (error) {
+      notify("error", error.message || "No se pudo preparar la importación.");
+    }
+  };
+
+  const confirmImportParticipants = async () => {
+    if (!pendingImportRows?.length || busy) return;
+    const rows = pendingImportRows.map((row) => ({
+      ...row, is_active: true, user_id: null, created_by: authUser.id,
+    }));
+    setBusy(true);
+    try {
       const { error } = await supabase.from("participants").insert(rows);
       if (error) throw error;
+      setPendingImportRows(null);
       notify("success", "Se importaron " + moneylessNumber(rows.length) + " participantes.");
       refreshAll(true);
     } catch (error) {
-      notify("error", error.message || "No se pudo importar el archivo.");
+      notify("error", error.message || "No se pudo completar la importación.");
     } finally {
       setBusy(false);
     }
@@ -900,7 +925,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
   };
   const changeMemberRole = async (invite, nextRole) => {
-    if (!isOwner || !invite.claimed_by || !window.confirm("¿Cambiar el acceso de " + invite.email + " a " + (ROLE_LABELS[nextRole] || nextRole) + "?")) return;
+    if (!isOwner || !invite.claimed_by) return;
+    const currentRole = roleByUser.get(invite.claimed_by);
+    if (nextRole === "admin" && currentRole !== "admin" && invitedAdminCount > 0) {
+      notify("error", "La plaza Admin institucional ya está ocupada o tiene una invitación pendiente.");
+      return;
+    }
+    if (!window.confirm("¿Cambiar el acceso de " + invite.email + " a " + (ROLE_LABELS[nextRole] || nextRole) + "?")) return;
     setBusy(true);
     if (nextRole === "student") {
       const { error: roleError } = await supabase.from("user_roles").update({ role: "student", assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
@@ -1446,6 +1477,34 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </div>
             </div>
             <p className="pps-tutorial-foot">Puedes volver a abrir esta guía desde Ayuda / Tutorial. Las acciones de aprobación, publicación y revisión de votos requieren Owner.</p>
+          </section>
+        </div>
+      )}
+      {pendingImportRows && (
+        <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setPendingImportRows(null)}>
+          <section className="pps-modal pps-import-preview-modal" role="dialog" aria-modal="true" aria-labelledby="pps-import-preview-title">
+            <div className="pps-modal-heading">
+              <div><span className="pps-overline">IMPORTACIÓN SEGURA</span><h2 id="pps-import-preview-title">Vista previa de participantes</h2></div>
+              <button type="button" aria-label="Cancelar vista previa" data-modal-initial-focus onClick={() => setPendingImportRows(null)}><Glyph name="close"/></button>
+            </div>
+            <p>Se añadirán {moneylessNumber(pendingImportRows.length)} registros nuevos. No se sobrescriben participantes existentes. Comprueba grado y grupo antes de continuar.</p>
+            <div className="pps-import-preview-table-wrap">
+              <table className="pps-data-table">
+                <thead><tr><th>Participante</th><th>Grado</th><th>Grupo</th><th>Correo</th></tr></thead>
+                <tbody>
+                  {pendingImportRows.slice(0, 10).map((row, index) => (
+                    <tr key={row.email + index}>
+                      <td>{participantFullName(row)}</td><td>{row.academic_year}</td><td>{row.group_name}</td><td>{row.email}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {pendingImportRows.length > 10 && <small>Se muestran las primeras 10 filas; el archivo completo contiene {moneylessNumber(pendingImportRows.length)} registros.</small>}
+            <div className="pps-modal-actions">
+              <button type="button" className="pps-secondary-button" onClick={() => setPendingImportRows(null)} disabled={busy}>Cancelar</button>
+              <button type="button" className="pps-primary-button" onClick={confirmImportParticipants} disabled={busy}>{busy ? "Importando…" : "Confirmar importación"}</button>
+            </div>
           </section>
         </div>
       )}
