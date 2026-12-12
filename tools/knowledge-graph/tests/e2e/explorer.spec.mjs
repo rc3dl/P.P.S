@@ -16,7 +16,7 @@ function largeGraph(count=1200){
 }
 async function useGraph(page,graph){
  await page.route("**/data/graph.json",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(graph)}));
- await page.route("**/data/diff.json",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({nodes:{added:["x"],removed:[],modified:[]},edges:{added:[],removed:[],modified:[]})}));
+ await page.route("**/data/diff.json",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({nodes:{added:["x"],removed:[],modified:[]},edges:{added:[],removed:[],modified:[]}})}));
  await page.route("**/data/impact.json",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({affected:[{id:"x",node:{name:"Impacted module"},classification:"indirect",reason:"depends_on"}],mandatoryTests:[]})}));
 }
 test("small graph supports load, search, filter, selection, path, impact and diff",async({page})=>{

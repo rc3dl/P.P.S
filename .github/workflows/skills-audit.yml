@@ -186,6 +186,7 @@ jobs:
         if: success()
         run: |
           set -euo pipefail
+          node --check tools/knowledge-graph/tests/e2e/explorer.spec.mjs
           npm run kge:viewer:build
           npx playwright test --config tools/knowledge-graph/viewer/playwright.config.js
 
