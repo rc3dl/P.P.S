@@ -580,7 +580,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
   };
   const deleteParticipant = async (row) => {
-    if (!isOwner || !window.confirm("¿Eliminar a " + row.first_name + " " + row.last_name + "? Esta acción no se puede deshacer.")) return;
+    if (!isOwner || !window.confirm("¿Eliminar a " + participantFullName(row) + "? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     const { error } = await supabase.from("participants").delete().eq("id", row.id);
     setBusy(false);
@@ -1204,7 +1204,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           const actor = data.participants.find((participant) => participant.user_id === row.actor_id);
           const actorRole = roleByUser.get(row.actor_id)?.role;
           const actorName = actor
-            ? actor.first_name + " " + actor.last_name
+            ? participantFullName(actor)
             : row.actor_id === authUser.id
               ? authUser.email
               : row.actor_id
@@ -1231,8 +1231,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const pageInfo = {
     overview: ["CENTRO DE CONTROL", "Resumen general", "Estado de la promoción y actividad de votación."],
-    participants: ["REGISTRO ESCOLAR", "Participantes", "Directorio, validación e importación de estudiantes."],
-    requests: ["VALIDACIÓN ESCOLAR", "Solicitudes", "Revisa y valida la identidad de quienes desean participar."],
+    participants: ["REGISTRO ESCOLAR", "Participantes", "Directorio e importación de estudiantes."],
     proposals: ["CONTENIDO DE VOTACIÓN", "Propuestas", "Prepara las propuestas y administra su ciclo de publicación."],
     results: ["SUPERVISIÓN ELECTORAL", "Votaciones y resultados", "Control de aperturas, cierres, recuentos y publicación oficial."],
     team: ["CUENTAS Y PERMISOS", "Administradores", "Gestiona invitaciones y accesos autorizados."],
@@ -1243,7 +1242,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (loading) return <div className="pps-loading"><span/><strong>Sincronizando la información…</strong><small>Consultando la base de datos de la promoción.</small></div>;
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
-    if (activeTab === "requests") return renderRequests();
     if (activeTab === "proposals") return renderProposals();
     if (activeTab === "results" && isOwner) return renderResults();
     if (activeTab === "team" && canInvite) return renderTeam();
@@ -1264,7 +1262,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               onClick={() => changeTab(item.id)}>
               <AdminNavArtwork name={item.icon}/>
               <span className="pps-admin-nav-copy"><strong>{item.label}</strong><small>{item.description}</small></span>
-              {item.id === "requests" && pendingRequests.length > 0 && <b aria-label={pendingRequests.length + " solicitudes pendientes"}>{pendingRequests.length}</b>}
             </button>
           ))}
         </nav>
@@ -1289,7 +1286,16 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <footer className="pps-admin-footer"><span>P.P.S. · PROMOCIÓN 2027</span><span>Los permisos se validan desde Supabase · {roleLabel}</span></footer>
       </div>
 
-      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" aria-label="Cerrar edición de participante" data-modal-initial-focus onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}><label>Nombre<input required value={participantEditor.first_name} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label><label>Apellido<input required value={participantEditor.last_name} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label><label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label><label>Grupo<input required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value.toUpperCase() })}/></label><label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label><div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div></form></section></div>}
+      {participantEditor && <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setParticipantEditor(null)}><section className="pps-modal" role="dialog" aria-modal="true" aria-labelledby="pps-participant-edit-title"><div className="pps-modal-heading"><div><span className="pps-overline">EDICIÓN DE REGISTRO</span><h2 id="pps-participant-edit-title">Modificar participante</h2></div><button type="button" aria-label="Cerrar edición de participante" data-modal-initial-focus onClick={() => setParticipantEditor(null)}><Glyph name="close"/></button></div><form className="pps-form-grid" onSubmit={saveParticipant}>
+        <label>Primer nombre<input required maxLength={70} value={participantEditor.first_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, first_name: event.target.value })}/></label>
+        <label>Segundo nombre<input maxLength={70} value={participantEditor.second_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, second_name: event.target.value })}/></label>
+        <label>Primer apellido<input required maxLength={70} value={participantEditor.last_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, last_name: event.target.value })}/></label>
+        <label>Segundo apellido<input maxLength={70} value={participantEditor.second_last_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, second_last_name: event.target.value })}/></label>
+        <label>Correo<input required type="email" value={participantEditor.email} onChange={(event) => setParticipantEditor({ ...participantEditor, email: event.target.value })}/></label>
+        <label>Grupo<select required value={participantEditor.group_name} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value })}>{!GROUP_SET.has(participantEditor.group_name) && <option value={participantEditor.group_name}>Valor histórico: {participantEditor.group_name}</option>}{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
+        <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>
+        <div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div>
+      </form></section></div>}
 
       {proposalEditor && (
         <div className="pps-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setProposalEditor(null)}>
