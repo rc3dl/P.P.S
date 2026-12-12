@@ -24,11 +24,34 @@ function idsFrom(url){
 export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={}}={}){
   const requests=[];
   const rpcCalls=[];
+  const storageUploads=[];
+  const storageDeletes=[];
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
     audit:[],...fixtures
   };
+  await page.route("**/storage/v1/object/**",async route=>{
+    const request=route.request();
+    const url=new URL(request.url());
+    const objectPrefix="/storage/v1/object/";
+    const target=url.pathname.slice(objectPrefix.length);
+    requests.push({method:request.method(),path:url.pathname,intercepted:true});
+    if(request.method()==="POST"&&target.startsWith("proposal-images/")){
+      const path=decodeURIComponent(target.slice("proposal-images/".length));
+      storageUploads.push(path);
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({Key:`proposal-images/${path}`})});
+      return;
+    }
+    if(request.method()==="DELETE"&&target==="proposal-images"){
+      const body=request.postDataJSON()||{};
+      const paths=Array.isArray(body.prefixes)?body.prefixes:[];
+      storageDeletes.push(...paths);
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({message:"Successfully deleted"})});
+      return;
+    }
+    await route.fulfill({status:404,contentType:"application/json",body:JSON.stringify({message:"mock_storage_endpoint_not_allowlisted"})});
+  });
   await page.route("**/rest/v1/**",async route=>{
     const request=route.request(),url=new URL(request.url()),table=url.pathname.split("/").pop();
     requests.push({method:request.method(),path:url.pathname,intercepted:true});
@@ -134,7 +157,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:new URL(request.url()).pathname,intercepted:true});
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
-  return {requests,rpcCalls,data};
+  return {requests,rpcCalls,storageUploads,storageDeletes,data};
 }
 
 export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){
