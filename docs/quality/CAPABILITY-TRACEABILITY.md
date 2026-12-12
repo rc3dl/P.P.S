@@ -13,10 +13,10 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 | Public results | `ResultsPage`, `vote_tallies` | Synthetic fixture values for multiple categories; cards/totals/empty states; responsive captures; reduced-motion check | Verify published/withdrawn transitions and aggregate view in isolated backend. |
 | Admin authentication gateway | `AdminPage`, role lookup in `src/App.jsx` | Invalid email + intercepted OTP errors; live-region association | Positive login, expired session and unprivileged-account denial need Auth/role fixtures. |
 | Admin overview and reporting | `src/admin/AdminDashboard.jsx` | Source inventory only | Dashboard data aggregation and exports need seeded test project. |
-| Participant management | `AdminDashboard`: create, CSV import, edit and delete | Source inventory only | Create/update/delete, CSV validation, duplicate rows and authorization matrix are not E2E-tested. |
-| Proposal administration | `AdminDashboard`: create/edit/delete, open/close/reopen, publish/unpublish, image upload | Source inventory only | Storage errors, cleanup on partial failure, permission denial and lifecycle transitions need isolated storage/database. |
+| Participant management | `AdminDashboard` full Owner edit; group-only Admin/Co-owner edit; `participants` update trigger | Source change and `tests/unit/permissions.test.mjs` capability matrix; static SQL contract | Real RLS field-boundary, audit trigger, owner edit and student cross-row denial require isolated Supabase identities; no live write executed. |
+| Proposal administration | `AdminDashboard`: atomic create, own draft edit/submit, Owner review/approve/return/reject, open/close/reopen, publish, image upload/cleanup | `tests/unit/permissions.test.mjs`; `tests/unit/permission-migration-contract.test.mjs`; source inspection | Run RPC/Storage/unique-option and lifecycle transition tests against an isolated database; full browser E2E not yet added. |
 | Vote review | `AdminDashboard.reviewVote` / `review_vote` RPC; vote delete | Source inventory only | Approve/reject, double review, audit row, private comment exposure and role boundaries need isolated fixtures. |
-| Team and invitation management | `admin_invites`, `user_roles`, `claim_admin_invite` | Role-conditioned source paths inspected | Owner/co-owner/admin permission matrix, invitation claim/revoke and role changes need an isolated test environment. |
+| Team and invitation management | `admin_invites`, `user_roles`, `claim_admin_invite`; Owner/Co-owner invitation boundary | Unit permission matrix and static migration contract | Verify legacy invite claim ordering, owner immutability and all role transitions against isolated Supabase Auth/Postgres. |
 | Admin audit log | `admin_audit_log` | Source inventory only | Assert each permitted mutation produces one appropriate log entry; check private payload boundaries. |
 | Engineering approval gate | `.github/scripts/approval_gate.py`, manifest/archive/download helpers | Python gate/manifest/archive tests; real negative gate call; synthetic positive candidate fixture | Explicit deterministic concurrent revoke-vs-deploy harness remains outstanding. Deploy remains disabled. |
 
@@ -25,10 +25,24 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 - Application: Playwright Chromium tests under `tests/e2e/`.
 - Audit contracts: Python `unittest` tests for approval gate, manifest and candidate ZIP.
 - KGE: Node built-in test runner under `tools/knowledge-graph/tests/*.test.mjs`.
-- No Vitest/Jest suite is configured in the current `package.json`.
+- No Vitest/Jest suite is configured in the current `package.json`. A Node built-in suite is available through `npm run test:unit` for the role capability matrix and static migration contracts.
 - No test mutates live Supabase data. Public voting/results tests intercept Supabase routes and return in-memory fixtures.
 - Admin CRUD, actual Auth session flows, vote insert and role/RLS enforcement are intentionally not simulated as success merely because their UI exists.
 
 ## Synthetic fixture boundary
 
 `tests/e2e/helpers/mock-supabase.js` intercepts `/rest/v1/**` and `/auth/v1/**` in the Playwright page before network access. It returns deterministic proposal, option and tally fixtures and rejects unlisted endpoints. It is a browser test harness, not a replacement for database integration tests. The production build remains configured with its normal application environment; the browser tests never execute write requests against real student data.
+
+
+## Administrative changes on the isolated feature branch
+
+The following source changes are present on `feature/admin-proposals-profiles-permissions`:
+- Student **Mi perfil** screen and session state update.
+- Centralized UI capability map for Owner, Co-owner, Admin and Student.
+- Admin/Co-owner group-only participant editing; Owner full participant management.
+- Proposal lifecycle states and review controls.
+- Atomic proposal + technical option creation RPC, single-option unique index and proposal image path tracking.
+- Draft authoring, submission to Owner, Owner review decisions and Owner-only voting lifecycle controls.
+- Prepared RLS, trigger, Storage and audit migration.
+
+**Verification boundary:** static Node tests do not run PostgreSQL. The Supabase project could not be inspected through the available connection, no migration was applied, and real RLS/RPC/Storage behaviour remains unverified. New UI E2E scenarios for authenticated staff/student identities also remain pending.
