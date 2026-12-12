@@ -21,21 +21,21 @@ jobs:
       issues: read
       actions: read
     outputs:
-      audit_run_id: \${{ steps.approval.outputs.audit_run_id }}
-      audit_run_number: \${{ steps.approval.outputs.audit_run_number }}
+      audit_run_id: ${{ steps.approval.outputs.audit_run_id }}
+      audit_run_number: ${{ steps.approval.outputs.audit_run_number }}
     steps:
       - name: Checkout the exact candidate commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Reject deployment without owner approval and matching audit evidence
         id: approval
         env:
-          GITHUB_TOKEN: \${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python3 .github/scripts/approval_gate.py --repo "\${{ github.repository }}" --issue 1 --owner rc3dl --sha "\${{ github.sha }}" --github-output "$GITHUB_OUTPUT"
+          python3 .github/scripts/approval_gate.py --repo "${{ github.repository }}" --issue 1 --owner rc3dl --sha "${{ github.sha }}" --github-output "$GITHUB_OUTPUT"
 
       - name: Confirm this remains the sole GitHub Pages publisher
         shell: bash
@@ -70,7 +70,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout the exact approved SHA for a final approval recheck
         uses: actions/checkout@v4
@@ -81,11 +81,11 @@ jobs:
       - name: Download the Pages candidate from the referenced audit run
         uses: actions/download-artifact@v4
         with:
-          name: pps-pages-candidate-\${{ needs.verify-gpt6-approval.outputs.audit_run_number }}
+          name: pps-pages-candidate-${{ needs.verify-gpt6-approval.outputs.audit_run_number }}
           path: candidate
-          repository: \${{ github.repository }}
-          run-id: \${{ needs.verify-gpt6-approval.outputs.audit_run_id }}
-          github-token: \${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ needs.verify-gpt6-approval.outputs.audit_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Verify approval is still current and main has not moved
         env:
