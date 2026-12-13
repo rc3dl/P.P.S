@@ -108,7 +108,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(nav).toBeVisible();
       for(const module of modules){
         if(module.id!=="overview"){
-          await nav.locator("button").filter({has:page.locator('[title="'+module.title+'"]')}).click();
+          await nav.locator('button[title="'+module.title+'"]').click();
           await expect(page.getByRole("heading",{name:module.heading,level:1})).toBeVisible();
           await settle(page);
         }
