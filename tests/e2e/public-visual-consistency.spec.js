@@ -63,7 +63,13 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
  await expect(page.locator(".pps-category-empty .pps-category-art-libre")).toBeVisible();
 
  await page.goto("#resultados",{waitUntil:"domcontentloaded"});
+ const resultsCategoryNav=page.locator(".pps-category-jump");
+ await expect(resultsCategoryNav).toBeVisible({timeout:15000});
  await expect(page.locator(".pps-category-empty .pps-category-art-prenda")).toBeVisible({timeout:15000});
+ await resultsCategoryNav.locator("button").nth(1).click();
+ await expect(page.locator(".pps-category-empty .pps-category-art-nombre")).toBeVisible();
+ await resultsCategoryNav.locator("button").nth(2).click();
+ await expect(page.locator(".pps-category-empty .pps-category-art-libre")).toBeVisible();
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
