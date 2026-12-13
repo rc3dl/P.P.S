@@ -4908,19 +4908,18 @@ html:focus-within{scroll-behavior:auto!important}
   .public-hub-card,
   .public-hub-card::after,
   .public-hub-card:hover,
-  .public-hub-card:hover::after,
-  .public-hub-card:hover .public-hub-art,
+  .public-hub-card:hover::after{
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
   .public-hub-art,
   .public-hub-art::before,
   .public-hub-art::after,
   .public-hub-art i,
   .public-hub-art b,
   .public-hub-art em,
-  .public-hub-art strong{
-    animation:none!important;
-    transition:none!important;
-    transform:none!important;
-  }
+  .public-hub-art strong,
   .pps-category-art,
   .pps-category-art *{
     animation:none!important;
