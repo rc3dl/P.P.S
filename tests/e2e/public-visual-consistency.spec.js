@@ -15,8 +15,16 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const votingStyle=await votingHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   const navRect=document.querySelector(".public-page-nav")?.getBoundingClientRect(); return {width:rect.width,left:rect.left,right:rect.right,heroTop:rect.top,navTop:navRect?.top??-999,navBottom:navRect?.bottom??-999,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
+   const navRect=document.querySelector(".public-page-nav")?.getBoundingClientRect(); const headingRect=element.querySelector("h1").getBoundingClientRect(); const paragraphRect=element.querySelector("p").getBoundingClientRect(); return {width:rect.width,left:rect.left,right:rect.right,heroTop:rect.top,navTop:navRect?.top??-999,navBottom:navRect?.bottom??-999,headingLeft:headingRect.left,headingRight:headingRect.right,paragraphLeft:paragraphRect.left,paragraphRight:paragraphRect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
   });
+  expect(votingStyle.headingLeft).toBeGreaterThanOrEqual(votingStyle.left-1);
+  expect(votingStyle.headingRight).toBeLessThanOrEqual(votingStyle.right+1);
+  expect(votingStyle.paragraphLeft).toBeGreaterThanOrEqual(votingStyle.left-1);
+  expect(votingStyle.paragraphRight).toBeLessThanOrEqual(votingStyle.right+1);
+  expect(resultsStyle.headingLeft).toBeGreaterThanOrEqual(resultsStyle.left-1);
+  expect(resultsStyle.headingRight).toBeLessThanOrEqual(resultsStyle.right+1);
+  expect(resultsStyle.paragraphLeft).toBeGreaterThanOrEqual(resultsStyle.left-1);
+  expect(resultsStyle.paragraphRight).toBeLessThanOrEqual(resultsStyle.right+1);
   expect(votingStyle.left).toBeGreaterThanOrEqual(-1);
   expect(votingStyle.right).toBeLessThanOrEqual(width+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -32,7 +40,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const resultsStyle=await resultsHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   const navRect=document.querySelector(".public-page-nav")?.getBoundingClientRect(); return {width:rect.width,left:rect.left,right:rect.right,heroTop:rect.top,navTop:navRect?.top??-999,navBottom:navRect?.bottom??-999,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
+   const navRect=document.querySelector(".public-page-nav")?.getBoundingClientRect(); const headingRect=element.querySelector("h1").getBoundingClientRect(); const paragraphRect=element.querySelector("p").getBoundingClientRect(); return {width:rect.width,left:rect.left,right:rect.right,heroTop:rect.top,navTop:navRect?.top??-999,navBottom:navRect?.bottom??-999,headingLeft:headingRect.left,headingRight:headingRect.right,paragraphLeft:paragraphRect.left,paragraphRight:paragraphRect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
   });
   expect(resultsStyle.width).toBe(votingStyle.width);
   expect(resultsStyle.navTop).toBe(votingStyle.navTop);
