@@ -292,3 +292,52 @@ test("all owner administration sections remain usable across the responsive matr
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("mobile touch can reach participant editing and the dialog stays inside the viewport",async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{
+   participants:[participant],proposals:[proposal,expiredProposal],
+   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},{id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}],
+   votes:[],tallies:[],invites:[],
+   roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
+  }
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const participantsButton=page.getByRole("navigation",{name:"Navegación administrativa"}).getByRole("button",{name:"Participantes"});
+ const navBox=await participantsButton.boundingBox();
+ await page.touchscreen.tap(navBox.x+navBox.width/2,navBox.y+navBox.height/2);
+ await expect(page.getByText(participant.email)).toBeVisible({timeout:10000});
+ const region=page.getByRole("region",{name:/Directorio de participantes/});
+ await region.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
+ const editButton=page.locator('.pps-row-actions button[title="Editar participante"]').first();
+ const editBox=await editButton.boundingBox();
+ expect(editBox.x).toBeGreaterThanOrEqual(0);
+ expect(editBox.x+editBox.width).toBeLessThanOrEqual(391);
+ await page.touchscreen.tap(editBox.x+editBox.width/2,editBox.y+editBox.height/2);
+ const dialog=page.getByRole("dialog");
+ await expect(dialog.getByRole("heading",{name:"Modificar participante"})).toBeVisible();
+ await expect(dialog.getByLabel("Primer nombre")).toBeVisible();
+ await expect(dialog.getByLabel("Grado / año")).toBeVisible();
+ await expect(dialog.getByLabel("Grupo")).toBeVisible();
+ const dialogMetrics=await dialog.evaluate(element=>{
+  const rect=element.getBoundingClientRect();
+  return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,scrollHeight:element.scrollHeight,clientHeight:element.clientHeight,overflowY:getComputedStyle(element).overflowY};
+ });
+ expect(dialogMetrics.left).toBeGreaterThanOrEqual(-1);
+ expect(dialogMetrics.right).toBeLessThanOrEqual(391);
+ expect(dialogMetrics.top).toBeGreaterThanOrEqual(-1);
+ expect(dialogMetrics.bottom).toBeLessThanOrEqual(845);
+ await dialog.getByLabel("Primer nombre").focus();
+ const focusedInput=await dialog.getByLabel("Primer nombre").boundingBox();
+ expect(focusedInput.y).toBeGreaterThanOrEqual(0);
+ expect(focusedInput.y+focusedInput.height).toBeLessThanOrEqual(845);
+ await page.screenshot({path:"test-results/mobile-touch-participant-editor.png"});
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+ await context.close();
+});
