@@ -3620,7 +3620,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .canyon-auth-card .canyon-google{font-weight:700}
 .public-hub-section{padding-block:clamp(44px,6vw,74px)}
 .public-hub-shell{width:min(1160px,100%)}
-.public-hub-heading h2{font-size:clamp(30px,3.5vw,39px)}
+.public-hub-heading h2{font-size:clamp(28px,3.1vw,34px);letter-spacing:-.045em}
 .public-hub-heading>p{color:#4E5B78;font-size:12px}
 .public-hub-results{
   align-items:center;
