@@ -236,3 +236,10 @@ The next graph iteration adds observed route implementation edges and explicit s
 - La URL absoluta corrigió el primer defecto del test, pero #333 mostró que el fixture global `roles` devolvía dos filas a la consulta `maybeSingle()`. Supabase simulado respondió sin rol (PGRST116) y el panel correctamente rechazó la sesión.
 - Se elimina el array de roles compartido: `mockSupabase({role})` ya crea exactamente una fila para el usuario de la sesión. Esto reproduce el contrato real de `user_roles.maybeSingle()` y evita falsos fallos de autorización.
 - #333: app-quality falló solo en la nueva prueba de cobertura; seguridad, Skills integrity, KGE y Graph Explorer pasaron. La prueba no llegó a capturar módulos. Se repetirá con fixture de identidad corregido.
+
+
+## Iteración #336 — navegación duplicada en contextos responsive
+
+- La sesión de Owner ya se autentica correctamente tras eliminar el fixture de roles duplicado. #336 avanzó por el panel y capturó los primeros módulos, pero se detuvo al encontrar dos elementos con nombre accesible `Actividad`.
+- La causa es la presencia de dos variantes responsive del menú administrativo en el DOM. El selector del test abarcaba ambas y violaba el modo estricto de Playwright; no es un error de navegación de la aplicación.
+- El test ahora selecciona explícitamente el `nav[aria-label="Navegación administrativa"]` visible en el viewport actual, lo que también comprueba el menú real presentado en cada breakpoint.

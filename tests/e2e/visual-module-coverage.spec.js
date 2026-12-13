@@ -104,7 +104,8 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
-      const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+      const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
+      await expect(nav).toBeVisible();
       for(const module of modules){
         if(module.id!=="overview"){
           await nav.getByRole("button",{name:module.label,exact:false}).click();
