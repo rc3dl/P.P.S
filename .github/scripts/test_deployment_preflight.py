@@ -45,6 +45,10 @@ class DeploymentPreflightTests(unittest.TestCase):
             return preflight.verify_review_packet(path,digest or "sha256:"+hashlib.sha256(data).hexdigest(),
                 sha,RUN_ID,RUN_NUMBER,RUN_ATTEMPT,CANDIDATE_ID,CANDIDATE_DIGEST,MANIFEST_SHA)
 
+    def test_review_packet_artifact_name_tracks_actual_finalizer_attempt(self):
+        self.assertEqual("pps-gpt6-review-packet-42",preflight.review_packet_artifact_name(42,1))
+        self.assertEqual("pps-gpt6-review-packet-42-attempt-2",preflight.review_packet_artifact_name(42,2))
+
     def test_review_packet_exposes_verified_candidate_provenance(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/"review.zip"
