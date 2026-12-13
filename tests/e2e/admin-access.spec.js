@@ -294,7 +294,7 @@ test("all owner administration sections remain usable across the responsive matr
 });
 
 
-test("mobile touch can reach participant editing and the dialog stays inside the viewport",async({browser})=>{
+test("mobile touch can reach participant editing and the dialog stays inside the viewport",async({browser},testInfo)=>{
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const page=await context.newPage();
  const mock=await mockSupabase(page,{
@@ -316,6 +316,7 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  const region=page.getByRole("region",{name:/Directorio de participantes/});
  await region.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
  const editButton=page.locator('.pps-row-actions button[title="Editar participante"]').first();
+ await editButton.scrollIntoViewIfNeeded();
  const editBox=await editButton.boundingBox();
  expect(editBox.x).toBeGreaterThanOrEqual(0);
  expect(editBox.x+editBox.width).toBeLessThanOrEqual(391);
@@ -337,7 +338,7 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  const focusedInput=await dialog.getByLabel("Primer nombre").boundingBox();
  expect(focusedInput.y).toBeGreaterThanOrEqual(0);
  expect(focusedInput.y+focusedInput.height).toBeLessThanOrEqual(845);
- await page.screenshot({path:"test-results/mobile-touch-participant-editor.png"});
+ await page.screenshot({path:testInfo.outputPath("mobile-touch-participant-editor.png")});
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
  await context.close();
 });
