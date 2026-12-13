@@ -185,6 +185,9 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
    expect(after,"participant table must scroll horizontally by keyboard").toBeGreaterThan(before);
    await region.evaluate(element=>{element.scrollLeft=0;});
    await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
+   await region.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
+   await page.screenshot({path:testInfo.outputPath("participants-mobile-390-right.png"),fullPage:true});
+   await region.evaluate(element=>{element.scrollLeft=0;});
   }
  }
  await page.setViewportSize({width:1366,height:900});
