@@ -17,7 +17,9 @@ class DeploymentPreflightTests(unittest.TestCase):
     def make_review_packet(self,sha=SHA,run_id=RUN_ID,eligible=True,complete=True):
         report={"schema":2,"status":"verified","repository":preflight.REPO,"commit_sha":sha,
             "audit_run_id":run_id,"artifact_id":CANDIDATE_ID,"artifact_digest":CANDIDATE_DIGEST,
-            "manifest_sha256":MANIFEST_SHA}
+            "manifest_sha256":MANIFEST_SHA,"artifact_name":"pps-pages-candidate-42-attempt-1",
+            "candidate_validation_job_id":777,"candidate_validation_attempt":1,
+            "candidate_validation_job_name":"candidate-validation","source_app_build":{"artifact_id":333,"digest":"sha256:"+"f"*64}}
         manifest_text="\n".join(["MANIFEST_SHA256="+MANIFEST_SHA,
             "candidate_artifact_id="+str(CANDIDATE_ID),"candidate_artifact_digest="+CANDIDATE_DIGEST,
             "candidate_verified_sha="+sha,"candidate_verified_run_id="+str(run_id)])+"\n"
@@ -42,6 +44,26 @@ class DeploymentPreflightTests(unittest.TestCase):
             path.write_bytes(data)
             return preflight.verify_review_packet(path,digest or "sha256:"+hashlib.sha256(data).hexdigest(),
                 sha,RUN_ID,RUN_NUMBER,RUN_ATTEMPT,CANDIDATE_ID,CANDIDATE_DIGEST,MANIFEST_SHA)
+
+    def test_review_packet_exposes_verified_candidate_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"review.zip"
+            path.write_bytes(self.make_review_packet())
+            report=preflight.extract_candidate_identity(path)
+            self.assertEqual(CANDIDATE_ID,report["artifact_id"])
+            self.assertEqual(777,report["candidate_validation_job_id"])
+            self.assertEqual(1,report["candidate_validation_attempt"])
+
+    def test_review_packet_missing_producer_provenance_is_rejected(self):
+        report={"schema":2,"status":"verified","repository":preflight.REPO}
+        stream=io.BytesIO()
+        with zipfile.ZipFile(stream,"w") as archive:
+            archive.writestr("evidence/artifacts/skills-audit/candidate-verification.json",json.dumps(report))
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"review.zip"
+            path.write_bytes(stream.getvalue())
+            with self.assertRaisesRegex(ValueError,"lacks required producer provenance"):
+                preflight.extract_candidate_identity(path)
 
     def test_positive_review_packet_exact_candidate_and_inventory(self):
         result=self.verify(self.make_review_packet())
