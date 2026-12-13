@@ -155,7 +155,6 @@ with sync_playwright() as playwright:
     if main_id != "main-content":
         raise AssertionError(f"Skip link should focus #main-content, got {main_id!r}")
     page.close()
-    browser.close()
 
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions: {page_errors}")
@@ -250,6 +249,8 @@ for viewport in VIEWPORTS:
 
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions across public/admin routes: {page_errors}")
+
+browser.close()
 
 report = {
     "skill": "webapp-testing",
