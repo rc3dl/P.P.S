@@ -110,7 +110,7 @@ test("student session cannot enter the administration dashboard",async({page})=>
 });
 
 
-test("participant directory stays a compact, keyboard-scrollable table on narrow phones",async({page})=>{
+test("participant directory stays a compact, keyboard-scrollable table on narrow phones",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
   fixtures:{
@@ -152,12 +152,24 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   expect(metrics.tableWidth).toBeGreaterThan(metrics.regionWidth);
   expect(metrics.rowHeight,"participant row became a tall card at "+width+"px").toBeLessThan(100);
   expect(metrics.tabIndex).toBe("0");
+  if(width===390) await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
  }
+ await page.setViewportSize({width:1366,height:900});
+ const desktopRegion=page.getByRole("region",{name:/Directorio de participantes/});
+ const desktopMetrics=await desktopRegion.evaluate(element=>{
+  const table=element.querySelector(".pps-participants-table");
+  const row=table?.querySelector("tbody tr:not(:has([colspan]))");
+  return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,rowDisplay:row?getComputedStyle(row).display:"",rowHeight:row?.getBoundingClientRect().height??0};
+ });
+ expect(desktopMetrics.documentWidth).toBeLessThanOrEqual(1366);
+ expect(desktopMetrics.rowDisplay).toBe("table-row");
+ expect(desktopMetrics.rowHeight).toBeLessThan(100);
+ await page.screenshot({path:testInfo.outputPath("participants-desktop-1366.png"),fullPage:true});
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
 
-test("administrative access keeps a clear form over the layered PPS background",async({page})=>{
+test("administrative access keeps a clear form over the layered PPS background",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{role:"owner",userId:ownerId});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("#admin",{waitUntil:"domcontentloaded"});
@@ -187,13 +199,14 @@ test("administrative access keeps a clear form over the layered PPS background",
   expect(metrics.pageAfter).toBe("none");
   expect(metrics.cardAfter).toBe("none");
   expect(metrics.background).toContain("radial-gradient");
+  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("admin-access-"+width+".png"),fullPage:true});
  }
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
 
-test("all owner administration sections remain usable across the responsive matrix",async({page})=>{
+test("all owner administration sections remain usable across the responsive matrix",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
   fixtures:{
@@ -236,6 +249,10 @@ test("all owner administration sections remain usable across the responsive matr
    expect(metrics.headingRight,"heading clipped in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentRight,"admin content outside viewport in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentLeft).toBeGreaterThanOrEqual(-1);
+   if(width===390||width===1366){
+    const filename=label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    await page.screenshot({path:testInfo.outputPath("admin-"+filename+"-"+width+".png"),fullPage:true});
+   }
   }
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
