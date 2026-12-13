@@ -1101,3 +1101,49 @@
   }
   .pps-admin-nav button b{margin:0}
 }
+
+
+/* Review rows become labelled cards before the five-column table can compress student names. */
+@media (max-width:1100px){
+  .pps-vote-review-panel .pps-table-wrap{
+    overflow:visible;border:0;border-radius:0;background:transparent
+  }
+  .pps-vote-review-panel .pps-votes-table{
+    display:block;width:100%;min-width:0;table-layout:auto;
+    border-collapse:separate;border-spacing:0;background:transparent
+  }
+  .pps-vote-review-panel .pps-votes-table thead{display:none}
+  .pps-vote-review-panel .pps-votes-table tbody{display:grid;gap:10px}
+  .pps-vote-review-panel .pps-votes-table tbody tr{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-items:start;gap:10px 14px;padding:14px;
+    border:1px solid #E8ECF4;border-radius:10px;background:#fff
+  }
+  .pps-vote-review-panel .pps-votes-table tbody td{
+    display:block;min-width:0;padding:0;border:0;
+    color:#626F8D;white-space:normal;overflow-wrap:anywhere;vertical-align:top
+  }
+  .pps-vote-review-panel .pps-votes-table tbody td:first-child{
+    grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid #EDF0F5
+  }
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(2),
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(3){grid-column:1/-1}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(2)::before,
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(3)::before,
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(4)::before,
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(5)::before{
+    display:block;margin-bottom:5px;color:#9AA3B5;
+    font:500 8px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase
+  }
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(2)::before{content:"Propuesta"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(3)::before{content:"Comentario"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(4)::before{content:"Estado"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(5)::before{content:"Acciones"}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(4){grid-column:1;align-self:center}
+  .pps-vote-review-panel .pps-votes-table tbody td:nth-child(5){
+    grid-column:2;justify-self:end;align-self:center;display:flex;
+    align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap
+  }
+  .pps-vote-review-panel .pps-votes-table tbody tr:has(td[colspan]){display:block}
+  .pps-vote-review-panel .pps-votes-table tbody td[colspan]{display:block;padding:0}
+}

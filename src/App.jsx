@@ -6,6 +6,10 @@ import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
 
 export { ROLE_PERMISSIONS };
 
+function preferredScrollBehavior(){
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
@@ -219,7 +223,7 @@ function App() {
     } else {
       window.location.hash = nextHash;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
   };
 
   const openStudentLogin = () => {
@@ -227,7 +231,7 @@ function App() {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         const accessCard = document.querySelector(".student-profile-card");
-        accessCard?.scrollIntoView({ behavior: "smooth", block: "center" });
+        accessCard?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "center" });
         const field = document.querySelector("#student-email, #student-otp, #student-first-name");
         field?.focus({ preventScroll: true });
       });
@@ -940,7 +944,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
     setActiveCategory(selectedCategory);
     if (loading || loadError) return undefined;
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(`category-${selectedCategory}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(`category-${selectedCategory}`)?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [selectedCategory, loading, loadError, proposals.length]);
@@ -1044,7 +1048,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   }));
   const jumpToCategory = (categoryId) => {
     setActiveCategory(categoryId);
-    document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
   };
 
   return (
@@ -1281,32 +1285,6 @@ function ResultsPage({ onNavigate }) {
     return () => { active = false; };
   }, [reloadKey]);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("pps-scroll-reveal-enabled");
-    return () => root.classList.remove("pps-scroll-reveal-enabled");
-  }, []);
-
-  useEffect(() => {
-    const targets = Array.from(document.querySelectorAll("[data-pps-scroll-reveal]"));
-    if (!targets.length) return undefined;
-
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("is-visible"));
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        entry.target.classList.toggle("is-visible", entry.isIntersecting);
-      });
-    }, { threshold: 0.01, rootMargin: "0px" });
-
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, [activeCategory, loading, loadError, results.length]);
-
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
     count: results.filter((proposal) => proposal.category === category.id).length,
@@ -1321,7 +1299,7 @@ function ResultsPage({ onNavigate }) {
     <section className="inner-page section-wrap public-list-page public-results-page">
       <div className="pps-results-banner" data-pps-results-banner>
         <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-        <div className="pps-results-hero pps-scroll-reveal" data-pps-scroll-reveal data-testid="results-hero">
+        <div className="pps-results-hero" data-testid="results-hero">
         <SectionHeading
           eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
           title={<>Resultados<br /><em>publicados.</em></>}
@@ -1351,8 +1329,8 @@ function ResultsPage({ onNavigate }) {
         <section
           id={`results-category-${currentCategory.id}`}
           data-category={currentCategory.id}
-          className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category pps-scroll-reveal`}
-          data-pps-scroll-reveal
+          className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category`}
+          key={currentCategory.id}
           data-testid="results-active-category"
           aria-labelledby="pps-results-category-title"
           aria-live="polite"
@@ -1380,7 +1358,7 @@ function ResultsPage({ onNavigate }) {
               {categoryResults.map((proposal) => {
                 const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
                 return (
-                  <article className={`public-proposal-card public-proposal-${currentCategory.id} pps-scroll-reveal`} data-pps-scroll-reveal key={proposal.id}>
+                  <article className={`public-proposal-card public-proposal-${currentCategory.id}`} key={proposal.id}>
                     {currentCategory.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
                     <div className="public-proposal-content">
                       <div className="public-proposal-topline"><span className="public-proposal-label">{currentCategory.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>

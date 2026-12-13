@@ -259,3 +259,24 @@ La ejecución #336 produjo capturas reales de los módulos Owner en móvil y tab
 
 - #337 confirmó que incluso el menú visible contiene controles adicionales cuyo nombre accesible también incluye "Actividad"; el selector por texto seguía siendo ambiguo. Se cambia a una selección por el atributo `title` descriptivo definido en `NAV_ITEMS`, que identifica inequívocamente cada destino sin depender del texto anidado.
 - La corrección visual de navegación móvil y el shell tablet de #338 siguen en evaluación; el selector del test no cambia la interfaz.
+
+
+## Iteración #341 — resultados legibles, movimiento y tablas administrativas
+
+### Hallazgos confirmados en #340
+
+- La auditoría integral de 50 capturas pasó en cinco viewports, pero la página pública de resultados muestra el contenido de propuestas con opacidad 0.12 antes de que el usuario desplace hasta ellas. La captura completa del viewport de 320 px lo demuestra. El mecanismo de IntersectionObserver no es necesario para comprender el contenido y contradice la guía de no ocultar tarjetas en scroll.
+- La tabla de revisión administrativa sigue superponiendo el nombre del estudiante con la columna de propuesta en 768 y 1024 px. Se convertirá en tarjetas con etiquetas explícitas hasta 1100 px; la tabla densa solo se conserva en escritorio amplio.
+- El detector Impeccable aún reporta una franja pseudo-elemento superior en la tarjeta de acceso. Se sustituye por un borde superior dorado real, conservando el acento de marca sin un pseudo-elemento animado.
+- El movimiento de desplazamiento explícito no respetaba `prefers-reduced-motion`: `scrollIntoView({behavior:"smooth"})` ignora el CSS `scroll-behavior:auto`. Se centraliza la preferencia y se añade prueba E2E que intercepta ambas APIs.
+- Se reducen las animaciones decorativas continuas en la tarjeta de acceso, la tarjeta administrativa y las ilustraciones de categorías. Se mantienen la entrada inicial del hero, el movimiento por hover/press y la transición breve al cambiar de categoría.
+
+### Planes de animación (según improve-animations)
+
+- `plans/animations/001-results-first-paint.md`: eliminar el reveal por scroll y mantener una transición breve al cambiar categoría.
+- `plans/animations/002-reduced-motion-scroll.md`: aplicar `auto` a scroll programático cuando el sistema solicita movimiento reducido.
+- `plans/animations/003-decorative-motion-budget.md`: retirar bucles decorativos continuos y reducir elevaciones/tiempos de hover.
+
+### Cobertura adicional
+
+Se amplía la auditoría a los permisos reales del rol Co-owner y a las tres categorías de votación y resultados del estudiante en los cinco tamaños. El rol Admin ya está cubierto por la prueba de módulos agregada en #340.

@@ -15,6 +15,7 @@ const VIEWPORTS=[
 ];
 const OWNER="00000000-0000-4000-8000-000000000901";
 const ADMIN="00000000-0000-4000-8000-000000000902";
+const COOWNER="00000000-0000-4000-8000-000000000903";
 const STUDENT="00000000-0000-4000-8000-000000000601";
 const PARTICIPANT={
   id:"00000000-0000-4000-8000-000000000501",user_id:STUDENT,
@@ -29,6 +30,30 @@ const OPEN={
   category:"prenda",image_url:null,status:"open",starts_at:null,ends_at:null,
   results_published:false,created_by:OWNER,created_at:"2026-01-04T12:00:00Z",
   updated_at:"2026-01-04T12:00:00Z"
+};
+const OPEN_NAME={
+  id:"00000000-0000-4000-8000-000000000704",title:"Nombre para la promoción",
+  description:"Propuesta sintética para la categoría de identidad.",category:"nombre",
+  image_url:null,status:"open",starts_at:null,ends_at:null,results_published:false,
+  created_by:OWNER,created_at:"2026-01-04T13:00:00Z",updated_at:"2026-01-04T13:00:00Z"
+};
+const OPEN_FREE={
+  id:"00000000-0000-4000-8000-000000000705",title:"Idea abierta de la comunidad",
+  description:"Propuesta sintética para ideas libres.",category:"libre",
+  image_url:null,status:"open",starts_at:null,ends_at:null,results_published:false,
+  created_by:OWNER,created_at:"2026-01-04T14:00:00Z",updated_at:"2026-01-04T14:00:00Z"
+};
+const PUBLISHED_NAME={
+  id:"00000000-0000-4000-8000-000000000706",title:"Nombre publicado de promoción",
+  description:"Resultado sintético para la categoría de identidad.",category:"nombre",
+  image_url:null,status:"closed",starts_at:null,ends_at:null,results_published:true,
+  created_by:OWNER,created_at:"2026-01-02T13:00:00Z",updated_at:"2026-01-05T13:00:00Z"
+};
+const PUBLISHED_PRENDA={
+  id:"00000000-0000-4000-8000-000000000707",title:"Prenda oficial publicada",
+  description:"Resultado sintético para la categoría de vestuario.",category:"prenda",
+  image_url:null,status:"closed",starts_at:null,ends_at:null,results_published:true,
+  created_by:OWNER,created_at:"2026-01-02T14:00:00Z",updated_at:"2026-01-05T14:00:00Z"
 };
 const DRAFT={
   id:"00000000-0000-4000-8000-000000000702",
@@ -48,17 +73,25 @@ const CLOSED={
 };
 const FIXTURES={
   participants:[PARTICIPANT],
-  proposals:[OPEN,DRAFT,CLOSED],
+  proposals:[OPEN,OPEN_NAME,OPEN_FREE,DRAFT,CLOSED,PUBLISHED_NAME,PUBLISHED_PRENDA],
   options:[
     {id:"00000000-0000-4000-8000-000000000711",proposal_id:OPEN.id,label:"Diseño azul y dorado",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000714",proposal_id:OPEN_NAME.id,label:"Nombre para representar la promoción",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000715",proposal_id:OPEN_FREE.id,label:"Idea de convivencia",description:"",sort_order:0},
     {id:"00000000-0000-4000-8000-000000000712",proposal_id:DRAFT.id,label:"Nombre de promoción",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000716",proposal_id:PUBLISHED_NAME.id,label:"Nombre publicado",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000717",proposal_id:PUBLISHED_PRENDA.id,label:"Prenda publicada",description:"",sort_order:0},
     {id:"00000000-0000-4000-8000-000000000713",proposal_id:CLOSED.id,label:"Idea comunitaria",description:"",sort_order:0},
   ],
   votes:[
     {id:"00000000-0000-4000-8000-000000000721",proposal_id:OPEN.id,option_id:"00000000-0000-4000-8000-000000000711",user_id:STUDENT,status:"pending",comment:"Comentario sintético",created_at:"2026-01-05T12:00:00Z"},
     {id:"00000000-0000-4000-8000-000000000722",proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",user_id:STUDENT,status:"approved",comment:null,created_at:"2026-01-04T12:00:00Z",reviewed_at:"2026-01-05T12:00:00Z"},
   ],
-  tallies:[{proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",vote_count:8}],
+  tallies:[
+    {proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",vote_count:8},
+    {proposal_id:PUBLISHED_NAME.id,option_id:"00000000-0000-4000-8000-000000000716",vote_count:5},
+    {proposal_id:PUBLISHED_PRENDA.id,option_id:"00000000-0000-4000-8000-000000000717",vote_count:12},
+  ],
   invites:[{id:"00000000-0000-4000-8000-000000000731",email:"nuevo-admin@example.test",role:"admin",claimed_by:null,claimed_at:null,created_at:"2026-01-05T12:00:00Z"}],
   audit:[{id:"00000000-0000-4000-8000-000000000741",action:"UPDATE",table_name:"participants",record_id:PARTICIPANT.id,record_data:{group_name:"12° A"},actor_id:OWNER,created_at:"2026-01-05T12:00:00Z"}],
 };
@@ -84,7 +117,7 @@ async function capture(page,name,viewport){
 }
 
 test.describe("P.P.S complete role-module visual coverage",()=>{
-  test.setTimeout(240000);
+  test.setTimeout(360000);
   test.describe.configure({mode:"serial"});
 
   test("Owner: all six administrative modules at five viewport classes",async({browser})=>{
@@ -155,6 +188,41 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     }
   });
 
+  test("Co-owner: every permitted module at five viewport classes",async({browser})=>{
+    const modules=[
+      {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
+      {id:"participants",title:"Directorio escolar",heading:"Participantes"},
+      {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
+      {id:"team",title:"Invitaciones del equipo",heading:"Administradores"},
+    ];
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{role:"coowner",userId:COOWNER,fixtures:FIXTURES});
+      await seedSupabaseSession(page,{userId:COOWNER,email:"coowner-visual@example.test"});
+      await page.addInitScript((userId)=>localStorage.setItem("pps-coowner-tutorial-v1:"+userId,"dismissed"),COOWNER);
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".pps-admin-shell")).toBeVisible();
+      await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
+      await settle(page);
+      const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
+      await expect(nav).toBeVisible();
+      await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Historial de cambios"]')).toHaveCount(0);
+      for(const module of modules){
+        if(module.id!=="overview"){
+          await nav.locator('button[title="'+module.title+'"]').click();
+          await expect(page.getByRole("heading",{name:module.heading,level:1})).toBeVisible();
+          await settle(page);
+        }
+        await capture(page,"admin-role-coowner-"+module.id,viewport);
+      }
+      expect(errors,"coowner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
+    }
+  });
+
   test("Student: profile, profile editor, voting and published results at five viewport classes",async({browser})=>{
     for(const viewport of VIEWPORTS){
       const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
@@ -175,19 +243,69 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await page.goto(BASE_URL+"#votaciones",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".public-proposal-card").filter({hasText:OPEN.title})).toBeVisible({timeout:15000});
       await settle(page);
-      await capture(page,"student-voting",viewport);
+      const votingNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
+      for(const category of [
+        {id:"prenda",label:"Prendas"},
+        {id:"nombre",label:"Nombres"},
+        {id:"libre",label:"Ideas libres"},
+      ]){
+        await votingNav.getByRole("button",{name:new RegExp(category.label)}).click();
+        await expect(page.locator("#category-"+category.id)).toBeInViewport();
+        await settle(page);
+        await capture(page,"student-voting-"+category.id,viewport);
+      }
 
       await page.goto(BASE_URL+"#resultados",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".public-results-page")).toBeVisible({timeout:15000});
       const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
-      await categoryNav.getByRole("button",{name:/Ideas libres/}).click();
-      await expect(page.getByRole("heading",{name:"Ideas libres",exact:true})).toBeVisible({timeout:15000});
-      await settle(page);
-      await capture(page,"student-published-results",viewport);
+      for(const category of [
+        {id:"prenda",label:"Prendas"},
+        {id:"nombre",label:"Nombres"},
+        {id:"libre",label:"Ideas libres"},
+      ]){
+        await categoryNav.getByRole("button",{name:new RegExp(category.label)}).click();
+        await expect(page.locator("#results-category-"+category.id)).toBeVisible();
+        await expect(page.getByRole("heading",{name:category.label,exact:true})).toBeVisible();
+        await settle(page);
+        await capture(page,"student-published-results-"+category.id,viewport);
+      }
 
       expect(errors,"student module browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.every(request=>request.intercepted)).toBe(true);
       await page.close();
     }
+  });
+
+  test("Reduced motion uses instant programmatic scrolling",async({browser})=>{
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.addInitScript(()=>{
+      window.__ppsScrollBehaviors=[];
+      const originalScrollTo=window.scrollTo.bind(window);
+      window.scrollTo=(...args)=>{
+        const options=args[0];
+        window.__ppsScrollBehaviors.push(options&&typeof options==="object"?(options.behavior||"auto"):"auto");
+        return originalScrollTo(...args);
+      };
+      const originalScrollIntoView=Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView=function(...args){
+        const options=args[0];
+        window.__ppsScrollBehaviors.push(options&&typeof options==="object"?(options.behavior||"auto"):"auto");
+        return originalScrollIntoView.apply(this,args);
+      };
+    });
+    const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
+    await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
+    await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
+    await page.getByRole("navigation",{name:"Navegación principal"}).getByRole("button",{name:"Votaciones"}).click();
+    await expect(page.locator(".public-list-page")).toBeVisible();
+    await page.getByRole("navigation",{name:"Saltar a una categoría"}).getByRole("button",{name:/Ideas libres/}).click();
+    await expect(page.locator("#category-libre")).toBeInViewport();
+    const behaviors=await page.evaluate(()=>window.__ppsScrollBehaviors);
+    expect(behaviors.length).toBeGreaterThanOrEqual(2);
+    expect(behaviors).not.toContain("smooth");
+    expect(behaviors.every(behavior=>behavior==="auto")).toBe(true);
+    expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+    await page.close();
   });
 });

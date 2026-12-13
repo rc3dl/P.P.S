@@ -422,7 +422,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .access-google-button{position:relative;overflow:hidden}
 .access-google-button:before{content:"";position:absolute;inset:0;transform:translateX(-130%);background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.24) 48%,transparent 70%);transition:transform .65s}
 .access-google-button:hover:before{transform:translateX(130%)}
-.inner-page:after{content:"";position:absolute;z-index:-1;top:68px;right:max(3%,calc((100vw - 1380px)/2));width:210px;height:210px;border:1px solid rgba(199,211,255,.22);border-radius:42% 58% 51% 49%;box-shadow:0 0 0 22px rgba(199,211,255,.045),0 0 0 52px rgba(199,211,255,.025);animation:softFloat 12s ease-in-out infinite;pointer-events:none}
+.inner-page:after{content:"";position:absolute;z-index:-1;top:68px;right:max(3%,calc((100vw - 1380px)/2));width:210px;height:210px;border:1px solid rgba(199,211,255,.22);border-radius:42% 58% 51% 49%;box-shadow:0 0 0 22px rgba(199,211,255,.045),0 0 0 52px rgba(199,211,255,.025);pointer-events:none}
 @media(max-width:820px){.inner-page:after{width:150px;height:150px;top:54px;right:3%}}
 @media(prefers-reduced-motion:reduce){
   .results-preview{animation:none!important;background-position:50% 50%}
@@ -649,22 +649,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   isolation:isolate;
   overflow:hidden;
   border:1px solid rgba(255,230,111,.72);
+  border-top:5px solid #F3C928;
   background:linear-gradient(146deg,#FFFDF0 0%,#FFFBE1 52%,#FFF 100%);
   box-shadow:0 38px 110px rgba(5,13,61,.45),0 0 0 1px rgba(255,255,255,.22),0 0 54px rgba(255,221,63,.11);
-  transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translate3d(0,var(--lift-y,0px),0);
-  transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;
-  will-change:transform;
+  transform:translateY(var(--lift-y,0px));
+  transition:transform 180ms ease-out,box-shadow 180ms ease,border-color 180ms ease;
 }
-.canyon-auth-card:before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  inset:0 0 auto;
-  height:5px;
-  background:linear-gradient(90deg,#F3C928 0%,#FFE978 32%,#3B5CF0 72%,#132A93 100%);
-  background-size:200% 100%;
-  animation:goldFlow 8s linear infinite;
-}
+
 .canyon-auth-card:after{
   content:"";
   position:absolute;
@@ -830,18 +821,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border:1px solid rgba(255,227,100,.56);
   background:linear-gradient(135deg,rgba(255,230,112,.17),rgba(15,31,112,.6) 58%,rgba(58,86,196,.42));
   box-shadow:0 15px 48px rgba(4,12,58,.28),inset 0 1px 0 rgba(255,255,255,.2);
-  transform:perspective(800px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
-  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background .35s;
-  will-change:transform;
-}
-.admin-access-entry:before{
-  content:"";
-  position:absolute;
-  inset:-80% -50%;
-  transform:translateX(-65%) rotate(18deg);
-  background:linear-gradient(90deg,transparent 42%,rgba(255,232,120,.16) 50%,transparent 58%);
-  transition:transform .85s cubic-bezier(.2,.7,.2,1);
-  pointer-events:none;
+  transform:none;
+  transition:transform 180ms ease-out,box-shadow 180ms ease,border-color 180ms ease,background 180ms ease;
 }
 .admin-access-entry:after{
   content:"";
@@ -853,22 +834,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border:1px solid rgba(255,229,99,.22);
   border-radius:50%;
   box-shadow:0 0 0 12px rgba(255,229,99,.045),0 0 0 27px rgba(255,229,99,.025);
-  transition:transform .55s,opacity .4s;
+  transition:transform 180ms ease-out,opacity 180ms ease;
   pointer-events:none;
 }
 .admin-access-entry:hover{
   border-color:rgba(255,235,143,.95);
   background:linear-gradient(135deg,rgba(255,225,83,.26),rgba(18,37,122,.72) 58%,rgba(67,98,218,.52));
   box-shadow:0 22px 58px rgba(4,12,58,.34),0 0 30px rgba(255,218,58,.2),inset 0 1px 0 rgba(255,255,255,.27);
-  transform:perspective(800px) translateY(-5px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transform:translateY(-2px);
 }
-.admin-access-entry:hover:before{transform:translateX(65%) rotate(18deg)}
-.admin-access-entry:hover:after{transform:scale(1.18);opacity:.9}
+.admin-access-entry:hover:after{transform:scale(1.06);opacity:.9}
 .admin-entry-kicker{color:rgba(255,241,172,.88)}
 .admin-entry-kicker svg{color:#FFE45C;filter:drop-shadow(0 0 6px rgba(255,222,65,.5))}
 .admin-access-entry button{position:relative;z-index:1;color:#fff}
-.admin-access-entry button svg{color:#FFE45C;transition:transform .3s}
-.admin-access-entry:hover button svg{transform:translateX(5px)}
+.admin-access-entry button svg{color:#FFE45C;transition:transform 180ms ease-out}
+.admin-access-entry:hover button svg{transform:translateX(2px)}
 .admin-return{
   border-color:rgba(255,226,100,.42);
   background:rgba(255,225,75,.1);
@@ -988,20 +968,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .admin-login-modal .google-login-button:disabled{background:#2543B9;color:#fff}
 
 /* Polished entrance choreography and touch-sized controls. */
-@keyframes goldFlow{to{background-position:200% 0}}
-@keyframes heroGoldBreathe{
-  0%,100%{filter:drop-shadow(0 0 0 rgba(255,226,76,0))}
-  50%{filter:drop-shadow(0 0 13px rgba(255,226,76,.28))}
-}
-@keyframes adminEntryBreathe{
-  0%,100%{box-shadow:0 15px 48px rgba(4,12,58,.28),inset 0 1px 0 rgba(255,255,255,.2)}
-  50%{box-shadow:0 18px 50px rgba(4,12,58,.3),0 0 24px rgba(255,221,61,.11),inset 0 1px 0 rgba(255,255,255,.2)}
-}
-.canyon-pitch h1 span{animation:heroGoldBreathe 5.5s ease-in-out infinite}
-.admin-access-entry{animation:adminEntryBreathe 6s ease-in-out infinite}
 @media(hover:hover) and (pointer:fine){
   .canyon-auth-card:hover{
-    --lift-y:-4px;
+    --lift-y:-2px;
     border-color:rgba(255,226,94,.96);
     box-shadow:0 48px 125px rgba(5,13,61,.5),0 0 42px rgba(255,221,63,.16);
   }
@@ -1311,17 +1280,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border:1px solid rgba(255,255,255,.96);
   box-shadow:0 34px 100px rgba(5,13,61,.42),0 0 0 1px rgba(255,255,255,.15);
 }
-.canyon-auth-card:before{
-  z-index:2;
-  inset:0 0 auto;
-  height:3px;
-  border-radius:24px 24px 0 0;
-  background:linear-gradient(90deg,#1B3297 0%,#6D86E8 23%,#F0CB37 50%,#6D86E8 77%,#1B3297 100%);
-  background-size:100% 100%;
-  opacity:.82;
-  animation:none;
-  pointer-events:none;
-}
+
 .canyon-auth-card:after{
   z-index:-1;
   top:-1px;
@@ -1366,10 +1325,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .canyon-auth-card .student-preview-confirmation{background:rgba(255,232,143,.18)}
 
 /* The top light is a quiet signal: one continuous sweep, then a deliberate pause. */
-.canyon-auth-card:before{
-  background:linear-gradient(90deg,#1B3297 0%,#6D86E8 24%,#F0CB37 50%,#6D86E8 76%,#1B3297 100%);
-  opacity:.72;
-}
+
 .canyon-auth-card:after{
   content:"";
   position:absolute;
@@ -2532,7 +2488,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   background:linear-gradient(145deg,#3754B1,#172E83);
   clip-path:polygon(27% 3%,43% 0,50% 13%,57% 0,73% 3%,100% 23%,83% 43%,72% 34%,72% 100%,28% 100%,28% 34%,17% 43%,0 23%);
   filter:drop-shadow(0 7px 7px rgba(24,43,115,.2));
-  animation:hub-shirt-float 4.5s ease-in-out infinite;
+  
 }
 .public-hub-art-prenda i{position:absolute;z-index:2;top:22px;width:13px;height:18px;border:1px solid rgba(255,255,255,.55);border-top:0;border-radius:0 0 8px 8px}
 .public-hub-art-prenda b{position:absolute;z-index:3;bottom:12px;left:15px;width:7px;height:7px;border-radius:50%;background:#F2D15D;box-shadow:34px -2px 0 #F2D15D}
@@ -2543,13 +2499,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border-radius:8px;background:#fff;color:#213C98;font:800 22px var(--pps-font-display);font-style:normal;
   box-shadow:0 7px 14px rgba(48,53,103,.12);
 }
-.public-hub-art-nombre i{left:8px;top:11px;transform:rotate(-10deg);animation:hub-letter-one 4.8s ease-in-out infinite}
-.public-hub-art-nombre b{left:31px;top:25px;z-index:2;transform:rotate(8deg);animation:hub-letter-two 4.8s ease-in-out infinite}
-.public-hub-art-nombre em{right:3px;top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
+.public-hub-art-nombre i{left:8px;top:11px;transform:rotate(-10deg);top:25px;z-index:2;transform:rotate(8deg);top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
 .public-hub-art-libre{overflow:visible;border:0;background:transparent}
 .public-hub-art-libre:before,.public-hub-art-libre:after{
   content:"";position:absolute;width:55px;height:55px;border:1px solid rgba(45,71,171,.32);border-radius:50%;
-  animation:hub-orbit 8s linear infinite;
+  
 }
 .public-hub-art-libre:after{width:36px;height:68px;transform:rotate(57deg);animation-duration:6s}
 .public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em{
@@ -2557,9 +2511,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .public-hub-art-libre i{top:6px;left:35px}.public-hub-art-libre b{right:8px;bottom:17px;width:7px;height:7px;background:#3656B5}
 .public-hub-art-libre em{left:10px;bottom:20px;width:6px;height:6px;background:#3656B5}
-.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
-.public-hub-copy{gap:7px}
-.public-hub-copy small{font-size:7px;letter-spacing:.13em}
+.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);letter-spacing:.13em}
 .public-hub-copy strong{font-size:20px;letter-spacing:-.025em}
 .public-hub-copy>span{font-size:10px;line-height:1.6}
 .public-hub-arrow{align-self:center}
@@ -2665,14 +2617,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
 .public-hub-card:active{transform:translateY(-1px) scale(.995)}
 .public-hub-card:focus-visible .public-hub-art{filter:drop-shadow(0 7px 9px rgba(29,55,145,.13))}
-.public-hub-art-prenda b{animation:hub-shirt-details 4.5s ease-in-out infinite}
-.public-hub-art-prenda em{animation:hub-shirt-spark 4.5s ease-in-out infinite}
-.public-hub-art-nombre em{animation:hub-badge-settle 5.2s ease-in-out infinite}
-.public-hub-art-libre i{animation:hub-point-orbit-one 8s ease-in-out infinite}
-.public-hub-art-libre b{animation:hub-point-orbit-two 7.2s ease-in-out infinite}
-.public-hub-art-libre em{animation:hub-point-orbit-three 9s ease-in-out infinite}
-@keyframes hub-shirt-details{
-  0%,100%{transform:translateY(0);opacity:1}
+.public-hub-art-prenda b{opacity:1}
   50%{transform:translateY(-2px);opacity:.82}
 }
 @keyframes hub-shirt-spark{
@@ -3393,7 +3338,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 .pps-results-active-category{
-  animation:pps-results-category-enter .32s ease-out both;
+  animation:pps-results-category-enter 220ms ease-out both;
 }
 @keyframes pps-results-category-enter{
   from{opacity:.55;transform:translateY(7px)}
@@ -3410,15 +3355,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   margin-top:4px;
 }
 
-/* Scroll reveal is opacity/transform only: it never changes document flow. */
-html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]{
-  transition:opacity .38s ease,transform .38s ease;
-  will-change:opacity,transform;
-}
-html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
-  opacity:.12;
-  transform:translateY(13px);
-}
 @media(max-width:760px){
   .pps-results-banner{
     padding:30px clamp(18px,5.5vw,40px) 36px;
@@ -3514,13 +3450,6 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   .pps-results-hero-number,
   .pps-results-active-category{
     animation:none!important;
-  }
-  html.pps-scroll-reveal-enabled [data-pps-scroll-reveal],
-  html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
-    opacity:1!important;
-    transform:none!important;
-    transition:none!important;
-    will-change:auto;
   }
 }
 
