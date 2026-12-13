@@ -3739,9 +3739,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   from{opacity:0;transform:translateY(12px)}
   to{opacity:1;transform:translateY(0)}
 }
-/* Replace repeated edge stripes with complete surfaces and borders. */
-.login-modal:before,.hero-access-card:before,
-.admin-page .admin-modules article:before,
+/* Owner role emphasis uses a complete border, not a decorative edge stripe. */
 .admin-role-card.is-owner{border-width:1px;border-style:solid}
 .admin-page .admin-modules article{border:1px solid var(--line)}
 .canyon-auth-card:after{display:none!important}
