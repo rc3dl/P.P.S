@@ -1,3 +1,7 @@
+async function waitForWelcome(page){
+  await page.locator(".pps-welcome-loader.is-hidden").waitFor({state:"attached",timeout:3500}).catch(()=>{});
+}
+
 import { test, expect } from "@playwright/test";
 import { mockSupabase } from "./helpers/mock-supabase.js";
 
@@ -9,6 +13,7 @@ const viewports = [
 test("landing hero and navigation remain aligned at tablet width", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("button", { name: "Resultados", exact: true })).toBeVisible();
@@ -70,6 +75,7 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
 test("landing navigation fits narrow screens and exposes the admin route in the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   const nav = page.getByRole("navigation", { name: "Navegación principal" });
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("button", { name: "Resultados", exact: true })).toBeVisible();
@@ -114,6 +120,7 @@ test("Navegación pública y validación de acceso sin enviar OTP · " + viewpor
 
     // Home: browser-native email validation must prevent OTP delivery for invalid input.
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
     await expect(page.locator(".canyon-pitch h1")).toBeVisible();
     const studentEmail = page.locator("#student-email");
     await expect(studentEmail).toBeVisible();
