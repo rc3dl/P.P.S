@@ -4796,3 +4796,41 @@ html:focus-within{scroll-behavior:auto!important}
   .public-hub-section{padding-inline:5vw}
   .public-hub-shell{width:100%;max-width:1260px}
 }
+
+
+/* Administrative gateway: replace isolated rings with a restrained, layered
+   P.P.S. backdrop; keep the authentication card as the visual focal point. */
+.admin-page.admin-gateway{
+  position:relative;
+  isolation:isolate;
+  background-color:#14266F;
+  background-image:
+    radial-gradient(ellipse at 16% 18%,rgba(244,225,27,.12),transparent 31%),
+    radial-gradient(ellipse at 88% 78%,rgba(118,185,255,.16),transparent 35%),
+    repeating-linear-gradient(135deg,rgba(225,235,255,.035) 0 1px,transparent 1px 54px),
+    linear-gradient(132deg,#111F70 0%,#1E3AA8 58%,#14246F 100%);
+}
+.admin-page.admin-gateway::before,
+.admin-page.admin-gateway::after,
+.admin-page.admin-gateway .admin-gateway-card::after{
+  content:none!important;
+  display:none!important;
+}
+.admin-page.admin-gateway .admin-gateway-card{
+  border-color:rgba(255,230,111,.42);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(19,39,119,.84));
+  box-shadow:0 26px 64px rgba(4,12,59,.3),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.admin-page.admin-gateway .admin-gateway-card .admin-login-foot{
+  border-top:1px solid rgba(232,239,255,.16);
+  padding-top:15px;
+}
+@media(max-width:560px){
+  .admin-page.admin-gateway{
+    background-image:
+      radial-gradient(ellipse at 12% 10%,rgba(244,225,27,.1),transparent 34%),
+      radial-gradient(ellipse at 92% 82%,rgba(118,185,255,.12),transparent 38%),
+      linear-gradient(145deg,#111F70 0%,#1E3AA8 58%,#14246F 100%);
+  }
+}
