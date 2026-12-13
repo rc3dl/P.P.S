@@ -548,13 +548,37 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const roleByUser = new Map(data.roles.map((row) => [row.user_id, row]));
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
-  const exportParticipants = () => downloadCsv("pps-participantes.csv",
-    ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grado/año", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
-    [...data.participants].sort(compareParticipants).map((row) => [
-      row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
-      row.email, row.academic_year || academicYearFromLegacyGroup(row.group_name), normaliseGroup(row.group_name) || row.group_name, row.is_active ? "Activo" : "Inactivo",
-      row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),
-    ]));
+  const exportParticipants = async () => {
+    setBusy(true);
+    try {
+      const rows = [];
+      let total = 0;
+      let page = 1;
+      do {
+        const { data: result, error } = await supabase.rpc("admin_list_participants", {
+          p_search: null, p_academic_year: null, p_group_name: null,
+          p_status: "all", p_sort_by: "group", p_sort_ascending: true,
+          p_page: page, p_page_size: 100,
+        });
+        if (error) throw error;
+        rows.push(...(result?.items || []));
+        total = Number(result?.total_count || 0);
+        page += 1;
+      } while (rows.length < total);
+      downloadCsv("pps-participantes.csv",
+        ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grado/año", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
+        rows.map((row) => [
+          row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
+          row.email, row.academic_year || academicYearFromLegacyGroup(row.group_name), normaliseGroup(row.group_name) || row.group_name,
+          row.is_active ? "Activo" : "Inactivo", row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),
+        ]));
+      notify("success", "Exportación completada: " + moneylessNumber(rows.length) + " participantes.");
+    } catch (error) {
+      notify("error", error?.message || "No se pudo exportar el directorio completo.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const exportProposals = () => downloadCsv("pps-propuestas.csv",
     ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
     data.proposals.map((proposal) => [
@@ -570,7 +594,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     ]));
   const exportVotes = () => {
     if (!isOwner) return;
-    const participantsByUser = new Map(data.participants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
+    const participantsByUser = new Map(data.relatedParticipants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
     const proposalsById = new Map(data.proposals.map((row) => [row.id, row]));
     downloadCsv("pps-votos-y-revision.csv",
       ["Categoría", "Propuesta", "Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado del voto", "Comentario", "Fecha del voto", "Fecha de revisión"],
@@ -645,7 +669,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     try {
       const source = await file.text();
       const parsed = parseParticipantCsv(source);
-      const existingEmails = new Set(data.participants.map((row) => String(row.email || "").trim().toLowerCase()));
+      const existingEmails = new Set();
+      const requestedEmails = parsed.map((row) => row.email);
+      for (let offset = 0; offset < requestedEmails.length; offset += 100) {
+        const { data: matches, error: lookupError } = await supabase.from("participants")
+          .select("email").in("email", requestedEmails.slice(offset, offset + 100));
+        if (lookupError) throw lookupError;
+        for (const row of matches || []) existingEmails.add(String(row.email || "").trim().toLowerCase());
+      }
       const existing = parsed.find((row) => existingEmails.has(row.email));
       if (existing) throw new Error("El correo " + existing.email + " ya existe en el directorio. Corrige el CSV; no se sobrescribió ningún registro.");
       setPendingImportRows(parsed);
@@ -1073,11 +1104,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <section className="pps-participation-hero" aria-labelledby="pps-participation-title">
           <div className="pps-participation-copy">
             <span className="pps-overline">PARTICIPACIÓN DEL PADRÓN ACTIVO</span>
-            <h2 id="pps-participation-title">{activeParticipants.length ? participationRate + "%" : "—"}</h2>
-            <p>{moneylessNumber(votedUsers)} de {moneylessNumber(activeParticipants.length)} participantes activos tienen al menos un voto aprobado.</p>
+            <h2 id="pps-participation-title">{participantActiveCount ? participationRate + "%" : "—"}</h2>
+            <p>{moneylessNumber(votedUsers)} de {moneylessNumber(participantActiveCount)} participantes activos tienen al menos un voto aprobado.</p>
           </div>
-          <div className="pps-participation-meter" role="progressbar" aria-label="Participación de estudiantes únicos sobre el padrón activo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={activeParticipants.length ? participationRate : 0}>
-            <span style={{ width: (activeParticipants.length ? participationRate : 0) + "%" }}/>
+          <div className="pps-participation-meter" role="progressbar" aria-label="Participación de estudiantes únicos sobre el padrón activo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={participantActiveCount ? participationRate : 0}>
+            <span style={{ width: (participantActiveCount ? participationRate : 0) + "%" }}/>
           </div>
           <small>El porcentaje utiliza estudiantes únicos con votos aprobados; cada estudiante puede votar en varias propuestas.</small>
         </section>
@@ -1088,7 +1119,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         </section>
       )}
       <div className="pps-stat-grid pps-stat-grid-secondary">
-        <StatCard label="Participantes activos" value={moneylessNumber(activeParticipants.length)} note={moneylessNumber(data.participants.length - activeParticipants.length) + " inactivos"} icon="users"/>
+        <StatCard label="Participantes activos" value={moneylessNumber(participantActiveCount)} note={moneylessNumber(participantInactiveCount) + " inactivos"} icon="users"/>
         {isOwner
           ? <StatCard label="Votos pendientes" value={moneylessNumber(pendingVotes.length)} note="Revisión administrativa" icon="vote" accent={pendingVotes.length ? "gold" : ""}/>
           : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
@@ -1102,7 +1133,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         </section>
         <section className="pps-panel pps-chart-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">DISTRIBUCIÓN</span><h2>Participantes por grupo</h2><p>Composición de los registros escolares activos.</p></div><span className="pps-panel-mark"><Glyph name="users"/></span></div>
-          <DonutChart items={groupStats} total={activeParticipants.length}/>
+          <DonutChart items={groupStats} total={participantActiveCount}/>
         </section>
         <section className="pps-panel pps-chart-panel pps-wide-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{isOwner ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
@@ -1151,24 +1182,44 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       </details>
 
       <section className="pps-panel">
-        <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(data.participants.length)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
+        <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(participantTotalCount)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
           <div className="pps-toolbar-actions">
-            <button className="pps-secondary-button" type="button" onClick={exportParticipants}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>
+            <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>
             <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>
           </div>
         </div>
-        <div className="pps-table-tools">
-          <label className="pps-search"><Glyph name="search" size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar nombre, correo o grupo"/></label>
-          <select value={participantGroupFilter} onChange={(event) => setParticipantGroupFilter(event.target.value)} aria-label="Filtrar participantes por grupo">
+        <div className="pps-table-tools pps-participant-directory-tools">
+          <label className="pps-search"><Glyph name="search" size={16}/><input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Buscar nombre, apellido o correo" aria-label="Buscar participantes"/></label>
+          <select value={participantAcademicYearFilter} onChange={(event) => { setParticipantAcademicYearFilter(event.target.value); setParticipantPage(1); }} aria-label="Filtrar participantes por grado">
+            <option value="all">Todos los grados</option>{availableAcademicYears.map((year) => <option value={year} key={year}>{year}</option>)}
+          </select>
+          <select value={participantGroupFilter} onChange={(event) => { setParticipantGroupFilter(event.target.value); setParticipantPage(1); }} aria-label="Filtrar participantes por grupo">
             <option value="all">Todos los grupos</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}
           </select>
-          <select value={participantFilter} onChange={(event) => setParticipantFilter(event.target.value)}>
+          <select value={participantFilter} onChange={(event) => { setParticipantFilter(event.target.value); setParticipantPage(1); }} aria-label="Filtrar participantes por estado">
             <option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
           </select>
+          <label className="pps-page-size">Filas
+            <select value={participantPageSize} onChange={(event) => { setParticipantPageSize(Number(event.target.value)); setParticipantPage(1); }} aria-label="Filas por página">
+              <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
+            </select>
+          </label>
         </div>
+        <div className="pps-directory-meta" role="status" aria-live="polite">
+          {participantLoading ? "Actualizando directorio…" : `${moneylessNumber(participantTotalCount)} participantes · ${moneylessNumber(participantActiveCount)} activos · ${moneylessNumber(participantInactiveCount)} inactivos`}
+        </div>
+        {participantError && <p className="pps-directory-error" role="alert">{participantError}</p>}
         <div className="pps-table-wrap">
           <table className="pps-table pps-participants-table">
-            <thead><tr><th>Participante</th><th>Grado</th><th>Grupo</th><th>Cuenta</th><th>Estado</th>{canEditParticipant(authRole, "group_name") && <th>Acciones</th>}</tr></thead>
+            <thead><tr>
+  <th aria-sort={participantSort === "name" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("name"); setParticipantSortAscending(participantSort === "name" ? !participantSortAscending : true); setParticipantPage(1); }}>Participante</button></th>
+  <th aria-sort={participantSort === "grade" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("grade"); setParticipantSortAscending(participantSort === "grade" ? !participantSortAscending : true); setParticipantPage(1); }}>Grado</button></th>
+  <th aria-sort={participantSort === "group" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("group"); setParticipantSortAscending(participantSort === "group" ? !participantSortAscending : true); setParticipantPage(1); }}>Grupo</button></th>
+  <th>Cuenta</th>
+  <th aria-sort={participantSort === "status" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("status"); setParticipantSortAscending(participantSort === "status" ? !participantSortAscending : true); setParticipantPage(1); }}>Estado</button></th>
+  <th aria-sort={participantSort === "created_at" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("created_at"); setParticipantSortAscending(participantSort === "created_at" ? !participantSortAscending : true); setParticipantPage(1); }}>Fecha de alta</button></th>
+  {canEditParticipant(authRole, "group_name") && <th>Acciones</th>}
+</tr></thead>
             <tbody>
               {searchedParticipants.map((row) => (
                 <tr key={row.id}>
@@ -1177,14 +1228,24 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   <td><span className="pps-group-chip">{normaliseGroup(row.group_name) || row.group_name}</span></td>
                   <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
                   <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
+                  <td><time dateTime={row.created_at}>{dateLabel(row.created_at)}</time></td>
                   {canEditParticipant(authRole, "group_name") && <td><div className="pps-row-actions"><button type="button" title="Editar participante" onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>{isOwner && <button type="button" title="Eliminar participante" onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
                 </tr>
               ))}
-              {!searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 6 : 5}><EmptyPanel icon="users" title="No hay participantes" text="Ajusta la búsqueda o añade el primer registro."/></td></tr>}
+              {participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><div className="pps-directory-empty">Cargando participantes…</div></td></tr>}
+              {!participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><EmptyPanel icon="users" title={participantError ? "No se pudo cargar el directorio" : "No hay participantes"} text={participantError || "Ajusta la búsqueda o añade el primer registro."}/></td></tr>}
             </tbody>
           </table>
         </div>
-        <div className="pps-table-foot"><span>Mostrando {moneylessNumber(searchedParticipants.length)} de {moneylessNumber(data.participants.length)} registros</span><span>{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span></div>
+        <div className="pps-directory-pagination" aria-label="Paginación del directorio de participantes">
+          <span>Mostrando {participantTotalCount ? moneylessNumber((participantPage - 1) * participantPageSize + 1) : "0"}–{moneylessNumber(Math.min(participantPage * participantPageSize, participantTotalCount))} de {moneylessNumber(participantTotalCount)}</span>
+          <div>
+            <button type="button" className="pps-secondary-button" onClick={() => setParticipantPage((page) => Math.max(1, page - 1))} disabled={participantLoading || participantPage <= 1}>Anterior</button>
+            <span>Página {participantPage} de {Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}</span>
+            <button type="button" className="pps-secondary-button" onClick={() => setParticipantPage((page) => page + 1)} disabled={participantLoading || participantPage >= Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}>Siguiente</button>
+          </div>
+          <span className="pps-directory-help">{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span>
+        </div>
       </section>
     </>
   );
@@ -1381,7 +1442,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <thead><tr><th>Estudiante</th><th>Propuesta</th><th>Comentario</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>
                 {visibleVotes.map((vote) => {
-                  const participant = data.participants.find((row) => row.user_id === vote.user_id);
+                  const participant = data.relatedParticipants.find((row) => row.user_id === vote.user_id);
                   const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
                   const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Ideas libres";
                   const stateLabel = vote.status === "approved" ? "Aprobado" : vote.status === "rejected" ? "Rechazado" : "Pendiente";
@@ -1458,7 +1519,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       </div>
       <div className="pps-audit-list">
         {data.audit.map((row) => {
-          const actor = data.participants.find((participant) => participant.user_id === row.actor_id);
+          const actor = data.relatedParticipants.find((participant) => participant.user_id === row.actor_id);
           const actorRole = roleByUser.get(row.actor_id)?.role;
           const actorName = actor
             ? participantFullName(actor)
