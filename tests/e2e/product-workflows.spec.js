@@ -111,22 +111,17 @@ test("duplicate vote conflict is reconciled with the already registered vote", a
     role: "student",
     userId: studentId,
     fixtures: { participants: [{ ...participant }], proposals: [votingProposal], options: [votingOption] },
+    duplicateVoteConflict: true,
   });
   await seedSupabaseSession(page, { userId: studentId, email: participant.email });
   await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
 
   const card = page.locator(".public-proposal-card").filter({ hasText: votingProposal.title });
   await expect(card).toBeVisible();
-  mock.data.votes.push({
-    id: "00000000-0000-4000-8000-000000000201",
-    proposal_id: votingProposal.id,
-    option_id: votingOption.id,
-    user_id: studentId,
-    status: "pending",
-    comment: null,
-    created_at: "2026-01-01T00:00:00Z",
-  });
-  await card.getByRole("button", { name: "Enviar voto para revisión" }).click();
+
+  const submitVote = card.getByRole("button", { name: "Enviar voto para revisión" });
+  await expect(submitVote).toBeEnabled();
+  await submitVote.click();
 
   await expect(card.locator(".public-vote-feedback")).toContainText("Tu voto para esta propuesta ya está registrado.");
   await expect(card.locator(".public-vote-state")).toContainText("Voto pendiente de revisión");
