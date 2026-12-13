@@ -398,6 +398,24 @@ jobs:
         run: |
           set -euo pipefail
           node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out artifacts/knowledge-graph
+      - name: Build previous snapshot and execute Graph Explorer queries
+        run: |
+          set -euo pipefail
+          PREVIOUS_SHA="$(git rev-parse "${GITHUB_SHA}^")"
+          PREVIOUS_ROOT="$RUNNER_TEMP/pps-previous"
+          PREVIOUS_OUT="$RUNNER_TEMP/pps-previous-graph"
+          git worktree add --detach "$PREVIOUS_ROOT" "$PREVIOUS_SHA"
+          cleanup_previous() {
+            git worktree remove --force "$PREVIOUS_ROOT" >/dev/null 2>&1 || true
+            git worktree prune
+          }
+          trap cleanup_previous EXIT
+          git config --global --add safe.directory "$PREVIOUS_ROOT"
+          if [ ! -e "$PREVIOUS_ROOT/node_modules" ]; then
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$PREVIOUS_ROOT/node_modules"
+          fi
+          env -u GITHUB_RUN_ID -u GITHUB_RUN_ATTEMPT node "$PREVIOUS_ROOT/tools/knowledge-graph/cli.mjs" build --root "$PREVIOUS_ROOT" --project pps --repository "$GITHUB_REPOSITORY" --sha "$PREVIOUS_SHA" --out "$PREVIOUS_OUT"
+          node .github/scripts/kge-audit-queries.mjs --graph artifacts/knowledge-graph/graph.json --previous "$PREVIOUS_OUT/graph.json" --out artifacts/knowledge-graph/query-evidence.json
       - name: Bind snapshot to exact producer job and attempt
         if: success()
         env:

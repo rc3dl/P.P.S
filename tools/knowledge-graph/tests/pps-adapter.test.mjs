@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 import {buildGraph} from "../core/engine.mjs";
 import {validateGraph} from "../core/validator.mjs";
 import {ppsAdapter} from "../adapters/pps.mjs";
+import {testsFor,nodesWithoutValidation,capabilitiesWithoutImplementation} from "../core/query.mjs";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../..");
 test("P.P.S adapter discovers real repository sources without executing source files",async()=>{
@@ -16,6 +17,19 @@ test("P.P.S adapter discovers real repository sources without executing source f
  assert.ok(graph.nodes.some(n=>n.type==="component"&&n.path==="src/App.jsx"));
  assert.ok(graph.nodes.some(n=>n.type==="capability"&&n.name==="Published results"));
  assert.ok(graph.nodes.some(n=>n.type==="route"&&n.metadata.routeKey==="inicio"));
+ const capabilities=graph.nodes.filter(n=>n.type==="capability");
+ assert.equal(capabilities.length,4);
+ assert.equal(capabilitiesWithoutImplementation(graph).length,0,"explicit route-to-capability mappings should be observed");
+ for(const capability of capabilities){
+  const mapped=graph.edges.filter(edge=>edge.type==="validates"&&edge.to===capability.id);
+  assert.ok(mapped.length>0,"each capability should expose source-mapped E2E suites: "+capability.id);
+  assert.ok(mapped.every(edge=>edge.state==="observed"&&edge.metadata?.executionEvidenceRequired===true&&edge.metadata?.executionVerified===false&&edge.metadata?.liveSupabaseVerified===false));
+  assert.ok(testsFor(graph,capability.id).length>0,"tests query should resolve source-mapped suites: "+capability.id);
+  assert.ok(nodesWithoutValidation(graph).some(node=>node.id===capability.id),"source-only links must not be promoted to execution-verified coverage");
+ }
+ const published=capabilities.find(node=>node.metadata.routeKey==="resultados");
+ assert.ok(testsFor(graph,published.id).some(node=>node.name.startsWith("Resultados ·")),"Spanish results test names must map to published-results");
+
  const nameBasedEdges=graph.edges.filter(edge=>edge.source?.rule==="test-suite-name-hint-not-proof-of-coverage");
  assert.ok(nameBasedEdges.every(edge=>edge.type==="related_to"&&edge.state==="inferred"&&edge.metadata?.notAValidation===true));
  assert.equal(graph.edges.filter(edge=>edge.source?.rule==="test-suite-name-hint").length,0);

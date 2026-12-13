@@ -183,3 +183,16 @@ Run #325 exposed a file-path mapping error between the new SQL ACL contract and 
 - UI/UX Pro Max clasificó el producto como Government/Public Service y recomendó Accessible & Ethical. Se conservó la identidad P.P.S. azul/dorada; no se importó su paleta genérica.
 - El verificador real volvió a fallar por una aserción demasiado amplia: `.canyon-footerline` se oculta deliberadamente en el breakpoint tablet de 768px. La cita del hero sí se mostró; se ajusta la aserción para exigir el footerline solo desde 900px. No es un defecto de la interfaz.
 - El resto de avisos de ritmo/altura siguen clasificados como heurísticas incompatibles con una landing compacta; no se aumentará artificialmente el alto de secciones para silenciar el linter.
+
+
+## Knowledge Graph review — snapshot #326
+
+The actual repository snapshot was queried, not only the fixture graph used by the Graph Explorer UI tests:
+
+- 4 capability nodes were discovered.
+- 4 were counted as unimplemented because route-to-capability edges were marked `inferred`, despite an explicit route mapping in `src/App.jsx`.
+- 451 nodes were unvalidated; capability test suites were only connected with low-confidence `related_to` edges, so the `tests` query returned no direct test suites for those capabilities.
+- The snapshot had 0 `artifact` nodes and 0 `evidence`-type nodes; 20 evidence-dimension nodes represented execution history, not actual GitHub workflow artifacts.
+- Spanish suite titles beginning `Resultados ·` were missed by the previous `/results/i` matcher.
+
+The next graph iteration adds observed route implementation edges and explicit source-only E2E mappings. Those mappings deliberately remain `observed`, not `verified`; they do not assert that a run passed or that live Supabase/RLS was tested. The query report will execute node, connections, deps, tests, artifacts, evidence, path, unvalidated, unimplemented, impact and diff against the actual snapshot and its parent-commit baseline. Missing artifact ingestion will remain an explicit finding until it is connected safely.
