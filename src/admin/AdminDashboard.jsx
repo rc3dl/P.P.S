@@ -1234,7 +1234,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           {participantLoading ? "Actualizando directorio…" : `${moneylessNumber(participantTotalCount)} resultados · ${moneylessNumber(participantActiveCount)} activos · ${moneylessNumber(participantInactiveCount)} inactivos en el padrón coincidente`}
         </div>
         {participantError && <p className="pps-directory-error" role="alert">{participantError}</p>}
-        <div className="pps-table-wrap">
+        <div className="pps-table-wrap pps-participants-table-scroll" role="region" aria-label="Directorio de participantes; desplázate horizontalmente para ver todas las columnas" tabIndex={0}>
           <table className="pps-table pps-participants-table">
             <thead><tr>
   <th aria-sort={participantSort === "name" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("name"); setParticipantSortAscending(participantSort === "name" ? !participantSortAscending : true); setParticipantPage(1); }}>Participante</button></th>
