@@ -175,7 +175,7 @@ for viewport in VIEWPORTS:
             raise AssertionError(f"{viewport['name']} {route}: preview did not return a successful document")
         page.locator(hero_selector).wait_for(state="visible", timeout=15000)
         page.wait_for_function(
-            "() => document.querySelector('.public-category-stack') || document.querySelector('.content-panel')",
+            "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)')",
             timeout=15000,
         )
         page.wait_for_timeout(180)
