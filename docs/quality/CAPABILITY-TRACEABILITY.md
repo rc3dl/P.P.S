@@ -196,3 +196,10 @@ The actual repository snapshot was queried, not only the fixture graph used by t
 - Spanish suite titles beginning `Resultados ·` were missed by the previous `/results/i` matcher.
 
 The next graph iteration adds observed route implementation edges and explicit source-only E2E mappings. Those mappings deliberately remain `observed`, not `verified`; they do not assert that a run passed or that live Supabase/RLS was tested. The query report will execute node, connections, deps, tests, artifacts, evidence, path, unvalidated, unimplemented, impact and diff against the actual snapshot and its parent-commit baseline. Missing artifact ingestion will remain an explicit finding until it is connected safely.
+
+
+## Iteraciones #328–#329 — verificación y correcciones pendientes
+
+- #328, ejecución `49049748072`: las ocho unidades terminaron en `success`; 34/34 E2E, cinco viewports, reduced-motion, skip-link y cero errores de navegador. El candidato pasó su validación; no se desplegó.
+- La inspección manual de las capturas #328 detectó que `.canyon-quote` y `.canyon-footerline` seguían transparentes por su estado de revelado, aunque Playwright los consideraba visibles por tener caja geométrica. Se retira únicamente la clase de revelado de esos dos elementos de apoyo; se conservan las animaciones del titular, descripción, tarjeta y demás microinteracciones. El probe ahora exige opacidad, visibilidad, tamaño y pintura efectiva.
+- #329, ejecución `49049998943`: el nuevo mapeo del Knowledge Graph llegó a generar el snapshot, pero el informe de consultas falló porque asumía que `src/App.jsx` era un nodo `module`. El adaptador representa ese archivo como `file` y sus componentes como `component`; el script ahora consulta el componente `App` real. No se considera #329 una auditoría aprobada.

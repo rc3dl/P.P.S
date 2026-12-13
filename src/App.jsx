@@ -477,12 +477,12 @@ function Home({
             <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ</span>
             <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
             <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y decide con tu promoción.</p>
-            <div className="canyon-quote rv" style={{ "--d": 400 }}>
+            <div className="canyon-quote">
               <span className="canyon-quote-mark">27</span>
               <p>Una promoción. Muchas voces. <strong>Una decisión.</strong><small>12° · La Chorrera</small></p>
             </div>
           </div>
-          <div className="canyon-footerline rv" style={{ "--d": 520 }}>
+          <div className="canyon-footerline">
             <span><i /> PARTICIPACIÓN ESTUDIANTIL</span></div>
         </div>
 

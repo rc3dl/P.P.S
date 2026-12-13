@@ -64,6 +64,21 @@ with sync_playwright() as playwright:
             return {x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom,
               width: rect.width, height: rect.height};
           };
+          const paintState = (selector) => {
+            const node = document.querySelector(selector);
+            if (!node) return null;
+            const style = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+            return {
+              display: style.display,
+              visibility: style.visibility,
+              opacity: Number(style.opacity),
+              animationName: style.animationName,
+              transform: style.transform,
+              width: rect.width,
+              height: rect.height
+            };
+          };
           return {
             viewportWidth: document.documentElement.clientWidth,
             documentWidth: document.documentElement.scrollWidth,
@@ -72,13 +87,28 @@ with sync_playwright() as playwright:
             accessAction: bounds('.canyon-auth-card .canyon-email-submit'),
             publicCards: document.querySelectorAll('.public-hub-card').length,
             heroQuote: bounds('.canyon-quote'),
-            heroFooterline: bounds('.canyon-footerline')
+            heroFooterline: bounds('.canyon-footerline'),
+            heroQuoteStyle: paintState('.canyon-quote'),
+            heroFooterlineStyle: paintState('.canyon-footerline')
           };
         }""")
         if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
             raise AssertionError(f"{viewport['name']}: horizontal overflow {metrics}")
         if not metrics["heroTitle"] or not metrics["accessCard"] or not metrics["accessAction"]:
             raise AssertionError(f"{viewport['name']}: required landing content is missing")
+        def fully_painted(state):
+            return bool(
+                state
+                and state["display"] != "none"
+                and state["visibility"] == "visible"
+                and state["opacity"] >= 0.95
+                and state["width"] > 0
+                and state["height"] > 0
+            )
+        if viewport["width"] > 560 and not fully_painted(metrics["heroQuoteStyle"]):
+            raise AssertionError(f"{viewport['name']}: hero quote exists but is not visibly painted: {metrics['heroQuoteStyle']}")
+        if viewport["width"] >= 900 and not fully_painted(metrics["heroFooterlineStyle"]):
+            raise AssertionError(f"{viewport['name']}: desktop hero footerline is not visibly painted: {metrics['heroFooterlineStyle']}")
         if viewport["width"] <= 390 and metrics["accessAction"]["bottom"] > viewport["height"] + 1:
             raise AssertionError(f"{viewport['name']}: student access action falls below the first screen")
 

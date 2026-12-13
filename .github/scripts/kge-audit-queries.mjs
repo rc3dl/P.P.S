@@ -29,10 +29,9 @@ const outputPath=path.resolve(arg("--out","artifacts/knowledge-graph/query-evide
 const graph=JSON.parse(await readFile(graphPath,"utf8"));
 const previous=JSON.parse(await readFile(previousPath,"utf8"));
 const capabilities=graph.nodes.filter(node=>node.type==="capability");
-const appModule=graph.nodes.find(node=>node.type==="module"&&node.path==="src/App.jsx");
 const appComponent=graph.nodes.find(node=>node.type==="component"&&node.path==="src/App.jsx"&&node.name==="App");
 const workflow=graph.nodes.find(node=>node.type==="workflow"&&node.path===".github/workflows/skills-audit.yml");
-if(!capabilities.length||!appModule||!workflow)throw new Error("Required P.P.S graph nodes are missing (capabilities, src/App.jsx module, or skills-audit workflow).");
+if(!capabilities.length||!appComponent||!workflow)throw new Error("Required P.P.S graph nodes are missing (capabilities, App component, or skills-audit workflow).");
 
 const capabilityQueries=[];
 for(const capability of capabilities){
@@ -50,7 +49,8 @@ for(const capability of capabilities){
     }))
   });
 }
-const deps=runCli("deps",["query","--action","deps","--graph",graphPath,"--id",appModule.id,"--transitive"]);
+const appNode=runCli("node:app-component",["query","--action","node","--graph",graphPath,"--id",appComponent.id]);
+const deps=runCli("deps",["query","--action","deps","--graph",graphPath,"--id",appComponent.id,"--transitive"]);
 const artifacts=runCli("artifacts",["query","--action","artifacts","--graph",graphPath,"--id",workflow.id]);
 const unvalidated=runCli("unvalidated",["query","--action","unvalidated","--graph",graphPath]);
 const unimplemented=runCli("unimplemented",["query","--action","unimplemented","--graph",graphPath]);
@@ -59,7 +59,7 @@ const changedNodes=[
   ...(diff.nodes?.added||[]),
   ...(diff.nodes?.modified||[]).map(item=>typeof item==="string"?item:item.id)
 ].filter(Boolean);
-const impactTargets=changedNodes.length?changedNodes:[appComponent?.id||appModule.id];
+const impactTargets=changedNodes.length?changedNodes:[appComponent.id];
 const impact=runCli("impact",["impact","--graph",graphPath,"--changed",impactTargets.join(",")]);
 const artifactNodes=graph.nodes.filter(node=>node.type==="artifact");
 const evidenceTypeNodes=graph.nodes.filter(node=>node.type==="evidence");
@@ -71,9 +71,9 @@ const report={
   snapshot:{sha:graph.meta?.sha||null,nodeCount:graph.nodes.length,edgeCount:graph.edges.length},
   baseline:{sha:previous.meta?.sha||null},
   queries:{
-    node:{capabilities:capabilityQueries.map(item=>item.capability)},
+    node:{appComponent:summarizeNode(appNode),capabilities:capabilityQueries.map(item=>item.capability)},
     connections:{byCapability:capabilityQueries.map(item=>({capability:item.capability?.id,connections:item.connections}))},
-    deps:{source:summarizeNode(appModule),result:deps},
+    deps:{source:summarizeNode(appComponent),result:deps},
     tests:{byCapability:capabilityQueries.map(item=>({capability:item.capability?.id,tests:item.tests}))},
     artifacts:{workflow:summarizeNode(workflow),result:artifacts,artifactNodeCount:artifactNodes.length},
     evidence:{sourceMappedRelations:capabilityQueries.flatMap(item=>item.evidence),evidenceTypeNodeCount:evidenceTypeNodes.length,evidenceDimensionNodeCount:evidenceDimensionNodes.length},
