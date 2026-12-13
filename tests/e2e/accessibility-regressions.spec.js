@@ -1,9 +1,14 @@
+async function waitForWelcome(page){
+  await page.locator(".pps-welcome-loader.is-hidden").waitFor({state:"attached",timeout:3500}).catch(()=>{});
+}
+
 import { test, expect } from "@playwright/test";
 import { mockSupabase } from "./helpers/mock-supabase.js";
 
 test("Skip link, brand anchors and keyboard focus remain visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
 
   const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll((links) =>
     links
@@ -75,6 +80,7 @@ test("Skip link, brand anchors and keyboard focus remain visible", async ({ page
   }
 
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   let reachedCardByKeyboard = false;
   for (let step = 0; step < 24; step++) {
     await page.keyboard.press("Tab");
@@ -124,6 +130,7 @@ test("Student sign-in failures are announced inside the active form", async ({ p
     body: JSON.stringify({ code: "mock_auth_error", error: "mock_auth_error", msg: "Error de prueba del servicio de acceso" }),
   }));
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   const email = page.getByLabel("Correo electrónico");
   await email.fill("prueba@example.test");
   await page.getByRole("button", { name: "Enviar código" }).click();
@@ -140,6 +147,7 @@ test("Admin form exposes an associated live error announcement", async ({ page }
     body: JSON.stringify({ code: "mock_auth_error", error: "mock_auth_error", msg: "Acceso de prueba rechazado" }),
   }));
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   await page.getByRole("navigation", { name: "Enlaces de la plataforma" })
     .getByRole("button", { name: "Administración" }).click();
 
@@ -172,6 +180,7 @@ test("Home controls meet the project's 44px mobile tap-target baseline", async (
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
     const targets = [
       page.locator(".canyon-topbar .brand"),
       page.locator(".canyon-admin-link"),
@@ -200,6 +209,7 @@ test("Public section navigation keeps a 44px mobile hit area on voting and resul
     for (const route of ["#votaciones", "#resultados"]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(route, { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
 
       const navigation = page.locator(".public-page-nav");
       await expect(navigation).toBeVisible();
@@ -228,6 +238,7 @@ test("Public section navigation keeps a 44px mobile hit area on voting and resul
 test("Historical report contrast failures are corrected on the measured surfaces", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   const result = await page.evaluate(() => {
     const parseColor = (value) => {
       const color = String(value).trim();
@@ -296,6 +307,7 @@ test("Student access stays reachable on the first mobile screen", async ({ page 
   for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
     const title = page.getByRole("heading", { level: 1 });
     const accessAction = page.getByRole("button", { name: "Enviar código de acceso" });
     await expect(title).toBeVisible();
@@ -319,6 +331,7 @@ test("Landing remains readable with reduced motion and across desktop breakpoint
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
     const title = page.getByRole("heading", { level: 1 });
     await expect(title).toBeVisible();
     const visualState = await title.evaluate(node => ({
@@ -334,6 +347,7 @@ test("Landing remains readable with reduced motion and across desktop breakpoint
 
 test("Student and admin authentication fields expose stable names and autofill semantics", async ({ page }) => {
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
   const studentEmail = page.locator("#student-email");
   await expect(studentEmail).toHaveAttribute("name", "email");
   await expect(studentEmail).toHaveAttribute("autocomplete", "email");
