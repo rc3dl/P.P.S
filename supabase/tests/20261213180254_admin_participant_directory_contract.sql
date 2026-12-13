@@ -33,7 +33,7 @@ begin
     raise exception 'Participant directory RPC is missing server-side role enforcement';
   end if;
   if position('row_number() over' in lower(v_definition)) = 0
-     or position('p_page_size > 100' in v_definition) = 0
+     or position('v_page_size > 100' in lower(v_definition)) = 0
      or position('array_position' in v_definition) = 0 then
     raise exception 'Participant directory RPC must provide bounded pagination and stable group order';
   end if;
