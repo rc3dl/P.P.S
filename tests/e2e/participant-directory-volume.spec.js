@@ -28,7 +28,7 @@ function syntheticParticipants(count = 520) {
   });
 }
 
-test("Owner gestiona 520 participantes con paginación real de RPC, filtros combinados y exportación completa", async ({ page }) => {
+test("Owner gestiona 520 participantes con paginación real de RPC, filtros combinados y exportación completa", async ({ page }, testInfo) => {
   const participants = syntheticParticipants(520);
   const mock = await mockSupabase(page, {
     role: "owner",
@@ -60,6 +60,7 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await expect(tableRows).toHaveCount(50);
   await expect(page.getByText("Página 1 de 11")).toBeVisible();
   await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("A");
+  await page.screenshot({ path: testInfo.outputPath("participants-520-desktop-1440.png"), fullPage: true, animations: "disabled" });
 
   const groupHeader = page.locator(".pps-participants-table thead th").nth(2);
   await expect(groupHeader).toHaveAttribute("aria-sort", "ascending");
@@ -113,4 +114,5 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await expect(tableRows.first()).toBeVisible();
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(horizontalOverflow).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath("participants-520-mobile-390.png"), fullPage: true, animations: "disabled" });
 });

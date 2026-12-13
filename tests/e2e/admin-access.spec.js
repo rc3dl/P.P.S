@@ -210,7 +210,16 @@ test("administrative access keeps a clear form over the layered PPS background",
  await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
  await expect(page.getByLabel("Correo electrónico")).toBeVisible();
 
- for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
+ for(const {width,height,name} of [
+  {name:"mobile-360",width:360,height:640},
+  {name:"mobile-390",width:390,height:844},
+  {name:"mobile-430",width:430,height:932},
+  {name:"tablet-portrait-768",width:768,height:1024},
+  {name:"tablet-landscape-1024",width:1024,height:768},
+  {name:"laptop-1366",width:1366,height:768},
+  {name:"desktop-1440",width:1440,height:900},
+  {name:"desktop-wide-1920",width:1920,height:1080}
+]){
   await page.setViewportSize({width,height});
   await expect(page.getByLabel("Correo electrónico")).toBeVisible();
   await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
@@ -236,7 +245,7 @@ test("administrative access keeps a clear form over the layered PPS background",
   expect(metrics.pageAfter).toBe("none");
   expect(metrics.cardAfter).toBe("none");
   expect(metrics.background).toContain("radial-gradient");
-  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("admin-access-"+width+".png"),fullPage:true});
+  await page.screenshot({path:testInfo.outputPath("admin-access-"+name+".png"),fullPage:true,animations:"disabled"});
  }
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);

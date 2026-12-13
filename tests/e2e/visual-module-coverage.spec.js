@@ -7,11 +7,14 @@ const ROOT="test-results/visual-module-coverage";
 const BASE_URL=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 mkdirSync(ROOT,{recursive:true});
 const VIEWPORTS=[
-  {name:"mobile-320",width:320,height:640},
+  {name:"mobile-360",width:360,height:640},
   {name:"mobile-390",width:390,height:844},
-  {name:"tablet-768",width:768,height:1024},
-  {name:"desktop-1024",width:1024,height:768},
+  {name:"mobile-430",width:430,height:932},
+  {name:"tablet-portrait-768",width:768,height:1024},
+  {name:"tablet-landscape-1024",width:1024,height:768},
+  {name:"laptop-1366",width:1366,height:768},
   {name:"desktop-1440",width:1440,height:900},
+  {name:"desktop-wide-1920",width:1920,height:1080},
 ];
 const OWNER="00000000-0000-4000-8000-000000000901";
 const ADMIN="00000000-0000-4000-8000-000000000902";
@@ -146,10 +149,10 @@ async function capture(page,name,viewport){
 }
 
 test.describe("P.P.S complete role-module visual coverage",()=>{
-  test.setTimeout(360000);
+  test.setTimeout(600000);
   test.describe.configure({mode:"serial"});
 
-  test("Owner: all six administrative modules at five viewport classes",async({browser})=>{
+  test("Owner: all six administrative modules at eight required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",label:"Participantes",title:"Directorio escolar",heading:"Participantes"},
@@ -184,7 +187,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     }
   });
 
-  test("Admin: every permitted administrative module at five viewport classes",async({browser})=>{
+  test("Admin: every permitted administrative module at eight required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -219,7 +222,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     }
   });
 
-  test("Co-owner: every permitted module at five viewport classes",async({browser})=>{
+  test("Co-owner: every permitted module at eight required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -255,7 +258,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     }
   });
 
-  test("Student: profile, profile editor, voting and published results at five viewport classes",async({browser})=>{
+  test("Student: profile, profile editor, voting and published results at eight required reference viewports",async({browser})=>{
     for(const viewport of VIEWPORTS){
       const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
       const errors=[];page.on("pageerror",error=>errors.push(error.message));
