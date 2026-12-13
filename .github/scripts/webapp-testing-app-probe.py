@@ -137,6 +137,14 @@ with sync_playwright() as playwright:
     }))""")
     if not motion or any(item["opacity"] != "1" or item["animationName"] != "none" for item in motion):
         raise AssertionError(f"Reduced-motion hero state is not static and readable: {motion}")
+    hub_motion = page.locator(".public-hub-art").evaluate_all("""nodes => nodes.flatMap(node => [
+      getComputedStyle(node).animationName,
+      getComputedStyle(node, '::before').animationName,
+      getComputedStyle(node, '::after').animationName,
+      ...[...node.querySelectorAll('*')].map(child => getComputedStyle(child).animationName)
+    ])""")
+    if len(hub_motion) < 3 or any(name != "none" for name in hub_motion):
+        raise AssertionError(f"Reduced-motion category artwork still animates: {hub_motion}")
     page.screenshot(path=str(OUTPUT / "app-mobile-reduced-motion.png"), full_page=True)
     page.close()
 
@@ -291,6 +299,7 @@ report = {
     "viewports": results,
     "public_pages_and_admin_access": public_page_results,
     "reduced_motion": "passed",
+    "category_art_reduced_motion": "passed",
     "results_reduced_motion": results_reduced_motion,
     "keyboard_skip_link": "passed",
     "page_errors": page_errors,
@@ -299,6 +308,7 @@ report = {
 print(json.dumps({"status": report["status"], "viewports": [r["viewport"]["name"] for r in results],
                   "public_pages_and_admin_access": len(public_page_results),
                   "reduced_motion": report["reduced_motion"],
+                  "category_art_reduced_motion": report["category_art_reduced_motion"],
                   "results_reduced_motion": report["results_reduced_motion"],
                   "keyboard_skip_link": report["keyboard_skip_link"],
                   "page_errors": page_errors}, ensure_ascii=False))
