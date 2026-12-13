@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 import {mockSupabase} from "./helpers/mock-supabase.js";
 
-test("Votaciones and Resultados share the public hero and active navigation system",async({page})=>{
+test("Votaciones and Resultados share the public hero and active navigation system",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
 
@@ -37,6 +37,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   expect(resultsStyle.padding).toBe(votingStyle.padding);
   expect(resultsStyle.fontSize).toBe(votingStyle.fontSize);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath(route+"-"+width+".png"),fullPage:true});
  }
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
