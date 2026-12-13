@@ -17,13 +17,21 @@ const proposal={
  results_published:false,created_by:ownerId,
  created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-04T12:00:00Z"
 };
+const expiredProposal={
+ id:"00000000-0000-4000-8000-000000000711",
+ title:"Fixture · propuesta vencida",description:"El plazo terminó; el Owner debe cerrar el proceso.",
+ category:"libre",image_url:null,status:"open",
+ starts_at:"2026-01-01T00:00:00Z",ends_at:"2026-01-02T00:00:00Z",
+ results_published:false,created_by:ownerId,
+ created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-04T12:00:00Z"
+};
 
 test("owner dashboard loads synthetic data and keeps the edit modal keyboard-safe",async({page})=>{
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
   fixtures:{
-   participants:[participant],proposals:[proposal],
-   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0}],
+   participants:[participant],proposals:[proposal,expiredProposal],
+   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},{id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}],
    votes:[],tallies:[],invites:[],
    roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
   }
@@ -36,6 +44,16 @@ test("owner dashboard loads synthetic data and keeps the edit modal keyboard-saf
  await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toBeVisible();
  await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
  await expect(nav.getByRole("button",{name:/^Actividad\s+Historial de cambios$/})).toBeVisible();
+ await expect(page.getByText("1 vencidas por cerrar")).toBeVisible();
+
+ await nav.getByRole("button",{name:"Propuestas"}).click();
+ await expect(page.getByText("Vencida · pendiente de cierre")).toBeVisible();
+ await expect(page.getByText("El plazo de votación terminó. No se admiten nuevos votos; Owner debe cerrar el proceso para finalizar su estado.")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Cerrar votación"})).toBeVisible();
+
+ await nav.getByRole("button",{name:"Votaciones y resultados"}).click();
+ await expect(page.getByText(/VENCIDA · PENDIENTE DE CIERRE/)).toBeVisible();
+
  await nav.getByRole("button",{name:"Participantes"}).click();
  await expect(page.getByRole("heading",{name:"Participantes",exact:true,level:1})).toBeVisible();
  await expect(page.getByText("estudiante-fixture@example.test")).toBeVisible();
