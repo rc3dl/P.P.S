@@ -1428,7 +1428,7 @@
 .pps-directory-pagination .pps-secondary-button{min-height:34px;padding:7px 11px;font-size:9px}
 .pps-directory-pagination button:disabled{opacity:.42;cursor:not-allowed}
 .pps-directory-help{max-width:100%;line-height:1.45;text-align:right}
-@media(max-width:1000px){
+@media(max-width:1200px){
   .pps-participant-directory-tools{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1fr))}
   .pps-participant-directory-tools .pps-search{grid-column:1/-1}
 }
