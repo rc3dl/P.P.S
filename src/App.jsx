@@ -128,7 +128,7 @@ function AnimatedBackdrop() {
     let pageVisible = document.visibilityState !== "hidden";
     const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
     const ripples = [];
-    const particles = Array.from({ length: window.innerWidth < 700 ? 22 : 38 }, (_, index) => ({
+    const particles = Array.from({ length: window.innerWidth < 700 ? 14 : 24 }, (_, index) => ({
       x: ((index * 67) % 101) / 101,
       y: ((index * 37) % 97) / 97,
       radius: 0.8 + (index % 5) * 0.48,
@@ -184,10 +184,10 @@ function AnimatedBackdrop() {
       context.globalAlpha = 0.2;
       context.strokeStyle = "#FBEA75";
       context.lineWidth = 1;
-      for (let layer = 0; layer < 5; layer += 1) {
+      for (let layer = 0; layer < 4; layer += 1) {
         context.beginPath();
         const baseline = height * (0.14 + layer * 0.19);
-        for (let x = -24; x <= width + 24; x += 10) {
+        for (let x = -24; x <= width + 24; x += 14) {
           const influence = Math.exp(-Math.pow((x / width - pointer.x) * 2.2, 2)) * pointer.energy;
           const y = baseline
             + Math.sin(x * 0.0035 + t * (1.5 + layer * 0.12) + layer) * (22 + layer * 11)
@@ -204,7 +204,7 @@ function AnimatedBackdrop() {
       context.globalAlpha = 0.12;
       context.strokeStyle = "#D9E4FF";
       context.lineWidth = 1;
-      const spacing = 58;
+      const spacing = 68;
       const shiftX = (pointer.x - 0.5) * 16;
       const shiftY = (pointer.y - 0.5) * 16;
       for (let x = -spacing; x < width + spacing; x += spacing) {
@@ -313,7 +313,7 @@ function AnimatedBackdrop() {
     };
 
     const animate = (time) => {
-      if (time - lastDraw > 40) {
+      if (time - lastDraw > 50) {
         draw(time);
         lastDraw = time;
       }
