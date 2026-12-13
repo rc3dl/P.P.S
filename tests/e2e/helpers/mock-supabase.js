@@ -106,7 +106,64 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       rpcCalls.push({name,body});
       const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
       let result=null;
-      if(name==="update_own_student_profile"){
+      if(name==="admin_list_participants"){
+        if(!["owner","coowner","admin"].includes(role)){
+          await fail("Insufficient permissions to list institutional participants.");return;
+        }
+        const groups=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
+        const normalizeGroup=value=>{
+          const raw=String(value||"").trim().toLocaleUpperCase("es");
+          const match=raw.match(/^(?:12\\s*[°º]?\\s*)?([A-YÑ])$/u);
+          return match?.[1]||"";
+        };
+        const fold=value=>String(value??"").toLocaleLowerCase("es").replace(/[áéíóúü]/g,char=>({á:"a",é:"e",í:"i",ó:"o",ú:"u",ü:"u"})[char]);
+        const search=fold(body.p_search||"").trim();
+        const year=String(body.p_academic_year||"").trim().replace("12º","12°");
+        const group=body.p_group_name?normalizeGroup(body.p_group_name):"";
+        const status=body.p_status||"all";
+        const page=Math.max(1,Number(body.p_page||1));
+        const pageSize=Math.min(100,Math.max(1,Number(body.p_page_size||50)));
+        if(!["all","active","inactive"].includes(status)||
+           !["group","name","grade","status","created_at"].includes(body.p_sort_by||"group")||
+           !Number.isInteger(page)||!Number.isInteger(pageSize)){
+          await fail("Invalid participant directory query",400);return;
+        }
+        const rows=(data.participants||[]).map(row=>({
+          ...row,
+          academic_year:row.academic_year||(/^12\\s*[°º]?\\s*[A-YÑ]$/iu.test(row.group_name||"")?"12°":null),
+          normalized_group:normalizeGroup(row.group_name),
+          search_key:fold([row.first_name,row.second_name,row.last_name,row.second_last_name,row.email,row.group_name].join(" "))
+        }));
+        const base=rows.filter(row=>
+          (!search||row.search_key.includes(search))&&
+          (!year||row.academic_year===year)&&
+          (!group||row.normalized_group===group)
+        );
+        const totalActive=base.filter(row=>row.is_active).length;
+        const totalInactive=base.filter(row=>!row.is_active).length;
+        const filtered=base.filter(row=>status==="all"||(status==="active"?row.is_active:!row.is_active));
+        const sortBy=body.p_sort_by||"group",ascending=body.p_sort_ascending!==false;
+        const compare=(a,b)=>{
+          let result=0;
+          if(sortBy==="group") result=groups.indexOf(a.normalized_group)-groups.indexOf(b.normalized_group);
+          else if(sortBy==="name") result=fold([a.first_name,a.second_name,a.last_name,a.second_last_name].join(" ")).localeCompare(fold([b.first_name,b.second_name,b.last_name,b.second_last_name].join(" ")),"es");
+          else if(sortBy==="grade") result=Number.parseInt(a.academic_year||"0",10)-Number.parseInt(b.academic_year||"0",10);
+          else if(sortBy==="status") result=Number(a.is_active)-Number(b.is_active);
+          else if(sortBy==="created_at") result=String(a.created_at||"").localeCompare(String(b.created_at||""));
+          if(!result) result=String(a.id).localeCompare(String(b.id));
+          return ascending?result:-result;
+        };
+        filtered.sort(compare);
+        const start=(page-1)*pageSize;
+        result={
+          items:filtered.slice(start,start+pageSize).map(({normalized_group,search_key,...row})=>row),
+          total_count:filtered.length,active_count:totalActive,inactive_count:totalInactive,
+          active_user_ids:rows.filter(row=>row.is_active&&row.user_id).map(row=>row.user_id),
+          group_counts:groups.map(label=>({label,value:rows.filter(row=>row.is_active&&row.normalized_group===label).length})).filter(item=>item.value),
+          available_academic_years:[...new Set(rows.map(row=>row.academic_year).filter(Boolean))].sort(),
+          page,page_size:pageSize
+        };
+      }else if(name==="update_own_student_profile"){
         if(role!=="student") { await fail("student only"); return; }
         result=(data.participants||[]).find(row=>row.user_id===userId&&row.is_active);
         if(!result) { await fail("participant missing",404); return; }
