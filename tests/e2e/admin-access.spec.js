@@ -155,3 +155,39 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("administrative access keeps a clear form over the layered PPS background",async({page})=>{
+ const mock=await mockSupabase(page,{role:"owner",userId:ownerId});
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:/Acceso administrativo/})).toBeVisible({timeout:15000});
+ await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
+ await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+
+ for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
+  await page.setViewportSize({width,height});
+  const metrics=await page.locator(".admin-gateway").evaluate((element)=>{
+   const card=element.querySelector(".admin-gateway-card");
+   return {
+    viewport:window.innerWidth,
+    documentWidth:document.documentElement.scrollWidth,
+    cardWidth:card?.getBoundingClientRect().width??0,
+    cardRight:card?.getBoundingClientRect().right??0,
+    pageBefore:getComputedStyle(element,"::before").display,
+    pageAfter:getComputedStyle(element,"::after").display,
+    cardAfter:card?getComputedStyle(card,"::after").display:"",
+    background:getComputedStyle(element).backgroundImage
+   };
+  });
+  expect(metrics.documentWidth,"admin login overflow at "+width+"px").toBeLessThanOrEqual(width);
+  expect(metrics.cardWidth).toBeGreaterThan(0);
+  expect(metrics.cardRight).toBeLessThanOrEqual(width+1);
+  expect(metrics.pageBefore).toBe("none");
+  expect(metrics.pageAfter).toBe("none");
+  expect(metrics.cardAfter).toBe("none");
+  expect(metrics.background).toContain("radial-gradient");
+ }
+ expect(pageErrors).toEqual([]);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
