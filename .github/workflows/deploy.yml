@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   preflight:
-    name: Verify audit provenance and Pages protections
+    name: Verify audit provenance and GitHub Environment protections
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
