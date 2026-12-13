@@ -1234,7 +1234,21 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           {participantLoading ? "Actualizando directorio…" : `${moneylessNumber(participantTotalCount)} resultados · ${moneylessNumber(participantActiveCount)} activos · ${moneylessNumber(participantInactiveCount)} inactivos en el padrón coincidente`}
         </div>
         {participantError && <p className="pps-directory-error" role="alert">{participantError}</p>}
-        <div className="pps-table-wrap pps-participants-table-scroll" role="region" aria-label="Directorio de participantes; desplázate horizontalmente para ver todas las columnas" tabIndex={0}>
+        <div
+          className="pps-table-wrap pps-participants-table-scroll"
+          role="region"
+          aria-label="Directorio de participantes; desplázate horizontalmente para ver todas las columnas"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget) return;
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            const region = event.currentTarget;
+            const maxScrollLeft = Math.max(0, region.scrollWidth - region.clientWidth);
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            region.scrollLeft = Math.max(0, Math.min(maxScrollLeft, region.scrollLeft + direction * 48));
+          }}
+        >
           <table className="pps-table pps-participants-table">
             <thead><tr>
   <th aria-sort={participantSort === "name" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("name"); setParticipantSortAscending(participantSort === "name" ? !participantSortAscending : true); setParticipantPage(1); }}>Participante</button></th>

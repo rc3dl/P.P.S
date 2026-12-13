@@ -179,10 +179,14 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   expect(metrics.tabIndex).toBe("0");
   if(width===390){
    await region.focus();
+   expect(await region.evaluate(element=>element===document.activeElement),"participant table region must receive keyboard focus").toBe(true);
    const before=await region.evaluate(element=>element.scrollLeft);
    await page.keyboard.press("ArrowRight");
    const after=await region.evaluate(element=>element.scrollLeft);
-   expect(after,"participant table must scroll horizontally by keyboard").toBeGreaterThan(before);
+   expect(after,"ArrowRight must advance the focused participant table").toBeGreaterThan(before);
+   await page.keyboard.press("ArrowLeft");
+   const back=await region.evaluate(element=>element.scrollLeft);
+   expect(back,"ArrowLeft must return the focused participant table").toBeLessThan(after);
    await region.evaluate(element=>{element.scrollLeft=0;});
    await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
    await region.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
