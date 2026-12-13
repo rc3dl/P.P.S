@@ -1464,3 +1464,47 @@
 }
 .pps-sort-direction:hover{border-color:#C9D3EA;background:#F8FAFE}
 .pps-sort-direction:focus-visible{outline:2px solid #D3B44B;outline-offset:2px}
+
+/* Final tablet composition: later compact desktop rules must not re-narrow this top navigation. */
+@media (min-width:761px) and (max-width:900px){
+  .pps-admin-shell{display:block;grid-template-columns:minmax(0,1fr);padding-bottom:0}
+  .pps-admin-sidebar{
+    position:relative;top:auto;align-self:stretch;width:100%;height:auto;max-height:none;
+    min-height:0;overflow:visible;padding:13px 18px 11px
+  }
+  .pps-admin-brand{padding:0 3px 10px;border:0}
+  .pps-sidebar-caption{display:none}
+  .pps-admin-nav{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+    gap:6px;overflow:visible;padding:10px 0 3px
+  }
+  .pps-admin-nav button{
+    display:flex;align-items:center;width:100%;min-width:0;min-height:44px;
+    padding:7px 10px;gap:8px;transform:none!important
+  }
+  .pps-admin-nav-art{width:28px;height:28px;flex:none}
+  .pps-admin-nav-art svg{width:24px;height:24px}
+  .pps-admin-nav-copy{display:block;min-width:0}
+  .pps-admin-nav-copy strong{display:block;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  .pps-admin-nav-copy small{display:none}
+  .pps-sidebar-bottom{
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+    gap:7px;width:100%;min-width:0;margin:9px 0 0;padding:10px 0 0;
+    border-top:1px solid rgba(237,241,255,.14)
+  }
+  .pps-account-chip{min-width:0;max-width:100%;margin:0;padding:7px;border:0;background:rgba(255,255,255,.05)}
+  .pps-account-chip>div{min-width:0}
+  .pps-account-chip strong,.pps-account-chip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pps-sidebar-bottom>button{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+    min-height:36px;padding:5px 9px;border:1px solid rgba(237,241,255,.18);
+    border-radius:9px;background:rgba(255,255,255,.06);color:#F4F6FF;
+    font-size:9px;line-height:1.2;white-space:normal;text-align:center
+  }
+  .pps-admin-main{min-height:0}
+  .pps-admin-topbar{position:relative;min-height:58px;padding-inline:24px}
+  .pps-admin-content{padding:28px 24px 48px}
+}
+@media(max-width:560px){
+  .pps-participants-table tbody td:nth-child(6)::before{display:block;margin-bottom:3px}
+}
