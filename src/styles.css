@@ -4742,12 +4742,15 @@ html:focus-within{scroll-behavior:auto!important}
 
 /* Audit #414 follow-up: explicitly control compact mobile hero order and tablet equal-card geometry. */
 @media (min-width:761px) and (max-width:930px){
-  .public-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .public-hub-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
   .public-hub-card:last-child{
     grid-column:1/-1;
-    width:100%;
+    width:calc((100% - 10px)/2);
     max-width:none;
-    justify-self:stretch;
+    justify-self:center;
   }
 }
 @media (max-width:760px){
