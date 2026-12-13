@@ -63,7 +63,7 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
 
   const groupHeader = page.locator(".pps-participants-table thead th").nth(2);
   await expect(groupHeader).toHaveAttribute("aria-sort", "ascending");
-  await page.getByRole("button", { name: "Participante" }).click();
+  await page.locator(".pps-participants-table thead").getByRole("button", { name: "Participante", exact: true }).click();
   await expect(page.locator(".pps-participants-table thead th").first()).toHaveAttribute("aria-sort", "ascending");
   await page.getByLabel("Filas por página").selectOption("100");
   await expect(tableRows).toHaveCount(100);
