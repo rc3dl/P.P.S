@@ -245,7 +245,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState({
-    participants: [], proposals: [], options: [], votes: [],
+    participants: [], relatedParticipants: [], proposals: [], options: [], votes: [],
     publishedTallies: [], invites: [], roles: [], audit: [],
   });
   const [loading, setLoading] = useState(true);
@@ -253,6 +253,21 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [participantAcademicYearFilter, setParticipantAcademicYearFilter] = useState("all");
+  const [participantSort, setParticipantSort] = useState("group");
+  const [participantSortAscending, setParticipantSortAscending] = useState(true);
+  const [participantPage, setParticipantPage] = useState(1);
+  const [participantPageSize, setParticipantPageSize] = useState(50);
+  const [participantTotalCount, setParticipantTotalCount] = useState(0);
+  const [participantActiveCount, setParticipantActiveCount] = useState(0);
+  const [participantInactiveCount, setParticipantInactiveCount] = useState(0);
+  const [participantActiveUserIds, setParticipantActiveUserIds] = useState([]);
+  const [participantGroupCounts, setParticipantGroupCounts] = useState([]);
+  const [availableAcademicYears, setAvailableAcademicYears] = useState(["12°"]);
+  const [participantLoading, setParticipantLoading] = useState(true);
+  const [participantError, setParticipantError] = useState("");
+  const participantRequestId = useRef(0);
   const [participantFilter, setParticipantFilter] = useState("all");
   const [participantGroupFilter, setParticipantGroupFilter] = useState("all");
   const [proposalFilter, setProposalFilter] = useState("all");
@@ -343,24 +358,53 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   }, [authRole, authUser?.id]);
 
   const notify = (kind, message) => setNotice({ kind, message });
+
+  const loadParticipantsPage = async ({ silent = false } = {}) => {
+    const requestId = ++participantRequestId.current;
+    if (!silent) setParticipantLoading(true);
+    setParticipantError("");
+    try {
+      const { data: result, error } = await supabase.rpc("admin_list_participants", {
+        p_search: search || null,
+        p_academic_year: participantAcademicYearFilter === "all" ? null : participantAcademicYearFilter,
+        p_group_name: participantGroupFilter === "all" ? null : participantGroupFilter,
+        p_status: participantFilter,
+        p_sort_by: participantSort,
+        p_sort_ascending: participantSortAscending,
+        p_page: participantPage,
+        p_page_size: participantPageSize,
+      });
+      if (error) throw error;
+      if (requestId !== participantRequestId.current) return;
+      const total = Number(result?.total_count || 0);
+      const lastPage = Math.max(1, Math.ceil(total / participantPageSize));
+      if (participantPage > lastPage) { setParticipantPage(lastPage); return; }
+      setData((previous) => ({ ...previous, participants: Array.isArray(result?.items) ? result.items : [] }));
+      setParticipantTotalCount(total);
+      setParticipantActiveCount(Number(result?.active_count || 0));
+      setParticipantInactiveCount(Number(result?.inactive_count || 0));
+      setParticipantActiveUserIds(Array.isArray(result?.active_user_ids) ? result.active_user_ids : []);
+      setParticipantGroupCounts(Array.isArray(result?.group_counts) ? result.group_counts : []);
+      setAvailableAcademicYears(Array.isArray(result?.available_academic_years) && result.available_academic_years.length ? result.available_academic_years : ["12°"]);
+    } catch (error) {
+      if (requestId !== participantRequestId.current) return;
+      setParticipantError(error?.message || "No se pudo cargar el directorio de participantes.");
+      notify("error", error?.message || "No se pudo cargar el directorio de participantes.");
+    } finally {
+      if (requestId === participantRequestId.current) setParticipantLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => { setSearch(searchInput.trim()); setParticipantPage(1); }, 250);
+    return () => window.clearTimeout(handle);
+  }, [searchInput]);
+
+  useEffect(() => {
+    void loadParticipantsPage({ silent: true });
+  }, [authRole, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
   const refreshAll = async (silent = false) => {
     if (!silent) setLoading(true);
-    const loadParticipants = async () => {
-      const modern = await supabase.from("participants")
-        .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
-        .order("created_at", { ascending: false });
-      if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
-          String(modern.error.message || "").includes("academic_year")) {
-        const legacy = await supabase.from("participants")
-          .select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id, is_active, created_at")
-          .order("created_at", { ascending: false });
-        return { ...legacy, data: (legacy.data || []).map((row) => ({
-          ...row,
-          academic_year: academicYearFromLegacyGroup(row.group_name) || null,
-        })) };
-      }
-      return modern;
-    };
     const loadProposals = async () => {
       const modern = await supabase.from("voting_proposals")
         .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, review_note")
@@ -377,13 +421,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       return modern;
     };
     const baseQueries = await Promise.all([
-      loadParticipants(),
       loadProposals(),
       supabase.from("voting_options").select("id, proposal_id, label, description, sort_order").order("sort_order", { ascending: true }),
     ]);
 
-    const [participantsResult, proposalsResult, optionsResult] = baseQueries;
-    const errors = [participantsResult.error, proposalsResult.error, optionsResult.error].filter(Boolean);
+    const [proposalsResult, optionsResult] = baseQueries;
+    const errors = [proposalsResult.error, optionsResult.error].filter(Boolean);
 
     let voteRows = [];
     let tallyRows = [];
@@ -417,8 +460,22 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       }
     }
 
-    setData({
-      participants: participantsResult.data || [],
+    let relatedParticipantRows = [];
+    if (isOwner) {
+      const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
+      for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
+        const batch = relatedUserIds.slice(offset, offset + 100);
+        const { data: rows, error } = await supabase.from("participants")
+          .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
+          .in("user_id", batch);
+        if (error) errors.push(error);
+        else relatedParticipantRows.push(...(rows || []));
+      }
+    }
+
+    setData((previous) => ({
+      ...previous,
+      relatedParticipants: relatedParticipantRows,
       proposals: proposalsResult.data || [],
       options: optionsResult.data || [],
       votes: voteRows,
@@ -426,7 +483,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       invites: inviteRows,
       roles: roleRows,
       audit: auditRows,
-    });
+    }));
     const firstError = errors.find(Boolean);
     setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
@@ -437,7 +494,6 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     refreshAll();
   }, [authRole]);
 
-  const activeParticipants = useMemo(() => data.participants.filter((row) => row.is_active), [data.participants]);
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open"), [data.proposals]);
   const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
   const approvedVotes = useMemo(() => data.votes.filter((vote) => vote.status === "approved"), [data.votes]);
@@ -456,20 +512,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }))
     .sort((a, b) => b.value - a.value)
     .slice(0, 6), [data.proposals, metrics, isOwner]);
-  const groupStats = useMemo(() => {
-    const groups = new Map();
-    activeParticipants.forEach((row) => groups.set(row.group_name, (groups.get(row.group_name) || 0) + 1));
-    return Array.from(groups.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-  }, [activeParticipants]);
-  const activeParticipantUserIds = useMemo(
-    () => new Set(activeParticipants.map((row) => row.user_id).filter(Boolean)),
-    [activeParticipants]
-  );
+  const groupStats = participantGroupCounts;
+  const activeParticipantUserIdSet = useMemo(() => new Set(participantActiveUserIds), [participantActiveUserIds]);
   const votedUsers = useMemo(
-    () => new Set(approvedVotes.filter((row) => activeParticipantUserIds.has(row.user_id)).map((row) => row.user_id)).size,
-    [approvedVotes, activeParticipantUserIds]
+    () => new Set(approvedVotes.filter((row) => activeParticipantUserIdSet.has(row.user_id)).map((row) => row.user_id)).size,
+    [approvedVotes, activeParticipantUserIdSet]
   );
-  const participationRate = activeParticipants.length ? Math.round((votedUsers / activeParticipants.length) * 100) : 0;
+  const participationRate = participantActiveCount ? Math.round((votedUsers / participantActiveCount) * 100) : 0;
   const weeklyVoteStats = useMemo(() => {
     const days = [];
     const today = new Date();
@@ -491,14 +540,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     label: selectedProposal.title,
     value: metrics.filter((row) => row.proposal_id === selectedProposal.id).reduce((sum, row) => sum + row.quantity, 0),
   }] : [];
-  const searchedParticipants = data.participants.filter((row) => {
-    const text = [row.first_name, row.second_name, row.last_name, row.second_last_name, row.email, row.group_name].join(" ").toLowerCase();
-    const queryMatches = text.includes(search.toLowerCase());
-    const statusMatches = participantFilter === "all" || (participantFilter === "active" ? row.is_active : !row.is_active);
-    const normalisedGroup = normaliseGroup(row.group_name);
-    const groupMatches = participantGroupFilter === "all" || normalisedGroup === participantGroupFilter;
-    return queryMatches && statusMatches && groupMatches;
-  }).sort(compareParticipants);
+  const searchedParticipants = data.participants;
   const shownProposals = data.proposals.filter((row) =>
     (proposalFilter === "all" || row.status === proposalFilter) &&
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
