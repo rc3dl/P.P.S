@@ -233,6 +233,15 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".canyon-auth-card")).toBeVisible({timeout:15000});
       await expect(page.getByRole("button",{name:"Editar mi perfil"})).toBeVisible();
+      const profileActions=page.locator(".student-profile-actions");
+      await expect(profileActions).toBeVisible();
+      await expect(profileActions.getByRole("button")).toHaveCount(2);
+      const actionSpacing=await profileActions.evaluate((element)=>{
+        const [first,second]=[...element.querySelectorAll("button")].map(button=>button.getBoundingClientRect());
+        return {columnGap:parseFloat(getComputedStyle(element).columnGap),separation:second.left-first.right};
+      });
+      expect(actionSpacing.columnGap).toBeGreaterThanOrEqual(12);
+      expect(actionSpacing.separation).toBeGreaterThanOrEqual(12);
       await settle(page);
       await capture(page,"student-profile",viewport);
       await page.getByRole("button",{name:"Editar mi perfil"}).click();

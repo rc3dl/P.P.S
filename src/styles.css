@@ -4212,3 +4212,21 @@ html:focus-within{scroll-behavior:auto!important}
 /* Align the optional verification note to the card axis without centering its icon with the copy. */
 .canyon-terms{position:relative;width:100%;padding-inline:18px;justify-content:center}
 .canyon-terms svg{position:absolute;left:0}
+
+
+/* Student profile secondary actions stay visually distinct at narrow widths. */
+.student-profile-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  margin-top:4px;
+}
+.student-profile-actions .text-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:44px;
+  padding:8px 0;
+  line-height:1.35;
+}

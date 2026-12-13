@@ -552,8 +552,12 @@ function Home({
               <p className="canyon-card-description">{participantFullName} · Grupo {participant.group_name}</p>
               <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
               {!profileEditing ? (
-                <button className="text-button" type="button" onClick={beginProfileEdit}>Editar mi perfil</button>
+                <div className="student-profile-actions" role="group" aria-label="Acciones del perfil">
+                  <button className="text-button" type="button" onClick={beginProfileEdit}>Editar mi perfil</button>
+                  <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
+                </div>
               ) : (
+                <>
                 <form className="student-profile-editor" onSubmit={handleProfileSubmit}>
                   <div className="student-profile-editor-heading">
                     <strong>Mi perfil</strong>
@@ -590,9 +594,10 @@ function Home({
                   </div>
                   {profileFeedback && <p className="auth-feedback" role="status" aria-live="polite">{profileFeedback}</p>}
                 </form>
+                <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
+                </>
               )}
               {!profileEditing && profileFeedback && <p className="auth-feedback" role="status" aria-live="polite">{profileFeedback}</p>}
-              <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : participant && !participant.is_active ? (
             <>

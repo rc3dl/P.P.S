@@ -323,11 +323,33 @@ def main():
         return 1
     verified_evidence=evidence
     if args.github_output:
+        with zipfile.ZipFile(io.BytesIO(evidence_bytes)) as archive:
+            candidate_report=json.loads(archive.read("artifacts/skills-audit/candidate-verification.json").decode("utf-8"))
+        candidate_artifact=find_artifact_by_id(artifacts,candidate_report.get("artifact_id"))
+        expected_packet_name=review_packet_artifact_name(int(audit["run_number"]),int(audit["run_attempt"]))
+        review_packets=[item for item in artifacts if item.get("name")==expected_packet_name and not item.get("expired")]
+        if candidate_artifact is None or len(review_packets)!=1:
+            print("BLOCKED: candidate or exact GPT-6 review packet identity is ambiguous",file=sys.stderr)
+            return 1
+        review_packet=review_packets[0]
         with open(args.github_output,"a",encoding="utf-8") as output:
             output.write("audit_run_id="+str(run_id)+"\n")
             output.write("audit_run_number="+str(audit.get("run_number"))+"\n")
+            output.write("audit_run_attempt="+str(audit.get("run_attempt"))+"\n")
             output.write("manifest_sha256="+payload["manifest_sha256"]+"\n")
             output.write("candidate_artifact_digest="+payload["candidate_artifact_digest"]+"\n")
+            output.write("candidate_artifact_id="+str(candidate_artifact["id"])+"\n")
+            output.write("candidate_artifact_name="+str(candidate_artifact["name"])+"\n")
+            output.write("candidate_validation_job_id="+str(candidate_report["candidate_validation_job_id"])+"\n")
+            output.write("candidate_validation_attempt="+str(candidate_report["candidate_validation_attempt"])+"\n")
+            output.write("source_app_build_json="+json.dumps(candidate_report["source_app_build"],separators=(",",":"),sort_keys=True)+"\n")
+            output.write("review_packet_artifact_id="+str(review_packet["id"])+"\n")
+            output.write("review_packet_artifact_name="+str(review_packet["name"])+"\n")
+            output.write("review_packet_artifact_digest="+str(review_packet["digest"])+"\n")
+            output.write("approval_author="+str(latest["user"]["login"])+"\n")
+            output.write("approval_comment_id="+str(latest["id"])+"\n")
+            output.write("approval_created_at="+str(latest["created_at"])+"\n")
+            output.write("approval_payload_json="+json.dumps(payload,separators=(",",":"),sort_keys=True)+"\n")
     print("APPROVED: GPT-6 owner confirmation and successful audit evidence plus Pages candidate match "+args.sha)
     print("Evidence: "+payload["report"])
     return 0

@@ -123,3 +123,50 @@ Las simulaciones no deben llamar a `deploy-pages`, crear deployments ni modifica
 - [ ] Aprobación humana específica del primer deployment.
 
 **No publicar, no desplegar, no cambiar configuración de Pages ni ejecutar operaciones de producción durante esta fase.**
+
+
+## 9. Implementación técnica preparada en la iteración siguiente
+
+### Corrección visual del perfil de Estudiante
+
+La matriz #361 (39/39 E2E) conservaba un defecto menor de composición en el perfil activo a 320 px: los enlaces secundarios «Editar mi perfil» y «Cerrar sesión» aparecían contiguos. Se cambió el marcado para agruparlos en `.student-profile-actions`, con separación horizontal, salto de línea y controles de al menos 44 px. La prueba visual ahora verifica la separación física entre ambos controles, no solo su existencia.
+
+### Gate de Pages
+
+La infraestructura añadida comprende:
+- `.github/scripts/deployment_preflight.py`: verificación de SHA actual de `main`, approval gate, run exitoso full, IDs y digest GitHub del candidato/review packet, manifiestos schema 2, hashes internos, productor y source build, configuración Pages, Environment y ausencia de una publicación anterior del mismo SHA.
+- `.github/scripts/test_deployment_preflight.py`: pruebas positivas y negativas aisladas para el paquete de revisión, firma de aprobación ligada al candidato exacto, SHA distinto, artefacto modificado, Pages source, revisores, bypass de administradores, allowlist y bloqueo de duplicados.
+- `.github/workflows/deploy.yml`: ejecución manual solamente, concurrencia global no cancelable, preflight sin permisos de escritura, segundo preflight después de la aprobación del Environment y publicación limitada al directorio verificado del artefacto. Las acciones externas están fijadas a commits completos.
+- El workflow de auditoría incorpora el nuevo contrato de deployment en `security-contracts` y `actionlint` analiza tanto el workflow de auditoría como el de Pages.
+
+El gate no reconstruye el sitio desde HEAD: descarga el artefacto exacto por ID, valida el digest GitHub y los cinco archivos del manifiesto, y solo entrega ese directorio a `upload-pages-artifact`. El job `publish` tiene `pages: write` e `id-token: write`; el job de preflight tiene permisos de solo lectura.
+
+### Aprobaciones separadas
+
+El Issue #1 no contenía comentarios de aprobación durante la revisión. Por diseño, el preflight debe detenerse mientras no exista una aprobación del propietario posterior a la auditoría y ligada al SHA, artifact ID, digest, manifiesto y review packet exactos. Además, GitHub Environment `github-pages` exige una revisión humana separada antes de que se ejecute el job con permiso de Pages.
+
+La aprobación de candidato y la aprobación del Environment no son intercambiables. La segunda será la aprobación humana específica del intento concreto de publicación. No se debe aprobar un Environment ni iniciar el workflow durante esta fase.
+
+### Configuración que necesita el administrador del repositorio
+
+El conector no expuso permisos administrativos suficientes para verificar o cambiar Settings → Pages / Environments. No se han cambiado esas preferencias. Antes del primer lanzamiento hay que establecer y verificar:
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Crear/confirmar Environment **`github-pages`**.
+3. Required reviewers: cuenta propietaria `rc3dl`.
+4. Prevent self-review habilitado cuando GitHub lo permita y administrator bypass deshabilitado.
+5. Deployment branch policy: custom branch allowlist con **solo `main`**.
+6. No mantener una fuente paralela desde una rama.
+
+El script de preflight consulta estas configuraciones por API y aborta si falta cualquiera. No crea automáticamente el Environment ni cambia Settings.
+
+### Límites de validación
+
+- Las rutas de la SPA son rutas hash (`#inicio`, `#votaciones/...`, `#resultados`, `#admin`); al refrescar el navegador se vuelve a servir `/P.P.S/` y React restaura la vista desde el hash. OAuth usa `BASE_URL` para el redirect.
+- El paquete #361 confirma en su HTML compilado CSS, JS y favicon bajo `/P.P.S/`; el ZIP incluye `.nojekyll`.
+- La navegación local en navegador Chromium fuera de Actions fue bloqueada por el entorno con `ERR_BLOCKED_BY_ADMINISTRATOR`; no se ha usado ese fallo como prueba de la aplicación. Las capturas y pruebas Playwright de CI sí se inspeccionan, y se añadirá una regresión visual para la separación de acciones.
+- La configuración real del sitio Pages y del Environment permanece **no confirmada** hasta que el preflight pueda consultarla en una ejecución de Actions.
+
+### Candidato vigente y candidato final
+
+El run #361 corresponde a `b1a151e315c75e0724806cc1c78317487ae9ce09`, candidato `pps-pages-candidate-361`, ID `16654091707`, digest `sha256:cce37ebac6426b72db3fef78964d6efd7b0a9e2178fe5b6d52d2d573cb47c2e1`. Su review packet es ID `16654013430`, digest `sha256:f8fafe1e2d842579ef64e39d79089e313104f2b461693273f16501789422c205`. ZIP y manifiesto schema 2 fueron contrastados con estos metadatos. **Este candidato antecede a la corrección visual y no debe desplegarse.** El candidato final será el generado por la auditoría completa sobre el nuevo SHA de `main`, después de la corrección y del ciclo de pruebas.
+

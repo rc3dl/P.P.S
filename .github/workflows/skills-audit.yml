@@ -55,6 +55,7 @@ jobs:
           python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-contracts/approval-gate-tests.txt
           python .github/scripts/test_artifact_manifest.py 2>&1 | tee artifacts/security-contracts/manifest-tests.txt
           python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-contracts/candidate-archive-tests.txt
+          python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-contracts/deployment-preflight-tests.txt
           python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-contracts/modular-audit-tests.txt
           python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-contracts/modular-collector-tests.txt
           python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt
