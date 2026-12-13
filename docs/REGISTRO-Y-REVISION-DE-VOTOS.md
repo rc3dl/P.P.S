@@ -46,7 +46,7 @@ Los grupos históricos anteriores a esta regla permanecen intactos. En el formul
 
 El navegador no puede decidir que un voto esté aprobado, aunque intentara incluir `status = 'approved'` en la inserción.
 
-La migración `20261212230000_require_student_role_for_voting.sql` añade una comprobación explícita del rol `student` dentro de `private.can_cast_vote`, además de la condición de participante activo. Está preparada en el repositorio y pendiente de validación en Preview; no se ha aplicado a producción.
+La migración `20261213161552_require_student_role_for_voting.sql` añade una comprobación explícita del rol `student` dentro de `private.can_cast_vote`, además de la condición de participante activo. Está versionada y aparece aplicada en el ledger remoto del proyecto P.P.S autorizado. La consulta de solo lectura confirma que anon no tiene EXECUTE, authenticated sí y la definición de la función conserva la condición Student. Los contratos estáticos y de seguridad también pasan en GitHub Actions.
 
 ## 4. Revisión administrativa
 
@@ -82,6 +82,6 @@ El nuevo CSV usa columnas separadas para los cuatro campos de identidad, correo 
 
 ## 8. Pruebas y límites de verificación
 
-La estructura, privilegios, políticas RLS, triggers, funciones, conteos existentes y avisos de Supabase se revisaron después de la migración. En el momento de esta revisión había 2 participantes históricos, ambos sin segundo nombre y segundo apellido, y 0 votos; no se modificaron esos datos históricos.
+La estructura, privilegios, políticas RLS, triggers, funciones, conteos existentes y avisos de Supabase se revisaron después de la migración. En la revisión inicial de este flujo se registraron 2 participantes históricos sin segundo nombre y segundo apellido, y 0 votos; esos conteos son una fotografía histórica, no una consulta actual. No se modificaron datos históricos durante la reactivación del 13 de diciembre.
 
 La compilación y el despliegue del frontend se validan mediante GitHub Actions. Una prueba real de emisión/aprobación de votos requiere cuentas autenticadas y propuestas activas de prueba; no se deben crear votos reales en producción solo para simular el flujo.
