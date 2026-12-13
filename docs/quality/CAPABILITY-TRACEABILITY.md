@@ -212,3 +212,10 @@ The next graph iteration adds observed route implementation edges and explicit s
 - La ejecución #330 encontró otro contrato real del CLI: `query node/connections/tests/deps/artifacts/evidence/path` devuelve objetos envoltorio (`node`, `connections`, `validatingTests`, `dependencies`, `artifacts`, `evidence`, `path`). El informe asumía arrays/objetos sin desenvolver y marcó falsamente suites como ausentes. Se corrige el consumidor respetando el contrato real.
 - Para que `deps` tenga contenido verificable, la consulta usa el nodo `package.json`, que posee relaciones `depends_on`; no se inventan dependencias para el componente App.
 - Hasta que #331 complete el ciclo, #330 no se considera aprobado ni candidato elegible.
+
+
+## Iteración #332 — ampliación de cobertura visual de módulos
+
+- Se añadió `tests/e2e/visual-module-coverage.spec.js` para capturar los seis módulos administrativos Owner y las pantallas de perfil, edición de perfil, votaciones y resultados del estudiante en 320, 390, 768, 1024 y 1440 px.
+- La ejecución #332 (`49052839280`) falló antes de entrar al panel: los contextos creados con `browser.newPage` no heredan el `baseURL` del fixture `page`, por lo que `goto("#admin")` permanecía en `about:blank`. Es un defecto del test nuevo, no evidencia de un defecto del producto. Se corrigen todas las navegaciones para usar la URL de preview absoluta.
+- El resto de unidades de #332 (seguridad, integridad de Skills, KGE y Graph Explorer) pasaron; candidate-validation quedó bloqueado por el fallo de app-quality. La suite visual de módulos aún no produjo capturas válidas; no se contabiliza como cobertura completada hasta que pase.

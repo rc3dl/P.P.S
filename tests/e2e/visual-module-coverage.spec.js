@@ -4,6 +4,7 @@ import {join} from "node:path";
 import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
 
 const ROOT="test-results/visual-module-coverage";
+const BASE_URL=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 mkdirSync(ROOT,{recursive:true});
 const VIEWPORTS=[
   {name:"mobile-320",width:320,height:640},
@@ -103,7 +104,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       const errors=[];page.on("pageerror",error=>errors.push(error.message));
       const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
-      await page.goto("#admin",{waitUntil:"domcontentloaded"});
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -129,7 +130,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
 
-      await page.goto("#inicio",{waitUntil:"domcontentloaded"});
+      await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".canyon-auth-card")).toBeVisible({timeout:15000});
       await expect(page.getByRole("button",{name:"Editar mi perfil"})).toBeVisible();
       await settle(page);
@@ -139,12 +140,12 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await settle(page);
       await capture(page,"student-profile-editor",viewport);
 
-      await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
+      await page.goto(BASE_URL+"#votaciones",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".public-proposal-card").filter({hasText:OPEN.title})).toBeVisible({timeout:15000});
       await settle(page);
       await capture(page,"student-voting",viewport);
 
-      await page.goto("#resultados",{waitUntil:"domcontentloaded"});
+      await page.goto(BASE_URL+"#resultados",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".public-results-page")).toBeVisible({timeout:15000});
       const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
       await categoryNav.getByRole("button",{name:/Ideas libres/}).click();
