@@ -1,7 +1,7 @@
 name: "P.P.S Skills and Quality Audit"
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -16,16 +16,63 @@ on:
 permissions: {}
 concurrency:
   group: pps-skills-audit-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
-  PPS_SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'full' }}
   VITE_SUPABASE_URL: https://arkojjyaqufiztrycksl.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_WfvvuZPKyiEIVxiKS4PneQ_mEu1Ue3P
 
 jobs:
+  audit-scope:
+    name: audit-scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      suite: ${{ steps.select.outputs.suite }}
+      run_security_contracts: ${{ steps.select.outputs.run_security_contracts }}
+      run_skills_integrity: ${{ steps.select.outputs.run_skills_integrity }}
+      run_app_quality: ${{ steps.select.outputs.run_app_quality }}
+      run_skills_probes: ${{ steps.select.outputs.run_skills_probes }}
+      run_kge_core: ${{ steps.select.outputs.run_kge_core }}
+      run_graph_explorer: ${{ steps.select.outputs.run_graph_explorer }}
+    steps:
+      - name: Checkout exact commit and comparison history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Resolve changed files and dependency-aware audit scope
+        id: select
+        shell: bash
+        env:
+          REQUESTED_SUITE: ${{ inputs.suite }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            python .github/scripts/select_audit_scope.py --suite "${REQUESTED_SUITE:-full}" --github-output "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            python .github/scripts/select_audit_scope.py --suite full --github-output "$GITHUB_OUTPUT"
+          else
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              BASE="$BASE_SHA"
+            else
+              BASE="$BEFORE_SHA"
+            fi
+            if [ -z "$BASE" ] || [[ "$BASE" =~ ^0+$ ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+              git fetch origin main --depth=1
+              BASE="$(git merge-base origin/main "$GITHUB_SHA")"
+            fi
+            git diff --name-only "$BASE" "$GITHUB_SHA" > "$RUNNER_TEMP/changed-paths.txt"
+            python .github/scripts/select_audit_scope.py --paths-file "$RUNNER_TEMP/changed-paths.txt" --github-output "$GITHUB_OUTPUT"
+          fi
   security-contracts:
     name: security-contracts
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'security-contracts' }}
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_security_contracts == 'true' }}
+    env:
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -55,6 +102,7 @@ jobs:
           python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-contracts/candidate-archive-tests.txt
           python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-contracts/deployment-preflight-tests.txt
           python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-contracts/modular-audit-tests.txt
+          python .github/scripts/test_select_audit_scope.py 2>&1 | tee artifacts/security-contracts/select-audit-scope-tests.txt
           python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-contracts/modular-collector-tests.txt
           python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt
           python .github/scripts/test_student_vote_role_migration.py 2>&1 | tee artifacts/security-contracts/student-vote-role-migration-tests.txt
@@ -76,7 +124,8 @@ jobs:
 
   skills-integrity:
     name: skills-integrity
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'skills-integrity' || inputs.suite == 'skills-probes' }}
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_skills_integrity == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -84,6 +133,7 @@ jobs:
       actions: read
     env:
       PPS_JOB_NAME: skills-integrity
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     outputs:
       producer_job_id: ${{ steps.capture_bundle.outputs.producer_job_id }}
       producer_attempt: ${{ steps.capture_bundle.outputs.producer_attempt }}
@@ -155,7 +205,10 @@ jobs:
 
   app-quality:
     name: app-quality
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'app-quality' || inputs.suite == 'skills-probes' }}
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_app_quality == 'true' }}
+    env:
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -235,9 +288,9 @@ jobs:
 
   skills-probes:
     name: skills-probes
-    needs: [skills-integrity, app-quality]
+    needs: [audit-scope, skills-integrity, app-quality]
     if: >-
-      ${{ !cancelled() && needs.skills-integrity.result == 'success' && needs.app-quality.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'skills-probes') }}
+      ${{ !cancelled() && needs.audit-scope.outputs.run_skills_probes == 'true' && needs.skills-integrity.result == 'success' && needs.app-quality.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -245,6 +298,7 @@ jobs:
       actions: read
     env:
       SKILLS_ROOT: ${{ github.workspace }}/artifacts/verified-skills/skills
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     steps:
       - name: Checkout exact audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -345,12 +399,15 @@ jobs:
 
   kge-core:
     name: kge-core
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'kge-core' }}
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_kge_core == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       actions: read
+    env:
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     outputs:
       producer_job_id: ${{ steps.capture_snapshot.outputs.producer_job_id }}
       producer_attempt: ${{ steps.capture_snapshot.outputs.producer_attempt }}
@@ -429,7 +486,8 @@ jobs:
 
   graph-explorer:
     name: graph-explorer
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.suite == 'full' || inputs.suite == 'graph-explorer' }}
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_graph_explorer == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -438,6 +496,7 @@ jobs:
     env:
       KGE_OUT: ${{ github.workspace }}/artifacts/graph-explorer-snapshot
       KGE_GRAPH: ${{ github.workspace }}/artifacts/graph-explorer-snapshot/graph.json
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     steps:
       - name: Checkout exact audited commit with adapter history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -484,10 +543,9 @@ jobs:
 
   candidate-validation:
     name: candidate-validation
-    needs: [security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
+    needs: [audit-scope, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-          (github.event_name != 'workflow_dispatch' || inputs.suite == 'full') &&
+      ${{ !cancelled() && needs.audit-scope.outputs.suite == 'full' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
           needs.security-contracts.result == 'success' && needs.skills-integrity.result == 'success' &&
           needs.app-quality.result == 'success' && needs.skills-probes.result == 'success' &&
           needs.kge-core.result == 'success' && needs.graph-explorer.result == 'success' }}
@@ -596,7 +654,7 @@ jobs:
 
   finalize-review:
     name: finalize-review
-    needs: [security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
+    needs: [audit-scope, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -622,7 +680,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PPS_MODULAR_AUDIT: "true"
-          PPS_SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'full' }}
+          PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'full' }}
         run: node .github/scripts/generate-review-packet.mjs --finalize --evidence-root artifacts/raw-evidence --out-dir artifacts/final-review
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()

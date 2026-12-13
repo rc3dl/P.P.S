@@ -1,7 +1,7 @@
 import unittest
 from modular_audit import (
     REQUIRED_UNITS, aggregate_evidence_artifact_name, candidate_artifact_name,
-    evidence_artifact_name, is_diagnostic_suite, requested_jobs,
+    evidence_artifact_name, is_diagnostic_suite, requested_jobs, selected_suite,
     role_artifact_name, kge_artifact_name, select_latest_job_records,
     job_record_executed_in_attempt, capture_expected_rejection, validate_modular_index, verify_provenance
 )
@@ -148,6 +148,14 @@ class ModularAuditContractTests(unittest.TestCase):
     def test_partial_suite_is_diagnostic_and_selects_prerequisites(self):
         self.assertTrue(is_diagnostic_suite("graph-explorer"))
         self.assertEqual(requested_jobs("skills-probes"),{"skills-integrity","app-quality","skills-probes"})
+        self.assertTrue(is_diagnostic_suite("impact"))
+        self.assertEqual(
+            requested_jobs("impact", {"app-quality", "skills-probes"}),
+            {"skills-integrity", "app-quality", "skills-probes"},
+        )
+        self.assertEqual(selected_suite("pull_request", "impact"), "impact")
+        with self.assertRaisesRegex(ValueError, "Unknown impact"):
+            requested_jobs("impact", {"made-up-job"})
 
     def test_pull_request_is_not_an_approval_event(self):
         self.assertNotIn("pull_request",("push","workflow_dispatch"))

@@ -78,17 +78,27 @@ def review_packet_artifact_name(run_number: int, attempt: int) -> str:
 
 
 def selected_suite(event: str, requested: str | None) -> str:
-    if event in ("push", "pull_request"):
-        return "full"
+    if event == "push":
+        return "full" if requested in (None, "full") else requested
+    if event == "pull_request":
+        return requested or "impact"
     suite = requested or "full"
-    if suite not in ("full",) + REQUIRED_UNITS:
+    if suite not in ("full", "impact") + REQUIRED_UNITS:
         raise ValueError("Unsupported audit suite: " + str(suite))
     return suite
 
 
-def requested_jobs(suite: str) -> set[str]:
+def requested_jobs(suite: str, selected_units: list[str] | tuple[str, ...] | set[str] | None = None) -> set[str]:
     if suite == "full":
         return set(REQUIRED_UNITS)
+    if suite == "impact":
+        selected = set(selected_units or ())
+        unknown = selected - set(REQUIRED_UNITS)
+        if unknown:
+            raise ValueError("Unknown impact audit units: " + ", ".join(sorted(unknown)))
+        if "skills-probes" in selected:
+            selected.update({"skills-integrity", "app-quality"})
+        return selected
     if suite == "skills-probes":
         return {"skills-integrity", "app-quality", "skills-probes"}
     if suite in REQUIRED_UNITS:
