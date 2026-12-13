@@ -21,7 +21,7 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={}}={}){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false}={}){
   const requests=[];
   const rpcCalls=[];
   const storageUploads=[];
@@ -67,7 +67,18 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         await route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({message:"student participant required"})});
         return;
       }
-      if((data.votes||[]).some(row=>row.proposal_id===body.proposal_id&&row.user_id===body.user_id)){
+      const existingVote=(data.votes||[]).find(row=>row.proposal_id===body.proposal_id&&row.user_id===body.user_id);
+      if(duplicateVoteConflict&&!existingVote){
+        data.votes.push({
+          id:"00000000-0000-4000-8000-000000000201",
+          proposal_id:body.proposal_id,option_id:body.option_id,user_id:body.user_id,
+          status:"pending",comment:body.comment??null,reviewed_at:null,reviewed_by:null,
+          created_at:"2026-01-01T00:00:00Z"
+        });
+        await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({code:"23505",message:"duplicate vote"})});
+        return;
+      }
+      if(existingVote){
         await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({code:"23505",message:"duplicate vote"})});
         return;
       }
