@@ -159,7 +159,6 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
       {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
-      {id:"team",title:"Invitaciones del equipo",heading:"Administradores"},
     ];
     for(const viewport of VIEWPORTS){
       const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
@@ -172,6 +171,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await settle(page);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
+      await expect(nav.locator('button[title="Invitaciones del equipo"]')).toHaveCount(0);
       await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
       await expect(nav.locator('button[title="Historial de cambios"]')).toHaveCount(0);
       for(const module of modules){
