@@ -1105,11 +1105,7 @@ function CategoryEmpty({ category, isResults = false }) {
   }[category.id];
   return (
     <div className={`pps-category-empty pps-category-empty-${category.id}`} role="status">
-      <span className={`pps-category-empty-mark pps-category-empty-mark-${category.id}`} aria-hidden="true">
-        <b>{category.id === "prenda" ? "V" : category.id === "nombre" ? "N" : "I"}</b>
-        <small>27</small>
-        <i/>
-      </span>
+      <CategoryArtwork category={category.id}/>
       <div>
         <span className="pps-category-empty-kicker">{isResults ? "PUBLICACIÓN PENDIENTE" : "CATEGORÍA DISPONIBLE"}</span>
         <h3>{isResults ? copy.resultTitle : copy.voteTitle}</h3>
