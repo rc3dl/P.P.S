@@ -79,11 +79,11 @@ for (const viewport of viewportMatrix) {
     const supabaseMock = await mockSupabase(page);
 
     await page.goto("#resultados", { waitUntil: "domcontentloaded" });
-    const banner = page.locator(".pps-results-banner");
+    const banner = page.locator(".pps-public-page-hero.pps-results-hero");
     const hero = page.locator(".pps-results-hero");
     const activeCategory = page.locator(".pps-results-active-category");
     const heroNumber = page.locator(".pps-results-hero-number");
-    const description = page.locator(".pps-results-hero .section-heading p");
+    const description = page.locator(".pps-results-hero-copy > p");
 
     await expect(banner).toBeVisible();
     await expect(hero).toBeVisible();
@@ -94,12 +94,12 @@ for (const viewport of viewportMatrix) {
     await page.evaluate(() => document.fonts.ready);
 
     const designMetrics = await page.evaluate(() => {
-      const bannerNode = document.querySelector(".pps-results-banner");
+      const bannerNode = document.querySelector(".pps-public-page-hero.pps-results-hero");
       const heroNode = document.querySelector(".pps-results-hero");
-      const descriptionNode = heroNode.querySelector(".section-heading p");
+      const descriptionNode = heroNode.querySelector(".pps-results-hero-copy > p");
       const numberNode = document.querySelector(".pps-results-hero-number");
       const numberText = numberNode.querySelector("strong");
-      const titleNode = heroNode.querySelector(".section-heading h2");
+      const titleNode = heroNode.querySelector("h1");
       const highlightNode = titleNode.querySelector("em");
       const rect = (node) => {
         const { x, y, top, right, bottom, left, width, height } = node.getBoundingClientRect();
@@ -183,6 +183,45 @@ for (const viewport of viewportMatrix) {
     expect(supabaseMock.requests.every(request => ["/rest/v1/voting_proposals","/rest/v1/voting_options","/rest/v1/vote_tallies"].includes(request.path)), "Resultados no debe consultar tablas fuera del fixture público").toBe(true);
   });
 }
+
+
+test("Resultados muestra carga, error recuperable y éxito tras reintentar una consulta lenta", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const diagnostics = collectBrowserDiagnostics(page);
+  const supabaseMock = await mockSupabase(page);
+  let proposalRequests = 0;
+
+  await page.route("**/rest/v1/voting_proposals**", async (route) => {
+    proposalRequests += 1;
+    if (proposalRequests === 1) {
+      await page.waitForTimeout(350);
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Respuesta temporalmente no disponible." }),
+      });
+      return;
+    }
+    await page.waitForTimeout(650);
+    await route.fallback();
+  });
+
+  await page.goto("#resultados", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".public-loading")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reintentar consulta" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Reintentar consulta" }).click();
+  await expect(page.locator(".public-loading")).toBeVisible();
+  await expect(page.locator(".pps-results-active-category")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".public-retry-action")).toHaveCount(0);
+  expect(proposalRequests).toBe(2);
+  expect(supabaseMock.requests.some(request => request.path === "/rest/v1/voting_proposals")).toBe(true);
+  expect(supabaseMock.requests.every(request => request.intercepted)).toBe(true);
+  expect(diagnostics.consoleErrors).toEqual([]);
+  expect(diagnostics.pageErrors).toEqual([]);
+  expect(diagnostics.failedRequests).toEqual([]);
+  expect(diagnostics.badResponses.map(response => response.status)).toEqual([503]);
+});
 
 test("Contenido de resultados visible antes y después del desplazamiento", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });

@@ -380,7 +380,7 @@ test("Co-owner can correct a participant profile without changing email or activ
   const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
   await nav.getByRole("button", { name: "Participantes" }).click();
 
-  await page.getByRole("button", { name: "Editar participante" }).click();
+  await page.getByRole("button", { name: "Editar Ana María Pérez López" }).click();
   const editDialog = page.getByRole("dialog", { name: "Modificar participante" });
   await expect(editDialog).toBeVisible();
   await expect(editDialog.getByLabel("Correo vinculado")).toHaveValue("managed-student@example.test");

@@ -3128,7 +3128,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .pps-category-empty-mark-prenda{transform:rotate(-2deg)}
 .pps-category-empty-mark-nombre{background:#FFF9E8;border-color:rgba(183,143,34,.25)}
 .pps-category-empty-mark-libre{border-style:dashed;background:#F7F9FF}
-.pps-category-empty .pps-category-art{display:none}
+
 .pps-category-empty-number{font-size:19px;white-space:nowrap}
 @media(max-width:760px){
   .pps-category-empty{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:13px}
@@ -3143,6 +3143,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .pps-category-empty h3{font-size:14px}
   .pps-category-empty p{font-size:10px}
   .pps-category-empty-kicker{font-size:7px}
+}
+@media(max-width:420px){
+  .pps-category-empty .pps-category-art{width:43px;height:43px}
 }
 
 /* Vote comment and moderation status: private, legible and clearly distinct from the count. */
