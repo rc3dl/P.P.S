@@ -79,13 +79,14 @@ test("home and public category illustrations keep distinct motion and fully resp
  expect(normal[0].before).not.toBe(normal[2].before);
 
  await page.emulateMedia({reducedMotion:"reduce"});
- const reduced=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.map(node=>[
-  getComputedStyle(node).animationName,
-  getComputedStyle(node,"::before").animationName,
-  getComputedStyle(node,"::after").animationName,
-  ...[...node.querySelectorAll("*")].map(child=>getComputedStyle(child).animationName)
- ]).flat());
- expect(reduced.every(name=>name==="none")).toBe(true);
+ const reduced=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.flatMap(node=>{
+  const elements=[node,...node.querySelectorAll("*")].map(element=>getComputedStyle(element));
+  const pseudo=["::before","::after"].map(name=>getComputedStyle(node,name));
+  return [...elements,...pseudo].map(style=>({animation:style.animationName,durations:style.transitionDuration}));
+ }));
+ expect(reduced.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
+ const cardTransitions=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).transitionDuration.split(",").every(value=>parseFloat(value)===0)));
+ expect(cardTransitions.every(Boolean)).toBe(true);
  await page.screenshot({path:testInfo.outputPath("home-category-art-reduced-motion.png"),fullPage:true});
 
  await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
