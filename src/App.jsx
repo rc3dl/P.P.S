@@ -54,7 +54,15 @@ function Icon({ name, size = 18 }) {
 function Brand({ compact = false }) {
   return (
     <a className="brand" href="#main-content" aria-label="P.P.S. Promoción 2027, volver al contenido principal">
-      <span className="brand-mark"><span>P</span><i aria-hidden="true"></i></span>
+      <span className="brand-mark">
+        <svg className="brand-crest" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+          <path d="M22 3.5 36 9v11.2c0 9.1-5.8 15.8-14 20.3C13.8 36 8 29.3 8 20.2V9l14-5.5Z" fill="none" stroke="currentColor" strokeWidth="1.6"/>
+          <path d="M15 14h8.1c5 0 7.8 2.5 7.8 6.6s-2.9 6.8-7.9 6.8h-2.6v5.2H15V14Zm5.4 4.5v6.4h2.7c1.8 0 2.8-1.1 2.8-3.2s-1-3.2-2.8-3.2h-2.7Z" fill="currentColor"/>
+          <path d="m11.5 12-3-2m24 2 3-2" stroke="#F4E11B" strokeWidth="1.7" strokeLinecap="round"/>
+          <path d="m22 6 1.2 2.3 2.5.4-1.8 1.8.4 2.5-2.3-1.2-2.3 1.2.4-2.5-1.8-1.8 2.5-.4L22 6Z" fill="#F4E11B"/>
+        </svg>
+        <i aria-hidden="true"></i>
+      </span>
       <span className="brand-copy">
         <strong>P.P.S.</strong>
         {!compact && <small>PROMOCIÓN 2027</small>}
