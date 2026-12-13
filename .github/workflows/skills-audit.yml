@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: false
 env:
   PPS_SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'full' }}
-  VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-  VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+  VITE_SUPABASE_URL: https://arkojjyaqufiztrycksl.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_WfvvuZPKyiEIVxiKS4PneQ_mEu1Ue3P
 
 jobs:
   security-contracts:
