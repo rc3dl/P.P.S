@@ -14,9 +14,12 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 
 VIEWPORTS = [
     {"name": "desktop-1440", "width": 1440, "height": 900},
+    {"name": "desktop-1366", "width": 1366, "height": 900},
     {"name": "desktop-1024", "width": 1024, "height": 768},
     {"name": "tablet-768", "width": 768, "height": 1024},
+    {"name": "mobile-430", "width": 430, "height": 900},
     {"name": "mobile-390", "width": 390, "height": 844},
+    {"name": "mobile-360", "width": 360, "height": 800},
     {"name": "mobile-320", "width": 320, "height": 640},
 ]
 results = []
@@ -157,6 +160,94 @@ with sync_playwright() as playwright:
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions: {page_errors}")
 
+public_page_results = []
+for viewport in VIEWPORTS:
+    for route, hero_selector, expected_nav, screenshot_prefix in [
+        ("votaciones", ".pps-public-page-hero.pps-voting-page-hero", "Votaciones", "votaciones"),
+        ("resultados", ".pps-public-page-hero.pps-results-hero", "Resultados", "resultados"),
+    ]:
+        page = browser.new_page(
+            viewport={"width": viewport["width"], "height": viewport["height"]},
+            device_scale_factor=1,
+        )
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        response = page.goto(f"{BASE_URL}#{route}", wait_until="domcontentloaded", timeout=30000)
+        if response is None or response.status >= 400:
+            raise AssertionError(f"{viewport['name']} {route}: preview did not return a successful document")
+        page.locator(hero_selector).wait_for(state="visible", timeout=15000)
+        page.wait_for_function(
+            "() => document.querySelector('.public-category-stack') || document.querySelector('.content-panel')",
+            timeout=15000,
+        )
+        page.wait_for_timeout(180)
+        metrics = page.evaluate("""(selector) => {
+          const hero = document.querySelector(selector);
+          const rect = hero.getBoundingClientRect();
+          const style = getComputedStyle(hero);
+          const title = hero.querySelector('h1');
+          return {
+            viewportWidth: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            heroRight: rect.right,
+            heroWidth: rect.width,
+            heroRadius: style.borderRadius,
+            heroPadding: style.padding,
+            titleFontSize: title ? getComputedStyle(title).fontSize : null,
+            activeNavigation: document.querySelector('.public-page-nav button.is-active')?.textContent?.trim() || null,
+            emptyArtwork: [...document.querySelectorAll('.pps-category-empty .pps-category-art')].map(node =>
+              [...node.classList].find(name => name.startsWith('pps-category-art-')) || null
+            )
+          };
+        }""", hero_selector)
+        if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
+            raise AssertionError(f"{viewport['name']} {route}: horizontal overflow {metrics}")
+        if metrics["heroRight"] > viewport["width"] + 1:
+            raise AssertionError(f"{viewport['name']} {route}: hero extends beyond viewport {metrics}")
+        if metrics["activeNavigation"] != expected_nav:
+            raise AssertionError(f"{viewport['name']} {route}: incorrect active navigation {metrics['activeNavigation']!r}")
+        page.screenshot(
+            path=str(OUTPUT / f"{screenshot_prefix}-{viewport['name']}.png"),
+            full_page=True,
+        )
+        public_page_results.append({"viewport": viewport, "route": route, "status": "passed", "metrics": metrics})
+        page.close()
+
+    # The administrative gateway is a real, unauthenticated production-build view.
+    page = browser.new_page(
+        viewport={"width": viewport["width"], "height": viewport["height"]},
+        device_scale_factor=1,
+    )
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    response = page.goto(f"{BASE_URL}#admin", wait_until="domcontentloaded", timeout=30000)
+    if response is None or response.status >= 400:
+        raise AssertionError(f"{viewport['name']} admin access: preview did not return a successful document")
+    page.locator(".admin-gateway-card").wait_for(state="visible", timeout=15000)
+    page.locator("#gateway-email").wait_for(state="visible", timeout=5000)
+    admin_metrics = page.evaluate("""() => {
+      const gateway = document.querySelector('.admin-gateway');
+      const card = document.querySelector('.admin-gateway-card');
+      const rect = card.getBoundingClientRect();
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        cardRight: rect.right,
+        cardWidth: rect.width,
+        pageBefore: getComputedStyle(gateway, '::before').display,
+        pageAfter: getComputedStyle(gateway, '::after').display,
+        cardAfter: getComputedStyle(card, '::after').display,
+        backgroundImage: getComputedStyle(gateway).backgroundImage
+      };
+    }""")
+    if admin_metrics["documentWidth"] > admin_metrics["viewportWidth"] + 1:
+        raise AssertionError(f"{viewport['name']} admin access: horizontal overflow {admin_metrics}")
+    if admin_metrics["cardRight"] > viewport["width"] + 1:
+        raise AssertionError(f"{viewport['name']} admin access: form extends beyond viewport {admin_metrics}")
+    if any(admin_metrics[key] != "none" for key in ["pageBefore", "pageAfter", "cardAfter"]):
+        raise AssertionError(f"{viewport['name']} admin access: obsolete decorative ring remains {admin_metrics}")
+    page.screenshot(path=str(OUTPUT / f"admin-access-{viewport['name']}.png"), full_page=True)
+    public_page_results.append({"viewport": viewport, "route": "admin-access", "status": "passed", "metrics": admin_metrics})
+    page.close()
+
 report = {
     "skill": "webapp-testing",
     "target": "real P.P.S. production-build preview",
@@ -164,11 +255,13 @@ report = {
     "status": "executed-and-passed",
     "runtime": "Python Playwright with the exact CI Chromium executable",
     "viewports": results,
+    "public_pages_and_admin_access": public_page_results,
     "reduced_motion": "passed",
     "keyboard_skip_link": "passed",
     "page_errors": page_errors,
 }
 (OUTPUT / "app-result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"status": report["status"], "viewports": [r["viewport"]["name"] for r in results],
+                  "public_pages_and_admin_access": len(public_page_results),
                   "reduced_motion": report["reduced_motion"], "keyboard_skip_link": report["keyboard_skip_link"],
                   "page_errors": page_errors}, ensure_ascii=False))
