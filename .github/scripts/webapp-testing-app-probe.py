@@ -127,6 +127,7 @@ with sync_playwright() as playwright:
         page.close()
 
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.emulate_media(reduced_motion="reduce")
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
     page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
