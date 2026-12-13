@@ -4887,3 +4887,19 @@ html:focus-within{scroll-behavior:auto!important}
     grid-template-columns:minmax(0,1fr) 260px;
   }
 }
+
+/* Keep the shared public category navigation aligned under both page heroes. */
+.pps-public-page-hero.pps-voting-page-hero,
+.pps-public-page-hero.pps-results-hero{
+  margin-bottom:30px;
+}
+.public-results-page .pps-category-jump{
+  gap:13px;
+  margin:0 0 32px;
+  padding:0;
+}
+@media(max-width:760px){
+  .public-results-page .pps-category-jump{
+    margin:0 0 20px;
+  }
+}
