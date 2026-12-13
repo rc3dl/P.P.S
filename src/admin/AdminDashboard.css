@@ -1391,3 +1391,61 @@
 @media(prefers-reduced-motion:reduce){
   .pps-admin-shell *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* P.P.S participant directory: compact controls, sortable headers and stable paging. */
+.pps-participant-directory-tools{
+  display:grid;
+  grid-template-columns:minmax(220px,1.8fr) repeat(3,minmax(110px,.7fr)) auto;
+  align-items:center;
+  gap:9px;
+}
+.pps-participant-directory-tools .pps-search{width:100%;min-width:0}
+.pps-participant-directory-tools select{width:100%;min-width:0}
+.pps-page-size{display:flex;align-items:center;gap:7px;color:#8994AA;font-size:8px;white-space:nowrap}
+.pps-page-size select{min-width:76px!important}
+.pps-directory-meta{
+  margin:0 0 10px;color:#8792A8;font:500 8px 'DM Mono',monospace;
+  letter-spacing:.035em;font-variant-numeric:tabular-nums
+}
+.pps-directory-error{
+  margin:0 0 12px;padding:10px 12px;border:1px solid #E8D4D4;border-radius:8px;
+  background:#FFF8F7;color:#9A4F4F;font-size:10px;line-height:1.5
+}
+.pps-directory-empty{padding:24px;text-align:center;color:#8A95AB;font-size:10px}
+.pps-sort-button{
+  display:inline-flex;align-items:center;gap:5px;padding:0;border:0;
+  background:transparent;color:inherit;font:inherit;letter-spacing:inherit;
+  text-transform:inherit;cursor:pointer
+}
+.pps-sort-button:hover{color:#4057A1}
+.pps-sort-button:focus-visible{outline:2px solid #D3B44B;outline-offset:3px;border-radius:3px}
+.pps-directory-pagination{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:10px;margin-top:12px;color:#8994AA;font-size:9px;font-variant-numeric:tabular-nums
+}
+.pps-directory-pagination>div{display:flex;align-items:center;gap:10px}
+.pps-directory-pagination .pps-secondary-button{min-height:34px;padding:7px 11px;font-size:9px}
+.pps-directory-pagination button:disabled{opacity:.42;cursor:not-allowed}
+.pps-directory-help{max-width:100%;line-height:1.45;text-align:right}
+@media(max-width:1000px){
+  .pps-participant-directory-tools{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1fr))}
+  .pps-participant-directory-tools .pps-search{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .pps-participant-directory-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pps-participant-directory-tools .pps-search{grid-column:1/-1}
+  .pps-page-size{justify-content:space-between}
+  .pps-page-size select{width:auto}
+  .pps-directory-pagination{align-items:flex-start;flex-direction:column}
+  .pps-directory-pagination>div{width:100%;justify-content:space-between}
+  .pps-directory-help{text-align:left}
+}
+@media(max-width:560px){
+  .pps-participants-table tbody td:nth-child(6)::before{content:"Fecha de alta"}
+  .pps-participants-table tbody td:nth-child(6){grid-column:auto;padding-top:0;border-top:0;justify-self:stretch}
+  .pps-participants-table tbody td:nth-child(7){
+    grid-column:1/-1;justify-self:end;padding-top:7px;border-top:1px solid #EDF0F5
+  }
+  .pps-directory-pagination .pps-secondary-button{min-width:92px}
+}
