@@ -41,3 +41,19 @@ test("Votaciones and Resultados share the public hero and active navigation syst
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("category empty states reuse the matching detailed artwork",async({page})=>{
+ const mock=await mockSupabase(page,{});
+ await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
+ const categoryNav=page.locator(".pps-category-jump");
+ await expect(categoryNav).toBeVisible({timeout:15000});
+ await categoryNav.locator("button").nth(1).click();
+ await expect(page.locator(".pps-category-empty .pps-category-art-nombre")).toBeVisible();
+ await categoryNav.locator("button").nth(2).click();
+ await expect(page.locator(".pps-category-empty .pps-category-art-libre")).toBeVisible();
+
+ await page.goto("#resultados",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".pps-category-empty .pps-category-art-prenda")).toBeVisible({timeout:15000});
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
