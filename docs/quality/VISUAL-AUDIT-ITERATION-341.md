@@ -27,7 +27,7 @@ La captura `admin-overview-tablet-768.png` y las demás capturas administrativas
 
 ## 3. Cobertura de rol que faltaba
 
-Se amplió `tests/e2e/visual-module-coverage.spec.js` con un recorrido independiente para el rol `admin`, en los cinco tamaños de pantalla. Comprueba y captura sus cuatro módulos permitidos: Resumen, Participantes, Propuestas y Administradores. También verifica que Votaciones/resultados y Actividad no aparezcan en su navegación.
+Se amplió `tests/e2e/visual-module-coverage.spec.js` con un recorrido independiente para el rol `admin`, en los cinco tamaños de pantalla. Comprueba y captura sus tres módulos permitidos: Resumen, Participantes y Propuestas. También verifica que Administradores/invitaciones, Votaciones/resultados y Actividad no aparezcan en su navegación, de acuerdo con `ROLE_PERMISSIONS`.
 
 La cobertura de Owner se conserva; la cobertura de Student se conserva (perfil, editor de perfil, votación y resultados publicados). No se sustituyeron ni se duplicaron los recorridos anteriores.
 
