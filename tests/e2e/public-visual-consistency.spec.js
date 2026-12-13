@@ -61,6 +61,7 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
 
 
 test("home category illustrations keep distinct motion and fully respect reduced motion",async({page},testInfo)=>{
+ await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".public-hub-card")).toHaveCount(3);
  const normal=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.map(node=>({
