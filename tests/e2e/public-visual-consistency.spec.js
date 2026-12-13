@@ -15,7 +15,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const votingStyle=await votingHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
+   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
   });
   expect(votingStyle.left).toBeGreaterThanOrEqual(-1);
   expect(votingStyle.right).toBeLessThanOrEqual(width+1);
@@ -34,7 +34,8 @@ test("Votaciones and Resultados share the public hero and active navigation syst
    const style=getComputedStyle(element);
    return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
   });
-  expect(resultsStyle.width).toBeGreaterThan(0);
+  expect(resultsStyle.width).toBe(votingStyle.width);
+  expect(resultsStyle.marginBottom).toBe(votingStyle.marginBottom);
   expect(resultsStyle.left).toBeGreaterThanOrEqual(-1);
   expect(resultsStyle.right).toBeLessThanOrEqual(width+1);
   expect(resultsStyle.radius).toBe(votingStyle.radius);
