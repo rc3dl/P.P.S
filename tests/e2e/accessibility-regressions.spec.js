@@ -276,6 +276,7 @@ test("Historical report contrast failures are corrected on the measured surfaces
       [".canyon-divider", "#FFFFFF"],
       [".canyon-terms", "#FFFFFF"],
       [".public-hub-kicker", "#F5F7FC"],
+      [".public-hub-copy small", "#FFF4C9"],
       [".public-hub-copy>span", "#F5F7FC"],
       [".public-hub-results", "#F5F7FC"]
     ];
@@ -359,4 +360,22 @@ test("Student and admin authentication fields expose stable names and autofill s
   await expect(adminEmail).toHaveAttribute("name", "email");
   await expect(adminEmail).toHaveAttribute("autocomplete", "email");
   await expect(adminEmail).toHaveAttribute("spellcheck", "false");
+});
+
+
+test("Free-ideas artwork stays inside its card on narrow screens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+    await waitForWelcome(page);
+    const artwork = page.locator(".public-hub-card-libre .public-hub-art-libre strong");
+    const metrics = await artwork.evaluate(node => {
+      const star = node.getBoundingClientRect();
+      const card = node.closest(".public-hub-card").getBoundingClientRect();
+      return { starTop: star.top, starBottom: star.bottom, cardTop: card.top, cardBottom: card.bottom };
+    });
+    expect(metrics.starTop).toBeGreaterThanOrEqual(metrics.cardTop);
+    expect(metrics.starBottom).toBeLessThanOrEqual(metrics.cardBottom);
+  }
 });
