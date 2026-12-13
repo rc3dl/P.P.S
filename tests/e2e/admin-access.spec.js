@@ -212,6 +212,8 @@ test("administrative access keeps a clear form over the layered PPS background",
 
  for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
   await page.setViewportSize({width,height});
+  await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+  await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
   const metrics=await page.locator(".admin-gateway").evaluate((element)=>{
    const card=element.querySelector(".admin-gateway-card");
    return {
