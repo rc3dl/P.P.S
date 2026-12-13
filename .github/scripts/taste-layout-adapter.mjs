@@ -24,6 +24,7 @@ try {
     page.on("pageerror",error=>pageErrors.push(error.message));
     await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
     await page.locator("main").waitFor({state:"attached",timeout:30000});
+    await page.locator(".pps-welcome-loader").waitFor({state:"hidden",timeout:5000});
     await page.evaluate(() => {
       const main=document.querySelector("main");
       if (!main) throw new Error("P.P.S main landmark not found");
