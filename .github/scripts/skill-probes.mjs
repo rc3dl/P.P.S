@@ -54,6 +54,7 @@ function execSkill(id, label, command, args, options = {}) {
 
 const webapp = path.join(skillsRoot, "webapp-testing");
 execSkill("webapp-testing","helper-help","python3",[path.join(webapp,"scripts/with_server.py"),"--help"],{timeout:30000});
+execSkill("webapp-testing","pps-application","python3",[path.resolve(".github/scripts/webapp-testing-app-probe.py")],{timeout:180000});
 
 const taste = path.join(skillsRoot, "design-taste-frontend");
 execSkill("design-taste-frontend","copy-lint","node",[path.join(taste,"scripts/copy-lint.mjs"),"dist/index.html","--kind","software","--json"],{timeout:90000,findingCodes:[1]});

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Exercise the real P.P.S. preview with the original webapp-testing Skill runtime."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE_URL = os.environ.get("PPS_PREVIEW_URL", "http://127.0.0.1:4173/P.P.S/")
+CHROME_PATH = os.environ.get("CHROME_PATH")
+OUTPUT = Path("artifacts/skills-audit/webapp-testing")
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+VIEWPORTS = [
+    {"name": "desktop-1440", "width": 1440, "height": 900},
+    {"name": "desktop-1024", "width": 1024, "height": 768},
+    {"name": "tablet-768", "width": 768, "height": 1024},
+    {"name": "mobile-390", "width": 390, "height": 844},
+    {"name": "mobile-320", "width": 320, "height": 640},
+]
+results = []
+page_errors = []
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        headless=True,
+        executable_path=CHROME_PATH or playwright.chromium.executable_path,
+    )
+    for viewport in VIEWPORTS:
+        page = browser.new_page(
+            viewport={"width": viewport["width"], "height": viewport["height"]},
+            device_scale_factor=1,
+        )
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        response = page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
+        if response is None or response.status >= 400:
+            raise AssertionError(f"{viewport['name']}: preview did not return a successful document")
+        page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
+        page.get_by_role("heading", level=1).wait_for(state="visible")
+        if page.locator(".public-hub-card").count() != 3:
+            raise AssertionError(f"{viewport['name']}: expected the three public voting categories")
+
+        metrics = page.evaluate("""() => {
+          const bounds = (selector) => {
+            const node = document.querySelector(selector);
+            if (!node) return null;
+            const rect = node.getBoundingClientRect();
+            return {x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom,
+              width: rect.width, height: rect.height};
+          };
+          return {
+            viewportWidth: document.documentElement.clientWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            heroTitle: bounds('.canyon-pitch h1'),
+            accessCard: bounds('.canyon-auth-card'),
+            accessAction: bounds('.canyon-auth-card .canyon-email-submit'),
+            publicCards: document.querySelectorAll('.public-hub-card').length
+          };
+        }""")
+        if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
+            raise AssertionError(f"{viewport['name']}: horizontal overflow {metrics}")
+        if not metrics["heroTitle"] or not metrics["accessCard"] or not metrics["accessAction"]:
+            raise AssertionError(f"{viewport['name']}: required landing content is missing")
+        if viewport["width"] <= 390 and metrics["accessAction"]["bottom"] > viewport["height"] + 1:
+            raise AssertionError(f"{viewport['name']}: student access action falls below the first screen")
+
+        page.screenshot(
+            path=str(OUTPUT / f"app-{viewport['name']}.png"),
+            full_page=True,
+        )
+        results.append({"viewport": viewport, "status": "passed", "metrics": metrics})
+        page.close()
+
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
+    motion = page.locator(".canyon-pitch .rv").evaluate_all("""nodes => nodes.map(node => ({
+      opacity: getComputedStyle(node).opacity,
+      animationName: getComputedStyle(node).animationName,
+      transform: getComputedStyle(node).transform
+    }))""")
+    if not motion or any(item["opacity"] != "1" or item["animationName"] != "none" for item in motion):
+        raise AssertionError(f"Reduced-motion hero state is not static and readable: {motion}")
+    page.screenshot(path=str(OUTPUT / "app-mobile-reduced-motion.png"), full_page=True)
+    page.close()
+
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
+    page.keyboard.press("Tab")
+    focused = page.evaluate("document.activeElement?.className")
+    if focused != "skip-link":
+        raise AssertionError(f"First keyboard stop should be the skip link, got {focused!r}")
+    page.keyboard.press("Enter")
+    main_id = page.evaluate("document.activeElement?.id")
+    if main_id != "main-content":
+        raise AssertionError(f"Skip link should focus #main-content, got {main_id!r}")
+    page.close()
+    browser.close()
+
+if page_errors:
+    raise AssertionError(f"Uncaught browser exceptions: {page_errors}")
+
+report = {
+    "skill": "webapp-testing",
+    "target": "real P.P.S. production-build preview",
+    "base_url": BASE_URL,
+    "status": "executed-and-passed",
+    "runtime": "Python Playwright with the exact CI Chromium executable",
+    "viewports": results,
+    "reduced_motion": "passed",
+    "keyboard_skip_link": "passed",
+    "page_errors": page_errors,
+}
+(OUTPUT / "app-result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(json.dumps({"status": report["status"], "viewports": [r["viewport"]["name"] for r in results],
+                  "reduced_motion": report["reduced_motion"], "keyboard_skip_link": report["keyboard_skip_link"],
+                  "page_errors": page_errors}, ensure_ascii=False))

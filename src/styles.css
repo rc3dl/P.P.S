@@ -4065,7 +4065,7 @@ html.pps-scroll-reveal-enabled [data-pps-scroll-reveal]:not(.is-visible){
   }
   .canyon-top-nav .canyon-primary-link svg{display:none}
   .canyon-pitch h1{max-width:15ch;text-wrap:balance}
-  .public-hub-section{padding-inline:20px}
+  .public-hub-section{padding-inline:20px;padding-block:30px 38px}
   .public-hub-heading h2{font-size:clamp(25px,7vw,30px)}
 }
 @media(max-width:370px){
