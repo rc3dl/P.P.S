@@ -497,7 +497,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const firstError = errors.find(Boolean);
     setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
-    if (requestId === refreshRequestId.current && !silent) setLoading(false);
+    if (requestId === refreshRequestId.current) setLoading(false);
   };
 
   useEffect(() => {
@@ -625,7 +625,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       proposal.description,
       proposal.image_url || "",
       proposal.status,
-      data.votes.filter((vote) => vote.proposal_id === proposal.id && vote.status === "approved").length,
+      approvedCountByProposal.get(proposal.id) || 0,
       dateLabel(proposal.starts_at, true),
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
@@ -1450,7 +1450,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const renderResults = () => {
     const topProposals = data.proposals.map((proposal) => ({
       proposal,
-      count: approvedVotes.filter((vote) => vote.proposal_id === proposal.id).length,
+      count: approvedCountByProposal.get(proposal.id) || 0,
     }));
     const visibleVotes = data.votes
       .filter((vote) => voteFilter === "all" || vote.status === voteFilter)
@@ -1580,7 +1580,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       </div>
       <div className="pps-audit-list">
         {data.audit.map((row) => {
-          const actor = data.relatedParticipants.find((participant) => participant.user_id === row.actor_id);
+          const actor = participantByUserId.get(row.actor_id);
           const actorRole = roleByUser.get(row.actor_id)?.role;
           const actorName = actor
             ? participantFullName(actor)
