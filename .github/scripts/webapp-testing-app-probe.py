@@ -193,7 +193,7 @@ for viewport in VIEWPORTS:
             heroRadius: style.borderRadius,
             heroPadding: style.padding,
             titleFontSize: title ? getComputedStyle(title).fontSize : null,
-            activeNavigation: document.querySelector('.public-page-nav button.is-active')?.textContent?.trim() || null,
+            activeNavigation: document.querySelector('.public-page-nav button.is-active span:last-child')?.textContent?.trim() || null,
             emptyArtwork: [...document.querySelectorAll('.pps-category-empty .pps-category-art')].map(node =>
               [...node.classList].find(name => name.startsWith('pps-category-art-')) || null
             )
@@ -247,6 +247,9 @@ for viewport in VIEWPORTS:
     page.screenshot(path=str(OUTPUT / f"admin-access-{viewport['name']}.png"), full_page=True)
     public_page_results.append({"viewport": viewport, "route": "admin-access", "status": "passed", "metrics": admin_metrics})
     page.close()
+
+if page_errors:
+    raise AssertionError(f"Uncaught browser exceptions across public/admin routes: {page_errors}")
 
 report = {
     "skill": "webapp-testing",
