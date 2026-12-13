@@ -255,6 +255,28 @@ for viewport in VIEWPORTS:
     public_page_results.append({"viewport": viewport, "route": "admin-access", "status": "passed", "metrics": admin_metrics})
     page.close()
 
+results_reduced_motion = {}
+page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+page.on("pageerror", lambda error: page_errors.append(str(error)))
+page.emulate_media(reduced_motion="reduce")
+page.goto(f"{BASE_URL}#resultados", wait_until="domcontentloaded", timeout=30000)
+page.locator(".pps-results-hero-number").wait_for(state="visible", timeout=15000)
+page.wait_for_function(
+    "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)')",
+    timeout=15000,
+)
+if page.locator(".public-retry-action").count():
+    raise AssertionError("Reduced-motion Results page could not load its public data")
+results_reduced_motion = page.locator(".pps-results-hero-number").evaluate("""node => ({
+  animationName: getComputedStyle(node).animationName,
+  opacity: Number(getComputedStyle(node).opacity),
+  transform: getComputedStyle(node).transform
+})""")
+if results_reduced_motion["animationName"] != "none" or results_reduced_motion["opacity"] < 0.95:
+    raise AssertionError(f"Results hero is not static and visible with reduced motion: {results_reduced_motion}")
+page.screenshot(path=str(OUTPUT / "resultados-mobile-reduced-motion.png"), full_page=True)
+page.close()
+
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions across public/admin routes: {page_errors}")
 
@@ -269,11 +291,14 @@ report = {
     "viewports": results,
     "public_pages_and_admin_access": public_page_results,
     "reduced_motion": "passed",
+    "results_reduced_motion": results_reduced_motion,
     "keyboard_skip_link": "passed",
     "page_errors": page_errors,
 }
 (OUTPUT / "app-result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"status": report["status"], "viewports": [r["viewport"]["name"] for r in results],
                   "public_pages_and_admin_access": len(public_page_results),
-                  "reduced_motion": report["reduced_motion"], "keyboard_skip_link": report["keyboard_skip_link"],
+                  "reduced_motion": report["reduced_motion"],
+                  "results_reduced_motion": report["results_reduced_motion"],
+                  "keyboard_skip_link": report["keyboard_skip_link"],
                   "page_errors": page_errors}, ensure_ascii=False))
