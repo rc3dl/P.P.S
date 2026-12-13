@@ -4803,7 +4803,7 @@ html:focus-within{scroll-behavior:auto!important}
 }
 .pps-public-page-hero.pps-results-hero .pps-results-hero-number{
   min-height:220px;
-  padding:0 8px 0 0;
+  padding:0 clamp(24px,2.2vw,34px) 0 0;
 }
 .pps-public-page-hero.pps-results-hero .pps-results-hero-number strong{
   font-size:clamp(148px,18vw,236px);

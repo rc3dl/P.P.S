@@ -1626,3 +1626,45 @@
   .pps-participants-table-scroll .pps-row-actions button{width:40px;height:40px;min-width:40px;min-height:40px}
   .pps-participants-table-scroll .pps-participants-table tbody tr:last-child td{border-bottom:0}
 }
+
+
+/* Final phone navigation layout. Keep this after legacy breakpoints so every
+   administrative destination stays visible without horizontal scrolling. */
+@media(max-width:760px){
+  .pps-admin-nav{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:6px;
+    overflow:visible;
+    padding:10px 0 3px;
+  }
+  .pps-admin-nav button{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    flex:initial;
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    padding:6px 8px;
+    gap:7px;
+    white-space:normal;
+    font-size:9px;
+  }
+  .pps-admin-nav-art{width:24px;height:24px;flex:none}
+  .pps-admin-nav-art svg{width:20px;height:20px}
+  .pps-admin-nav-copy{display:block;min-width:0}
+  .pps-admin-nav-copy strong{
+    display:block;
+    overflow:visible;
+    text-overflow:clip;
+    font-size:9px;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .pps-admin-nav-copy small{display:none}
+  .pps-admin-nav button b{margin-left:auto;flex:none}
+}
