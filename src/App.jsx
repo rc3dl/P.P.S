@@ -1600,13 +1600,12 @@ function ResultsPage({ onNavigate, selectedCategory }) {
 
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
-      <div className="pps-results-banner" data-pps-results-banner>
-        <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-        <div className="pps-results-hero" data-testid="results-hero">
-        <div className="section-heading pps-results-hero-copy">
+      <PublicPageNav active="resultados" onNavigate={onNavigate}/>
+      <header className="pps-public-page-hero pps-results-hero" data-testid="results-hero">
+        <div className="section-heading pps-public-page-hero-copy pps-results-hero-copy">
           <span className="pps-public-eyebrow">PROMOCIÓN 2027 · TRANSPARENCIA</span>
           <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>
-          <h2>Resultados<br /><em>publicados.</em></h2>
+          <h1>Resultados<br /><em>publicados.</em></h1>
           <p>Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría.</p>
         </div>
         <div className="pps-results-hero-number" aria-label="Promoción 2027">
@@ -1615,8 +1614,7 @@ function ResultsPage({ onNavigate, selectedCategory }) {
           <span className="pps-results-hero-number-rule"><i/> P.P.S. <i/></span>
           <span className="pps-results-hero-number-year">DOS MIL VEINTISIETE · LA CHORRERA</span>
         </div>
-      </div>
-      </div>
+      </header>
 
       {!loading && !loadError && (
         <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={(categoryId) => onNavigate("resultados", categoryId)} purpose="resultados"/>
