@@ -1062,12 +1062,16 @@
   .pps-admin-brand{padding:0 3px 10px;border:0}
   .pps-sidebar-caption{display:none}
   .pps-admin-nav{
-    display:flex;align-items:stretch;gap:6px;overflow-x:auto;
-    padding:10px 0 3px;scrollbar-width:thin
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;gap:6px;overflow:visible;padding:10px 0 3px
   }
   .pps-admin-nav button{
-    flex:1 0 auto;width:auto;min-width:0;min-height:42px;
-    padding:6px 9px;gap:7px;transform:none!important
+    display:flex;align-items:center;flex:initial;width:100%;min-width:0;min-height:44px;
+    padding:7px 10px;gap:8px;transform:none!important
+  }
+  .pps-admin-nav-copy{display:block;min-width:0}
+  .pps-admin-nav-copy strong{
+    display:block;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere
   }
   .pps-admin-nav-copy small{display:none}
   .pps-sidebar-bottom{display:flex;align-items:center;gap:6px;margin:7px 0 0;padding:0}
