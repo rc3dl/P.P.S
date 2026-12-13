@@ -1199,6 +1199,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <select value={participantFilter} onChange={(event) => { setParticipantFilter(event.target.value); setParticipantPage(1); }} aria-label="Filtrar participantes por estado">
             <option value="all">Todos los estados</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
           </select>
+          <label className="pps-sort-field">Ordenar por
+            <select value={participantSort} onChange={(event) => { setParticipantSort(event.target.value); setParticipantPage(1); }} aria-label="Ordenar participantes">
+              <option value="group">Grupo</option><option value="name">Nombre</option><option value="grade">Grado</option><option value="status">Estado</option><option value="created_at">Fecha de alta</option>
+            </select>
+          </label>
+          <button type="button" className="pps-sort-direction" onClick={() => { setParticipantSortAscending(value => !value); setParticipantPage(1); }} aria-label={participantSortAscending ? "Cambiar a orden descendente" : "Cambiar a orden ascendente"} aria-pressed={!participantSortAscending}>
+            {participantSortAscending ? "Ascendente" : "Descendente"}
+          </button>
           <label className="pps-page-size">Filas
             <select value={participantPageSize} onChange={(event) => { setParticipantPageSize(Number(event.target.value)); setParticipantPage(1); }} aria-label="Filas por página">
               <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option>
