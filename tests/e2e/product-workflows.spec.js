@@ -36,6 +36,49 @@ const votingOption = {
 };
 
 
+
+
+test("unlinked authenticated Student can complete the profile themselves without staff approval", async ({ page }) => {
+  const unlinkedStudentId = "00000000-0000-4000-8000-000000000602";
+  const mock = await mockSupabase(page, {
+    role: "student",
+    userId: unlinkedStudentId,
+    fixtures: { participants: [] },
+  });
+  await seedSupabaseSession(page, { userId: unlinkedStudentId, email: "unlinked.student@example.test" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+
+  await expect(page.getByRole("heading", { name: /Completa tus datos de estudiante/ })).toBeVisible();
+  await expect(page.getByLabel("Primer nombre")).toBeVisible();
+  await page.getByLabel("Primer nombre").fill("María");
+  await page.getByLabel("Segundo nombre").fill("Elena");
+  await page.getByLabel("Primer apellido").fill("García");
+  await page.getByLabel("Segundo apellido").fill("López");
+  await page.getByLabel("Grupo").selectOption("Ñ");
+  await page.getByRole("button", { name: "Completar registro y continuar" }).click();
+
+  await expect(page.getByRole("heading", { name: /Hola, María/ })).toBeVisible();
+  await expect(page.getByText("Grupo Ñ")).toBeVisible();
+  const registrationCall = mock.rpcCalls.find(call => call.name === "register_student_participant");
+  expect(registrationCall).toBeTruthy();
+  expect(registrationCall.body).toMatchObject({
+    p_first_name: "María",
+    p_second_name: "Elena",
+    p_last_name: "García",
+    p_second_last_name: "López",
+    p_group_name: "Ñ",
+  });
+  expect(mock.data.participants).toHaveLength(1);
+  expect(mock.data.participants[0]).toMatchObject({
+    user_id: unlinkedStudentId,
+    email: "unlinked.student@example.test",
+    is_active: true,
+    group_name: "Ñ",
+  });
+  expect(mock.requests.every(request => request.intercepted)).toBe(true);
+});
+
 test("student can correct own names and choose Ñ without editing protected fields", async ({ page }) => {
   const mock = await mockSupabase(page, {
     role: "student",
