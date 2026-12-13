@@ -19,7 +19,7 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
     def test_public_rpc_has_expected_signature_and_json_contract(self):
         self.assertRegex(
             self.sql,
-            r"create\\s+or\\s+replace\\s+function\\s+public\\.admin_list_participants\\s*\\(",
+            r"create\s+or\s+replace\s+function\s+public\.admin_list_participants\s*\(",
         )
         self.assertIn("returns jsonb", self.sql)
         for field in ("items", "total_count", "active_count", "inactive_count",
@@ -32,7 +32,7 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
         self.assertNotIn("security definer", self.sql)
         self.assertIn("auth.uid() is null", self.sql)
         self.assertIn("private.has_any_role(array['owner','coowner','admin']::public.app_role[])", self.sql)
-        self.assertRegex(self.sql, r"set\\s+search_path\\s*=\\s*''")
+        self.assertRegex(self.sql, r"set\s+search_path\s*=\s*''")
         self.assertNotIn("private.normalize_student_group", self.sql)
         self.assertIn("pg_catalog.regexp_match", self.sql)
 
@@ -50,11 +50,11 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
     def test_only_authenticated_staff_can_execute(self):
         self.assertRegex(
             self.sql,
-            r"revoke\\s+all\\s+on\\s+function\\s+public\\.admin_list_participants\\s*\\(text,\\s*text,\\s*text,\\s*text,\\s*text,\\s*boolean,\\s*integer,\\s*integer\\)\\s+from\\s+public,\\s*anon",
+            r"revoke\s+all\s+on\s+function\s+public\.admin_list_participants\s*\(text,\s*text,\s*text,\s*text,\s*text,\s*boolean,\s*integer,\s*integer\)\s+from\s+public,\s*anon",
         )
         self.assertRegex(
             self.sql,
-            r"grant\\s+execute\\s+on\\s+function\\s+public\\.admin_list_participants\\s*\\(text,\\s*text,\\s*text,\\s*text,\\s*text,\\s*boolean,\\s*integer,\\s*integer\\)\\s+to\\s+authenticated",
+            r"grant\s+execute\s+on\s+function\s+public\.admin_list_participants\s*\(text,\s*text,\s*text,\s*text,\s*text,\s*boolean,\s*integer,\s*integer\)\s+to\s+authenticated",
         )
 
     def test_migration_does_not_mutate_existing_application_rows(self):
