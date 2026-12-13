@@ -1533,7 +1533,7 @@
   .pps-participants-table-scroll .pps-participants-table{
     display:table!important;
     width:100%;
-    min-width:710px;
+    min-width:736px;
     table-layout:fixed;
     border-collapse:separate;
     border-spacing:0;
@@ -1603,7 +1603,7 @@
   .pps-participants-table-scroll .pps-participants-table th:nth-child(6),
   .pps-participants-table-scroll .pps-participants-table td:nth-child(6){width:112px}
   .pps-participants-table-scroll .pps-participants-table th:nth-child(7),
-  .pps-participants-table-scroll .pps-participants-table td:nth-child(7){width:74px}
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(7){width:100px}
   .pps-participants-table-scroll .pps-participants-table tbody td:first-child{
     grid-column:auto;
     padding-bottom:10px!important;
@@ -1620,6 +1620,6 @@
   .pps-participants-table-scroll .pps-person-cell{gap:3px}
   .pps-participants-table-scroll .pps-person-cell strong{font-size:10px;line-height:1.35}
   .pps-participants-table-scroll .pps-person-cell small{font-size:8px;line-height:1.35}
-  .pps-participants-table-scroll .pps-row-actions button{width:30px;height:30px}
+  .pps-participants-table-scroll .pps-row-actions button{width:36px;height:36px}
   .pps-participants-table-scroll .pps-participants-table tbody tr:last-child td{border-bottom:0}
 }
