@@ -287,3 +287,10 @@ Se amplía la auditoría a los permisos reales del rol Co-owner y a las tres cat
 - La prueba E2E heredada de `results.spec.js` todavía exigía la clase `.is-visible` y la reversibilidad del reveal por scroll. Esa expectativa quedó obsoleta al corregir el defecto visual. Se reemplaza por una aserción más fuerte: hero y tarjeta publicada mantienen opacidad 1 antes, durante y después del desplazamiento, sin atributos de reveal.
 - La nueva cobertura Co-owner encontró overflow real a 320 px (documento 394 px). La cabecera del panel intentaba mostrar simultáneamente título, Ayuda/Tutorial, estado de sincronización y Actualizar. Se conserva el acceso a Ayuda y Actualizar y se oculta únicamente el texto redundante de sincronización en teléfonos estrechos.
 - #349: Owner y Admin completaron los cinco viewports; Co-owner falló por ese overflow. El test de resultados falló por la expectativa antigua del reveal. Los módulos de estudiante y el test de movimiento reducido quedaron sin ejecutar por el modo serial. No se consideran aprobados hasta #350.
+
+
+## Iteración #351 — ajustar la prueba de primera pintura al fixture público real
+
+- #350 completó las cinco matrices de módulos: Owner, Admin, Co-owner y Estudiante; también pasó el test directo de movimiento reducido.
+- La prueba de resultados dejó de fallar por el reveal, pero su selector de tarjeta asumía que la categoría inicial tenía propuestas publicadas. El fixture público de `results.spec.js` representa correctamente el estado "Aún no hay resultados de prendas"; no se debe inventar contenido ni alterar ese fixture para esta prueba.
+- Se cambia la aserción a la región activa de categoría, que siempre existe y representa tanto el estado vacío como los resultados publicados. Se mantiene la comprobación de opacidad 1 antes y después del scroll.

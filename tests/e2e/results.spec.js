@@ -86,6 +86,7 @@ for (const viewport of viewportMatrix) {
 
     await expect(banner).toBeVisible();
     await expect(hero).toBeVisible();
+  await expect(activeCategory).toBeVisible();
     await expect(heroNumber.locator("strong")).toHaveText("27");
     await expect(page.locator(".pps-category-jump button")).toHaveCount(3);
     await expect(page.locator(".pps-category-jump")).toBeVisible();
