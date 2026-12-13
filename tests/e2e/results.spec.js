@@ -81,6 +81,7 @@ for (const viewport of viewportMatrix) {
     await page.goto("#resultados", { waitUntil: "domcontentloaded" });
     const banner = page.locator(".pps-results-banner");
     const hero = page.locator(".pps-results-hero");
+    const activeCategory = page.locator(".pps-results-active-category");
     const heroNumber = page.locator(".pps-results-hero-number");
     const description = page.locator(".pps-results-hero .section-heading p");
 
