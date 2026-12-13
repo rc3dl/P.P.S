@@ -1,0 +1,23 @@
+name: "P.P.S workflow syntax diagnostics"
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout audited commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Validate the modular engineering workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          go version
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= .github/workflows/skills-audit.yml .github/workflows/deploy.yml

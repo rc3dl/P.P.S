@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.1.0",
+  "project": "demo",
+  "meta": {
+    "repository": "fixture/knowledge-graph",
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "runId": 1,
+    "runAttempt": 1
+  },
+  "digest": "demo-digest",
+  "nodes": [
+    {
+      "id": "demo:project:demo",
+      "type": "project",
+      "name": "Demo Project",
+      "description": "Synthetic project for the Graph Explorer.",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "."
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:repository:demo",
+      "type": "repository",
+      "name": "fixture/knowledge-graph",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": ".git"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:module:src",
+      "type": "module",
+      "name": "Application module",
+      "path": "src",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "src"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:component:App",
+      "type": "component",
+      "name": "App",
+      "path": "src/App.jsx",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "src/App.jsx",
+          "lineStart": 1,
+          "lineEnd": 24,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:function:loadData",
+      "type": "function",
+      "name": "loadData",
+      "path": "src/data.js",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "src/data.js",
+          "lineStart": 8
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:route:home",
+      "type": "route",
+      "name": "/",
+      "path": "src/App.jsx",
+      "project": "demo",
+      "dimension": "structural",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "src/App.jsx",
+          "lineStart": 4
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:capability:dashboard",
+      "type": "capability",
+      "name": "View dashboard",
+      "project": "demo",
+      "dimension": "functional",
+      "provenance": {
+        "state": "inferred",
+        "source": {
+          "path": "src/App.jsx",
+          "lineStart": 4
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:skill:frontend-design",
+      "type": "skill",
+      "name": "frontend-design",
+      "project": "demo",
+      "dimension": "functional",
+      "provenance": {
+        "state": "declared",
+        "source": {
+          "path": ".skills/manifest.json"
+        }
+      },
+      "metadata": {
+        "mode": "instruction-only"
+      }
+    },
+    {
+      "id": "demo:workflow:ci",
+      "type": "workflow",
+      "name": "CI audit",
+      "path": ".github/workflows/ci.yml",
+      "project": "demo",
+      "dimension": "operational",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": ".github/workflows/ci.yml"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:job:test",
+      "type": "job",
+      "name": "Tests",
+      "project": "demo",
+      "dimension": "operational",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": ".github/workflows/ci.yml",
+          "lineStart": 7
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:script:audit",
+      "type": "script",
+      "name": "audit.mjs",
+      "path": "tools/audit.mjs",
+      "project": "demo",
+      "dimension": "operational",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "tools/audit.mjs"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:test:app",
+      "type": "test",
+      "name": "App interaction test",
+      "path": "tests/app.spec.mjs",
+      "project": "demo",
+      "dimension": "operational",
+      "provenance": {
+        "state": "verified",
+        "source": {
+          "path": "tests/app.spec.mjs"
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "id": "demo:artifact:report",
+      "type": "artifact",
+      "name": "Audit report",
+      "project": "demo",
+      "dimension": "evidence",
+      "provenance": {
+        "state": "verified",
+        "source": {
+          "path": "artifacts/audit/report.json"
+        }
+      },
+      "metadata": {
+        "digest": "sha256:demo"
+      }
+    },
+    {
+      "id": "demo:report:audit",
+      "type": "report",
+      "name": "Audit summary",
+      "project": "demo",
+      "dimension": "evidence",
+      "provenance": {
+        "state": "observed",
+        "source": {
+          "path": "artifacts/audit/report.json"
+        }
+      },
+      "metadata": {
+        "status": "success"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "demo:project:demo",
+      "to": "demo:repository:demo",
+      "type": "contains",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e2",
+      "from": "demo:repository:demo",
+      "to": "demo:module:src",
+      "type": "contains",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e3",
+      "from": "demo:module:src",
+      "to": "demo:component:App",
+      "type": "contains",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e4",
+      "from": "demo:component:App",
+      "to": "demo:function:loadData",
+      "type": "calls",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e5",
+      "from": "demo:component:App",
+      "to": "demo:route:home",
+      "type": "implements",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e6",
+      "from": "demo:route:home",
+      "to": "demo:capability:dashboard",
+      "type": "implements",
+      "direction": "directed",
+      "state": "inferred"
+    },
+    {
+      "id": "e7",
+      "from": "demo:skill:frontend-design",
+      "to": "demo:capability:dashboard",
+      "type": "enables",
+      "direction": "directed",
+      "state": "proposed"
+    },
+    {
+      "id": "e8",
+      "from": "demo:workflow:ci",
+      "to": "demo:job:test",
+      "type": "contains",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e9",
+      "from": "demo:job:test",
+      "to": "demo:script:audit",
+      "type": "executes",
+      "direction": "directed",
+      "state": "declared"
+    },
+    {
+      "id": "e10",
+      "from": "demo:test:app",
+      "to": "demo:component:App",
+      "type": "validates",
+      "direction": "directed",
+      "state": "verified"
+    },
+    {
+      "id": "e11",
+      "from": "demo:job:test",
+      "to": "demo:artifact:report",
+      "type": "produces",
+      "direction": "directed",
+      "state": "observed"
+    },
+    {
+      "id": "e12",
+      "from": "demo:report:audit",
+      "to": "demo:artifact:report",
+      "type": "evidenced_by",
+      "direction": "directed",
+      "state": "observed"
+    }
+  ]
+}
