@@ -1603,10 +1603,10 @@ function ResultsPage({ onNavigate, selectedCategory }) {
       <div className="pps-results-banner" data-pps-results-banner>
         <PublicPageNav active="resultados" onNavigate={onNavigate}/>
         <div className="pps-results-hero" data-testid="results-hero">
-        <div className="pps-results-hero-copy">
+        <div className="section-heading pps-results-hero-copy">
           <span className="pps-public-eyebrow">PROMOCIÓN 2027 · TRANSPARENCIA</span>
           <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>
-          <h1>Resultados<br /><em>publicados.</em></h1>
+          <h2>Resultados<br /><em>publicados.</em></h2>
           <p>Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría.</p>
         </div>
         <div className="pps-results-hero-number" aria-label="Promoción 2027">
