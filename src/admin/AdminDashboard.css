@@ -1396,7 +1396,7 @@
 /* P.P.S participant directory: compact controls, sortable headers and stable paging. */
 .pps-participant-directory-tools{
   display:grid;
-  grid-template-columns:minmax(220px,1.8fr) repeat(3,minmax(110px,.7fr)) auto;
+  grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(100px,.65fr)) minmax(115px,.8fr) auto auto;
   align-items:center;
   gap:9px;
 }
