@@ -561,10 +561,20 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           p_page: page, p_page_size: 100,
         });
         if (error) throw error;
-        rows.push(...(result?.items || []));
+        const batch = Array.isArray(result?.items) ? result.items : [];
         total = Number(result?.total_count || 0);
-        page += 1;
+        if (!batch.length && rows.length < total) {
+          throw new Error("La exportación se detuvo antes de recibir todos los registros; vuelve a intentarlo.");
+        }
+        rows.push(...batch);
+        if (rows.length > total) {
+          throw new Error("El total del directorio cambió durante la exportación; vuelve a intentarlo para obtener un archivo consistente.");
+        }
+        if (rows.length < total) page += 1;
       } while (rows.length < total);
+      if (rows.length !== total) {
+        throw new Error("La exportación no coincide con el total informado por el directorio.");
+      }
       downloadCsv("pps-participantes.csv",
         ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grado/año", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
         rows.map((row) => [
@@ -1214,7 +1224,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           </label>
         </div>
         <div className="pps-directory-meta" role="status" aria-live="polite">
-          {participantLoading ? "Actualizando directorio…" : `${moneylessNumber(participantTotalCount)} participantes · ${moneylessNumber(participantActiveCount)} activos · ${moneylessNumber(participantInactiveCount)} inactivos`}
+          {participantLoading ? "Actualizando directorio…" : `${moneylessNumber(participantTotalCount)} resultados · ${moneylessNumber(participantActiveCount)} activos · ${moneylessNumber(participantInactiveCount)} inactivos en el padrón coincidente`}
         </div>
         {participantError && <p className="pps-directory-error" role="alert">{participantError}</p>}
         <div className="pps-table-wrap">
