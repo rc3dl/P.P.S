@@ -60,7 +60,7 @@ The migration `20261212230000_require_student_role_for_voting.sql` now has a CI 
 
 ## Migration ledger drift — production read-only comparison
 
-The P.P.S. production ledger contains 18 migrations. The current repository contains seven SQL migration files: six share names with remote entries but use different local version prefixes, twelve older remote migration names have no source file in the current tree, and the new Student-role migration is not recorded remotely. No migration push, repair, reset or production write was performed. The connected P.P.S. project has no existing Preview branches; runtime validation remains blocked until a separately authorized Preview environment is available.
+The P.P.S. production ledger contains 18 migrations. The current repository contains eight SQL migration files: six share names with remote entries but use different local version prefixes, twelve older remote migration names have no source file in the current tree, and two new local migrations are not recorded remotely: `20261212230000_require_student_role_for_voting.sql` and `20261213005200_revoke_excess_public_table_privileges.sql`. No migration push, repair, reset or production write was performed. The connected P.P.S. project has no existing Preview branches; runtime validation remains blocked until a separately authorized, metered Preview environment is available.
 
 
 ## Landing-page refinement — run #312
@@ -135,7 +135,7 @@ Important grant semantics were checked at both table and column level. The app's
 
 A least-privilege issue remains: several public tables grant `TRUNCATE`, `REFERENCES`, `TRIGGER` and PostgreSQL 17 `MAINTAIN` to `anon` and/or `authenticated`; PostgreSQL default privileges for new tables created by `postgres` in `public` also retain those grants. RLS does not replace object-level grants. Supabase's current guidance recommends explicitly revoking automatic default privileges and granting only what each API role needs. The remediation must be tested in an isolated P.P.S preview before it is applied to any primary database.
 
-The Security Advisor also reports leaked-password protection disabled (WARN). `registration_requests` has RLS enabled without policies (INFO); current grants deny `anon` and `authenticated` table access, consistent with its private registration-review path, so this is not treated as a confirmed exposure. Twelve unused indexes are informational only and have not been removed. The applied migration ledger contains 18 entries while this repository currently contains seven migration files; six of those local migrations have equivalent-name ledger entries under different version timestamps, and `20261212230000_require_student_role_for_voting.sql` is not yet recorded as applied. This migration remains pending verification; do not apply it to the primary database.
+The Security Advisor reports leaked-password protection disabled (WARN). `registration_requests` has RLS enabled without policies (INFO), so row access is denied by RLS. The later read-only ACL inspection found separate excessive table-level grants (`TRUNCATE`, `REFERENCES`, `TRIGGER`) to `anon` and `authenticated` on public tables and in PostgreSQL default privileges. RLS does not govern `TRUNCATE`; the prepared ACL migration revokes these unnecessary grants. Twelve unused indexes are informational only and have not been removed. The applied migration ledger contains 18 entries while this repository contains eight migration files; six local migrations have equivalent-name ledger entries under different version timestamps, and both new migrations remain unapplied. Do not apply either migration to the primary database.
 
 ### External controls and blockers
 
@@ -294,3 +294,32 @@ Se amplía la auditoría a los permisos reales del rol Co-owner y a las tres cat
 - #350 completó las cinco matrices de módulos: Owner, Admin, Co-owner y Estudiante; también pasó el test directo de movimiento reducido.
 - La prueba de resultados dejó de fallar por el reveal, pero su selector de tarjeta asumía que la categoría inicial tenía propuestas publicadas. El fixture público de `results.spec.js` representa correctamente el estado "Aún no hay resultados de prendas"; no se debe inventar contenido ni alterar ese fixture para esta prueba.
 - Se cambia la aserción a la región activa de categoría, que siempre existe y representa tanto el estado vacío como los resultados publicados. Se mantiene la comprobación de opacidad 1 antes y después del scroll.
+
+
+## Iteración #358 — cierre visual, Skills y auditoría Supabase de solo lectura
+
+### Código y evidencia visual
+
+- Rama autorizada: \`main\`. Commit auditado: \`f29a6322469cb7e9a2d3c7c9791706bc587f5a5b\`. No se crearon ramas ni PR.
+- La ejecución #358 (\`49056618228\`) terminó con todos los trabajos en \`success\`: \`graph-explorer\`, \`kge-core\`, \`skills-integrity\`, \`security-contracts\`, \`app-quality\`, \`skills-probes\`, \`candidate-validation\` y \`finalize-review\`.
+- App-quality: 39/39 E2E, cero flaky, cinco tamaños (320, 390, 768, 1024 y 1440 px). La matriz conserva capturas de Owner (6 módulos), Admin (3), Co-owner (4) y Estudiante (perfil, edición, tres categorías de votación y tres de resultados).
+- El candidato \`pps-pages-candidate-358\` fue descargado y verificado independientemente: manifiesto schema 2, identidad del productor, SHA-256 del ZIP y hashes de archivos. Las cuatro simulaciones negativas (SHA incorrecto, run incorrecto, productor incorrecto y manifiesto incorrecto) fueron rechazadas. \`deployment_triggered=false\`; \`issue_1_modified=false\`.
+- Impeccable: cero hallazgos después de retirar el borde dorado de 5 px de la tarjeta redondeada. Se conserva el borde fino, la sombra y la jerarquía de la tarjeta.
+- Webapp-testing y reduced-motion pasan. UI-UX Pro Max valida 12 archivos de dominio, 23 de stack y \`ui-reasoning.csv\`. Copy-lint no presenta hallazgos.
+- Design-taste-frontend mantiene hallazgos estructurales: 20 a 1440 px, 2 a 768 px y 5 a 390 px. El adaptador de layout es exclusivamente de prueba (\`injectedOnlyIntoTestDom=true\`, \`applicationFilesModified=false\`) y no reporta overflow horizontal ni errores de página. Las reglas SR-2/SR-4/SR-5/SR-6/SR-8 se aceptan como incompatibilidades de la heurística con una SPA de contenido: exigen secciones de 1–2 pantallas, una sola sección visible, un único \`.wrap\`, encabezados sin subencabezados y columnas top-aligned. Forzarlas rompería la jerarquía del formulario, el hero split centrado y la estructura real del portal.
+- Los avisos restantes también quedan clasificados, no ocultos: infinitivos de CTA españoles (\`Acceder con Google\`, \`Enviar código de acceso\`) aceptados por idioma y copy-lint limpio; escala H2 distinta por contexto de tarjeta/sección; contenedor público de ancho editorial intencional; CTA de resultados compacto y adyacente a su texto; diferencias de 5–6 px en filas; espacio inferior del hero como respiración de una portada de altura completa; ausencia de animación de entrada deliberada para evitar movimiento no necesario. Las capturas del probe acompañan estas decisiones.
+
+### Auditoría real de Supabase — solo lectura
+
+- Se inspeccionó el proyecto P.P.S conectado a la cuenta Escuelas. Estado \`ACTIVE_HEALTHY\`, PostgreSQL 17.12. No existe ninguna rama Preview.
+- No se consultaron filas de usuarios, participantes, votos, invitaciones ni auditoría. Las consultas SQL fueron exclusivamente \`SELECT\` sobre metadatos, políticas, funciones, privilegios, propietarios y configuración.
+- Las nueve tablas del esquema \`public\` tienen RLS habilitado. \`registration_requests\` no tiene políticas, por lo que las operaciones de fila quedan denegadas por RLS.
+- Hallazgo crítico de autorización: la función activa \`private.can_cast_vote\` comprueba participante activo y propuesta/opción habilitadas, pero no exige \`user_roles.role = 'student'\`. La política de inserción de \`votes\` delega en esa función. Por tanto, un usuario de staff vinculado a un participante activo podría superar la autorización de base de datos aunque la interfaz oculte el botón. La migración fuente \`20261212230000_require_student_role_for_voting.sql\` incorpora la comprobación explícita; el contrato estático pasa, pero la migración no está aplicada ni validada en una base aislada.
+- Hallazgo de hardening: \`anon\` y \`authenticated\` conservan privilegios innecesarios \`TRUNCATE\`, \`REFERENCES\` y \`TRIGGER\` en varias tablas públicas. El esquema \`public\` no concede \`CREATE\` a esos roles y no se encontró \`EXECUTE\` anónimo en las funciones RPC inspeccionadas. La migración fuente \`20261213005200_revoke_excess_public_table_privileges.sql\` revoca esos privilegios en tablas existentes y privilegios por defecto del propietario PostgreSQL. Su contrato estático pasa; no está aplicada.
+- Supabase Security Advisor: protección de contraseñas filtradas desactivada (WARN); 12 índices sin uso (INFO). No se modificó la configuración Auth ni se eliminaron índices.
+- El historial remoto tiene 18 migraciones; el repositorio contiene ocho fuentes SQL, seis con nombres equivalentes pero prefijos de versión distintos y doce migraciones antiguas sin fuente local. Las dos migraciones nuevas citadas arriba no aparecen en el ledger remoto.
+- No se ejecutó SQL de escritura, reparación del historial, migración, reset, cambio de Auth ni despliegue.
+
+### Bloqueo y siguiente paso autorizado
+
+La validación real de las dos migraciones requiere una rama Preview aislada. El proyecto no tiene ninguna; crearla genera coste medido. No se crea sin autorización humana explícita. Hasta entonces, la autorización de voto Student-only y el hardening de privilegios quedan como riesgos confirmados de la base activa, con correcciones fuente preparadas y contratos estáticos aprobados. No se debe ejecutar ninguna de las dos migraciones en producción sin autorización explícita.
