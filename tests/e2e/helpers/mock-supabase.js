@@ -193,6 +193,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
           data.participants.push(result);
         }
 
+      }else if(name==="update_own_student_profile"){
         if(role!=="student") { await fail("student only"); return; }
         result=(data.participants||[]).find(row=>row.user_id===userId&&row.is_active);
         if(!result) { await fail("participant missing",404); return; }
