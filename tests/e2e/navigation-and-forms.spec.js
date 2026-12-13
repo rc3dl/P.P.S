@@ -48,6 +48,25 @@ test("landing hero and navigation remain aligned at tablet width", async ({ page
     return { tracks, cards };
   });
   expect(tabletCards.tracks).toBe(2);
+  const hubEdges = await page.locator(".public-hub-section").evaluate(section => {
+    const shell = section.querySelector(".public-hub-shell").getBoundingClientRect();
+    const bounds = section.getBoundingClientRect();
+    const styles = getComputedStyle(section);
+    return {
+      shellLeft: shell.left,
+      shellRight: shell.right,
+      sectionLeft: bounds.left,
+      sectionRight: bounds.right,
+      paddingLeft: parseFloat(styles.paddingLeft),
+      paddingRight: parseFloat(styles.paddingRight),
+      viewport: document.documentElement.clientWidth,
+    };
+  });
+  expect(Math.abs(hubEdges.shellLeft - (hubEdges.sectionLeft + hubEdges.paddingLeft))).toBeLessThanOrEqual(1);
+  expect(Math.abs(hubEdges.sectionRight - hubEdges.shellRight - hubEdges.paddingRight)).toBeLessThanOrEqual(1);
+  expect(hubEdges.paddingLeft).toBeGreaterThanOrEqual(hubEdges.viewport * 0.049);
+  expect(hubEdges.paddingRight).toBeGreaterThanOrEqual(hubEdges.viewport * 0.049);
+
   expect(Math.abs(tabletCards.cards[0].width - tabletCards.cards[2].width)).toBeLessThanOrEqual(2);
   expect(Math.abs(tabletCards.cards[2].center - layout.viewport / 2)).toBeLessThanOrEqual(2);
   const artworkClearance = await page.locator(".public-hub-card").evaluateAll(cards =>
