@@ -3761,10 +3761,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   animation:none!important;
   transform:none!important;
 }
-.public-hub-art-prenda:before,.public-hub-art-prenda b,.public-hub-art-prenda em,
-.public-hub-art-libre:before,.public-hub-art-libre:after,
-.public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em,
-.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
+
 @media(hover:none){
   .public-hub-card:hover{transform:none;box-shadow:0 12px 30px rgba(20,38,100,.045)}
   .public-hub-card:hover:after{left:-75%}
@@ -4901,5 +4898,27 @@ html:focus-within{scroll-behavior:auto!important}
 @media(max-width:760px){
   .public-results-page .pps-category-jump{
     margin:0 0 20px;
+  }
+}
+
+
+/* Final motion policy for the three home category illustrations. Keep their
+   individual, slow motion in normal mode; remove every moving layer on request. */
+@media(prefers-reduced-motion:reduce){
+  .public-hub-card,
+  .public-hub-card::after,
+  .public-hub-card:hover,
+  .public-hub-card:hover::after,
+  .public-hub-card:hover .public-hub-art,
+  .public-hub-art,
+  .public-hub-art::before,
+  .public-hub-art::after,
+  .public-hub-art i,
+  .public-hub-art b,
+  .public-hub-art em,
+  .public-hub-art strong{
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
   }
 }
