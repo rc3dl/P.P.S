@@ -10,7 +10,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-MIGRATION = ROOT / "supabase/migrations/20261213005200_revoke_excess_public_table_privileges.sql"
+MIGRATION = ROOT / "supabase/migrations/20261213161548_revoke_excess_public_table_privileges.sql"
 SQL_CONTRACT = ROOT / "supabase/tests/20261213005200_public_table_acl_contract.sql"
 
 
