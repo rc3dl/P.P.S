@@ -9,7 +9,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-MIGRATION = ROOT / "supabase/migrations/20261212230000_require_student_role_for_voting.sql"
+MIGRATION = ROOT / "supabase/migrations/20261213161552_require_student_role_for_voting.sql"
 SQL_CONTRACT = ROOT / "supabase/tests/20261212212500_profiles_proposals_contract.sql"
 
 
