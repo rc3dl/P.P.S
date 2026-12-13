@@ -574,6 +574,7 @@
   .pps-participants-table tbody td:nth-child(2)::before,
   .pps-participants-table tbody td:nth-child(3)::before,
   .pps-participants-table tbody td:nth-child(4)::before,
+  .pps-participants-table tbody td:nth-child(5)::before,
   .pps-votes-table tbody td:nth-child(2)::before,
   .pps-votes-table tbody td:nth-child(3)::before,
   .pps-votes-table tbody td:nth-child(4)::before{
