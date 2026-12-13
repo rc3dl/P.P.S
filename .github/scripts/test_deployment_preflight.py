@@ -16,7 +16,8 @@ REVIEW_DIGEST="sha256:"+"d"*64
 class DeploymentPreflightTests(unittest.TestCase):
     def make_review_packet(self,sha=SHA,run_id=RUN_ID,eligible=True,complete=True):
         report={"schema":2,"status":"verified","repository":preflight.REPO,"commit_sha":sha,
-            "audit_run_id":run_id,"artifact_id":CANDIDATE_ID,"artifact_digest":CANDIDATE_DIGEST,
+            "audit_run_id":run_id,"audit_run_number":RUN_NUMBER,"audit_run_attempt":RUN_ATTEMPT,
+            "artifact_id":CANDIDATE_ID,"artifact_digest":CANDIDATE_DIGEST,
             "manifest_sha256":MANIFEST_SHA,"artifact_name":"pps-pages-candidate-42-attempt-1",
             "candidate_validation_job_id":777,"candidate_validation_attempt":1,
             "candidate_validation_job_name":"candidate-validation","source_app_build":{"artifact_id":333,"digest":"sha256:"+"f"*64}}
@@ -44,6 +45,13 @@ class DeploymentPreflightTests(unittest.TestCase):
             path.write_bytes(data)
             return preflight.verify_review_packet(path,digest or "sha256:"+hashlib.sha256(data).hexdigest(),
                 sha,RUN_ID,RUN_NUMBER,RUN_ATTEMPT,CANDIDATE_ID,CANDIDATE_DIGEST,MANIFEST_SHA)
+
+    def test_candidate_audit_binding_requires_exact_run_and_attempt(self):
+        report={"commit_sha":SHA,"audit_run_id":RUN_ID,"audit_run_number":RUN_NUMBER,"audit_run_attempt":2}
+        audit={"run_number":RUN_NUMBER,"run_attempt":2}
+        self.assertTrue(preflight.validate_candidate_audit_binding(report,audit,SHA,RUN_ID))
+        with self.assertRaisesRegex(ValueError,"audit_run_attempt"):
+            preflight.validate_candidate_audit_binding(report,{"run_number":RUN_NUMBER,"run_attempt":1},SHA,RUN_ID)
 
     def test_review_packet_artifact_name_tracks_actual_finalizer_attempt(self):
         self.assertEqual("pps-gpt6-review-packet-42",preflight.review_packet_artifact_name(42,1))
