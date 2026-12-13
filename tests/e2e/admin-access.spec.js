@@ -115,7 +115,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
  const firstNames=["Ana","Beatriz","Carlos","Daniela","Elena"];
  const lastNames=["Álvarez","Bermúdez","Cedeño","Díaz","Espinosa"];
  const directoryParticipants=[
-  participant,
+  {...participant,academic_year:"12°",group_name:"A"},
   ...Array.from({length:49},(_,index)=>({
    ...participant,
    id:"00000000-0000-4000-8000-"+String(2000+index).padStart(12,"0"),
@@ -124,7 +124,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
    second_name:null,
    last_name:lastNames[Math.floor(index/firstNames.length)%lastNames.length],
    second_last_name:null,
-   email:"estudiante-"+String(index+1).padStart(2,"0")+"@example.test",
+   email:"directorio-"+String(index+1).padStart(2,"0")+"@example.test",
    academic_year:"12°",
    group_name:groups[index%groups.length],
    is_active:index%7!==0,
