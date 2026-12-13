@@ -145,6 +145,8 @@ for (const viewport of viewportMatrix) {
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect(page).toHaveURL(new RegExp("#resultados/"+category.id+"$"));
       await expect(page.locator(".pps-results-active-category")).toHaveCount(1);
+      await expect(page).toHaveURL(new RegExp("#resultados/"+category.id+"$"));
+      await expect(page.locator(".pps-results-active-category")).toHaveCount(1);
       summaries.set(category.id, await getCategorySnapshot(page, category, button));
     }
 
