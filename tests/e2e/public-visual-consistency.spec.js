@@ -58,3 +58,27 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
  await expect(page.locator(".pps-category-empty .pps-category-art-prenda")).toBeVisible({timeout:15000});
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("home category illustrations keep distinct motion and fully respect reduced motion",async({page},testInfo)=>{
+ await page.goto("#inicio",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".public-hub-card")).toHaveCount(3);
+ const normal=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.map(node=>({
+  before:getComputedStyle(node,"::before").animationName,
+  after:getComputedStyle(node,"::after").animationName,
+  children:[...node.querySelectorAll("*")].map(child=>getComputedStyle(child).animationName)
+ })));
+ expect(normal[0].before).toBe("hub-shirt-float");
+ expect(normal[2].before).toBe("hub-orbit");
+ expect(normal[0].before).not.toBe(normal[2].before);
+
+ await page.emulateMedia({reducedMotion:"reduce"});
+ const reduced=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.map(node=>[
+  getComputedStyle(node).animationName,
+  getComputedStyle(node,"::before").animationName,
+  getComputedStyle(node,"::after").animationName,
+  ...[...node.querySelectorAll("*")].map(child=>getComputedStyle(child).animationName)
+ ]).flat());
+ expect(reduced.every(name=>name==="none")).toBe(true);
+ await page.screenshot({path:testInfo.outputPath("home-category-art-reduced-motion.png"),fullPage:true});
+});
