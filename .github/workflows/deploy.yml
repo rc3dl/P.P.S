@@ -83,6 +83,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
+      deployment: false
       url: ${{ steps.deploy.outputs.page_url }}
     permissions:
       contents: read
