@@ -474,17 +474,16 @@ function Home({
       <div className="canyon-layout">
         <div className="canyon-left">
           <div className="canyon-pitch">
-            <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
+            <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ</span>
             <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
-            <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y participa en las decisiones de tu promoción.</p>
+            <p className="rv" style={{ "--d": 220 }}>Conoce las propuestas y decide con tu promoción.</p>
             <div className="canyon-quote rv" style={{ "--d": 400 }}>
               <span className="canyon-quote-mark">27</span>
-              <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
+              <p>Una promoción. Muchas voces. <strong>Una decisión.</strong><small>12° · La Chorrera</small></p>
             </div>
           </div>
           <div className="canyon-footerline rv" style={{ "--d": 520 }}>
-            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span><span>P.P.S. · 2027</span>
-          </div>
+            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span></div>
         </div>
 
         <div className="canyon-auth-card student-profile-card rv" style={{ "--d": 340 }}>
@@ -499,7 +498,7 @@ function Home({
                 <>
                   <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
                   <h2>Accede para<br /><span>participar.</span></h2>
-                  <p className="canyon-card-description">Entra con Google o solicita un código de verificación en tu correo.</p>
+                  <p className="canyon-card-description">Entra con Google o recibe un código en tu correo.</p>
                   <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
                     <GoogleMark /> Acceder con Google
                   </button>

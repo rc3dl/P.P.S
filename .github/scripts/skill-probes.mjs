@@ -81,7 +81,7 @@ const uupm = path.join(skillsRoot,"ui-ux-pro-max");
 execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],{timeout:90000});
 execSkill("ui-ux-pro-max","design-system-search-exploratory","python3",[
   path.join(uupm,"scripts/search.py"),
-  "school student council voting election platform democratic participation",
+  "student election voting platform school student government",
   "--design-system","--project-name","P.P.S. Student Elections","--json",
   "--variance","6","--motion","4","--density","5"
 ],{timeout:120000});

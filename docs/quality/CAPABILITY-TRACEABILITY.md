@@ -160,3 +160,16 @@ Run #324 (`49047938239`, source `3b7002c`) verified the 33-test Chromium suite (
 The original copy-lint input was `dist/index.html`, which contains no rendered React copy (0 words). It is being changed to inspect a Playwright-captured rendered home document instead. The UI/UX Pro Max exploratory query was narrowed to student elections after its first search classified P.P.S. as Citizen Science; no suggested green palette or typography was adopted, preserving the established blue/gold identity.
 
 Run #325 exposed a file-path mapping error between the new SQL ACL contract and this traceability document. Both files are being restored to their intended paths. The public-table ACL migration remains source-only and unapplied; no Supabase project or database was accessed.
+
+
+## Iteración #326 — ejecución completa y revisión visual
+
+- Commit auditado: `f7c1131e0d7a17bcd30be95199da8aa86675e3c8`.
+- Workflow #326: `49048508212`, resultado global `success`; siete unidades verificadas.
+- E2E de aplicación: 34 pasadas, 0 fallidas, 0 flaky, 0 omitidas.
+- `webapp-testing`: cinco viewports, reduced-motion, skip-link, overflow y errores JS: todo pasó.
+- `copy-lint` ahora inspecciona el DOM React renderizado: 197 palabras, cero hallazgos.
+- Candidato Pages: `candidate_eligible=true`; ZIP, manifiesto y digest verificados. Simulación de gate aprobada con ocho casos negativos. No hubo despliegue ni publicación.
+- La revisión visual encontró un único ajuste de contenido real: 92 palabras en el hero. Se acortó el texto redundante sin alterar identidad, institución, grado, ubicación ni propósito.
+- Los avisos restantes de `design-taste-frontend` y `impeccable` se clasificaron: reglas de altura de sección y una-sección-por-pantalla no corresponden a este landing; el tamaño de títulos refleja jerarquía card/sección; los verbos españoles no son reconocidos por el linter inglés; las alertas de franjas/grilla corresponden a selectores legacy o a la tarjeta de acceso. No se ocultaron ni se desactivaron las comprobaciones.
+- Pendientes externos: no se confirmó un proyecto Supabase Preview; las variables Supabase de CI permanecen vacías. La migración ACL sigue sin aplicar. La rama `main` no tiene protección confirmada (el endpoint de protección no está autorizado para lectura y no se encontraron rulesets).

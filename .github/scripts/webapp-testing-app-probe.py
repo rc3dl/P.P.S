@@ -46,6 +46,13 @@ with sync_playwright() as playwright:
             )
           );
         }""", timeout=10000)
+        # CSS animation delays can leave not-yet-started reveal animations idle.
+        # Wait through the longest hero/card delay so captures reflect the settled UI.
+        page.wait_for_timeout(1450)
+        if viewport["width"] > 560:
+            page.locator(".canyon-quote").wait_for(state="visible", timeout=5000)
+        if viewport["width"] >= 700:
+            page.locator(".canyon-footerline").wait_for(state="visible", timeout=5000)
         if page.locator(".public-hub-card").count() != 3:
             raise AssertionError(f"{viewport['name']}: expected the three public voting categories")
 
@@ -63,7 +70,9 @@ with sync_playwright() as playwright:
             heroTitle: bounds('.canyon-pitch h1'),
             accessCard: bounds('.canyon-auth-card'),
             accessAction: bounds('.canyon-auth-card .canyon-email-submit'),
-            publicCards: document.querySelectorAll('.public-hub-card').length
+            publicCards: document.querySelectorAll('.public-hub-card').length,
+            heroQuote: bounds('.canyon-quote'),
+            heroFooterline: bounds('.canyon-footerline')
           };
         }""")
         if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
