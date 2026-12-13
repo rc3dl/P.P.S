@@ -166,7 +166,11 @@ El script de preflight consulta estas configuraciones por API y aborta si falta 
 - La navegación local en navegador Chromium fuera de Actions fue bloqueada por el entorno con `ERR_BLOCKED_BY_ADMINISTRATOR`; no se ha usado ese fallo como prueba de la aplicación. Las capturas y pruebas Playwright de CI sí se inspeccionan, y se añadirá una regresión visual para la separación de acciones.
 - La configuración real del sitio Pages y del Environment permanece **no confirmada** hasta que el preflight pueda consultarla en una ejecución de Actions.
 
-### Candidato vigente y candidato final
+### Historial de candidatos revisados
 
-El run #361 corresponde a `b1a151e315c75e0724806cc1c78317487ae9ce09`, candidato `pps-pages-candidate-361`, ID `16654091707`, digest `sha256:cce37ebac6426b72db3fef78964d6efd7b0a9e2178fe5b6d52d2d573cb47c2e1`. Su review packet es ID `16654013430`, digest `sha256:f8fafe1e2d842579ef64e39d79089e313104f2b461693273f16501789422c205`. ZIP y manifiesto schema 2 fueron contrastados con estos metadatos. **Este candidato antecede a la corrección visual y no debe desplegarse.** El candidato final será el generado por la auditoría completa sobre el nuevo SHA de `main`, después de la corrección y del ciclo de pruebas.
+El run #361 corresponde a `b1a151e315c75e0724806cc1c78317487ae9ce09`, candidato `pps-pages-candidate-361`, ID `16654091707`, digest `sha256:cce37ebac6426b72db3fef78964d6efd7b0a9e2178fe5b6d52d2d573cb47c2e1`. Ese candidato precede a la corrección del perfil Estudiante y no es elegible para publicación.
+
+El run #362 corresponde a `9ff72fca6179cfbe5c08ac32b745cf618c63e1d0`, candidato `pps-pages-candidate-362`, ID `16654527184`, digest `sha256:d94fbccf14741cc2a649766a0b6229db080deae896f96ede0bc448a949f2ad42`; manifiesto SHA-256 `56ce8d2e7a0b0cc116bfc690057b6c65f72a3ffece78729c812463e1625e966e`. El paquete GPT-6 de revisión #362 es ID `16654672089`, digest `sha256:5891588d570ef3629e7407ae901892ac3613978b7c9013c1071c2dd83bd44174`. Ambos ZIP se descargaron y sus inventarios/hashes se verificaron. Este candidato contiene la corrección visual, pero **no se desplegará desde este estado** porque la documentación de preparación y la plantilla de revisión se están corrigiendo ahora; se generará una auditoría completa nueva sobre el SHA resultante de `main` antes de seleccionar el artefacto final.
+
+La revisión visual/funcional detallada y los hallazgos pendientes se registran en `docs/deployment/GPT6-DEPLOYMENT-READINESS-REVIEW.md`.
 

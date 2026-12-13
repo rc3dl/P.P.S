@@ -120,7 +120,10 @@ function markdown(index,summary,identity,runUrl,collectionError){
  if(index.gate_simulation?.errors)add("- Gate simulation blocker: "+md(index.gate_simulation.errors));
  add("- GPT-6 approval is still a separate owner-reviewed operation; this packet does not publish or create an approval.");
  add("- Issue #1 was not written by the audit finalizer.");
- add("- deploy.yml remains a fail-closed disabled interlock.");
+ add("- deploy.yml is a manual-only, candidate-gated workflow: read-only preflight, serialized production concurrency, a separate github-pages Environment review, a second preflight after approval, and Pages write permissions confined to the publish job.");
+ add("- This audit does not approve the production Environment, trigger deploy-pages, create a deployment record, or publish the candidate.");
+ add("- The preflight independently requires GitHub Pages source build_type=workflow, the canonical project URL, a required reviewer, disabled administrator bypass, and an allowlist containing only main. These repository settings are checked at deployment time; this audit does not assert that they are already configured.");
+ add("- GitHub Pages settings and production Environment configuration remain external prerequisites; this audit does not alter them.");
  add("- GitHub Pages settings, production deployment, environments, Supabase and app logic are outside this workflow change.");
  add("");
  add("## 8. GPT-6 review checklist");
