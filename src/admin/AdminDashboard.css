@@ -957,8 +957,8 @@
 .pps-vote-comment{
   margin:0;
   padding:9px 10px;
-  border-left:2px solid #E4C44E;
-  border-radius:0 7px 7px 0;
+  border:1px solid rgba(228,196,78,.48);
+  border-radius:8px;
   background:#FBFAF5;
   color:#52617F;
   font-size:10px;

@@ -219,3 +219,13 @@ The next graph iteration adds observed route implementation edges and explicit s
 - Se añadió `tests/e2e/visual-module-coverage.spec.js` para capturar los seis módulos administrativos Owner y las pantallas de perfil, edición de perfil, votaciones y resultados del estudiante en 320, 390, 768, 1024 y 1440 px.
 - La ejecución #332 (`49052839280`) falló antes de entrar al panel: los contextos creados con `browser.newPage` no heredan el `baseURL` del fixture `page`, por lo que `goto("#admin")` permanecía en `about:blank`. Es un defecto del test nuevo, no evidencia de un defecto del producto. Se corrigen todas las navegaciones para usar la URL de preview absoluta.
 - El resto de unidades de #332 (seguridad, integridad de Skills, KGE y Graph Explorer) pasaron; candidate-validation quedó bloqueado por el fallo de app-quality. La suite visual de módulos aún no produjo capturas válidas; no se contabiliza como cobertura completada hasta que pase.
+
+
+## Iteración #334 — correcciones de consistencia visual y hallazgos Impeccable
+
+- Se retiraron reglas de pseudo-elementos de acento lateral obsoletas o ya ocultas: `.login-modal:before`, `.hero-access-card:before`, las franjas de módulos administrativos y la franja de tarjeta Owner. La línea horizontal de acento superior de la tarjeta Canyon se conserva deliberadamente: no es una barra lateral y funciona como detalle de identidad.
+- Los avisos `.setup-note` y comentarios de revisión `.pps-vote-comment` pasan de una barra lateral a un borde completo, manteniendo su contraste y jerarquía.
+- El contenedor `.public-hub-results` elimina 2px de padding lateral que causaban una desviación real de alineación. El icono de verificación de `.canyon-terms` se posiciona en el borde del bloque para centrar el texto sobre el eje real del contenedor.
+- Se conserva el fondo de cuadrícula tenue del hero: es una textura exclusiva de la portada, de baja intensidad y alineada con la identidad de campaña; no es una cuadrícula aplicada a módulos de datos.
+- La revisión de Taste clasifica como falsos positivos estructurales sus reglas SR-2/SR-4/SR-5/SR-6/SR-8: exigen secciones de 1–2 pantallas, una sola sección visible por viewport, un único `.wrap` y columnas top-aligned. P.P.S es una landing compacta con hero split centrado y shell propio; forzar esas reglas rompería el diseño y la jerarquía semántica. Se mantiene como mejora aplicable la alineación del bloque de resultados y del texto de verificación.
+- Los avisos de botones por verbo inicial son una limitación de heurística inglesa ante los infinitivos de CTA habituales en español (`Acceder con Google`, `Enviar código de acceso`); no se altera el copy natural sin evidencia de confusión.
