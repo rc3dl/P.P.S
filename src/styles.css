@@ -4694,3 +4694,30 @@ html:focus-within{scroll-behavior:auto!important}
   }
   .pps-welcome-loader{transition-duration:.01ms}
 }
+
+@media(min-width:761px) and (max-width:900px){
+  .canyon-layout{grid-template-columns:minmax(0,1fr) minmax(360px,380px);gap:clamp(20px,3vw,28px)}
+  .canyon-auth-card{max-width:360px;justify-self:end}
+}
+
+@media(max-width:760px){
+  .canyon-left{min-height:0}
+  .canyon-hero{padding-top:10px;padding-bottom:18px}
+  .canyon-pitch{margin:0;padding:12px 0 8px}
+  .canyon-pitch h1{margin-top:9px;font-size:clamp(34px,8.4vw,48px);line-height:.97}
+  .canyon-pitch>p{margin-top:8px;font-size:12px;line-height:1.45;max-width:56ch}
+  .canyon-quote,.canyon-footerline{display:none}
+  .canyon-auth-card{padding:16px 15px;border-radius:18px}
+  .canyon-auth-card h2{font-size:24px;line-height:1.06}
+  .canyon-card-kicker{margin-bottom:7px;font-size:8px}
+  .canyon-card-description{margin-top:7px;font-size:11px;line-height:1.45}
+  .canyon-google{margin-top:12px}
+  .canyon-divider{margin:11px 0;font-size:8px}
+  .canyon-auth-card form{gap:7px}
+  .canyon-auth-card label{margin-bottom:5px;font-size:11px}
+  .canyon-auth-card input{min-height:44px;padding:10px 12px}
+  .canyon-google,.canyon-email-submit{min-height:44px;font-size:12px}
+  .canyon-terms{margin-top:7px;font-size:9px;line-height:1.4}
+  .canyon-top-nav button,.canyon-admin-link{min-height:44px}
+  .public-page-nav button{min-height:44px}
+}
