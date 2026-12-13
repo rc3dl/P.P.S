@@ -637,7 +637,7 @@ function App() {
         )}
       </main>
       {page === "inicio" && <HomeFooter onNavigate={navigate} />}
-      <div className={`pps-welcome-loader ${showWelcome ? "is-visible" : "is-hidden"}`} aria-hidden={!showWelcome} role="status" aria-label="Bienvenida a la Promoción 2027">
+      <div className={`pps-welcome-loader ${showWelcome ? "is-visible" : "is-hidden"}`} aria-hidden={!showWelcome} role="group" aria-label="Bienvenida a la Promoción 2027">
         <div className="pps-welcome-orbit pps-welcome-orbit-one" />
         <div className="pps-welcome-orbit pps-welcome-orbit-two" />
         <div className="pps-welcome-emblem-wrap">
