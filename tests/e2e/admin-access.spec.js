@@ -108,3 +108,50 @@ test("student session cannot enter the administration dashboard",async({page})=>
  await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("participant directory stays a compact, keyboard-scrollable table on narrow phones",async({page})=>{
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{
+   participants:[participant],proposals:[proposal,expiredProposal],
+   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},{id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}],
+   votes:[],tallies:[],invites:[],
+   roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
+  }
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ await nav.getByRole("button",{name:"Participantes"}).click();
+ await expect(page.getByText(participant.email)).toBeVisible({timeout:10000});
+
+ for(const width of [320,360,390,430,560]){
+  await page.setViewportSize({width,height:844});
+  const region=page.getByRole("region",{name:/Directorio de participantes/});
+  await expect(region).toBeVisible();
+  const metrics=await region.evaluate((element)=>{
+   const table=element.querySelector(".pps-participants-table");
+   const row=table?.querySelector("tbody tr:not(:has([colspan]))");
+   return {
+    viewport:window.innerWidth,
+    documentWidth:document.documentElement.scrollWidth,
+    regionWidth:element.clientWidth,
+    tableWidth:table?.scrollWidth??0,
+    headerDisplay:table?getComputedStyle(table.tHead).display:"",
+    rowDisplay:row?getComputedStyle(row).display:"",
+    rowHeight:row?.getBoundingClientRect().height??0,
+    tabIndex:element.getAttribute("tabindex")
+   };
+  });
+  expect(metrics.documentWidth,"page overflow at "+width+"px: "+JSON.stringify(metrics)).toBeLessThanOrEqual(width);
+  expect(metrics.headerDisplay).not.toBe("none");
+  expect(metrics.rowDisplay).toBe("table-row");
+  expect(metrics.tableWidth).toBeGreaterThan(metrics.regionWidth);
+  expect(metrics.rowHeight,"participant row became a tall card at "+width+"px").toBeLessThan(100);
+  expect(metrics.tabIndex).toBe("0");
+ }
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
