@@ -4936,3 +4936,13 @@ html:focus-within{scroll-behavior:auto!important}
     animation:none!important;
   }
 }
+
+/* At phone widths, both public heroes use the same title scale and inset. */
+@media(max-width:480px){
+  .pps-public-page-hero h1{
+    font-size:clamp(28px,8.2vw,34px);
+  }
+  .pps-public-page-hero.pps-results-hero{
+    padding:24px 20px;
+  }
+}
