@@ -49,7 +49,7 @@ test("owner dashboard loads synthetic data and keeps the edit modal keyboard-saf
  await nav.getByRole("button",{name:"Propuestas"}).click();
  await expect(page.getByText("Vencida · pendiente de cierre")).toBeVisible();
  await expect(page.getByText("El plazo de votación terminó. No se admiten nuevos votos; Owner debe cerrar el proceso para finalizar su estado.")).toBeVisible();
- await expect(page.getByRole("button",{name:"Cerrar votación"})).toBeVisible();
+ await expect(page.locator(".pps-proposal-row").filter({hasText:"Fixture · propuesta vencida"}).getByRole("button",{name:"Cerrar votación"})).toBeVisible();
 
  await nav.getByRole("button",{name:"Votaciones y resultados"}).click();
  await expect(page.getByText(/VENCIDA · PENDIENTE DE CIERRE/)).toBeVisible();
