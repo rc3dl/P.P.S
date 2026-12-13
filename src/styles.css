@@ -649,7 +649,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   isolation:isolate;
   overflow:hidden;
   border:1px solid rgba(255,230,111,.72);
-  border-top:5px solid #F3C928;
   background:linear-gradient(146deg,#FFFDF0 0%,#FFFBE1 52%,#FFF 100%);
   box-shadow:0 38px 110px rgba(5,13,61,.45),0 0 0 1px rgba(255,255,255,.22),0 0 54px rgba(255,221,63,.11);
   transform:translateY(var(--lift-y,0px));
