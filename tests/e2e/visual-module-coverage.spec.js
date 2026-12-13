@@ -102,6 +102,34 @@ async function settle(page){
   await page.locator(".pps-welcome-loader.is-hidden").waitFor({state:"attached",timeout:3500}).catch(()=>{});
   await page.waitForTimeout(120);
 }
+
+async function assertAdminTabletLayout(page, viewport) {
+  if (viewport.width < 761 || viewport.width > 900) return;
+  const layout = await page.locator(".pps-admin-shell").evaluate(shell => {
+    const sidebar = shell.querySelector(".pps-admin-sidebar").getBoundingClientRect();
+    const main = shell.querySelector(".pps-admin-main").getBoundingClientRect();
+    const nav = shell.querySelector(".pps-admin-nav");
+    const navStyle = getComputedStyle(nav);
+    return {
+      display: getComputedStyle(shell).display,
+      sidebarWidth: sidebar.width,
+      sidebarBottom: sidebar.bottom,
+      mainTop: main.top,
+      mainLeft: main.left,
+      navDisplay: navStyle.display,
+      navColumns: navStyle.display === "grid" ? navStyle.gridTemplateColumns.split(" ").length : 0,
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+    };
+  });
+  expect(layout.display, "Tablet admin shell must use stacked top navigation").toBe("block");
+  expect(Math.abs(layout.sidebarWidth - layout.viewportWidth), "Tablet navigation must span the available width").toBeLessThanOrEqual(1);
+  expect(layout.mainTop, "Content must begin below the full-width navigation").toBeGreaterThanOrEqual(layout.sidebarBottom - 1);
+  expect(layout.mainLeft, "Content must align with the left page edge").toBeLessThanOrEqual(1);
+  expect(layout.navDisplay).toBe("grid");
+  expect(layout.navColumns, "Tablet navigation must expose three columns").toBe(3);
+  expect(layout.documentWidth, "Tablet administration must not overflow horizontally").toBeLessThanOrEqual(layout.viewportWidth + 1);
+}
 async function capture(page,name,viewport){
   const metrics=await page.evaluate(()=>({
     viewport:document.documentElement.clientWidth,
@@ -139,6 +167,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
+      await assertAdminTabletLayout(page,viewport);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
       for(const module of modules){
@@ -170,6 +199,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
+      await assertAdminTabletLayout(page,viewport);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
       await expect(nav.locator('button[title="Invitaciones del equipo"]')).toHaveCount(0);
@@ -206,6 +236,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
+      await assertAdminTabletLayout(page,viewport);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
       await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
