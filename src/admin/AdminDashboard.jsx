@@ -274,6 +274,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [participantLoading, setParticipantLoading] = useState(true);
   const [participantError, setParticipantError] = useState("");
   const participantRequestId = useRef(0);
+  const refreshRequestId = useRef(0);
   const [participantFilter, setParticipantFilter] = useState("all");
   const [participantGroupFilter, setParticipantGroupFilter] = useState("all");
   const [proposalFilter, setProposalFilter] = useState("all");
@@ -410,6 +411,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     void loadParticipantsPage();
   }, [authRole, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
   const refreshAll = async (silent = false) => {
+    const requestId = ++refreshRequestId.current;
     if (!silent) setLoading(true);
     const loadProposals = async () => {
       const modern = await supabase.from("voting_proposals")
@@ -431,6 +433,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       supabase.from("voting_options").select("id, proposal_id, label, description, sort_order").order("sort_order", { ascending: true }),
     ]);
 
+    if (requestId !== refreshRequestId.current) return;
     const [proposalsResult, optionsResult] = baseQueries;
     const errors = [proposalsResult.error, optionsResult.error].filter(Boolean);
 
@@ -479,6 +482,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       }
     }
 
+    if (requestId !== refreshRequestId.current) return;
     setData((previous) => ({
       ...previous,
       relatedParticipants: relatedParticipantRows,
@@ -493,7 +497,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const firstError = errors.find(Boolean);
     setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
-    if (!silent) setLoading(false);
+    if (requestId === refreshRequestId.current && !silent) setLoading(false);
   };
 
   useEffect(() => {
@@ -505,20 +509,32 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
   const approvedVotes = useMemo(() => data.votes.filter((vote) => vote.status === "approved"), [data.votes]);
   const pendingVotes = useMemo(() => data.votes.filter((vote) => vote.status === "pending"), [data.votes]);
+  const proposalById = useMemo(() => new Map(data.proposals.map((proposal) => [proposal.id, proposal])), [data.proposals]);
+  const participantByUserId = useMemo(() => new Map(data.relatedParticipants.filter((row) => row.user_id).map((row) => [row.user_id, row])), [data.relatedParticipants]);
+  const approvedCountByProposal = useMemo(() => {
+    const counts = new Map();
+    for (const vote of approvedVotes) counts.set(vote.proposal_id, (counts.get(vote.proposal_id) || 0) + 1);
+    return counts;
+  }, [approvedVotes]);
   const metrics = useMemo(() => {
     if (isOwner) return approvedVotes.map((vote) => ({ ...vote, quantity: 1 }));
     return data.publishedTallies.map((row) => ({ ...row, quantity: Number(row.vote_count || 0) }));
   }, [approvedVotes, data.publishedTallies, isOwner]);
   const totalVotes = metrics.reduce((sum, row) => sum + row.quantity, 0);
+  const metricCountByProposal = useMemo(() => {
+    const counts = new Map();
+    for (const row of metrics) counts.set(row.proposal_id, (counts.get(row.proposal_id) || 0) + row.quantity);
+    return counts;
+  }, [metrics]);
   const proposalVoteStats = useMemo(() => data.proposals
     .filter((proposal) => isOwner || proposal.results_published)
     .map((proposal) => ({
       id: proposal.id,
       label: proposal.title,
-      value: metrics.filter((row) => row.proposal_id === proposal.id).reduce((sum, row) => sum + row.quantity, 0),
+      value: metricCountByProposal.get(proposal.id) || 0,
     }))
     .sort((a, b) => b.value - a.value)
-    .slice(0, 6), [data.proposals, metrics, isOwner]);
+    .slice(0, 6), [data.proposals, metricCountByProposal, isOwner]);
   const groupStats = participantGroupCounts;
   const activeParticipantUserIdSet = useMemo(() => new Set(participantActiveUserIds), [participantActiveUserIds]);
   const votedUsers = useMemo(
@@ -527,19 +543,24 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   );
   const participationRate = participantActiveCount ? Math.round((votedUsers / participantActiveCount) * 100) : 0;
   const weeklyVoteStats = useMemo(() => {
-    const days = [];
+    const byDay = new Map();
     const today = new Date();
+    const keyOf = (date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const dates = [];
     for (let offset = 6; offset >= 0; offset -= 1) {
       const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-      const dayKey = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-      const value = approvedVotes.filter((vote) => {
-        const voteDate = new Date(vote.created_at);
-        const voteKey = voteDate.getFullYear() + "-" + String(voteDate.getMonth() + 1).padStart(2, "0") + "-" + String(voteDate.getDate()).padStart(2, "0");
-        return voteKey === dayKey;
-      }).length;
-      days.push({ id: dayKey, label: new Intl.DateTimeFormat("es-PA", { weekday: "short", day: "numeric" }).format(date), value });
+      const id = keyOf(date);
+      byDay.set(id, 0);
+      dates.push({ id, label: new Intl.DateTimeFormat("es-PA", { weekday: "short", day: "numeric" }).format(date) });
     }
-    return days;
+    for (const vote of approvedVotes) {
+      const date = new Date(vote.created_at);
+      if (!Number.isNaN(date.getTime())) {
+        const id = keyOf(date);
+        if (byDay.has(id)) byDay.set(id, byDay.get(id) + 1);
+      }
+    }
+    return dates.map((day) => ({ ...day, value: byDay.get(day.id) || 0 }));
   }, [approvedVotes]);
   const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
   const selectedProposalChart = selectedProposal ? [{
@@ -552,7 +573,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     (proposalFilter === "all" || row.status === proposalFilter) &&
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
   );
-  const roleByUser = new Map(data.roles.map((row) => [row.user_id, row]));
+  const roleByUser = useMemo(() => new Map(data.roles.map((row) => [row.user_id, row])), [data.roles]);
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
   const exportParticipants = async () => {
@@ -631,7 +652,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const exportResults = () => {
     if (!isOwner) return;
     const rows = data.proposals.map((proposal) => {
-      const total = data.votes.filter((vote) => vote.proposal_id === proposal.id && vote.status === "approved").length;
+      const total = approvedCountByProposal.get(proposal.id) || 0;
       return [
         proposal.category || "libre",
         proposal.title,
@@ -843,7 +864,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("error", error?.message || "No se pudo crear la propuesta.");
     } finally {
       setBusy(false);
-      refreshAll(true); void loadParticipantsPage({ silent: true });
+      refreshAll(true);
     }
   };
 
@@ -918,7 +939,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           : "Propuesta actualizada.",
       );
       setProposalEditor(null);
-      refreshAll(true); void loadParticipantsPage({ silent: true });
+      refreshAll(true);
     } catch (error) {
       let cleanupMessage = "";
       if (uploadedImage?.path && !proposalUpdated) {
@@ -955,7 +976,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); }
   };
   const submitProposalForReview = async (proposal) => {
     if (!(isOwner || proposal.created_by === authUser.id) ||
@@ -967,7 +988,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (error) notify("error", error.message);
     else {
       notify("success", "Propuesta enviada a revisión. El Owner debe aprobarla antes de abrirla.");
-      refreshAll(true); void loadParticipantsPage({ silent: true });
+      refreshAll(true);
     }
   };
 
@@ -995,7 +1016,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("success", decision === "approved" ? "Propuesta aprobada. Owner puede abrirla cuando esté lista." :
         decision === "rejected" ? "Propuesta rechazada. El motivo quedó registrado." :
         "Propuesta devuelta para cambios. El autor puede editarla y enviarla de nuevo.");
-      refreshAll(true); void loadParticipantsPage({ silent: true });
+      refreshAll(true);
     }
   };
 
@@ -1011,7 +1032,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("voting_proposals").update({ results_published: next }).eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
   };
   const deleteProposal = async (proposal) => {
     if (!isOwner || proposal.status !== "draft") return;
@@ -1022,7 +1043,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Borrador eliminado."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { notify("success", "Borrador eliminado."); refreshAll(true); }
   };
 
   const reviewVote = async (vote, decision) => {
@@ -1038,7 +1059,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("success", decision === "approved"
         ? "Voto aprobado. Ya forma parte del recuento oficial."
         : "Voto rechazado. No se incluirá en los resultados.");
-      refreshAll(true); void loadParticipantsPage({ silent: true });
+      refreshAll(true);
     }
   };
 
@@ -1057,7 +1078,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
   };
   const changeMemberRole = async (invite, nextRole) => {
     if (!isOwner || !invite.claimed_by) return;
@@ -1083,7 +1104,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (inviteError) notify("error", inviteError.message);
       else notify("success", "Permiso actualizado.");
     }
-    refreshAll(true); void loadParticipantsPage({ silent: true });
+    refreshAll(true);
   };
   const deleteInvite = async (invite) => {
     if (!isOwner || invite.claimed_at) return;
@@ -1092,7 +1113,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("admin_invites").delete().eq("id", invite.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Invitación cancelada."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { notify("success", "Invitación cancelada."); refreshAll(true); }
   };
 
   const deleteVote = async (vote) => {
@@ -1101,7 +1122,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("votes").delete().eq("id", vote.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
+    else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); }
   };
 
   const changeTab = (tab) => {
@@ -1482,8 +1503,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <thead><tr><th>Estudiante</th><th>Propuesta</th><th>Comentario</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>
                 {visibleVotes.map((vote) => {
-                  const participant = data.relatedParticipants.find((row) => row.user_id === vote.user_id);
-                  const proposal = data.proposals.find((row) => row.id === vote.proposal_id);
+                  const participant = participantByUserId.get(vote.user_id);
+                  const proposal = proposalById.get(vote.proposal_id);
                   const categoryLabel = proposal?.category === "prenda" ? "Prenda" : proposal?.category === "nombre" ? "Nombre" : "Ideas libres";
                   const stateLabel = vote.status === "approved" ? "Aprobado" : vote.status === "rejected" ? "Rechazado" : "Pendiente";
                   const stateClass = vote.status === "approved" ? "is-active" : vote.status === "rejected" ? "is-muted" : "is-pending";

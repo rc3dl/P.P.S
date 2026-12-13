@@ -4984,3 +4984,15 @@ html:focus-within{scroll-behavior:auto!important}
 @media(max-width:760px){
   .public-results-page{padding-top:20px!important;}
 }
+
+
+/* Route-level loading state: the administrative workspace is downloaded on demand. */
+.admin-dashboard-loading {
+  min-height: min(70vh, 620px);
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: var(--ink, #17233f);
+  font-weight: 650;
+  text-align: center;
+}

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
-import AdminDashboard from "./admin/AdminDashboard.jsx";
+const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
+import { buildPublishedResults } from "./lib/voting-utils.js";
 
 export { ROLE_PERMISSIONS };
 
@@ -390,6 +391,8 @@ function App() {
   const [participant, setParticipant] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
+  const accountRefreshGeneration = useRef(0);
+  const inviteClaimPromises = useRef(new Map());
   const [showWelcome, setShowWelcome] = useState(() => {
     try { return window.sessionStorage.getItem("pps-welcome-seen-v1") !== "1"; }
     catch { return true; }
@@ -403,20 +406,48 @@ function App() {
     return () => window.clearTimeout(timeout);
   }, [showWelcome]);
 
-  const refreshAccount = async (user) => {
+  const refreshAccount = async (user, { claimInvite = false } = {}) => {
     if (!supabase || !user) return;
+    const requestGeneration = ++accountRefreshGeneration.current;
+
+    // Claim invitations only when a session is established, not on every tab focus.
+    // Concurrent initial-session/sign-in notifications share the same in-flight RPC.
+    if (claimInvite) {
+      let claimPromise = inviteClaimPromises.current.get(user.id);
+      if (!claimPromise) {
+        claimPromise = supabase.rpc("claim_admin_invite");
+        inviteClaimPromises.current.set(user.id, claimPromise);
+      }
+      try {
+        await claimPromise;
+      } catch {
+        if (inviteClaimPromises.current.get(user.id) === claimPromise) {
+          inviteClaimPromises.current.delete(user.id);
+        }
+      }
+    }
+
     try {
-      await supabase.rpc("claim_admin_invite");
       const [roleResult, participantResult] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
         supabase.from("participants")
           .select("id, first_name, second_name, last_name, second_last_name, group_name, is_active")
           .eq("user_id", user.id).maybeSingle(),
       ]);
+      if (requestGeneration !== accountRefreshGeneration.current) return;
+      if (roleResult.error || participantResult.error) {
+        setAuthRole(null);
+        setParticipant(null);
+        setAuthError("No se pudo verificar el estado y los permisos de esta cuenta.");
+        return;
+      }
       setAuthRole(roleResult.data?.role ?? null);
       setParticipant(participantResult.data ?? null);
-      if (roleResult.error) setAuthError("No se pudo verificar el rol de esta cuenta.");
+      setAuthError("");
     } catch {
+      if (requestGeneration !== accountRefreshGeneration.current) return;
+      setAuthRole(null);
+      setParticipant(null);
       setAuthError("No se pudo consultar el estado de tu cuenta. Inténtalo nuevamente.");
     }
   };
@@ -439,7 +470,7 @@ function App() {
         return;
       }
       setAuthReady(false);
-      await refreshAccount(user);
+      await refreshAccount(user, { claimInvite: true });
       if (active) setAuthReady(true);
     };
 
@@ -449,17 +480,20 @@ function App() {
       hydrate(data?.session);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setAuthUser(session?.user ?? null);
       if (!session?.user) {
+        accountRefreshGeneration.current += 1;
+        inviteClaimPromises.current.clear();
         setAuthRole(null);
         setParticipant(null);
         setAuthReady(true);
         return;
       }
       setAuthReady(false);
+      const claimInvite = event === "SIGNED_IN" || event === "INITIAL_SESSION";
       window.setTimeout(() => {
-        if (active) refreshAccount(session.user).finally(() => {
+        if (active) refreshAccount(session.user, { claimInvite }).finally(() => {
           if (active) setAuthReady(true);
         });
       }, 0);
@@ -1545,20 +1579,14 @@ function ResultsPage({ onNavigate, selectedCategory }) {
         return;
       }
 
-      const nextResults = (proposals ?? []).map((proposal) => {
-        const options = (optionsResult.data ?? []).filter((option) => option.proposal_id === proposal.id);
-        const tallies = talliesResult.data ?? [];
-        const rows = options.map((option) => ({
-          ...option,
-          votes: Number(tallies.find((tally) => tally.option_id === option.id)?.vote_count ?? 0),
-        }));
-        const totalVotes = rows.reduce((sum, option) => sum + option.votes, 0);
-        return {
-          ...proposal,
-          category: PROPOSAL_CATEGORIES.some((category) => category.id === proposal.category) ? proposal.category : "libre",
-          totalVotes,
-        };
-      });
+      const nextResults = buildPublishedResults(
+        proposals ?? [],
+        optionsResult.data ?? [],
+        talliesResult.data ?? [],
+      ).map((proposal) => ({
+        ...proposal,
+        category: PROPOSAL_CATEGORIES.some((category) => category.id === proposal.category) ? proposal.category : "libre",
+      }));
 
       if (active) {
         setResults(nextResults);
@@ -1710,7 +1738,11 @@ function AdminPage({
   };
 
   if (authorized && authReady) {
-    return <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>;
+    return (
+      <Suspense fallback={<div className="admin-dashboard-loading" role="status" aria-live="polite">Cargando el panel administrativo…</div>}>
+        <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>
+      </Suspense>
+    );
   }
 
   return (
