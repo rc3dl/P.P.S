@@ -4921,4 +4921,9 @@ html:focus-within{scroll-behavior:auto!important}
     transition:none!important;
     transform:none!important;
   }
+  .pps-category-art,
+  .pps-category-art *{
+    animation:none!important;
+    transition:none!important;
+  }
 }
