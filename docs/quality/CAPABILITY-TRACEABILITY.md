@@ -173,3 +173,13 @@ Run #325 exposed a file-path mapping error between the new SQL ACL contract and 
 - La revisión visual encontró un único ajuste de contenido real: 92 palabras en el hero. Se acortó el texto redundante sin alterar identidad, institución, grado, ubicación ni propósito.
 - Los avisos restantes de `design-taste-frontend` y `impeccable` se clasificaron: reglas de altura de sección y una-sección-por-pantalla no corresponden a este landing; el tamaño de títulos refleja jerarquía card/sección; los verbos españoles no son reconocidos por el linter inglés; las alertas de franjas/grilla corresponden a selectores legacy o a la tarjeta de acceso. No se ocultaron ni se desactivaron las comprobaciones.
 - Pendientes externos: no se confirmó un proyecto Supabase Preview; las variables Supabase de CI permanecen vacías. La migración ACL sigue sin aplicar. La rama `main` no tiene protección confirmada (el endpoint de protección no está autorizado para lectura y no se encontraron rulesets).
+
+
+## Iteración #327 — refinamiento de copy y verificación visual
+
+- Commit: `159ab0d594ab156d2d93531bd22076fa4f14d2b1`.
+- E2E: 34/34 pasadas; KGE core, Graph Explorer y contratos de seguridad pasaron.
+- `copy-lint` inspeccionó el DOM React renderizado: 182 palabras, cero hallazgos. El aviso de longitud del hero desapareció tras reducir texto redundante.
+- UI/UX Pro Max clasificó el producto como Government/Public Service y recomendó Accessible & Ethical. Se conservó la identidad P.P.S. azul/dorada; no se importó su paleta genérica.
+- El verificador real volvió a fallar por una aserción demasiado amplia: `.canyon-footerline` se oculta deliberadamente en el breakpoint tablet de 768px. La cita del hero sí se mostró; se ajusta la aserción para exigir el footerline solo desde 900px. No es un defecto de la interfaz.
+- El resto de avisos de ritmo/altura siguen clasificados como heurísticas incompatibles con una landing compacta; no se aumentará artificialmente el alto de secciones para silenciar el linter.

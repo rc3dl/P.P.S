@@ -51,7 +51,7 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(1450)
         if viewport["width"] > 560:
             page.locator(".canyon-quote").wait_for(state="visible", timeout=5000)
-        if viewport["width"] >= 700:
+        if viewport["width"] >= 900:
             page.locator(".canyon-footerline").wait_for(state="visible", timeout=5000)
         if page.locator(".public-hub-card").count() != 3:
             raise AssertionError(f"{viewport['name']}: expected the three public voting categories")
