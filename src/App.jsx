@@ -390,6 +390,18 @@ function App() {
   const [participant, setParticipant] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return window.sessionStorage.getItem("pps-welcome-seen-v1") !== "1"; }
+    catch { return true; }
+  });
+
+  useEffect(() => {
+    if (!showWelcome) return undefined;
+    try { window.sessionStorage.setItem("pps-welcome-seen-v1", "1"); } catch {}
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const timeout = window.setTimeout(() => setShowWelcome(false), reduced ? 260 : 1040);
+    return () => window.clearTimeout(timeout);
+  }, [showWelcome]);
 
   const refreshAccount = async (user) => {
     if (!supabase || !user) return;
@@ -479,7 +491,7 @@ function App() {
       const [requested, category] = window.location.hash.slice(1).split("/");
       const nextPage = validPages.has(requested) ? requested : "inicio";
       setPage(nextPage);
-      setSelectedCategory(nextPage === "votaciones" && ["prenda", "nombre", "libre"].includes(category) ? category : "");
+      setSelectedCategory(["votaciones", "resultados"].includes(nextPage) && ["prenda", "nombre", "libre"].includes(category) ? category : "");
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
@@ -488,7 +500,7 @@ function App() {
 
   const navigate = (target, category = "") => {
     if (!validPages.has(target)) return;
-    const nextCategory = target === "votaciones" && ["prenda", "nombre", "libre"].includes(category) ? category : "";
+    const nextCategory = ["votaciones", "resultados"].includes(target) && ["prenda", "nombre", "libre"].includes(category) ? category : "";
     const nextHash = nextCategory ? `${target}/${nextCategory}` : target;
     if (window.location.hash.slice(1) === nextHash) {
       setPage(target);
@@ -607,7 +619,7 @@ function App() {
           />
         )}
         {page === "votaciones" && <VotingPage onStudentLogin={openStudentLogin} authUser={authUser} authRole={authRole} authReady={authReady} participant={participant} selectedCategory={selectedCategory} onNavigate={navigate} />}
-        {page === "resultados" && <ResultsPage onNavigate={navigate} />}
+        {page === "resultados" && <ResultsPage onNavigate={navigate} selectedCategory={selectedCategory} />}
         {page === "admin" && (
           <AdminPage
             onNavigate={navigate}
@@ -625,6 +637,16 @@ function App() {
         )}
       </main>
       {page === "inicio" && <HomeFooter onNavigate={navigate} />}
+      <div className={`pps-welcome-loader ${showWelcome ? "is-visible" : "is-hidden"}`} aria-hidden={!showWelcome} role="status" aria-label="Bienvenida a la Promoción 2027">
+        <div className="pps-welcome-orbit pps-welcome-orbit-one" />
+        <div className="pps-welcome-orbit pps-welcome-orbit-two" />
+        <div className="pps-welcome-emblem-wrap">
+          <img src={`${import.meta.env.BASE_URL}insignia-promocion-2027.jpg`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
+        </div>
+        <span className="pps-welcome-kicker">ESCUELA SECUNDARIA</span>
+        <strong>PEDRO PABLO SÁNCHEZ</strong>
+        <small>PROMOCIÓN 2027 · LA CHORRERA</small>
+      </div>
     </div>
   );
 }
@@ -1218,30 +1240,12 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   }, [authUser?.id, authRole, reloadKey]);
 
   useEffect(() => {
-    if (!selectedCategory) return;
-    setActiveCategory(selectedCategory);
-    if (loading || loadError) return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(`category-${selectedCategory}`)?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [selectedCategory, loading, loadError, proposals.length]);
-
-  useEffect(() => {
-    if (loading || loadError || !("IntersectionObserver" in window)) return undefined;
-    const sections = PROPOSAL_CATEGORIES
-      .map((category) => document.getElementById(`category-${category.id}`))
-      .filter(Boolean);
-    if (!sections.length) return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target.dataset.category) setActiveCategory(visible[0].target.dataset.category);
-    }, { rootMargin: "-22% 0px -62% 0px", threshold: 0 });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [loading, loadError, proposals.length]);
+    setActiveCategory(
+      PROPOSAL_CATEGORIES.some((category) => category.id === selectedCategory)
+        ? selectedCategory
+        : "prenda"
+    );
+  }, [selectedCategory]);
 
   const submitVote = async (proposal) => {
     if (!authUser) {
@@ -1326,17 +1330,30 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   }));
   const jumpToCategory = (categoryId) => {
     setActiveCategory(categoryId);
-    document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
+    onNavigate("votaciones", categoryId);
   };
+  const activeCategoryInfo = PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory) ?? PROPOSAL_CATEGORIES[0];
 
   return (
     <section className="inner-page section-wrap public-list-page">
       <PublicPageNav active="votaciones" onNavigate={onNavigate}/>
-      <SectionHeading
-        eyebrow="PROMOCIÓN 2027 · PARTICIPACIÓN"
-        title={<>Vota por las<br /><em>propuestas.</em></>}
-        description="Cada ficha es una propuesta individual. Puedes apoyar tantas propuestas como quieras, pero solo una vez por cada una. Las propuestas están organizadas en tres categorías."
-      />
+      <header className="pps-public-page-hero pps-voting-page-hero">
+        <div className="pps-public-page-hero-copy">
+          <span className="pps-public-eyebrow">PROMOCIÓN 2027 · PARTICIPACIÓN</span>
+          <span className="pps-public-step">{activeCategoryInfo.eyebrow}</span>
+          <h1>Votaciones<br /><em>{activeCategoryInfo.label.toLowerCase()}.</em></h1>
+          <p>{activeCategoryInfo.description} Cada propuesta recibe un voto por estudiante; puedes apoyar distintas propuestas y añadir un comentario opcional.</p>
+          <div className="pps-public-hero-foot">
+            <span><i /> VOTO INDIVIDUAL</span><span>REVISIÓN ANTES DEL RECUENTO</span>
+          </div>
+        </div>
+        <div className="pps-public-page-hero-art">
+          <CategoryArtwork category={activeCategory}/>
+          <span className="pps-public-hero-art-ring" />
+          <strong>27</strong>
+          <small>P.P.S. · PROMOCIÓN</small>
+        </div>
+      </header>
       {!loading && !loadError && <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory}/>}
 
       {loading ? (
@@ -1348,7 +1365,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
         </div>
       ) : (
         <div className="public-category-stack">
-          {PROPOSAL_CATEGORIES.map((category) => {
+          {PROPOSAL_CATEGORIES.filter((category) => category.id === activeCategory).map((category) => {
             const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
             return (
               <section id={`category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
@@ -1473,12 +1490,12 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   );
 }
 
-function ResultsPage({ onNavigate }) {
+function ResultsPage({ onNavigate, selectedCategory }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const [activeCategory, setActiveCategory] = useState("prenda");
+  const [activeCategory, setActiveCategory] = useState(selectedCategory || "prenda");
 
   useEffect(() => {
     let active = true;
@@ -1563,6 +1580,14 @@ function ResultsPage({ onNavigate }) {
     return () => { active = false; };
   }, [reloadKey]);
 
+  useEffect(() => {
+    setActiveCategory(
+      PROPOSAL_CATEGORIES.some((category) => category.id === selectedCategory)
+        ? selectedCategory
+        : "prenda"
+    );
+  }, [selectedCategory]);
+
   const categoryCounts = PROPOSAL_CATEGORIES.map((category) => ({
     ...category,
     count: results.filter((proposal) => proposal.category === category.id).length,
@@ -1578,11 +1603,12 @@ function ResultsPage({ onNavigate }) {
       <div className="pps-results-banner" data-pps-results-banner>
         <PublicPageNav active="resultados" onNavigate={onNavigate}/>
         <div className="pps-results-hero" data-testid="results-hero">
-        <SectionHeading
-          eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
-          title={<>Resultados<br /><em>publicados.</em></>}
-          description="Cada cifra corresponde a una propuesta individual. Las propuestas se comparan dentro de su categoría; solo se muestran los resultados que la administración ha publicado oficialmente."
-        />
+        <div className="pps-results-hero-copy">
+          <span className="pps-public-eyebrow">PROMOCIÓN 2027 · TRANSPARENCIA</span>
+          <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>
+          <h1>Resultados<br /><em>publicados.</em></h1>
+          <p>Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría.</p>
+        </div>
         <div className="pps-results-hero-number" aria-label="Promoción 2027">
           <span className="pps-results-hero-number-kicker">PROMOCIÓN</span>
           <strong>27</strong>
@@ -1593,7 +1619,7 @@ function ResultsPage({ onNavigate }) {
       </div>
 
       {!loading && !loadError && (
-        <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={setActiveCategory} purpose="resultados"/>
+        <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={(categoryId) => onNavigate("resultados", categoryId)} purpose="resultados"/>
       )}
 
       {loading ? (
