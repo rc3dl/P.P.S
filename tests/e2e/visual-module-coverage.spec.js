@@ -152,6 +152,26 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test.setTimeout(600000);
   test.describe.configure({mode:"serial"});
 
+  test("Guest home and student access at eight required reference viewports",async({browser})=>{
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{});
+      await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".canyon-hero")).toBeVisible({timeout:15000});
+      await expect(page.locator(".canyon-pitch h1")).toContainText("Votaciones");
+      await expect(page.locator(".canyon-auth-card")).toBeVisible();
+      await expect(page.getByRole("heading",{name:/Accede para participar/})).toBeVisible();
+      await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+      await settle(page);
+      await capture(page,"home-guest-student-access",viewport);
+      expect(errors,"guest home browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
+    }
+  });
+
+
   test("Owner: all six administrative modules at eight required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
