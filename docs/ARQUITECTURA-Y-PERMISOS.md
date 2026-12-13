@@ -64,8 +64,14 @@ La revisión de votos es independiente del registro. La tabla `registration_requ
 
 ## Estado de implementación y verificación
 
-El frontend y las RPC de perfiles, propuestas y votos están presentes en `main`; el esquema de producción P.P.S. contiene las columnas, funciones y políticas correspondientes. Esto no sustituye una prueba de integración real con usuarios de cada rol.
+El código funcional está cubierto por la auditoría #469 (SHA 85925c9d03966da360f3797dc4bfad9e36e59394): ocho trabajos success, 44 pruebas E2E pasadas y candidato verificado. La validación cubre los flujos de registro Student, directorio, roles, propuestas y revisión de votos; las pruebas E2E usan fixtures controlados y no equivalen a crear datos reales de producción.
 
-La producción se inspeccionó en modo de solo lectura. No se ejecutaron escrituras, cambios de configuración ni migraciones. No existe actualmente una rama Preview de P.P.S. para pruebas aisladas; la cotización registrada para crearla es US$0.01344/hora más consumo adicional y requiere consentimiento antes de crearla.
+El proyecto Supabase P.P.S autorizado es arkojjyaqufiztrycksl, estado ACTIVE_HEALTHY, PostgreSQL 17.12. El ledger remoto contiene 22 migraciones; el repositorio conserva 10 archivos SQL y los diez aparecen aplicados en el ledger. Doce migraciones remotas antiguas no tienen fuente SQL local; no deben reconstruirse por inferencia.
 
-La configuración de Google OAuth, SMTP y la cuenta Owner/Admin institucional aún requiere completar los pasos manuales documentados en `CONFIGURACION-PENDIENTE.md`.
+Las migraciones relevantes de hardening y directorio que aparecen aplicadas son revoke_excess_public_table_privileges, require_student_role_for_voting, admin_participant_directory_rpc y participant_directory_invoker_security. La consulta read-only confirma que private.can_cast_vote exige Student, que anon no puede ejecutar la función y authenticated sí. registration_requests conserva RLS sin políticas y no concede acceso a anon/authenticated; es un bloqueo intencional del flujo legado.
+
+No hay ramas Preview. El Security Advisor informa leaked password protection desactivada (requiere plan superior), la nota INFO de registration_requests sin políticas (esperada) y once índices sin uso. No se eliminaron índices ni se hicieron cambios de datos. OAuth Site URL y redirect allowlist requieren comprobación manual en Dashboard.
+
+El flujo de publicación está protegido por GitHub Environment como único gate humano; se eliminó el gate paralelo por comentario de Issue #1. El preflight vuelve a verificar SHA, run/attempt, artefacto, digest, manifiesto, Pages, Environment y duplicidad antes de permitir la publicación.
+
+El commit documental actual provoca una nueva auditoría (#470) sobre el SHA resultante. No se ha desplegado. Ninguna aprobación anterior autoriza la publicación de otro SHA.
