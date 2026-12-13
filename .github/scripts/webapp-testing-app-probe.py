@@ -201,6 +201,7 @@ for viewport in VIEWPORTS:
           return {
             viewportWidth: window.innerWidth,
             documentWidth: document.documentElement.scrollWidth,
+            heroLeft: rect.left,
             heroRight: rect.right,
             heroWidth: rect.width,
             heroRadius: style.borderRadius,
@@ -214,8 +215,8 @@ for viewport in VIEWPORTS:
         }""", hero_selector)
         if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
             raise AssertionError(f"{viewport['name']} {route}: horizontal overflow {metrics}")
-        if metrics["heroRight"] > viewport["width"] + 1:
-            raise AssertionError(f"{viewport['name']} {route}: hero extends beyond viewport {metrics}")
+        if metrics["heroLeft"] < -1 or metrics["heroRight"] > viewport["width"] + 1:
+            raise AssertionError(f"{viewport['name']} {route}: hero is clipped by viewport {metrics}")
         if metrics["activeNavigation"] != expected_nav:
             raise AssertionError(f"{viewport['name']} {route}: incorrect active navigation {metrics['activeNavigation']!r}")
         page.screenshot(
@@ -245,6 +246,7 @@ for viewport in VIEWPORTS:
       return {
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
+        cardLeft: rect.left,
         cardRight: rect.right,
         cardWidth: rect.width,
         pageBefore: getComputedStyle(gateway, '::before').display,
@@ -255,8 +257,8 @@ for viewport in VIEWPORTS:
     }""")
     if admin_metrics["documentWidth"] > admin_metrics["viewportWidth"] + 1:
         raise AssertionError(f"{viewport['name']} admin access: horizontal overflow {admin_metrics}")
-    if admin_metrics["cardRight"] > viewport["width"] + 1:
-        raise AssertionError(f"{viewport['name']} admin access: form extends beyond viewport {admin_metrics}")
+    if admin_metrics["cardLeft"] < -1 or admin_metrics["cardRight"] > viewport["width"] + 1:
+        raise AssertionError(f"{viewport['name']} admin access: form is clipped by viewport {admin_metrics}")
     if any(admin_metrics[key] != "none" for key in ["pageBefore", "pageAfter", "cardAfter"]):
         raise AssertionError(f"{viewport['name']} admin access: obsolete decorative ring remains {admin_metrics}")
     page.screenshot(path=str(OUTPUT / f"admin-access-{viewport['name']}.png"), full_page=True)
