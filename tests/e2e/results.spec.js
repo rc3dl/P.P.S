@@ -240,7 +240,9 @@ test("Resultados muestra carga, error recuperable y éxito tras reintentar una c
   expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/voting_options");
   expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/vote_tallies");
   expect(supabaseMock.requests.every(request => request.intercepted)).toBe(true);
-  expect(diagnostics.consoleErrors).toEqual([]);
+  const expected503ConsoleMessage = "Failed to load resource: the server responded with a status of 503 (Service Unavailable)";
+  expect(diagnostics.consoleErrors).toHaveLength(supabaseMock.publicProposalFailureRequests);
+  expect(diagnostics.consoleErrors.every(message => message.includes(expected503ConsoleMessage))).toBe(true);
   expect(diagnostics.pageErrors).toEqual([]);
   expect(diagnostics.failedRequests).toEqual([]);
   expect(diagnostics.badResponses.map(response => response.status)).toEqual(

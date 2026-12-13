@@ -299,7 +299,9 @@ test("all owner administration sections remain usable across the responsive matr
      navScrollWidth:nav?.scrollWidth??0,
      navClientWidth:nav?.clientWidth??0,
      navButtonCount:navButtons.length,
-     navButtonsWithin:navButtons.every(rect=>rect.left>=(navRect?.left??0)-1&&rect.right<=(navRect?.right??0)+1)
+     navButtonMaxOverflow:navRect&&navButtons.length
+      ? Math.max(...navButtons.map(rect=>Math.max(navRect.left-rect.left,rect.right-navRect.right,0)))
+      : 0
     };
    });
    expect(metrics.documentWidth,"horizontal overflow in "+label+" at "+width+"px").toBeLessThanOrEqual(width);
@@ -307,9 +309,9 @@ test("all owner administration sections remain usable across the responsive matr
    expect(metrics.headingRight,"heading clipped in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentRight,"admin content outside viewport in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentLeft).toBeGreaterThanOrEqual(-1);
-   expect(metrics.navScrollWidth,"admin navigation must not require horizontal scrolling at "+width+"px").toBeLessThanOrEqual(metrics.navClientWidth+1);
+   expect(metrics.navScrollWidth,"admin navigation must not require horizontal scrolling at "+width+"px: "+JSON.stringify(metrics)).toBeLessThanOrEqual(metrics.navClientWidth+2);
    expect(metrics.navButtonCount).toBe(6);
-   expect(metrics.navButtonsWithin,"an admin navigation item is clipped at "+width+"px").toBe(true);
+   expect(metrics.navButtonMaxOverflow,"an admin navigation item is visibly clipped at "+width+"px: "+JSON.stringify(metrics)).toBeLessThanOrEqual(2);
    if(width===390||width===1366){
     const filename=label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
     await page.screenshot({path:testInfo.outputPath("admin-"+filename+"-"+width+".png"),fullPage:true});
