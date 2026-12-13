@@ -4776,3 +4776,23 @@ html:focus-within{scroll-behavior:auto!important}
     width:100%;
   }
 }
+
+
+/* Final polish from the pinned design-taste review: contrast, tablet edges and restrained hover. */
+.public-hub-copy small{color:#6B5200}
+.public-hub-card:after{display:none!important}
+.public-hub-card:hover{transform:translateY(-2px)}
+.public-hub-card:hover .public-hub-art{transform:none}
+.public-hub-art-libre strong{
+  display:block;
+  font-size:30px;
+  line-height:.9;
+}
+@keyframes hub-star-pulse{
+  0%,100%{transform:translateY(-3px) scale(.96)}
+  50%{transform:translateY(-3px) scale(1.04)}
+}
+@media(min-width:700px) and (max-width:900px){
+  .public-hub-section{padding-inline:5vw}
+  .public-hub-shell{width:100%;max-width:1260px}
+}
