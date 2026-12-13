@@ -341,6 +341,7 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  expect(dialogMetrics.right).toBeLessThanOrEqual(391);
  expect(dialogMetrics.top).toBeGreaterThanOrEqual(-1);
  expect(dialogMetrics.bottom).toBeLessThanOrEqual(845);
+ if(dialogMetrics.scrollHeight>dialogMetrics.clientHeight+1) expect(dialogMetrics.overflowY).toMatch(/auto|scroll/);
  await dialog.getByLabel("Primer nombre").focus();
  const focusedInput=await dialog.getByLabel("Primer nombre").boundingBox();
  expect(focusedInput.y).toBeGreaterThanOrEqual(0);
