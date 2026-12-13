@@ -163,7 +163,36 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
           available_academic_years:[...new Set(rows.map(row=>row.academic_year).filter(Boolean))].sort(),
           page,page_size:pageSize
         };
-      }else if(name==="update_own_student_profile"){
+      }else if(name==="register_student_participant"){
+        if(role!=="student"){await fail("Only student accounts can complete student registration.");return;}
+        const groups=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
+        const fields=["p_first_name","p_second_name","p_last_name","p_second_last_name"];
+        if(fields.some(field=>typeof body[field]!=="string"||!body[field].trim()||body[field].length>70)){
+          await fail("All four name fields are required.",400);return;
+        }
+        if(!groups.includes(String(body.p_group_name||"").trim().toLocaleUpperCase("es"))){
+          await fail("Invalid group. Select one of the configured promotion groups.",400);return;
+        }
+        const email="unlinked.student@example.test";
+        result=(data.participants||[]).find(row=>row.user_id===userId||String(row.email||"").toLowerCase()===email)||null;
+        if(result){
+          if(result.user_id&&result.user_id!==userId){await fail("This email is already linked to another student record.");return;}
+          if(!result.is_active){await fail("This student record is inactive. Contact the promotion administration.");return;}
+          if(!result.user_id)result.user_id=userId;
+          for(const [column,param] of [["first_name","p_first_name"],["second_name","p_second_name"],["last_name","p_last_name"],["second_last_name","p_second_last_name"]]){
+            if(!String(result[column]||"").trim())result[column]=body[param];
+          }
+        }else{
+          result={
+            id:"00000000-0000-4000-8000-000000000699",user_id:userId,email,
+            first_name:body.p_first_name.trim(),second_name:body.p_second_name.trim(),
+            last_name:body.p_last_name.trim(),second_last_name:body.p_second_last_name.trim(),
+            academic_year:"12°",group_name:String(body.p_group_name).trim().toLocaleUpperCase("es"),
+            is_active:true,created_at:"2026-12-13T00:00:00Z"
+          };
+          data.participants.push(result);
+        }
+
         if(role!=="student") { await fail("student only"); return; }
         result=(data.participants||[]).find(row=>row.user_id===userId&&row.is_active);
         if(!result) { await fail("participant missing",404); return; }
