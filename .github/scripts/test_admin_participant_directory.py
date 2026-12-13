@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Static safety contract for the server-side P.P.S participant directory RPC."""
+"""Static safety contract for the caller-privilege P.P.S participant directory RPC."""
 from pathlib import Path
 import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-MIGRATION = ROOT / "supabase/migrations/20261213180254_admin_participant_directory_rpc.sql"
+MIGRATION = ROOT / "supabase/migrations/20261213182100_participant_directory_invoker_security.sql"
 SQL_CONTRACT = ROOT / "supabase/tests/20261213180254_admin_participant_directory_contract.sql"
 
 
@@ -19,7 +19,7 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
     def test_public_rpc_has_expected_signature_and_json_contract(self):
         self.assertRegex(
             self.sql,
-            r"create\s+or\s+replace\s+function\s+public\.admin_list_participants\s*\(",
+            r"create\\s+or\\s+replace\\s+function\\s+public\\.admin_list_participants\\s*\\(",
         )
         self.assertIn("returns jsonb", self.sql)
         for field in ("items", "total_count", "active_count", "inactive_count",
@@ -27,11 +27,14 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
                       "page", "page_size"):
             self.assertIn("'" + field + "'", self.sql)
 
-    def test_rpc_enforces_staff_identity_on_server(self):
+    def test_rpc_uses_invoker_security_and_server_side_staff_check(self):
+        self.assertIn("security invoker", self.sql)
+        self.assertNotIn("security definer", self.sql)
         self.assertIn("auth.uid() is null", self.sql)
         self.assertIn("private.has_any_role(array['owner','coowner','admin']::public.app_role[])", self.sql)
-        self.assertRegex(self.sql, r"security\s+definer")
-        self.assertRegex(self.sql, r"set\s+search_path\s*=\s*''")
+        self.assertRegex(self.sql, r"set\\s+search_path\\s*=\\s*''")
+        self.assertNotIn("private.normalize_student_group", self.sql)
+        self.assertIn("pg_catalog.regexp_match", self.sql)
 
     def test_rpc_uses_bounded_server_pagination_and_stable_sort(self):
         self.assertIn("v_page < 1 or v_page_size < 1 or v_page_size > 100", self.sql)
@@ -41,20 +44,17 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
         self.assertIn("pg_catalog.strpos", self.sql)
 
     def test_rpc_has_combined_search_grade_group_and_status_filters(self):
-        self.assertIn("v_search_key", self.sql)
-        self.assertIn("v_academic_year", self.sql)
-        self.assertIn("v_group", self.sql)
-        self.assertIn("v_status", self.sql)
-        self.assertIn("translate(lower", self.sql)
+        for token in ("v_search_key", "v_academic_year", "v_group", "v_status", "translate(lower"):
+            self.assertIn(token, self.sql)
 
     def test_only_authenticated_staff_can_execute(self):
         self.assertRegex(
             self.sql,
-            r"revoke\s+all\s+on\s+function\s+public\.admin_list_participants\s*\(text,\s*text,\s*text,\s*text,\s*text,\s*boolean,\s*integer,\s*integer\)\s+from\s+public,\s*anon",
+            r"revoke\\s+all\\s+on\\s+function\\s+public\\.admin_list_participants\\s*\\(text,\\s*text,\\s*text,\\s*text,\\s*text,\\s*boolean,\\s*integer,\\s*integer\\)\\s+from\\s+public,\\s*anon",
         )
         self.assertRegex(
             self.sql,
-            r"grant\s+execute\s+on\s+function\s+public\.admin_list_participants\s*\(text,\s*text,\s*text,\s*text,\s*text,\s*boolean,\s*integer,\s*integer\)\s+to\s+authenticated",
+            r"grant\\s+execute\\s+on\\s+function\\s+public\\.admin_list_participants\\s*\\(text,\\s*text,\\s*text,\\s*text,\\s*text,\\s*boolean,\\s*integer,\\s*integer\\)\\s+to\\s+authenticated",
         )
 
     def test_migration_does_not_mutate_existing_application_rows(self):
@@ -62,12 +62,14 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
                           "delete from public.participants", "truncate public.participants"):
             self.assertNotIn(forbidden, self.sql)
 
-    def test_sql_contract_is_read_only_and_checks_privileges(self):
+    def test_sql_contract_is_read_only_and_checks_invoker_rls(self):
         self.assertIn("begin;", self.contract)
         self.assertIn("rollback;", self.contract)
         self.assertIn("has_function_privilege('anon'", self.contract)
         self.assertIn("has_function_privilege('authenticated'", self.contract)
-        self.assertIn("search_path", self.contract)
+        self.assertIn("security invoker", self.contract)
+        self.assertIn("relrowsecurity", self.contract)
+        self.assertIn("participants", self.contract)
 
 
 if __name__ == "__main__":
