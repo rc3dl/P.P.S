@@ -157,6 +157,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   const metrics=await region.evaluate((element)=>{
    const table=element.querySelector(".pps-participants-table");
    const row=table?.querySelector("tbody tr:not(:has([colspan]))");
+   const action=row?.querySelector(".pps-row-actions button")?.getBoundingClientRect();
    return {
     viewport:window.innerWidth,
     documentWidth:document.documentElement.scrollWidth,
@@ -165,6 +166,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
     headerDisplay:table?getComputedStyle(table.tHead).display:"",
     rowDisplay:row?getComputedStyle(row).display:"",
     rowHeight:row?.getBoundingClientRect().height??0,
+    actionHeight:action?.height??0,
     tabIndex:element.getAttribute("tabindex")
    };
   });
@@ -173,6 +175,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   expect(metrics.rowDisplay).toBe("table-row");
   expect(metrics.tableWidth).toBeGreaterThan(metrics.regionWidth);
   expect(metrics.rowHeight,"participant row became a tall card at "+width+"px").toBeLessThan(100);
+  expect(metrics.actionHeight,"participant action target is too small at "+width+"px").toBeGreaterThanOrEqual(36);
   expect(metrics.tabIndex).toBe("0");
   if(width===390) await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
  }
