@@ -1147,3 +1147,13 @@
   .pps-vote-review-panel .pps-votes-table tbody tr:has(td[colspan]){display:block}
   .pps-vote-review-panel .pps-votes-table tbody td[colspan]{display:block;padding:0}
 }
+
+
+/* Co-owner tools add one extra control to the topbar; keep that status out of the 320px layout. */
+@media (max-width:480px){
+  .pps-admin-topbar{gap:8px;padding-inline:12px}
+  .pps-admin-topbar>div:first-child{min-width:0;flex:1 1 auto}
+  .pps-topbar-right{min-width:0;flex:0 0 auto;gap:6px}
+  .pps-sync-indicator{display:none!important}
+  .pps-topbar-right button{min-width:0;min-height:30px;padding-inline:7px;font-size:8px;white-space:nowrap}
+}

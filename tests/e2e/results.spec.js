@@ -152,7 +152,7 @@ for (const viewport of viewportMatrix) {
     }
 
     // Screenshots use the live published-results query; no test proposals or votes are inserted.
-    // Reduced motion makes every scroll-reveal target visible in full-page evidence captures.
+    // Reduced motion keeps evidence captures deterministic; result content is visible without a scroll event.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
     const screenshotDirectory = path.resolve("artifacts/screenshots");
@@ -178,27 +178,23 @@ for (const viewport of viewportMatrix) {
   });
 }
 
-test("Scroll reveal reversible y compatibilidad con movimiento reducido", async ({ page }) => {
+test("Contenido de resultados visible antes y después del desplazamiento", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const diagnostics = collectBrowserDiagnostics(page);
   await page.goto("#resultados", { waitUntil: "domcontentloaded" });
   const hero = page.locator(".pps-results-hero");
+  const firstCard = page.locator(".pps-results-active-category .public-proposal-card").first();
   await expect(page.locator(".pps-category-jump")).toBeVisible();
-  await expect(hero).toHaveClass(/is-visible/);
-
-  // Test-only spacer creates scroll distance; it does not add proposals or alter Supabase.
-  await page.evaluate(() => {
-    const spacer = document.createElement("div");
-    spacer.dataset.playwrightScrollFixture = "true";
-    spacer.setAttribute("aria-hidden", "true");
-    spacer.style.height = "1200px";
-    document.body.append(spacer);
-  });
+  await expect(hero).toBeVisible();
+  await expect(page.locator("[data-pps-scroll-reveal]")).toHaveCount(0);
+  await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  await expect.poll(() => firstCard.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect(hero).not.toHaveClass(/is-visible/);
+  await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  await expect.poll(() => firstCard.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect(hero).toHaveClass(/is-visible/);
+  await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));

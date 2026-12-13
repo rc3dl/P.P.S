@@ -280,3 +280,10 @@ La ejecución #336 produjo capturas reales de los módulos Owner en móvil y tab
 ### Cobertura adicional
 
 Se amplía la auditoría a los permisos reales del rol Co-owner y a las tres categorías de votación y resultados del estudiante en los cinco tamaños. El rol Admin ya está cubierto por la prueba de módulos agregada en #340.
+
+
+## Iteración #350 — correcciones posteriores a la auditoría #349
+
+- La prueba E2E heredada de `results.spec.js` todavía exigía la clase `.is-visible` y la reversibilidad del reveal por scroll. Esa expectativa quedó obsoleta al corregir el defecto visual. Se reemplaza por una aserción más fuerte: hero y tarjeta publicada mantienen opacidad 1 antes, durante y después del desplazamiento, sin atributos de reveal.
+- La nueva cobertura Co-owner encontró overflow real a 320 px (documento 394 px). La cabecera del panel intentaba mostrar simultáneamente título, Ayuda/Tutorial, estado de sincronización y Actualizar. Se conserva el acceso a Ayuda y Actualizar y se oculta únicamente el texto redundante de sincronización en teléfonos estrechos.
+- #349: Owner y Admin completaron los cinco viewports; Co-owner falló por ese overflow. El test de resultados falló por la expectativa antigua del reveal. Los módulos de estudiante y el test de movimiento reducido quedaron sin ejecutar por el modo serial. No se consideran aprobados hasta #350.
