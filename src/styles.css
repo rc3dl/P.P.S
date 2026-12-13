@@ -4738,3 +4738,38 @@ html:focus-within{scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){
   .canyon-layout,.canyon-auth-card,.student-profile-actions{transition:none!important}
 }
+
+
+/* Audit #414 follow-up: explicitly control compact mobile hero order and tablet equal-card geometry. */
+@media (min-width:761px) and (max-width:930px){
+  .public-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .public-hub-card:last-child{
+    grid-column:1/-1;
+    width:100%;
+    max-width:none;
+    justify-self:stretch;
+  }
+}
+@media (max-width:760px){
+  .hero.canyon-hero{padding-top:12px;padding-bottom:18px}
+  .hero.canyon-hero .canyon-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"student-access" "campaign-copy"!important;
+    gap:14px;
+    align-items:start;
+  }
+  .hero.canyon-hero .canyon-layout > .canyon-auth-card{
+    grid-area:student-access!important;
+    order:-1!important;
+    width:100%;
+    max-width:none;
+    justify-self:stretch;
+    align-self:start;
+  }
+  .hero.canyon-hero .canyon-layout > .canyon-left{
+    grid-area:campaign-copy!important;
+    order:1!important;
+    width:100%;
+  }
+}
