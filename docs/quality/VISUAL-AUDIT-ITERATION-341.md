@@ -61,7 +61,23 @@ El detector señaló dos patrones:
 - `2da3f5ade073101c52b748e27a8ee04b568d2190` — prueba visual del rol Admin en cinco viewports.
 - `1e0d7b61604c3fdf3cdec795d369f97216cfe964` — retirada de reglas antiguas de cuadrícula decorativa del hero.
 
-## 6. Estado de esta iteración
+## 6. Cierre de modularización: auditoría #263 verificada
+
+Se inspeccionó el intento más reciente del run #263 y su paquete GPT-6 de **attempt 2**, no el paquete anterior de attempt 1.
+
+- Run: `49019176189`; SHA auditado: `5831b1214d38cbc5e9ca69135a2eb383501fa487`; rama `main`.
+- `complete_audit: true`; `candidate_eligible: true`; `diagnostic_only: false`.
+- El índice de colección registra cero jobs fallidos y cero evidencias inválidas.
+- Los ocho casos negativos del gate fueron rechazados; la simulación positiva aceptó el candidato real.
+- `candidate-verification.json` confirma verificación independiente del ZIP, manifest schema-2, identidad del productor app-quality y hashes de todos los archivos.
+- Candidato exacto: `pps-pages-candidate-263-attempt-2`, artefacto ID `16636246898`, digest `sha256:4ea2bdf75c2ba1d8c0f8266b786c04e650cd984beff64e6fed125c23d9eea02a`.
+- Build fuente exacto: `pps-app-dist-263-attempt-2`, artefacto ID `16635609412`, job `150778210882`, digest `sha256:0312540742136e702f877d0b1e5e7e19adfa6e647b20e682038c69281c1077fa`.
+- Procedencia seleccionada: `security-contracts` attempt 1; `skills-integrity` attempt 1; `app-quality` attempt 2; `skills-probes` attempt 2; `kge-core` attempt 1; `graph-explorer` attempt 1; `candidate-validation` attempt 2. Cada productor se verificó contra el mismo repositorio, SHA y run ID. Los artefactos de attempt 2 se usaron para app-quality, skills-probes y candidate-validation; los de attempt 1 se conservaron para las unidades que no necesitaron repetición.
+- `modular-gate-simulation.json`: estado `passed`, ocho casos adversariales rechazados, `issue_1_modified: false`, `deployment_triggered: false`.
+
+**Decisión conforme a V3:** la modularización queda cerrada. No se reinicia la batería A–J ni se amplía la infraestructura sin un defecto concreto. El candidato verificado no constituye aprobación humana ni despliegue; la publicación sigue fuera de esta autorización.
+
+## 7. Estado de esta iteración
 
 La ejecución de validación sobre el SHA final de esta iteración debe confirmar build, suite E2E, cobertura de los tres roles visualizados (Owner, Admin y Student), Skills y procedencia de evidencias. Las conclusiones de #340 son baseline histórico, no se reutilizan como si fueran resultados del SHA nuevo.
 
