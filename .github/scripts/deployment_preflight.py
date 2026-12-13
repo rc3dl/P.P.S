@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fail-closed GitHub Pages candidate preflight. Never deploys or creates deployment records."""
+"""Fail-closed GitHub Pages candidate preflight; Environment is the sole human approval gate."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, stat, subprocess, sys, tempfile, urllib.request, zipfile
+import argparse, hashlib, json, os, re, stat, sys, tempfile, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -11,7 +11,6 @@ from verify_candidate_archive import verify_archive
 
 REPO="rc3dl/P.P.S"
 OWNER="rc3dl"
-ISSUE=1
 ENVIRONMENT="github-pages"
 PAGES_URL="https://rc3dl.github.io/P.P.S/"
 SHA_RE=re.compile(r"^[0-9a-f]{40}$")
@@ -132,26 +131,6 @@ def verify_review_packet(path,expected_digest,expected_sha,run_id,run_number,run
             if values.get(key)!=value:raise ValueError("review packet candidate manifest mismatch: "+key)
     return manifest
 
-def validate_approval_binding(payload,gate_output,args):
-    expected={
-        "commit_sha":args.sha,
-        "audit_run_id":str(args.audit_run_id),
-        "candidate_artifact_id":str(args.artifact_id),
-        "candidate_artifact_name":gate_output["candidate_artifact_name"],
-        "candidate_artifact_digest":args.artifact_digest,
-        "manifest_sha256":gate_output["manifest_sha256"],
-        "review_packet_artifact_id":str(gate_output["review_packet_artifact_id"]),
-        "review_packet_sha256":gate_output["review_packet_artifact_digest"],
-        "report":f"https://github.com/{REPO}/actions/runs/{args.audit_run_id}",
-    }
-    for key,value in expected.items():
-        if str(payload.get(key))!=value:raise ValueError("owner approval is not bound to exact "+key)
-    if gate_output.get("approval_author","").lower()!=OWNER:
-        raise ValueError("approval author is not repository owner")
-    if not gate_output.get("approval_comment_id") or not gate_output.get("approval_created_at"):
-        raise ValueError("approval comment identity/timestamp is missing")
-    return True
-
 def validate_pages_config(pages):
     if pages.get("build_type")!="workflow":
         raise ValueError("GitHub Pages source must be GitHub Actions (build_type=workflow)")
@@ -199,27 +178,36 @@ def verify_index_assets(site_dir):
     if not (Path(site_dir)/"pps-mark.svg").is_file():raise ValueError("candidate favicon missing")
     return {"html":True,"nojekyll":True,"script_bundles":scripts,"style_bundles":styles}
 
-def read_gate_output(path):
-    result={}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if "=" in line:
-            key,value=line.split("=",1)
-            if key in result:raise ValueError("approval gate emitted duplicate key: "+key)
-            result[key]=value
-    return result
-
-def run_approval_gate(sha,output_path):
-    result=subprocess.run([
-        sys.executable,str(HERE/"approval_gate.py"),"--repo",REPO,"--issue",str(ISSUE),
-        "--owner",OWNER,"--sha",sha,"--github-output",str(output_path)
-    ],cwd=ROOT,env=os.environ.copy(),text=True,capture_output=True,check=False)
-    if result.returncode:
-        raise ValueError("candidate approval gate rejected: "+(result.stderr or result.stdout or "no reason").strip())
-    return read_gate_output(output_path)
+def extract_candidate_identity(review_zip):
+    with zipfile.ZipFile(review_zip) as archive:
+        members=safe_zip_inventory(archive)
+        report_name="evidence/artifacts/skills-audit/candidate-verification.json"
+        if report_name not in members:
+            raise ValueError("review packet lacks canonical candidate verification evidence")
+        report=json.loads(archive.read(members[report_name]).decode("utf-8"))
+        required=("artifact_id","artifact_digest","manifest_sha256","artifact_name",
+                  "candidate_validation_job_id","candidate_validation_attempt",
+                  "candidate_validation_job_name","source_app_build")
+        if any(key not in report for key in required):
+            raise ValueError("candidate verification report lacks required producer provenance")
+        if (report.get("status")!="verified" or report.get("repository")!=REPO or
+            report.get("schema")!=2 or report.get("candidate_validation_job_name")!="candidate-validation"):
+            raise ValueError("review packet candidate report is not a verified schema-2 candidate")
+        if type(report.get("artifact_id")) is not int or report["artifact_id"]<1:
+            raise ValueError("candidate artifact ID in review packet is invalid")
+        if type(report.get("candidate_validation_job_id")) is not int or report["candidate_validation_job_id"]<1:
+            raise ValueError("candidate producer job ID in review packet is invalid")
+        if type(report.get("candidate_validation_attempt")) is not int or report["candidate_validation_attempt"]<1:
+            raise ValueError("candidate producer attempt in review packet is invalid")
+        if not DIGEST_RE.fullmatch(str(report.get("artifact_digest",""))):
+            raise ValueError("candidate artifact digest in review packet is invalid")
+        if not re.fullmatch(r"[0-9a-f]{64}",str(report.get("manifest_sha256",""))):
+            raise ValueError("candidate manifest digest in review packet is invalid")
+        return report
 
 def run_preflight(args):
     token=os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if not token:raise ValueError("GITHUB_TOKEN with contents/issues/actions/pages/deployments read permissions required")
+    if not token:raise ValueError("GITHUB_TOKEN with contents/actions/pages/deployments read permissions required")
     if os.environ.get("GITHUB_REPOSITORY")!=REPO:raise ValueError("workflow is not exact P.P.S repository")
     if os.environ.get("GITHUB_REF")!="refs/heads/main":raise ValueError("workflow only allowed from refs/heads/main")
     if os.environ.get("GITHUB_SHA")!=args.sha:raise ValueError("workflow SHA differs from selected candidate SHA")
@@ -230,43 +218,42 @@ def run_preflight(args):
     main_sha=main_ref.get("object",{}).get("sha")
     if main_sha!=args.sha:raise ValueError("candidate SHA is no longer current main HEAD")
 
-    temporary=tempfile.TemporaryDirectory(prefix="pps-pages-preflight-")
-    temp_root=Path(temporary.name)
-    gate_path=temp_root/"approval-gate-output.txt"
-    gate=run_approval_gate(args.sha,gate_path)
-    if int(gate.get("audit_run_id","0"))!=args.audit_run_id:
-        raise ValueError("dispatch audit run ID differs from approved audit")
-    if int(gate.get("candidate_artifact_id","0"))!=args.artifact_id:
-        raise ValueError("dispatch artifact ID differs from approved candidate")
-    if gate.get("candidate_artifact_digest")!=args.artifact_digest:
-        raise ValueError("dispatch artifact digest differs from approved candidate")
-    payload=json.loads(gate["approval_payload_json"])
-    validate_approval_binding(payload,gate,args)
-
     audit=api_get(f"/repos/{REPO}/actions/runs/{args.audit_run_id}",token)
     if (audit.get("head_sha")!=args.sha or audit.get("head_branch")!="main" or
         audit.get("status")!="completed" or audit.get("conclusion")!="success" or
         audit.get("path")!=".github/workflows/skills-audit.yml" or
-        audit.get("event") not in ("push","workflow_dispatch")):
+        audit.get("event") not in ("push","workflow_dispatch") or audit.get("run_attempt",0)<1):
         raise ValueError("audit is not successful full Skills run for exact main SHA")
-    if audit.get("run_attempt")!=int(gate.get("audit_run_attempt","0")):
-        raise ValueError("audit attempt differs from approved evidence")
 
     artifacts=api_list(f"/repos/{REPO}/actions/runs/{args.audit_run_id}/artifacts",token,"artifacts")
+    packet_name=f"pps-gpt6-review-packet-{audit['run_number']}"
+    packet_matches=[x for x in artifacts if x.get("name")==packet_name]
+    if len(packet_matches)!=1:raise ValueError("exact GPT-6 review packet is missing or ambiguous")
+    packet=packet_matches[0]
+    if (packet.get("expired") is not False or packet.get("workflow_run",{}).get("id")!=args.audit_run_id
+        or not packet.get("archive_download_url") or not DIGEST_RE.fullmatch(str(packet.get("digest","")))):
+        raise ValueError("review packet metadata is not bound to the selected audit run")
+
+    temporary=tempfile.TemporaryDirectory(prefix="pps-pages-preflight-")
+    temp_root=Path(temporary.name)
+    review_zip=temp_root/"review-packet.zip"
+    download_artifact_to(packet["archive_download_url"],token,review_zip,timeout=240)
+    report=extract_candidate_identity(review_zip)
+    if (report.get("commit_sha")!=args.sha or report.get("audit_run_id")!=args.audit_run_id
+        or report.get("artifact_id")!=args.artifact_id or report.get("artifact_digest")!=args.artifact_digest):
+        raise ValueError("dispatch candidate identity differs from the exact review packet")
+
     candidate_matches=[x for x in artifacts if str(x.get("id"))==str(args.artifact_id)]
     if len(candidate_matches)!=1:raise ValueError("candidate artifact ID missing or ambiguous")
     candidate=candidate_matches[0]
     if (candidate.get("expired") is not False or candidate.get("digest")!=args.artifact_digest or
-        candidate.get("name")!=gate["candidate_artifact_name"] or
+        candidate.get("name")!=report["artifact_name"] or
         candidate.get("workflow_run",{}).get("id")!=args.audit_run_id or not candidate.get("archive_download_url")):
-        raise ValueError("candidate artifact metadata differs from exact approved artifact identity")
-    packet_matches=[x for x in artifacts if str(x.get("id"))==gate["review_packet_artifact_id"]]
-    if len(packet_matches)!=1:raise ValueError("GPT-6 review packet ID missing or ambiguous")
-    packet=packet_matches[0]
-    if (packet.get("expired") is not False or packet.get("digest")!=gate["review_packet_artifact_digest"] or
-        packet.get("name")!=gate["review_packet_artifact_name"] or
-        packet.get("workflow_run",{}).get("id")!=args.audit_run_id or not packet.get("archive_download_url")):
-        raise ValueError("review packet metadata differs from owner-approved review package")
+        raise ValueError("candidate artifact metadata differs from exact review packet identity")
+
+    review_manifest=verify_review_packet(review_zip,packet["digest"],args.sha,args.audit_run_id,
+        int(audit["run_number"]),int(audit["run_attempt"]),args.artifact_id,args.artifact_digest,
+        report["manifest_sha256"])
 
     pages=validate_pages_config(api_get(f"/repos/{REPO}/pages",token))
     environment=api_get(f"/repos/{REPO}/environments/{ENVIRONMENT}",token)
@@ -280,21 +267,14 @@ def run_preflight(args):
     if any(site_dir.iterdir()):raise ValueError("verified candidate extraction directory must be empty")
     candidate_zip=temp_root/"candidate.zip"
     download_artifact_to(candidate["archive_download_url"],token,candidate_zip,timeout=180)
-    source_build=json.loads(gate["source_app_build_json"])
+    source_build=report["source_app_build"]
     verify_archive(candidate_zip,args.artifact_digest,args.sha,args.audit_run_id,
-        int(gate["candidate_validation_attempt"]),gate["manifest_sha256"],site_dir,
-        producer_job_id=int(gate["candidate_validation_job_id"]),
+        int(report["candidate_validation_attempt"]),report["manifest_sha256"],site_dir,
+        producer_job_id=int(report["candidate_validation_job_id"]),
         producer_job_name="candidate-validation",suite="full",
         source_app_build=source_build,require_schema2=True)
     assets=verify_index_assets(site_dir)
 
-    review_zip=temp_root/"review-packet.zip"
-    download_artifact_to(packet["archive_download_url"],token,review_zip,timeout=240)
-    review_manifest=verify_review_packet(review_zip,gate["review_packet_artifact_digest"],
-        args.sha,args.audit_run_id,int(audit["run_number"]),int(audit["run_attempt"]),
-        args.artifact_id,args.artifact_digest,gate["manifest_sha256"])
-
-    # Close the branch-movement window as late as possible; the publish job repeats all checks after Environment approval.
     latest_main=api_get(f"/repos/{REPO}/git/ref/heads/main",token).get("object",{}).get("sha")
     if latest_main!=args.sha:raise ValueError("main moved during preflight; candidate is no longer current HEAD")
     receipt={
@@ -303,14 +283,13 @@ def run_preflight(args):
         "audit":{"run_id":args.audit_run_id,"run_number":audit["run_number"],
             "run_attempt":audit["run_attempt"],"workflow":audit["path"],"conclusion":audit["conclusion"]},
         "candidate":{"artifact_id":args.artifact_id,"artifact_name":candidate["name"],
-            "artifact_digest":args.artifact_digest,"manifest_sha256":gate["manifest_sha256"],
-            "producer_job_id":int(gate["candidate_validation_job_id"]),
-            "producer_attempt":int(gate["candidate_validation_attempt"]),"source_app_build":source_build},
-        "review_packet":{"artifact_id":int(gate["review_packet_artifact_id"]),
-            "artifact_name":packet["name"],"artifact_digest":gate["review_packet_artifact_digest"],
-            "manifest_packet_sha256":review_manifest["packet_sha256"]},
-        "approval":{"author":gate["approval_author"],"comment_id":int(gate["approval_comment_id"]),
-            "created_at":gate["approval_created_at"]},
+            "artifact_digest":args.artifact_digest,"manifest_sha256":report["manifest_sha256"],
+            "producer_job_id":int(report["candidate_validation_job_id"]),
+            "producer_attempt":int(report["candidate_validation_attempt"]),"source_app_build":source_build},
+        "review_packet":{"artifact_id":int(packet["id"]),"artifact_name":packet["name"],
+            "artifact_digest":packet["digest"],"manifest_packet_sha256":review_manifest["packet_sha256"]},
+        "human_approval":{"mechanism":"GitHub Environment","environment":ENVIRONMENT,
+            "required_reviewer":"rc3dl","approval_status":"required-before-publish"},
         "pages":pages,"environment":protection,
         "deployment_history":{"existing_for_sha":0,"duplicate_guard":"passed"},
         "site_assets":assets,"deployment_triggered":False}
@@ -347,7 +326,7 @@ def main(argv=None):
             output.write("candidate_artifact_id="+str(args.artifact_id)+"\n")
             output.write("candidate_artifact_digest="+args.artifact_digest+"\n")
             output.write("receipt_status=preflight_passed\n")
-    print("PASS: exact candidate, owner approval, review packet, Pages config, Environment protections and duplicate guard verified")
+    print("PASS: exact candidate, review packet, Pages config, Environment protections and duplicate guard verified")
     print("No GitHub Pages deployment has been triggered.")
     return 0
 
