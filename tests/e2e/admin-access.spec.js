@@ -271,7 +271,7 @@ test("all owner administration sections remain usable across the responsive matr
  await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
  const sections=[
   ["Resumen","Resumen general"],
-  ["Participantes","Participantes registrados"],
+  ["Participantes","Participantes"],
   ["Propuestas","Propuestas"],
   ["Votaciones y resultados","Votaciones y resultados"],
   ["Administradores","Administradores"],

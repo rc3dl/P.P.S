@@ -21,12 +21,13 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false}={}){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,failFirstPublicProposalQuery=false,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0}={}){
   const requests=[];
   const rpcCalls=[];
   const storageUploads=[];
   const storageDeletes=[];
   const voteInserts=[];
+  let publicProposalRequests=0;
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
@@ -251,6 +252,13 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       return;
     }
     if(request.method()==="GET"&&table==="voting_proposals"){
+      publicProposalRequests+=1;
+      if(failFirstPublicProposalQuery&&publicProposalRequests===1){
+        if(publicProposalFailureDelayMs>0) await page.waitForTimeout(publicProposalFailureDelayMs);
+        await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({message:"Respuesta temporalmente no disponible."})});
+        return;
+      }
+      if(publicProposalSuccessDelayMs>0) await page.waitForTimeout(publicProposalSuccessDelayMs);
       const rows=data.proposals||[];
       const result=url.searchParams.get("status")==="eq.open"?rows.filter(item=>item.status==="open"):
         url.searchParams.get("results_published")==="eq.true"?rows.filter(item=>item.results_published):rows;
@@ -278,7 +286,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:new URL(request.url()).pathname,intercepted:true});
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
-  return {requests,rpcCalls,storageUploads,storageDeletes,voteInserts,data};
+  return {requests,rpcCalls,storageUploads,storageDeletes,voteInserts,data,get publicProposalRequests(){return publicProposalRequests;}};
 }
 
 export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){

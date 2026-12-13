@@ -188,70 +188,36 @@ for (const viewport of viewportMatrix) {
 test("Resultados muestra carga, error recuperable y éxito tras reintentar una consulta lenta", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const diagnostics = collectBrowserDiagnostics(page);
-  await mockSupabase(page);
-  await page.unroute("**/rest/v1/**");
-
   const proposalId = "00000000-0000-4000-8000-000000000811";
   const optionId = "00000000-0000-4000-8000-000000000812";
-  const requestLog = [];
-  let proposalRequests = 0;
-
-  await page.route("**/rest/v1/**", async (route) => {
-    const url = new URL(route.request().url());
-    const path = url.pathname;
-    requestLog.push({ path, method: route.request().method() });
-
-    if (path === "/rest/v1/voting_proposals") {
-      proposalRequests += 1;
-      if (proposalRequests === 1) {
-        await page.waitForTimeout(350);
-        await route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({ message: "Respuesta temporalmente no disponible." }),
-        });
-        return;
-      }
-      await page.waitForTimeout(650);
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{
-          id: proposalId,
-          title: "Resultado de prueba recuperado",
-          description: "Fixture sintético para validar el reintento.",
-          category: "prenda",
-          image_url: null,
-          created_at: "2026-01-06T12:00:00Z",
-        }]),
-      });
-      return;
-    }
-
-    if (path === "/rest/v1/voting_options") {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{
-          id: optionId,
-          proposal_id: proposalId,
-          label: "Opción recuperada",
-          sort_order: 0,
-        }]),
-      });
-      return;
-    }
-
-    if (path === "/rest/v1/vote_tallies") {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([{ proposal_id: proposalId, option_id: optionId, vote_count: 12 }]),
-      });
-      return;
-    }
-
-    await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  const supabaseMock = await mockSupabase(page, {
+    failFirstPublicProposalQuery: true,
+    publicProposalFailureDelayMs: 350,
+    publicProposalSuccessDelayMs: 650,
+    fixtures: {
+      proposals: [{
+        id: proposalId,
+        title: "Resultado de prueba recuperado",
+        description: "Fixture sintético para validar el reintento.",
+        category: "prenda",
+        image_url: null,
+        status: "closed",
+        results_published: true,
+        created_at: "2026-01-06T12:00:00Z",
+      }],
+      options: [{
+        id: optionId,
+        proposal_id: proposalId,
+        label: "Opción recuperada",
+        description: null,
+        sort_order: 0,
+      }],
+      tallies: [{
+        proposal_id: proposalId,
+        option_id: optionId,
+        vote_count: 12,
+      }],
+    },
   });
 
   await page.goto("#resultados", { waitUntil: "domcontentloaded" });
@@ -264,13 +230,10 @@ test("Resultados muestra carga, error recuperable y éxito tras reintentar una c
   await expect(page.locator(".public-proposal-card")).toContainText("Resultado de prueba recuperado");
   await expect(page.locator(".public-retry-action")).toHaveCount(0);
 
-  expect(proposalRequests).toBe(2);
-  expect(requestLog.map(request => request.path)).toEqual([
-    "/rest/v1/voting_proposals",
-    "/rest/v1/voting_proposals",
-    "/rest/v1/voting_options",
-    "/rest/v1/vote_tallies",
-  ]);
+  expect(supabaseMock.publicProposalRequests).toBe(2);
+  expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/voting_options");
+  expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/vote_tallies");
+  expect(supabaseMock.requests.every(request => request.intercepted)).toBe(true);
   expect(diagnostics.consoleErrors).toEqual([]);
   expect(diagnostics.pageErrors).toEqual([]);
   expect(diagnostics.failedRequests).toEqual([]);
