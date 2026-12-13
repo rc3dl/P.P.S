@@ -14,6 +14,7 @@ const VIEWPORTS=[
   {name:"desktop-1440",width:1440,height:900},
 ];
 const OWNER="00000000-0000-4000-8000-000000000901";
+const ADMIN="00000000-0000-4000-8000-000000000902";
 const STUDENT="00000000-0000-4000-8000-000000000601";
 const PARTICIPANT={
   id:"00000000-0000-4000-8000-000000000501",user_id:STUDENT,
@@ -115,6 +116,40 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         await capture(page,"admin-"+module.id,viewport);
       }
       expect(errors,"owner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
+    }
+  });
+
+  test("Admin: every permitted administrative module at five viewport classes",async({browser})=>{
+    const modules=[
+      {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
+      {id:"participants",title:"Directorio escolar",heading:"Participantes"},
+      {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
+      {id:"team",title:"Invitaciones del equipo",heading:"Administradores"},
+    ];
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{role:"admin",userId:ADMIN,fixtures:FIXTURES});
+      await seedSupabaseSession(page,{userId:ADMIN,email:"admin-visual@example.test"});
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".pps-admin-shell")).toBeVisible();
+      await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
+      await settle(page);
+      const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
+      await expect(nav).toBeVisible();
+      await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Historial de cambios"]')).toHaveCount(0);
+      for(const module of modules){
+        if(module.id!=="overview"){
+          await nav.locator('button[title="'+module.title+'"]').click();
+          await expect(page.getByRole("heading",{name:module.heading,level:1})).toBeVisible();
+          await settle(page);
+        }
+        await capture(page,"admin-role-"+module.id,viewport);
+      }
+      expect(errors,"admin module browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.every(request=>request.intercepted)).toBe(true);
       await page.close();
     }
