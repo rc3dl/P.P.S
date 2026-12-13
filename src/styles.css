@@ -4946,3 +4946,9 @@ html:focus-within{scroll-behavior:auto!important}
     padding:24px 20px;
   }
 }
+
+@media(min-width:761px) and (max-width:1000px){
+  .pps-public-page-hero.pps-results-hero{
+    grid-template-columns:minmax(0,1fr) 260px;
+  }
+}
