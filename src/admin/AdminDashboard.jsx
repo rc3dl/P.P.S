@@ -654,7 +654,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else {
       setParticipantDraft({ first_name: "", second_name: "", last_name: "", second_last_name: "", email: "", academic_year: "12°", group_name: "" });
       notify("success", "Participante añadido correctamente.");
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
 
@@ -697,7 +697,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (error) throw error;
       setPendingImportRows(null);
       notify("success", "Se importaron " + moneylessNumber(rows.length) + " participantes.");
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     } catch (error) {
       notify("error", error.message || "No se pudo completar la importación.");
     } finally {
@@ -736,7 +736,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     else {
       notify("success", "Perfil del participante actualizado y registrado.");
       setParticipantEditor(null);
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
   const deleteParticipant = async (row) => {
@@ -745,7 +745,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("participants").delete().eq("id", row.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Participante eliminado."); refreshAll(true); }
+    else { notify("success", "Participante eliminado."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
 
   const selectProposalImage = (event, setter) => {
@@ -826,7 +826,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("error", error?.message || "No se pudo crear la propuesta.");
     } finally {
       setBusy(false);
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
 
@@ -901,7 +901,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           : "Propuesta actualizada.",
       );
       setProposalEditor(null);
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     } catch (error) {
       let cleanupMessage = "";
       if (uploadedImage?.path && !proposalUpdated) {
@@ -938,7 +938,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); }
+    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
   const submitProposalForReview = async (proposal) => {
     if (!(isOwner || proposal.created_by === authUser.id) ||
@@ -950,7 +950,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (error) notify("error", error.message);
     else {
       notify("success", "Propuesta enviada a revisión. El Owner debe aprobarla antes de abrirla.");
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
 
@@ -978,7 +978,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("success", decision === "approved" ? "Propuesta aprobada. Owner puede abrirla cuando esté lista." :
         decision === "rejected" ? "Propuesta rechazada. El motivo quedó registrado." :
         "Propuesta devuelta para cambios. El autor puede editarla y enviarla de nuevo.");
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
 
@@ -994,7 +994,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("voting_proposals").update({ results_published: next }).eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
+    else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
   const deleteProposal = async (proposal) => {
     if (!isOwner || proposal.status !== "draft") return;
@@ -1005,7 +1005,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Borrador eliminado."); refreshAll(true); }
+    else { notify("success", "Borrador eliminado."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
 
   const reviewVote = async (vote, decision) => {
@@ -1021,7 +1021,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       notify("success", decision === "approved"
         ? "Voto aprobado. Ya forma parte del recuento oficial."
         : "Voto rechazado. No se incluirá en los resultados.");
-      refreshAll(true);
+      refreshAll(true); void loadParticipantsPage({ silent: true });
     }
   };
 
@@ -1040,7 +1040,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
+    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
   const changeMemberRole = async (invite, nextRole) => {
     if (!isOwner || !invite.claimed_by) return;
@@ -1066,7 +1066,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (inviteError) notify("error", inviteError.message);
       else notify("success", "Permiso actualizado.");
     }
-    refreshAll(true);
+    refreshAll(true); void loadParticipantsPage({ silent: true });
   };
   const deleteInvite = async (invite) => {
     if (!isOwner || invite.claimed_at) return;
@@ -1075,7 +1075,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("admin_invites").delete().eq("id", invite.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Invitación cancelada."); refreshAll(true); }
+    else { notify("success", "Invitación cancelada."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
 
   const deleteVote = async (vote) => {
@@ -1084,7 +1084,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("votes").delete().eq("id", vote.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); }
+    else { notify("success", "Voto anulado y recuento actualizado."); refreshAll(true); void loadParticipantsPage({ silent: true }); }
   };
 
   const changeTab = (tab) => {
@@ -1593,7 +1593,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <div className="pps-admin-main">
         <header className="pps-admin-topbar">
           <div><span>Pedro Pablo Sánchez <i/> Promoción 2027</span><strong>Panel de administración</strong></div>
-          <div className="pps-topbar-right">{isCoowner && <button type="button" className="pps-secondary-button" onClick={reopenTutorial}>Ayuda / Tutorial</button>}<span className="pps-sync-indicator" title="Momento de la última consulta a Supabase">{lastQueriedAt ? "Consultado " + new Intl.DateTimeFormat("es-PA", { hour: "2-digit", minute: "2-digit" }).format(lastQueriedAt) : "Sin consultar"}</span><button type="button" onClick={() => refreshAll()} disabled={loading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
+          <div className="pps-topbar-right">{isCoowner && <button type="button" className="pps-secondary-button" onClick={reopenTutorial}>Ayuda / Tutorial</button>}<span className="pps-sync-indicator" title="Momento de la última consulta a Supabase">{lastQueriedAt ? "Consultado " + new Intl.DateTimeFormat("es-PA", { hour: "2-digit", minute: "2-digit" }).format(lastQueriedAt) : "Sin consultar"}</span><button type="button" onClick={() => { refreshAll(); loadParticipantsPage(); }} disabled={loading || participantLoading}><Glyph name="refresh" size={15}/> Actualizar</button></div>
         </header>
 
         <div className="pps-admin-content">
