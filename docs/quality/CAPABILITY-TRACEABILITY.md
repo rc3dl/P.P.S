@@ -203,3 +203,12 @@ The next graph iteration adds observed route implementation edges and explicit s
 - #328, ejecución `49049748072`: las ocho unidades terminaron en `success`; 34/34 E2E, cinco viewports, reduced-motion, skip-link y cero errores de navegador. El candidato pasó su validación; no se desplegó.
 - La inspección manual de las capturas #328 detectó que `.canyon-quote` y `.canyon-footerline` seguían transparentes por su estado de revelado, aunque Playwright los consideraba visibles por tener caja geométrica. Se retira únicamente la clase de revelado de esos dos elementos de apoyo; se conservan las animaciones del titular, descripción, tarjeta y demás microinteracciones. El probe ahora exige opacidad, visibilidad, tamaño y pintura efectiva.
 - #329, ejecución `49049998943`: el nuevo mapeo del Knowledge Graph llegó a generar el snapshot, pero el informe de consultas falló porque asumía que `src/App.jsx` era un nodo `module`. El adaptador representa ese archivo como `file` y sus componentes como `component`; el script ahora consulta el componente `App` real. No se considera #329 una auditoría aprobada.
+
+
+## Iteración #330 — hallazgos del Knowledge Graph y estado visual
+
+- El cambio visual elimina el reveal defectuoso solo de la cita y la línea de identificación del hero; el titular, la descripción y la tarjeta conservan sus animaciones.
+- El probe ahora verifica opacidad efectiva, visibilidad, anchura y altura, no solo que el elemento tenga un bounding box.
+- La ejecución #330 encontró otro contrato real del CLI: `query node/connections/tests/deps/artifacts/evidence/path` devuelve objetos envoltorio (`node`, `connections`, `validatingTests`, `dependencies`, `artifacts`, `evidence`, `path`). El informe asumía arrays/objetos sin desenvolver y marcó falsamente suites como ausentes. Se corrige el consumidor respetando el contrato real.
+- Para que `deps` tenga contenido verificable, la consulta usa el nodo `package.json`, que posee relaciones `depends_on`; no se inventan dependencias para el componente App.
+- Hasta que #331 complete el ciclo, #330 no se considera aprobado ni candidato elegible.

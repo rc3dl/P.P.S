@@ -30,28 +30,32 @@ const graph=JSON.parse(await readFile(graphPath,"utf8"));
 const previous=JSON.parse(await readFile(previousPath,"utf8"));
 const capabilities=graph.nodes.filter(node=>node.type==="capability");
 const appComponent=graph.nodes.find(node=>node.type==="component"&&node.path==="src/App.jsx"&&node.name==="App");
+const dependencyManifest=graph.nodes.find(node=>node.type==="file"&&node.path==="package.json");
 const workflow=graph.nodes.find(node=>node.type==="workflow"&&node.path===".github/workflows/skills-audit.yml");
-if(!capabilities.length||!appComponent||!workflow)throw new Error("Required P.P.S graph nodes are missing (capabilities, App component, or skills-audit workflow).");
+if(!capabilities.length||!appComponent||!dependencyManifest||!workflow)throw new Error("Required P.P.S graph nodes are missing (capabilities, App component, package.json dependency manifest, or skills-audit workflow).");
 
 const capabilityQueries=[];
 for(const capability of capabilities){
   const route=graph.nodes.find(node=>node.type==="route"&&node.metadata?.routeKey===capability.metadata?.routeKey);
   const validations=graph.edges.filter(edge=>edge.type==="validates"&&edge.to===capability.id);
+  const nodeResult=runCli("node:"+capability.id,["query","--action","node","--graph",graphPath,"--id",capability.id]);
+  const connectionResult=runCli("connections:"+capability.id,["query","--action","connections","--graph",graphPath,"--id",capability.id]);
+  const testResult=runCli("tests:"+capability.id,["query","--action","tests","--graph",graphPath,"--id",capability.id]);
+  const pathResult=route?runCli("path:"+capability.id,["query","--action","path","--graph",graphPath,"--id",route.id,"--to",capability.id]):null;
   capabilityQueries.push({
-    capability:summarizeNode(runCli("node:"+capability.id,["query","--action","node","--graph",graphPath,"--id",capability.id])),
-    connections:runCli("connections:"+capability.id,["query","--action","connections","--graph",graphPath,"--id",capability.id]),
-    tests:runCli("tests:"+capability.id,["query","--action","tests","--graph",graphPath,"--id",capability.id]),
-    path:route?runCli("path:"+capability.id,["query","--action","path","--graph",graphPath,"--id",route.id,"--to",capability.id]):null,
-    evidence:validations.map(edge=>({
-      relationId:edge.id,
-      state:edge.state,
-      source:runCli("evidence:"+edge.id,["query","--action","evidence","--graph",graphPath,"--relation",edge.id])
-    }))
+    capability:summarizeNode(nodeResult.node),
+    connections:connectionResult.connections||[],
+    tests:testResult.validatingTests||[],
+    path:pathResult?.path||null,
+    evidence:validations.map(edge=>{
+      const result=runCli("evidence:"+edge.id,["query","--action","evidence","--graph",graphPath,"--relation",edge.id]);
+      return {relationId:edge.id,state:edge.state,evidence:result.evidence||[]};
+    })
   });
 }
-const appNode=runCli("node:app-component",["query","--action","node","--graph",graphPath,"--id",appComponent.id]);
-const deps=runCli("deps",["query","--action","deps","--graph",graphPath,"--id",appComponent.id,"--transitive"]);
-const artifacts=runCli("artifacts",["query","--action","artifacts","--graph",graphPath,"--id",workflow.id]);
+const appNodeResult=runCli("node:app-component",["query","--action","node","--graph",graphPath,"--id",appComponent.id]);
+const depsResult=runCli("deps",["query","--action","deps","--graph",graphPath,"--id",dependencyManifest.id,"--transitive"]);
+const artifactsResult=runCli("artifacts",["query","--action","artifacts","--graph",graphPath,"--id",workflow.id]);
 const unvalidated=runCli("unvalidated",["query","--action","unvalidated","--graph",graphPath]);
 const unimplemented=runCli("unimplemented",["query","--action","unimplemented","--graph",graphPath]);
 const diff=runCli("diff",["diff","--before",previousPath,"--after",graphPath]);
@@ -71,11 +75,11 @@ const report={
   snapshot:{sha:graph.meta?.sha||null,nodeCount:graph.nodes.length,edgeCount:graph.edges.length},
   baseline:{sha:previous.meta?.sha||null},
   queries:{
-    node:{appComponent:summarizeNode(appNode),capabilities:capabilityQueries.map(item=>item.capability)},
+    node:{appComponent:summarizeNode(appNodeResult.node),dependencyManifest:summarizeNode(dependencyManifest),capabilities:capabilityQueries.map(item=>item.capability)},
     connections:{byCapability:capabilityQueries.map(item=>({capability:item.capability?.id,connections:item.connections}))},
-    deps:{source:summarizeNode(appComponent),result:deps},
+    deps:{source:summarizeNode(dependencyManifest),result:depsResult.dependencies||[]},
     tests:{byCapability:capabilityQueries.map(item=>({capability:item.capability?.id,tests:item.tests}))},
-    artifacts:{workflow:summarizeNode(workflow),result:artifacts,artifactNodeCount:artifactNodes.length},
+    artifacts:{workflow:summarizeNode(workflow),result:artifactsResult.artifacts||[],artifactNodeCount:artifactNodes.length},
     evidence:{sourceMappedRelations:capabilityQueries.flatMap(item=>item.evidence),evidenceTypeNodeCount:evidenceTypeNodes.length,evidenceDimensionNodeCount:evidenceDimensionNodes.length},
     path:{byCapability:capabilityQueries.map(item=>({capability:item.capability?.id,path:item.path}))},
     unvalidated:{count:Array.isArray(unvalidated)?unvalidated.length:0,capabilities:unvalidatedCapabilities.map(summarizeNode),sample:(Array.isArray(unvalidated)?unvalidated:[]).slice(0,30).map(summarizeNode)},
