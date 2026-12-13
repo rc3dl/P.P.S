@@ -111,10 +111,30 @@ test("student session cannot enter the administration dashboard",async({page})=>
 
 
 test("participant directory stays a compact, keyboard-scrollable table on narrow phones",async({page},testInfo)=>{
+ const groups=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
+ const firstNames=["Ana","Beatriz","Carlos","Daniela","Elena"];
+ const lastNames=["Álvarez","Bermúdez","Cedeño","Díaz","Espinosa"];
+ const directoryParticipants=[
+  participant,
+  ...Array.from({length:49},(_,index)=>({
+   ...participant,
+   id:"00000000-0000-4000-8000-"+String(2000+index).padStart(12,"0"),
+   user_id:null,
+   first_name:firstNames[index%firstNames.length],
+   second_name:null,
+   last_name:lastNames[Math.floor(index/firstNames.length)%lastNames.length],
+   second_last_name:null,
+   email:"estudiante-"+String(index+1).padStart(2,"0")+"@example.test",
+   academic_year:"12°",
+   group_name:groups[index%groups.length],
+   is_active:index%7!==0,
+   created_at:"2026-01-"+String((index%28)+1).padStart(2,"0")+"T12:00:00Z"
+  }))
+ ];
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
   fixtures:{
-   participants:[participant],proposals:[proposal,expiredProposal],
+   participants:directoryParticipants,proposals:[proposal,expiredProposal],
    options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},{id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}],
    votes:[],tallies:[],invites:[],
    roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
@@ -127,6 +147,8 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  await nav.getByRole("button",{name:"Participantes"}).click();
  await expect(page.getByText(participant.email)).toBeVisible({timeout:10000});
+ await expect(page.getByRole("combobox",{name:"Filas por página"})).toHaveValue("50");
+ await expect(page.locator(".pps-participants-table tbody tr")).toHaveCount(50);
 
  for(const width of [320,360,390,430,560]){
   await page.setViewportSize({width,height:844});
