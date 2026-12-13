@@ -59,6 +59,16 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   const tableRows = page.locator(".pps-participants-table tbody tr");
   await expect(tableRows).toHaveCount(50);
   await expect(page.getByText("Página 1 de 11")).toBeVisible();
+  await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("A");
+
+  const groupHeader = page.locator(".pps-participants-table thead th").nth(2);
+  await expect(groupHeader).toHaveAttribute("aria-sort", "ascending");
+  await page.getByRole("button", { name: "Participante" }).click();
+  await expect(page.locator(".pps-participants-table thead th").first()).toHaveAttribute("aria-sort", "ascending");
+  await page.getByLabel("Filas por página").selectOption("100");
+  await expect(tableRows).toHaveCount(100);
+  await page.getByLabel("Filas por página").selectOption("50");
+  await expect(tableRows).toHaveCount(50);
 
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByText("Página 2 de 11")).toBeVisible();
@@ -73,7 +83,7 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await page.getByLabel("Filtrar participantes por estado").selectOption("active");
   await expect(tableRows).toHaveCount(1);
   await expect(page.getByText("maria.garcia@example.test")).toBeVisible();
-  await expect(page.getByText("Ñ", { exact: true })).toBeVisible();
+  await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("Ñ");
 
   await page.getByLabel("Buscar participantes").fill("");
   await page.getByLabel("Filtrar participantes por grupo").selectOption("all");
