@@ -1,55 +1,58 @@
 # P.P.S — Matriz de auditoría histórica y funcional
 
-**Fecha:** 13/12/2026  
-**Repositorio:** rc3dl/P.P.S  
-**Rama:** main  
-**SHA base de esta revisión:** 1832178e2d5fb4c649d418d92d0923b1785173f1  
-**Supabase:** proyecto PPS, Ref arkojjyaqufiztrycksl (US East).  
-**Publicación:** no autorizada para el candidato actual.
-
-## Criterio de estado
-
-- **COMPLETADO Y VERIFICADO:** implementación más prueba/evidencia que corresponde al cambio.
-- **IMPLEMENTADO, NO VERIFICADO:** cambio presente, falta ejecutar/revisar la evidencia actual.
-- **PARCIAL:** una parte está resuelta; quedan dependencias.
-- **PENDIENTE:** no está resuelto.
-- **BLOQUEADO:** requiere una dependencia externa o evidencia que no existe.
+**Fecha:** 13/12/2026
+**Repositorio:** rc3dl/P.P.S
+**Rama:** main
+**SHA de código auditado:** 85925c9d03966da360f3797dc4bfad9e36e59394
+**Auditoría:** #469 · run 49160099726 · intento 1 · success
+**Supabase:** PPS · arkojjyaqufiztrycksl
+**Publicación:** no desplegada; requiere aprobación explícita para SHA y artefacto exactos.
 
 ## Matriz
 
-| Requisito / tarea histórica | Estado real | Evidencia comprobada | Trabajo pendiente |
+| Requisito | Estado verificado | Evidencia | Límite / siguiente paso |
 |---|---|---|---|
-| Acceso estudiantil en primer viewport de 320 px | **COMPLETADO Y VERIFICADO** | El test E2E de accesibilidad pasó en #445. El formulario fue ordenado antes del texto de campaña en móvil. | Mantener la prueba en auditorías futuras. |
-| Grid del hub de votaciones en tablet | **COMPLETADO Y VERIFICADO** | El test tablet de navegación, las anchuras y la tarjeta central pasaron en #445. | Conservar el chequeo de márgenes laterales añadido después de #445; #454 debe ejecutarlo. |
-| Separación de acciones del perfil | **COMPLETADO Y VERIFICADO** | La suite E2E de #445 completó los flujos de perfil y cobertura por roles. | Sin acción adicional conocida. |
-| Directorio de 500+ participantes | **COMPLETADO Y VERIFICADO (funcionalidad base)** | RPC paginada; transacción real con 520 filas sintéticas, ejecutada bajo SET ROLE authenticated; páginas 50/50/20, sin solapamiento, orden A–Y con Ñ, filtros, búsqueda con y sin acento, page size 101 rechazado y acceso Student denegado. ROLLBACK confirmado sin filas sintéticas persistidas. El E2E de 520 filas pasó en #445. | La última revisión de la toolbar y navegación tablet debe pasar en #454. |
-| Filtros, ordenamiento, tamaño de página y exportación del directorio | **COMPLETADO Y VERIFICADO (base)** | E2E de #445 pasó búsqueda, filtro compuesto, sort, page size 100 y exportación de 520 filas. | Revalidar tras los ajustes posteriores en #454. |
-| Importación CSV y prevención de duplicados | **COMPLETADO Y VERIFICADO** | E2E de #445 cubrió vista previa y rechazo de correo duplicado. | Revalidar tras cambios de directorio si #454 lo requiere. |
-| Roles Owner / Co-owner / Admin / Student | **COMPLETADO Y VERIFICADO (flujos cubiertos)** | E2E por roles y cinco clases de viewport pasó en #445; RPC del directorio niega Student. | Repetir geometría de navegación superior tablet incorporada después de #445 en #454. |
-| Registro de estudiante sin aprobación manual | **IMPLEMENTADO, NO VERIFICADO EN LA ÚLTIMA EJECUCIÓN** | RPC register_student_participant exige sesión autenticada, rol Student, correo verificado, cuatro campos y grupo permitido; crea registro activo o enlaza fila histórica sin sobrescribir valores no vacíos. Se añadió E2E de autoconsulta para cuenta sin participante. | El nuevo E2E debe pasar en #454. Hay 3 cuentas Student sin participante; no tienen solicitud de registro ni metadatos suficientes para inferir nombres/grupos. Deben completar el formulario ellos mismos. |
-| Campos de nombre separados y grupo A–Y incluyendo Ñ | **COMPLETADO Y VERIFICADO (flujos existentes)** | Utilidades y E2E de perfil en #445; registro valida los cuatro campos y catálogo A–Y/Ñ. | Revalidar nuevo flujo de cuenta sin participante en #454. |
-| Voto sin comentario y con comentario opcional | **COMPLETADO Y VERIFICADO** | E2E de #445 cubrió ambos flujos y el conflicto de voto duplicado. | Sin acción adicional conocida. |
-| Revisión de votos y separación de permisos | **COMPLETADO Y VERIFICADO (pruebas de flujo/contrato)** | E2E Owner review y contratos de seguridad pasaron en #445; migración de voto requiere Student activo. | Sin acción adicional conocida, salvo mantener tests. |
-| Ciclo de propuestas: borrador, revisión y apertura/publicación | **COMPLETADO Y VERIFICADO (flujos base)** | E2E de #445 cubrió guardar borrador, envío a revisión, aprobación Owner y apertura. | La nueva señalización de propuesta vencida requiere E2E #454. |
-| Propuesta abierta cuyo plazo ya venció | **IMPLEMENTADO, NO VERIFICADO** | Lectura de producción confirmó una propuesta con ends_at 13/12/2026 11:32 a. m. hora de Panamá; no hay votos. El frontend ahora la distingue como “Vencida · pendiente de cierre”, la excluye de “Votaciones activas” y mantiene acción explícita de cierre Owner-only. | E2E sintético de estado vencido debe pasar en #454. No se mutó el estado real ni se publicaron resultados. |
-| Seguridad del directorio administrativo | **COMPLETADO Y VERIFICADO (contrato/manual)** | RPC usa SECURITY INVOKER, search_path vacío, roles revisados en servidor, grants revocados a anon/public, autenticado conserva SELECT sujeto a RLS. Contrato SQL ejecutado sobre el esquema real. | Revalidación CI #454. |
-| Privilegios excesivos de tablas y guard Student para voto | **COMPLETADO Y VERIFICADO** | Migraciones aplicadas; contratos de seguridad pasaron #445. | Sin acción adicional conocida. |
-| Contraste del hub, arte móvil, hover y márgenes tablet | **IMPLEMENTADO, NO VERIFICADO EN LA ÚLTIMA EJECUCIÓN** | Skill visual identificó contraste 4.3:1, arte libre recortado, márgenes tablet irregulares y hover excesivo. Se corrigieron tokens, overflow, sweep y elevación; se añadieron regresiones E2E. | Inspeccionar capturas nuevas y completar #454. |
-| Layout superior del panel admin a 768 px | **IMPLEMENTADO, NO VERIFICADO EN LA ÚLTIMA EJECUCIÓN** | Captura #445 mostró sidebar vertical defectuoso; CSS final cambia a navegación superior completa de tres columnas y E2E verifica geometría para Owner/Admin/Co-owner. | Inspeccionar capturas y pasar #454. |
-| Datos de 3 cuentas Student sin participante | **BLOQUEADO POR FALTA DE EVIDENCIA DE IDENTIDAD** | Consulta de producción: 3 sin participante, cero solicitudes asociadas y Auth metadata sin nombres/grupo. | No crear perfiles con datos inventados; el propio estudiante debe completar registro. |
-| Participante con grupo histórico 12 | **BLOQUEADO POR VALOR AMBIGUO** | La solicitud aprobada coincidente repite exactamente 12; no proporciona sección verificable. | Conservar el valor y pedir fuente institucional fiable; no asignar letra por inferencia. |
-| Protección contra contraseñas filtradas | **BLOQUEADO POR PLAN** | Linter Supabase mantiene únicamente esta advertencia; proyecto está en Free. La función requiere plan superior. | Requiere upgrade/acción de propietario fuera del código. |
-| OAuth redirect allowlist / Site URL | **PENDIENTE DE VERIFICACIÓN EXTERNA** | El conector confirma identidades Google, no los valores completos de URL de redirección configurados en Dashboard. | Verificar Site URL, Additional Redirect URLs y callback OAuth en Dashboard Supabase/Google. |
-| Historial de migraciones completo en Git | **PARCIAL** | Se han alineado migraciones recientes con versiones remotas; las migraciones iniciales siguen existiendo en remoto y no todas tienen archivo versionado en Git. | Recuperar los SQL originales desde historia/evidencia; no fabricar baseline ni archivos vacíos. |
-| Publicación | **PENDIENTE / NO AUTORIZADA** | Ningún despliegue se ejecutó. #445 candidato no incluye commits posteriores. | Generar y verificar candidato exacto tras #454 y revisión visual; solicitar aprobación explícita para ese SHA/artefacto. |
+| Acceso Student en viewport 320 px | COMPLETADO | E2E #469: 44/44; Skills webapp-testing pasó 320 px y 390 px. | Mantener regresión. |
+| Hub público en tablet | COMPLETADO | Skills webapp-testing pasó 768 px; layout-adapter sin overflow horizontal. | Hallazgo hero-fill es heurístico: la siguiente sección asoma intencionalmente. |
+| Perfil y acciones de Student | COMPLETADO | Suite E2E #469; mock update_own_student_profile restaurado tras #454. | Mantener cobertura. |
+| Directorio de 500+ participantes | COMPLETADO (funcionalidad base) | RPC paginada; prueba transaccional de 520 filas sintéticas con páginas 50/50/20, sin solapamiento; E2E de directorio. | No confundir fixtures revertidos con datos reales. |
+| Búsqueda, filtros, orden, paginación y exportación | COMPLETADO | E2E #469 y prueba sintética de 520 filas; límites de page size validados. | Mantener regresiones. |
+| CSV y duplicados | COMPLETADO | Vista previa, rechazo de correo duplicado y protección de celdas/formulas CSV en pruebas. | Mantener validación de importación. |
+| Roles Owner / Co-owner / Admin / Student | COMPLETADO | Flujos por rol y cinco viewports; contratos de permisos y RPC. | Sin nuevos permisos implícitos. |
+| Registro Student sin aprobación manual | COMPLETADO | E2E de autoconsulta para cuenta Student sin participante; RPC valida sesión, rol, correo, cuatro nombres y grupo. | Las tres cuentas existentes deben completar sus propios datos. |
+| Nombres separados y grupos A–Y/Ñ | COMPLETADO | Pruebas de registro/perfil; Ñ conservada como letra propia. | No inferir nombres ni sección. |
+| Voto con comentario opcional y voto único | COMPLETADO | E2E de voto sin comentario/con comentario y duplicado; contratos SQL. | Comentarios privados. |
+| Revisión Owner-only de votos | COMPLETADO | E2E y contratos de rol; private.can_cast_vote Student-only verificado en producción. | No crear votos reales para probar. |
+| Ciclo de propuestas | COMPLETADO | E2E de borrador, revisión Owner, apertura y cierre. | Mantener separación entre guardar, revisar y publicar. |
+| Propuesta abierta con plazo vencido | COMPLETADO | E2E de etiqueta 'Vencida · pendiente de cierre' y acción Owner-only; no se alteró la fila real. | El cierre real requiere acción del Owner. |
+| Directorio administrativo seguro | COMPLETADO | RPC SECURITY INVOKER, comprobación de staff en servidor, filtros/paginación acotados; migraciones aplicadas. | Mantener pruebas RLS. |
+| Privilegios públicos y guard Student de voto | COMPLETADO | Migraciones aplicadas; contratos de seguridad; consulta read-only anon EXECUTE=false y authenticated=true. | No ampliar grants sin necesidad. |
+| Calidad visual y responsive | VERIFICADO CON OBSERVACIONES | Capturas 1440/1024/768/390/320; sin errores de página ni overflow horizontal. | Hallazgos heurísticos de composición no son fallos funcionales; conservar identidad aprobada. |
+| Skills y análisis de diseño | COMPLETADO CON COMPATIBILIDAD PARCIAL | Skills integrity y webapp-testing pasaron; ui-ux-pro-max pasó; layout-check de design-taste no es compatible con el contrato DOM .wrap/sections[]. | Mantener la incompatibilidad documentada; no falsear como pass completo. |
+| Gate de publicación | COMPLETADO EN CÓDIGO | GitHub Environment es el único gate humano; 16 pruebas de preflight, procedencia exacta SHA/run/attempt y digest. | La configuración real del Environment se verifica durante preflight; no se inició deployment. |
+| Historial de auditoría modular | COMPLETADO | #263: complete_audit=true, candidate_eligible=true; 4 jobs ejecutados en intento 2 y 4 evidencias válidas conservadas del intento 1. | No afirmar que todos se reejecutaron. |
+| Migraciones Supabase | PARCIAL / HISTORIAL INCOMPLETO | 22 remotas, 10 fuentes locales; 10/10 locales aparecen en ledger, 12 remotas carecen de fuente en Git. | No fabricar migraciones antiguas. |
+| Preview Supabase | BLOQUEADO POR COSTO/AUTORIZACIÓN | Proyecto sin ramas Preview. | No crear rama sin autorización de coste. |
+| Tres cuentas Student sin participante | BLOQUEADO POR IDENTIDAD | No hay nombres, grupo ni solicitud verificable. | El estudiante debe completar el registro; no inventar filas. |
+| Grupo histórico '12' | BLOQUEADO POR AMBIGÜEDAD | Valor sin sección verificable. | Conservar hasta recibir fuente institucional. |
+| Protección de contraseñas filtradas | BLOQUEADO POR PLAN | Supabase Advisor mantiene warning. | Requiere plan superior. |
+| OAuth Site URL / redirect allowlist | PENDIENTE EXTERNO | No se pudo verificar el conjunto completo desde el conector. | Revisar Dashboard Supabase/Google. |
+| Publicación | NO AUTORIZADA | No se ejecutó deploy. | Esperar aprobación explícita del candidato #470 exacto. |
 
-## Evidencia de ejecuciones
+## Ejecuciones y procedencia
 
-- **#445**, SHA b771993cce21a6f427cd394a29b43b566bd587ae: completa y verde; app-quality 42 passed, 0 failed; security, Skills integrity/probes, KGE, Graph Explorer, candidate-validation y finalize-review pasaron. No es el candidato actual porque hubo commits después.
-- **#447**, cancelada al llegar nuevos commits; no se considera evidencia de aprobación ni de fallo.
-- **#454**, SHA 1832178e2d5fb4c649d418d92d0923b1785173f1: en curso al actualizar esta matriz. Security-contracts, Skills integrity, KGE y Graph Explorer completaron o estaban concluyendo; app-quality ejecutaba Chromium. Sintaxis #207 terminó con éxito.
-- Los commits que añaden E2E de estado de propuesta vencida y autoconsulta de estudiante aún requieren la conclusión de #454.
+- #445 · run 49146825088 · SHA b771993cce21a6f427cd394a29b43b566bd587ae: 42 E2E pasaron; evidencia histórica.
+- #454 · run 49149016214 · SHA 1832178e2d5fb4c649d418d92d0923b1785173f1: 42 pasaron y 2 fallaron; se corrigieron el mock de perfil Student y el selector de propuesta vencida.
+- #458 · run 49149645421 · SHA afc3a44cd0c9acfbfb59c03469d1d96785b38d4a: 44 E2E pasaron, 0 fallaron; candidato histórico.
+- #263 · run 49019176189 · SHA 5831b1214d38cbc5e9ca69135a2eb383501fa487: cierre modular completo, candidato elegible en intento 2; cuatro unidades llevadas válidamente desde intento 1.
+- #469 · run 49160099726 · SHA 85925c9d03966da360f3797dc4bfad9e36e59394: ocho trabajos success, 44 E2E pasaron, candidate-validation y finalize-review success; complete_audit=true y candidate_eligible=true.
 
-## Salvaguardas de datos
+## Candidato #469 (histórico tras este commit documental)
 
-No se modificaron filas de estudiantes, perfiles, grupos ni votos durante esta revisión. Las 520 filas de volumen se insertaron dentro de una transacción y se revirtieron; la consulta posterior confirmó cero filas de prueba persistidas. No se modificó el estado de la propuesta real vencida.
+- Artefacto pps-pages-candidate-469 · ID 16695917211 · digest sha256:11d1400248fe2dc909e1974e75c428fff186c77e67cff36f7886484edacbb4ac.
+- Manifest SHA-256 61d703a7250106795be56ee6dc4e634a74f9740c05b39bfef12952f1b4c39c47; review packet ID 16696006027.
+- Este commit modifica documentación y mueve HEAD; #469 deja de ser candidato del HEAD. La auditoría #470 debe validar el nuevo SHA antes de solicitar aprobación.
+
+## Salvaguardas
+
+No se alteraron nombres, grupos, participantes ni votos para corregir problemas visuales o de prueba. Las 520 filas de volumen fueron sintéticas dentro de una transacción revertida. La revisión Supabase de esta tanda fue de solo lectura. No se desplegó.
