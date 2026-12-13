@@ -331,6 +331,9 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  await expect(page.getByText(participant.email)).toBeVisible({timeout:10000});
  const region=page.getByRole("region",{name:/Directorio de participantes/});
  await region.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
+ const participantLabel=[participant.first_name,participant.second_name,participant.last_name,participant.second_last_name].filter(Boolean).join(" ");
+ await expect(page.getByRole("button",{name:"Editar "+participantLabel})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Eliminar "+participantLabel})).toBeVisible();
  const editButton=page.locator('.pps-row-actions button[title="Editar participante"]').first();
  await editButton.scrollIntoViewIfNeeded();
  const editBox=await editButton.boundingBox();
