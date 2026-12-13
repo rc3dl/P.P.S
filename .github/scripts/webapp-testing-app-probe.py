@@ -189,7 +189,7 @@ for viewport in VIEWPORTS:
             raise AssertionError(f"{viewport['name']} {route}: preview did not return a successful document")
         page.locator(hero_selector).wait_for(state="visible", timeout=15000)
         page.wait_for_function(
-            "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)')",
+            "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
             timeout=15000,
         )
         if page.locator(".public-retry-action").count():
@@ -274,7 +274,7 @@ page.emulate_media(reduced_motion="reduce")
 page.goto(f"{BASE_URL}#resultados", wait_until="domcontentloaded", timeout=30000)
 page.locator(".pps-results-hero-number").wait_for(state="visible", timeout=15000)
 page.wait_for_function(
-    "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)')",
+    "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
     timeout=15000,
 )
 if page.locator(".public-retry-action").count():
