@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import hashlib, io, json, tempfile, unittest, zipfile
 from pathlib import Path
-import approval_gate as gate
 import deployment_preflight as preflight
 
 SHA="a"*40
@@ -79,33 +78,6 @@ class DeploymentPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"unsafe|traversal"):
             self.verify(stream.getvalue())
 
-    def _payload_and_gate_output(self,candidate_id=CANDIDATE_ID):
-        payload=gate.sample_payload(SHA,f"https://github.com/{preflight.REPO}/actions/runs/{RUN_ID}")
-        payload.update({"candidate_artifact_digest":CANDIDATE_DIGEST,"manifest_sha256":MANIFEST_SHA,
-            "audit_run_id":RUN_ID,"candidate_artifact_id":candidate_id,
-            "candidate_artifact_name":"pps-pages-candidate-42",
-            "review_packet_artifact_id":REVIEW_ID,"review_packet_sha256":REVIEW_DIGEST})
-        output={"candidate_artifact_name":"pps-pages-candidate-42","manifest_sha256":MANIFEST_SHA,
-            "review_packet_artifact_id":str(REVIEW_ID),"review_packet_artifact_digest":REVIEW_DIGEST,
-            "approval_author":preflight.OWNER,"approval_comment_id":"55",
-            "approval_created_at":"2026-12-13T04:00:00Z"}
-        args=type("Args",(),{"sha":SHA,"audit_run_id":RUN_ID,"artifact_id":CANDIDATE_ID,
-            "artifact_digest":CANDIDATE_DIGEST})()
-        return payload,output,args
-
-    def test_exact_owner_approval_binds_candidate_and_review_packet(self):
-        payload,output,args=self._payload_and_gate_output()
-        self.assertEqual([],gate.validate_payload(payload,preflight.OWNER,SHA))
-        self.assertTrue(preflight.validate_approval_binding(payload,output,args))
-
-    def test_owner_approval_for_different_artifact_rejected(self):
-        payload,output,args=self._payload_and_gate_output(CANDIDATE_ID+1)
-        with self.assertRaisesRegex(ValueError,"candidate_artifact_id"):
-            preflight.validate_approval_binding(payload,output,args)
-
-    def test_missing_owner_approval_is_not_accepted(self):
-        self.assertIsNone(gate.latest_owner_marker([],preflight.OWNER))
-
     def test_pages_source_must_be_github_actions(self):
         good={"build_type":"workflow","html_url":preflight.PAGES_URL}
         self.assertEqual("workflow",preflight.validate_pages_config(good)["build_type"])
@@ -143,9 +115,13 @@ class DeploymentPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"duplicate deployment blocked"):
             preflight.ensure_no_prior_deployment([{"id":9001}])
 
-    def test_workflow_manual_serial_protected_minimal_permissions(self):
+    def test_workflow_uses_environment_as_only_human_gate(self):
         workflow=(preflight.ROOT/".github/workflows/deploy.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:",workflow)
+        self.assertIn("environment:",workflow)
+        self.assertNotIn("approval_gate.py",workflow)
+        self.assertNotIn("issues: read",workflow)
+        self.assertIn("GitHub Environment",workflow)
         self.assertNotRegex(workflow,r"(?m)^  (push|pull_request|schedule):")
         self.assertIn("group: pps-pages-production",workflow)
         self.assertIn("cancel-in-progress: false",workflow)
