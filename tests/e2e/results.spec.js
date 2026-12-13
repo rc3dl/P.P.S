@@ -183,16 +183,16 @@ test("Contenido de resultados visible antes y después del desplazamiento", asyn
   const diagnostics = collectBrowserDiagnostics(page);
   await page.goto("#resultados", { waitUntil: "domcontentloaded" });
   const hero = page.locator(".pps-results-hero");
-  const firstCard = page.locator(".pps-results-active-category .public-proposal-card").first();
+  const firstContent = page.locator(".pps-results-active-category .public-proposal-card, .pps-results-active-category .pps-category-empty").first();
   await expect(page.locator(".pps-category-jump")).toBeVisible();
   await expect(hero).toBeVisible();
   await expect(page.locator("[data-pps-scroll-reveal]")).toHaveCount(0);
   await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
-  await expect.poll(() => firstCard.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  await expect.poll(() => firstContent.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
-  await expect.poll(() => firstCard.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  await expect.poll(() => firstContent.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(() => hero.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 
