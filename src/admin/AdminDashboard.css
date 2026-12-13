@@ -1340,7 +1340,21 @@
   .pps-admin-nav{display:flex;gap:6px;overflow-x:auto;padding:3px 0 5px;scrollbar-width:thin}
   .pps-admin-nav button{flex:0 0 auto;width:auto;min-height:39px;padding:0 11px;white-space:nowrap;font-size:10px}
   .pps-admin-nav button:hover{transform:none}
-  .pps-sidebar-bottom{display:none}
+  .pps-sidebar-bottom{
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+    gap:7px;width:100%;min-width:0;margin:9px 0 0;padding:10px 0 0;
+    border-top:1px solid rgba(237,241,255,.14)
+  }
+  .pps-account-chip{min-width:0;max-width:100%}
+  .pps-account-chip>div{min-width:0}
+  .pps-account-chip strong,.pps-account-chip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pps-sidebar-bottom>button{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:0;min-height:37px;padding:5px 9px;border:1px solid rgba(237,241,255,.18);
+    border-radius:9px;background:rgba(255,255,255,.06);color:#F4F6FF;
+    font-size:9px;line-height:1.2;white-space:normal;text-align:center
+  }
+  .pps-sidebar-bottom>button:hover{background:rgba(255,255,255,.12);border-color:rgba(255,224,111,.4)}
   .pps-admin-topbar{position:relative;min-height:61px;padding:0 17px}
   .pps-admin-content{padding:25px 16px 44px}
   .pps-page-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:22px}
@@ -1361,6 +1375,9 @@
 }
 @media(max-width:420px){
   .pps-admin-content{padding-inline:12px}
+  .pps-sidebar-bottom{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pps-account-chip{grid-column:1/-1;width:100%}
+  .pps-sidebar-bottom>button{width:100%;padding-inline:6px;font-size:9px}
   .pps-admin-nav button{min-height:38px;padding-inline:9px;font-size:9px}
   .pps-stat-card{min-height:112px;padding:13px 12px}
   .pps-stat-top{font-size:9px}
