@@ -506,7 +506,7 @@ function Home({
                   <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
                   <form onSubmit={handleAccessSubmit}>
                     <label htmlFor="student-email">Correo electrónico</label>
-                    <input id="student-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
+                    <input id="student-email" name="email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" spellCheck={false} aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código de acceso"} <Icon name="arrow" size={17} /></button>
                     <p className="canyon-form-status" role="status" aria-live="polite">Usa tu correo escolar; te enviaremos un código de seis dígitos.</p>
                     {feedback && <p id="student-auth-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
@@ -520,7 +520,7 @@ function Home({
                   <p className="canyon-card-description">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
                   <form onSubmit={handleAccessSubmit}>
                     <label htmlFor="student-otp">Código de verificación</label>
-                    <input id="student-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" aria-describedby={feedback ? "student-otp-feedback" : undefined} required />
+                    <input id="student-otp" name="one-time-code" type="text" inputMode="numeric" autoComplete="one-time-code" spellCheck={false} maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" aria-describedby={feedback ? "student-otp-feedback" : undefined} required />
                     <button className="canyon-email-submit" type="submit" disabled={busy || studentToken.length !== 6}>{busy ? "Verificando…" : "Verificar código"} <Icon name="arrow" size={17} /></button>
                     {feedback && <p id="student-otp-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
@@ -559,23 +559,23 @@ function Home({
                   <div className="student-fields-grid student-fields-four">
                     <div className="student-field">
                       <label htmlFor="profile-first-name">Primer nombre</label>
-                      <input id="profile-first-name" maxLength={70} required value={profileDraft.first_name} onChange={(event) => setProfileDraft({ ...profileDraft, first_name: event.target.value })}/>
+                      <input id="profile-first-name" name="first_name" type="text" autoComplete="given-name" maxLength={70} required value={profileDraft.first_name} onChange={(event) => setProfileDraft({ ...profileDraft, first_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
                       <label htmlFor="profile-second-name">Segundo nombre</label>
-                      <input id="profile-second-name" maxLength={70} value={profileDraft.second_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_name: event.target.value })}/>
+                      <input id="profile-second-name" name="second_name" type="text" autoComplete="additional-name" maxLength={70} value={profileDraft.second_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
                       <label htmlFor="profile-last-name">Primer apellido</label>
-                      <input id="profile-last-name" maxLength={70} required value={profileDraft.last_name} onChange={(event) => setProfileDraft({ ...profileDraft, last_name: event.target.value })}/>
+                      <input id="profile-last-name" name="last_name" type="text" autoComplete="family-name" maxLength={70} required value={profileDraft.last_name} onChange={(event) => setProfileDraft({ ...profileDraft, last_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
                       <label htmlFor="profile-second-last-name">Segundo apellido</label>
-                      <input id="profile-second-last-name" maxLength={70} value={profileDraft.second_last_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_last_name: event.target.value })}/>
+                      <input id="profile-second-last-name" name="second_last_name" type="text" autoComplete="off" maxLength={70} value={profileDraft.second_last_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_last_name: event.target.value })}/>
                     </div>
                     <div className="student-field student-group-field">
                       <label htmlFor="profile-group">Grupo</label>
-                      <select id="profile-group" required value={profileDraft.group_name} onChange={(event) => setProfileDraft({ ...profileDraft, group_name: event.target.value })}>
+                      <select id="profile-group" name="group_name" autoComplete="off" required value={profileDraft.group_name} onChange={(event) => setProfileDraft({ ...profileDraft, group_name: event.target.value })}>
                         <option value="">Selecciona tu grupo</option>
                         {STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}
                       </select>
@@ -607,23 +607,23 @@ function Home({
                 <div className="student-fields-grid student-fields-four">
                   <div className="student-field">
                     <label htmlFor="student-first-name">Primer nombre</label>
-                    <input ref={firstProfileField} id="student-first-name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Primer nombre" autoComplete="given-name" maxLength={70} required />
+                    <input ref={firstProfileField} id="student-first-name" name="first_name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Primer nombre" autoComplete="given-name" maxLength={70} required />
                   </div>
                   <div className="student-field">
                     <label htmlFor="student-second-name">Segundo nombre</label>
-                    <input id="student-second-name" type="text" value={secondName} onChange={(event) => setSecondName(event.target.value)} placeholder="Segundo nombre" maxLength={70} required />
+                    <input id="student-second-name" name="second_name" type="text" autoComplete="additional-name" value={secondName} onChange={(event) => setSecondName(event.target.value)} placeholder="Segundo nombre" maxLength={70} required />
                   </div>
                   <div className="student-field">
                     <label htmlFor="student-first-surname">Primer apellido</label>
-                    <input id="student-first-surname" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Primer apellido" autoComplete="family-name" maxLength={70} required />
+                    <input id="student-first-surname" name="last_name" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Primer apellido" autoComplete="family-name" maxLength={70} required />
                   </div>
                   <div className="student-field">
                     <label htmlFor="student-second-surname">Segundo apellido</label>
-                    <input id="student-second-surname" type="text" value={secondLastName} onChange={(event) => setSecondLastName(event.target.value)} placeholder="Segundo apellido" maxLength={70} required />
+                    <input id="student-second-surname" name="second_last_name" type="text" autoComplete="off" value={secondLastName} onChange={(event) => setSecondLastName(event.target.value)} placeholder="Segundo apellido" maxLength={70} required />
                   </div>
                   <div className="student-field student-group-field">
                     <label htmlFor="student-group">Grupo</label>
-                    <select id="student-group" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value)} required>
+                    <select id="student-group" name="group_name" autoComplete="off" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value)} required>
                       <option value="">Selecciona tu grupo</option>
                       {STUDENT_GROUPS.map((group) => <option key={group} value={group}>{group}</option>)}
                     </select>
@@ -1477,14 +1477,14 @@ function AdminPage({
                 <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
                 <form className="admin-email-auth admin-gateway-auth" onSubmit={submitEmailAccess}>
                   <label htmlFor="gateway-email">Correo electrónico</label>
-                  <input id="gateway-email" type="email" value={email}
+                  <input id="gateway-email" name="email" type="email" value={email}
                     onChange={(event) => { setEmail(event.target.value); setToken(""); setLocalError(""); onClearAuthError?.(); }}
-                    placeholder="correo@ejemplo.com" autoComplete="email" disabled={busy || otpSent}
+                    placeholder="correo@ejemplo.com" autoComplete="email" spellCheck={false} disabled={busy || otpSent}
                     aria-describedby="admin-auth-feedback" required/>
                   {otpSent && (
                     <>
                       <label htmlFor="gateway-otp">Código de verificación</label>
-                      <input id="gateway-otp" type="text" inputMode="numeric" autoComplete="one-time-code"
+                      <input id="gateway-otp" name="one-time-code" type="text" inputMode="numeric" autoComplete="one-time-code" spellCheck={false}
                         maxLength={6} pattern="[0-9]{6}" value={token}
                         onChange={(event) => { setToken(event.target.value.replace(/\D/g, "").slice(0, 6)); setLocalError(""); onClearAuthError?.(); }}
                         placeholder="000000" aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>

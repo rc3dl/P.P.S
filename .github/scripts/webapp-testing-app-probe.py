@@ -38,6 +38,14 @@ with sync_playwright() as playwright:
             raise AssertionError(f"{viewport['name']}: preview did not return a successful document")
         page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
         page.get_by_role("heading", level=1).wait_for(state="visible")
+        page.wait_for_function("""() => {
+          const nodes = [...document.querySelectorAll('.canyon-pitch .rv, .canyon-auth-card')];
+          return nodes.length > 0 && nodes.every(node =>
+            node.getAnimations().every(animation =>
+              animation.playState === 'finished' || animation.playState === 'idle'
+            )
+          );
+        }""", timeout=10000)
         if page.locator(".public-hub-card").count() != 3:
             raise AssertionError(f"{viewport['name']}: expected the three public voting categories")
 
@@ -65,6 +73,8 @@ with sync_playwright() as playwright:
         if viewport["width"] <= 390 and metrics["accessAction"]["bottom"] > viewport["height"] + 1:
             raise AssertionError(f"{viewport['name']}: student access action falls below the first screen")
 
+        if viewport["width"] == 1440:
+            (OUTPUT / "rendered-home.html").write_text(page.content(), encoding="utf-8")
         page.screenshot(
             path=str(OUTPUT / f"app-{viewport['name']}.png"),
             full_page=True,
@@ -75,6 +85,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.emulate_media(reduced_motion="reduce")
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
+    page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
     motion = page.locator(".canyon-pitch .rv").evaluate_all("""nodes => nodes.map(node => ({
       opacity: getComputedStyle(node).opacity,
       animationName: getComputedStyle(node).animationName,
@@ -87,11 +98,17 @@ with sync_playwright() as playwright:
 
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
+    page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
+    page.locator(".skip-link").wait_for(state="attached", timeout=10000)
     page.keyboard.press("Tab")
-    focused = page.evaluate("document.activeElement?.className")
-    if focused != "skip-link":
+    focused = page.evaluate("""() => ({
+      href: document.activeElement?.getAttribute('href'),
+      text: document.activeElement?.textContent?.trim()
+    })""")
+    if focused.get("href") != "#main-content" or focused.get("text") != "Saltar al contenido":
         raise AssertionError(f"First keyboard stop should be the skip link, got {focused!r}")
     page.keyboard.press("Enter")
+    page.wait_for_function("document.activeElement?.id === 'main-content'", timeout=5000)
     main_id = page.evaluate("document.activeElement?.id")
     if main_id != "main-content":
         raise AssertionError(f"Skip link should focus #main-content, got {main_id!r}")

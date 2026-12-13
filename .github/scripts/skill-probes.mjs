@@ -57,7 +57,8 @@ execSkill("webapp-testing","helper-help","python3",[path.join(webapp,"scripts/wi
 execSkill("webapp-testing","pps-application","python3",[path.resolve(".github/scripts/webapp-testing-app-probe.py")],{timeout:180000});
 
 const taste = path.join(skillsRoot, "design-taste-frontend");
-execSkill("design-taste-frontend","copy-lint","node",[path.join(taste,"scripts/copy-lint.mjs"),"dist/index.html","--kind","software","--json"],{timeout:90000,findingCodes:[1]});
+execSkill("design-taste-frontend","copy-lint","node",[path.join(taste,"scripts/copy-lint.mjs"),"artifacts/skills-audit/webapp-testing/rendered-home.html","--kind","software","--json"],{timeout:90000,findingCodes:[1]});
+
 execSkill("design-taste-frontend","consistency","node",[
   path.join(taste,"scripts/consistency.mjs"),baseUrl,
   "--widths","1440,768,390","--rhythm-widths","1440,768,390",

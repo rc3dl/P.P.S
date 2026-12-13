@@ -331,3 +331,18 @@ test("Landing remains readable with reduced motion and across desktop breakpoint
     expect(overflow, "Home must not overflow horizontally at " + viewport.width + "px").toBe(false);
   }
 });
+
+test("Student and admin authentication fields expose stable names and autofill semantics", async ({ page }) => {
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  const studentEmail = page.locator("#student-email");
+  await expect(studentEmail).toHaveAttribute("name", "email");
+  await expect(studentEmail).toHaveAttribute("autocomplete", "email");
+  await expect(studentEmail).toHaveAttribute("spellcheck", "false");
+
+  await page.getByRole("navigation", { name: "Enlaces de la plataforma" })
+    .getByRole("button", { name: "Administración" }).click();
+  const adminEmail = page.locator("#gateway-email");
+  await expect(adminEmail).toHaveAttribute("name", "email");
+  await expect(adminEmail).toHaveAttribute("autocomplete", "email");
+  await expect(adminEmail).toHaveAttribute("spellcheck", "false");
+});
