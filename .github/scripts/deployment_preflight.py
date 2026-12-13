@@ -209,6 +209,14 @@ def extract_candidate_identity(review_zip):
             raise ValueError("candidate manifest digest in review packet is invalid")
         return report
 
+def validate_candidate_audit_binding(report,audit,sha,run_id):
+    expected={"commit_sha":sha,"audit_run_id":run_id,
+        "audit_run_number":audit.get("run_number"),"audit_run_attempt":audit.get("run_attempt")}
+    for key,value in expected.items():
+        if report.get(key)!=value:
+            raise ValueError("candidate verification report audit binding mismatch: "+key)
+    return True
+
 def run_preflight(args):
     token=os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:raise ValueError("GITHUB_TOKEN with contents/actions/pages/deployments read permissions required")
@@ -243,8 +251,8 @@ def run_preflight(args):
     review_zip=temp_root/"review-packet.zip"
     download_artifact_to(packet["archive_download_url"],token,review_zip,timeout=240)
     report=extract_candidate_identity(review_zip)
-    if (report.get("commit_sha")!=args.sha or report.get("audit_run_id")!=args.audit_run_id
-        or report.get("artifact_id")!=args.artifact_id or report.get("artifact_digest")!=args.artifact_digest):
+    validate_candidate_audit_binding(report,audit,args.sha,args.audit_run_id)
+    if report.get("artifact_id")!=args.artifact_id or report.get("artifact_digest")!=args.artifact_digest:
         raise ValueError("dispatch candidate identity differs from the exact review packet")
 
     candidate_matches=[x for x in artifacts if str(x.get("id"))==str(args.artifact_id)]
