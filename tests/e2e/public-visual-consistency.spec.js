@@ -15,7 +15,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const votingStyle=await votingHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
+   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
   });
   expect(votingStyle.left).toBeGreaterThanOrEqual(-1);
   expect(votingStyle.right).toBeLessThanOrEqual(width+1);
@@ -32,7 +32,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const resultsStyle=await resultsHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
+   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,marginBottom:style.marginBottom,fontSize:getComputedStyle(element.querySelector("h1")).fontSize,lineHeight:getComputedStyle(element.querySelector("h1")).lineHeight,paragraphFontSize:getComputedStyle(element.querySelector("p")).fontSize,paragraphLineHeight:getComputedStyle(element.querySelector("p")).lineHeight};
   });
   expect(resultsStyle.width).toBe(votingStyle.width);
   expect(resultsStyle.marginBottom).toBe(votingStyle.marginBottom);
@@ -41,6 +41,9 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   expect(resultsStyle.radius).toBe(votingStyle.radius);
   expect(resultsStyle.padding).toBe(votingStyle.padding);
   expect(resultsStyle.fontSize).toBe(votingStyle.fontSize);
+  expect(resultsStyle.lineHeight).toBe(votingStyle.lineHeight);
+  expect(resultsStyle.paragraphFontSize).toBe(votingStyle.paragraphFontSize);
+  expect(resultsStyle.paragraphLineHeight).toBe(votingStyle.paragraphLineHeight);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("resultados-"+width+".png"),fullPage:true});
  }
