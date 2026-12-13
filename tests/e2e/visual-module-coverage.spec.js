@@ -99,6 +99,7 @@ const FIXTURES={
 async function settle(page){
   await page.waitForLoadState("networkidle");
   await page.evaluate(()=>document.fonts?.ready);
+  await page.locator(".pps-welcome-loader.is-hidden").waitFor({state:"attached",timeout:3500}).catch(()=>{});
   await page.waitForTimeout(120);
 }
 async function capture(page,name,viewport){
@@ -259,7 +260,9 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         {id:"libre",label:"Ideas libres"},
       ]){
         await votingNav.getByRole("button",{name:new RegExp(category.label)}).click();
-        await expect(page.locator("#category-"+category.id)).toBeInViewport();
+        await expect(page.locator("#category-"+category.id)).toBeVisible();
+        await expect(page.locator(".public-category-section")).toHaveCount(1);
+        await expect(page).toHaveURL(new RegExp("#votaciones/"+category.id+"$"));
         await settle(page);
         await capture(page,"student-voting-"+category.id,viewport);
       }
@@ -274,6 +277,8 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       ]){
         await categoryNav.getByRole("button",{name:new RegExp(category.label)}).click();
         await expect(page.locator("#results-category-"+category.id)).toBeVisible();
+        await expect(page.locator(".pps-results-active-category")).toHaveCount(1);
+        await expect(page).toHaveURL(new RegExp("#resultados/"+category.id+"$"));
         await expect(page.getByRole("heading",{name:category.label,exact:true})).toBeVisible();
         await settle(page);
         await capture(page,"student-published-results-"+category.id,viewport);
@@ -309,7 +314,8 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.getByRole("navigation",{name:"Navegación principal"}).getByRole("button",{name:"Votaciones"}).click();
     await expect(page.locator(".public-list-page")).toBeVisible();
     await page.getByRole("navigation",{name:"Saltar a una categoría"}).getByRole("button",{name:/Ideas libres/}).click();
-    await expect(page.locator("#category-libre")).toBeInViewport();
+    await expect(page.locator("#category-libre")).toBeVisible();
+    await expect(page).toHaveURL(/#votaciones\/libre$/);
     const behaviors=await page.evaluate(()=>window.__ppsScrollBehaviors);
     expect(behaviors.length).toBeGreaterThanOrEqual(2);
     expect(behaviors).not.toContain("smooth");
