@@ -28,12 +28,11 @@ concurrency:
 
 jobs:
   preflight:
-    name: Verify owner approval, audit provenance and Pages protections
+    name: Verify audit provenance and Pages protections
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      issues: read
       actions: read
       deployments: read
       pages: read
@@ -87,7 +86,6 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     permissions:
       contents: read
-      issues: read
       actions: read
       deployments: read
       pages: write
@@ -108,7 +106,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Reverify owner approval and exact candidate after Environment review
+      - name: Reverify exact candidate after Environment review
         shell: bash
         run: |
           set -euo pipefail
