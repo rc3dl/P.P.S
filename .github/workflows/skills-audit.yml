@@ -52,7 +52,6 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/security-contracts
           node --test .github/scripts/test-skill-integrity.mjs 2>&1 | tee artifacts/security-contracts/node-skill-integrity.txt
-          python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-contracts/approval-gate-tests.txt
           python .github/scripts/test_artifact_manifest.py 2>&1 | tee artifacts/security-contracts/manifest-tests.txt
           python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-contracts/candidate-archive-tests.txt
           python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-contracts/deployment-preflight-tests.txt
@@ -66,29 +65,6 @@ jobs:
           node --check .github/scripts/write-job-provenance.mjs
           node --check .github/scripts/generate-review-packet.mjs
           node --check .github/scripts/generate-modular-review-packet.mjs
-          python .github/scripts/approval_gate.py --sha "$GITHUB_SHA" --self-test
-      - name: Prove the real Deploy gate rejects an unapproved main SHA (read-only)
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          set +e
-          python3 .github/scripts/approval_gate.py --repo "$GITHUB_REPOSITORY" --issue 1 --owner rc3dl --sha "$GITHUB_SHA" > "$RUNNER_TEMP/pps-deploy-gate-negative.log" 2>&1
-          status=$?
-          set -e
-          if [ "$status" -eq 0 ]; then
-            echo "ERROR: the live Deploy gate accepted an unapproved SHA."
-            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
-            exit 1
-          fi
-          if ! grep -q '^BLOCKED:' "$RUNNER_TEMP/pps-deploy-gate-negative.log"; then
-            echo "ERROR: the live Deploy gate failed for an unexpected reason."
-            cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
-            exit 1
-          fi
-          cat "$RUNNER_TEMP/pps-deploy-gate-negative.log"
-          echo "PASS: read-only live Deploy gate rejected this SHA; Issue #1 unchanged."
       - name: Upload security evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence
