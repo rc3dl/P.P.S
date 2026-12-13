@@ -401,7 +401,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   }, [searchInput]);
 
   useEffect(() => {
-    void loadParticipantsPage({ silent: true });
+    void loadParticipantsPage();
   }, [authRole, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
   const refreshAll = async (silent = false) => {
     if (!silent) setLoading(true);
