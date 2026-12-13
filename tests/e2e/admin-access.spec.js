@@ -210,6 +210,7 @@ test("administrative access keeps a clear form over the layered PPS background",
     viewport:window.innerWidth,
     documentWidth:document.documentElement.scrollWidth,
     cardWidth:card?.getBoundingClientRect().width??0,
+    cardLeft:card?.getBoundingClientRect().left??0,
     cardRight:card?.getBoundingClientRect().right??0,
     pageBefore:getComputedStyle(element,"::before").display,
     pageAfter:getComputedStyle(element,"::after").display,
@@ -219,6 +220,7 @@ test("administrative access keeps a clear form over the layered PPS background",
   });
   expect(metrics.documentWidth,"admin login overflow at "+width+"px").toBeLessThanOrEqual(width);
   expect(metrics.cardWidth).toBeGreaterThan(0);
+  expect(metrics.cardLeft).toBeGreaterThanOrEqual(-1);
   expect(metrics.cardRight).toBeLessThanOrEqual(width+1);
   expect(metrics.pageBefore).toBe("none");
   expect(metrics.pageAfter).toBe("none");
@@ -268,6 +270,7 @@ test("all owner administration sections remain usable across the responsive matr
     return {
      viewport:window.innerWidth,
      documentWidth:document.documentElement.scrollWidth,
+     headingLeft:heading?.getBoundingClientRect().left??0,
      headingRight:heading?.getBoundingClientRect().right??0,
      contentRight:content?.getBoundingClientRect().right??0,
      contentLeft:content?.getBoundingClientRect().left??0,
@@ -278,6 +281,7 @@ test("all owner administration sections remain usable across the responsive matr
     };
    });
    expect(metrics.documentWidth,"horizontal overflow in "+label+" at "+width+"px").toBeLessThanOrEqual(width);
+   expect(metrics.headingLeft,"heading clipped on the left in "+label+" at "+width+"px").toBeGreaterThanOrEqual(-1);
    expect(metrics.headingRight,"heading clipped in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentRight,"admin content outside viewport in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentLeft).toBeGreaterThanOrEqual(-1);
@@ -310,7 +314,9 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  await page.goto("#admin",{waitUntil:"domcontentloaded"});
  await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
  const participantsButton=page.getByRole("navigation",{name:"Navegación administrativa"}).getByRole("button",{name:"Participantes"});
+ await participantsButton.scrollIntoViewIfNeeded();
  const navBox=await participantsButton.boundingBox();
+ expect(navBox).not.toBeNull();
  await page.touchscreen.tap(navBox.x+navBox.width/2,navBox.y+navBox.height/2);
  await expect(page.getByText(participant.email)).toBeVisible({timeout:10000});
  const region=page.getByRole("region",{name:/Directorio de participantes/});
@@ -318,6 +324,7 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  const editButton=page.locator('.pps-row-actions button[title="Editar participante"]').first();
  await editButton.scrollIntoViewIfNeeded();
  const editBox=await editButton.boundingBox();
+ expect(editBox).not.toBeNull();
  expect(editBox.x).toBeGreaterThanOrEqual(0);
  expect(editBox.x+editBox.width).toBeLessThanOrEqual(391);
  await page.touchscreen.tap(editBox.x+editBox.width/2,editBox.y+editBox.height/2);
