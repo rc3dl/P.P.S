@@ -59,10 +59,6 @@ const FIXTURES={
   ],
   tallies:[{proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",vote_count:8}],
   invites:[{id:"00000000-0000-4000-8000-000000000731",email:"nuevo-admin@example.test",role:"admin",claimed_by:null,claimed_at:null,created_at:"2026-01-05T12:00:00Z"}],
-  roles:[
-    {user_id:OWNER,role:"owner",assigned_by:OWNER,created_at:"2026-01-01T12:00:00Z"},
-    {user_id:STUDENT,role:"student",assigned_by:OWNER,created_at:"2026-01-01T12:00:00Z"},
-  ],
   audit:[{id:"00000000-0000-4000-8000-000000000741",action:"UPDATE",table_name:"participants",record_id:PARTICIPANT.id,record_data:{group_name:"12° A"},actor_id:OWNER,created_at:"2026-01-05T12:00:00Z"}],
 };
 

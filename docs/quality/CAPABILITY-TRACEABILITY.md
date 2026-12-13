@@ -229,3 +229,10 @@ The next graph iteration adds observed route implementation edges and explicit s
 - Se conserva el fondo de cuadrícula tenue del hero: es una textura exclusiva de la portada, de baja intensidad y alineada con la identidad de campaña; no es una cuadrícula aplicada a módulos de datos.
 - La revisión de Taste clasifica como falsos positivos estructurales sus reglas SR-2/SR-4/SR-5/SR-6/SR-8: exigen secciones de 1–2 pantallas, una sola sección visible por viewport, un único `.wrap` y columnas top-aligned. P.P.S es una landing compacta con hero split centrado y shell propio; forzar esas reglas rompería el diseño y la jerarquía semántica. Se mantiene como mejora aplicable la alineación del bloque de resultados y del texto de verificación.
 - Los avisos de botones por verbo inicial son una limitación de heurística inglesa ante los infinitivos de CTA habituales en español (`Acceder con Google`, `Enviar código de acceso`); no se altera el copy natural sin evidencia de confusión.
+
+
+## Iteración #333 — autenticación sintética del panel
+
+- La URL absoluta corrigió el primer defecto del test, pero #333 mostró que el fixture global `roles` devolvía dos filas a la consulta `maybeSingle()`. Supabase simulado respondió sin rol (PGRST116) y el panel correctamente rechazó la sesión.
+- Se elimina el array de roles compartido: `mockSupabase({role})` ya crea exactamente una fila para el usuario de la sesión. Esto reproduce el contrato real de `user_roles.maybeSingle()` y evita falsos fallos de autorización.
+- #333: app-quality falló solo en la nueva prueba de cobertura; seguridad, Skills integrity, KGE y Graph Explorer pasaron. La prueba no llegó a capturar módulos. Se repetirá con fixture de identidad corregido.
