@@ -1449,3 +1449,18 @@
   }
   .pps-directory-pagination .pps-secondary-button{min-width:92px}
 }
+
+.pps-sort-field{
+  display:grid;gap:4px;min-width:0;color:#8994AA;font-size:8px;
+}
+.pps-sort-field select{
+  width:100%;min-width:0;min-height:37px;padding:9px 10px;
+  border:1px solid #E0E5EF;border-radius:8px;background:#fff;color:#27355F;font-size:10px
+}
+.pps-sort-direction{
+  align-self:end;min-height:37px;padding:8px 10px;border:1px solid #E0E5EF;
+  border-radius:8px;background:#fff;color:#53658D;font-size:9px;font-weight:650;
+  cursor:pointer;white-space:nowrap
+}
+.pps-sort-direction:hover{border-color:#C9D3EA;background:#F8FAFE}
+.pps-sort-direction:focus-visible{outline:2px solid #D3B44B;outline-offset:2px}
