@@ -103,3 +103,42 @@ The first 768px pass exposed two issues caused by the initial three-column table
 ## Tablet artwork collision correction — run #319
 
 The 768px visual evidence showed a genuine collision: `.public-hub-art` kept its 76px artwork while the tablet grid track was reduced to 56px (the earlier override mistakenly targeted `.public-hub-icon`, which these cards do not use). The tablet grid track now reserves 78px and the actual `.public-hub-art` keeps its 76×82px composition. The E2E regression test now measures the rendered artwork-to-copy gap on all three cards and requires at least 8px, in addition to equal card widths and centered placement.
+
+## Tablet access completion and full quality cycle — runs #320–#322
+
+### Changes on main
+
+- `986f527` changes the student landing hero between 740px and 900px to a two-column layout. At 768×1024 the access card now fits in the first viewport, to the right of the campaign copy, without horizontal overflow.
+- Run #321 initially exposed one obsolete E2E assertion that still required the hero copy to be horizontally centered. The screenshot showed the new layout was correct; the failing condition described the old design.
+- `79fa668` updates the tablet E2E contract to assert the intended two-column geometry, left-aligned campaign copy, horizontal margins, 360px maximum card width, and full card visibility in the viewport.
+
+### Validation evidence
+
+- Run #320 (`49040783030`, SHA `505ef4d`): completed successfully. Its visual evidence identified the tablet auth-card clipping that was corrected by `986f527`.
+- Run #321 (`49042153165`, SHA `986f527`): application E2E failed only at the obsolete centering assertion; syntax diagnostics passed. The failure was corrected in `79fa668`.
+- Run #322 (`49042748325`, SHA `79fa668`): all jobs passed — app quality, security contracts, Skills integrity, KGE core, Graph Explorer, Skills probes, candidate validation, and final review. Workflow syntax diagnostics #75 also passed.
+- The complete Chromium E2E suite recorded 33 passed, 0 skipped, 0 unexpected and 0 flaky tests. Build and unit tests passed.
+- Candidate validation verified the exact built dist and its SHA-256 digest, then blocked four adversarial mismatches (wrong SHA, run, producer job and manifest hash). This was a candidate-only verification: no deployment was triggered and no publication occurred.
+
+### Visual and Skills findings
+
+- The layout adapter reported no page errors and no horizontal overflow at 1440×900, 768×1024 and 390×844. At tablet width the hero is exactly 1024px tall and the access form is visible in the first viewport.
+- Taste consistency reported 15 desktop FAILs, 3 tablet WARNs and 7 mobile WARNs. The desktop FAILs are predominantly structural rules that require the starter template's `.wrap`, a one-heading-per-screen pattern, and fixed one- or two-viewport section heights. Those contracts do not describe this React SPA; screenshots do not confirm the proposed full-section resizing as a product defect, so no layout change was made merely to satisfy the checker.
+- The remaining tablet/mobile warnings are low-severity scale, grid-rhythm and CTA-placement heuristics. The visual evidence does not show clipping, overlapping controls or broken reading order. Taste's layout-check probe still reports partial compatibility because its original checker assumes the starter template structure; the test-only adapter does not modify application files.
+- UI/UX Pro Max data validation, React guidance and UX guideline probes passed. Webapp-testing helper validation passed. Impeccable continues to flag several deliberate accent/callout borders and a background-grid advisory; these are recorded for contextual review rather than removed indiscriminately.
+
+## Supabase P.P.S audit — read-only, 2026-12-13
+
+The Supabase project was identified by exact ref `arkojjyaqufiztrycksl`, project name `PPS`, in the Escuelas connection. Its URL matches `src/lib/supabase.js`. The Fia’O and unrelated projects in the Primary connection were not accessed. The P.P.S project is healthy; it has 18 recorded migrations and no development branches. No SQL DDL, DML, migration or Auth setting was changed.
+
+Important grant semantics were checked at both table and column level. The app's public proposal and option queries are correctly supported by the narrow column-level SELECT grants in the applied proposal-access migration; the false table-level `has_table_privilege(..., 'SELECT')` result is intentional and is not a confirmed application defect. Owner result publication is likewise restricted to the `results_published` column. The private review columns are not selectable by `anon`.
+
+A least-privilege issue remains: several public tables grant `TRUNCATE`, `REFERENCES`, `TRIGGER` and PostgreSQL 17 `MAINTAIN` to `anon` and/or `authenticated`; PostgreSQL default privileges for new tables created by `postgres` in `public` also retain those grants. RLS does not replace object-level grants. Supabase's current guidance recommends explicitly revoking automatic default privileges and granting only what each API role needs. The remediation must be tested in an isolated P.P.S preview before it is applied to any primary database.
+
+The Security Advisor also reports leaked-password protection disabled (WARN). `registration_requests` has RLS enabled without policies (INFO); current grants deny `anon` and `authenticated` table access, consistent with its private registration-review path, so this is not treated as a confirmed exposure. Twelve unused indexes are informational only and have not been removed. The applied migration ledger contains 18 entries while this repository currently contains seven migration files; six of those local migrations have equivalent-name ledger entries under different version timestamps, and `20261212230000_require_student_role_for_voting.sql` is not yet recorded as applied. This migration remains pending verification; do not apply it to the primary database.
+
+### External controls and blockers
+
+- GitHub reports `main.protected = false` and no repository rulesets. The branch-protection endpoint returned HTTP 403 to this integration, so required checks, force-push restrictions and branch deletion controls could not be configured or independently inspected.
+- `.github/workflows/deploy.yml` remains an intentional fail-closed placeholder with no Pages write permission or deployment action. No deployment or publication was attempted.
+- The P.P.S Supabase project has no isolated development branch. A branch quote was `$0.01344/hour`; creating one requires explicit cost approval. Until a preview database is available, no ACL migration or pending voting-role migration can be marked as tested.
