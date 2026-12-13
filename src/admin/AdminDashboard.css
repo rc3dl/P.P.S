@@ -1050,3 +1050,50 @@
 .pps-import-preview-modal .pps-data-table{min-width:620px}
 .pps-import-preview-modal>small{color:#6b7690;font-size:11px}
 @media(max-width:620px){.pps-import-preview-modal{padding:16px}.pps-import-preview-table-wrap{margin:0 -4px}}
+
+
+/* Tablet: use the full canvas before the desktop sidebar constricts data-heavy modules. */
+@media (min-width:761px) and (max-width:900px){
+  .pps-admin-shell{display:block;padding-bottom:0}
+  .pps-admin-sidebar{
+    position:relative;top:auto;width:100%;height:auto;max-height:none;min-height:0;
+    overflow:visible;padding:13px 18px 11px
+  }
+  .pps-admin-brand{padding:0 3px 10px;border:0}
+  .pps-sidebar-caption{display:none}
+  .pps-admin-nav{
+    display:flex;align-items:stretch;gap:6px;overflow-x:auto;
+    padding:10px 0 3px;scrollbar-width:thin
+  }
+  .pps-admin-nav button{
+    flex:1 0 auto;width:auto;min-width:0;min-height:42px;
+    padding:6px 9px;gap:7px;transform:none!important
+  }
+  .pps-admin-nav-copy small{display:none}
+  .pps-sidebar-bottom{display:flex;align-items:center;gap:6px;margin:7px 0 0;padding:0}
+  .pps-account-chip{flex:1;min-width:0;margin:0;padding:7px;border:0;background:rgba(255,255,255,.05)}
+  .pps-sidebar-bottom>button{flex:none;min-height:34px;padding:0 9px}
+  .pps-admin-main{min-height:0}
+  .pps-admin-topbar{min-height:58px;padding-inline:24px}
+  .pps-admin-content{padding:28px clamp(22px,4vw,36px) 48px}
+}
+
+/* Phone: expose every permitted destination in a stable two-row navigation grid. */
+@media (max-width:560px){
+  .pps-admin-nav{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;overflow:visible;padding:9px 0 3px
+  }
+  .pps-admin-nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    width:100%;min-width:0;min-height:50px;padding:6px 4px;gap:3px
+  }
+  .pps-admin-nav-art{width:19px;height:19px}
+  .pps-admin-nav-art svg{width:18px;height:18px}
+  .pps-admin-nav-copy{display:block;width:100%;min-width:0;text-align:center}
+  .pps-admin-nav-copy strong{
+    overflow:visible;font-size:8px;line-height:1.12;
+    text-overflow:clip;white-space:normal;overflow-wrap:anywhere
+  }
+  .pps-admin-nav button b{margin:0}
+}

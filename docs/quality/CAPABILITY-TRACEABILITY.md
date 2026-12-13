@@ -243,3 +243,13 @@ The next graph iteration adds observed route implementation edges and explicit s
 - La sesión de Owner ya se autentica correctamente tras eliminar el fixture de roles duplicado. #336 avanzó por el panel y capturó los primeros módulos, pero se detuvo al encontrar dos elementos con nombre accesible `Actividad`.
 - La causa es la presencia de dos variantes responsive del menú administrativo en el DOM. El selector del test abarcaba ambas y violaba el modo estricto de Playwright; no es un error de navegación de la aplicación.
 - El test ahora selecciona explícitamente el `nav[aria-label="Navegación administrativa"]` visible en el viewport actual, lo que también comprueba el menú real presentado en cada breakpoint.
+
+
+## Iteración #337 — inspección visual de módulos administrativos
+
+La ejecución #336 produjo capturas reales de los módulos Owner en móvil y tablet. La inspección visual encontró un defecto responsive que las comprobaciones de overflow no detectaban:
+
+- En 320/390 px, la navegación horizontal auto-desplazaba el menú hasta el módulo activo. En Actividad, por ejemplo, los destinos iniciales quedaban fuera de pantalla y el usuario veía solo el final de "Votaciones y resultados", Administradores y Actividad, sin señal clara de desplazamiento.
+- En 768 px, el sidebar de escritorio ocupaba 226 px y dejaba 542 px para formularios y tablas. El formulario de propuestas tenía campos y el control de imagen demasiado comprimidos; la tabla de revisión de votos también quedaba apretada.
+- Se introduce un shell administrativo de tablet a 900 px: navegación en la franja superior y contenido a ancho completo. En teléfonos de hasta 560 px, los seis destinos se muestran en una cuadrícula estable de tres columnas y dos filas, evitando el menú oculto por scroll.
+- La corrección conserva las seis rutas y los permisos por rol; no altera la lógica ni el backend. Debe verificarse con las capturas #338 en 320, 390, 768, 1024 y 1440 px.
