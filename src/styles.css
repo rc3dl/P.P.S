@@ -4721,3 +4721,20 @@ html:focus-within{scroll-behavior:auto!important}
   .canyon-top-nav button,.canyon-admin-link{min-height:44px}
   .public-page-nav button{min-height:44px}
 }
+
+
+/* Regression fixes from audit #412: mobile student entry, tablet cards and profile spacing. */
+@media (min-width:761px) and (max-width:930px){
+  .public-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .public-hub-card:last-child{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .canyon-hero{padding-top:88px;padding-bottom:18px}
+  .canyon-layout{display:flex;flex-direction:column;gap:14px}
+  .canyon-auth-card{order:0;width:100%;max-width:none;justify-self:stretch}
+  .canyon-left{order:1;width:100%}
+}
+.student-profile-actions{column-gap:18px;row-gap:12px}
+@media(prefers-reduced-motion:reduce){
+  .canyon-layout,.canyon-auth-card,.student-profile-actions{transition:none!important}
+}
