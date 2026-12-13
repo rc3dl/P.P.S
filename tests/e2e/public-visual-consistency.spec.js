@@ -60,7 +60,8 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
 });
 
 
-test("home category illustrations keep distinct motion and fully respect reduced motion",async({page},testInfo)=>{
+test("home and public category illustrations keep distinct motion and fully respect reduced motion",async({page},testInfo)=>{
+ const mock=await mockSupabase(page);
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".public-hub-card")).toHaveCount(3);
@@ -82,4 +83,14 @@ test("home category illustrations keep distinct motion and fully respect reduced
  ]).flat());
  expect(reduced.every(name=>name==="none")).toBe(true);
  await page.screenshot({path:testInfo.outputPath("home-category-art-reduced-motion.png"),fullPage:true});
+
+ await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
+ await page.locator(".pps-category-art").first().waitFor({state:"visible",timeout:10000});
+ const publicCategoryMotion=await page.locator(".pps-category-art").evaluateAll(nodes=>nodes.flatMap(node=>[
+  {animation:getComputedStyle(node).animationName,durations:getComputedStyle(node).transitionDuration},
+  ...[...node.querySelectorAll("*")].map(child=>({animation:getComputedStyle(child).animationName,durations:getComputedStyle(child).transitionDuration}))
+ ]));
+ expect(publicCategoryMotion.length).toBeGreaterThan(0);
+ expect(publicCategoryMotion.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
