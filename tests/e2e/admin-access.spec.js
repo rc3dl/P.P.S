@@ -210,7 +210,7 @@ test("all owner administration sections remain usable across the responsive matr
  const sections=[
   ["Resumen","Resumen general"],
   ["Participantes","Participantes registrados"],
-  ["Propuestas","Crear una propuesta en borrador"],
+  ["Propuestas","Propuestas"],
   ["Votaciones y resultados","Votaciones y resultados"],
   ["Administradores","Administradores"],
   ["Actividad","Registro de actividad"]
