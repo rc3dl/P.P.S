@@ -191,3 +191,52 @@ test("administrative access keeps a clear form over the layered PPS background",
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("all owner administration sections remain usable across the responsive matrix",async({page})=>{
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{
+   participants:[participant],proposals:[proposal,expiredProposal],
+   options:[{id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},{id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}],
+   votes:[],tallies:[],invites:[],
+   roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
+  }
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const sections=[
+  ["Resumen","Resumen general"],
+  ["Participantes","Participantes registrados"],
+  ["Propuestas","Crear una propuesta en borrador"],
+  ["Votaciones y resultados","Votaciones y resultados"],
+  ["Administradores","Administradores"],
+  ["Actividad","Registro de actividad"]
+ ];
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
+  await page.setViewportSize({width,height});
+  for(const [label,heading] of sections){
+   await nav.getByRole("button",{name:label}).click();
+   await expect(page.locator(".pps-page-heading h1")).toHaveText(heading);
+   const metrics=await page.evaluate(()=>{
+    const heading=document.querySelector(".pps-page-heading h1");
+    const content=document.querySelector(".pps-admin-content");
+    return {
+     viewport:window.innerWidth,
+     documentWidth:document.documentElement.scrollWidth,
+     headingRight:heading?.getBoundingClientRect().right??0,
+     contentRight:content?.getBoundingClientRect().right??0,
+     contentLeft:content?.getBoundingClientRect().left??0
+    };
+   });
+   expect(metrics.documentWidth,"horizontal overflow in "+label+" at "+width+"px").toBeLessThanOrEqual(width);
+   expect(metrics.headingRight,"heading clipped in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
+   expect(metrics.contentRight,"admin content outside viewport in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
+   expect(metrics.contentLeft).toBeGreaterThanOrEqual(-1);
+  }
+ }
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
