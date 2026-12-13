@@ -8,7 +8,7 @@ const idFor = index => "00000000-0000-4000-8000-" + String(100000000000 + index)
 
 function syntheticParticipants(count = 520) {
   return Array.from({ length: count }, (_, index) => {
-    const group = GROUPS[index % GROUPS.length];
+    const group = index === count - 1 ? "Ñ" : GROUPS[index % GROUPS.length];
     const active = index % 7 !== 0;
     const lastName = index === count - 1 ? "García" : "Apellido" + String(index).padStart(3, "0");
     const firstName = index === count - 1 ? "María" : "Estudiante" + String(index).padStart(3, "0");
