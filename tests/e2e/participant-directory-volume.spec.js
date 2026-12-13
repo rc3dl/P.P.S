@@ -108,6 +108,8 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".pps-admin-shell")).toBeVisible();
   await expect(page.getByLabel("Buscar participantes")).toBeVisible();
+  await expect(page.getByLabel("Ordenar participantes")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cambiar a orden descendente" })).toBeVisible();
   await expect(tableRows.first()).toBeVisible();
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(horizontalOverflow).toBe(false);
