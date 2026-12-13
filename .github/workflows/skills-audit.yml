@@ -61,6 +61,7 @@ jobs:
           python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt
           python .github/scripts/test_student_vote_role_migration.py 2>&1 | tee artifacts/security-contracts/student-vote-role-migration-tests.txt
           python .github/scripts/test_public_table_acl_migration.py 2>&1 | tee artifacts/security-contracts/public-table-acl-migration-tests.txt
+          python .github/scripts/test_admin_participant_directory.py 2>&1 | tee artifacts/security-contracts/participant-directory-rpc-tests.txt
           python -m py_compile .github/scripts/*.py
           node --check .github/scripts/write-job-provenance.mjs
           node --check .github/scripts/generate-review-packet.mjs
