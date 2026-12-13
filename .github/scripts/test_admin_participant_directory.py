@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-MIGRATION = ROOT / "supabase/migrations/20261213182105_participant_directory_invoker_security.sql"
+MIGRATION = ROOT / "supabase/migrations/20261213223500_participant_directory_group_name_sort.sql"
 SQL_CONTRACT = ROOT / "supabase/tests/20261213180254_admin_participant_directory_contract.sql"
 
 
@@ -42,6 +42,20 @@ class ParticipantDirectoryRpcTests(unittest.TestCase):
         self.assertIn("array_position", self.sql)
         self.assertIn("'ñ'", self.sql)
         self.assertIn("pg_catalog.strpos", self.sql)
+
+    def test_group_sort_uses_normalized_name_as_secondary_key(self):
+        ascending = "case when v_sort_by = 'group' and p_sort_ascending then sf.sort_name end asc nulls last"
+        descending = "case when v_sort_by = 'group' and not p_sort_ascending then sf.sort_name end desc nulls last"
+        group_ascending = "case when v_sort_by = 'group' and p_sort_ascending then pg_catalog.array_position"
+        group_descending = "case when v_sort_by = 'group' and not p_sort_ascending then pg_catalog.array_position"
+        self.assertIn(group_ascending, self.sql)
+        self.assertIn(group_descending, self.sql)
+        self.assertIn(ascending, self.sql)
+        self.assertIn(descending, self.sql)
+        self.assertLess(self.sql.index(group_ascending), self.sql.index(ascending))
+        self.assertLess(self.sql.index(group_descending), self.sql.index(descending))
+        self.assertLess(self.sql.index(ascending), self.sql.index("sf.id asc"))
+        self.assertLess(self.sql.index(descending), self.sql.index("sf.id asc"))
 
     def test_rpc_has_combined_search_grade_group_and_status_filters(self):
         for token in ("v_search_key", "v_academic_year", "v_group", "v_status", "translate(lower"):

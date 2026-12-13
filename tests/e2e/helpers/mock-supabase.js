@@ -145,8 +145,10 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         const sortBy=body.p_sort_by||"group",ascending=body.p_sort_ascending!==false;
         const compare=(a,b)=>{
           let result=0;
-          if(sortBy==="group") result=groups.indexOf(a.normalized_group)-groups.indexOf(b.normalized_group);
-          else if(sortBy==="name") result=fold([a.first_name,a.second_name,a.last_name,a.second_last_name].join(" ")).localeCompare(fold([b.first_name,b.second_name,b.last_name,b.second_last_name].join(" ")),"es");
+          if(sortBy==="group"){
+            result=groups.indexOf(a.normalized_group)-groups.indexOf(b.normalized_group);
+            if(!result) result=fold([a.first_name,a.second_name,a.last_name,a.second_last_name].join(" ")).localeCompare(fold([b.first_name,b.second_name,b.last_name,b.second_last_name].join(" ")),"es");
+          }else if(sortBy==="name") result=fold([a.first_name,a.second_name,a.last_name,a.second_last_name].join(" ")).localeCompare(fold([b.first_name,b.second_name,b.last_name,b.second_last_name].join(" ")),"es");
           else if(sortBy==="grade") result=Number.parseInt(a.academic_year||"0",10)-Number.parseInt(b.academic_year||"0",10);
           else if(sortBy==="status") result=Number(a.is_active)-Number(b.is_active);
           else if(sortBy==="created_at") result=String(a.created_at||"").localeCompare(String(b.created_at||""));

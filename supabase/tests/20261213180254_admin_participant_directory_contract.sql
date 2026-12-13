@@ -4,6 +4,7 @@ begin;
 do $test$
 declare
   v_definition text;
+  v_normalized_definition text;
   v_config text[];
   v_is_definer boolean;
   v_signature regprocedure := to_regprocedure(
@@ -18,6 +19,8 @@ begin
     into v_definition, v_config, v_is_definer
   from pg_proc p
   where p.oid = v_signature;
+
+  v_normalized_definition := regexp_replace(lower(v_definition), '[[:space:]]+', ' ', 'g');
 
   if has_function_privilege('anon', v_signature, 'EXECUTE') then
     raise exception 'Anonymous users must not execute the participant directory RPC';
@@ -45,6 +48,10 @@ begin
      or position('v_page_size > 100' in lower(v_definition)) = 0
      or position('array_position' in lower(v_definition)) = 0 then
     raise exception 'Participant directory RPC must provide bounded pagination and stable group order';
+  end if;
+  if position('case when v_sort_by = ''group'' and p_sort_ascending then sf.sort_name end asc nulls last' in v_normalized_definition) = 0
+     or position('case when v_sort_by = ''group'' and not p_sort_ascending then sf.sort_name end desc nulls last' in v_normalized_definition) = 0 then
+    raise exception 'Participant directory group order must use the normalized participant name as its secondary key';
   end if;
   if position('active_user_ids' in v_definition) = 0
      or position('group_counts' in v_definition) = 0

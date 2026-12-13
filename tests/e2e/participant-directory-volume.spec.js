@@ -11,7 +11,7 @@ function syntheticParticipants(count = 520) {
     const group = index === count - 1 ? "Ñ" : GROUPS[index % GROUPS.length];
     const active = index % 7 !== 0;
     const lastName = index === count - 1 ? "García" : "Apellido" + String(index).padStart(3, "0");
-    const firstName = index === count - 1 ? "María" : "Estudiante" + String(index).padStart(3, "0");
+    const firstName = index === count - 1 ? "María" : "Estudiante" + String(count - index).padStart(3, "0");
     return {
       id: idFor(index + 1),
       email: index === count - 1 ? "maria.garcia@example.test" : "estudiante" + String(index).padStart(3, "0") + "@example.test",
@@ -60,6 +60,9 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await expect(tableRows).toHaveCount(50);
   await expect(page.getByText("Página 1 de 11")).toBeVisible();
   await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("A");
+  await expect(tableRows.nth(19).locator(".pps-group-chip")).toHaveText("A");
+  await expect(tableRows.nth(20).locator(".pps-group-chip")).toHaveText("B");
+  await expect(tableRows.first().locator(".pps-person-cell strong")).toHaveText("Estudiante026 Prueba Apellido494 Fixture");
   await page.screenshot({ path: testInfo.outputPath("participants-520-desktop-1440.png"), fullPage: true, animations: "disabled" });
 
   const groupHeader = page.locator(".pps-participants-table thead th").nth(2);
