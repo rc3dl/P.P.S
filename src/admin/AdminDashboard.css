@@ -1533,7 +1533,7 @@
   .pps-participants-table-scroll .pps-participants-table{
     display:table!important;
     width:100%;
-    min-width:736px;
+    min-width:744px;
     table-layout:fixed;
     border-collapse:separate;
     border-spacing:0;
