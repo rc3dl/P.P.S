@@ -1,0 +1,160 @@
+import {test,expect} from "@playwright/test";
+import {mkdirSync} from "node:fs";
+import {join} from "node:path";
+import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
+
+const ROOT="test-results/visual-module-coverage";
+mkdirSync(ROOT,{recursive:true});
+const VIEWPORTS=[
+  {name:"mobile-320",width:320,height:640},
+  {name:"mobile-390",width:390,height:844},
+  {name:"tablet-768",width:768,height:1024},
+  {name:"desktop-1024",width:1024,height:768},
+  {name:"desktop-1440",width:1440,height:900},
+];
+const OWNER="00000000-0000-4000-8000-000000000901";
+const STUDENT="00000000-0000-4000-8000-000000000601";
+const PARTICIPANT={
+  id:"00000000-0000-4000-8000-000000000501",user_id:STUDENT,
+  email:"estudiante-visual@example.test",first_name:"Ana",second_name:"María",
+  last_name:"Pérez",second_last_name:"López",academic_year:"12°",
+  group_name:"12° A",is_active:true,created_at:"2026-01-04T12:00:00Z"
+};
+const OPEN={
+  id:"00000000-0000-4000-8000-000000000701",
+  title:"Propuesta visual · uniforme de promoción",
+  description:"Una propuesta sintética para recorrer el módulo de votación.",
+  category:"prenda",image_url:null,status:"open",starts_at:null,ends_at:null,
+  results_published:false,created_by:OWNER,created_at:"2026-01-04T12:00:00Z",
+  updated_at:"2026-01-04T12:00:00Z"
+};
+const DRAFT={
+  id:"00000000-0000-4000-8000-000000000702",
+  title:"Propuesta en borrador · identidad",
+  description:"Contenido sintético de revisión.",
+  category:"nombre",image_url:null,status:"draft",starts_at:null,ends_at:null,
+  results_published:false,created_by:OWNER,created_at:"2026-01-03T12:00:00Z",
+  updated_at:"2026-01-03T12:00:00Z"
+};
+const CLOSED={
+  id:"00000000-0000-4000-8000-000000000703",
+  title:"Propuesta cerrada · ideas libres",
+  description:"Resultados sintéticos para auditoría visual.",
+  category:"libre",image_url:null,status:"closed",starts_at:null,ends_at:null,
+  results_published:true,created_by:OWNER,created_at:"2026-01-02T12:00:00Z",
+  updated_at:"2026-01-05T12:00:00Z"
+};
+const FIXTURES={
+  participants:[PARTICIPANT],
+  proposals:[OPEN,DRAFT,CLOSED],
+  options:[
+    {id:"00000000-0000-4000-8000-000000000711",proposal_id:OPEN.id,label:"Diseño azul y dorado",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000712",proposal_id:DRAFT.id,label:"Nombre de promoción",description:"",sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000713",proposal_id:CLOSED.id,label:"Idea comunitaria",description:"",sort_order:0},
+  ],
+  votes:[
+    {id:"00000000-0000-4000-8000-000000000721",proposal_id:OPEN.id,option_id:"00000000-0000-4000-8000-000000000711",user_id:STUDENT,status:"pending",comment:"Comentario sintético",created_at:"2026-01-05T12:00:00Z"},
+    {id:"00000000-0000-4000-8000-000000000722",proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",user_id:STUDENT,status:"approved",comment:null,created_at:"2026-01-04T12:00:00Z",reviewed_at:"2026-01-05T12:00:00Z"},
+  ],
+  tallies:[{proposal_id:CLOSED.id,option_id:"00000000-0000-4000-8000-000000000713",vote_count:8}],
+  invites:[{id:"00000000-0000-4000-8000-000000000731",email:"nuevo-admin@example.test",role:"admin",claimed_by:null,claimed_at:null,created_at:"2026-01-05T12:00:00Z"}],
+  roles:[
+    {user_id:OWNER,role:"owner",assigned_by:OWNER,created_at:"2026-01-01T12:00:00Z"},
+    {user_id:STUDENT,role:"student",assigned_by:OWNER,created_at:"2026-01-01T12:00:00Z"},
+  ],
+  audit:[{id:"00000000-0000-4000-8000-000000000741",action:"UPDATE",table_name:"participants",record_id:PARTICIPANT.id,record_data:{group_name:"12° A"},actor_id:OWNER,created_at:"2026-01-05T12:00:00Z"}],
+};
+
+async function settle(page){
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(()=>document.fonts?.ready);
+  await page.waitForTimeout(120);
+}
+async function capture(page,name,viewport){
+  const metrics=await page.evaluate(()=>({
+    viewport:document.documentElement.clientWidth,
+    document:document.documentElement.scrollWidth,
+    body:document.body.scrollWidth,
+  }));
+  expect(metrics.document,name+" has no document-level horizontal overflow: "+JSON.stringify(metrics))
+    .toBeLessThanOrEqual(metrics.viewport+1);
+  await page.screenshot({
+    path:join(ROOT,name+"-"+viewport.name+".png"),
+    fullPage:true,
+    animations:"disabled"
+  });
+}
+
+test.describe("P.P.S complete role-module visual coverage",()=>{
+  test.setTimeout(240000);
+  test.describe.configure({mode:"serial"});
+
+  test("Owner: all six administrative modules at five viewport classes",async({browser})=>{
+    const modules=[
+      {id:"overview",label:"Resumen",heading:"Resumen general"},
+      {id:"participants",label:"Participantes",heading:"Participantes"},
+      {id:"proposals",label:"Propuestas",heading:"Propuestas"},
+      {id:"results",label:"Votaciones y resultados",heading:"Votaciones y resultados"},
+      {id:"team",label:"Administradores",heading:"Administradores"},
+      {id:"audit",label:"Actividad",heading:"Registro de actividad"},
+    ];
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
+      await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
+      await page.goto("#admin",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".pps-admin-shell")).toBeVisible();
+      await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
+      await settle(page);
+      const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+      for(const module of modules){
+        if(module.id!=="overview"){
+          await nav.getByRole("button",{name:module.label,exact:false}).click();
+          await expect(page.getByRole("heading",{name:module.heading,level:1})).toBeVisible();
+          await settle(page);
+        }
+        await capture(page,"admin-"+module.id,viewport);
+      }
+      expect(errors,"owner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
+    }
+  });
+
+  test("Student: profile, profile editor, voting and published results at five viewport classes",async({browser})=>{
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
+      await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
+
+      await page.goto("#inicio",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".canyon-auth-card")).toBeVisible({timeout:15000});
+      await expect(page.getByRole("button",{name:"Editar mi perfil"})).toBeVisible();
+      await settle(page);
+      await capture(page,"student-profile",viewport);
+      await page.getByRole("button",{name:"Editar mi perfil"}).click();
+      await expect(page.locator(".student-profile-editor")).toBeVisible();
+      await settle(page);
+      await capture(page,"student-profile-editor",viewport);
+
+      await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".public-proposal-card").filter({hasText:OPEN.title})).toBeVisible({timeout:15000});
+      await settle(page);
+      await capture(page,"student-voting",viewport);
+
+      await page.goto("#resultados",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".public-results-page")).toBeVisible({timeout:15000});
+      const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
+      await categoryNav.getByRole("button",{name:/Ideas libres/}).click();
+      await expect(page.getByRole("heading",{name:"Ideas libres",exact:true})).toBeVisible({timeout:15000});
+      await settle(page);
+      await capture(page,"student-published-results",viewport);
+
+      expect(errors,"student module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
+    }
+  });
+});
