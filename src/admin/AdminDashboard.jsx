@@ -70,6 +70,12 @@ function Glyph({ name, size = 18 }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
+function proposalHasExpired(proposal, now = Date.now()) {
+  if (proposal?.status !== "open" || !proposal.ends_at) return false;
+  const endsAt = new Date(proposal.ends_at).getTime();
+  return Number.isFinite(endsAt) && endsAt <= now;
+}
+
 function moneylessNumber(value) {
   return Number(value || 0).toLocaleString("es-PA");
 }
@@ -494,7 +500,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     refreshAll();
   }, [authRole]);
 
-  const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open"), [data.proposals]);
+  const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
+  const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
   const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
   const approvedVotes = useMemo(() => data.votes.filter((vote) => vote.status === "approved"), [data.votes]);
   const pendingVotes = useMemo(() => data.votes.filter((vote) => vote.status === "pending"), [data.votes]);
@@ -1133,7 +1140,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         {isOwner
           ? <StatCard label="Votos pendientes" value={moneylessNumber(pendingVotes.length)} note="Revisión administrativa" icon="vote" accent={pendingVotes.length ? "gold" : ""}/>
           : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
-        <StatCard label="Propuestas abiertas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas"} icon="vote"/>
+        <StatCard label="Votaciones activas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas · " + moneylessNumber(expiredOpenProposals.length) + " vencidas por cerrar"} icon="vote"/>
       </div>
 
       <div className="pps-dashboard-grid">
@@ -1357,7 +1364,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <article className="pps-proposal-row" key={proposal.id}>
                 <div className="pps-proposal-row-main">
                   <div className="pps-proposal-row-heading">
-                    <span className={"pps-status " + (proposal.status === "open" ? "is-active" : proposal.status === "closed" || proposal.status === "rejected" ? "is-muted" : proposal.status === "pending_review" ? "is-pending" : proposal.status === "approved" ? "is-active" : "is-draft")}><i/>{({
+                    <span className={"pps-status " + (proposalHasExpired(proposal) ? "is-muted" : proposal.status === "open" ? "is-active" : proposal.status === "closed" || proposal.status === "rejected" ? "is-muted" : proposal.status === "pending_review" ? "is-pending" : proposal.status === "approved" ? "is-active" : "is-draft")}><i/>{proposalHasExpired(proposal) ? "Vencida · pendiente de cierre" : ({
                       draft: "Borrador", pending_review: "En revisión", changes_requested: "Devuelta para cambios",
                       approved: "Aprobada", rejected: "Rechazada", open: "Abierta / Publicada", closed: "Cerrada",
                     })[proposal.status] || "Estado desconocido"}</span>
@@ -1371,9 +1378,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   {proposal.status === "draft" && <p className="pps-proposal-status-help">Borrador privado. Todavía no está publicado ni visible para estudiantes.</p>}
                   {proposal.status === "pending_review" && <p className="pps-proposal-status-help">En revisión del Owner. Enviar no publica la propuesta.</p>}
                   {proposal.status === "approved" && <p className="pps-proposal-status-help">Aprobada por Owner; falta abrir la votación para hacerla visible.</p>}
+                  {proposalHasExpired(proposal) && <p className="pps-proposal-status-help">El plazo de votación terminó. No se admiten nuevos votos; Owner debe cerrar el proceso para finalizar su estado.</p>}
                   <div className="pps-proposal-meta">
                     <span><Glyph name="vote" size={13}/>{moneylessNumber(proposalVotes)} votos en esta propuesta</span>
-                    <span><Glyph name="calendar" size={13}/>{proposal.ends_at ? "Cierra " + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span>
+                    <span><Glyph name="calendar" size={13}/>{proposal.ends_at ? (proposalHasExpired(proposal) ? "Venció " : "Cierra ") + dateLabel(proposal.ends_at, true) : "Sin fecha de cierre"}</span>
                   </div>
                 </div>
                 <div className="pps-proposal-actions">
@@ -1433,7 +1441,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             return (
               <div className="pps-result-card" key={proposal.id}>
                 <div className="pps-result-card-head">
-                  <div><span className="pps-overline">{categoryLabel} · {proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div>
+                  <div><span className="pps-overline">{categoryLabel} · {proposalHasExpired(proposal) ? "VENCIDA · PENDIENTE DE CIERRE" : proposal.status === "open" ? "EN CURSO" : proposal.status === "closed" ? "CERRADA" : "BORRADOR"}</span><h3>{proposal.title}</h3></div>
                   <strong>{moneylessNumber(count)} <small>votos aprobados</small></strong>
                 </div>
                 <div className="pps-result-bar">
