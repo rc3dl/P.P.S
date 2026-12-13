@@ -177,7 +177,15 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   expect(metrics.rowHeight,"participant row became a tall card at "+width+"px").toBeLessThan(100);
   expect(metrics.actionHeight,"participant action target is too small at "+width+"px").toBeGreaterThanOrEqual(36);
   expect(metrics.tabIndex).toBe("0");
-  if(width===390) await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
+  if(width===390){
+   await region.focus();
+   const before=await region.evaluate(element=>element.scrollLeft);
+   await page.keyboard.press("ArrowRight");
+   const after=await region.evaluate(element=>element.scrollLeft);
+   expect(after,"participant table must scroll horizontally by keyboard").toBeGreaterThan(before);
+   await region.evaluate(element=>{element.scrollLeft=0;});
+   await page.screenshot({path:testInfo.outputPath("participants-mobile-390.png"),fullPage:true});
+  }
  }
  await page.setViewportSize({width:1366,height:900});
  const desktopRegion=page.getByRole("region",{name:/Directorio de participantes/});
