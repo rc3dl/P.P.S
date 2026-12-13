@@ -1508,3 +1508,118 @@
 @media(max-width:560px){
   .pps-participants-table tbody td:nth-child(6)::before{display:block;margin-bottom:3px}
 }
+
+
+/* Compact participant spreadsheet on phones: preserve the real table and
+   contain horizontal scrolling inside its own keyboard-accessible region. */
+@media(max-width:560px){
+  .pps-participants-table-scroll{
+    display:block;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    scrollbar-color:#AEB9D4 #F1F3F8;
+    border:1px solid #E2E7F0!important;
+    border-radius:10px!important;
+    background:#fff!important;
+  }
+  .pps-participants-table-scroll:focus-visible{
+    outline:3px solid rgba(48,75,166,.72);
+    outline-offset:3px;
+  }
+  .pps-participants-table-scroll .pps-participants-table{
+    display:table!important;
+    width:100%;
+    min-width:710px;
+    table-layout:fixed;
+    border-collapse:separate;
+    border-spacing:0;
+    background:#fff;
+  }
+  .pps-participants-table-scroll .pps-participants-table thead{
+    display:table-header-group!important;
+  }
+  .pps-participants-table-scroll .pps-participants-table tbody{
+    display:table-row-group!important;
+    padding:0;
+  }
+  .pps-participants-table-scroll .pps-participants-table tr{
+    display:table-row!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  .pps-participants-table-scroll .pps-participants-table th,
+  .pps-participants-table-scroll .pps-participants-table td{
+    display:table-cell!important;
+    min-width:0;
+    padding:10px 9px!important;
+    border:0;
+    border-bottom:1px solid #EDF0F5;
+    color:#596783;
+    font-size:9px;
+    line-height:1.4;
+    text-align:left;
+    vertical-align:middle;
+    overflow-wrap:anywhere;
+  }
+  .pps-participants-table-scroll .pps-participants-table th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#F5F7FC;
+    color:#7D88A0;
+    font:600 8px 'DM Mono',monospace;
+    letter-spacing:.045em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .pps-participants-table-scroll .pps-participants-table th:first-child,
+  .pps-participants-table-scroll .pps-participants-table td:first-child{
+    position:sticky;
+    left:0;
+    z-index:1;
+    width:220px;
+    background:#fff;
+    box-shadow:5px 0 8px rgba(24,39,89,.045);
+  }
+  .pps-participants-table-scroll .pps-participants-table th:first-child{
+    z-index:3;
+    background:#F5F7FC;
+  }
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(2),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(2){width:66px}
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(3),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(3){width:64px}
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(4),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(4){width:92px}
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(5),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(5){width:82px}
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(6),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(6){width:112px}
+  .pps-participants-table-scroll .pps-participants-table th:nth-child(7),
+  .pps-participants-table-scroll .pps-participants-table td:nth-child(7){width:74px}
+  .pps-participants-table-scroll .pps-participants-table tbody td:first-child{
+    grid-column:auto;
+    padding-bottom:10px!important;
+    border-bottom:1px solid #EDF0F5;
+  }
+  .pps-participants-table-scroll .pps-participants-table tbody td:nth-child(6),
+  .pps-participants-table-scroll .pps-participants-table tbody td:nth-child(7){
+    grid-column:auto;
+    justify-self:auto;
+    padding-top:10px!important;
+    border-top:0;
+  }
+  .pps-participants-table-scroll .pps-participants-table td::before{display:none!important;content:none!important}
+  .pps-participants-table-scroll .pps-person-cell{gap:3px}
+  .pps-participants-table-scroll .pps-person-cell strong{font-size:10px;line-height:1.35}
+  .pps-participants-table-scroll .pps-person-cell small{font-size:8px;line-height:1.35}
+  .pps-participants-table-scroll .pps-row-actions button{width:30px;height:30px}
+  .pps-participants-table-scroll .pps-participants-table tbody tr:last-child td{border-bottom:0}
+}
