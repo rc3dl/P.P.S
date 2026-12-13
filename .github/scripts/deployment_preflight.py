@@ -178,6 +178,10 @@ def verify_index_assets(site_dir):
     if not (Path(site_dir)/"pps-mark.svg").is_file():raise ValueError("candidate favicon missing")
     return {"html":True,"nojekyll":True,"script_bundles":scripts,"style_bundles":styles}
 
+def review_packet_artifact_name(run_number,run_attempt):
+    suffix=f"-attempt-{run_attempt}" if int(run_attempt)>1 else ""
+    return f"pps-gpt6-review-packet-{int(run_number)}"+suffix
+
 def extract_candidate_identity(review_zip):
     with zipfile.ZipFile(review_zip) as archive:
         members=safe_zip_inventory(archive)
@@ -226,7 +230,7 @@ def run_preflight(args):
         raise ValueError("audit is not successful full Skills run for exact main SHA")
 
     artifacts=api_list(f"/repos/{REPO}/actions/runs/{args.audit_run_id}/artifacts",token,"artifacts")
-    packet_name=f"pps-gpt6-review-packet-{audit['run_number']}"
+    packet_name=review_packet_artifact_name(audit["run_number"],audit["run_attempt"])
     packet_matches=[x for x in artifacts if x.get("name")==packet_name]
     if len(packet_matches)!=1:raise ValueError("exact GPT-6 review packet is missing or ambiguous")
     packet=packet_matches[0]
