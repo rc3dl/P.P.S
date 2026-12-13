@@ -2609,7 +2609,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 @media(prefers-reduced-motion:reduce){
   .public-hub-art-prenda:before,.public-hub-art-nombre i,.public-hub-art-nombre b,
-  .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
+  .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{animation:none!important}
   .public-hub-card:after{display:none}
   .public-proposal-card{transition:none}
 }
@@ -2620,7 +2620,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
 .public-hub-card:active{transform:translateY(-1px) scale(.995)}
 .public-hub-card:focus-visible .public-hub-art{filter:drop-shadow(0 7px 9px rgba(29,55,145,.13))}
-.public-hub-art-prenda b{opacity:1}
+.public-hub-art-prenda b{animation:hub-shirt-details 4.5s ease-in-out infinite}
+.public-hub-art-prenda em{animation:hub-shirt-spark 4.5s ease-in-out infinite}
+.public-hub-art-nombre em{animation:hub-badge-settle 5.2s ease-in-out infinite}
+.public-hub-art-libre i{animation:hub-point-orbit-one 8s ease-in-out infinite}
+.public-hub-art-libre b{animation:hub-point-orbit-two 7.2s ease-in-out infinite}
+.public-hub-art-libre em{animation:hub-point-orbit-three 9s ease-in-out infinite}
+@keyframes hub-shirt-details{
+  0%,100%{transform:translateY(0);opacity:1}
   50%{transform:translateY(-2px);opacity:.82}
 }
 @keyframes hub-shirt-spark{
