@@ -253,3 +253,9 @@ La ejecución #336 produjo capturas reales de los módulos Owner en móvil y tab
 - En 768 px, el sidebar de escritorio ocupaba 226 px y dejaba 542 px para formularios y tablas. El formulario de propuestas tenía campos y el control de imagen demasiado comprimidos; la tabla de revisión de votos también quedaba apretada.
 - Se introduce un shell administrativo de tablet a 900 px: navegación en la franja superior y contenido a ancho completo. En teléfonos de hasta 560 px, los seis destinos se muestran en una cuadrícula estable de tres columnas y dos filas, evitando el menú oculto por scroll.
 - La corrección conserva las seis rutas y los permisos por rol; no altera la lógica ni el backend. Debe verificarse con las capturas #338 en 320, 390, 768, 1024 y 1440 px.
+
+
+## Iteración #338 — selector exacto de destinos administrativos
+
+- #337 confirmó que incluso el menú visible contiene controles adicionales cuyo nombre accesible también incluye "Actividad"; el selector por texto seguía siendo ambiguo. Se cambia a una selección por el atributo `title` descriptivo definido en `NAV_ITEMS`, que identifica inequívocamente cada destino sin depender del texto anidado.
+- La corrección visual de navegación móvil y el shell tablet de #338 siguen en evaluación; el selector del test no cambia la interfaz.

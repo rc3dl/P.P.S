@@ -88,12 +88,12 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
 
   test("Owner: all six administrative modules at five viewport classes",async({browser})=>{
     const modules=[
-      {id:"overview",label:"Resumen",heading:"Resumen general"},
-      {id:"participants",label:"Participantes",heading:"Participantes"},
-      {id:"proposals",label:"Propuestas",heading:"Propuestas"},
-      {id:"results",label:"Votaciones y resultados",heading:"Votaciones y resultados"},
-      {id:"team",label:"Administradores",heading:"Administradores"},
-      {id:"audit",label:"Actividad",heading:"Registro de actividad"},
+      {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
+      {id:"participants",label:"Participantes",title:"Directorio escolar",heading:"Participantes"},
+      {id:"proposals",label:"Propuestas",title:"Ideas para votar",heading:"Propuestas"},
+      {id:"results",label:"Votaciones y resultados",title:"Control y recuentos",heading:"Votaciones y resultados"},
+      {id:"team",label:"Administradores",title:"Invitaciones del equipo",heading:"Administradores"},
+      {id:"audit",label:"Actividad",title:"Historial de cambios",heading:"Registro de actividad"},
     ];
     for(const viewport of VIEWPORTS){
       const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
@@ -108,7 +108,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(nav).toBeVisible();
       for(const module of modules){
         if(module.id!=="overview"){
-          await nav.getByRole("button",{name:module.label,exact:false}).click();
+          await nav.locator("button").filter({has:page.locator('[title="'+module.title+'"]')}).click();
           await expect(page.getByRole("heading",{name:module.heading,level:1})).toBeVisible();
           await settle(page);
         }
