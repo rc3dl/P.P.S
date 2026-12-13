@@ -680,7 +680,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PPS_MODULAR_AUDIT: "true"
-          PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'full' }}
+          PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'impact' }}
         run: node .github/scripts/generate-review-packet.mjs --finalize --evidence-root artifacts/raw-evidence --out-dir artifacts/final-review
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()

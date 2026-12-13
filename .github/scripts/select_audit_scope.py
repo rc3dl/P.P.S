@@ -23,7 +23,10 @@ DIAGNOSTIC_SUITES = set(UNITS)
 
 
 def _normalise(path: str) -> str:
-    return str(path or "").strip().replace("\\", "/").lstrip("./")
+    normalised = str(path or "").strip().replace("\\", "/")
+    while normalised.startswith("./"):
+        normalised = normalised[2:]
+    return normalised
 
 
 def _all() -> set[str]:
@@ -145,7 +148,7 @@ def main() -> None:
         suite = "impact"
 
     outputs = outputs_for_scope(units, suite)
-    if args.github_output:
+                stream.write(f"{key}={value}\n")
         with open(args.github_output, "a", encoding="utf-8") as stream:
             for key, value in outputs.items():
                 stream.write(f"{key}={value}\\n")

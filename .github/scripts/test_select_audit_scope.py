@@ -33,6 +33,12 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), set(UNITS))
 
+    def test_github_hidden_directory_paths_keep_their_leading_dot(self):
+        self.assertEqual(
+            scope_for_paths([".github/workflows/skills-audit.yml"]),
+            set(UNITS),
+        )
+
     def test_unknown_or_empty_change_set_fails_safe_to_full(self):
         self.assertEqual(scope_for_paths([]), set(UNITS))
         self.assertEqual(scope_for_paths(["unknown.binary"]), set(UNITS))
