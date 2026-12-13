@@ -1513,7 +1513,7 @@
 /* Compact participant spreadsheet on phones: preserve the real table and
    contain horizontal scrolling inside its own keyboard-accessible region. */
 @media(max-width:560px){
-  .pps-participants-table-scroll{
+  .pps-table-wrap.pps-participants-table-scroll:has(.pps-participants-table){
     display:block;
     max-width:100%;
     overflow-x:auto;
