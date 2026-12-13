@@ -18,12 +18,12 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 | Vote review | `AdminDashboard.reviewVote` / `review_vote` RPC; vote delete | Source inventory only | Approve/reject, double review, audit row, private comment exposure and role boundaries need isolated fixtures. |
 | Team and invitation management | `admin_invites`, `user_roles`, `claim_admin_invite` | Role-conditioned source paths inspected | Owner/co-owner/admin permission matrix, invitation claim/revoke and role changes need an isolated test environment. |
 | Admin audit log | `admin_audit_log` | Source inventory only | Assert each permitted mutation produces one appropriate log entry; check private payload boundaries. |
-| Engineering approval gate | `.github/scripts/approval_gate.py`, manifest/archive/download helpers | Python gate/manifest/archive tests; real negative gate call; synthetic positive candidate fixture | Explicit deterministic concurrent revoke-vs-deploy harness remains outstanding. Deploy remains disabled. |
+| Engineering publication gate | GitHub Environment + `.github/scripts/deployment_preflight.py`, manifest/archive/download helpers | 16 preflight tests, exact candidate provenance, audit attempt binding, reviewer/admin-bypass/main-only and duplicate-deployment contracts | Environment settings are rechecked by preflight; no deployment was triggered. |
 
 ## Test layers currently configured
 
 - Application: Playwright Chromium tests under `tests/e2e/`.
-- Audit contracts: Python `unittest` tests for approval gate, manifest and candidate ZIP.
+- Audit contracts: Python `unittest` tests for modular evidence, manifest, candidate ZIP and Environment-only deployment preflight.
 - KGE: Node built-in test runner under `tools/knowledge-graph/tests/*.test.mjs`.
 - No Vitest/Jest suite is configured in the current `package.json`.
 - No test mutates live Supabase data. Public voting/results tests intercept Supabase routes and return in-memory fixtures.
@@ -55,12 +55,12 @@ The Skills suite also reports generic structural heuristics (full-screen section
 
 ## Student-only vote authorization migration contract
 
-The migration `20261212230000_require_student_role_for_voting.sql` now has a CI static contract suite at `.github/scripts/test_student_vote_role_migration.py`. It checks the exact function signature, hardened execution context, Student role, active participant, open proposal/option/time window, grants, non-destructive scope and matching SQL database assertion. Passing this suite verifies the migration source shape only. The live SQL contract and positive/negative RLS/RPC behaviour still require the isolated P.P.S. Preview database; production remains read-only.
+The migration `20261213161552_require_student_role_for_voting.sql` has a CI static contract suite at `.github/scripts/test_student_vote_role_migration.py`. It checks the exact function signature, hardened execution context, Student role, active participant, open proposal/option/time window, grants, non-destructive scope and matching SQL database assertion. Passing this suite verifies the migration source shape only. The migration is applied to the authorized P.P.S. project; read-only SQL confirms Student guard and EXECUTE grants. No Preview branch exists, so no isolated preview was created.
 
 
 ## Migration ledger drift — production read-only comparison
 
-The P.P.S. production ledger contains 18 migrations. The current repository contains eight SQL migration files: six share names with remote entries but use different local version prefixes, twelve older remote migration names have no source file in the current tree, and two new local migrations are not recorded remotely: `20261212230000_require_student_role_for_voting.sql` and `20261213005200_revoke_excess_public_table_privileges.sql`. No migration push, repair, reset or production write was performed. The connected P.P.S. project has no existing Preview branches; runtime validation remains blocked until a separately authorized, metered Preview environment is available.
+The current P.P.S. production ledger contains 22 migrations. The repository contains ten SQL migration files, and all ten are present in the remote ledger; twelve older remote migration entries have no source file in the current tree. The four relevant recent migrations for ACL, Student-only voting and participant-directory security appear applied. No migration push, repair, reset or production write was performed in this reactivation. The connected P.P.S. project has no Preview branches; creating one requires separate cost approval.
 
 
 ## Landing-page refinement — run #312
@@ -133,9 +133,9 @@ The Supabase project was identified by exact ref `arkojjyaqufiztrycksl`, project
 
 Important grant semantics were checked at both table and column level. The app's public proposal and option queries are correctly supported by the narrow column-level SELECT grants in the applied proposal-access migration; the false table-level `has_table_privilege(..., 'SELECT')` result is intentional and is not a confirmed application defect. Owner result publication is likewise restricted to the `results_published` column. The private review columns are not selectable by `anon`.
 
-A least-privilege issue remains: several public tables grant `TRUNCATE`, `REFERENCES`, `TRIGGER` and PostgreSQL 17 `MAINTAIN` to `anon` and/or `authenticated`; PostgreSQL default privileges for new tables created by `postgres` in `public` also retain those grants. RLS does not replace object-level grants. Supabase's current guidance recommends explicitly revoking automatic default privileges and granting only what each API role needs. The remediation must be tested in an isolated P.P.S preview before it is applied to any primary database.
+The historical least-privilege finding was remediated by the applied migration `20261213161548_revoke_excess_public_table_privileges.sql`. The current security contracts and read-only verification found no excess API table privileges in the audited scope. RLS remains enabled; `registration_requests` intentionally has no policies and no anon/authenticated grants.
 
-The Security Advisor reports leaked-password protection disabled (WARN). `registration_requests` has RLS enabled without policies (INFO), so row access is denied by RLS. The later read-only ACL inspection found separate excessive table-level grants (`TRUNCATE`, `REFERENCES`, `TRIGGER`) to `anon` and `authenticated` on public tables and in PostgreSQL default privileges. RLS does not govern `TRUNCATE`; the prepared ACL migration revokes these unnecessary grants. Twelve unused indexes are informational only and have not been removed. The applied migration ledger contains 18 entries while this repository contains eight migration files; six local migrations have equivalent-name ledger entries under different version timestamps, and both new migrations remain unapplied. Do not apply either migration to the primary database.
+The Security Advisor reports leaked-password protection disabled (WARN). `registration_requests` has RLS enabled without policies (INFO), so row access is denied by RLS. The later read-only ACL inspection found separate excessive table-level grants (`TRUNCATE`, `REFERENCES`, `TRIGGER`) to `anon` and `authenticated` on public tables and in PostgreSQL default privileges. RLS does not govern `TRUNCATE`; the prepared ACL migration revokes these unnecessary grants. Twelve unused indexes are informational only and have not been removed. The current applied migration ledger contains 22 entries while this repository contains ten SQL migration files; all ten local files are represented in the ledger and twelve older remote entries have no source in the current tree. Do not fabricate the missing historical SQL.
 
 ### External controls and blockers
 
@@ -148,9 +148,9 @@ The Security Advisor reports leaked-password protection disabled (WARN). `regist
 
 The #323 read-only P.P.S audit found excess `TRUNCATE`, `REFERENCES`, `TRIGGER` and PostgreSQL 17 `MAINTAIN` privileges for `anon` and/or `authenticated` on public tables, plus matching default privileges for tables created by the `postgres` migration owner.
 
-A source-only remediation is now prepared in `supabase/migrations/20261213005200_revoke_excess_public_table_privileges.sql`. It revokes only those four unused administrative privileges from existing public base/partitioned tables and from future public tables created by `postgres`. It does not change ordinary row-level grants, RLS policies, RPCs or application data.
+The remediation is applied and versioned in `supabase/migrations/20261213161548_revoke_excess_public_table_privileges.sql`. It revokes only those four unused administrative privileges from existing public base/partitioned tables and from future public tables created by `postgres`. It does not change ordinary row-level grants, RLS policies, RPCs or application data.
 
-The matching runtime assertion is `supabase/tests/20261213005200_public_table_acl_contract.sql`; the CI static source contract is `.github/scripts/test_public_table_acl_migration.py`. **Neither file applies the migration.** No Supabase project was selected or modified. The migration remains pending until an isolated P.P.S Preview environment is identified unequivocally and the SQL contract passes there. Production remains untouched.
+The matching runtime assertion is `supabase/tests/20261213005200_public_table_acl_contract.sql`; the CI static source contract is `.github/scripts/test_public_table_acl_migration.py`. The migration is recorded as applied in the exact P.P.S project. The current reactivation performed read-only verification only; no DDL/DML or migration operation was issued.
 
 
 ## Quality continuation — runs #324–#326
