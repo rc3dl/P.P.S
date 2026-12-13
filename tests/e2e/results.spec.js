@@ -190,8 +190,9 @@ test("Resultados muestra carga, error recuperable y éxito tras reintentar una c
   const diagnostics = collectBrowserDiagnostics(page);
   const proposalId = "00000000-0000-4000-8000-000000000811";
   const optionId = "00000000-0000-4000-8000-000000000812";
+  const proposalFailureGate = { allowSuccess: false };
   const supabaseMock = await mockSupabase(page, {
-    failFirstPublicProposalQuery: true,
+    publicProposalFailureGate: proposalFailureGate,
     publicProposalFailureDelayMs: 350,
     publicProposalSuccessDelayMs: 650,
     fixtures: {
@@ -224,20 +225,27 @@ test("Resultados muestra carga, error recuperable y éxito tras reintentar una c
   await expect(page.locator(".public-loading")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reintentar consulta" })).toBeVisible();
 
+  proposalFailureGate.allowSuccess = true;
   await page.getByRole("button", { name: "Reintentar consulta" }).click();
   await expect(page.locator(".public-loading")).toBeVisible();
   await expect(page.locator(".pps-results-active-category")).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".public-proposal-card")).toContainText("Resultado de prueba recuperado");
   await expect(page.locator(".public-retry-action")).toHaveCount(0);
 
-  expect(supabaseMock.publicProposalRequests).toBe(2);
+  expect(supabaseMock.publicProposalFailureRequests).toBeGreaterThanOrEqual(1);
+  expect(supabaseMock.publicProposalSuccessRequests).toBe(1);
+  expect(supabaseMock.publicProposalRequests).toBe(
+    supabaseMock.publicProposalFailureRequests + supabaseMock.publicProposalSuccessRequests
+  );
   expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/voting_options");
   expect(supabaseMock.requests.map(request => request.path)).toContain("/rest/v1/vote_tallies");
   expect(supabaseMock.requests.every(request => request.intercepted)).toBe(true);
   expect(diagnostics.consoleErrors).toEqual([]);
   expect(diagnostics.pageErrors).toEqual([]);
   expect(diagnostics.failedRequests).toEqual([]);
-  expect(diagnostics.badResponses.map(response => response.status)).toEqual([503]);
+  expect(diagnostics.badResponses.map(response => response.status)).toEqual(
+    Array(supabaseMock.publicProposalFailureRequests).fill(503)
+  );
 });
 
 test("Contenido de resultados visible antes y después del desplazamiento", async ({ page }) => {

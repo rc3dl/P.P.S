@@ -270,18 +270,18 @@ test("all owner administration sections remain usable across the responsive matr
  await page.goto("#admin",{waitUntil:"domcontentloaded"});
  await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
  const sections=[
-  ["Resumen","Resumen general"],
-  ["Participantes","Participantes"],
-  ["Propuestas","Propuestas"],
-  ["Votaciones y resultados","Votaciones y resultados"],
-  ["Administradores","Administradores"],
-  ["Actividad","Registro de actividad"]
- ];
+  ["Estado general y actividad","Resumen general"],
+  ["Directorio escolar","Participantes"],
+  ["Ideas para votar","Propuestas"],
+  ["Control y recuentos","Votaciones y resultados"],
+  ["Invitaciones del equipo","Administradores"],
+  ["Historial de cambios","Registro de actividad"]
+ ];;
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
   await page.setViewportSize({width,height});
   for(const [label,heading] of sections){
-   await nav.getByRole("button",{name:label}).click();
+   await nav.locator('button[title="'+label+'"]').click();
    await expect(page.locator(".pps-page-heading h1")).toHaveText(heading);
    const metrics=await page.evaluate(()=>{
     const heading=document.querySelector(".pps-page-heading h1");
