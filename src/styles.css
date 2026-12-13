@@ -2487,7 +2487,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   background:linear-gradient(145deg,#3754B1,#172E83);
   clip-path:polygon(27% 3%,43% 0,50% 13%,57% 0,73% 3%,100% 23%,83% 43%,72% 34%,72% 100%,28% 100%,28% 34%,17% 43%,0 23%);
   filter:drop-shadow(0 7px 7px rgba(24,43,115,.2));
-  
+  animation:hub-shirt-float 4.5s ease-in-out infinite;
 }
 .public-hub-art-prenda i{position:absolute;z-index:2;top:22px;width:13px;height:18px;border:1px solid rgba(255,255,255,.55);border-top:0;border-radius:0 0 8px 8px}
 .public-hub-art-prenda b{position:absolute;z-index:3;bottom:12px;left:15px;width:7px;height:7px;border-radius:50%;background:#F2D15D;box-shadow:34px -2px 0 #F2D15D}
@@ -2498,11 +2498,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border-radius:8px;background:#fff;color:#213C98;font:800 22px var(--pps-font-display);font-style:normal;
   box-shadow:0 7px 14px rgba(48,53,103,.12);
 }
-.public-hub-art-nombre i{left:8px;top:11px;transform:rotate(-10deg);top:25px;z-index:2;transform:rotate(8deg);top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
+.public-hub-art-nombre i{left:8px;top:11px;transform:rotate(-10deg);animation:hub-letter-one 4.8s ease-in-out infinite}
+.public-hub-art-nombre b{left:31px;top:25px;z-index:2;transform:rotate(8deg);animation:hub-letter-two 4.8s ease-in-out infinite}
+.public-hub-art-nombre em{right:3px;top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
 .public-hub-art-libre{overflow:visible;border:0;background:transparent}
 .public-hub-art-libre:before,.public-hub-art-libre:after{
   content:"";position:absolute;width:55px;height:55px;border:1px solid rgba(45,71,171,.32);border-radius:50%;
-  
+  animation:hub-orbit 8s linear infinite;
 }
 .public-hub-art-libre:after{width:36px;height:68px;transform:rotate(57deg);animation-duration:6s}
 .public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em{
@@ -2510,7 +2512,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .public-hub-art-libre i{top:6px;left:35px}.public-hub-art-libre b{right:8px;bottom:17px;width:7px;height:7px;background:#3656B5}
 .public-hub-art-libre em{left:10px;bottom:20px;width:6px;height:6px;background:#3656B5}
-.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);letter-spacing:.13em}
+.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
+.public-hub-copy{gap:7px}
+.public-hub-copy small{font-size:7px;letter-spacing:.13em}
 .public-hub-copy strong{font-size:20px;letter-spacing:-.025em}
 .public-hub-copy>span{font-size:10px;line-height:1.6}
 .public-hub-arrow{align-self:center}
@@ -2605,13 +2609,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 @media(prefers-reduced-motion:reduce){
   .public-hub-art-prenda:before,.public-hub-art-nombre i,.public-hub-art-nombre b,
-  .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{animation:none!important}
+  .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
   .public-hub-card:after{display:none}
   .public-proposal-card{transition:none}
 }
 
 
-/* P.P.S. illustration motion: keep the original compositions, animate their details with intent. */
+/* P.P.S. illustration motion: restored from the original vector-art implementation. */
 .public-hub-art{transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .42s}
 .public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
 .public-hub-card:active{transform:translateY(-1px) scale(.995)}
@@ -3803,9 +3807,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-hub-art-prenda:before,.public-hub-art-prenda b,.public-hub-art-prenda em,
 .public-hub-art-libre:before,.public-hub-art-libre:after,
 .public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em,
-.public-hub-art-libre strong{
-  animation:none!important;
-}
+.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
 @media(hover:none){
   .public-hub-card:hover{transform:none;box-shadow:0 12px 30px rgba(20,38,100,.045)}
   .public-hub-card:hover:after{left:-75%}
