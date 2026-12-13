@@ -216,6 +216,42 @@ test("administrative access keeps a clear form over the layered PPS background",
  await expect(page.getByRole("heading",{name:/Acceso administrativo/})).toBeVisible({timeout:15000});
  await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
  await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+ // Screenshots must show the usable gateway, not the timed institutional welcome overlay.
+ await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:5000});
+
+ const contrast=await page.locator(".admin-gateway-card").evaluate(card=>{
+  const luminance=color=>{
+   const values=color.match(/[\d.]+/g)?.slice(0,3).map(Number);
+   if(!values||values.length!==3) return null;
+   const channels=values.map(value=>{const channel=value/255;return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4;});
+   return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
+  };
+  const surface=getComputedStyle(card);
+  const background=surface.backgroundColor;
+  const base=luminance(background);
+  const selectors={
+   kicker:".admin-access-kicker",
+   heading:".admin-login-copy h2",
+   headingAccent:".admin-login-copy h2 em",
+   description:".admin-login-copy p",
+   divider:".canyon-divider",
+   emailLabel:".admin-gateway-auth label[for=gateway-email]",
+   securityNote:".admin-login-foot span"
+  };
+  const text=Object.fromEntries(Object.entries(selectors).map(([name,selector])=>{
+   const node=card.querySelector(selector);
+   if(!node) return [name,null];
+   const foreground=luminance(getComputedStyle(node).color);
+   return [name,base===null||foreground===null?null:(Math.max(base,foreground)+0.05)/(Math.min(base,foreground)+0.05)];
+  }));
+  return {background,backgroundImage:surface.backgroundImage,text};
+ });
+ expect(contrast.background).toBe("rgb(255, 255, 255)");
+ expect(contrast.backgroundImage).toBe("none");
+ for(const [label,ratio] of Object.entries(contrast.text)){
+  expect(ratio,"Administrative gateway "+label+" contrast must meet 4.5:1").not.toBeNull();
+  expect(ratio,"Administrative gateway "+label+" contrast").toBeGreaterThanOrEqual(4.5);
+ }
 
  for(const {width,height,name} of [
   {name:"mobile-360",width:360,height:640},

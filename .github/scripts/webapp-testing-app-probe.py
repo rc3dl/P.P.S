@@ -171,12 +171,70 @@ with sync_playwright() as playwright:
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions: {page_errors}")
 
-public_page_results = []
-for viewport in VIEWPORTS:
-    for route, hero_selector, expected_nav, screenshot_prefix in [
-        ("votaciones", ".pps-public-page-hero.pps-voting-page-hero", "Votaciones", "votaciones"),
-        ("resultados", ".pps-public-page-hero.pps-results-hero", "Resultados", "resultados"),
-    ]:
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        headless=True,
+        executable_path=CHROME_PATH or playwright.chromium.executable_path,
+    )
+    public_page_results = []
+    for viewport in VIEWPORTS:
+        for route, hero_selector, expected_nav, screenshot_prefix in [
+            ("votaciones", ".pps-public-page-hero.pps-voting-page-hero", "Votaciones", "votaciones"),
+            ("resultados", ".pps-public-page-hero.pps-results-hero", "Resultados", "resultados"),
+        ]:
+            page = browser.new_page(
+                viewport={"width": viewport["width"], "height": viewport["height"]},
+                device_scale_factor=1,
+                is_mobile=viewport["width"] <= 430,
+                has_touch=viewport["width"] <= 430,
+            )
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            response = page.goto(f"{BASE_URL}#{route}", wait_until="domcontentloaded", timeout=30000)
+            if response is None or response.status >= 400:
+                raise AssertionError(f"{viewport['name']} {route}: preview did not return a successful document")
+            page.locator(hero_selector).wait_for(state="visible", timeout=15000)
+            page.locator(".pps-welcome-loader").wait_for(state="hidden", timeout=5000)
+            page.wait_for_function(
+                "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
+                timeout=15000,
+            )
+            if page.locator(".public-retry-action").count():
+                raise AssertionError(f"{viewport['name']} {route}: public Supabase query returned an error state")
+            page.wait_for_timeout(850)
+            metrics = page.evaluate("""(selector) => {
+              const hero = document.querySelector(selector);
+              const rect = hero.getBoundingClientRect();
+              const style = getComputedStyle(hero);
+              const title = hero.querySelector('h1');
+              return {
+                viewportWidth: window.innerWidth,
+                documentWidth: document.documentElement.scrollWidth,
+                heroLeft: rect.left,
+                heroRight: rect.right,
+                heroWidth: rect.width,
+                heroRadius: style.borderRadius,
+                heroPadding: style.padding,
+                titleFontSize: title ? getComputedStyle(title).fontSize : null,
+                activeNavigation: document.querySelector('.public-page-nav button.is-active span:last-child')?.textContent?.trim() || null,
+                emptyArtwork: [...document.querySelectorAll('.pps-category-empty .pps-category-art')].map(node =>
+                  [...node.classList].find(name => name.startsWith('pps-category-art-')) || null
+                )
+              };
+            }""", hero_selector)
+            if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
+                raise AssertionError(f"{viewport['name']} {route}: horizontal overflow {metrics}")
+            if metrics["heroLeft"] < -1 or metrics["heroRight"] > viewport["width"] + 1:
+                raise AssertionError(f"{viewport['name']} {route}: hero is clipped by viewport {metrics}")
+            if metrics["activeNavigation"] != expected_nav:
+                raise AssertionError(f"{viewport['name']} {route}: incorrect active navigation {metrics['activeNavigation']!r}")
+            page.screenshot(
+                path=str(OUTPUT / f"{screenshot_prefix}-{viewport['name']}.png"),
+                full_page=True,
+            )
+            public_page_results.append({"viewport": viewport, "route": route, "status": "passed", "metrics": metrics})
+            page.close()
+
+        # The administrative gateway is a real, unauthenticated production-build view.
         page = browser.new_page(
             viewport={"width": viewport["width"], "height": viewport["height"]},
             device_scale_factor=1,
@@ -184,115 +242,64 @@ for viewport in VIEWPORTS:
             has_touch=viewport["width"] <= 430,
         )
         page.on("pageerror", lambda error: page_errors.append(str(error)))
-        response = page.goto(f"{BASE_URL}#{route}", wait_until="domcontentloaded", timeout=30000)
+        response = page.goto(f"{BASE_URL}#admin", wait_until="domcontentloaded", timeout=30000)
         if response is None or response.status >= 400:
-            raise AssertionError(f"{viewport['name']} {route}: preview did not return a successful document")
-        page.locator(hero_selector).wait_for(state="visible", timeout=15000)
-        page.wait_for_function(
-            "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
-            timeout=15000,
-        )
-        if page.locator(".public-retry-action").count():
-            raise AssertionError(f"{viewport['name']} {route}: public Supabase query returned an error state")
-        page.wait_for_timeout(850)
-        metrics = page.evaluate("""(selector) => {
-          const hero = document.querySelector(selector);
-          const rect = hero.getBoundingClientRect();
-          const style = getComputedStyle(hero);
-          const title = hero.querySelector('h1');
+            raise AssertionError(f"{viewport['name']} admin access: preview did not return a successful document")
+        page.locator(".admin-gateway-card").wait_for(state="visible", timeout=15000)
+        page.locator(".pps-welcome-loader").wait_for(state="hidden", timeout=5000)
+        page.locator("#gateway-email").wait_for(state="visible", timeout=5000)
+        admin_metrics = page.evaluate("""() => {
+          const gateway = document.querySelector('.admin-gateway');
+          const card = document.querySelector('.admin-gateway-card');
+          const rect = card.getBoundingClientRect();
           return {
             viewportWidth: window.innerWidth,
             documentWidth: document.documentElement.scrollWidth,
-            heroLeft: rect.left,
-            heroRight: rect.right,
-            heroWidth: rect.width,
-            heroRadius: style.borderRadius,
-            heroPadding: style.padding,
-            titleFontSize: title ? getComputedStyle(title).fontSize : null,
-            activeNavigation: document.querySelector('.public-page-nav button.is-active span:last-child')?.textContent?.trim() || null,
-            emptyArtwork: [...document.querySelectorAll('.pps-category-empty .pps-category-art')].map(node =>
-              [...node.classList].find(name => name.startsWith('pps-category-art-')) || null
-            )
+            cardLeft: rect.left,
+            cardRight: rect.right,
+            cardWidth: rect.width,
+            pageBefore: getComputedStyle(gateway, '::before').display,
+            pageAfter: getComputedStyle(gateway, '::after').display,
+            cardAfter: getComputedStyle(card, '::after').display,
+            backgroundImage: getComputedStyle(gateway).backgroundImage
           };
-        }""", hero_selector)
-        if metrics["documentWidth"] > metrics["viewportWidth"] + 1:
-            raise AssertionError(f"{viewport['name']} {route}: horizontal overflow {metrics}")
-        if metrics["heroLeft"] < -1 or metrics["heroRight"] > viewport["width"] + 1:
-            raise AssertionError(f"{viewport['name']} {route}: hero is clipped by viewport {metrics}")
-        if metrics["activeNavigation"] != expected_nav:
-            raise AssertionError(f"{viewport['name']} {route}: incorrect active navigation {metrics['activeNavigation']!r}")
-        page.screenshot(
-            path=str(OUTPUT / f"{screenshot_prefix}-{viewport['name']}.png"),
-            full_page=True,
-        )
-        public_page_results.append({"viewport": viewport, "route": route, "status": "passed", "metrics": metrics})
+        }""")
+        if admin_metrics["documentWidth"] > admin_metrics["viewportWidth"] + 1:
+            raise AssertionError(f"{viewport['name']} admin access: horizontal overflow {admin_metrics}")
+        if admin_metrics["cardLeft"] < -1 or admin_metrics["cardRight"] > viewport["width"] + 1:
+            raise AssertionError(f"{viewport['name']} admin access: form is clipped by viewport {admin_metrics}")
+        if any(admin_metrics[key] != "none" for key in ["pageBefore", "pageAfter", "cardAfter"]):
+            raise AssertionError(f"{viewport['name']} admin access: obsolete decorative ring remains {admin_metrics}")
+        page.screenshot(path=str(OUTPUT / f"admin-access-{viewport['name']}.png"), full_page=True)
+        public_page_results.append({"viewport": viewport, "route": "admin-access", "status": "passed", "metrics": admin_metrics})
         page.close()
 
-    # The administrative gateway is a real, unauthenticated production-build view.
-    page = browser.new_page(
-        viewport={"width": viewport["width"], "height": viewport["height"]},
-        device_scale_factor=1,
-        is_mobile=viewport["width"] <= 430,
-        has_touch=viewport["width"] <= 430,
-    )
+    results_reduced_motion = {}
+    page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
     page.on("pageerror", lambda error: page_errors.append(str(error)))
-    response = page.goto(f"{BASE_URL}#admin", wait_until="domcontentloaded", timeout=30000)
-    if response is None or response.status >= 400:
-        raise AssertionError(f"{viewport['name']} admin access: preview did not return a successful document")
-    page.locator(".admin-gateway-card").wait_for(state="visible", timeout=15000)
-    page.locator("#gateway-email").wait_for(state="visible", timeout=5000)
-    admin_metrics = page.evaluate("""() => {
-      const gateway = document.querySelector('.admin-gateway');
-      const card = document.querySelector('.admin-gateway-card');
-      const rect = card.getBoundingClientRect();
-      return {
-        viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
-        cardLeft: rect.left,
-        cardRight: rect.right,
-        cardWidth: rect.width,
-        pageBefore: getComputedStyle(gateway, '::before').display,
-        pageAfter: getComputedStyle(gateway, '::after').display,
-        cardAfter: getComputedStyle(card, '::after').display,
-        backgroundImage: getComputedStyle(gateway).backgroundImage
-      };
-    }""")
-    if admin_metrics["documentWidth"] > admin_metrics["viewportWidth"] + 1:
-        raise AssertionError(f"{viewport['name']} admin access: horizontal overflow {admin_metrics}")
-    if admin_metrics["cardLeft"] < -1 or admin_metrics["cardRight"] > viewport["width"] + 1:
-        raise AssertionError(f"{viewport['name']} admin access: form is clipped by viewport {admin_metrics}")
-    if any(admin_metrics[key] != "none" for key in ["pageBefore", "pageAfter", "cardAfter"]):
-        raise AssertionError(f"{viewport['name']} admin access: obsolete decorative ring remains {admin_metrics}")
-    page.screenshot(path=str(OUTPUT / f"admin-access-{viewport['name']}.png"), full_page=True)
-    public_page_results.append({"viewport": viewport, "route": "admin-access", "status": "passed", "metrics": admin_metrics})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(f"{BASE_URL}#resultados", wait_until="domcontentloaded", timeout=30000)
+    page.locator(".pps-welcome-loader").wait_for(state="hidden", timeout=5000)
+    page.locator(".pps-results-hero-number").wait_for(state="visible", timeout=15000)
+    page.wait_for_function(
+        "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
+        timeout=15000,
+    )
+    if page.locator(".public-retry-action").count():
+        raise AssertionError("Reduced-motion Results page could not load its public data")
+    results_reduced_motion = page.locator(".pps-results-hero-number").evaluate("""node => ({
+      animationName: getComputedStyle(node).animationName,
+      opacity: Number(getComputedStyle(node).opacity),
+      transform: getComputedStyle(node).transform
+    })""")
+    if results_reduced_motion["animationName"] != "none" or results_reduced_motion["opacity"] < 0.95:
+        raise AssertionError(f"Results hero is not static and visible with reduced motion: {results_reduced_motion}")
+    page.screenshot(path=str(OUTPUT / "resultados-mobile-reduced-motion.png"), full_page=True)
     page.close()
 
-results_reduced_motion = {}
-page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
-page.on("pageerror", lambda error: page_errors.append(str(error)))
-page.emulate_media(reduced_motion="reduce")
-page.goto(f"{BASE_URL}#resultados", wait_until="domcontentloaded", timeout=30000)
-page.locator(".pps-results-hero-number").wait_for(state="visible", timeout=15000)
-page.wait_for_function(
-    "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)') || document.querySelector('.public-retry-action')",
-    timeout=15000,
-)
-if page.locator(".public-retry-action").count():
-    raise AssertionError("Reduced-motion Results page could not load its public data")
-results_reduced_motion = page.locator(".pps-results-hero-number").evaluate("""node => ({
-  animationName: getComputedStyle(node).animationName,
-  opacity: Number(getComputedStyle(node).opacity),
-  transform: getComputedStyle(node).transform
-})""")
-if results_reduced_motion["animationName"] != "none" or results_reduced_motion["opacity"] < 0.95:
-    raise AssertionError(f"Results hero is not static and visible with reduced motion: {results_reduced_motion}")
-page.screenshot(path=str(OUTPUT / "resultados-mobile-reduced-motion.png"), full_page=True)
-page.close()
 
 if page_errors:
     raise AssertionError(f"Uncaught browser exceptions across public/admin routes: {page_errors}")
-
-browser.close()
 
 report = {
     "skill": "webapp-testing",
