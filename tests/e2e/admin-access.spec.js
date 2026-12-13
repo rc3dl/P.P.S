@@ -295,7 +295,7 @@ test("all owner administration sections remain usable across the responsive matr
 
 
 test("mobile touch can reach participant editing and the dialog stays inside the viewport",async({browser},testInfo)=>{
- const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const context=await browser.newContext({baseURL:testInfo.project.use.baseURL,viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const page=await context.newPage();
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
