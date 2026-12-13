@@ -1294,7 +1294,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const reviewedCount = data.votes.filter((vote) => vote.status === "approved" || vote.status === "rejected").length;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Votaciones y resultados</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
         <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(approvedVotes.length)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(pendingVotes.length)} note="Esperan una decisión" icon="clock" accent={pendingVotes.length ? "gold" : ""}/>
