@@ -357,6 +357,16 @@ test("mobile touch can reach participant editing and the dialog stays inside the
  expect(focusedInput.y).toBeGreaterThanOrEqual(0);
  expect(focusedInput.y+focusedInput.height).toBeLessThanOrEqual(845);
  await page.screenshot({path:testInfo.outputPath("mobile-touch-participant-editor.png")});
+ await page.setViewportSize({width:390,height:520});
+ await dialog.getByLabel("Grupo").focus();
+ const compactDialog=await dialog.boundingBox();
+ const focusedGroup=await dialog.getByLabel("Grupo").boundingBox();
+ expect(compactDialog.y).toBeGreaterThanOrEqual(0);
+ expect(compactDialog.y+compactDialog.height).toBeLessThanOrEqual(521);
+ expect(focusedGroup.y).toBeGreaterThanOrEqual(0);
+ expect(focusedGroup.y+focusedGroup.height).toBeLessThanOrEqual(521);
+ const compactMetrics=await dialog.evaluate(element=>({scrollHeight:element.scrollHeight,clientHeight:element.clientHeight,overflowY:getComputedStyle(element).overflowY}));
+ if(compactMetrics.scrollHeight>compactMetrics.clientHeight+1) expect(compactMetrics.overflowY).toMatch(/auto|scroll/);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
  await context.close();
 });
