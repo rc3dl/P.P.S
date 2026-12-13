@@ -34,6 +34,8 @@ with sync_playwright() as playwright:
         page = browser.new_page(
             viewport={"width": viewport["width"], "height": viewport["height"]},
             device_scale_factor=1,
+            is_mobile=viewport["width"] <= 430,
+            has_touch=viewport["width"] <= 430,
         )
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         response = page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
@@ -124,7 +126,7 @@ with sync_playwright() as playwright:
         results.append({"viewport": viewport, "status": "passed", "metrics": metrics})
         page.close()
 
-    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     page.emulate_media(reduced_motion="reduce")
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
     page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
@@ -168,6 +170,8 @@ for viewport in VIEWPORTS:
         page = browser.new_page(
             viewport={"width": viewport["width"], "height": viewport["height"]},
             device_scale_factor=1,
+            is_mobile=viewport["width"] <= 430,
+            has_touch=viewport["width"] <= 430,
         )
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         response = page.goto(f"{BASE_URL}#{route}", wait_until="domcontentloaded", timeout=30000)
@@ -178,7 +182,9 @@ for viewport in VIEWPORTS:
             "() => document.querySelector('.public-category-section') || document.querySelector('.content-panel:not(.public-loading)')",
             timeout=15000,
         )
-        page.wait_for_timeout(180)
+        if page.locator(".public-retry-action").count():
+            raise AssertionError(f"{viewport['name']} {route}: public Supabase query returned an error state")
+        page.wait_for_timeout(850)
         metrics = page.evaluate("""(selector) => {
           const hero = document.querySelector(selector);
           const rect = hero.getBoundingClientRect();
@@ -215,6 +221,8 @@ for viewport in VIEWPORTS:
     page = browser.new_page(
         viewport={"width": viewport["width"], "height": viewport["height"]},
         device_scale_factor=1,
+        is_mobile=viewport["width"] <= 430,
+        has_touch=viewport["width"] <= 430,
     )
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     response = page.goto(f"{BASE_URL}#admin", wait_until="domcontentloaded", timeout=30000)
