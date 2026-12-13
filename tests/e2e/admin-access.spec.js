@@ -175,7 +175,7 @@ test("participant directory stays a compact, keyboard-scrollable table on narrow
   expect(metrics.rowDisplay).toBe("table-row");
   expect(metrics.tableWidth).toBeGreaterThan(metrics.regionWidth);
   expect(metrics.rowHeight,"participant row became a tall card at "+width+"px").toBeLessThan(100);
-  expect(metrics.actionHeight,"participant action target is too small at "+width+"px").toBeGreaterThanOrEqual(36);
+  expect(metrics.actionHeight,"participant action target is too small at "+width+"px").toBeGreaterThanOrEqual(40);
   expect(metrics.tabIndex).toBe("0");
   if(width===390){
    await region.focus();
