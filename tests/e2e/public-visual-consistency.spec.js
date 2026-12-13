@@ -15,9 +15,12 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const votingStyle=await votingHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   return {width:rect.width,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
+   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
   });
+  expect(votingStyle.left).toBeGreaterThanOrEqual(-1);
+  expect(votingStyle.right).toBeLessThanOrEqual(width+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("votaciones-"+width+".png"),fullPage:true});
 
   await page.goto("#resultados",{waitUntil:"domcontentloaded"});
   const resultsHero=page.locator(".pps-public-page-hero.pps-results-hero");
@@ -29,15 +32,16 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const resultsStyle=await resultsHero.evaluate(element=>{
    const rect=element.getBoundingClientRect();
    const style=getComputedStyle(element);
-   return {width:rect.width,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
+   return {width:rect.width,left:rect.left,right:rect.right,radius:style.borderRadius,padding:style.padding,fontSize:getComputedStyle(element.querySelector("h1")).fontSize};
   });
   expect(resultsStyle.width).toBeGreaterThan(0);
+  expect(resultsStyle.left).toBeGreaterThanOrEqual(-1);
   expect(resultsStyle.right).toBeLessThanOrEqual(width+1);
   expect(resultsStyle.radius).toBe(votingStyle.radius);
   expect(resultsStyle.padding).toBe(votingStyle.padding);
   expect(resultsStyle.fontSize).toBe(votingStyle.fontSize);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath(route+"-"+width+".png"),fullPage:true});
+  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("resultados-"+width+".png"),fullPage:true});
  }
  expect(pageErrors).toEqual([]);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
