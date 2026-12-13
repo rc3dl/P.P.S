@@ -30,7 +30,6 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      issues: read
       actions: read
     steps:
       - name: Checkout exact audited commit
