@@ -99,12 +99,12 @@ execSkill("ui-ux-pro-max","react-stack-guidelines","python3",[
 const impeccable = path.join(skillsRoot,"impeccable","scripts/impeccable");
 execSkill("impeccable","deterministic-detect","sh",[impeccable,"detect","--json","src"],{timeout:180000,findingCodes:[2]});
 
-for (const id of ["animate","review-animations","improve-animations","frontend-design","web-design-guidelines","vercel-react-best-practices"]) {
+for (const id of ["animate","review-animations","improve-animations","frontend-design","web-design-guidelines","vercel-react-best-practices","emil-design-eng","break-ui","fix-layout-shift","mobile-native"]) {
   results.push({
     skill:id, probe:"instruction-contract",
     status:"readable-instructions-gpt6-required",
     execution:"not-executable-as-a-standalone-script",
-    note:"The original SKILL.md contains model-directed instructions. This CI runner cannot invoke GPT-6; semantic application and review must be performed by ChatGPT from the published evidence package."
+    note:"The original SKILL.md and every manifest-declared required reference are model-directed instructions. This CI runner cannot invoke GPT-6; semantic application and review must be performed by ChatGPT from the published evidence package."
   });
 }
 const webappResult = path.join(outDir,"webapp-testing","result.json");
