@@ -26,14 +26,17 @@ Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos rep
 
 [https://rc3dl.github.io/P.P.S/](https://rc3dl.github.io/P.P.S/)
 
-
 ## Desarrollo y verificación
 
 Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
 
+## Punto de entrada para agentes de IA
 
-## Punto de entrada obligatorio para agentes de IA
+Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer [AGENTS.md](AGENTS.md) y seguir sus instrucciones.
 
-Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer completo el [Prompt maestro de implementación P.P.S.](PPS_MASTER_IMPLEMENTATION_PROMPT.md). Este documento concentra la arquitectura, las Skills, los flujos de trabajo, la auditoría visual integral, la memoria de evidencias, las reglas de seguridad y los criterios de aceptación.
+Hay dos documentos maestros complementarios, con propósitos distintos:
 
-Los agentes también reciben instrucciones de entrada en [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) y [.github/copilot-instructions.md](.github/copilot-instructions.md). Todos redirigen a la misma fuente maestra para evitar instrucciones divergentes.
+1. **[PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md)** — gobierna la evolución y mejora del sistema dentro de P.P.S.: arquitectura actual, Skills, workflows, auditoría visual, evidencias, seguridad, fases y criterios de aceptación.
+2. **[PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md)** — explica cómo extraer, empaquetar y reproducir el sistema de ingeniería de P.P.S. en otro repositorio, adaptando agentes, Skills, routing, workflows, CI, pruebas, auditoría visual, evidencias y seguridad al proyecto de destino.
+
+No confundas ambos encargos: mejorar P.P.S. no es lo mismo que transferir su sistema a otro proyecto. Los agentes específicos reciben punteros en [CLAUDE.md](CLAUDE.md) y [.github/copilot-instructions.md](.github/copilot-instructions.md).
