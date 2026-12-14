@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "description": "Deterministic first-pass routing from a task description to the pinned P.P.S Skills. GPT-6 must semantically review and may add Skills; keyword routing never overrides the original Skill instructions.",
+  "fallback": "all",
+  "skills": [
+    {
+      "id": "animate",
+      "triggers": [
+        "animation",
+        "animate",
+        "motion",
+        "transition",
+        "microinteraction",
+        "keyframes",
+        "animacion",
+        "animación",
+        "transicion",
+        "transición",
+        "movimiento"
+      ],
+      "domains": [
+        "animation",
+        "interaction"
+      ]
+    },
+    {
+      "id": "review-animations",
+      "triggers": [
+        "review animation",
+        "audit animation",
+        "animation review",
+        "motion audit",
+        "revisar animacion",
+        "revisar animación",
+        "auditar animacion",
+        "auditar animación"
+      ],
+      "domains": [
+        "animation-review"
+      ]
+    },
+    {
+      "id": "improve-animations",
+      "triggers": [
+        "improve animation",
+        "fix animation",
+        "animation quality",
+        "motion quality",
+        "mejorar animacion",
+        "mejorar animación",
+        "corregir animacion",
+        "corregir animación"
+      ],
+      "domains": [
+        "animation-improvement"
+      ]
+    },
+    {
+      "id": "frontend-design",
+      "triggers": [
+        "frontend",
+        "front-end",
+        "interface",
+        "ui",
+        "ux",
+        "visual design",
+        "web design",
+        "component",
+        "page",
+        "landing",
+        "interfaz",
+        "diseño",
+        "diseno",
+        "pagina",
+        "página",
+        "css",
+        "tailwind",
+        "visual"
+      ],
+      "domains": [
+        "frontend",
+        "ui",
+        "visual"
+      ]
+    },
+    {
+      "id": "webapp-testing",
+      "triggers": [
+        "test",
+        "testing",
+        "e2e",
+        "playwright",
+        "browser",
+        "regression",
+        "bug",
+        "debug",
+        "verify",
+        "verification",
+        "qa",
+        "prueba",
+        "pruebas",
+        "navegador",
+        "verificar",
+        "regresion",
+        "regresión",
+        "error"
+      ],
+      "domains": [
+        "testing",
+        "quality",
+        "debugging"
+      ]
+    },
+    {
+      "id": "web-design-guidelines",
+      "triggers": [
+        "accessibility",
+        "wcag",
+        "responsive",
+        "web standards",
+        "design guidelines",
+        "accesibilidad",
+        "estandares web",
+        "estándares web",
+        "responsive",
+        "semantica",
+        "semántica"
+      ],
+      "domains": [
+        "web-guidelines",
+        "accessibility"
+      ]
+    },
+    {
+      "id": "vercel-react-best-practices",
+      "triggers": [
+        "react",
+        "react-dom",
+        "jsx",
+        "tsx",
+        "hook",
+        "hooks",
+        "component state",
+        "render",
+        "rerender",
+        "re-render",
+        "react performance",
+        "rendimiento react"
+      ],
+      "domains": [
+        "react",
+        "performance"
+      ]
+    },
+    {
+      "id": "design-taste-frontend",
+      "triggers": [
+        "visual polish",
+        "design quality",
+        "visual consistency",
+        "layout",
+        "spacing",
+        "typography",
+        "contrast",
+        "hierarchy",
+        "polish",
+        "acabado visual",
+        "consistencia visual",
+        "maquetacion",
+        "maquetación",
+        "espaciado",
+        "tipografia",
+        "tipografía",
+        "contraste"
+      ],
+      "domains": [
+        "visual-quality",
+        "layout"
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "triggers": [
+        "design system",
+        "design style",
+        "color palette",
+        "ux guidelines",
+        "user flow",
+        "user experience",
+        "design tokens",
+        "sistema de diseño",
+        "sistema visual",
+        "paleta",
+        "flujo de usuario",
+        "experiencia de usuario"
+      ],
+      "domains": [
+        "design-system",
+        "ux"
+      ]
+    },
+    {
+      "id": "impeccable",
+      "triggers": [
+        "craft",
+        "craftsmanship",
+        "critique",
+        "design critique",
+        "refine interface",
+        "interface quality",
+        "critica visual",
+        "crítica visual",
+        "refinar interfaz",
+        "calidad de interfaz"
+      ],
+      "domains": [
+        "craft",
+        "critique"
+      ]
+    },
+    {
+      "id": "emil-design-eng",
+      "triggers": [
+        "interaction design",
+        "product interaction",
+        "component interaction",
+        "interaction pattern",
+        "diseño de interaccion",
+        "diseño de interacción",
+        "patron de interaccion",
+        "patrón de interacción"
+      ],
+      "domains": [
+        "interaction-design"
+      ]
+    },
+    {
+      "id": "break-ui",
+      "triggers": [
+        "stress test ui",
+        "edge cases ui",
+        "adversarial ui",
+        "break the ui",
+        "empty state",
+        "loading state",
+        "error state",
+        "romper interfaz",
+        "casos limite interfaz",
+        "casos límite interfaz",
+        "estados vacios",
+        "estados vacíos"
+      ],
+      "domains": [
+        "ui-stress",
+        "edge-cases"
+      ]
+    },
+    {
+      "id": "fix-layout-shift",
+      "triggers": [
+        "layout shift",
+        "cls",
+        "cumulative layout shift",
+        "slow network",
+        "font loading",
+        "image dimensions",
+        "salto de layout",
+        "desplazamiento de diseño",
+        "carga lenta",
+        "cambio de layout"
+      ],
+      "domains": [
+        "layout-stability",
+        "performance"
+      ]
+    },
+    {
+      "id": "mobile-native",
+      "triggers": [
+        "mobile",
+        "android",
+        "ios",
+        "touch",
+        "small screen",
+        "phone",
+        "native app",
+        "movil",
+        "móvil",
+        "telefono",
+        "teléfono",
+        "pantalla pequeña",
+        "dispositivo movil",
+        "dispositivo móvil"
+      ],
+      "domains": [
+        "mobile",
+        "native"
+      ]
+    }
+  ]
+}
