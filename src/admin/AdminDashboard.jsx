@@ -1661,13 +1661,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     return (
       <>
         <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>{hasPermission("voting:review") ? "Revisión de votos" : "Votos y resultados"}</h2><p>Las operaciones aparecen de acuerdo con los permisos asignados a esta cuenta.</p></div><div>{hasPermission("voting:export") && <button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button>}{hasPermission("results:export") && <button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button>}</div></div>
-        <div className="pps-stat-grid pps-results-stats">
+        {canReadResults && <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
           <StatCard label="Propuestas cerradas" value={moneylessNumber(closedProposals.length)} note="Procesos finalizados" icon="lock"/>
           <StatCard label="Resultados públicos" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para la comunidad" icon="eye"/>
-        </div>
-        <section className="pps-panel">
+        </div>}
+        {canReadResults && <section className="pps-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS OFICIAL</span><h2>Distribución por propuesta</h2><p>Los gráficos y porcentajes utilizan exclusivamente votos aprobados.</p></div></div>
           {topProposals.length ? topProposals.map(({ proposal, count }) => {
             const categoryTotal = topProposals
@@ -1689,7 +1689,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
               </div>
             );
           }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
-        </section>
+        </section>}
+
+        {!canReadResults && hasPermission("results:export") && <section className="pps-panel"><h2>Exportación de resultados</h2><p>Esta cuenta puede descargar el informe interno, pero no tiene habilitada la consulta visual de las métricas.</p></section>}
 
         {canViewVotes && <section className="pps-panel pps-vote-review-panel">
           <div className="pps-panel-heading pps-panel-heading-wrap">
