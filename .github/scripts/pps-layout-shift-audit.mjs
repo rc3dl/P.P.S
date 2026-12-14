@@ -12,19 +12,8 @@ const videoDir=path.join(outDir,"videos");
 const baseUrl=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 const slowNetwork={offline:false,latency:562,downloadThroughput:180000,uploadThroughput:84375,connectionType:"cellular4g"};
 const viewportCases=[{width:390,height:844},{width:1440,height:900}];
-export const layoutShiftScenarios=[
-  {id:"guest-home",role:"guest",hash:"#inicio",viewports:[390,1440]},
-  {id:"guest-voting",role:"guest",hash:"#votaciones/prenda",viewports:[390,1440]},
-  {id:"guest-results",role:"guest",hash:"#resultados/prenda",viewports:[390,1440]},
-  {id:"guest-admin-gateway",role:"guest",hash:"#admin",viewports:[390]},
-  {id:"student-voting",role:"student",hash:"#votaciones/prenda",viewports:[390]},
-  {id:"owner-overview",role:"owner",hash:"#admin",viewports:[390,1440]},
-  // Repeat authenticated and guest admin cold navigations after the welcome
-  // screen has already been seen in this tab. This exposes shifts previously
-  // occluded by the first-visit welcome overlay.
-  {id:"guest-admin-gateway-welcome-seen",role:"guest",hash:"#admin",viewports:[390],welcomeSeen:true},
-  {id:"owner-overview-welcome-seen",role:"owner",hash:"#admin",viewports:[390,1440],welcomeSeen:true}
-];
+import {layoutShiftScenarios} from "./pps-layout-shift-scenarios.mjs";
+
 const participant={
   id:"00000000-0000-4000-8000-000000000501",
   user_id:"00000000-0000-4000-8000-000000000601",
@@ -181,7 +170,7 @@ async function main(){
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const results=[];
   try{
-    for(const scenario of cases){
+    for(const scenario of layoutShiftScenarios){
       for(const width of scenario.viewports){
         const viewport=viewportCases.find(item=>item.width===width);
         results.push(await runCase(browser,scenario,viewport));
