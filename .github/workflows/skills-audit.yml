@@ -228,12 +228,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 20
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 22
-      - name: Install dependencies (no lockfile; retain npm install)
-        run: npm install --no-audit --no-fund
+      - name: Prepare shared P.P.S Node.js toolchain
+        uses: ./.github/actions/setup-node-deps
       - name: Install Chromium for application E2E
         run: npx playwright install --with-deps chromium
       - name: Build unchanged P.P.S application
@@ -307,16 +303,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 20
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 22
+      - name: Prepare shared P.P.S Node.js toolchain
+        uses: ./.github/actions/setup-node-deps
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Install preview and Skill checker dependencies
-        run: npm install --no-audit --no-fund
       - name: Download and verify exact Skills bundle from selected producer
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -422,12 +414,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 20
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 22
-      - name: Install KGE dependencies
-        run: npm install --no-audit --no-fund
+      - name: Prepare shared P.P.S Node.js toolchain
+        uses: ./.github/actions/setup-node-deps
       - name: Run complete KGE suite
         run: npm run kge:test
       - name: Build exact P.P.S Knowledge Graph snapshot
@@ -505,12 +493,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 20
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 22
-      - name: Install Graph Explorer dependencies
-        run: npm install --no-audit --no-fund
+      - name: Prepare shared P.P.S Node.js toolchain
+        uses: ./.github/actions/setup-node-deps
       - name: Build an isolated snapshot independent from kge-core
         run: |
           set -euo pipefail

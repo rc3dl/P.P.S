@@ -17,6 +17,31 @@ const tallies=[
   {proposal_id:publishedProposals[1].id,option_id:options[2].id,vote_count:3},
   {proposal_id:publishedProposals[2].id,option_id:options[3].id,vote_count:5}
 ];
+export function filterRowsByPostgrestParams(rows, url) {
+  let filtered = Array.isArray(rows) ? [...rows] : [];
+  for (const [column, expression] of url.searchParams) {
+    if (["select", "order", "limit", "offset"].includes(column)) continue;
+
+    if (expression.startsWith("eq.")) {
+      const expected = expression.slice(3);
+      filtered = filtered.filter((row) => String(row?.[column] ?? "") === expected);
+    } else if (expression.startsWith("neq.")) {
+      const expected = expression.slice(4);
+      filtered = filtered.filter((row) => String(row?.[column] ?? "") !== expected);
+    } else if (expression === "is.null") {
+      filtered = filtered.filter((row) => row?.[column] == null);
+    } else if (expression === "not.is.null") {
+      filtered = filtered.filter((row) => row?.[column] != null);
+    } else if (expression.startsWith("in.(") && expression.endsWith(")")) {
+      const values = new Set(expression.slice(4, -1).split(",").map((value) =>
+        value.trim().replace(/^"|"$/g, "")
+      ));
+      filtered = filtered.filter((row) => values.has(String(row?.[column] ?? "")));
+    }
+  }
+  return filtered;
+}
+
 function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
@@ -281,7 +306,8 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         table==="user_roles"?data.roles:
         table==="votes"?data.votes:
         table==="admin_invites"?data.invites:data.audit;
-      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(rows||[])});return;
+      const filteredRows=filterRowsByPostgrestParams(rows,url);
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(filteredRows)});return;
     }
     await route.fulfill({status:404,contentType:"application/json",body:JSON.stringify({code:"mock_endpoint_not_allowlisted"})});
   });

@@ -25,3 +25,8 @@ Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos rep
 ## Visita la web
 
 [https://rc3dl.github.io/P.P.S/](https://rc3dl.github.io/P.P.S/)
+
+
+## Desarrollo y verificación
+
+Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
