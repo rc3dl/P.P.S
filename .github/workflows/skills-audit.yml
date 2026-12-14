@@ -231,7 +231,6 @@ jobs:
     env:
       PPS_JOB_NAME: skills-integrity
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
-      SKILLS_ROOT: ${{ runner.temp }}/pps-skills
     outputs:
       producer_job_id: ${{ steps.capture_bundle.outputs.producer_job_id }}
       producer_attempt: ${{ steps.capture_bundle.outputs.producer_attempt }}
