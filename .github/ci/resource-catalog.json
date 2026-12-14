@@ -103,7 +103,7 @@
       "future_physical_split": "database-contracts"
     },
     "skills-integrity": {
-      "description": "Install ten pinned upstream Skills, verify their source identity and assemble the integrity-bound bundle.",
+      "description": "Install and verify fourteen pinned upstream Skills, then execute static deterministic probes and ten model-directed instruction contracts while app-quality runs in parallel; publish the integrity-bound bundle.",
       "dependencies": [],
       "resources": [
         "linux-runner",
@@ -156,7 +156,7 @@
       "logical_result": true
     },
     "skills-probes": {
-      "description": "Run the original executable Skills probes and visual checks against the exact tested application build.",
+      "description": "Run browser-based Skill probes and visual checks against the exact tested application dist and verified Skills bundle; static probes and instruction contracts are evidenced by skills-integrity.",
       "dependencies": [
         "skills-integrity",
         "app-quality"
@@ -397,9 +397,11 @@
     "playwright-system-dependencies": {
       "kind": "system-packages",
       "version": {
-        "installer": "npx playwright install --with-deps chromium",
+        "installer": "npx playwright install-deps chromium",
         "source": "Ubuntu apt repositories",
-        "apt_packages_pinned": false
+        "apt_packages_pinned": false,
+        "browser_install_command": "npx playwright install chromium",
+        "scope_note": "Runner-local operating-system libraries are installed separately on every hosted runner; browser binaries use an independent exact-version cache."
       },
       "dependencies": [
         "linux-runner"
@@ -424,11 +426,14 @@
         "headless_shell": "159.0.8154.6",
         "ffmpeg_revision": "1013",
         "observed_cache_bytes": 731820044,
-        "observed_files": 597
+        "observed_files": 597,
+        "cache_resource": "chromium-browser-cache",
+        "install_command": "npx playwright install chromium"
       },
       "dependencies": [
         "node-playwright",
-        "playwright-system-dependencies"
+        "playwright-system-dependencies",
+        "chromium-browser-cache"
       ],
       "compatibility": {
         "node_playwright": "1.65.2",
@@ -656,6 +661,43 @@
       "compatibility": {
         "actionlint": "v1.7.12"
       }
+    },
+    "chromium-browser-cache": {
+      "kind": "browser-binary-cache",
+      "version": {
+        "key_components": [
+          "runner OS",
+          "runner architecture",
+          "playwright-core exact package version",
+          "Chromium revision",
+          "Chromium headless-shell revision",
+          "FFmpeg revision"
+        ],
+        "key_format": "{RUNNER_OS}-{RUNNER_ARCH}-playwright-{package_version}-chromium-{revision}-headless-{headless_revision}-ffmpeg-{ffmpeg_revision}",
+        "paths": [
+          "~/.cache/ms-playwright/chromium-{chromium_revision}",
+          "~/.cache/ms-playwright/chromium_headless_shell-{headless_revision}",
+          "~/.cache/ms-playwright/ffmpeg-{ffmpeg_revision}"
+        ],
+        "cache_action": "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
+        "cache_mode": "exact key only; no fallback to incompatible Playwright/browser revisions"
+      },
+      "dependencies": [
+        "node-playwright"
+      ],
+      "compatibility": {
+        "runner_os": [
+          "Linux"
+        ],
+        "runner_arch": [
+          "X64",
+          "x86_64",
+          "AMD64"
+        ],
+        "playwright_package": "exact installed playwright-core version",
+        "browser_revision": "resolved from installed playwright-core/browsers.json"
+      },
+      "sharing": "GitHub Actions cache can be restored by different jobs and future runs. Each runner restores its own local copy and checks executable version plus real headless launch; no runner filesystem is shared."
     }
   },
   "observed_transfer_artifacts_run_582": [

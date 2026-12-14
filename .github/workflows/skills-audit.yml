@@ -207,6 +207,8 @@ jobs:
           node --check .github/scripts/job-provenance-contract.mjs
           node --check .github/scripts/generate-review-packet.mjs
           node --check .github/scripts/generate-modular-review-packet.mjs
+          node --check .github/scripts/skill-static-probes.mjs
+          node --check .github/scripts/verify-playwright-browser.mjs
       - name: Upload security evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence
@@ -229,6 +231,7 @@ jobs:
     env:
       PPS_JOB_NAME: skills-integrity
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
+      SKILLS_ROOT: ${{ runner.temp }}/pps-skills
     outputs:
       producer_job_id: ${{ steps.capture_bundle.outputs.producer_job_id }}
       producer_attempt: ${{ steps.capture_bundle.outputs.producer_attempt }}
@@ -294,6 +297,31 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PPS_JOB_NAME: skills-integrity
         run: python .github/scripts/capture-job-artifact.py --artifact-name "pps-skills-bundle-$GITHUB_RUN_NUMBER-attempt-$GITHUB_RUN_ATTEMPT"
+      - name: Run static Skill probes while app-quality executes
+        id: static_probes
+        continue-on-error: true
+        run: node .github/scripts/skill-static-probes.mjs
+      - name: Enforce static Skill probe execution contract
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="artifacts/job-evidence/skills-integrity/static-probes/skill-static-probes.json"
+          test -s "$REPORT"
+          node - "$REPORT" <<'NODE'
+          import fs from "node:fs";
+          const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          if (!Array.isArray(report.results) || !Array.isArray(report.execution_errors)) {
+            throw new Error("Static Skill probe evidence has an invalid schema");
+          }
+          if (report.executable_probe_count !== 6 || report.instruction_contract_count !== 10 || report.max_concurrency !== 3) {
+            throw new Error("Static Skill probe coverage or concurrency contract changed");
+          }
+          if (report.execution_errors.length) {
+            console.error(report.execution_errors.join("\\n"));
+            process.exit(1);
+          }
+          NODE
       - name: Upload Skills integrity evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence
@@ -330,16 +358,8 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Measure Chromium installation for application E2E
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource playwright-chromium \
-            --operation install-browser-and-os-dependencies \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
-            --metadata browser=chromium \
-            --metadata with_os_dependencies=true \
-            -- npx playwright install --with-deps chromium
+      - name: Restore exact Chromium cache and runner-local dependencies
+        uses: ./.github/actions/setup-playwright-browser
       - name: Measure production application build
         run: |
           python .github/scripts/measure_resource.py \
@@ -481,16 +501,8 @@ jobs:
             --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
             -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
           cp -a artifacts/verified-app-quality/dist ./dist
-      - name: Measure shared Node Playwright Chromium installation
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource playwright-chromium \
-            --operation install-browser-and-os-dependencies \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
-            --metadata browser=chromium \
-            --metadata with_os_dependencies=true \
-            -- npx playwright install --with-deps chromium
+      - name: Restore exact Chromium cache and runner-local dependencies
+        uses: ./.github/actions/setup-playwright-browser
       - name: Measure Python Playwright installation
         run: |
           python .github/scripts/measure_resource.py \
@@ -705,16 +717,8 @@ jobs:
             --job-name "$PPS_JOB_NAME" \
             --observe "viewer-dist=tools/knowledge-graph/viewer/dist" \
             -- npm run kge:viewer:build
-      - name: Measure Chromium installation for Graph Explorer E2E
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource playwright-chromium \
-            --operation install-browser-and-os-dependencies \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
-            --metadata browser=chromium \
-            --metadata with_os_dependencies=true \
-            -- npx playwright install --with-deps chromium
+      - name: Restore exact Chromium cache and runner-local dependencies
+        uses: ./.github/actions/setup-playwright-browser
       - name: Measure Graph Explorer Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
@@ -904,7 +908,7 @@ jobs:
           CONTEXT_DIR="artifacts/final-review/skills-context"
           BUNDLE_DIR="$CONTEXT_DIR/bundle"
           mkdir -p "$CONTEXT_DIR"
-          if [ "${{ needs.skills-integrity.result }}" = "success" ] && [ -n "$ARTIFACT_ID" ] && [ -n "$ARTIFACT_DIGEST" ]; then
+          if [ -n "$ARTIFACT_ID" ] && [ -n "$ARTIFACT_DIGEST" ]; then
             if python .github/scripts/download_verified_job_artifact.py \
               --artifact-id "$ARTIFACT_ID" \
               --artifact-name "$ARTIFACT_NAME" \

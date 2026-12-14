@@ -79,6 +79,10 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             ".github/scripts/test_approval_gate.py",
         }:
             selected.add("security-contracts")
+        elif path == ".github/scripts/skill-static-probes.mjs":
+            selected.add("skills-integrity")
+        elif path == ".github/scripts/verify-playwright-browser.mjs":
+            selected.update({"app-quality", "graph-explorer", "skills-probes"})
         elif path.startswith(".github/scripts/"):
             if any(token in path for token in (
                 "skill-probes", "webapp-testing", "taste-layout-adapter",

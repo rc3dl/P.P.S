@@ -38,6 +38,18 @@ class SelectAuditScopeTests(unittest.TestCase):
             {"skills-integrity", "app-quality", "skills-probes"},
         )
 
+    def test_static_skill_probes_run_with_skills_integrity_without_dist_or_browser(self):
+        self.assertEqual(
+            scope_for_paths([".github/scripts/skill-static-probes.mjs"]),
+            {"skills-integrity"},
+        )
+
+    def test_playwright_browser_verifier_selects_all_browser_consumers_and_prerequisite(self):
+        self.assertEqual(
+            scope_for_paths([".github/scripts/verify-playwright-browser.mjs"]),
+            {"app-quality", "graph-explorer", "skills-integrity", "skills-probes"},
+        )
+
     def test_gpt6_skills_context_bridge_runs_all_required_producers(self):
         for path in (
             ".github/scripts/prepare-gpt6-skills-context.py",

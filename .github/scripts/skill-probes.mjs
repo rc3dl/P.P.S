@@ -99,13 +99,10 @@ function execSkill(id, label, command, args, options = {}) {
 
 const webapp = path.join(skillsRoot, "webapp-testing");
 const taste = path.join(skillsRoot, "design-taste-frontend");
-const uupm = path.join(skillsRoot,"ui-ux-pro-max");
-const impeccable = path.join(skillsRoot,"impeccable","scripts/impeccable");
 
 // These two browser probes are independent: each owns its browser context and output path.
 // Keep browser concurrency at two to avoid oversubscribing the GitHub-hosted runner.
 const firstWave = await Promise.all([
-  execSkill("webapp-testing","helper-help","python3",[path.join(webapp,"scripts/with_server.py"),"--help"],{timeout:30000}),
   execSkill("webapp-testing","pps-application","python3",[path.resolve(".github/scripts/webapp-testing-app-probe.py")],{timeout:180000}),
   execSkill("design-taste-frontend","consistency","node",[
     path.join(taste,"scripts/consistency.mjs"),baseUrl,
@@ -114,25 +111,7 @@ const firstWave = await Promise.all([
     "--category","votaciones estudiantiles","--primary","Explorar votaciones",
     "--page","software","--quick","--json",
     "--out",path.join(outDir,"taste-consistency"),"--root","dist"
-  ],{timeout:240000,findingCodes:[1]}),
-  execSkill("ui-ux-pro-max","data-validation","python3",[path.join(uupm,"scripts/validate_data.py")],{timeout:90000}),
-  execSkill("ui-ux-pro-max","design-system-search-exploratory","python3",[
-    path.join(uupm,"scripts/search.py"),
-    "student election voting platform school student government",
-    "--design-system","--project-name","P.P.S. Student Elections","--json",
-    "--variance","6","--motion","4","--density","5"
-  ],{timeout:120000}),
-  execSkill("ui-ux-pro-max","ux-guidelines","python3",[
-    path.join(uupm,"scripts/search.py"),
-    "keyboard focus accessibility responsive navigation student voting form validation",
-    "--domain","ux","-n","12"
-  ],{timeout:90000}),
-  execSkill("ui-ux-pro-max","react-stack-guidelines","python3",[
-    path.join(uupm,"scripts/search.py"),
-    "React component architecture state effects data fetching rendering performance",
-    "--stack","react"
-  ],{timeout:90000}),
-  execSkill("impeccable","deterministic-detect","sh",[impeccable,"detect","--json","src"],{timeout:180000,findingCodes:[2]})
+  ],{timeout:240000,findingCodes:[1]})
 ]);
 
 // The remaining visual checks are independent of one another and use isolated profiles/output folders.
@@ -154,14 +133,8 @@ const secondWave = await Promise.all([
   ],{timeout:180000,findingCodes:[1]})
 ]);
 
-for (const id of ["animate","review-animations","improve-animations","frontend-design","web-design-guidelines","vercel-react-best-practices","emil-design-eng","break-ui","fix-layout-shift","mobile-native"]) {
-  results.push({
-    skill:id, probe:"instruction-contract",
-    status:"readable-instructions-gpt6-required",
-    execution:"not-executable-as-a-standalone-script",
-    note:"The original SKILL.md and every manifest-declared required reference are model-directed instructions. This CI runner cannot invoke GPT-6; semantic application and review must be performed by ChatGPT from the published evidence package."
-  });
-}
+// Model-directed instruction contracts are recorded by the parallel static-probe producer.
+
 const webappResult = path.join(outDir,"webapp-testing","result.json");
 if (fs.existsSync(webappResult)) {
   const record = JSON.parse(fs.readFileSync(webappResult,"utf8"));
@@ -173,6 +146,7 @@ const compatibilityLimitations = results
   .map(result => ({ skill:result.skill, probe:result.probe, note:result.compatibility_note }));
 const report = {
   schema:1,
+  scope:"exact-tested-dist-visual-probes",
   generated_at:new Date().toISOString(),
   base_url:baseUrl,
   results,

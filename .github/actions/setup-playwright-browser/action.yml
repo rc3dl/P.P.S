@@ -1,0 +1,88 @@
+name: Restore exact Playwright Chromium cache
+description: Cache exact Playwright browser binaries; install runner-local system dependencies separately.
+runs:
+  using: composite
+  steps:
+    - name: Resolve Playwright and browser revisions
+      id: identity
+      shell: bash
+      run: |
+        set -euo pipefail
+        node <<'NODE' >> "$GITHUB_OUTPUT"
+        const fs = require('node:fs');
+        const path = require('node:path');
+        const root = path.dirname(require.resolve('playwright-core'));
+        const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+        const manifest = JSON.parse(fs.readFileSync(path.join(root, 'browsers.json'), 'utf8'));
+        const find = name => manifest.browsers.find(item => item.name === name);
+        const chromium = find('chromium');
+        const headless = find('chromium-headless-shell');
+        const ffmpeg = find('ffmpeg');
+        if (!chromium || !headless || !ffmpeg) throw new Error('Playwright browser revision manifest is incomplete');
+        const key = [process.env.RUNNER_OS, process.env.RUNNER_ARCH, 'playwright', pkg.version, 'chromium', chromium.revision, 'headless', headless.revision, 'ffmpeg', ffmpeg.revision].join('-');
+        console.log('cache_key=' + key);
+        console.log('chromium_revision=' + chromium.revision);
+        console.log('headless_revision=' + headless.revision);
+        console.log('ffmpeg_revision=' + ffmpeg.revision);
+        console.log('playwright_version=' + pkg.version);
+        NODE
+    - name: Restore exact compatible Chromium binaries
+      id: browser_cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: |
+          ~/.cache/ms-playwright/chromium-${{ steps.identity.outputs.chromium_revision }}
+          ~/.cache/ms-playwright/chromium_headless_shell-${{ steps.identity.outputs.headless_revision }}
+          ~/.cache/ms-playwright/ffmpeg-${{ steps.identity.outputs.ffmpeg_revision }}
+        key: ${{ steps.identity.outputs.cache_key }}
+    - name: Record browser cache outcome
+      shell: bash
+      run: echo "PPS_PLAYWRIGHT_CACHE_HIT=${{ steps.browser_cache.outputs.cache-hit || 'false' }}" >> "$GITHUB_ENV"
+    - name: Install runner-local Playwright system dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
+        python .github/scripts/measure_resource.py \
+          --resource playwright-system-dependencies \
+          --operation install-os-dependencies \
+          --job-name "$PPS_JOB_NAME" \
+          --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
+          --metadata browser=chromium \
+          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
+          -- npx playwright install-deps chromium
+    - name: Install Chromium on exact cache miss
+      if: steps.browser_cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python .github/scripts/measure_resource.py \
+          --resource chromium-node \
+          --operation install-browser-binaries \
+          --job-name "$PPS_JOB_NAME" \
+          --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
+          --metadata playwright_cache_hit=false \
+          -- npx playwright install chromium
+    - name: Verify cached browser executable and headless launch
+      id: verify
+      continue-on-error: true
+      shell: bash
+      run: node .github/scripts/verify-playwright-browser.mjs
+    - name: Repair incomplete or invalid browser cache
+      if: steps.verify.outcome != 'success'
+      shell: bash
+      run: |
+        set -euo pipefail
+        rm -rf "$HOME/.cache/ms-playwright/chromium-${{ steps.identity.outputs.chromium_revision }}" \
+          "$HOME/.cache/ms-playwright/chromium_headless_shell-${{ steps.identity.outputs.headless_revision }}" \
+          "$HOME/.cache/ms-playwright/ffmpeg-${{ steps.identity.outputs.ffmpeg_revision }}"
+        python .github/scripts/measure_resource.py \
+          --resource chromium-node \
+          --operation repair-invalid-browser-cache \
+          --job-name "$PPS_JOB_NAME" \
+          --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
+          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
+          -- npx playwright install chromium
+    - name: Verify repaired Chromium executable
+      if: steps.verify.outcome != 'success'
+      shell: bash
+      run: node .github/scripts/verify-playwright-browser.mjs
