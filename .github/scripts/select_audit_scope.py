@@ -74,6 +74,11 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
 
         if path.startswith(".github/skills/"):
             selected.update({"skills-integrity", "skills-probes"})
+        elif path in {
+            ".github/scripts/approval_gate.py",
+            ".github/scripts/test_approval_gate.py",
+        }:
+            selected.add("security-contracts")
         elif path.startswith(".github/scripts/"):
             if any(token in path for token in (
                 "skill-probes", "webapp-testing", "taste-layout-adapter",
