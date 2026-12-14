@@ -29,6 +29,9 @@ env:
   PPS_WORKFLOW_FILE: .github/workflows/skills-audit.yml
 
 # Workflow-contract or provenance-gate changes require a full six-domain audit; ordinary app changes are selected by impact.
+# app-build is a supporting producer (not a seventh audit domain): it publishes one immutable, provenance-bound dist.
+# app-quality E2E and skills-probes independently verify that same artifact and run as sibling consumers.
+# Visual baseline memory deliberately joins app-quality execution evidence with app-build dist provenance.
 # Resource telemetry records each preparation against its logical consumer and exact workflow definition.
 jobs:
   audit-scope:
