@@ -348,9 +348,8 @@
     "npm-download-cache": {
       "kind": "cache",
       "version": {
-        "current_key": "runner OS + Node 22 label + package.json hash",
-        "cache_action": "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
-        "recommended_key_after_lockfile_review": "runner OS + exact setup-node output version + package.json SHA-256 + committed package-lock SHA-256"
+        "current_key": "runner OS + exact setup-node output version + package.json hash + committed package-lock.json hash",
+        "cache_action": "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830"
       },
       "dependencies": [
         "node22-runtime"
@@ -360,12 +359,14 @@
     "node-root-dependencies": {
       "kind": "workspace-dependencies",
       "version": {
-        "install_command": "npm install --no-audit --no-fund",
+        "install_command": "npm ci --no-audit --no-fund",
         "package_json_sha256_run_582": "cdbc40db0ac3e8076c7f29b5daa03360be3e6a27264d6a70aed38537ca496cdd",
-        "package_lock_committed": false,
+        "package_lock_committed": true,
         "runtime_generated_package_lock_sha256_run_582": "2bfb77b4c9c3d3d73229378c7d0fc9da9dab7070714c594406e474c8c9c1e692",
         "observed_node_modules_bytes": 77362901,
-        "observed_node_modules_files": 3037
+        "observed_node_modules_files": 3037,
+        "package_lock_path": "package-lock.json",
+        "package_lock_sha256": "2bfb77b4c9c3d3d73229378c7d0fc9da9dab7070714c594406e474c8c9c1e692"
       },
       "dependencies": [
         "node22-runtime",
@@ -378,7 +379,7 @@
         ],
         "workspace_scope": "same physical runner only"
       },
-      "sharing": "One install per physical runner. A restored ~/.npm cache does not share node_modules. Do not use npm ci until a reviewed, tracked lockfile exists."
+      "sharing": "One deterministic npm ci install per physical runner. The committed package-lock.json pins the dependency graph; ~/.npm is only a package-download cache and node_modules is never shared across hosted jobs."
     },
     "node-playwright": {
       "kind": "test-runtime",
@@ -499,7 +500,7 @@
       "kind": "verified-upstream-input",
       "version": {
         "manifest_path": ".github/skills/manifest.json",
-        "skills_count": 10,
+        "skills_count": 14,
         "observed_tree_bytes": 43539833,
         "observed_files": 1907
       },
