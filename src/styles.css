@@ -2469,13 +2469,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   background:radial-gradient(circle at 10% 10%,rgba(239,205,54,.19),transparent 37%),
     linear-gradient(125deg,transparent 35%,rgba(47,78,184,.045),transparent 72%);
 }
-.public-hub-card:after{
-  content:"";position:absolute;top:-50%;left:-75%;width:48%;height:200%;
-  transform:rotate(21deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
-  transition:left .65s ease;pointer-events:none;
-}
 .public-hub-card:hover{transform:translateY(-6px);box-shadow:0 22px 45px rgba(20,38,100,.12)}
-.public-hub-card:hover:after{left:135%}
 .public-hub-art{
   position:relative;display:grid;place-items:center;align-self:center;
   width:76px;height:82px;border:1px solid rgba(36,61,151,.11);border-radius:17px;
@@ -3719,7 +3713,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(prefers-reduced-motion:reduce){
   .canyon-pitch .rv{animation:none!important;opacity:1!important;transform:none!important}
   .canyon-top-nav button,.canyon-admin-link,.public-hub-results button{transition:none!important}
-  .public-hub-card:after{display:none!important}
+  /* The category-card sheen is intentionally disabled in every motion preference. */
+.public-hub-card:after{display:none!important}
 }
 
 

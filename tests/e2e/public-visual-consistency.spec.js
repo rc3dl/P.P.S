@@ -89,7 +89,7 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
 });
 
 
-test("home and public category illustrations keep distinct motion and fully respect reduced motion",async({page},testInfo)=>{
+test("home and public category illustrations keep distinct motion, disabled sheen, and fully respect reduced motion",async({page},testInfo)=>{
  const mock=await mockSupabase(page);
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
@@ -103,6 +103,19 @@ test("home and public category illustrations keep distinct motion and fully resp
  expect(normal[2].before).toBe("hub-orbit");
  expect(normal[0].before).not.toBe(normal[2].before);
 
+ const firstCard=page.locator(".public-hub-card").first();
+ const readSheen=()=>firstCard.evaluate(node=>{
+  const style=getComputedStyle(node,"::after");
+  return {display:style.display,left:style.left,transform:style.transform,transitionDuration:style.transitionDuration};
+ });
+ const normalSheen=await readSheen();
+ expect(normalSheen.display).toBe("none");
+ await firstCard.hover();
+ const hoveredSheen=await readSheen();
+ expect(hoveredSheen).toEqual(normalSheen);
+ await page.screenshot({path:testInfo.outputPath("home-category-art-normal-motion-sheen-disabled.png"),fullPage:true});
+ await page.mouse.move(0,0);
+
  await page.emulateMedia({reducedMotion:"reduce"});
  const reduced=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.flatMap(node=>{
   const elements=[node,...node.querySelectorAll("*")].map(element=>getComputedStyle(element));
@@ -112,6 +125,11 @@ test("home and public category illustrations keep distinct motion and fully resp
  expect(reduced.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
  const cardTransitions=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).transitionDuration.split(",").every(value=>parseFloat(value)===0)));
  expect(cardTransitions.every(Boolean)).toBe(true);
+ const reducedSheens=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>{
+  const style=getComputedStyle(node,"::after");
+  return {display:style.display,left:style.left,transform:style.transform,transitionDuration:style.transitionDuration};
+ }));
+ expect(reducedSheens.every(item=>item.display==="none"&&item.left===normalSheen.left&&item.transform===normalSheen.transform&&item.transitionDuration===normalSheen.transitionDuration)).toBe(true);
  await page.screenshot({path:testInfo.outputPath("home-category-art-reduced-motion.png"),fullPage:true});
 
  await page.goto("#votaciones",{waitUntil:"domcontentloaded"});

@@ -412,6 +412,18 @@ jobs:
               --project=chromium \
               --reporter=line \
               --output=artifacts/job-evidence/app-quality/focused-participant-volume/test-results
+      - name: Focused public category motion policy regression
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource application-e2e \
+            --operation playwright-focused-public-category-motion \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "focused-test-results=artifacts/job-evidence/app-quality/focused-public-category-motion/test-results" \
+            -- npx playwright test tests/e2e/public-visual-consistency.spec.js \
+              --project=chromium \
+              --grep "home and public category illustrations keep distinct motion, disabled sheen, and fully respect reduced motion" \
+              --reporter=line \
+              --output=artifacts/job-evidence/app-quality/focused-public-category-motion/test-results
       - name: Measure application Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
