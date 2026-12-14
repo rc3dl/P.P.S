@@ -50,11 +50,11 @@ test("creates a clean visual baseline only with one pass, zero retries and every
 });
 test("rejects retries, failed tests and missing screenshots",()=>{
  assert.throws(()=>create({execution:{status:"PASSED_CLEAN",retry_count:1,attempts:[{status:"passed"},{status:"passed"}]}}),/retry/);
- assert.throws(()=>create({execution:{status:"FAILED",retry_count:0,attempts:[{status:"failed"}]}}),/execution must be PASSED_CLEAN/);
+ assert.throws(()=>create({execution:{status:"FAILED",retry_count:0,attempts:[{status:"failed"}]}}),/Execution status must be PASSED_CLEAN/);
  assert.throws(()=>create({viewport_evidence:{status:"missing",expected_count:1,actual_count:0,files:[]}}),/complete screenshot/);
 });
 test("rejects open findings and mismatched evidence producers",()=>{
- assert.throws(()=>createBaselineEntry({scenario,validity,provenance,artifacts,openFindingIds:["F-12"]}),/open findings/);
+ assert.throws(()=>createBaselineEntry({scenario,validity,provenance,artifacts,openFindingIds:["F-12"]}),/Open findings/);
  const wrong={...artifacts,app_quality:{...artifacts.app_quality,producer:{...producer,sha256:hash("9")}}};
  assert.throws(()=>createBaselineEntry({scenario,validity,provenance,artifacts:wrong}),/producer does not match/);
 });
@@ -91,7 +91,7 @@ test("open findings require review instead of reusing a passing test",()=>{
 });
 test("missing baselines and malformed current fingerprints remain explicit",()=>{
  assert.equal(evaluateBaselineReuse(null,{scenario,validity}).state,"NOT_RUN");
- assert.equal(evaluateBaselineReuse(create(),{scenario,validity:{...validity,fixture_sha256:"bad"}}).state,"BLOCKED");
+ assert.equal(evaluateBaselineReuse(create(),{scenario,validity:{...validity,fixture_sha256:"bad"}},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:availability}).state,"BLOCKED");
 });
 test("index preserves historical records and refreshes an identical fingerprint from a new run",()=>{
  const first=create();
