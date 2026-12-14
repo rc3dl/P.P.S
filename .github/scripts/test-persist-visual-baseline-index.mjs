@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import {mergeBaselineEntries,validatePreviousBundle} from "./persist-visual-baseline-index.mjs";
 
 function hash(value){return value.repeat(64).slice(0,64);}

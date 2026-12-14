@@ -140,6 +140,7 @@ async function main(){
  assert(token&&repo&&runId>0&&runNumber>0&&attempt>0&&sourceSha&&ref&&branch,"Current GitHub run identity/token is incomplete or not a branch ref.");
  const current=JSON.parse(fs.readFileSync(indexPath,"utf8"));
  assert(current.schema===1&&Array.isArray(current.entries)&&current.identity?.repository===repo&&current.identity?.branch===ref&&current.identity?.source_sha256===sourceSha,"Current baseline index is not bound to this exact run source.");
+ if(path.resolve(indexPath)!==path.resolve(outDir,"visual-baseline-index.json")&&fs.existsSync(indexPath))fs.unlinkSync(indexPath);
  const prior=await priorArtifact(repo,branch,ref,runId,runNumber,repo+"/"+WORKFLOW_FILE+"@"+ref,token,api);
  const merged=mergeBaselineEntries(prior?.index.entries||[],current.entries);
  const producer=await currentProducerJob(repo,runId,attempt,token,api);
