@@ -24,15 +24,15 @@ test("serves root and nested built assets without escaping the static directory"
  const {base}=await fixture(t);
  const page=await fetch(base);
  assert.equal(page.status,200);
- assert.match(await page.text(),/assets\\/index\\.css/);
+ assert.ok((await page.text()).includes("/assets/index.css"));
  const css=await fetch(base+"assets/index.css");
  assert.equal(css.status,200);
- assert.match(css.headers.get("content-type"),/text\\/css/);
+ assert.ok(css.headers.get("content-type").includes("text/css"));
  assert.equal(await css.text(),"body{color:#123456}");
  const js=await fetch(base+"assets/index.js");
  assert.equal(js.status,200);
- assert.match(js.headers.get("content-type"),/javascript/);
- assert.match(await js.text(),/dataset\\.loaded/);
+ assert.ok(js.headers.get("content-type").includes("javascript"));
+ assert.ok((await js.text()).includes("dataset.loaded"));
 });
 test("local API lists tools and plans/executes read-only queries with graph provenance",async t=>{
  const {base,node}=await fixture(t);
