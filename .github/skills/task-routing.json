@@ -167,7 +167,10 @@
         "espaciado de tarjetas",
         "espaciado entre tarjetas",
         "revision visual",
-        "revisar visualmente"
+        "revisar visualmente",
+        "revisa visualmente",
+        "revisa visualmente el panel administrativo",
+        "revision visual del panel administrativo"
       ],
       "domains": [
         "visual-quality",
@@ -209,7 +212,9 @@
         "calidad de interfaz",
         "revisar visualmente el panel administrativo",
         "criticar panel administrativo",
-        "calidad visual del panel"
+        "calidad visual del panel",
+        "revisa visualmente el panel administrativo",
+        "revisa visualmente"
       ],
       "domains": [
         "craft",
@@ -880,7 +885,8 @@
         "ajustar para pantallas pequeñas",
         "mejorar el menu en movil",
         "menu en movil",
-        "hacer que el menu funcione mejor en movil"
+        "hacer que el menu funcione mejor en movil",
+        "haz que el menu funcione mejor en movil"
       ],
       "technology": [
         "web-mobile"
