@@ -12,12 +12,16 @@ async function expectParticipantCount(page, expected) {
     name: /^Participantes registrados/u,
   });
   await expect(heading).toBeVisible();
-  const accessibleText = (await heading.innerText()).replace(/\s+/gu, " ").trim();
-  const match = accessibleText.match(/^Participantes registrados\s+([\d.,\u00a0\u202f]+)$/u);
-  expect(match, "Unexpected participant-count heading: \"" + accessibleText + "\"").not.toBeNull();
-  const displayedCount = Number(match[1].replace(/[.,\s\u00a0\u202f]/gu, ""));
-  expect(Number.isSafeInteger(displayedCount), "Displayed participant count must parse as a safe integer").toBe(true);
-  expect(displayedCount, "Displayed participant count must equal the exact expected total").toBe(expected);
+  await expect.poll(async () => {
+    const accessibleText = (await heading.innerText()).replace(/\s+/gu, " ").trim();
+    const match = accessibleText.match(/^Participantes registrados\s+([\d.,\u00a0\u202f]+)$/u);
+    if (!match) return Number.NaN;
+    const displayedCount = Number(match[1].replace(/[.,\s\u00a0\u202f]/gu, ""));
+    return Number.isSafeInteger(displayedCount) ? displayedCount : Number.NaN;
+  }, {
+    message: "Displayed participant count must settle at the exact expected total",
+    timeout: 10_000,
+  }).toBe(expected);
 }
 
 function syntheticParticipants(count = 1284) {
