@@ -17,7 +17,8 @@ REQUIRED_UNITS = (
     "kge-core",
     "graph-explorer",
 )
-ALL_UNITS = REQUIRED_UNITS + ("candidate-validation",)
+SUPPORTING_JOBS = ("app-build",)
+ALL_UNITS = REQUIRED_UNITS + SUPPORTING_JOBS + ("candidate-validation",)
 ARTIFACT_PREFIX = "pps-evidence-"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 HEX256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -384,7 +385,7 @@ def validate_modular_index(
             errors.append("unable to resolve latest job attempts: " + str(exc))
             selected_api_jobs = {}
 
-    for name in REQUIRED_UNITS + ("candidate-validation",):
+    for name in REQUIRED_UNITS + SUPPORTING_JOBS + ("candidate-validation",):
         unit = jobs.get(name)
         if not isinstance(unit, dict):
             errors.append("required modular job is missing: " + name)
@@ -420,7 +421,7 @@ def validate_modular_index(
                 errors.append("evidence artifact attempt name mismatch: " + name)
         role_required = {
             "skills-integrity": ("skills-bundle", role_artifact_name("skills-bundle", int(identity["run_number"]), int(attempt)), "skills-installation-bundle"),
-            "app-quality": ("app-dist", role_artifact_name("app-dist", int(identity["run_number"]), int(attempt)), "tested-application-build"),
+            "app-build": ("app-dist", role_artifact_name("app-dist", int(identity["run_number"]), int(attempt)), "tested-application-build"),
             "kge-core": ("knowledge-graph", kge_artifact_name(int(identity["run_id"]), int(attempt)), "knowledge-graph-snapshot"),
         }
         if name in role_required:
@@ -499,20 +500,20 @@ def validate_modular_index(
         if candidate.get("artifact", {}).get("digest") != index.get("candidate_artifact_digest"):
             errors.append("candidate artifact digest differs from the modular audit index")
 
-        app_unit = jobs.get("app-quality")
+        app_unit = jobs.get("app-build")
         app_role = app_unit.get("role_artifact") if isinstance(app_unit, dict) else None
         source_build = candidate.get("source_app_build")
         if not isinstance(source_build, dict):
-            errors.append("candidate source app build provenance is missing")
+            errors.append("candidate source app-build provenance is missing")
         elif not isinstance(app_unit, dict) or not isinstance(app_role, dict):
-            errors.append("selected app-quality role artifact is missing for candidate source build")
+            errors.append("selected app-build role artifact is missing for candidate source build")
         else:
             expected_source_build = {
                 "repository": identity.get("repository"),
                 "commit_sha": identity.get("commit_sha"),
                 "run_id": identity.get("run_id"),
                 "job_id": app_unit.get("job_id"),
-                "job_name": "app-quality",
+                "job_name": "app-build",
                 "run_attempt": app_unit.get("run_attempt"),
                 "artifact_id": app_role.get("id"),
                 "artifact_name": app_role.get("name"),

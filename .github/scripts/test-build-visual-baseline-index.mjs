@@ -15,7 +15,8 @@ function setup(){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-baseline-build-"));
  const evidence=path.join(root,"evidence");
  const app=path.join(evidence,"units/app-quality/artifacts/job-evidence");
- const dist=path.join(evidence,"units/app-quality/artifacts/tested-application-build");
+ const appBuild=path.join(evidence,"units/app-build/artifacts/job-evidence");
+ const dist=path.join(evidence,"units/app-build/artifacts/tested-application-build");
  const skills=path.join(evidence,"units/skills-integrity/artifacts/skills-installation-bundle");
  const route={id:"home",hash:"#inicio"};
  const fixture={id:"default",description:"Synthetic fixture"};
@@ -41,11 +42,13 @@ function setup(){
  const distFile=write(dist,"dist/index.html","<html></html>");
  const distBytes=fs.statSync(distFile).size;
  const distHash=crypto.createHash("sha256").update(fs.readFileSync(distFile)).digest("hex");
- const distProv={files:[{path:"dist/index.html",bytes:distBytes,sha256:distHash}]};
+ const distProv={files:[{path:"dist/index.html",bytes:distBytes,sha256:distHash}],repository:"rc3dl/P.P.S",commit_sha:"a".repeat(40),run_id:100,run_number:10,run_attempt:1,job_id:201,job_name:"app-build",artifact_role:"tested-application-build",artifact_name:"pps-app-dist-10-attempt-1",suite:"impact",workflow_ref:"repo/workflow@refs/heads/feat/test",workflow_file:".github/workflows/skills-audit.yml",workflow_sha:"a".repeat(40),workflow_blob_sha:"b".repeat(40)};
  write(dist,"artifact-provenance.json",JSON.stringify(distProv));
+ const appBuildProv={repository:"rc3dl/P.P.S",commit_sha:"a".repeat(40),run_id:100,run_number:10,run_attempt:1,job_id:201,job_name:"app-build",artifact_role:"job-evidence",artifact_name:"app-build-evidence",suite:"impact",diagnostic_only:true,workflow_ref:"repo/workflow@refs/heads/feat/test",workflow_file:".github/workflows/skills-audit.yml",workflow_sha:"a".repeat(40),workflow_blob_sha:"b".repeat(40)};
+ write(appBuild,"artifact-provenance.json",JSON.stringify(appBuildProv));
  write(skills,"manifest.json",JSON.stringify({skills:[{id:"emil-design-eng"}]}));
  write(skills,"skills/emil-design-eng/SKILL.md","# skill");
- write(evidence,"units/app-quality/artifacts/job-evidence/resource-telemetry.jsonl",JSON.stringify({resource:"application-build",versions:{node:"v22.23.5",platform:"Linux x64"},runner_arch:"X64",runner_image_os:"ubuntu24"}));
+ write(appBuild,"resource-telemetry.jsonl",JSON.stringify({resource:"application-build",versions:{node:"v22.23.5",platform:"Linux x64"},runner_arch:"X64",runner_image_os:"ubuntu24"}));
  write(app,"test-results/results.json",JSON.stringify({config:{version:"1.65.2",metadata:{ppsRuntime:{playwright_version:"1.65.2",chromium_version:"159.0.8154.6",chromium_revision:"1255"}},projects:[{use:{browserName:"chromium"}}]}}));
  const registry={
   routes:[route],route_role_matrix:{home:{guest:{access:"allowed"}}},adminModuleAccess:{guest:[]},
@@ -59,7 +62,8 @@ function setup(){
  const auditIndex={
   identity:{repository:"rc3dl/P.P.S",commit_sha:"a".repeat(40),run_id:100,run_number:10,latest_run_attempt:1,ref:"refs/heads/feat/test",workflow_file:appProv.workflow_file,workflow_ref:appProv.workflow_ref,workflow_sha:appProv.workflow_sha,workflow_blob_sha:appProv.workflow_blob_sha,suite:"impact",diagnostic_only:true},
   jobs:{
-   "app-quality":{conclusion:"success",evidence_validation:{status:"verified"},role_artifact_validation:{status:"verified"},evidence_artifact:artifactEvidence,role_artifact:artifactDist},
+   "app-quality":{conclusion:"success",evidence_validation:{status:"verified"},evidence_artifact:artifactEvidence},
+   "app-build":{conclusion:"success",evidence_validation:{status:"verified"},role_artifact_validation:{status:"verified"},role_artifact:artifactDist},
    "skills-integrity":{conclusion:"success",evidence_validation:{status:"verified"},role_artifact_validation:{status:"verified"}},
    "skills-probes":{evidence_validation:{status:"verified"}}
   },

@@ -357,7 +357,7 @@ def main():
         jobs[name]=unit
 
     # Verify additional immutable outputs from the selected producer attempts.
-    for name,role in (("skills-integrity","skills-installation-bundle"),("app-quality","tested-application-build"),("kge-core","knowledge-graph-snapshot")):
+    for name,role in (("skills-integrity","skills-installation-bundle"),("app-build","tested-application-build"),("kge-core","knowledge-graph-snapshot")):
         unit=jobs[name]
         if unit.get("conclusion")!="success":
             unit["role_artifact_validation"]={"status":"not-eligible","errors":["producer job did not succeed"]}
@@ -368,7 +368,7 @@ def main():
             continue
         if name=="skills-integrity":
             expected=role_artifact_name("skills-bundle",run_number,int(attempt))
-        elif name=="app-quality":
+        elif name=="app-build":
             expected=role_artifact_name("app-dist",run_number,int(attempt))
         else:
             expected=kge_artifact_name(run_id,int(attempt))
@@ -423,25 +423,25 @@ def main():
             if report.get("artifact_name")!=expected_candidate_name:
                 raise ValueError("candidate artifact name does not match candidate-validation producer attempt")
             source_build=report.get("source_app_build")
-            app_unit=jobs["app-quality"]
+            app_unit=jobs["app-build"]
             app_artifact=app_unit.get("role_artifact") or {}
             if not isinstance(source_build,dict):
-                raise ValueError("candidate report is missing source app-quality provenance")
+                raise ValueError("candidate report is missing source app-build provenance")
             expected_source={
                 "repository":repo,"commit_sha":sha,"run_id":run_id,
-                "job_id":app_unit.get("job_id"),"job_name":"app-quality",
+                "job_id":app_unit.get("job_id"),"job_name":"app-build",
                 "run_attempt":app_unit.get("run_attempt"),
                 "artifact_id":app_artifact.get("id"),"artifact_name":app_artifact.get("name"),
                 "artifact_digest":app_artifact.get("digest"),
             }
             for key,value in expected_source.items():
                 if source_build.get(key)!=value:
-                    raise ValueError("candidate source app-quality provenance mismatch: "+key)
+                    raise ValueError("candidate source app-build provenance mismatch: "+key)
             if manifest_values.get("MANIFEST_SHA256")!=report.get("manifest_sha256"):
                 raise ValueError("candidate manifest SHA does not match verification report")
             if manifest_values.get("candidate_artifact_id")!=str(artifact_id):
                 raise ValueError("candidate artifact ID in manifest differs from verification report")
-            if source_build.get("run_attempt")!=jobs["app-quality"].get("run_attempt"):
+            if source_build.get("run_attempt")!=jobs["app-build"].get("run_attempt"):
                 raise ValueError("candidate source dist was not produced by the selected app-quality attempt")
             candidate_stage=Path(tempfile.mkdtemp(prefix="pps-pages-candidate-stage-"))
             candidate_zip=candidate_stage/"candidate.zip"
@@ -487,7 +487,7 @@ def main():
     )
     roles_ok=all(
         jobs[name].get("role_artifact_validation",{}).get("status")=="verified"
-        for name in ("skills-integrity","app-quality","kge-core")
+        for name in ("skills-integrity","app-build","kge-core")
     )
     complete= suite=="full" and required_ok and roles_ok
     approval_event=event in ("push","workflow_dispatch") and run.get("head_branch")=="main" and ref=="refs/heads/main"

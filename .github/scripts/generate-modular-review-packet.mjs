@@ -109,7 +109,7 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  if(candidate.source_app_build)add("- Source app build: job "+md(candidate.source_app_build.job_id)+", attempt "+md(candidate.source_app_build.run_attempt)+", artifact "+md(candidate.source_app_build.artifact_name)+", digest "+md(candidate.source_app_build.artifact_digest)+".");
  for(const error of safeList(candidate.errors))add("- BLOCKER: "+md(error));
  add("");
- add("The candidate must be made from the exact dist artifact produced by the selected successful app-quality job. The candidate validation job does not rebuild the application. Its schema-2 manifest binds both the candidate producer and the original app-quality producer.");
+ add("The candidate must be made from the exact immutable dist artifact produced by the selected successful app-build job. App Quality E2E and Skills Probes independently download and verify that same producer artifact in parallel. Candidate Validation never rebuilds the application; its schema-2 manifest binds both the candidate producer and app-build source producer.");
  add("");
  add("## 7. Gate and publication boundary");
  add("");
@@ -155,7 +155,7 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  add("- [ ] Inspect the full KGE snapshot, validation, warnings, digest, provenance and multiproject tests.");
  add("- [ ] Inspect Graph Explorer, keyboard/accessibility, empty states, execution plan and server safety tests.");
  add("- [ ] Inspect security contract results and the live read-only negative Deploy-gate check.");
- add("- [ ] Confirm the candidate ZIP and schema-2 manifest are tied to the exact app-quality artifact and candidate-validation producer.");
+ add("- [ ] Confirm the candidate ZIP and schema-2 manifest are tied to the exact app-build artifact and candidate-validation producer.");
  add("- [ ] Review failures, skipped jobs, cancellations, missing jobs and any unavailable/expired evidence explicitly.");
  add("");
  add("## 10. Collection errors and limits");

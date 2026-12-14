@@ -61,15 +61,15 @@ class ResourcePlanTests(unittest.TestCase):
         self.assertIn("node-root-dependencies", resources)
         self.assertNotIn("application-build", resources)
         self.assertNotIn("chromium-node", resources)
-        self.assertEqual(result["physical_execution"]["planned_jobs"], ["app-quality", "audit-scope", "finalize-review"])
-        self.assertEqual(result["physical_execution"]["known_resource_overfetch"]["app-quality"]["resources"], ["application-build", "chromium-node"])
+        self.assertEqual(result["physical_execution"]["planned_jobs"], ["app-build", "audit-scope", "finalize-review"])
+        self.assertEqual(result["physical_execution"]["known_resource_overfetch"]["app-build"]["resources"], ["application-build"])
 
     def test_visual_application_change_includes_skills_prerequisites(self):
         result = plan(["app-quality", "skills-probes"], ["src/App.jsx", "src/styles.css"])
         units = set(result["logical_units"]["selected"])
         resources = set(result["resources"]["required"])
         required = set(result["logical_units"]["required_closure"])
-        self.assertTrue({"app-unit-tests", "app-quality", "skills-integrity", "skills-probes"}.issubset(required))
+        self.assertTrue({"app-unit-tests", "app-build", "app-quality", "skills-integrity", "skills-probes"}.issubset(required))
         self.assertIn("chromium-node", resources)
         self.assertIn("tested-application-dist", resources)
         self.assertIn("verified-skills-bundle", resources)
@@ -126,7 +126,7 @@ class ResourcePlanTests(unittest.TestCase):
         result = plan(["skills-integrity", "skills-probes"], [".github/skills/webapp-testing/SKILL.md"])
         units = set(result["logical_units"]["required_closure"])
         resources = set(result["resources"]["required"])
-        self.assertTrue({"skills-integrity", "skills-probes", "app-quality", "app-unit-tests"}.issubset(units))
+        self.assertTrue({"skills-integrity", "skills-probes", "app-quality", "app-unit-tests", "app-build"}.issubset(units))
         self.assertTrue({"verified-skills-bundle", "tested-application-dist", "python-playwright"}.issubset(resources))
 
     def test_workflow_change_selects_full_domains_and_workflow_lint(self):
@@ -203,7 +203,7 @@ class ResourcePlanTests(unittest.TestCase):
     def test_artifact_with_wrong_sha_is_rejected(self):
         claim = {
             "resource_id": "tested-application-dist", "source_sha": "c" * 40,
-            "run_id": "9001", "run_attempt": "1", "producer_job": "app-quality",
+            "run_id": "9001", "run_attempt": "1", "producer_job": "app-build",
             "producer_job_id": 123, "artifact_id": 456, "artifact_name": "pps-app-dist",
             "digest": "sha256:" + "d" * 64,
         }
@@ -227,7 +227,7 @@ class ResourcePlanTests(unittest.TestCase):
     def test_artifact_claim_requires_digest_and_producer_job_identity(self):
         claim = {
             "resource_id": "tested-application-dist", "source_sha": IDENTITY["source_sha"],
-            "run_id": "9001", "run_attempt": "1", "producer_job": "app-quality",
+            "run_id": "9001", "run_attempt": "1", "producer_job": "app-build",
             "producer_job_id": 123, "artifact_id": 456, "artifact_name": "pps-app-dist",
             "digest": "bad-digest",
         }
@@ -235,13 +235,13 @@ class ResourcePlanTests(unittest.TestCase):
             plan(["skills-probes"], artifact_claims=[claim])
 
     def test_producer_failure_cannot_be_overridden_by_consumer_pass(self):
-        outcomes = {"app-quality": "FAILED", "skills-probes": "PASSED"}
+        outcomes = {"app-build": "FAILED", "skills-probes": "PASSED"}
         with self.assertRaisesRegex(PlanError, "before resources/dependencies pass"):
             plan(["skills-probes"], unit_outcomes=outcomes)
 
     def test_resource_failure_cannot_be_overridden_by_producer_pass(self):
         with self.assertRaisesRegex(PlanError, "Cannot mark logical unit PASSED"):
-            plan(["app-quality"], unit_outcomes={"app-quality": "PASSED", "app-unit-tests": "PASSED"}, resource_outcomes={"application-build": "FAILED"})
+            plan(["app-quality"], unit_outcomes={"app-build": "PASSED", "app-quality": "PASSED", "app-unit-tests": "PASSED"}, resource_outcomes={"application-build": "FAILED"})
 
     def test_missing_prepared_resources_are_not_implicitly_passed(self):
         with self.assertRaisesRegex(PlanError, "not verified as prepared"):
@@ -260,7 +260,7 @@ class ResourcePlanTests(unittest.TestCase):
     def test_valid_exact_artifact_claim_is_accepted(self):
         claim = {
             "resource_id": "tested-application-dist", "source_sha": IDENTITY["source_sha"],
-            "run_id": "9001", "run_attempt": "1", "producer_job": "app-quality",
+            "run_id": "9001", "run_attempt": "1", "producer_job": "app-build",
             "producer_job_id": 123, "artifact_id": 456, "artifact_name": "pps-app-dist-901-attempt-1",
             "digest": "sha256:" + "d" * 64,
         }
@@ -270,7 +270,7 @@ class ResourcePlanTests(unittest.TestCase):
     def test_duplicate_artifact_claim_is_rejected(self):
         claim = {
             "resource_id": "tested-application-dist", "source_sha": IDENTITY["source_sha"],
-            "run_id": "9001", "run_attempt": "1", "producer_job": "app-quality",
+            "run_id": "9001", "run_attempt": "1", "producer_job": "app-build",
             "producer_job_id": 123, "artifact_id": 456, "artifact_name": "pps-app-dist-901-attempt-1",
             "digest": "sha256:" + "d" * 64,
         }

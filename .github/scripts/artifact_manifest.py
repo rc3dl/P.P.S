@@ -46,14 +46,14 @@ def digest(path):
 
 def _validate_source_app_build(source):
     if not isinstance(source, dict):
-        raise SystemExit("BLOCKED: source app-quality artifact provenance is missing")
+        raise SystemExit("BLOCKED: source app-build artifact provenance is missing")
     expected = ("repository", "commit_sha", "run_id", "job_id", "job_name", "run_attempt",
                 "artifact_id", "artifact_name", "artifact_digest")
     for key in expected:
         if source.get(key) in (None, ""):
             raise SystemExit("BLOCKED: source app build provenance is missing " + key)
-    if source.get("job_name") != "app-quality":
-        raise SystemExit("BLOCKED: Pages candidate must originate from the app-quality job")
+    if source.get("job_name") != "app-build":
+        raise SystemExit("BLOCKED: Pages candidate must originate from the app-build job")
     if not isinstance(source.get("commit_sha"), str) or not SHA_RE.fullmatch(source["commit_sha"]):
         raise SystemExit("BLOCKED: source app build SHA is malformed")
     if not isinstance(source.get("artifact_digest"), str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", source["artifact_digest"]):
@@ -82,7 +82,7 @@ def create(root, sha, run_id, run_number, run_attempt, *, producer_job_id=0,
         raise SystemExit("BLOCKED: unsupported candidate suite")
     source_app = _validate_source_app_build(source_app_build) if source_app_build is not None else None
     if source_app is not None and (source_app["commit_sha"] != sha or source_app["run_id"] != int(run_id)):
-        raise SystemExit("BLOCKED: app-quality source belongs to a different SHA or run")
+        raise SystemExit("BLOCKED: app-build source belongs to a different SHA or run")
     files = {}
     for file in sorted(root.rglob("*")):
         if file.is_symlink():
@@ -159,7 +159,7 @@ def verify(root, sha, run_id, run_attempt, expected_manifest_sha, *,
         if require_schema2:
             _validate_source_app_build(source)
         if source_app_build is not None and source != source_app_build:
-            raise SystemExit("BLOCKED: candidate source app-quality artifact provenance mismatch")
+            raise SystemExit("BLOCKED: candidate source app-build artifact provenance mismatch")
         if source and (source.get("commit_sha") != sha or source.get("run_id") != int(run_id)):
             raise SystemExit("BLOCKED: candidate source app build belongs to another SHA/run")
         generated = document.get("generated_at")

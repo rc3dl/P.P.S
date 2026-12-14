@@ -222,9 +222,9 @@ class ModularEvidenceIndexTests(unittest.TestCase):
         artifacts=[]
         api_records=[]
         job_id=100
-        for name in REQUIRED_UNITS+("candidate-validation",):
+        for name in REQUIRED_UNITS+("app-build","candidate-validation"):
             job_id+=1
-            attempt=1 if name=="app-quality" else 2
+            attempt=1 if name in ("app-quality","app-build") else 2
             evidence_name=evidence_artifact_name(name,44,attempt)
             digest="sha256:"+str(job_id).zfill(64)[-64:]
             artifacts.append(self._artifact(job_id,evidence_name,digest))
@@ -236,24 +236,24 @@ class ModularEvidenceIndexTests(unittest.TestCase):
                 "provenance":self._provenance(name,job_id,attempt,evidence_name)
             }
             api_records.append({"name":name,"id":job_id,"run_attempt":attempt,"conclusion":"success","status":"completed"})
-            if name in ("skills-integrity","app-quality","kge-core"):
-                role=("skills-bundle" if name=="skills-integrity" else "app-dist" if name=="app-quality" else "knowledge-graph")
+            if name in ("skills-integrity","app-build","kge-core"):
+                role=("skills-bundle" if name=="skills-integrity" else "app-dist" if name=="app-build" else "knowledge-graph")
                 role_name=role_artifact_name(role,44,attempt) if role!="knowledge-graph" else kge_artifact_name(7,attempt)
                 role_id=job_id+1000
                 role_digest="sha256:"+str(role_id).zfill(64)[-64:]
                 artifacts.append(self._artifact(role_id,role_name,role_digest))
-                role_type=("skills-installation-bundle" if name=="skills-integrity" else "tested-application-build" if name=="app-quality" else "knowledge-graph-snapshot")
+                role_type=("skills-installation-bundle" if name=="skills-integrity" else "tested-application-build" if name=="app-build" else "knowledge-graph-snapshot")
                 unit["role_artifact"]={"id":role_id,"name":role_name,"digest":role_digest}
                 unit["role_artifact_validation"]={"status":"verified"}
                 unit["role_provenance"]=self._provenance(name,job_id,attempt,role_name,role_type)
             jobs[name]=unit
         candidate_artifact={"id":9999,"name":"pps-pages-candidate-44-attempt-2","digest":"sha256:"+"c"*64,"expired":False}
         artifacts.append(candidate_artifact)
-        app_role = jobs["app-quality"]["role_artifact"]
+        app_role = jobs["app-build"]["role_artifact"]
         source_app_build = {
             "repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
-            "job_id":jobs["app-quality"]["job_id"],"job_name":"app-quality",
-            "run_attempt":jobs["app-quality"]["run_attempt"],
+            "job_id":jobs["app-build"]["job_id"],"job_name":"app-build",
+            "run_attempt":jobs["app-build"]["run_attempt"],
             "artifact_id":app_role["id"],"artifact_name":app_role["name"],
             "artifact_digest":app_role["digest"],
         }
@@ -296,7 +296,7 @@ class ModularEvidenceIndexTests(unittest.TestCase):
                 self.assertTrue(any("workflow" in error for error in errors))
 
 
-    def test_candidate_source_app_attempt_must_match_selected_app_quality_attempt(self):
+    def test_candidate_source_app_attempt_must_match_selected_app_build_attempt(self):
         index,run,artifacts,records=self._valid_index()
         source=index["candidate"]["source_app_build"]
         self.assertEqual(source["run_attempt"],1)
@@ -308,7 +308,7 @@ class ModularEvidenceIndexTests(unittest.TestCase):
             errors,
         )
 
-    def test_candidate_source_app_artifact_must_match_selected_app_quality_role(self):
+    def test_candidate_source_app_artifact_must_match_selected_app_build_role(self):
         mutations={
             "job_id":999,
             "artifact_id":999,

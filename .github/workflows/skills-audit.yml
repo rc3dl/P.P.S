@@ -346,15 +346,15 @@ jobs:
           step-outcomes: ${{ toJson(steps) }}
           github-token: ${{ github.token }}
 
-  app-quality:
-    name: app-quality
+  app-build:
+    name: app-build
     needs: [audit-scope]
     if: ${{ needs.audit-scope.outputs.run_app_quality == 'true' }}
     env:
-      PPS_JOB_NAME: app-quality
+      PPS_JOB_NAME: app-build
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read
@@ -372,8 +372,13 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Restore exact Chromium cache and runner-local dependencies
-        uses: ./.github/actions/setup-playwright-browser
+      - name: Measure application unit tests
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource application-unit-tests \
+            --operation node-test-unit \
+            --job-name "$PPS_JOB_NAME" \
+            -- npm run test:unit
       - name: Measure production application build
         run: |
           python .github/scripts/measure_resource.py \
@@ -382,15 +387,89 @@ jobs:
             --job-name "$PPS_JOB_NAME" \
             --observe "dist=dist" \
             -- npm run build
-      - name: Measure application unit tests
+      - name: Package exact production dist with producer provenance
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PPS_JOB_NAME: app-build
+          PPS_SUITE: ${{ env.PPS_SUITE }}
         run: |
+          set -euo pipefail
+          mkdir -p artifacts/app-build
+          cp -a dist artifacts/app-build/dist
+          node .github/scripts/write-job-provenance.mjs --root artifacts/app-build --role tested-application-build --artifact-name "pps-app-dist-$GITHUB_RUN_NUMBER-attempt-$GITHUB_RUN_ATTEMPT"
+      - name: Upload immutable production application dist
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pps-app-dist-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: artifacts/app-build/
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+      - name: Capture exact app-build dist ID and digest
+        id: capture_dist
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PPS_JOB_NAME: app-build
+        run: python .github/scripts/capture-job-artifact.py --artifact-name "pps-app-dist-$GITHUB_RUN_NUMBER-attempt-$GITHUB_RUN_ATTEMPT"
+      - name: Upload app-build evidence
+        if: always()
+        uses: ./.github/actions/upload-job-evidence
+        with:
+          job-name: app-build
+          artifact-name: pps-evidence-app-build-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          suite: ${{ env.PPS_SUITE }}
+          step-outcomes: ${{ toJson(steps) }}
+          github-token: ${{ github.token }}
+
+  app-quality:
+    name: app-quality
+    needs: [audit-scope, app-build]
+    if: ${{ needs.audit-scope.outputs.run_app_quality == 'true' && needs.app-build.result == 'success' }}
+    env:
+      PPS_JOB_NAME: app-quality
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact audited commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 20
+      - name: Prepare shared P.P.S Node.js toolchain
+        uses: ./.github/actions/setup-node-deps
+      - name: Restore exact Chromium cache and runner-local dependencies
+        uses: ./.github/actions/setup-playwright-browser
+      - name: Download and verify exact app-build dist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRODUCER_JOB_ID: ${{ needs.app-build.outputs.producer_job_id }}
+          PRODUCER_ATTEMPT: ${{ needs.app-build.outputs.producer_attempt }}
+          ARTIFACT_ID: ${{ needs.app-build.outputs.dist_artifact_id }}
+          ARTIFACT_NAME: ${{ needs.app-build.outputs.dist_artifact_name }}
+          ARTIFACT_DIGEST: ${{ needs.app-build.outputs.dist_artifact_digest }}
+          PPS_SUITE: ${{ env.PPS_SUITE }}
+        run: |
+          set -euo pipefail
           python .github/scripts/measure_resource.py \
-            --resource application-unit-tests \
-            --operation node-test-unit \
+            --resource tested-application-dist-download \
+            --operation download-and-verify-production-application-build \
             --job-name "$PPS_JOB_NAME" \
-            -- npm run test:unit
-      # These critical regressions are already included in the full Playwright *.spec.js suite.
-      # Keep one execution so their coverage remains complete without paying for duplicate browser runs.
+            --observe "verified-app-dist=artifacts/verified-app-build" \
+            --metadata "artifact_id=$ARTIFACT_ID" \
+            --metadata "artifact_name=$ARTIFACT_NAME" \
+            --metadata "artifact_digest=$ARTIFACT_DIGEST" \
+            --metadata "producer_job_id=$PRODUCER_JOB_ID" \
+            --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-build --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-build
+          cp -a artifacts/verified-app-build/dist ./dist
       - name: Measure application Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
@@ -418,34 +497,6 @@ jobs:
       - name: Validate visual execution evidence contract
         if: always()
         run: node --test .github/scripts/test-collect-visual-coverage-evidence.mjs .github/scripts/test-visual-surface-registry.mjs
-      - name: Package exact dist that passed build and E2E
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PPS_JOB_NAME: app-quality
-          PPS_SUITE: ${{ env.PPS_SUITE }}
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts/app-quality-build
-          cp -a dist artifacts/app-quality-build/dist
-          node .github/scripts/write-job-provenance.mjs --root artifacts/app-quality-build --role tested-application-build --artifact-name "pps-app-dist-$GITHUB_RUN_NUMBER-attempt-$GITHUB_RUN_ATTEMPT"
-      - name: Upload exact tested application dist
-        if: success()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: pps-app-dist-${{ github.run_number }}-attempt-${{ github.run_attempt }}
-          path: artifacts/app-quality-build/
-          include-hidden-files: true
-          retention-days: 30
-          compression-level: 1
-          if-no-files-found: error
-      - name: Capture exact tested dist ID and digest
-        id: capture_dist
-        if: success()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PPS_JOB_NAME: app-quality
-        run: python .github/scripts/capture-job-artifact.py --artifact-name "pps-app-dist-$GITHUB_RUN_NUMBER-attempt-$GITHUB_RUN_ATTEMPT"
       - name: Upload app-quality evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence
@@ -458,9 +509,9 @@ jobs:
 
   skills-probes:
     name: skills-probes
-    needs: [audit-scope, skills-integrity, app-quality]
+    needs: [audit-scope, skills-integrity, app-build]
     if: >-
-      ${{ !cancelled() && needs.audit-scope.outputs.run_skills_probes == 'true' && needs.skills-integrity.result == 'success' && needs.app-quality.result == 'success' }}
+      ${{ !cancelled() && needs.audit-scope.outputs.run_skills_probes == 'true' && needs.skills-integrity.result == 'success' && needs.app-build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -508,11 +559,11 @@ jobs:
       - name: Download and verify the exact app-quality dist
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PRODUCER_JOB_ID: ${{ needs.app-quality.outputs.producer_job_id }}
-          PRODUCER_ATTEMPT: ${{ needs.app-quality.outputs.producer_attempt }}
-          ARTIFACT_ID: ${{ needs.app-quality.outputs.dist_artifact_id }}
-          ARTIFACT_NAME: ${{ needs.app-quality.outputs.dist_artifact_name }}
-          ARTIFACT_DIGEST: ${{ needs.app-quality.outputs.dist_artifact_digest }}
+          PRODUCER_JOB_ID: ${{ needs.app-build.outputs.producer_job_id }}
+          PRODUCER_ATTEMPT: ${{ needs.app-build.outputs.producer_attempt }}
+          ARTIFACT_ID: ${{ needs.app-build.outputs.dist_artifact_id }}
+          ARTIFACT_NAME: ${{ needs.app-build.outputs.dist_artifact_name }}
+          ARTIFACT_DIGEST: ${{ needs.app-build.outputs.dist_artifact_digest }}
           PPS_SUITE: ${{ env.PPS_SUITE }}
         run: |
           set -euo pipefail
@@ -526,7 +577,7 @@ jobs:
             --metadata "artifact_digest=$ARTIFACT_DIGEST" \
             --metadata "producer_job_id=$PRODUCER_JOB_ID" \
             --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
-            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-build --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
           cp -a artifacts/verified-app-quality/dist ./dist
       - name: Restore exact Chromium cache and runner-local dependencies
         uses: ./.github/actions/setup-playwright-browser
@@ -797,11 +848,11 @@ jobs:
 
   candidate-validation:
     name: candidate-validation
-    needs: [audit-scope, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
+    needs: [audit-scope, security-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer]
     if: >-
       ${{ !cancelled() && needs.audit-scope.outputs.suite == 'full' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
           needs.security-contracts.result == 'success' && needs.skills-integrity.result == 'success' &&
-          needs.app-quality.result == 'success' && needs.skills-probes.result == 'success' &&
+          needs.app-build.result == 'success' && needs.app-quality.result == 'success' && needs.skills-probes.result == 'success' &&
           needs.kge-core.result == 'success' && needs.graph-explorer.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -828,23 +879,23 @@ jobs:
         run: python .github/scripts/capture-job-artifact.py --job-only
       - name: Prepare candidate evidence directory
         run: mkdir -p artifacts/skills-audit
-      - name: Bind selected app-quality producer and artifact identity
+      - name: Bind selected app-build producer and artifact identity
         id: source
         env:
-          APP_PRODUCER_JOB_ID: ${{ needs.app-quality.outputs.producer_job_id }}
-          APP_PRODUCER_ATTEMPT: ${{ needs.app-quality.outputs.producer_attempt }}
-          APP_ARTIFACT_ID: ${{ needs.app-quality.outputs.dist_artifact_id }}
-          APP_ARTIFACT_NAME: ${{ needs.app-quality.outputs.dist_artifact_name }}
-          APP_ARTIFACT_DIGEST: ${{ needs.app-quality.outputs.dist_artifact_digest }}
+          APP_BUILD_PRODUCER_JOB_ID: ${{ needs.app-build.outputs.producer_job_id }}
+          APP_BUILD_PRODUCER_ATTEMPT: ${{ needs.app-build.outputs.producer_attempt }}
+          APP_BUILD_ARTIFACT_ID: ${{ needs.app-build.outputs.dist_artifact_id }}
+          APP_BUILD_ARTIFACT_NAME: ${{ needs.app-build.outputs.dist_artifact_name }}
+          APP_BUILD_ARTIFACT_DIGEST: ${{ needs.app-build.outputs.dist_artifact_digest }}
         run: python .github/scripts/create-source-app-build.py
       - name: Download and verify exact app-quality build artifact
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PRODUCER_JOB_ID: ${{ needs.app-quality.outputs.producer_job_id }}
-          PRODUCER_ATTEMPT: ${{ needs.app-quality.outputs.producer_attempt }}
-          ARTIFACT_ID: ${{ needs.app-quality.outputs.dist_artifact_id }}
-          ARTIFACT_NAME: ${{ needs.app-quality.outputs.dist_artifact_name }}
-          ARTIFACT_DIGEST: ${{ needs.app-quality.outputs.dist_artifact_digest }}
+          PRODUCER_JOB_ID: ${{ needs.app-build.outputs.producer_job_id }}
+          PRODUCER_ATTEMPT: ${{ needs.app-build.outputs.producer_attempt }}
+          ARTIFACT_ID: ${{ needs.app-build.outputs.dist_artifact_id }}
+          ARTIFACT_NAME: ${{ needs.app-build.outputs.dist_artifact_name }}
+          ARTIFACT_DIGEST: ${{ needs.app-build.outputs.dist_artifact_digest }}
           PPS_SUITE: full
         run: |
           set -euo pipefail
@@ -858,7 +909,7 @@ jobs:
             --metadata "artifact_digest=$ARTIFACT_DIGEST" \
             --metadata "producer_job_id=$PRODUCER_JOB_ID" \
             --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
-            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-quality
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-build --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-quality
           cp -a artifacts/source-app-quality/dist ./dist
       - name: Create schema-2 candidate manifest bound to both producers
         env:
@@ -918,7 +969,7 @@ jobs:
 
   finalize-review:
     name: finalize-review
-    needs: [audit-scope, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
+    needs: [audit-scope, security-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
     # Failed runs still produce diagnostics; superseded pushes do not occupy the ref concurrency slot.
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
