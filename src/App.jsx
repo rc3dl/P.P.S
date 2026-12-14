@@ -1115,7 +1115,34 @@ function AdminPage({
     }
   };
 
-  if (authorized && authReady) {
+  if (!authReady) {
+    return (
+      <section className="inner-page section-wrap admin-page admin-gateway admin-auth-pending" aria-busy="true">
+        <div className="admin-page-topline">
+          <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}><Icon name="arrow" size={15}/> Volver al inicio</button>
+          <span className="admin-reference">P.P.S. <i/> PROMOCIÓN 2027</span>
+        </div>
+        <div className="admin-gateway-content admin-auth-pending-content">
+          <div className="admin-gateway-heading">
+            <span className="admin-overline"><i/> VERIFICACIÓN DE ACCESO</span>
+            <h1>Preparando <em>tu acceso.</em></h1>
+            <p>Estamos comprobando tu sesión y los permisos asociados antes de mostrar las opciones disponibles.</p>
+          </div>
+          <div className="admin-access admin-login-card admin-gateway-card admin-auth-pending-card">
+            <div className="admin-lock"><Icon name="clock" size={25}/></div>
+            <div className="admin-login-copy">
+              <span className="admin-access-kicker">SESIÓN Y PERMISOS</span>
+              <h2>Comprobando <em>tu cuenta.</em></h2>
+              <p role="status" aria-live="polite">La administración solo se mostrará cuando la verificación de acceso haya terminado.</p>
+            </div>
+            <div className="admin-login-foot"><Icon name="shield" size={14}/><span>Los permisos se comprueban antes de mostrar cualquier módulo administrativo.</span></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (authorized) {
     return (
       <Suspense fallback={<div className="admin-dashboard-loading" role="status" aria-live="polite">Cargando el panel administrativo…</div>}>
         <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>

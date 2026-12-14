@@ -156,18 +156,20 @@ export function CategoryEmpty({ category, isResults = false }) {
   );
 }
 
-export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones" }) {
+export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones", loading = false }) {
   return (
-    <nav className="pps-category-jump" aria-label="Saltar a una categoría">
+    <nav className="pps-category-jump" aria-label="Saltar a una categoría" aria-busy={loading || undefined}>
       {items.map((item) => (
         <button key={item.id} type="button" className={active === item.id ? "is-active" : ""}
           aria-pressed={active === item.id} onClick={() => onSelect(item.id)}>
           <CategoryArtwork category={item.id}/>
           <span className="pps-category-jump-copy">
             <strong>{item.label}</strong>
-            <small>{purpose === "resultados"
-              ? item.count + (item.count === 1 ? " propuesta publicada" : " propuestas publicadas")
-              : item.count + (item.count === 1 ? " propuesta" : " propuestas")}</small>
+            <small>{loading
+              ? "Cargando…"
+              : purpose === "resultados"
+                ? item.count + (item.count === 1 ? " propuesta publicada" : " propuestas publicadas")
+                : item.count + (item.count === 1 ? " propuesta" : " propuestas")}</small>
           </span>
           <span className="pps-category-jump-arrow" aria-hidden="true">↗</span>
         </button>

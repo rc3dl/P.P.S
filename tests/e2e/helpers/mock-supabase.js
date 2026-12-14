@@ -46,7 +46,7 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0}={}){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0,roleLookupDelayMs=0}={}){
   const requests=[];
   const rpcCalls=[];
   const storageUploads=[];
@@ -336,6 +336,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         table==="user_roles"?data.roles:
         table==="votes"?data.votes:
         table==="admin_invites"?data.invites:data.audit;
+      if(table==="user_roles"&&roleLookupDelayMs>0) await page.waitForTimeout(roleLookupDelayMs);
       const filteredRows=filterRowsByPostgrestParams(rows,url);
       await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(filteredRows)});return;
     }
