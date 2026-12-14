@@ -66,7 +66,9 @@ export default function OwnerPermissionsPanel() {
     setNotice({ type: "success", message: successMessage });
   };
 
-  const setPermission = async (permissionKey, enabled) => {
+  const setPermission = async (permissionKey, enabled, permission) => {
+    if (enabled && permission?.dangerous &&
+        !window.confirm("Vas a conceder un permiso de alto impacto: «" + permission.label + "». ¿Confirmas?")) return;
     const current = new Set(selected?.enabled || []);
     if (enabled) current.add(permissionKey);
     else current.delete(permissionKey);
@@ -77,17 +79,23 @@ export default function OwnerPermissionsPanel() {
     );
   };
 
-  const activateAll = () => save(
-    "owner_set_staff_permissions",
-    { p_user_id: selectedUserId, p_enabled_permissions: [...STAFF_PERMISSION_KEYS] },
-    "Se activaron todos los permisos delegables de esta cuenta.",
-  );
+  const activateAll = () => {
+    if (!window.confirm("Activar TODOS los permisos de esta cuenta, incluidos los de alto impacto (votos, roles y publicación). ¿Continuar?")) return;
+    return save(
+      "owner_set_staff_permissions",
+      { p_user_id: selectedUserId, p_enabled_permissions: [...STAFF_PERMISSION_KEYS] },
+      "Se activaron todos los permisos delegables de esta cuenta.",
+    );
+  };
 
-  const deactivateAll = () => save(
-    "owner_set_staff_permissions",
-    { p_user_id: selectedUserId, p_enabled_permissions: [] },
-    "Se desactivaron todos los permisos delegables de esta cuenta.",
-  );
+  const deactivateAll = () => {
+    if (!window.confirm("Desactivar todos los permisos delegables de esta cuenta? La cuenta conservará únicamente el acceso básico que no depende de esta matriz.")) return;
+    return save(
+      "owner_set_staff_permissions",
+      { p_user_id: selectedUserId, p_enabled_permissions: [] },
+      "Se desactivaron todos los permisos delegables de esta cuenta.",
+    );
+  };
 
   const resetDefaults = () => save(
     "owner_reset_staff_permissions",
@@ -180,11 +188,12 @@ export default function OwnerPermissionsPanel() {
                   {group.permissions.map((permission) => {
                     const enabled = enabledSet.has(permission.key);
                     return (
-                      <label className={"pps-permission-row" + (permission.dangerous ? " is-dangerous" : "")} key={permission.key}>
+                      <label className={"pps-permission-row" + (permission.dangerous ? " is-dangerous" : permission.sensitive ? " is-sensitive" : "")} key={permission.key}>
                         <span className="pps-permission-copy">
                           <strong>{permission.label}</strong>
                           <small>{permission.description}</small>
-                          {permission.dangerous && <em>Permiso sensible · conceder únicamente cuando sea necesario</em>}
+                          {permission.dangerous && <em>Alto impacto · esta acción puede modificar el proceso o el acceso de otras cuentas</em>}
+                          {!permission.dangerous && permission.sensitive && <em>Permiso sensible · conceder únicamente cuando sea necesario</em>}
                         </span>
                         <span className="pps-permission-state">
                           <small>{enabled ? "ACTIVO" : "INACTIVO"}</small>
@@ -192,7 +201,7 @@ export default function OwnerPermissionsPanel() {
                             type="checkbox"
                             checked={enabled}
                             disabled={saving}
-                            onChange={(event) => setPermission(permission.key, event.target.checked)}
+                            onChange={(event) => setPermission(permission.key, event.target.checked, permission)}
                             aria-label={permission.label + (enabled ? " activo" : " inactivo")}
                           />
                         </span>
