@@ -44,34 +44,7 @@ const fixtures={
   votes:[{id:"00000000-0000-4000-8000-000000000713",proposal_id:proposal.id,option_id:option.id,user_id:participant.user_id,status:"approved",comment:"Comentario sintético",created_at:"2026-12-10T12:00:00Z"}]
 };
 
-export function groupLayoutShiftEntries(entries){
-  const eligible=(Array.isArray(entries)?entries:[])
-    .filter(entry=>!entry?.hadRecentInput&&Number.isFinite(Number(entry?.value))&&Number(entry.value)>=0&&Number.isFinite(Number(entry?.time)))
-    .map(entry=>({time:Number(entry.time),value:Number(entry.value)}))
-    .sort((a,b)=>a.time-b.time);
-  const sessions=[];
-  for(const entry of eligible){
-    let current=sessions[sessions.length-1];
-    if(!current||entry.time-current.startTime>5000||entry.time-current.lastTime>1000){
-      current={startTime:entry.time,lastTime:entry.time,value:0,count:0};
-      sessions.push(current);
-    }
-    current.value+=entry.value;
-    current.lastTime=entry.time;
-    current.count+=1;
-  }
-  return sessions.map(session=>({...session,value:Number(session.value.toFixed(6))}));
-}
-export function summarizeLayoutShiftEntries(entries){
-  const all=Array.isArray(entries)?entries:[];
-  const sessions=groupLayoutShiftEntries(all);
-  const max=sessions.reduce((best,item)=>item.value>best.value?item:best,{value:0,count:0,startTime:null,lastTime:null});
-  return {
-    cls:Number(max.value.toFixed(6)),sessionCount:sessions.length,sessions,
-    observedShiftCount:all.length,
-    excludedRecentInputCount:all.filter(entry=>entry?.hadRecentInput).length
-  };
-}
+import {summarizeLayoutShiftEntries} from "./pps-layout-shift-metrics.mjs";
 
 async function waitForStableSurface(page,scenario){
   if(scenario.id==="guest-home") await page.locator(".canyon-hero").waitFor({state:"visible",timeout:30000});
@@ -189,8 +162,9 @@ async function runCase(browser,scenario,viewport){
   });
   const screenshotPath=path.join(screenshotDir,id+".png");
   await page.screenshot({path:screenshotPath,fullPage:true,animations:"disabled"}).catch(()=>{});
-  const videoPath=await page.video().path().catch(()=>null);
+  const video=page.video();
   await context.close();
+  const videoPath=video?await video.path().catch(()=>null):null;
   const videoOutput=path.join(videoDir,id+".webm");
   if(videoPath&&fs.existsSync(videoPath)&&videoPath!==videoOutput) fs.copyFileSync(videoPath,videoOutput);
   return {

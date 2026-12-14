@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupLayoutShiftEntries,summarizeLayoutShiftEntries} from "./pps-layout-shift-audit.mjs";
+import {groupLayoutShiftEntries,summarizeLayoutShiftEntries} from "./pps-layout-shift-metrics.mjs";
 
 test("groups shifts when gaps are at most one second",()=>{
  const sessions=groupLayoutShiftEntries([
@@ -16,12 +16,16 @@ test("groups shifts when gaps are at most one second",()=>{
 test("starts a new session after the five-second maximum window",()=>{
  const sessions=groupLayoutShiftEntries([
   {time:0,value:0.02,hadRecentInput:false},
-  {time:2400,value:0.03,hadRecentInput:false},
-  {time:5100,value:0.04,hadRecentInput:false}
+  {time:1000,value:0.03,hadRecentInput:false},
+  {time:2000,value:0.04,hadRecentInput:false},
+  {time:3000,value:0.05,hadRecentInput:false},
+  {time:4000,value:0.06,hadRecentInput:false},
+  {time:5000,value:0.07,hadRecentInput:false},
+  {time:5100,value:0.08,hadRecentInput:false}
  ]);
  assert.equal(sessions.length,2);
- assert.equal(sessions[0].value,0.05);
- assert.equal(sessions[1].value,0.04);
+ assert.equal(sessions[0].value,0.27);
+ assert.equal(sessions[1].value,0.08);
 });
 
 test("counts recent-input events but excludes them from CLS",()=>{

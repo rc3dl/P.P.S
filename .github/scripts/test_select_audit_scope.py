@@ -189,6 +189,7 @@ class SelectAuditScopeTests(unittest.TestCase):
     def test_layout_shift_audit_selects_skills_integrity_and_skills_probes(self):
         for path in (
             ".github/scripts/pps-layout-shift-audit.mjs",
+            ".github/scripts/pps-layout-shift-metrics.mjs",
             ".github/scripts/test-pps-layout-shift-audit.mjs",
         ):
             with self.subTest(path=path):

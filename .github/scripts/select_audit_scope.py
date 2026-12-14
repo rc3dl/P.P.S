@@ -93,7 +93,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             selected.update({"security-contracts", "skills-integrity", "app-quality", "skills-probes"})
         elif "static-skill-probe-contract" in path:
             selected.add("skills-integrity")
-        elif "pps-layout-shift-audit" in path:
+        elif "pps-layout-shift-" in path:
             selected.update({"skills-integrity", "skills-probes"})
         elif path == ".github/scripts/verify-playwright-browser.mjs":
             selected.update({"app-quality", "graph-explorer", "skills-probes"})
