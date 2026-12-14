@@ -1632,6 +1632,46 @@
       ],
       "registration_status": "registered",
       "capture_name": "student-published-results-libre"
+    },
+    {
+      "id": "results.guest.multi-proposal-insight",
+      "route_id": "results",
+      "role": "guest",
+      "module": "results",
+      "state": "multi-published-proposals-tie-insight",
+      "fixture_id": "three-published-prenda-proposals-tied",
+      "test_file": "tests/e2e/public-results-insight.spec.js",
+      "test_name": "Public published-results tie insight stays readable with multiple proposals across reference and stress viewports",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_name": "guest-results-multi-proposal-insight",
+      "source_files": [
+        "src/pages/ResultsPage.jsx",
+        "src/styles.css",
+        "tests/e2e/helpers/mock-supabase.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "impeccable"
+      ],
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered"
     }
   ],
   "state_coverage": [
