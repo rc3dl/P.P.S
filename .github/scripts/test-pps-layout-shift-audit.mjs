@@ -54,9 +54,12 @@ test("uses maximum session CLS, not page-lifetime total",()=>{
  const result=summarizeLayoutShiftEntries([
   {time:0,value:0.08,hadRecentInput:false},
   {time:400,value:0.05,hadRecentInput:false},
-  {time:2000,value:0.07,hadRecentInput:false},
-  {time:3500,value:0.09,hadRecentInput:false}
+  {time:6000,value:0.07,hadRecentInput:false},
+  {time:6400,value:0.09,hadRecentInput:false}
  ]);
  assert.equal(result.sessions.length,2);
+ assert.equal(result.sessions[0].value,0.13);
+ assert.equal(result.sessions[1].value,0.16);
  assert.equal(result.cls,0.16);
+ assert.notEqual(result.cls,0.29);
 });
