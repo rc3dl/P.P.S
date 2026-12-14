@@ -46,8 +46,11 @@ def versions(resource):
        "python":probe([sys.executable,"--version"]),"go":probe(["go","version"]),
        "platform":platform.platform()}
     if resource in {"playwright-chromium","node-playwright-chromium"}:
-        try: v["node_playwright"]=importlib.metadata.version("@playwright/test")
-        except importlib.metadata.PackageNotFoundError: v["node_playwright"]=None
+        try:
+            package=json.loads(Path("node_modules/@playwright/test/package.json").read_text(encoding="utf-8"))
+            v["node_playwright"]=package.get("version")
+        except (OSError, json.JSONDecodeError, AttributeError):
+            v["node_playwright"]=None
         exe=probe(["node","--input-type=module","-e","import { chromium } from '@playwright/test'; console.log(chromium.executablePath())"])
         v["chromium_executable"]=exe
         v["chromium_version"]=probe([exe,"--version"]) if exe else None
