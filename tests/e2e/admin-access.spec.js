@@ -295,6 +295,66 @@ test("administrative access keeps a clear form over the layered PPS background",
 });
 
 
+test("mobile guest admin gateway avoids layout shift while its credential card settles",async({page})=>{
+ const mock=await mockSupabase(page,{});
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send("Network.enable");
+ await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
+ await cdp.send("Network.emulateNetworkConditions",{
+  offline:false,latency:562,downloadThroughput:180000,uploadThroughput:84375,connectionType:"cellular4g"
+ });
+ await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  window.__ppsGatewayLayoutShifts=[];
+  if("PerformanceObserver" in window&&PerformanceObserver.supportedEntryTypes?.includes("layout-shift")){
+   new PerformanceObserver(list=>{
+    for(const entry of list.getEntries()){
+     if(!entry.hadRecentInput) window.__ppsGatewayLayoutShifts.push({
+      value:entry.value,time:entry.startTime,
+      sources:(entry.sources||[]).map(source=>({
+       selector:source.node?.tagName?.toLowerCase()||null,
+       previousY:source.previousRect?.y??null,currentY:source.currentRect?.y??null
+      }))
+     });
+    }
+   }).observe({type:"layout-shift",buffered:true});
+  }
+ });
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:/Acceso administrativo/})).toBeVisible({timeout:20000});
+ await expect(page.getByRole("button",{name:/Continuar con Google/})).toBeVisible();
+ await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+ await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:10000});
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForTimeout(1400);
+ const metrics=await page.evaluate(()=>{
+  const entries=window.__ppsGatewayLayoutShifts||[];
+  const sessions=[];
+  for(const entry of entries.slice().sort((a,b)=>a.time-b.time)){
+   let session=sessions[sessions.length-1];
+   if(!session||entry.time-session.startTime>5000||entry.time-session.lastTime>1000){
+    session={startTime:entry.time,lastTime:entry.time,value:0,count:0};
+    sessions.push(session);
+   }
+   session.value+=entry.value;session.lastTime=entry.time;session.count++;
+  }
+  const worst=sessions.reduce((best,item)=>item.value>best.value?item:best,{value:0,count:0});
+  const content=document.querySelector(".admin-gateway-content");
+  return {
+   cls:Number(worst.value.toFixed(6)),
+   shiftCount:entries.length,
+   alignContent:content?getComputedStyle(content).alignContent:null,
+   headingY:document.querySelector(".admin-gateway-heading")?.getBoundingClientRect().y??null,
+   cardY:document.querySelector(".admin-gateway-card")?.getBoundingClientRect().y??null,
+   entries
+  };
+ });
+ expect(metrics.alignContent).toBe("start");
+ expect(metrics.cls,"mobile admin gateway CLS must remain below 0.1: "+JSON.stringify(metrics.entries)).toBeLessThan(0.1);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+ 
 test("all owner administration sections remain usable across the responsive matrix",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
