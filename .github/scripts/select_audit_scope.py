@@ -72,7 +72,11 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
         ):
             return _all()
 
-        if path.startswith(".github/skills/"):
+        if path in {".github/skills/task-routing.json"}:
+            selected.add("skills-integrity")
+        elif path in {".github/skills/GPT6-AGENT-RUNBOOK.md", ".github/skills/SKILL-APPLICATION-REPORT.template.md"}:
+            continue
+        elif path.startswith(".github/skills/"):
             selected.update({"skills-integrity", "skills-probes"})
         elif path in {
             ".github/scripts/approval_gate.py",
@@ -84,7 +88,9 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
         elif path == ".github/scripts/verify-playwright-browser.mjs":
             selected.update({"app-quality", "graph-explorer", "skills-probes"})
         elif path.startswith(".github/scripts/"):
-            if any(token in path for token in (
+            if any(token in path for token in ("plan-task-skills",)):
+                selected.add("skills-integrity")
+            elif any(token in path for token in (
                 "skill-probes", "webapp-testing", "taste-layout-adapter",
             )):
                 selected.add("skills-probes")
