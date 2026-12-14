@@ -17,11 +17,11 @@ const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
 function routeFromHash(hash = typeof window === "undefined" ? "" : window.location.hash) {
   const [requested, category] = String(hash || "").replace(/^#/, "").split("/");
-  const page = validPages.has(requested) ? requested : "inicio";
+  const nextPage = validPages.has(requested) ? requested : "inicio";
   return {
-    page,
+    page: nextPage,
     selectedCategory:
-      ["votaciones", "resultados"].includes(page) &&
+      ["votaciones", "resultados"].includes(nextPage) &&
       ["prenda", "nombre", "libre"].includes(category)
         ? category
         : "",
