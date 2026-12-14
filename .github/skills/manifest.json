@@ -557,5 +557,90 @@
       ],
       "comparison_baseline": "8191efe18fc813cc77854c0b7dc10960d18130fa"
     }
-  }
+  },
+  "static_probe_policy": {
+    "max_concurrency": 3,
+    "max_output_bytes": 12582912
+  },
+  "static_probe_contracts": [
+    {
+      "skill_id": "webapp-testing",
+      "probe_id": "helper-help",
+      "command": "python3",
+      "script": "scripts/with_server.py",
+      "args": [
+        "--help"
+      ],
+      "timeout_ms": 30000
+    },
+    {
+      "skill_id": "ui-ux-pro-max",
+      "probe_id": "data-validation",
+      "command": "python3",
+      "script": "scripts/validate_data.py",
+      "args": [],
+      "timeout_ms": 90000
+    },
+    {
+      "skill_id": "ui-ux-pro-max",
+      "probe_id": "design-system-search-exploratory",
+      "command": "python3",
+      "script": "scripts/search.py",
+      "args": [
+        "student election voting platform school student government",
+        "--design-system",
+        "--project-name",
+        "P.P.S. Student Elections",
+        "--json",
+        "--variance",
+        "6",
+        "--motion",
+        "4",
+        "--density",
+        "5"
+      ],
+      "timeout_ms": 120000
+    },
+    {
+      "skill_id": "ui-ux-pro-max",
+      "probe_id": "ux-guidelines",
+      "command": "python3",
+      "script": "scripts/search.py",
+      "args": [
+        "keyboard focus accessibility responsive navigation student voting form validation",
+        "--domain",
+        "ux",
+        "-n",
+        "12"
+      ],
+      "timeout_ms": 90000
+    },
+    {
+      "skill_id": "ui-ux-pro-max",
+      "probe_id": "react-stack-guidelines",
+      "command": "python3",
+      "script": "scripts/search.py",
+      "args": [
+        "React component architecture state effects data fetching rendering performance",
+        "--stack",
+        "react"
+      ],
+      "timeout_ms": 90000
+    },
+    {
+      "skill_id": "impeccable",
+      "probe_id": "deterministic-detect",
+      "command": "sh",
+      "script": "scripts/impeccable",
+      "args": [
+        "detect",
+        "--json",
+        "src"
+      ],
+      "timeout_ms": 180000,
+      "finding_codes": [
+        2
+      ]
+    }
+  ]
 }

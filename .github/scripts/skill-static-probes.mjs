@@ -3,17 +3,33 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
+const manifest = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8"));
 const skillsRoot = path.resolve(process.env.SKILLS_ROOT || path.join(process.env.RUNNER_TEMP || "/tmp", "pps-skills"));
 const outDir = path.resolve("artifacts/job-evidence/skills-integrity/static-probes");
 fs.mkdirSync(outDir, { recursive: true });
-const MAX_CONCURRENCY = 3;
-const MAX_OUTPUT_BYTES = 12 * 1024 * 1024;
+const MAX_CONCURRENCY = Number(manifest.static_probe_policy?.max_concurrency || 1);
+const MAX_OUTPUT_BYTES = Number(manifest.static_probe_policy?.max_output_bytes || 4 * 1024 * 1024);
+if (!Number.isInteger(MAX_CONCURRENCY) || MAX_CONCURRENCY < 1 || MAX_CONCURRENCY > 6) throw new Error("Invalid static Skill probe concurrency policy.");
+if (!Number.isInteger(MAX_OUTPUT_BYTES) || MAX_OUTPUT_BYTES < 1024) throw new Error("Invalid static Skill probe output policy.");
 const results = [];
 const executionErrors = [];
-const webapp = path.join(skillsRoot, "webapp-testing");
-const uupm = path.join(skillsRoot, "ui-ux-pro-max");
-const impeccable = path.join(skillsRoot, "impeccable", "scripts/impeccable");
-
+const skillById = new Map(manifest.skills.map(skill => [skill.id, skill]));
+const contracts = manifest.static_probe_contracts;
+if (!Array.isArray(contracts)) throw new Error("manifest.static_probe_contracts must be an array.");
+const contractIds = new Set();
+for (const contract of contracts) {
+  const skill = skillById.get(contract.skill_id);
+  if (!skill) throw new Error("Static probe references unknown Skill: " + contract.skill_id);
+  if (skill.mode !== "executable-toolkit") throw new Error("Static probe references a non-executable Skill: " + contract.skill_id);
+  if (!Array.isArray(skill.required_paths) || !skill.required_paths.includes(contract.script)) throw new Error("Static probe script is not a manifest-verified resource: " + contract.skill_id + "/" + contract.script);
+  if (!["python3","sh"].includes(contract.command)) throw new Error("Unsupported static probe command: " + contract.command);
+  if (!/^[a-z0-9-]+$/.test(contract.probe_id) || contractIds.has(contract.skill_id + "/" + contract.probe_id)) throw new Error("Duplicate or invalid static probe ID.");
+  if (!Array.isArray(contract.args) || !Number.isInteger(contract.timeout_ms) || contract.timeout_ms < 1000) throw new Error("Invalid static probe arguments or timeout: " + contract.probe_id);
+  const scriptPath = path.resolve(skillsRoot, contract.skill_id, contract.script);
+  const skillRoot = path.resolve(skillsRoot, contract.skill_id);
+  if (!scriptPath.startsWith(skillRoot + path.sep)) throw new Error("Static probe script escapes its Skill root: " + contract.probe_id);
+  contractIds.add(contract.skill_id + "/" + contract.probe_id);
+}
 function execSkill(id, label, command, args, options = {}) {
   return new Promise(resolve => {
     const startedAtMs = Date.now();
@@ -74,28 +90,13 @@ function execSkill(id, label, command, args, options = {}) {
     });
   });
 }
-
-const tasks = [
-  () => execSkill("webapp-testing", "helper-help", "python3", [path.join(webapp, "scripts/with_server.py"), "--help"], { timeout: 30000 }),
-  () => execSkill("ui-ux-pro-max", "data-validation", "python3", [path.join(uupm, "scripts/validate_data.py")], { timeout: 90000 }),
-  () => execSkill("ui-ux-pro-max", "design-system-search-exploratory", "python3", [
-    path.join(uupm, "scripts/search.py"),
-    "student election voting platform school student government",
-    "--design-system", "--project-name", "P.P.S. Student Elections", "--json",
-    "--variance", "6", "--motion", "4", "--density", "5"
-  ], { timeout: 120000 }),
-  () => execSkill("ui-ux-pro-max", "ux-guidelines", "python3", [
-    path.join(uupm, "scripts/search.py"),
-    "keyboard focus accessibility responsive navigation student voting form validation",
-    "--domain", "ux", "-n", "12"
-  ], { timeout: 90000 }),
-  () => execSkill("ui-ux-pro-max", "react-stack-guidelines", "python3", [
-    path.join(uupm, "scripts/search.py"),
-    "React component architecture state effects data fetching rendering performance",
-    "--stack", "react"
-  ], { timeout: 90000 }),
-  () => execSkill("impeccable", "deterministic-detect", "sh", [impeccable, "detect", "--json", "src"], { timeout: 180000, findingCodes: [2] })
-];
+const tasks = contracts.map(contract => () => {
+  const scriptPath = path.join(skillsRoot, contract.skill_id, contract.script);
+  return execSkill(contract.skill_id, contract.probe_id, contract.command, [scriptPath, ...contract.args], {
+    timeout: contract.timeout_ms,
+    findingCodes: contract.finding_codes || []
+  });
+});
 let nextTask = 0;
 async function worker() {
   while (nextTask < tasks.length) {
@@ -104,8 +105,6 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENCY, tasks.length) }, () => worker()));
-
-const manifest = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8"));
 const instructionSkillIds = manifest.skills
   .filter(skill => ["instruction-only", "instruction-and-reference-data"].includes(skill.mode))
   .map(skill => skill.id)
@@ -119,10 +118,13 @@ for (const id of instructionSkillIds) {
   });
 }
 results.sort((a, b) => a.skill.localeCompare(b.skill) || a.probe.localeCompare(b.probe));
+const executableProbeIds = contracts.map(contract => contract.skill_id + "/" + contract.probe_id).sort();
+const instructionContractIds = instructionSkillIds;
 const report = {
-  schema: 1, scope: "static-skill-probes-and-instruction-contracts",
+  schema: 2, scope: "static-skill-probes-and-instruction-contracts",
   generated_at: new Date().toISOString(), max_concurrency: MAX_CONCURRENCY,
-  executable_probe_count: tasks.length, instruction_contract_count: instructionSkillIds.length,
+  executable_probe_count: contracts.length, instruction_contract_count: instructionSkillIds.length,
+  executable_probe_ids: executableProbeIds, instruction_contract_ids: instructionContractIds,
   skill_ids: [...new Set(results.map(item => item.skill))].sort(),
   results, execution_errors: executionErrors
 };

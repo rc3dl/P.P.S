@@ -253,13 +253,15 @@ jobs:
           python-version: "3.12"
       - name: Test task-to-Skill routing and resource gating
         run: node --test .github/scripts/test-plan-task-skills.mjs
+      - name: Test manifest-derived static Skill probe contracts
+        run: node --test .github/scripts/test-skill-static-probes.mjs
       - name: Test language-aware visual finding classification
         run: node --test .github/scripts/test-visual-findings.mjs
       - name: Test dependency-aware audit selector
         run: python .github/scripts/test_select_audit_scope.py
       - name: Validate visual probe orchestrator syntax
         run: node --check .github/scripts/skill-probes.mjs
-      - name: Install fourteen pinned upstream Skills into runner temp
+      - name: Install manifest-declared pinned Skills into runner temp
         run: |
           set -euo pipefail
           mkdir -p artifacts/skills-audit
@@ -318,11 +320,26 @@ jobs:
           node - "$REPORT" <<'NODE'
           import fs from "node:fs";
           const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const manifest = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8"));
           if (!Array.isArray(report.results) || !Array.isArray(report.execution_errors)) {
             throw new Error("Static Skill probe evidence has an invalid schema");
           }
-          if (report.executable_probe_count !== 6 || report.instruction_contract_count !== 10 || report.max_concurrency !== 3) {
-            throw new Error("Static Skill probe coverage or concurrency contract changed");
+          const expectedProbes = manifest.static_probe_contracts.map(item => item.skill_id + "/" + item.probe_id).sort();
+          const expectedInstructions = manifest.skills
+            .filter(skill => ["instruction-only", "instruction-and-reference-data"].includes(skill.mode))
+            .map(skill => skill.id).sort();
+          const actualProbes = report.results.filter(item => item.probe !== "instruction-contract")
+            .map(item => item.skill + "/" + item.probe).sort();
+          const actualInstructions = report.results.filter(item => item.probe === "instruction-contract")
+            .map(item => item.skill).sort();
+          if (report.executable_probe_count !== expectedProbes.length ||
+              report.instruction_contract_count !== expectedInstructions.length ||
+              report.max_concurrency !== manifest.static_probe_policy.max_concurrency ||
+              JSON.stringify(report.executable_probe_ids) !== JSON.stringify(expectedProbes) ||
+              JSON.stringify(report.instruction_contract_ids) !== JSON.stringify(expectedInstructions) ||
+              JSON.stringify(actualProbes) !== JSON.stringify(expectedProbes) ||
+              JSON.stringify(actualInstructions) !== JSON.stringify(expectedInstructions)) {
+            throw new Error("Static Skill probe coverage differs from the manifest contract");
           }
           if (report.execution_errors.length) {
             console.error(report.execution_errors.join("\\n"));
