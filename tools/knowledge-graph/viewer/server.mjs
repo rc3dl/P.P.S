@@ -82,7 +82,7 @@ export async function startViewerServer({graphPath,outDir,port=4174,host="127.0.
         res.writeHead(200,{"Content-Type":"application/json; charset=utf-8","Content-Length":data.length,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
         res.end(req.method==="HEAD"?undefined:data);return;
       }
-      let name=pathname==="/"?"index.html":pathname.replace(/^\/+$/,"");
+      let name=pathname==="/"?"index.html":pathname.replace(/^\/+/,"");
       const full=path.resolve(staticRoot,name);
       if(full!==staticRoot&&!full.startsWith(staticRoot+path.sep)){res.writeHead(400);res.end("Unsafe path");return;}
       let stat;
