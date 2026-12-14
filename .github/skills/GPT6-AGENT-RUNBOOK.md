@@ -2,6 +2,14 @@
 
 > **Punto de entrada obligatorio:** lee íntegramente [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../../PPS_MASTER_IMPLEMENTATION_PROMPT.md) antes de realizar cualquier tarea en este repositorio. No sustituyas ese documento por un resumen ni mantengas un plan paralelo.
 
+## Selección del documento maestro según la tarea
+
+- Para mejorar, corregir o auditar P.P.S., sigue `PPS_MASTER_IMPLEMENTATION_PROMPT.md`.
+- Para extraer, exportar o reconstruir el sistema de ingeniería en otro repositorio, sigue también `PPS_SYSTEM_REPLICATION_PROMPT.md`. Ese documento define el inventario, el paquete de transferencia, la matriz de portabilidad y la validación de paridad.
+- La replicación se refiere al sistema de agentes, Skills, routing, workflows, CI, pruebas, auditoría visual, evidencias, baselines, seguridad y continuidad; no significa copiar automáticamente la aplicación o sus datos de dominio.
+
+Ambos documentos son complementarios. Elige por objetivo y no los mezcles en un único plan ambiguo.
+
 ## 1. Bootstrap de cada sesión
 
 1. Leer completo el prompt maestro.
