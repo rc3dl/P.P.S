@@ -12,13 +12,18 @@ const videoDir=path.join(outDir,"videos");
 const baseUrl=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 const slowNetwork={offline:false,latency:562,downloadThroughput:180000,uploadThroughput:84375,connectionType:"cellular4g"};
 const viewportCases=[{width:390,height:844},{width:1440,height:900}];
-const cases=[
+export const layoutShiftScenarios=[
   {id:"guest-home",role:"guest",hash:"#inicio",viewports:[390,1440]},
   {id:"guest-voting",role:"guest",hash:"#votaciones/prenda",viewports:[390,1440]},
   {id:"guest-results",role:"guest",hash:"#resultados/prenda",viewports:[390,1440]},
   {id:"guest-admin-gateway",role:"guest",hash:"#admin",viewports:[390]},
   {id:"student-voting",role:"student",hash:"#votaciones/prenda",viewports:[390]},
-  {id:"owner-overview",role:"owner",hash:"#admin",viewports:[390,1440]}
+  {id:"owner-overview",role:"owner",hash:"#admin",viewports:[390,1440]},
+  // Repeat authenticated and guest admin cold navigations after the welcome
+  // screen has already been seen in this tab. This exposes shifts previously
+  // occluded by the first-visit welcome overlay.
+  {id:"guest-admin-gateway-welcome-seen",role:"guest",hash:"#admin",viewports:[390],welcomeSeen:true},
+  {id:"owner-overview-welcome-seen",role:"owner",hash:"#admin",viewports:[390,1440],welcomeSeen:true}
 ];
 const participant={
   id:"00000000-0000-4000-8000-000000000501",
@@ -50,8 +55,8 @@ async function waitForStableSurface(page,scenario){
   if(scenario.id==="guest-home") await page.locator(".canyon-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-voting"||scenario.id==="student-voting") await page.locator(".pps-voting-page-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-results") await page.locator(".pps-results-hero").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="guest-admin-gateway") await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="owner-overview"){
+  if(scenario.id.startsWith("guest-admin-gateway")) await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
+  if(scenario.id.startsWith("owner-overview")){
     await page.locator(".pps-participation-hero").waitFor({state:"visible",timeout:30000});
   }
   await page.evaluate(()=>document.fonts.ready);
@@ -63,6 +68,11 @@ async function runCase(browser,scenario,viewport){
     reducedMotion:"no-preference",recordVideo:{dir:videoDir,size:viewport}
   });
   const page=await context.newPage();
+  if(scenario.welcomeSeen){
+    await page.addInitScript(()=>{
+      try{window.sessionStorage.setItem("pps-welcome-seen-v1","1");}catch{}
+    });
+  }
   const cdp=await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
@@ -153,7 +163,9 @@ async function runCase(browser,scenario,viewport){
   const videoOutput=path.join(videoDir,id+".webm");
   if(videoPath&&fs.existsSync(videoPath)&&videoPath!==videoOutput) fs.copyFileSync(videoPath,videoOutput);
   return {
-    id,route:scenario.hash,role:scenario.role,viewport,navigation_error:navigationError,
+    id,route:scenario.hash,role:scenario.role,viewport,
+    welcome_overlay:scenario.welcomeSeen?"already-seen-session":"first-visit-session",
+    navigation_error:navigationError,
     ...browserMetrics,page_errors:pageErrors,console_errors:consoleErrors,
     failed_requests:failedRequests,bad_responses:badResponses,
     intercepted_request_count:mock?.requests?.length||0,
@@ -182,7 +194,7 @@ async function main(){
     generated_at:new Date().toISOString(),repository:"rc3dl/P.P.S",
     commit_sha:process.env.GITHUB_SHA||null,run_id:process.env.GITHUB_RUN_ID||null,
     run_attempt:process.env.GITHUB_RUN_ATTEMPT||null,preview_url:baseUrl,
-    measurement_mode:"cold-navigation-only; no scripted page scroll or post-load tab click",
+    measurement_mode:"cold-navigation-only; first-visit and welcome-seen session variants; no scripted page scroll or post-load tab click",
     throttling:{network:"slow-4g",...slowNetwork,cpu_rate:4,cache_disabled:true},
     case_count:results.length,review_required_count:reviewRequired.length,cases:results,
     limitations:[
