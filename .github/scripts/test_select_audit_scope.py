@@ -200,6 +200,7 @@ class SelectAuditScopeTests(unittest.TestCase):
         for path in (
             ".github/quality/visual-surface-registry.json",
             ".github/workflows/skills-audit.yml",
+            ".github/scripts/test_select_audit_scope.py",
             ".github/scripts/collect-visual-coverage-evidence.mjs",
         ):
             with self.subTest(path=path):

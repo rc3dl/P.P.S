@@ -179,6 +179,7 @@ def suite_for_paths(paths: Iterable[str]) -> str:
         ".github/scripts/write-job-provenance.mjs",
         ".github/scripts/verify-job-provenance.mjs",
         ".github/scripts/select_audit_scope.py",
+        ".github/scripts/test_select_audit_scope.py",
         ".github/scripts/resolve_resource_plan.py",
         ".github/ci/resource-catalog.json",
     }
