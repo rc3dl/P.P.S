@@ -254,7 +254,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const hasPermission = (permission) => can(authRole, permission, authPermissions);
   const canInvite = hasPermission("invites:create:admin") || hasPermission("invites:create:coowner");
   const canReadInvites = hasPermission("invites:read") || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
-  const canReadResults = hasPermission("results:read") || hasPermission("results:manage") || hasPermission("results:export");
+  const canReadResults = hasPermission("results:read") || hasPermission("results:manage");
+  const canAccessResults = canReadResults || hasPermission("results:export");
   const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
   const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete");
   const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete");
@@ -474,9 +475,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       let auditRows = [];
 
       let voteSummaryNext = buildVoteDashboardSummary({});
-      if (canReadResults || canReadInvites || canReadAudit || hasPermission("roles:manage")) {
+      if (canAccessResults || canReadInvites || canReadAudit || hasPermission("roles:manage")) {
         const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-          canReadResults ? loadVoteDashboardSummary(supabase).then((value) => ({ data: value, error: null })).catch((error) => ({ data: null, error })) : Promise.resolve({ data: null, error: null }),
+          canAccessResults ? loadVoteDashboardSummary(supabase).then((value) => ({ data: value, error: null })).catch((error) => ({ data: null, error })) : Promise.resolve({ data: null, error: null }),
           canReadInvites ? supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
           hasPermission("roles:manage") ? supabase.rpc("owner_list_staff_roles") : Promise.resolve({ data: [], error: null }),
           canReadAudit ? supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
@@ -488,13 +489,10 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         }
         inviteRows = invitesResult.data || []; roleRows = rolesResult.data || []; auditRows = auditResult.data || [];
         errors.push(invitesResult.error, rolesResult.error, auditResult.error);
-      } else {
-        if (canReadInvites) {
-          const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
-          inviteRows = invitesResult.data || []; errors.push(invitesResult.error);
-        }
+      }
+      if (!canAccessResults) {
         const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
-        if (!canReadResults && publicIds.length) {
+        if (publicIds.length) {
           const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
           tallyRows = talliesResult.data || []; errors.push(talliesResult.error);
         }
@@ -1837,7 +1835,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
     if (activeTab === "proposals") return renderProposals();
-    if (activeTab === "results" && (canReadResults || canViewVotes || hasPermission("proposals:publish") || hasPermission("voting:export"))) return renderResults();
+    if (activeTab === "results" && (canAccessResults || canViewVotes || hasPermission("voting:export"))) return renderResults();
     if (activeTab === "team" && (canReadInvites || canInvite)) return renderTeam();
     if (activeTab === "permissions" && isOwner) return <OwnerPermissionsPanel/>;
     if (activeTab === "audit" && canReadAudit) return renderAudit();
