@@ -30,3 +30,10 @@ Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos rep
 ## Desarrollo y verificación
 
 Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
+
+
+## Punto de entrada obligatorio para agentes de IA
+
+Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer completo el [Prompt maestro de implementación P.P.S.](PPS_MASTER_IMPLEMENTATION_PROMPT.md). Este documento concentra la arquitectura, las Skills, los flujos de trabajo, la auditoría visual integral, la memoria de evidencias, las reglas de seguridad y los criterios de aceptación.
+
+Los agentes también reciben instrucciones de entrada en [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) y [.github/copilot-instructions.md](.github/copilot-instructions.md). Todos redirigen a la misma fuente maestra para evitar instrucciones divergentes.
