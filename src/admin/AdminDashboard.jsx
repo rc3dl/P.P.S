@@ -472,13 +472,18 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     let relatedParticipantRows = [];
     if (isOwner) {
       const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
+      const participantBatches = [];
       for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
-        const batch = relatedUserIds.slice(offset, offset + 100);
-        const { data: rows, error } = await supabase.from("participants")
+        participantBatches.push(relatedUserIds.slice(offset, offset + 100));
+      }
+      const participantResults = await Promise.all(participantBatches.map((batch) =>
+        supabase.from("participants")
           .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
-          .in("user_id", batch);
-        if (error) errors.push(error);
-        else relatedParticipantRows.push(...(rows || []));
+          .in("user_id", batch)
+      ));
+      for (const result of participantResults) {
+        if (result.error) errors.push(result.error);
+        else relatedParticipantRows.push(...(result.data || []));
       }
     }
 

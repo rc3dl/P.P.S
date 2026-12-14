@@ -412,20 +412,26 @@ function App() {
 
     // Claim invitations only when a session is established, not on every tab focus.
     // Concurrent initial-session/sign-in notifications share the same in-flight RPC.
-    if (claimInvite) {
-      let claimPromise = inviteClaimPromises.current.get(user.id);
-      if (!claimPromise) {
-        claimPromise = supabase.rpc("claim_admin_invite");
-        inviteClaimPromises.current.set(user.id, claimPromise);
-      }
+    let claimPromise = inviteClaimPromises.current.get(user.id);
+    if (claimInvite && !claimPromise) {
+      claimPromise = supabase.rpc("claim_admin_invite");
+      inviteClaimPromises.current.set(user.id, claimPromise);
+    }
+    // A focus/visibility refresh must wait for an invitation claim already in flight,
+    // otherwise it can read the old role and cancel the only post-claim refresh.
+    if (claimPromise) {
       try {
-        await claimPromise;
+        const claimResult = await claimPromise;
+        if (claimResult?.error && inviteClaimPromises.current.get(user.id) === claimPromise) {
+          inviteClaimPromises.current.delete(user.id);
+        }
       } catch {
         if (inviteClaimPromises.current.get(user.id) === claimPromise) {
           inviteClaimPromises.current.delete(user.id);
         }
       }
     }
+    if (requestGeneration !== accountRefreshGeneration.current) return;
 
     try {
       const [roleResult, participantResult] = await Promise.all([
@@ -507,14 +513,18 @@ function App() {
 
   useEffect(() => {
     if (!supabase || !authUser?.id) return undefined;
+    let refreshTimer = 0;
     const refreshAuthorization = () => {
-      if (document.visibilityState !== "hidden") {
+      if (document.visibilityState === "hidden") return;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
         refreshAccount(authUser);
-      }
+      }, 120);
     };
     window.addEventListener("focus", refreshAuthorization);
     document.addEventListener("visibilitychange", refreshAuthorization);
     return () => {
+      window.clearTimeout(refreshTimer);
       window.removeEventListener("focus", refreshAuthorization);
       document.removeEventListener("visibilitychange", refreshAuthorization);
     };
