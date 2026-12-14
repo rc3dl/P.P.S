@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": "2026-12-14.3",
+  "version": "2026-12-14.4",
   "product": "P.P.S",
   "source_of_truth": "Explicit route × role × module × state × fixture × eight reference viewports plus separately declared stress viewports. Test references are registrations only; execution status and evidence are established exclusively by collect-visual-coverage-evidence.mjs.",
   "viewports": [
@@ -2856,6 +2856,84 @@
         "emil-design-eng",
         "review-animations"
       ]
+    },
+    {
+      "id": "route.initial-voting-prenda",
+      "route_id": "voting-prenda",
+      "role": "guest",
+      "module": "route-initialization",
+      "state": "direct-hash-no-home-first-paint",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/deep-link-initialization.spec.js",
+      "test_name": "direct hash #votaciones/prenda paints the voting route first",
+      "status": "NOT_RUN",
+      "evidence_kind": "functional-dom",
+      "registration_status": "registered",
+      "source_files": [
+        "src/App.jsx",
+        "tests/e2e/deep-link-initialization.spec.js"
+      ],
+      "skill_ids": [
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable",
+        "emil-design-eng",
+        "fix-layout-shift"
+      ],
+      "viewport_ids": []
+    },
+    {
+      "id": "route.initial-results-prenda",
+      "route_id": "results-prenda",
+      "role": "guest",
+      "module": "route-initialization",
+      "state": "direct-hash-no-home-first-paint",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/deep-link-initialization.spec.js",
+      "test_name": "direct hash #resultados/prenda paints the results route first",
+      "status": "NOT_RUN",
+      "evidence_kind": "functional-dom",
+      "registration_status": "registered",
+      "source_files": [
+        "src/App.jsx",
+        "tests/e2e/deep-link-initialization.spec.js"
+      ],
+      "skill_ids": [
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable",
+        "emil-design-eng",
+        "fix-layout-shift"
+      ],
+      "viewport_ids": []
+    },
+    {
+      "id": "route.initial-admin",
+      "route_id": "admin",
+      "role": "guest",
+      "module": "route-initialization",
+      "state": "direct-hash-no-home-first-paint",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/deep-link-initialization.spec.js",
+      "test_name": "direct hash #admin paints the admin gateway first",
+      "status": "NOT_RUN",
+      "evidence_kind": "functional-dom",
+      "registration_status": "registered",
+      "source_files": [
+        "src/App.jsx",
+        "tests/e2e/deep-link-initialization.spec.js"
+      ],
+      "skill_ids": [
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable",
+        "emil-design-eng",
+        "fix-layout-shift"
+      ],
+      "viewport_ids": []
     }
   ],
   "pending_scenarios": [
@@ -2974,8 +3052,8 @@
     }
   ],
   "summary": {
-    "visual_scenarios": 26,
-    "state_scenarios": 33,
+    "visual_scenarios": 28,
+    "state_scenarios": 36,
     "pending_scenarios": 4,
     "not_applicable": 2,
     "viewports": 9,

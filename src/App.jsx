@@ -15,6 +15,19 @@ function preferredScrollBehavior(){
 
 const validPages = new Set(["inicio", "votaciones", "resultados", "admin"]);
 
+function routeFromHash(hash = typeof window === "undefined" ? "" : window.location.hash) {
+  const [requested, category] = String(hash || "").replace(/^#/, "").split("/");
+  const page = validPages.has(requested) ? requested : "inicio";
+  return {
+    page,
+    selectedCategory:
+      ["votaciones", "resultados"].includes(page) &&
+      ["prenda", "nombre", "libre"].includes(category)
+        ? category
+        : "",
+  };
+}
+
 function Icon({ name, size = 18 }) {
   const common = {
     width: size,
@@ -386,8 +399,8 @@ function AnimatedBackdrop() {
 
 
 function App() {
-  const [page, setPage] = useState("inicio");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [page, setPage] = useState(() => routeFromHash().page);
+  const [selectedCategory, setSelectedCategory] = useState(() => routeFromHash().selectedCategory);
   const [authUser, setAuthUser] = useState(null);
   const [authRole, setAuthRole] = useState(null);
   const [participant, setParticipant] = useState(null);
@@ -534,10 +547,9 @@ function App() {
 
   useEffect(() => {
     const syncPage = () => {
-      const [requested, category] = window.location.hash.slice(1).split("/");
-      const nextPage = validPages.has(requested) ? requested : "inicio";
-      setPage(nextPage);
-      setSelectedCategory(["votaciones", "resultados"].includes(nextPage) && ["prenda", "nombre", "libre"].includes(category) ? category : "");
+      const nextRoute = routeFromHash();
+      setPage(nextRoute.page);
+      setSelectedCategory(nextRoute.selectedCategory);
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
