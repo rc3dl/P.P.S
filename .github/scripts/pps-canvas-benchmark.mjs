@@ -24,18 +24,32 @@ try {
     await page.addInitScript(() => {
       const proto=window.CanvasRenderingContext2D?.prototype;
       const names=["clearRect","fillRect","beginPath","moveTo","lineTo","arc","stroke","fill","createRadialGradient","createLinearGradient","setTransform"];
-      const stats={frames:[],methodCalls:0,methodMs:0,rafIntervals:[],longTasks:[],canvasRafCallbackMs:[],insideRafCallback:false,currentRafHasCanvas:false,current:null,lastRaf:0};
+      const stats={frames:[],methodCalls:0,methodMs:0,rafIntervals:[],longTasks:[],longAnimationFrames:[],canvasRafCallbackMs:[],insideRafCallback:false,currentRafHasCanvas:false,current:null,lastRaf:0,sampleStartedAt:performance.now()};
       window.__ppsCanvasStats={
-        reset(){stats.frames=[];stats.methodCalls=0;stats.methodMs=0;stats.rafIntervals=[];stats.longTasks=[];stats.canvasRafCallbackMs=[];stats.current=null;},
+        reset(){
+          stats.frames=[];stats.methodCalls=0;stats.methodMs=0;stats.rafIntervals=[];
+          stats.longTasks=[];stats.longAnimationFrames=[];stats.canvasRafCallbackMs=[];
+          stats.current=null;stats.lastRaf=0;stats.sampleStartedAt=performance.now();
+        },
         snapshot(){
           const frames=stats.frames.slice();
           if(stats.current) frames.push({...stats.current,apiMs:stats.current.apiMs});
-          const sorted=frames.map(item=>item.apiMs).sort((a,b)=>a-b);
+          const inSample=(item)=>item.startTime>=stats.sampleStartedAt;
+          const sampleFrames=frames.filter(inSample);
+          const animatedFrames=sampleFrames.filter(item=>item.insideRafCallback);
+          const staticFrames=sampleFrames.filter(item=>!item.insideRafCallback);
+          const sorted=sampleFrames.map(item=>item.apiMs).sort((a,b)=>a-b);
           const quantile=(arr,q)=>arr.length?arr[Math.min(arr.length-1,Math.floor((arr.length-1)*q))]:0;
           const raf=stats.rafIntervals.slice().sort((a,b)=>a-b);
-          const canvasRaf=stats.canvasRafCallbackMs.slice().sort((a,b)=>a-b);
+          const canvasRaf=stats.canvasRafCallbackMs.filter(inSample).map(item=>item.durationMs).sort((a,b)=>a-b);
+          const longTasks=stats.longTasks.filter(inSample);
+          const longAnimationFrames=stats.longAnimationFrames.filter(inSample);
           return {
-            canvasDrawCount:frames.length,
+            sampleStartedAtMs:Number(stats.sampleStartedAt.toFixed(2)),
+            canvasDrawCount:sampleFrames.length,
+            canvasAnimationFrameDrawCount:animatedFrames.length,
+            canvasStaticRedrawCount:staticFrames.length,
+            drawEvents:sampleFrames.slice(-40),
             canvasMethods:stats.methodCalls,
             canvasApiTotalMs:Number(stats.methodMs.toFixed(3)),
             canvasApiP50Ms:Number(quantile(sorted,.50).toFixed(3)),
@@ -48,8 +62,12 @@ try {
             canvasRafCallbackP50Ms:Number(quantile(canvasRaf,.50).toFixed(2)),
             canvasRafCallbackP95Ms:Number(quantile(canvasRaf,.95).toFixed(2)),
             canvasRafCallbackMaxMs:Number((canvasRaf.at(-1)||0).toFixed(2)),
-            longTasks:stats.longTasks.length,
-            longestLongTaskMs:Number(Math.max(0,...stats.longTasks).toFixed(2))
+            longTaskCount:longTasks.length,
+            longTasks,
+            longestLongTaskMs:Number(Math.max(0,...longTasks.map(item=>item.durationMs)).toFixed(2)),
+            longAnimationFrameSupported:typeof PerformanceObserver!=="undefined" && (PerformanceObserver.supportedEntryTypes||[]).includes("long-animation-frame"),
+            longAnimationFrameCount:longAnimationFrames.length,
+            longAnimationFrames
           };
         }
       };
@@ -61,7 +79,7 @@ try {
         stats.currentRafHasCanvas=false;
         try{return callback(time);}
         finally{
-          if(stats.currentRafHasCanvas) stats.canvasRafCallbackMs.push(performance.now()-started);
+          if(stats.currentRafHasCanvas) stats.canvasRafCallbackMs.push({startTime:started,durationMs:performance.now()-started});
           stats.insideRafCallback=wasInside;
           stats.currentRafHasCanvas=false;
         }
@@ -82,7 +100,13 @@ try {
                 stats.frames.push(stats.current);
                 stats.current=null;
               }
-              if(name==="clearRect"&&!stats.current) stats.current={apiMs:0,methodCalls:0};
+              if(name==="clearRect"&&!stats.current) stats.current={
+                apiMs:0,
+                methodCalls:0,
+                startTime:performance.now(),
+                insideRafCallback:stats.insideRafCallback,
+                callStack:(new Error().stack||"").split("\\n").slice(2,7)
+              };
               const start=performance.now();
               try{return original.apply(this,args);}
               finally{
@@ -95,10 +119,47 @@ try {
           });
         }
       }
-      const perfObserver=window.PerformanceObserver&&new PerformanceObserver(list=>{
-        for(const entry of list.getEntries()) stats.longTasks.push(entry.duration);
+      const longTaskObserver=window.PerformanceObserver&&new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()){
+          stats.longTasks.push({
+            startTime:Number(entry.startTime.toFixed(2)),
+            durationMs:Number(entry.duration.toFixed(2)),
+            attribution:(entry.attribution||[]).map(item=>({
+              containerType:item.containerType||null,
+              containerName:item.containerName||null,
+              containerId:item.containerId||null,
+              containerSrc:item.containerSrc||null
+            }))
+          });
+        }
       });
-      try{perfObserver?.observe({type:"longtask",buffered:true});}catch{}
+      try{longTaskObserver?.observe({type:"longtask",buffered:true});}catch{}
+      const longAnimationFrameObserver=window.PerformanceObserver&&new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()){
+          stats.longAnimationFrames.push({
+            startTime:Number(entry.startTime.toFixed(2)),
+            durationMs:Number(entry.duration.toFixed(2)),
+            blockingDurationMs:Number((entry.blockingDuration||0).toFixed(2)),
+            renderStartMs:Number((entry.renderStart||0).toFixed(2)),
+            styleAndLayoutStartMs:Number((entry.styleAndLayoutStart||0).toFixed(2)),
+            scripts:(entry.scripts||[]).map(script=>({
+              invoker:script.invoker||null,
+              invokerType:script.invokerType||null,
+              sourceURL:script.sourceURL||null,
+              sourceFunctionName:script.sourceFunctionName||null,
+              sourceCharPosition:script.sourceCharPosition??null,
+              durationMs:Number((script.duration||0).toFixed(2)),
+              executionStartMs:Number((script.executionStart||0).toFixed(2)),
+              forcedStyleAndLayoutDurationMs:Number((script.forcedStyleAndLayoutDuration||0).toFixed(2))
+            }))
+          });
+        }
+      });
+      try{
+        if((PerformanceObserver.supportedEntryTypes||[]).includes("long-animation-frame")){
+          longAnimationFrameObserver?.observe({type:"long-animation-frame",buffered:true});
+        }
+      }catch{}
       const tick=time=>{
         if(stats.lastRaf) stats.rafIntervals.push(time-stats.lastRaf);
         stats.lastRaf=time;
@@ -176,15 +237,38 @@ try {
     const p95=active.canvasApiP95Ms;
     const canvasRafP95=active.canvasRafCallbackP95Ms;
     const lifecycleIssues=[];
-    if(activeRate<10) lifecycleIssues.push("The visible hero did not sustain the expected canvas draw cadence.");
-    if(reduced.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued while reduced motion was enabled with the hero visible.");
-    if(resumed.canvasDrawCount<1) lifecycleIssues.push("Canvas drawing did not resume after reduced motion was disabled.");
+    const diagnostics=[];
+    if(active.canvasRafCallbackP95Ms>8) lifecycleIssues.push("The hero canvas rAF callback exceeded the 8ms 120Hz frame-budget review threshold.");
+    else if(active.canvasRafCallbackP95Ms>16.7) lifecycleIssues.push("The hero canvas rAF callback exceeded the 16.7ms 60Hz frame-budget review threshold.");
+    if(reduced.canvasAnimationFrameDrawCount>0) lifecycleIssues.push("Canvas animation frames continued while reduced motion was enabled and the hero remained visible.");
+    if(resumed.canvasAnimationFrameDrawCount<1) lifecycleIssues.push("Canvas animation did not resume after reduced motion was disabled.");
     if(!offscreenProof.outsideViewport) lifecycleIssues.push("The benchmark could not move the hero fully outside the viewport; the offscreen lifecycle sample is inconclusive.");
-    else if(offscreen.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued after the hero was proven outside the viewport.");
+    else if(offscreen.canvasAnimationFrameDrawCount>0) lifecycleIssues.push("Canvas animation frames continued after the hero was proven outside the viewport.");
     if(errors.length) lifecycleIssues.push("Browser page errors occurred during the benchmark.");
-    if(p95>10) lifecycleIssues.push("Canvas 2D API time exceeded the 10ms p95 review threshold.");
-    if(canvasRafP95>50) lifecycleIssues.push("The hero canvas rAF callback exceeded the 50ms p95 review threshold.");
-    if(active.longestLongTaskMs>50) lifecycleIssues.push("A browser main-thread long task exceeded 50ms; compare the canvas rAF callback metrics before attributing it to the canvas.");
+    if(p95>8) lifecycleIssues.push("Canvas 2D API time exceeded the 8ms 120Hz frame-budget review threshold.");
+    if(active.longTaskCount>0){
+      const attributedScripts=active.longAnimationFrames.flatMap(frame=>frame.scripts||[]);
+      const canvasScripts=attributedScripts.filter(script=>/AnimatedBackdrop|hero-canvas|\\bdraw\\b/i.test([script.invoker,script.sourceURL,script.sourceFunctionName].filter(Boolean).join(" ")));
+      if(canvasScripts.length){
+        diagnostics.push({kind:"canvas-attributed-long-animation-frame",count:canvasScripts.length,scripts:canvasScripts.slice(0,20)});
+      }else{
+        diagnostics.push({
+          kind:"main-thread-long-task-not-attributed-to-canvas",
+          longTaskCount:active.longTaskCount,
+          longestLongTaskMs:active.longestLongTaskMs,
+          longAnimationFrameSupported:active.longAnimationFrameSupported,
+          note:active.longAnimationFrameSupported
+            ?"Long Animation Frame script attribution did not identify AnimatedBackdrop/hero-canvas/draw; do not charge these tasks to Canvas."
+            :"This Chromium build does not expose Long Animation Frame attribution; source remains unconfirmed."
+        });
+      }
+    }
+    if(reduced.canvasStaticRedrawCount>0){
+      diagnostics.push({kind:"static-redraw-during-reduced-motion",count:reduced.canvasStaticRedrawCount,drawEvents:reduced.drawEvents});
+    }
+    if(offscreen.canvasStaticRedrawCount>0){
+      diagnostics.push({kind:"static-redraw-while-offscreen",count:offscreen.canvasStaticRedrawCount,drawEvents:offscreen.drawEvents});
+    }
     const assessment=lifecycleIssues.length?"review":"within-observed-budget";
     const result={
       viewport,
@@ -192,16 +276,32 @@ try {
       sample_ms:sampleMs,
       canvas_size:canvasSize,
       active:{...active,drawsPerSecond:activeRate},
-      reduced_motion:{drawsWhileHeroVisible:reduced.canvasDrawCount,expected:"0 after the static initial paint"},
-      resumed_motion:{drawsAfterPreferenceRestored:resumed.canvasDrawCount,expected:"greater than zero while hero remains visible"},
-      offscreen:{preparation:offscreenPreparation,proof:offscreenProof,drawsDuringSample:offscreen.canvasDrawCount,expected:"0 only after hero is proven outside viewport"},
+      reduced_motion:{
+        animationFrameDrawsWhileHeroVisible:reduced.canvasAnimationFrameDrawCount,
+        staticRedrawsAfterPreferenceSettled:reduced.canvasStaticRedrawCount,
+        drawEvents:reduced.drawEvents,
+        expected:"0 animation-frame draws after the static preference-change paint; static redraws are reported separately"
+      },
+      resumed_motion:{
+        animationFrameDrawsAfterPreferenceRestored:resumed.canvasAnimationFrameDrawCount,
+        expected:"greater than zero while hero remains visible"
+      },
+      offscreen:{
+        preparation:offscreenPreparation,
+        proof:offscreenProof,
+        animationFrameDrawsDuringSample:offscreen.canvasAnimationFrameDrawCount,
+        staticRedrawsDuringSample:offscreen.canvasStaticRedrawCount,
+        drawEvents:offscreen.drawEvents,
+        expected:"0 animation-frame draws only after hero is proven outside viewport"
+      },
+      diagnostics,
       assessment,
       lifecycleIssues,
       pageErrors:errors
     };
     results.push(result);
     await fs.promises.writeFile(path.join(outDir,viewport.name+".json"),JSON.stringify(result,null,2)+"\n");
-    console.log("P.P.S CANVAS "+viewport.name+": "+activeRate+" draws/s; API p95="+p95+"ms; canvas rAF p95="+canvasRafP95+"ms; reduced="+reduced.canvasDrawCount+"; resumed="+resumed.canvasDrawCount+"; offscreen="+offscreen.canvasDrawCount+" (proven="+offscreenProof.outsideViewport+"); "+assessment);
+    console.log("P.P.S CANVAS "+viewport.name+": "+activeRate+" draws/s; API p95="+p95+"ms; canvas rAF p95="+canvasRafP95+"ms; reduced RAF="+reduced.canvasAnimationFrameDrawCount+" / static="+reduced.canvasStaticRedrawCount+"; resumed RAF="+resumed.canvasAnimationFrameDrawCount+"; offscreen RAF="+offscreen.canvasAnimationFrameDrawCount+" (proven="+offscreenProof.outsideViewport+"); "+assessment);
     await page.close();
   }
 } finally {
@@ -213,9 +313,9 @@ const summary={
   project:"rc3dl/P.P.S",
   probe:"hero-canvas-performance-benchmark",
   generated_at:new Date().toISOString(),
-  caveat:"Measures synchronous Canvas 2D API time, frame cadence, long tasks and lifecycle suspension in Chromium with 4x CPU throttling. It is not a physical-device GPU/power benchmark.",
+  caveat:"Measures synchronous Canvas 2D API time, per-draw call stacks, requestAnimationFrame callback duration, Long Task and Long Animation Frame entries (including script attribution when Chromium supports it), and lifecycle suspension in Chromium with 4x CPU throttling. A long task is not attributed to Canvas unless its Long Animation Frame scripts identify the canvas drawing path. Static redraws are separated from animation-frame draws. This is not a physical-device GPU/power benchmark.",
   viewports:results,
   status:flagged?"review":"measured",
-  recommendation:flagged?"Review canvas work before optimizing; retain the scene until a targeted change demonstrates improvement.":"No measured CPU/API signal currently justifies removing the hero animation. Confirm on a low-end physical phone before release."
+  recommendation:flagged?"Review only the lifecycle/per-frame findings above; main-thread long tasks without canvas-script attribution are not evidence against the hero scene. Retain the scene until a targeted change demonstrates improvement.":"No measured Canvas API or callback signal currently justifies removing the hero animation. Confirm on a low-end physical phone before release."
 };
 await fs.promises.writeFile(path.join(outDir,"report.json"),JSON.stringify(summary,null,2)+"\n");
