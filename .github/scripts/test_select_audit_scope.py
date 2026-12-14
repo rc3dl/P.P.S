@@ -93,6 +93,14 @@ class SelectAuditScopeTests(unittest.TestCase):
                     {"skills-integrity", "app-quality", "skills-probes"},
                 )
 
+    def test_visual_baseline_memory_engine_and_tests_run_in_skills_integrity(self):
+        for path in (
+            ".github/scripts/visual-baseline-memory.mjs",
+            ".github/scripts/test-visual-baseline-memory.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), {"skills-integrity"})
+
     def test_static_skill_probes_run_with_skills_integrity_without_dist_or_browser(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/skill-static-probes.mjs"]),
