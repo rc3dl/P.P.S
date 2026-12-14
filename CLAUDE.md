@@ -1,7 +1,11 @@
 # P.P.S — Claude entrypoint
 
-**Read [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) completely before any repository task.**
+**Read [AGENTS.md](AGENTS.md) first.**
 
-Then read `AGENTS.md` and `.github/skills/GPT6-AGENT-RUNBOOK.md`, verify the current branch and HEAD, and follow the master prompt's execution sequence, evidence rules, Skills requirements and safety boundaries.
+For work that audits, fixes or improves P.P.S. itself, read [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) completely.
 
-The master prompt is the single source of truth. Do not maintain a separate implementation plan here. All work authorized by the current owner must remain on `feat/full-skill-utilization`; do not modify `main`, merge, create a PR or deploy.
+For work that extracts, exports or reproduces the P.P.S. engineering system in another repository, read [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) completely and use it as the governing transfer procedure. It covers the portable engineering system, not merely the P.P.S. frontend: agent instructions, Skills, routing, workflows, CI, tools, tests, visual audits, evidence, baselines, security and continuity.
+
+The two documents are complementary; do not conflate implementation in the source with replication into a destination. Also follow the current [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md), verify the live branch and HEAD, and preserve existing valid work.
+
+All authorized P.P.S. work remains on \`feat/full-skill-utilization\`. Do not modify \`main\`, merge, create a PR or deploy.
