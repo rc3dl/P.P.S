@@ -9,7 +9,7 @@ const playwrightCoreRoot = path.dirname(require.resolve("playwright-core"));
 const playwrightCorePackage = JSON.parse(fs.readFileSync(path.join(playwrightCoreRoot, "package.json"), "utf8"));
 const browserManifest = JSON.parse(fs.readFileSync(path.join(playwrightCoreRoot, "browsers.json"), "utf8"));
 const chromiumManifest = browserManifest.browsers.find(item => item.name === "chromium");
-if (!chromiumManifest || !Number.isSafeInteger(chromiumManifest.revision)) {
+if (!chromiumManifest || !String(chromiumManifest.revision ?? "").trim()) {
   throw new Error("Playwright Chromium revision is missing from browsers.json");
 }
 const chromiumExecutable = chromium.executablePath();

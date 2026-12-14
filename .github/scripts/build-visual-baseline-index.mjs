@@ -215,6 +215,9 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
       content_sha256:distContentSha,expires_at:distExpiry,producer
     }
   };
+  const branch=String(identity.ref||"");
+  const workflow=String(identity.workflow_ref||"");
+  const sourceSha=String(identity.commit_sha||"");
   const sourceIdentity={
     repository:identity.repository,branch,source_sha256:sourceSha,run_id:identity.run_id,
     run_number:identity.run_number,run_attempt:identity.latest_run_attempt,
@@ -267,9 +270,6 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
     ".github/scripts/visual-findings-review.mjs"
   ];
   const skillById=new Map(skillManifest.skills.map(skill=>[skill.id,skill]));
-  const branch=String(identity.ref||"");
-  const workflow=String(identity.workflow_ref||"");
-  const sourceSha=String(identity.commit_sha||"");
   const appCoverage=new Map(coverage.scenarios.map(item=>[item.id,item]));
   const all=[...registry.visual_scenarios,...registry.state_coverage];
   for(const registered of all){
