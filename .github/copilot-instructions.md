@@ -1,10 +1,11 @@
-# P.P.S — GitHub Copilot instructions
+# P.P.S — Instrucciones de GitHub Copilot
 
-Before making any change, read the root [AGENTS.md](../AGENTS.md) and select the correct task specification.
+Antes de analizar o cambiar cualquier archivo, lee [AGENTS.md](../AGENTS.md) y el documento maestro [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../PPS_MASTER_IMPLEMENTATION_PROMPT.md) completos.
 
-- For auditing, fixing or improving P.P.S. itself, read [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../PPS_MASTER_IMPLEMENTATION_PROMPT.md) completely.
-- For extracting and reproducing the P.P.S. engineering system in another repository, read [PPS_SYSTEM_REPLICATION_PROMPT.md](../PPS_SYSTEM_REPLICATION_PROMPT.md) completely.
+El prompt maestro gobierna el trabajo actual dentro de P.P.S.: ampliación e integridad de Skills, cuatro workflows, router, auditoría visual integral, memoria de diseño/verificación, pruebas, GitHub Actions, recursos, procedencia y Knowledge Graph.
 
-The replication specification concerns the reusable engineering system — agent bootstrap, Skills, routing, workflows, CI, tools, tests, visual auditing, evidence, baselines, security and continuity — not simply copying P.P.S. application screens or domain data.
+Sigue también [GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md). Verifica rama, HEAD y working tree; conserva pruebas y evidencias válidas; no confundas jobs omitidos con aprobados.
 
-Also follow [GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md). Verify the current branch, HEAD and working tree before editing. Preserve valid existing tests and baselines. Do not modify \`main\`, merge, create a PR, deploy or write to remote Supabase without separate explicit authorization.
+PPS_SYSTEM_REPLICATION_PROMPT.md es únicamente una referencia futura. No extraigas, empaquetes ni repliques el sistema en otro repositorio durante la tarea actual.
+
+No modifiques main, no hagas merge, no crees PR, no despliegues ni escribas en Supabase remoto sin autorización independiente y explícita.
