@@ -1198,6 +1198,27 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     if (error) notify("error", error.message);
     else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
   };
+  const deleteProposalImage = async (proposal) => {
+    const canDeleteOwn = proposal.created_by === authUser.id && hasPermission("proposals:images:delete:own");
+    if ((!canDeleteOwn && !hasPermission("proposals:images:delete:any")) || !proposal.image_url) return;
+    if (!window.confirm("¿Retirar la imagen de «" + proposal.title + "»? La propuesta y sus votos se conservarán.")) return;
+    setBusy(true);
+    const { data: oldImageUrl, error } = await supabase.rpc("delete_proposal_image", { p_proposal_id: proposal.id });
+    if (error) {
+      setBusy(false);
+      notify("error", error.message || "No se pudo retirar la imagen.");
+      return;
+    }
+    const path = proposalImageStoragePath(oldImageUrl || proposal.image_url);
+    if (path) {
+      const { error: removeError } = await supabase.storage.from("proposal-images").remove([path]);
+      if (removeError) notify("error", "La referencia se retiró, pero quedó un archivo sin borrar: " + removeError.message);
+    }
+    setBusy(false);
+    notify("success", "Imagen retirada. La propuesta y sus votos se conservaron.");
+    refreshAll(true);
+  };
+
   const deleteProposal = async (proposal) => {
     if (!hasPermission("proposals:delete:any")) return;
     if (!window.confirm("¿Eliminar definitivamente la propuesta «" + proposal.title + "»? Supabase solo permitirá continuar si no existe ningún voto registrado.")) return;
@@ -1372,7 +1393,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
         <div className="pps-quick-actions">
           <button type="button" onClick={() => changeTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
-          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos y resultados <Glyph name="arrow" size={14}/></button>}
+          {canViewVotes && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos y resultados <Glyph name="arrow" size={14}/></button>}
           <button type="button" onClick={() => changeTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
           {canInvite && <button type="button" onClick={() => changeTab("team")}><Glyph name="shield"/> Administradores <Glyph name="arrow" size={14}/></button>}
         </div>
@@ -1484,7 +1505,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
             <span>Página {participantPage} de {Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}</span>
             <button type="button" className="pps-secondary-button" onClick={() => setParticipantPage((page) => page + 1)} disabled={participantLoading || participantPage >= Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}>Siguiente</button>
           </div>
-          <span className="pps-directory-help">{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span>
+          <span className="pps-directory-help">{"Puedes ejecutar las acciones del directorio que Owner haya habilitado para tu cuenta."}</span>
         </div>
       </section>}
     </>
@@ -1492,7 +1513,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const renderProposals = () => (
     <>
-      <section className="pps-panel">
+      {hasPermission("proposals:create") && <section className="pps-panel">
         <div className="pps-panel-heading">
           <div>
             <span className="pps-overline">NUEVA PROPUESTA</span>
@@ -1553,11 +1574,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
             </article>
           )}
         </form>
-      </section>
+      </section>}
 
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap">
-          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Revisa los borradores enviados, decide y abre las propuestas aprobadas." : "Gestiona tus borradores y envíalos al Owner para revisión. No se publican automáticamente."}</p></div>
+          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>"Consulta y gestiona las propuestas según los permisos habilitados para tu cuenta. No existe un paso obligatorio de aprobación del Owner."</p></div>
           <div className="pps-toolbar-actions">
             {hasPermission("proposals:export") && <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>}
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
@@ -1580,8 +1601,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                 <div className="pps-proposal-row-main">
                   <div className="pps-proposal-row-heading">
                     <span className={"pps-status " + (proposalHasExpired(proposal) ? "is-muted" : proposal.status === "open" ? "is-active" : proposal.status === "closed" || proposal.status === "rejected" ? "is-muted" : proposal.status === "pending_review" ? "is-pending" : proposal.status === "approved" ? "is-active" : "is-draft")}><i/>{proposalHasExpired(proposal) ? "Vencida · pendiente de cierre" : ({
-                      draft: "Borrador", pending_review: "En revisión", changes_requested: "Devuelta para cambios",
-                      approved: "Aprobada", rejected: "Rechazada", open: "Abierta / Publicada", closed: "Cerrada",
+                      draft: "Borrador", pending_review: "Lista para habilitar (estado anterior)", changes_requested: "Necesita ajustes (estado anterior)",
+                      approved: "Habilitada (estado anterior)", rejected: "Rechazada (estado anterior)", open: "Abierta / Publicada", closed: "Cerrada",
                     })[proposal.status] || "Estado desconocido"}</span>
                     <span className={`pps-category-badge is-${proposal.category || "libre"}`}>{categoryLabel}</span>
                     {proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}
@@ -1591,8 +1612,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                   {proposal.description && <p>{proposal.description}</p>}
                   {proposal.review_note && <p className="pps-proposal-review-note"><strong>Nota de revisión:</strong> {proposal.review_note}</p>}
                   {proposal.status === "draft" && <p className="pps-proposal-status-help">Borrador privado. Todavía no está publicado ni visible para estudiantes.</p>}
-                  {proposal.status === "pending_review" && <p className="pps-proposal-status-help">En revisión del Owner. Enviar no publica la propuesta.</p>}
-                  {proposal.status === "approved" && <p className="pps-proposal-status-help">Aprobada por Owner; falta abrir la votación para hacerla visible.</p>}
+                  {proposal.status === "pending_review" && <p className="pps-proposal-status-help">Estado heredado del flujo anterior. Ya no se requiere aprobación del Owner para habilitar esta propuesta.</p>}
+                  {proposal.status === "approved" && <p className="pps-proposal-status-help">Estado heredado. La propuesta está habilitada; la votación se hace visible cuando se abre.</p>}
                   {proposalHasExpired(proposal) && <p className="pps-proposal-status-help">El plazo de votación terminó. No se admiten nuevos votos; Owner debe cerrar el proceso para finalizar su estado.</p>}
                   <div className="pps-proposal-meta">
                     <span><Glyph name="vote" size={13}/>{moneylessNumber(proposalVotes)} votos en esta propuesta</span>
@@ -1612,7 +1633,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                   {hasPermission("proposals:open") && proposal.status !== "open" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>{proposal.status === "closed" ? "Reabrir votación" : "Abrir votación"}</button>}
                   {hasPermission("proposals:close") && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
                   {hasPermission("proposals:publish") && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
-                  {hasPermission("proposals:delete:any") && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
+                  {(hasPermission("proposals:images:delete:any") || (hasPermission("proposals:images:delete:own") && proposal.created_by === authUser.id)) && proposal.image_url && <button type="button" className="pps-secondary-button" onClick={() => deleteProposalImage(proposal)} disabled={busy}>Retirar imagen</button>}
+                  {hasPermission("proposals:delete:any") && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
                   {!hasPermission("proposals:read:any") && proposal.created_by !== authUser.id && !proposal.results_published && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> Solo consulta</span>}
                 </div>
               </article>
