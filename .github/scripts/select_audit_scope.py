@@ -89,7 +89,10 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             ".github/scripts/chromium-runtime-identity.mjs",
             ".github/scripts/test-chromium-runtime-identity.mjs",
         }:
-            selected.update({"security-contracts", "app-quality", "skills-probes"})
+            # The baseline indexer imports this parser and its tests live in skills-integrity.
+            selected.update({"security-contracts", "skills-integrity", "app-quality", "skills-probes"})
+        elif "static-skill-probe-contract" in path:
+            selected.add("skills-integrity")
         elif path == ".github/scripts/verify-playwright-browser.mjs":
             selected.update({"app-quality", "graph-explorer", "skills-probes"})
         elif path.startswith(".github/scripts/"):

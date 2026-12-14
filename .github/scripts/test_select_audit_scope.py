@@ -102,6 +102,8 @@ class SelectAuditScopeTests(unittest.TestCase):
             ".github/scripts/persist-visual-baseline-index.mjs",
             ".github/scripts/test-persist-visual-baseline-index.mjs",
             ".github/scripts/test-generate-modular-review-packet.mjs",
+            ".github/scripts/static-skill-probe-contract.mjs",
+            ".github/scripts/test-static-skill-probe-contract.mjs",
         ):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), {"skills-integrity"})
@@ -120,7 +122,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(
                     scope_for_paths([path]),
-                    {"security-contracts", "app-quality", "skills-probes"},
+                    {"security-contracts", "skills-integrity", "app-quality", "skills-probes"},
                 )
 
     def test_playwright_browser_verifier_selects_all_browser_consumers_and_prerequisite(self):
