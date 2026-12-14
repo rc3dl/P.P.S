@@ -255,6 +255,8 @@ jobs:
         run: node --test .github/scripts/test-plan-task-skills.mjs
       - name: Test language-aware visual finding classification
         run: node --test .github/scripts/test-visual-findings.mjs
+      - name: Test dependency-aware audit selector
+        run: python .github/scripts/test_select_audit_scope.py
       - name: Install fourteen pinned upstream Skills into runner temp
         run: |
           set -euo pipefail
