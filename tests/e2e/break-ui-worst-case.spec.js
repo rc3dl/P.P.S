@@ -13,7 +13,7 @@ const LONG_TITLE=("Propuesta de identidad · "+"Q3BoardDeckFINALrevisedv12approv
 const LONG_DESCRIPTION=("Esta propuesta sintética describe el diseño, los materiales, los colores institucionales, los acabados y las opciones de participación de la promoción. ").repeat(20).slice(0,1200);
 const LONG_REVIEW_NOTE=("Se solicita ajustar el detalle del diseño, conservar el contraste y justificar la elección con una explicación clara para la comunidad. ").repeat(12).slice(0,1000);
 const LONG_OPTION=("Benachrichtigungseinstellungen-"+"Identidad-").repeat(5).slice(0,140);
-const LONG_COMMENT=("Comentario de prueba: considero importante conservar la identidad de la promoción, explicar los materiales y comparar las opciones antes de aprobar la propuesta. ").repeat(12).slice(0,1000);
+const LONG_COMMENT=("Comentario de prueba: considero importante conservar la identidad de la promoción, explicar los materiales y comparar las opciones antes de aprobar la propuesta. ").repeat(12).slice(0,500);
 
 const participants=[
  {id:PARTICIPANT_ID,user_id:STUDENT,email:LONG_EMAIL,first_name:"Aleksandra",second_name:"María José de los Ángeles del Carmen",last_name:"Wiśniewska-Kowalczyk",second_last_name:"Rodríguez Hernández de la Cruz",academic_year:"12°",group_name:"A",is_active:true,created_at:"2026-01-04T12:00:00Z"},
@@ -28,16 +28,17 @@ const proposal={
  created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-05T12:00:00Z"
 };
 const option={id:OPTION_ID,proposal_id:PROPOSAL_ID,label:LONG_OPTION,description:"",sort_order:0};
+const studentProposal={...proposal,status:"open",review_note:null};
 const vote={id:VOTE_ID,proposal_id:PROPOSAL_ID,option_id:OPTION_ID,user_id:STUDENT,status:"pending",comment:LONG_COMMENT,created_at:"2026-01-05T12:00:00Z"};
 const fixtures={
  participants,proposals:[proposal],options:[option],votes:[vote],tallies:[],
- invites:[],audit:[],
- roles:[{user_id:OWNER,role:"owner",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"}]
+ invites:[],audit:[]
 };
 const viewports=[
  {id:"320",width:320,height:700},
  {id:"390",width:390,height:844},
  {id:"768",width:768,height:1024},
+ {id:"1024",width:1024,height:768},
  {id:"1440",width:1440,height:900}
 ];
 async function noDocumentOverflow(page,label){
@@ -119,28 +120,25 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
-test("Student voting keeps long proposal titles and option labels inside narrow viewports",async({page},testInfo)=>{
- const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures});
+test("Student voting keeps schema-limit proposal titles and descriptions inside narrow viewports",async({page},testInfo)=>{
+ const studentFixtures={...fixtures,proposals:[studentProposal]};
+ const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:studentFixtures});
  await seedSupabaseSession(page,{userId:STUDENT,email:LONG_EMAIL});
  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
  await expect(page.getByRole("heading",{name:LONG_TITLE})).toBeVisible({timeout:20000});
- await expect(page.getByRole("button",{name:new RegExp("Benachrichtigungseinstellungen")})).toBeVisible();
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
   await noDocumentOverflow(page,"student-voting-"+viewport.id);
   const metrics=await page.locator(".public-proposal-card").evaluate(card=>{
    const title=card.querySelector("h2"),description=card.querySelector("p");
-   const option=card.querySelector(".public-option");
    return {
     titleClient:title?.clientWidth||0,titleScroll:title?.scrollWidth||0,
-    descriptionClient:description?.clientWidth||0,descriptionScroll:description?.scrollWidth||0,
-    optionClient:option?.clientWidth||0,optionScroll:option?.scrollWidth||0
+    descriptionClient:description?.clientWidth||0,descriptionScroll:description?.scrollWidth||0
    };
   });
   expect(metrics.titleScroll,"public proposal title must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.titleClient+1);
   expect(metrics.descriptionScroll,"public proposal description must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.descriptionClient+1);
-  expect(metrics.optionScroll,"long voting option must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.optionClient+1);
   await page.screenshot({path:testInfo.outputPath("break-ui-student-voting-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);

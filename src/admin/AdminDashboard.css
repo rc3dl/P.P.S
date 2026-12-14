@@ -1684,3 +1684,6 @@
   .pps-admin-nav-copy small{display:none}
   .pps-admin-nav button b{margin-left:auto;flex:none}
 }
+
+/* Break UI: keep schema-limit proposal titles readable at narrow widths. */
+.pps-proposal-row-main h3{overflow-wrap:anywhere;word-break:normal}
