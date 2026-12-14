@@ -77,11 +77,39 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
   await noDocumentOverflow(page,"participants-"+viewport.id);
-  const expectedFilterWidth=viewport.width<=430?viewport.width-36:viewport.width>=1200?130:120;
-  const gradeFilterWidth=await page.getByLabel("Filtrar participantes por grado").evaluate(node=>node.getBoundingClientRect().width);
-  const groupFilterWidth=await page.getByLabel("Filtrar participantes por grupo").evaluate(node=>node.getBoundingClientRect().width);
-  expect(gradeFilterWidth,"grade filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
-  expect(groupFilterWidth,"group filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
+  const measureSelectedFilter = async (label) => page.getByLabel(label).evaluate(node => {
+   const styles = window.getComputedStyle(node);
+   const context = document.createElement("canvas").getContext("2d");
+   const selectedLabel = node.selectedOptions[0]?.textContent?.trim() || "";
+   if (!context) return { width: 0, containerWidth: 0, selectedLabel, selectedLabelWidth: Infinity, availableTextWidth: 0 };
+   context.font = `${styles.fontWeight} ${styles.fontSize} ${styles.fontFamily}`;
+   const selectedLabelWidth = context.measureText(selectedLabel).width;
+   const horizontalPadding = Number.parseFloat(styles.paddingLeft) + Number.parseFloat(styles.paddingRight);
+   const nativeArrowAllowance = 24;
+   return {
+    width: node.getBoundingClientRect().width,
+    containerWidth: node.closest(".pps-participant-directory-tools")?.clientWidth ?? 0,
+    selectedLabel,
+    selectedLabelWidth,
+    availableTextWidth: node.clientWidth - horizontalPadding - nativeArrowAllowance
+   };
+  });
+  const [gradeFilter, groupFilter] = await Promise.all([
+   measureSelectedFilter("Filtrar participantes por grado"),
+   measureSelectedFilter("Filtrar participantes por grupo")
+  ]);
+  for (const filter of [gradeFilter, groupFilter]) {
+   if (viewport.width <= 430) {
+    expect(filter.width, "directory filter must fill its real mobile container at " + viewport.id).toBeGreaterThanOrEqual(filter.containerWidth - 1);
+   } else {
+    const expectedFilterWidth = viewport.width >= 1200 ? 130 : 120;
+    expect(filter.width, "directory filter must retain its minimum control width at " + viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
+   }
+   expect(
+    filter.selectedLabelWidth,
+    "selected filter label \"" + filter.selectedLabel + "\" must fit inside its control at " + viewport.id
+   ).toBeLessThanOrEqual(filter.availableTextWidth);
+  }
   const metrics=await page.locator(".pps-person-cell").evaluate(cell=>{
    const name=cell.querySelector("strong"),email=cell.querySelector("small");
    return {
