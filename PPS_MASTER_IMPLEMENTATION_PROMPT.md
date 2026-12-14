@@ -161,7 +161,7 @@ El manifiesto actual .github/skills/manifest.json contiene 14 entradas:
 - fix-layout-shift;
 - mobile-native.
 
-De estas, siete pertenecen a la colección de Emil. El propietario quiere incorporar y verificar las otras catorce Skills para disponer de las 21 de interfaz. No elimines las siete Skills adicionales que P.P.S. ya utiliza si siguen siendo compatibles y aportan valor.
+De estas, siete pertenecen a la colección de Emil. El propietario quiere incorporar y verificar las otras catorce Skills para disponer de las 21 de interfaz. En la revisión upstream de referencia consultada, emilkowalski/skills estaba en 8660acef2380863cd8a6f40febd208e4f396d0d2, declara licencia MIT y contiene además write-swift (no perteneciente al conjunto web). Comprueba si el upstream avanzó antes de implementarlo; conserva este SHA como snapshot de comparación, no como versión flotante. No elimines las siete Skills adicionales que P.P.S. ya utiliza si siguen siendo compatibles y aportan valor.
 
 El manifiesto tiene skillCount=14 y la CI describe la instalación como catorce Skills. Hay conteos y contratos que deben derivarse del manifiesto; una ampliación no está completa hasta corregir todos los conteos, probes, reportes y validaciones que dependen de ese número.
 
@@ -823,27 +823,93 @@ El manifiesto final debe reflejar todas las Skills activas, no duplicar IDs, dec
 - Mantén una relación uno-a-uno entre manifiesto y routing cuando la Skill esté activa. Si una Skill se retira, documenta razón, dependencia y transición.
 - No selecciones las 21 para cualquier tarea. El catálogo completo está disponible, pero la selección es contextual.
 
-## 4.6. Matriz de uso y conflictos entre Skills
+## 4.6. Matriz de uso, compatibilidad y conflictos entre Skills
 
-Implementa una matriz de responsabilidad que evite ejecutar Skill incompatible, duplicada o redundante.
+Esta matriz complementa las cuatro recetas de 4.3. No las sustituye ni permite reordenarlas. La receta decide el orden; esta matriz decide qué pasos aplican, cuáles están bloqueados y qué combinaciones no deben mezclarse.
 
-| Situación | Secuencia recomendada | Restricción |
-|---|---|---|
-| Página o producto nuevo | Ask Emil → Prototype si hace falta → Pick UI Library si se necesita → Emil Design Eng → construcción → Break UI → Review | Prototype no modifica producción durante exploración. |
-| Una animación concreta | Animation Vocabulary si falta lenguaje → Animate → pruebas de interrupción si aplica → Review | No invocar Choreograph para una transición aislada. |
-| Secuencia de varios elementos | Choreograph → Animate si hace falta detalle → Review | No duplicar secuencias independientes. |
-| Drag/swipe/sheet | Gestures → Apple Design como referencia → Interrupt UI → Review → Mobile Native | La prueba de emulación no sustituye el dispositivo real. |
-| Auditoría de movimiento global | Improve Animations → informe/planes → selección → implementación → Performance → Interrupt → Review | Improve Animations no edita código fuente. |
-| Movimiento innecesario | Remove Animations → pruebas de primera pintura y funcionalidad | Solo resta. No combinar en la misma modificación con “añadir animaciones”. |
-| Movimiento que falta | Find Animation Opportunities → decisión del propietario/producto → Animate/Choreograph → Review | No implementar todas las sugerencias automáticamente. |
-| UI se rompe con datos | Break UI → fixture plausible → captura → informe → corrección autorizada → repetir | No inventar valores imposibles ni editar CSS para crear el fallo. |
-| Layout cambia al cargar | Fix Layout Shift → grabación/métrica → causa → arreglo → antes/después | No declarar solución por una única captura final. |
-| Problema de frame rate | Animation Performance → medición/trace → causa → corrección | No añadir `will-change` sin diagnóstico. |
-| Toast con Sonner | Ask Sonner | No añadir Sonner si el proyecto ya usa otro sistema sin razón válida. |
-| Proyecto Expo | Animate Expo | No usar para el React web de P.P.S. |
-| Aprendizaje de correcciones | Learn Taste → proponer reglas → aprobación → escribir | Nunca inventar gustos ni guardar reglas no aprobadas. |
+| Capacidad | Modo | Cuándo se activa | Qué produce | Restricción |
+|---|---|---|---|---|
+| animation-vocabulary | Interpretación | Petición de movimiento imprecisa | Vocabulario/brief de motion | No ejecuta ni modifica código |
+| ask-emil | Asesor de routing | Clasificación ambigua o selección compleja | Recomendación de Skill/workflow | El router P.P.S. valida disponibilidad, versión y permisos |
+| pick-ui-library | Decisión de dependencia | Se necesita una primitiva que no existe | Comparación y recomendación | Inspecciona package.json/lock; no instala por defecto |
+| prototype | Exploración aislada | Dirección visual no resuelta | Variantes comparables | No promociona a producción automáticamente |
+| emil-design-eng | Diseño/ingeniería de interacción | Construcción o revisión de experiencia | Diagnóstico y decisiones de craft | No es una orden de rediseño global |
+| animate | Implementación | Existe un cambio de motion aprobado | Código/animación concreta | No se invoca para añadir motion innecesario |
+| choreograph | Composición | Varios elementos participan en una secuencia | Orquestación temporal | No usar en una transición simple |
+| apple-design | Referencia de principios | Decisión de interacción/materiales pertinente | Criterios aplicables | No implica copiar UI Apple ni cambiar identidad visual |
+| gestures | Implementación táctil | Drag/swipe/sheet u otro gesto justificado | Gesto funcional y accesible | No sustituye controles de teclado ni scroll normal |
+| mobile-native | Auditoría/adaptación móvil | Superficie web en teléfono | Correcciones y checklist móvil | Hardware real requerido se declara aparte |
+| animate-expo | Implementación móvil nativa | React Native/Expo | Motion/gesture específico de Expo | NOT_APPLICABLE a React/Vite web de P.P.S. |
+| ask-sonner | Guía de librería | Sonner está instalado o decidido | Recetas/configuración Sonner | No instala Sonner para justificar su uso |
+| break-ui | Stress visual | Componente/página en construcción o polish | Findings y fixtures extremos | Datos plausibles según esquema |
+| fix-layout-shift | Medición/corrección | Existe shift al cargar/interactuar | Métricas y causa/solución | Requiere evidencia before/after |
+| interrupt-ui | Verificación | Animación reversible/interrumpible | Hallazgos de interrupción | No equivale a revisar rendimiento |
+| improve-animations | Auditoría read-only | Evaluación del motion existente | Inventario y planes | No modifica source code |
+| find-animation-opportunities | Propuesta read-only | Se busca motion que aporte valor | Oportunidades y no-animar | No implementa sugerencias |
+| remove-animations | Operación sustractiva | Exceso de motion confirmado/pedido | Motion retirado | No añade ni retunea motion |
+| animation-performance | Medición | Motion relevante implementado | Métricas/perfil | No atribuye long tasks globales a un componente |
+| review-animations | Gate de calidad | Tras cambios de motion | Aprobar/bloquear | Si bloquea, hay que corregir y repetir |
+| learn-taste | Memoria aprobada | Al cierre de sesión con correcciones explícitas | Reglas aprobadas | No guarda inferencias sin aprobación |
+| frontend-design | Diseño UI | Construcción de interfaz | Estructura/estilo | Coordinar con emil-design-eng; evitar doble rediseño |
+| webapp-testing | Pruebas navegador | Flujos web y E2E | Tests/trace/capturas | Reutilizar fixtures/playwright |
+| web-design-guidelines | Accesibilidad/estándares | Evaluación semántica y accesible | Findings verificables | No reemplaza revisión perceptual |
+| vercel-react-best-practices | Ingeniería React | Código React/performance | Recomendaciones y cambios | Inspeccionar stack real |
+| design-taste-frontend | Consistencia/copy/layout | Auditoría de estilo | Reportes raw | No forzar markup plantilla incompatible |
+| ui-ux-pro-max | Investigación de patrones | Decisiones UX y design system | Referencias/criterios | No copiar patrones fuera del contexto |
+| impeccable | Craft/critique | Refinamiento de calidad | Findings y herramientas | Respetar idioma y stack del producto |
 
-La IA debe leer el `SKILL.md` y los recursos requeridos de la Skill elegida antes de aplicar su procedimiento. `ask-emil` es orientación; no reemplaza la lectura del Skill de destino.
+### Conflictos que deben bloquearse o resolverse
+
+1. remove-animations y animate:
+   - No ejecutar ambos como modificaciones simultáneas sobre el mismo alcance.
+   - remove-animations solo resta.
+   - animate solo añade/corrige motion aprobado.
+   - Si una receta los contiene en fases separadas, conserva el orden y usa el resultado previo como input.
+
+2. improve-animations y find-animation-opportunities:
+   - Ambas producen análisis/propuestas.
+   - No deben modificar archivos de aplicación.
+   - El agente debe convertir sus hallazgos en una lista priorizada y pedir/usar autorización aplicable antes de implementar.
+
+3. animate y review-animations:
+   - review es gate posterior.
+   - Un cambio posterior invalida el review anterior del mismo movimiento.
+
+4. prototype y producción:
+   - Prototype usa superficie aislada.
+   - Solo una variante seleccionada se integra.
+   - La integración debe pasar tests como cualquier cambio real.
+
+5. pick-ui-library y dependencias:
+   - No instalar paquetes por conveniencia.
+   - No elegir una librería incompatible con React 19/Vite 7 o que duplique capacidades existentes.
+   - Si ninguna aporta valor suficiente, no añadir dependencia.
+
+6. mobile-native, gestures y animate-expo:
+   - mobile-native evalúa web móvil;
+   - gestures se activa por interacción gestual real;
+   - animate-expo solo para Expo/React Native.
+   - No mezclar APIs de Expo en la app web de P.P.S.
+
+7. ask-sonner:
+   - Condicionado a la presencia/decisión de Sonner.
+   - No introducir la dependencia únicamente para activar la Skill.
+
+8. learn-taste:
+   - No tiene permiso implícito para convertir una inferencia en preferencia.
+   - Requiere aprobación antes de persistir reglas.
+
+9. Skills de diseño superpuestas:
+   - frontend-design, emil-design-eng, impeccable, design-taste-frontend y ui-ux-pro-max pueden solaparse.
+   - El router debe asignar un objetivo distinto a cada una y evitar pedir cinco rediseños equivalentes.
+   - Conserva sus reportes originales y consolida un único conjunto de findings deduplicados.
+
+10. Pruebas y visual:
+   - webapp-testing/Playwright ejecutan flujos y capturas;
+   - la inspección perceptual analiza imágenes;
+   - web-design-guidelines evalúa reglas/accesibilidad;
+   - ninguno sustituye a los otros.
+
 
 ## 4.7. Otras Skills y flujo de análisis
 
@@ -1986,39 +2052,6 @@ Mantén un estado visible por unidad: EXECUTED_PASS, EXECUTED_FAIL, REUSED_VALID
 
 No mezcles resultado de ejecución actual con un baseline reutilizado. No llames PASS a REUSED_VALID sin informar la procedencia que lo sustenta.
 
-## 9.6. Reglas específicas del sistema CI actual
-
-- audit-scope clasifica rutas y emite selección y plan de recursos.
-- security-contracts ejecuta contratos estáticos y PostgreSQL efímero/local dentro del runner.
-- skills-integrity instala y verifica Skills fijadas, tests del router, probes estáticas y bundle con procedencia.
-- app-quality ejecuta pruebas unitarias, build y E2E. Actualmente esas unidades lógicas comparten un job físico; mide before splitting.
-- skills-probes consume el dist exacto aprobado por app-quality y el bundle exacto de skills-integrity; no debe ejecutarse sobre otro build ni sobre la web publicada.
-- kge-core genera y compara snapshots del grafo y ejecuta su suite.
-- graph-explorer valida viewer/build/server/engine/E2E.
-- finalize-review recopila resultados y artifacts de los intentos correctos.
-- candidate-validation solo corresponde a su condición full/main y no se convierte en aprobación de branch feature.
-- audit-workflow-lint es separado y se debe ejecutar/verificar cuando se modifican workflows/actions.
-- deploy.yml permanece separado: no se ejecuta por una auditoría ni por completar este prompt.
-
-Las unidades lógicas del resource-catalog no son sinónimos de jobs físicos. Mantén explícitos el overfetch y las dependencias.
-
-### Alineación de selección y ejecución
-
-Comprueba que:
-- selector de paths;
-- alias;
-- cierre de dependencias;
-- resource planner;
-- conditions de los jobs;
-- jobs realmente ejecutados;
-- reporte final;
-coinciden.
-
-Si una unidad fue seleccionada y su job no se ejecutó, falla la reconciliación. Si un job corrió sin estar en el plan, explica si fue always-required, dependencia, preparación, telemetría o error de selección.
-
-Los cambios a workflows, composite actions, contrato de artifacts/provenance, selector, resource planner o finalizer deben invalidar una auditoría completa de la cadena de confianza.
-
-
 # 9. Integración con GitHub Actions, recursos y Knowledge Graph
 
 ## 9.1. Selector y resolvedor
@@ -2116,6 +2149,38 @@ No ejecutes ese workflow, no apruebes un Environment y no cambies Pages.
 ---
 
 
+## 9.6. Reglas específicas del sistema CI actual
+
+- audit-scope clasifica rutas y emite selección y plan de recursos.
+- security-contracts ejecuta contratos estáticos y PostgreSQL efímero/local dentro del runner.
+- skills-integrity instala y verifica Skills fijadas, tests del router, probes estáticas y bundle con procedencia.
+- app-quality ejecuta pruebas unitarias, build y E2E. Actualmente esas unidades lógicas comparten un job físico; mide before splitting.
+- skills-probes consume el dist exacto aprobado por app-quality y el bundle exacto de skills-integrity; no debe ejecutarse sobre otro build ni sobre la web publicada.
+- kge-core genera y compara snapshots del grafo y ejecuta su suite.
+- graph-explorer valida viewer/build/server/engine/E2E.
+- finalize-review recopila resultados y artifacts de los intentos correctos.
+- candidate-validation solo corresponde a su condición full/main y no se convierte en aprobación de branch feature.
+- audit-workflow-lint es separado y se debe ejecutar/verificar cuando se modifican workflows/actions.
+- deploy.yml permanece separado: no se ejecuta por una auditoría ni por completar este prompt.
+
+Las unidades lógicas del resource-catalog no son sinónimos de jobs físicos. Mantén explícitos el overfetch y las dependencias.
+
+### Alineación de selección y ejecución
+
+Comprueba que:
+- selector de paths;
+- alias;
+- cierre de dependencias;
+- resource planner;
+- conditions de los jobs;
+- jobs realmente ejecutados;
+- reporte final;
+coinciden.
+
+Si una unidad fue seleccionada y su job no se ejecutó, falla la reconciliación. Si un job corrió sin estar en el plan, explica si fue always-required, dependencia, preparación, telemetría o error de selección.
+
+Los cambios a workflows, composite actions, contrato de artifacts/provenance, selector, resource planner o finalizer deben invalidar una auditoría completa de la cadena de confianza.
+
 ## 9.7. Knowledge Graph como mapa verificable del sistema
 
 Amplía el KGE existente, no construyas otro:
@@ -2153,6 +2218,8 @@ Usa el catálogo actual y amplíalo de forma medida:
 
 La mejora de coste se demuestra con mediciones antes/después. Reducir jobs o pruebas sin demostrar cobertura equivalente no es optimización.
 
+# 10. Plan de implementación obligatorio
+
 ## 10.0. Orden obligatorio de implementación para la IA ejecutora
 
 Usa este orden, con dependencias explícitas. No intentes hacer todo en una modificación masiva.
@@ -2188,9 +2255,6 @@ Una fase solo se cierra si:
 - el siguiente agente puede reanudarla.
 
 El agente no puede convertir un plan o una documentación en una fase implementada.
-
-
-# 10. Plan de implementación obligatorio
 
 Implementa este trabajo por fases. Cada fase debe tener alcance, dependencias, entregables y pruebas. No sigas si la fase actual tiene un fallo real sin resolver.
 
@@ -2537,6 +2601,36 @@ La IA nunca debe decir que seguirá trabajando en segundo plano. Cada sesión de
 ---
 
 
+# 15. Definición de terminado
+
+La implementación está completa únicamente cuando:
+
+- el catálogo de herramientas y Skills está verificado y combinado correctamente;
+- el router genera un plan preciso y económico;
+- la aplicación puede auditarse visualmente en todas sus rutas, páginas, roles y estados de su alcance;
+- las capturas corresponden al build exacto;
+- el agente inspecciona y explica las capturas, no solo las métricas;
+- los hallazgos tienen clasificación y evidencia;
+- los defectos corregidos vuelven a probarse;
+- las baselines limpias persisten y se reutilizan sin repetir análisis;
+- la invalidación por cambios funciona;
+- las auditorías integrales pueden forzarse cuando el propietario las solicite;
+- animaciones, accesibilidad, móvil y rendimiento tienen procedimientos separados y complementarios;
+- los workflows, planificadores y evidencias coinciden;
+- el punto de entrada lleva a cualquier IA a este documento;
+- las pruebas relevantes pasan en el SHA final de la rama;
+- el informe final es reproducible y honesto.
+
+**No confundas “workflow success” con “producto terminado”.** El sistema debe demostrar su comportamiento y su cobertura.
+
+## Instrucción final a la IA
+
+Empieza por el preflight completo de la sección 2. Continúa por las fases en orden de dependencia. Aprovecha el código, las Skills, los flujos y las pruebas existentes; amplía lo que falta y corrige lo que esté desalineado. La auditoría visual integral y su memoria persistente son la prioridad principal. Mantén el sistema eficiente, independiente de un único modelo y útil con capacidades gratuitas cuando sea posible.
+
+Trabaja en `feat/full-skill-utilization`, haz commits atómicos, valida cada cambio y termina con una auditoría del SHA final. **No toques main, no hagas merge, no crees PR y no publiques.**
+
+---
+
 # 16. Límite de trabajo futuro: replicación en otros repositorios
 
 La posibilidad de exportar P.P.S. y reproducir su sistema en otros proyectos queda reconocida como objetivo futuro. Para preservar esa posibilidad:
@@ -2571,32 +2665,3 @@ La IA debe trabajar en el sistema real de P.P.S. y cumplir la visión descrita p
 No reinventes componentes que ya existen. No ejecutes todas las Skills en toda tarea. No omitas pasos por ahorrar. No fuerces las herramientas a una aplicación que no coincide con sus contratos. No cambies el producto sin un hallazgo y una prueba. No declares éxito hasta demostrarlo.
 
 ---
-
-
-# 15. Definición de terminado
-
-La implementación está completa únicamente cuando:
-
-- el catálogo de herramientas y Skills está verificado y combinado correctamente;
-- el router genera un plan preciso y económico;
-- la aplicación puede auditarse visualmente en todas sus rutas, páginas, roles y estados de su alcance;
-- las capturas corresponden al build exacto;
-- el agente inspecciona y explica las capturas, no solo las métricas;
-- los hallazgos tienen clasificación y evidencia;
-- los defectos corregidos vuelven a probarse;
-- las baselines limpias persisten y se reutilizan sin repetir análisis;
-- la invalidación por cambios funciona;
-- las auditorías integrales pueden forzarse cuando el propietario las solicite;
-- animaciones, accesibilidad, móvil y rendimiento tienen procedimientos separados y complementarios;
-- los workflows, planificadores y evidencias coinciden;
-- el punto de entrada lleva a cualquier IA a este documento;
-- las pruebas relevantes pasan en el SHA final de la rama;
-- el informe final es reproducible y honesto.
-
-**No confundas “workflow success” con “producto terminado”.** El sistema debe demostrar su comportamiento y su cobertura.
-
-## Instrucción final a la IA
-
-Empieza por el preflight completo de la sección 2. Continúa por las fases en orden de dependencia. Aprovecha el código, las Skills, los flujos y las pruebas existentes; amplía lo que falta y corrige lo que esté desalineado. La auditoría visual integral y su memoria persistente son la prioridad principal. Mantén el sistema eficiente, independiente de un único modelo y útil con capacidades gratuitas cuando sea posible.
-
-Trabaja en `feat/full-skill-utilization`, haz commits atómicos, valida cada cambio y termina con una auditoría del SHA final. **No toques main, no hagas merge, no crees PR y no publiques.**
