@@ -274,6 +274,7 @@ class ModularEvidenceIndexTests(unittest.TestCase):
             "candidate_artifact_digest":candidate_artifact["digest"],"candidate_eligible":True
         }
         run={"id":7,"head_sha":"a"*40,"run_number":44,"run_attempt":2,
+             "path":".github/workflows/skills-audit.yml",
              "head_branch":"main","event":"push","repository":{"full_name":"rc3dl/P.P.S"}}
         return index,run,artifacts,api_records
 
