@@ -31,7 +31,6 @@ test("React task selects React best practices and emits resource hashes", () => 
   const result = run("Improve React component rendering performance");
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /vercel-react-best-practices/);
-  const report = JSON.parse(result.stdout.split("\\n").find(line => line.startsWith("{")) || "{}");
 });
 test("animation review selects the review and improvement Skills", () => {
   const result = run("Review animation quality and improve motion transitions");
