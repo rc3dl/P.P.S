@@ -27,10 +27,10 @@ as $function$
     'proposals:activate','proposals:open','proposals:close','proposals:delete:any',
     'proposals:publish','proposals:export',
     'proposals:images:upload','proposals:images:delete:own','proposals:images:delete:any',
-    'voting:read','voting:review','voting:delete',
+    'voting:read','voting:review','voting:delete','voting:export',
     'results:read','results:manage','results:export',
     'invites:read','invites:create:admin','invites:create:coowner',
-    'invites:cancel','invites:manage','roles:manage','audit:read'
+    'invites:cancel','invites:manage','roles:manage','audit:read','audit:export'
   ]::text[];
 $function$;
 
@@ -150,7 +150,7 @@ returns void
 language plpgsql security definer
 set search_path=''
 as $function$
-declare v_role public.app_role; v_permissions text[];
+declare v_role public.app_role; v_permissions text[]; v_previous_permissions text[];
 begin
   if auth.uid() is null or not private.has_any_role(array['owner']::public.app_role[]) then
     raise exception 'Only Owner can change staff permissions.';
@@ -159,6 +159,10 @@ begin
   if v_role not in ('coowner'::public.app_role,'admin'::public.app_role) then
     raise exception 'Permissions can only be configured for Admin or Co-owner accounts.';
   end if;
+
+  select enabled_permissions into v_previous_permissions
+  from private.staff_permission_overrides where user_id=p_user_id;
+  if not found then v_previous_permissions:=private.staff_default_permissions(v_role); end if;
 
   select coalesce(array_agg(distinct permission_key),'{}'::text[])
   into v_permissions
@@ -172,6 +176,10 @@ begin
   on conflict(user_id) do update
     set enabled_permissions=excluded.enabled_permissions,
         updated_by=excluded.updated_by,updated_at=now();
+
+  insert into public.admin_audit_log(actor_id,action,table_name,record_id,record_data)
+  values(auth.uid(),'UPDATE','staff_permission_overrides',p_user_id,
+    jsonb_build_object('role',v_role::text,'before',v_previous_permissions,'after',v_permissions));
 end;
 $function$;
 revoke all on function public.owner_set_staff_permissions(uuid,text[]) from public,anon;
@@ -182,7 +190,7 @@ returns void
 language plpgsql security definer
 set search_path=''
 as $function$
-declare v_role public.app_role;
+declare v_role public.app_role; v_previous_permissions text[];
 begin
   if auth.uid() is null or not private.has_any_role(array['owner']::public.app_role[]) then
     raise exception 'Only Owner can reset staff permissions.';
@@ -191,7 +199,12 @@ begin
   if v_role not in ('coowner'::public.app_role,'admin'::public.app_role) then
     raise exception 'Only Admin or Co-owner permissions can be reset.';
   end if;
+  select enabled_permissions into v_previous_permissions from private.staff_permission_overrides where user_id=p_user_id;
   delete from private.staff_permission_overrides where user_id=p_user_id;
+  insert into public.admin_audit_log(actor_id,action,table_name,record_id,record_data)
+  values(auth.uid(),'UPDATE','staff_permission_overrides',p_user_id,
+    jsonb_build_object('role',v_role::text,'before',coalesce(v_previous_permissions,private.staff_default_permissions(v_role)),
+      'after',private.staff_default_permissions(v_role),'reset_to_defaults',true));
 end;
 $function$;
 revoke all on function public.owner_reset_staff_permissions(uuid) from public,anon;
@@ -229,6 +242,32 @@ end;
 $function$;
 revoke all on function public.owner_set_staff_role(uuid,public.app_role) from public,anon;
 grant execute on function public.owner_set_staff_role(uuid,public.app_role) to authenticated;
+
+create or replace function public.owner_list_staff_roles()
+returns jsonb
+language plpgsql stable security definer
+set search_path=''
+as $function$
+declare v_result jsonb;
+begin
+  if auth.uid() is null or not (
+    private.has_any_role(array['owner']::public.app_role[]) or private.has_permission('roles:manage')
+  ) then
+    raise exception 'Insufficient permission to list administrative roles.';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id',ur.user_id,'claimed_by',ur.user_id,'email',u.email,'role',ur.role::text,
+    'assigned_by',ur.assigned_by,'created_at',ur.created_at,'claimed_at',ur.created_at
+  ) order by ur.role::text,u.email),'[]'::jsonb)
+  into v_result
+  from public.user_roles ur
+  join auth.users u on u.id=ur.user_id
+  where ur.role in ('admin'::public.app_role,'coowner'::public.app_role);
+  return v_result;
+end;
+$function$;
+revoke all on function public.owner_list_staff_roles() from public,anon;
+grant execute on function public.owner_list_staff_roles() to authenticated;
 
 -- Account invite claim is valid only while its creator still holds that invitation capability.
 create or replace function private.claim_admin_invite_impl()
@@ -330,13 +369,13 @@ begin
   -- Participant directory and internal aggregate dashboard.
   v_definition:=pg_get_functiondef('public.admin_list_participants(text,text,text,text,text,boolean,integer,integer)'::regprocedure);
   v_old:='not private.has_any_role(array[''owner'',''coowner'',''admin'']::public.app_role[])';
-  v_new:='not private.has_permission(''participants:read'')';
+  v_new:='not (private.has_permission(''participants:read'') or private.has_permission(''participants:update:operational'') or private.has_permission(''participants:update:any'') or private.has_permission(''participants:activate'') or private.has_permission(''participants:delete'') or private.has_permission(''participants:export''))';
   if position(v_old in v_definition)=0 then raise exception 'Could not locate participant-directory guard'; end if;
   execute replace(v_definition,v_old,v_new);
 
   v_definition:=pg_get_functiondef('public.admin_vote_dashboard_summary()'::regprocedure);
   v_old:='not private.has_any_role(array[''owner'']::public.app_role[])';
-  v_new:='not private.has_permission(''results:read'')';
+  v_new:='not (private.has_permission(''results:read'') or private.has_permission(''results:manage'') or private.has_permission(''results:export''))';
   if position(v_old in v_definition)=0 then raise exception 'Could not locate results-summary guard'; end if;
   execute replace(v_definition,v_old,v_new);
 end;
@@ -381,6 +420,40 @@ as $function$ select private.activate_proposal_impl(p_proposal_id); $function$;
 revoke all on function public.activate_proposal(uuid) from public,anon,authenticated;
 grant execute on function public.activate_proposal(uuid) to authenticated;
 
+create or replace function private.proposal_has_votes(p_proposal_id uuid)
+returns boolean
+language sql stable security definer
+set search_path=''
+as $function$
+  select auth.uid() is not null and exists(
+    select 1 from public.votes v where v.proposal_id=p_proposal_id
+  );
+$function$;
+revoke all on function private.proposal_has_votes(uuid) from public,anon;
+grant execute on function private.proposal_has_votes(uuid) to authenticated;
+
+create or replace function public.delete_proposal_without_votes(p_proposal_id uuid)
+returns public.voting_proposals
+language plpgsql security definer
+set search_path=''
+as $function$
+declare v_proposal public.voting_proposals%rowtype;
+begin
+  if auth.uid() is null or not private.has_permission('proposals:delete:any') then
+    raise exception 'Insufficient permission to delete proposals.';
+  end if;
+  select * into v_proposal from public.voting_proposals where id=p_proposal_id for update;
+  if v_proposal.id is null then raise exception 'Proposal not found.'; end if;
+  if private.proposal_has_votes(p_proposal_id) then
+    raise exception 'A proposal with any recorded vote cannot be deleted.';
+  end if;
+  delete from public.voting_proposals where id=p_proposal_id;
+  return v_proposal;
+end;
+$function$;
+revoke all on function public.delete_proposal_without_votes(uuid) from public,anon;
+grant execute on function public.delete_proposal_without_votes(uuid) to authenticated;
+
 create or replace function public.set_proposal_results_published(p_proposal_id uuid,p_published boolean)
 returns public.voting_proposals
 language plpgsql security definer set search_path=''
@@ -403,11 +476,50 @@ $function$;
 revoke all on function public.set_proposal_results_published(uuid,boolean) from public,anon;
 grant execute on function public.set_proposal_results_published(uuid,boolean) to authenticated;
 
+create or replace function public.find_existing_participant_emails(p_emails text[])
+returns text[]
+language plpgsql stable security definer
+set search_path=''
+as $function$
+declare v_existing text[];
+begin
+  if auth.uid() is null or not private.has_permission('participants:import') then
+    raise exception 'Insufficient permission to check participant import rows.';
+  end if;
+  if coalesce(cardinality(p_emails),0)>1000 then
+    raise exception 'A single import check cannot exceed 1000 email addresses.';
+  end if;
+  select coalesce(array_agg(distinct lower(p.email)),'{}'::text[])
+  into v_existing
+  from public.participants p
+  where lower(p.email)=any(
+    select lower(btrim(candidate)) from unnest(coalesce(p_emails,'{}'::text[])) as candidate
+  );
+  return v_existing;
+end;
+$function$;
+revoke all on function public.find_existing_participant_emails(text[]) from public,anon;
+grant execute on function public.find_existing_participant_emails(text[]) to authenticated;
+
 -- Row-level security: delegated reads and destructive writes are checked server-side.
 drop policy if exists "participants visible to staff and themselves" on public.participants;
 create policy "participants visible to permitted staff and themselves"
 on public.participants for select to authenticated
-using (user_id=(select auth.uid()) or private.has_permission('participants:read'));
+using (
+  user_id=(select auth.uid())
+  or private.has_permission('participants:read')
+  or private.has_permission('participants:update:operational')
+  or private.has_permission('participants:update:any')
+  or private.has_permission('participants:activate')
+  or private.has_permission('participants:delete')
+  or private.has_permission('participants:export')
+  or private.has_permission('voting:read')
+  or private.has_permission('voting:review')
+  or private.has_permission('voting:delete')
+  or private.has_permission('voting:export')
+  or private.has_permission('audit:read')
+  or private.has_permission('audit:export')
+);
 
 drop policy if exists "staff can add participants" on public.participants;
 create policy "permitted staff can add participants"
@@ -425,7 +537,7 @@ create policy "permitted staff delete proposals without votes"
 on public.voting_proposals for delete to authenticated
 using (
   private.has_permission('proposals:delete:any')
-  and not exists(select 1 from public.votes v where v.proposal_id=voting_proposals.id)
+  and not private.proposal_has_votes(voting_proposals.id)
 );
 
 drop policy if exists "staff and owner can inspect proposals" on public.voting_proposals;
@@ -433,8 +545,21 @@ create policy "staff can inspect permitted proposals"
 on public.voting_proposals for select to authenticated
 using (
   status in ('open','closed')
-  or (created_by=(select auth.uid()) and private.has_permission('proposals:read:own'))
+  or (created_by=(select auth.uid()) and (
+      private.has_permission('proposals:read:own')
+      or private.has_permission('proposals:update:own')
+      or private.has_permission('proposals:activate')
+    ))
   or private.has_permission('proposals:read:any')
+  or private.has_permission('proposals:update:any')
+  or private.has_permission('proposals:open')
+  or private.has_permission('proposals:close')
+  or private.has_permission('proposals:delete:any')
+  or private.has_permission('proposals:publish')
+  or private.has_permission('proposals:export')
+  or private.has_permission('results:read')
+  or private.has_permission('results:manage')
+  or private.has_permission('results:export')
 );
 
 drop policy if exists "staff and owner can inspect options" on public.voting_options;
@@ -444,14 +569,33 @@ using (
   exists(select 1 from public.voting_proposals p
     where p.id=voting_options.proposal_id
       and (p.status in ('open','closed')
-        or (p.created_by=(select auth.uid()) and private.has_permission('proposals:read:own'))
-        or private.has_permission('proposals:read:any')))
+        or (p.created_by=(select auth.uid()) and (
+          private.has_permission('proposals:read:own')
+          or private.has_permission('proposals:update:own')
+          or private.has_permission('proposals:activate')
+        ))
+        or private.has_permission('proposals:read:any')
+        or private.has_permission('proposals:update:any')
+        or private.has_permission('proposals:open')
+        or private.has_permission('proposals:close')
+        or private.has_permission('proposals:delete:any')
+        or private.has_permission('proposals:publish')
+        or private.has_permission('proposals:export')
+        or private.has_permission('results:read')
+        or private.has_permission('results:manage')
+        or private.has_permission('results:export')))
 );
 
 drop policy if exists "voters see only their own vote" on public.votes;
 create policy "voters and permitted staff can inspect votes"
 on public.votes for select to authenticated
-using (user_id=(select auth.uid()) or private.has_permission('voting:read'));
+using (
+  user_id=(select auth.uid())
+  or private.has_permission('voting:read')
+  or private.has_permission('voting:review')
+  or private.has_permission('voting:delete')
+  or private.has_permission('voting:export')
+);
 
 drop policy if exists "owner deletes votes" on public.votes;
 create policy "permitted staff can delete votes"
@@ -461,7 +605,7 @@ using (private.has_permission('voting:delete'));
 drop policy if exists "only owner can read audit log" on public.admin_audit_log;
 create policy "permitted staff can read audit log"
 on public.admin_audit_log for select to authenticated
-using (private.has_permission('audit:read'));
+using (private.has_permission('audit:read') or private.has_permission('audit:export'));
 
 drop policy if exists "owner and coowner read invites" on public.admin_invites;
 create policy "permitted staff read invites"
