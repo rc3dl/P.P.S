@@ -757,7 +757,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       proposal.results_published ? "Sí" : "No",
     ])); }
   const exportVotes = async () => {
-    if (!hasPermission("voting:read") || busy) return;
+    if (!hasPermission("voting:export") || busy) return;
     setBusy(true);
     try {
       const countResult = await supabase.from("votes").select("id", { count: "exact", head: true });
@@ -883,10 +883,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       const existingEmails = new Set();
       const requestedEmails = parsed.map((row) => row.email);
       for (let offset = 0; offset < requestedEmails.length; offset += 100) {
-        const { data: matches, error: lookupError } = await supabase.from("participants")
-          .select("email").in("email", requestedEmails.slice(offset, offset + 100));
+        const { data: matches, error: lookupError } = await supabase.rpc("find_existing_participant_emails", {
+          p_emails: requestedEmails.slice(offset, offset + 100),
+        });
         if (lookupError) throw lookupError;
-        for (const row of matches || []) existingEmails.add(String(row.email || "").trim().toLowerCase());
+        for (const email of matches || []) existingEmails.add(String(email || "").trim().toLowerCase());
       }
       const existing = parsed.find((row) => existingEmails.has(row.email));
       if (existing) throw new Error("El correo " + existing.email + " ya existe en el directorio. Corrige el CSV; no se sobrescribió ningún registro.");
@@ -1180,20 +1181,23 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
   const deleteProposal = async (proposal) => {
     if (!hasPermission("proposals:delete:any")) return;
-    const voteCountResult = await supabase.from("votes")
-      .select("id", { count: "exact", head: true })
-      .eq("proposal_id", proposal.id);
-    if (voteCountResult.error || !Number.isSafeInteger(Number(voteCountResult.count))) {
-      notify("error", "No se pudo verificar si la propuesta tiene votos. No se eliminó.");
+    if (!window.confirm("¿Eliminar definitivamente la propuesta «" + proposal.title + "»? Supabase solo permitirá continuar si no existe ningún voto registrado.")) return;
+    setBusy(true);
+    const { data: deleted, error } = await supabase.rpc("delete_proposal_without_votes", { p_proposal_id: proposal.id });
+    if (error) {
+      setBusy(false);
+      notify("error", error.message || "No se pudo eliminar la propuesta.");
       return;
     }
-    if (Number(voteCountResult.count) > 0) { notify("error", "No se puede eliminar una propuesta que ya tiene votos. El historial electoral queda protegido."); return; }
-    if (!window.confirm("¿Eliminar definitivamente la propuesta «" + proposal.title + "»?")) return;
-    setBusy(true);
-    const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
+    const imagePath = proposalImageStoragePath(deleted?.image_url || proposal.image_url);
+    if (imagePath && (hasPermission("proposals:images:delete:any") ||
+        (imagePath.startsWith("proposals/" + authUser.id + "/") && hasPermission("proposals:images:delete:own")))) {
+      const { error: imageError } = await supabase.storage.from("proposal-images").remove([imagePath]);
+      if (imageError) notify("error", "La propuesta se eliminó, pero no se pudo retirar su imagen: " + imageError.message);
+    }
     setBusy(false);
-    if (error) notify("error", error.message);
-    else { notify("success", "Propuesta eliminada."); refreshAll(true); }
+    notify("success", "Propuesta eliminada. Supabase confirmó que no tenía votos.");
+    refreshAll(true);
   };
 
   const reviewVote = async (vote, decision) => {
