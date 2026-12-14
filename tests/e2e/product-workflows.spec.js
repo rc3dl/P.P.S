@@ -229,7 +229,7 @@ test("Co-owner receives a first-use tutorial and can reopen it from Help", async
   await expect(page.getByRole("dialog", { name: "Bienvenido a P.P.S." })).toBeVisible();
 });
 
-test("staff can save a proposal draft and explicitly submit it for Owner review", async ({ page }) => {
+test("staff can save and activate their own proposal without Owner approval", async ({ page }) => {
   const mock = await mockSupabase(page, { role: "coowner", userId: staffId });
   await seedSupabaseSession(page, { userId: staffId, email: "coowner-fixture@example.test" });
   page.on("dialog", dialog => dialog.accept());
@@ -250,10 +250,12 @@ test("staff can save a proposal draft and explicitly submit it for Owner review"
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   expect(mock.rpcCalls.some(call => call.name === "create_proposal_with_option" && call.body.p_title === title)).toBe(true);
 
-  await page.getByRole("button", { name: "Enviar a revisión" }).click();
+  await expect(page.getByText(/Owner decidirá cuándo abrir la votación/)).toBeVisible();
   const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: title });
-  await expect(proposalCard.locator(".pps-status")).toHaveText("En revisión");
-  expect(mock.rpcCalls.some(call => call.name === "submit_proposal_for_review")).toBe(true);
+  await proposalCard.getByRole("button", { name: "Habilitar propuesta" }).click();
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Aprobada");
+  expect(mock.rpcCalls.some(call => call.name === "activate_proposal" && call.body.p_proposal_id)).toBe(true);
+  expect(mock.rpcCalls.some(call => call.name === "submit_proposal_for_review")).toBe(false);
   await expect(page.getByRole("button", { name: "Aprobar", exact: true })).toHaveCount(0);
 });
 
@@ -310,7 +312,7 @@ test("staff replaces a proposal image and removes the previous owned file", asyn
   expect(mock.data.proposals[0].image_url).toContain(mock.storageUploads[0]);
 });
 
-test("Owner can review and open a proposal after approval", async ({ page }) => {
+test("Owner can activate a legacy pending proposal and open the voting without a review gate", async ({ page }) => {
   const proposal = {
     id: "00000000-0000-4000-8000-000000000701",
     title: "Propuesta pendiente para Owner",
@@ -349,12 +351,12 @@ test("Owner can review and open a proposal after approval", async ({ page }) => 
     .getByRole("button", { name: "Propuestas" }).click();
 
   const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: proposal.title });
-  await expect(proposalCard.locator(".pps-status")).toHaveText("En revisión");
-  await page.getByRole("button", { name: "Aprobar", exact: true }).click();
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Lista para habilitar (estado anterior)");
+  await proposalCard.getByRole("button", { name: "Habilitar propuesta" }).click();
   await expect(proposalCard.locator(".pps-status")).toHaveText("Aprobada");
-  expect(mock.rpcCalls.some(call => call.name === "review_proposal" && call.body.p_decision === "approved")).toBe(true);
+  expect(mock.rpcCalls.some(call => call.name === "activate_proposal" && call.body.p_proposal_id === proposal.id)).toBe(true);
 
-  await page.getByRole("button", { name: "Aprobar y abrir" }).click();
+  await proposalCard.getByRole("button", { name: "Abrir votación" }).click();
   await expect(proposalCard.locator(".pps-status")).toHaveText("Abierta / Publicada");
   expect(mock.rpcCalls.some(call => call.name === "set_proposal_status" && call.body.p_status === "open")).toBe(true);
 });
