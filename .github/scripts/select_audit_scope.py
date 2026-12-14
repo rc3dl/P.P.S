@@ -96,7 +96,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
                 "visual-findings-review", "test-visual-findings",
             )):
                 selected.add("skills-probes")
-            elif "visual-baseline-memory" in path:
+            elif any(token in path for token in ("visual-baseline-memory", "visual-baseline-index")):
                 selected.add("skills-integrity")
             elif any(token in path for token in (
                 "install-skills", "verify-skills", "skill-integrity",
