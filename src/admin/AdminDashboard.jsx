@@ -16,12 +16,12 @@ const ROLE_LABELS = {
 };
 const NAV_ITEMS = [
   { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["dashboard:read"] },
-  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", capabilities: ["participants:read", "participants:create", "participants:import", "participants:update:operational"] },
-  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", capabilities: ["proposals:read:own", "proposals:read:any", "proposals:create", "proposals:activate", "proposals:open", "proposals:close", "proposals:publish", "proposals:delete:any"] },
-  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", capabilities: ["results:read", "results:manage", "results:export", "voting:read", "voting:review"] },
-  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", capabilities: ["invites:read", "invites:create:admin", "invites:create:coowner", "invites:cancel", "roles:manage"] },
+  { id: "participants", label: "Participantes", description: "Directorio y operaciones escolares", icon: "users", capabilities: ["participants:read", "participants:create", "participants:import", "participants:update:operational", "participants:update:any", "participants:activate", "participants:delete", "participants:export"] },
+  { id: "proposals", label: "Propuestas", description: "Ideas y ciclo de votación", icon: "layers", capabilities: ["proposals:read:own", "proposals:read:any", "proposals:create", "proposals:update:own", "proposals:update:any", "proposals:edit:live", "proposals:activate", "proposals:open", "proposals:close", "proposals:publish", "proposals:delete:any", "proposals:export", "proposals:images:upload", "proposals:images:delete:own", "proposals:images:delete:any"] },
+  { id: "results", label: "Votaciones y resultados", description: "Recuento, revisión y exportaciones", icon: "chart", capabilities: ["results:read", "results:manage", "results:export", "voting:read", "voting:review", "voting:delete", "voting:export"] },
+  { id: "team", label: "Administradores", description: "Invitaciones y roles del equipo", icon: "shield", capabilities: ["invites:read", "invites:create:admin", "invites:create:coowner", "invites:cancel", "invites:manage", "roles:manage"] },
   { id: "permissions", label: "Permisos del equipo", description: "Control exclusivo del Owner", icon: "shield", capabilities: ["permissions:manage"] },
-  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", capabilities: ["audit:read"] },
+  { id: "audit", label: "Actividad", description: "Historial y exportación de cambios", icon: "history", capabilities: ["audit:read", "audit:export"] },
 ];
 
 function AdminNavArtwork({ name }) {
@@ -253,10 +253,19 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const isCoowner = authRole === "coowner";
   const hasPermission = (permission) => can(authRole, permission, authPermissions);
   const canInvite = hasPermission("invites:create:admin") || hasPermission("invites:create:coowner");
-  const canReadInvites = hasPermission("invites:read") || canInvite || hasPermission("roles:manage");
-  const canReadResults = hasPermission("results:read") || hasPermission("results:manage");
+  const canReadInvites = hasPermission("invites:read") || canInvite || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
+  const canReadResults = hasPermission("results:read") || hasPermission("results:manage") || hasPermission("results:export");
+  const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
+  const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete") || hasPermission("voting:export");
+  const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete") || hasPermission("participants:export");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
-  const [activeTab, setActiveTab] = useState("overview");
+  const visibleNavItems = NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability)));
+  const [activeTab, setActiveTab] = useState(() => visibleNavItems[0]?.id || "restricted");
+  useEffect(() => {
+    if (!visibleNavItems.some((item) => item.id === activeTab)) {
+      setActiveTab(visibleNavItems[0]?.id || "restricted");
+    }
+  }, [activeTab, authRole, authPermissions]);
   const [data, setData] = useState({
     participants: [], relatedParticipants: [], proposals: [], options: [], votes: [],
     publishedTallies: [], invites: [], roles: [], audit: [],
@@ -354,9 +363,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     { title: "Bienvenido a P.P.S.", text: "Co-owner es un rol delegado. Puedes apoyar la gestión de participantes y propuestas; las decisiones finales siguen perteneciendo a Owner.", tab: "overview" },
     { title: "Gestiona participantes", text: "Busca por nombre o correo, filtra por grupo y corrige nombres, apellidos, grado y grupo. La lista mantiene el orden Grupo → Nombre.", tab: "participants" },
     { title: "Prepara propuestas", text: "Crea una propuesta, completa su información y añade una imagen si corresponde. Guardar crea un borrador privado, no lo publica.", tab: "proposals" },
-    { title: "Revisa antes de enviar", text: "Usa Vista previa para comprobar la ficha. Después selecciona Enviar a revisión para remitirla al Owner.", tab: "proposals" },
-    { title: "Sigue el estado", text: "Podrás ver si el borrador fue enviado, devuelto para cambios, aprobado o rechazado. Enviar a revisión no hace que los estudiantes la vean.", tab: "proposals" },
-    { title: "Qué requiere al Owner", text: "Solo Owner puede aprobar o rechazar propuestas, abrir o publicar votaciones, revisar votos y gestionar roles privilegiados. Deja la propuesta en el estado correcto y solicita esa intervención.", tab: "proposals" },
+    { title: "Habilita tus propuestas", text: "Usa Vista previa para comprobar la ficha. Guarda el borrador y, cuando esté completo, habilítalo. No necesita aprobación del Owner.", tab: "proposals" },
+    { title: "Prepara la votación", text: "La propuesta habilitada queda lista para que una cuenta con permiso de apertura inicie la votación. Solo será visible para estudiantes cuando la votación se abra.", tab: "proposals" },
+    { title: "Permisos delegados", text: "Las acciones de apertura, cierre, revisión de votos, exportación y gestión del equipo dependen de los permisos que Owner haya activado para tu cuenta.", tab: "proposals" },
   ];
   const closeTutorial = (completed = false) => {
     try { window.localStorage.setItem(tutorialKey, completed ? "completed" : "dismissed"); } catch { /* storage may be disabled */ }
@@ -381,7 +390,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const loadParticipantsPage = async ({ silent = false } = {}) => {
     const requestId = ++participantRequestId.current;
-    if (!hasPermission("participants:read")) {
+    if (!canReadDirectory) {
       setData((previous) => ({ ...previous, participants: [] }));
       setParticipantTotalCount(0); setParticipantActiveCount(0); setParticipantInactiveCount(0);
       setParticipantActiveUserIds([]); setParticipantGroupCounts([]);
@@ -465,12 +474,12 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       let auditRows = [];
 
       let voteSummaryNext = buildVoteDashboardSummary({});
-      if (canReadResults || canReadInvites || hasPermission("audit:read")) {
+      if (canReadResults || canReadInvites || canReadAudit || hasPermission("roles:manage")) {
         const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
           canReadResults ? loadVoteDashboardSummary(supabase).then((value) => ({ data: value, error: null })).catch((error) => ({ data: null, error })) : Promise.resolve({ data: null, error: null }),
           canReadInvites ? supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
-          Promise.resolve({ data: [], error: null }),
-          hasPermission("audit:read") ? supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
+          hasPermission("roles:manage") ? supabase.rpc("owner_list_staff_roles") : Promise.resolve({ data: [], error: null }),
+          canReadAudit ? supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
         ]);
         if (summaryResult.error) errors.push(summaryResult.error);
         else if (summaryResult.data) {
@@ -492,7 +501,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       }
 
       let relatedParticipantRows = [];
-      if (hasPermission("voting:read") || hasPermission("audit:read")) {
+      if (canViewVotes || canReadAudit) {
         const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
         const participantBatches = [];
         for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
@@ -514,7 +523,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       if (silent) setReviewRefreshKey((key) => key + 1);
       setData((previous) => {
         const participantMap = new Map();
-        if (hasPermission("voting:read") || hasPermission("audit:read")) {
+        if (canViewVotes || canReadAudit) {
           for (const participant of previous.relatedParticipants) {
             if (participant.user_id) participantMap.set(participant.user_id, participant);
           }
@@ -527,7 +536,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           relatedParticipants: [...participantMap.values()],
           proposals: proposalsResult.data || [],
           options: optionsResult.data || [],
-          votes: hasPermission("voting:read") ? previous.votes : [],
+          votes: canViewVotes ? previous.votes : [],
           publishedTallies: tallyRows,
           invites: inviteRows,
           roles: roleRows,
@@ -551,7 +560,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     setReviewLoading(true);
     setReviewPageCount(0);
     setData((previous) => ({ ...previous, votes: [] }));
-    if (!hasPermission("voting:read")) {
+    if (!canViewVotes) {
       setReviewLoading(false);
       setData((previous) => ({ ...previous, votes: [] }));
       return;
@@ -638,7 +647,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     return counts;
   }, [metrics]);
   const proposalVoteStats = useMemo(() => data.proposals
-    .filter((proposal) => hasPermission("results:read") || proposal.results_published)
+    .filter((proposal) => canReadResults || proposal.results_published)
     .map((proposal) => ({
       id: proposal.id,
       label: proposal.title,
@@ -1754,11 +1763,12 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
     if (activeTab === "proposals") return renderProposals();
-    if (activeTab === "results" && (hasPermission("results:read") || hasPermission("voting:read"))) return renderResults();
+    if (activeTab === "results" && (canReadResults || canViewVotes || hasPermission("proposals:publish"))) return renderResults();
     if (activeTab === "team" && canReadInvites) return renderTeam();
     if (activeTab === "permissions" && isOwner) return <OwnerPermissionsPanel/>;
-    if (activeTab === "audit" && hasPermission("audit:read")) return renderAudit();
-    return renderOverview();
+    if (activeTab === "audit" && canReadAudit) return renderAudit();
+    if (activeTab === "restricted") return <section className="pps-panel"><h2>Sin módulos habilitados</h2><p>Owner todavía no ha activado permisos para esta cuenta.</p></section>;
+    return <section className="pps-panel"><h2>Acceso no disponible</h2><p>El módulo no está habilitado para esta cuenta.</p></section>;
   };
 
   return (
@@ -1767,7 +1777,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability))).map((item) => (
+          {visibleNavItems.map((item) => (
             <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
               aria-current={activeTab === item.id ? "page" : undefined}
               title={item.description}
