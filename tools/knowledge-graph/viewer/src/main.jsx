@@ -16,7 +16,11 @@ function indexGraph(raw) {
     nodes.push(node);nodeById.set(node.id,node);
   }
   const edges=[],edgeById=new Map(),duplicateEdgeIds=new Set(),invalidEdgeIds=[];
-  const outgoing=new Map(),incoming=new Map();
+  const outgoing=new Map(),incoming=new Map(),impactAdjacency=new Map();
+  const addImpactNeighbour=(from,to,reason)=>{
+    if(!impactAdjacency.has(from))impactAdjacency.set(from,[]);
+    impactAdjacency.get(from).push({id:to,reason});
+  };
   for(const edge of Array.isArray(raw?.edges)?raw.edges:[]) {
     if(!edge||typeof edge.id!=="string"||!edge.id||!nodeById.has(edge.from)||!nodeById.has(edge.to)) {
       invalidEdgeIds.push(edge?.id||"(missing id)");continue;
@@ -26,8 +30,12 @@ function indexGraph(raw) {
     if(!outgoing.has(edge.from))outgoing.set(edge.from,[]);
     if(!incoming.has(edge.to))incoming.set(edge.to,[]);
     outgoing.get(edge.from).push(edge);incoming.get(edge.to).push(edge);
+    if(IMPACT_RELATIONS.has(edge.type)){
+      addImpactNeighbour(edge.from,edge.to,"downstream via "+edge.type);
+      addImpactNeighbour(edge.to,edge.from,"upstream via "+edge.type);
+    }
   }
-  return {nodes,edges,nodeById,edgeById,outgoing,incoming,integrity:{
+  return {nodes,edges,nodeById,edgeById,outgoing,incoming,impactAdjacency,integrity:{
     duplicateNodeIds:[...duplicateNodeIds],duplicateEdgeIds:[...duplicateEdgeIds],invalidEdgeIds
   }};
 }
@@ -54,13 +62,7 @@ function shortestPath(index,from,to) {
 
 function impactForNode(index,selectedId) {
   if(!selectedId||!index.nodeById.has(selectedId))return null;
-  const adjacent=new Map();
-  const add=(from,to,reason)=>{if(!adjacent.has(from))adjacent.set(from,[]);adjacent.get(from).push({id:to,reason});};
-  for(const edge of index.edges) {
-    if(!IMPACT_RELATIONS.has(edge.type))continue;
-    add(edge.from,edge.to,"downstream via "+edge.type);
-    add(edge.to,edge.from,"upstream via "+edge.type);
-  }
+  const adjacent=index.impactAdjacency;
   const visited=new Map([[selectedId,{id:selectedId,depth:0,reason:"selected"}]]),queue=[selectedId];
   for(let cursor=0;cursor<queue.length;cursor++) {
     const current=queue[cursor],depth=visited.get(current).depth;

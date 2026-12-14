@@ -45,15 +45,23 @@ async function build(options){
   }
   const unvalidated=nodesWithoutValidation(graph),unimplemented=capabilitiesWithoutImplementation(graph);
   const evolution=evolutionSignals(graph,validation);
+  const dimensions={structural:0,functional:0,operational:0,evidence:0};
+  const byType={};
+  let capabilityCount=0;
+  for(const node of graph.nodes){
+    if(Object.hasOwn(dimensions,node.dimension))dimensions[node.dimension]+=1;
+    byType[node.type]=(byType[node.type]||0)+1;
+    if(node.type==="capability")capabilityCount+=1;
+  }
   const inventory={
     nodeCount:graph.nodes.length,edgeCount:graph.edges.length,sourceCount:graph.sources.length,
-    dimensions:Object.fromEntries(["structural","functional","operational","evidence"].map(d=>[d,graph.nodes.filter(n=>n.dimension===d).length])),
-    byType:Object.fromEntries([...new Set(graph.nodes.map(n=>n.type))].sort().map(t=>[t,graph.nodes.filter(n=>n.type===t).length])),
+    dimensions,
+    byType:Object.fromEntries(Object.entries(byType).sort(([a],[b])=>a.localeCompare(b))),
     skippedSources:graph.findings.filter(x=>x.code==="source-excluded").length
   };
   const summary=await writeGraphPackage(graph,output,{
     validation,diff,impact,inventory,
-    capabilities:{total:graph.nodes.filter(n=>n.type==="capability").length,items:graph.nodes.filter(n=>n.type==="capability"),withoutImplementation:unimplemented.map(n=>n.id)},
+    capabilities:{total:capabilityCount,items:graph.nodes.filter(n=>n.type==="capability"),withoutImplementation:unimplemented.map(n=>n.id)},
     coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)},
     evolution
   });
