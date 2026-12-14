@@ -29,6 +29,19 @@ test("canvas shape rate requires a measured performance benchmark", () => {
   assert.equal(result.classification,"measurement-required");
 });
 
+test("card stagger is waived only when the native DOM confirms aligned card edges", () => {
+  const passed = classifyVisualFinding(
+    {check:"stagger",sel:"main .public-hub-grid"},
+    {nativeLayout:{cardRowsAligned:true}}
+  );
+  assert.equal(passed.classification,"false-positive");
+  const unresolved = classifyVisualFinding(
+    {check:"stagger",sel:"main .public-hub-grid"},
+    {nativeLayout:{cardRowsAligned:false}}
+  );
+  assert.equal(unresolved.classification,"needs-human-review");
+});
+
 test("decorative star artwork is not classified as clipped content text", () => {
   const result = classifyVisualFinding({check:"cut-text",text:"✳",sel:".public-hub-art-libre strong"});
   assert.equal(result.classification,"false-positive");
