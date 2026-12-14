@@ -297,7 +297,9 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
       });
     }
     const evidenceScenario={
-      ...measured,evidence_kind:isVisual?"visual":"functional-dom",
+      ...registered,
+      ...measured,
+      evidence_kind:isVisual?"visual":"functional-dom",
       viewport_evidence:isVisual?{status:"complete",expected_count:screenshots.length,actual_count:screenshots.length,files:screenshots}:null
     };
     const validity={
