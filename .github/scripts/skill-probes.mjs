@@ -134,7 +134,6 @@ const secondWave = await Promise.all([
   execSkill("pps","hero-canvas-benchmark","node",[
     path.resolve(".github/scripts/pps-canvas-benchmark.mjs")
   ],{timeout:180000})
-)
 ]);
 
 // Produce a project-aware interpretation without altering the original Skill reports.
