@@ -2418,7 +2418,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .admin-auth-pending-card .admin-login-foot{grid-column:1}
 
   .admin-page.admin-gateway{padding:22px 17px}
-  .admin-gateway-content{gap:24px;padding:52px 0 60px}
+  /* Keep the gateway's reading order anchored while its credential form settles.
+     Vertical centering made the heading jump when the card gained its final form content. */
+  .admin-gateway-content{gap:24px;padding:52px 0 60px;align-content:start}
   .admin-gateway-heading h1{font-size:42px}
   .admin-page .admin-gateway-card{grid-template-columns:1fr;padding:22px 19px}
   .admin-gateway-card .admin-login-foot{grid-column:1}
