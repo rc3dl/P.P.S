@@ -125,9 +125,6 @@ const secondWave = await Promise.all([
   execSkill("pps","native-layout-contract","node",[
     path.resolve(".github/scripts/pps-layout-contract.mjs")
   ],{timeout:180000})
-  execSkill("pps","native-layout-contract","node",[
-    path.resolve(".github/scripts/pps-layout-contract.mjs")
-  ],{timeout:180000})
 ]);
 
 // The original Taste layout checker requires its own .wrap + sections[] structure.
@@ -145,7 +142,7 @@ const layoutCheckDecision = {
 results.push(layoutCheckDecision);
 fs.writeFileSync(
   path.join(outDir,"probe-design-taste-frontend-layout-check.json"),
-  JSON.stringify(layoutCheckDecision,null,2)+"\\n"
+  JSON.stringify(layoutCheckDecision,null,2)+"\n"
 );
 
 // Run the canvas benchmark alone. Other browser probes have completed so CPU contention
