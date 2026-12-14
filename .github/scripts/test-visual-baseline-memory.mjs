@@ -36,7 +36,7 @@ const availability={app_quality:true,tested_dist:true};
 
 test("fingerprint is deterministic for object-key order and dependency ordering",()=>{
  const first=buildValidityFingerprint({scenario,validity});
- const reordered=buildValidityFingerprint({scenario:{...scenario},validity:{...validity,runtime:{...validity.runtime},dependencies:[...validity.dependencies].reverse()});
+ const reordered=buildValidityFingerprint({scenario:{...scenario},validity:{...validity,runtime:{...validity.runtime},dependencies:[...validity.dependencies].reverse()}});
  assert.equal(first.fingerprint,reordered.fingerprint);
  const changed=buildValidityFingerprint({scenario,validity:{...validity,dist_sha256:hash("7")}});
  assert.notEqual(first.fingerprint,changed.fingerprint);
