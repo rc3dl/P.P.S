@@ -27,6 +27,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
     description: "Creación, edición y ciclo de publicación.",
     permissions: [
       { key: "proposals:read:any", label: "Ver todas las propuestas", description: "Consultar propuestas creadas por otros miembros del equipo.", defaults: { coowner: false, admin: false } },
+      { key: "proposals:read:own", label: "Ver propuestas propias y publicadas", description: "Consultar propuestas propias y las que ya están abiertas o publicadas.", defaults: { coowner: true, admin: true } },
       { key: "proposals:create", label: "Crear propuestas", description: "Crear propuestas de Prenda, Nombre e Ideas libres.", defaults: { coowner: true, admin: true } },
       { key: "proposals:update:own", label: "Editar propuestas propias", description: "Editar las propuestas que creó la propia cuenta.", defaults: { coowner: true, admin: true } },
       { key: "proposals:update:any", label: "Editar propuestas de cualquier autor", description: "Editar propuestas de otros miembros antes de abrir la votación.", defaults: { coowner: false, admin: false }, sensitive: true },
