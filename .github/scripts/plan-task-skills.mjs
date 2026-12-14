@@ -50,9 +50,9 @@ function inspectResource(base, relative) {
   } catch (error) {
     return { path: relative, exists: false, type: "unsafe-directory", sha256: null, error: String(error.message || error) };
   }
-  entries.sort((a,b)=>a.path.localeCompare(b.path));
+  entries.sort((a,b)=>a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const inventory = entries.map(item=>item.path + "\0" + item.sha256).join("\n");
-  return { path: relative, exists: true, type: "directory", file_count: entries.length, sha256: digest(inventory), inventory };
+  return { path: relative, exists: true, type: "directory", file_count: entries.length, sha256: digest(inventory) };
 }
 
 const task = arg("task");
