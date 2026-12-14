@@ -35,6 +35,42 @@ def wait_for_finite_animations(page) -> None:
       await Promise.all(pending.map(animation => animation.finished.catch(() => undefined)));
     }""")
 
+def wait_for_welcome_loader(page, label: str, timeout_ms: int = 5000) -> dict:
+    """Wait for the one-time welcome overlay to finish before inspecting or capturing the page."""
+    loader = page.locator(".pps-welcome-loader")
+    if loader.count() == 0:
+        return {"status": "not-present", "label": label}
+
+    # Match the product's own welcome contract: the overlay must reach is-hidden,
+    # then be non-visible. Merely waiting for the app shell is not sufficient.
+    page.wait_for_function("""() => {
+      const node = document.querySelector(".pps-welcome-loader");
+      return !node || node.classList.contains("is-hidden");
+    }""", timeout=timeout_ms)
+    loader.wait_for(state="hidden", timeout=timeout_ms)
+
+    state = page.evaluate("""() => {
+      const node = document.querySelector(".pps-welcome-loader");
+      if (!node) return {present: false, visible: false, className: null};
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      const visible = style.display !== "none" && style.visibility !== "hidden" &&
+        Number(style.opacity) > 0.01 && rect.width > 0 && rect.height > 0;
+      return {
+        present: true,
+        visible,
+        className: node.className,
+        display: style.display,
+        visibility: style.visibility,
+        opacity: Number(style.opacity),
+        width: rect.width,
+        height: rect.height
+      };
+    }""")
+    if state["visible"]:
+        raise AssertionError(f"{label}: welcome overlay still covers the page: {state}")
+    return {"status": "hidden", "label": label, **state}
+
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
@@ -54,6 +90,7 @@ with sync_playwright() as playwright:
             raise AssertionError(f"{viewport['name']}: preview did not return a successful document")
         page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
         page.get_by_role("heading", level=1).wait_for(state="visible")
+        welcome_state = wait_for_welcome_loader(page, viewport["name"])
         page.wait_for_function("""() => {
           const nodes = [...document.querySelectorAll('.canyon-pitch .rv, .canyon-auth-card')];
           return nodes.length > 0 && nodes.every(node =>
@@ -134,7 +171,8 @@ with sync_playwright() as playwright:
             path=str(OUTPUT / f"app-{viewport['name']}.png"),
             full_page=True,
         )
-        results.append({"viewport": viewport, "status": "passed", "metrics": metrics})
+        results.append({"viewport": viewport, "status": "passed", "metrics": metrics,
+                        "welcome_overlay": welcome_state})
         page.close()
 
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
@@ -142,6 +180,7 @@ with sync_playwright() as playwright:
     page.emulate_media(reduced_motion="reduce")
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
     page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
+    reduced_welcome_state = wait_for_welcome_loader(page, "mobile-390-reduced-motion", timeout_ms=3000)
     motion = page.locator(".canyon-pitch .rv").evaluate_all("""nodes => nodes.map(node => ({
       opacity: getComputedStyle(node).opacity,
       animationName: getComputedStyle(node).animationName,
@@ -164,6 +203,7 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
     page.locator(".canyon-auth-card").wait_for(state="visible", timeout=15000)
+    keyboard_welcome_state = wait_for_welcome_loader(page, "desktop-1440-keyboard", timeout_ms=5000)
     page.locator(".skip-link").wait_for(state="attached", timeout=10000)
     page.keyboard.press("Tab")
     focused = page.evaluate("""() => ({
@@ -320,6 +360,12 @@ report = {
     "runtime": "Python Playwright with the exact CI Chromium executable",
     "viewports": results,
     "public_pages_and_admin_access": public_page_results,
+    "welcome_overlay": {
+        "initial_home_viewports": [item.get("welcome_overlay") for item in results],
+        "reduced_motion_home": reduced_welcome_state,
+        "keyboard_navigation_home": keyboard_welcome_state,
+        "contract": "is-hidden class and non-visible state required before home screenshots"
+    },
     "reduced_motion": "passed",
     "category_art_reduced_motion": "passed",
     "results_reduced_motion": results_reduced_motion,
