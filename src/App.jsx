@@ -390,6 +390,7 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [authUser, setAuthUser] = useState(null);
   const [authRole, setAuthRole] = useState(null);
+  const [authPermissions, setAuthPermissions] = useState([]);
   const [participant, setParticipant] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -436,25 +437,30 @@ function App() {
     if (requestGeneration !== accountRefreshGeneration.current) return;
 
     try {
-      const [roleResult, participantResult] = await Promise.all([
+      const [roleResult, participantResult, permissionResult] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
         supabase.from("participants")
           .select("id, first_name, second_name, last_name, second_last_name, group_name, is_active")
           .eq("user_id", user.id).maybeSingle(),
+        supabase.rpc("get_my_permissions"),
       ]);
       if (requestGeneration !== accountRefreshGeneration.current) return;
       if (roleResult.error || participantResult.error) {
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         setAuthError("No se pudo verificar el estado y los permisos de esta cuenta.");
         return;
       }
       setAuthRole(roleResult.data?.role ?? null);
       setParticipant(participantResult.data ?? null);
-      setAuthError("");
+      // Fail closed: if the permission service is unavailable, staff receive no delegated capabilities.
+      setAuthPermissions(Array.isArray(permissionResult.data) ? permissionResult.data : []);
+      setAuthError(permissionResult.error ? "No se pudo cargar la matriz de permisos de esta cuenta. Las funciones administrativas permanecerán bloqueadas." : "");
     } catch {
       if (requestGeneration !== accountRefreshGeneration.current) return;
       setAuthRole(null);
+      setAuthPermissions([]);
       setParticipant(null);
       setAuthError("No se pudo consultar el estado de tu cuenta. Inténtalo nuevamente.");
     }
@@ -473,6 +479,7 @@ function App() {
       setAuthUser(user);
       if (!user) {
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         setAuthReady(true);
         return;
@@ -494,6 +501,7 @@ function App() {
         accountRefreshGeneration.current += 1;
         inviteClaimPromises.current.clear();
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         setAuthReady(true);
         return;
@@ -620,7 +628,7 @@ function App() {
   };
 
   const updateOwnStudentProfile = async (details) => {
-    if (!supabase || !authUser || !can(authRole, "profile:update:own") || !participant?.is_active) {
+    if (!supabase || !authUser || !can(authRole, "profile:update:own", authPermissions) || !participant?.is_active) {
       return { error: new Error("No tienes permiso para editar este perfil.") };
     }
     const payload = {
@@ -1106,7 +1114,7 @@ function AdminPage({
   if (authorized && authReady) {
     return (
       <Suspense fallback={<div className="admin-dashboard-loading" role="status" aria-live="polite">Cargando el panel administrativo…</div>}>
-        <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>
+        <AdminDashboard authUser={authUser} authRole={authRole} authPermissions={authPermissions} onSignOut={onSignOut} onNavigate={onNavigate}/>
       </Suspense>
     );
   }
