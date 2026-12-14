@@ -3,14 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 import {buildBaselineIndex} from "./build-visual-baseline-index.mjs";
 
 function write(root,relative,content){
  const file=path.join(root,relative);fs.mkdirSync(path.dirname(file),{recursive:true});
  fs.writeFileSync(file,content);return file;
-}
-function digest(file){
- const crypto=awaitImportCrypto; // replaced below
 }
 const hash="a".repeat(64);
 function setup(){
@@ -24,13 +22,12 @@ function setup(){
  const viewport={id:"mobile-390",width:390,height:844,dpr:1};
  write(root,"src/App.jsx",'import "./styles.css"; export default function App() { return null; }');
  write(root,"src/styles.css",".app { color: #000; }");
- write(root,"tests/e2e/home.spec.js",'import "../helpers/mock.js"; test("home",async()=>{});');
+ write(root,"tests/e2e/home.spec.js",'import "./helpers/mock.js"; test("home",async()=>{});');
  write(root,"tests/e2e/helpers/mock.js",'export const fixture = "default";');
  for(const file of ["package.json","package-lock.json","playwright.config.js",".github/scripts/collect-visual-coverage-evidence.mjs",".github/scripts/visual-baseline-memory.mjs",".github/scripts/build-visual-baseline-index.mjs",".github/scripts/visual-findings-review.mjs"])write(root,file,"{}");
  write(app,"visual-coverage/visual-coverage-evidence.json","{}");
  const shot=write(app,"test-results/visual-module-coverage/home-mobile-390.png","png-bytes");
  const shotBytes=fs.statSync(shot).size;
- const crypto=await import("node:crypto");
  const shotHash=crypto.createHash("sha256").update(fs.readFileSync(shot)).digest("hex");
  const coverage={
   identity:{},summary:{total_scenario_count:2},
