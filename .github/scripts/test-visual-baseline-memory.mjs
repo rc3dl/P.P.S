@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   appendBaselineEntry,buildValidityFingerprint,createBaselineEntry,createBaselineIndex,
-  evaluateBaselineReuse,planBaselineReuse
+  evaluateBaselineReuse,planBaselineReuse,validateBaselineEntry
 } from "./visual-baseline-memory.mjs";
 
 const hash=letter=>letter.repeat(64);
