@@ -62,7 +62,8 @@ class AdminVoteDashboardRpcTests(unittest.TestCase):
         )
         self.assertIn("has_function_privilege('anon'", self.contract)
         self.assertIn("has_function_privilege('authenticated'", self.contract)
-        self.assertIn("security invoker", self.contract)
+        self.assertIn("v_security_definer", self.contract)
+        self.assertIn("v_config", self.contract)
         self.assertIn("private.has_any_role", self.contract)
 
 

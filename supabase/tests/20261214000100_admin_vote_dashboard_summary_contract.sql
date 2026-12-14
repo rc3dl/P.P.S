@@ -7,8 +7,9 @@ declare
   v_definition text;
   v_security_definer boolean;
   v_volatility "char";
-begin
-  select p.oid, p.prosecdef, p.provolatile, pg_catalog.pg_get_functiondef(p.oid)
+  v_config text[];
+  select p.oid, p.prosecdef, p.provolatile, p.proconfig
+    into v_function, v_security_definer, v_volatility, v_config
     into v_function, v_security_definer, v_volatility, v_definition
   from pg_catalog.pg_proc p
   join pg_catalog.pg_namespace n on n.oid = p.pronamespace
@@ -28,9 +29,8 @@ begin
   if pg_catalog.position('private.has_any_role' in v_definition) = 0
      or pg_catalog.position('array[''owner'']' in pg_catalog.lower(v_definition)) = 0 then
     raise exception 'admin_vote_dashboard_summary() must enforce the Owner role inside the database';
-  end if;
-  if pg_catalog.position('search_path=\'\'' in pg_catalog.replace(pg_catalog.lower(v_definition), ' ', '')) = 0 then
-    raise exception 'admin_vote_dashboard_summary() must pin an empty search_path';
+  if not (coalesce(v_config, array[]::text[]) @> array['search_path=""']) then
+    raise exception 'admin_vote_dashboard_summary() must set an empty search_path in pg_proc.proconfig';
   end if;
   if pg_catalog.has_function_privilege('anon', v_function, 'EXECUTE') then
     raise exception 'anon must not execute admin_vote_dashboard_summary()';
