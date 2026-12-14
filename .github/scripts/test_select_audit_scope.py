@@ -196,9 +196,20 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), expected)
 
-    def test_visual_registry_and_pipeline_changes_are_labelled_full(self):
+    def test_visual_registry_changes_select_only_visual_units(self):
+        self.assertEqual(
+            scope_for_paths([".github/quality/visual-surface-registry.json"]),
+            {"skills-integrity", "app-quality", "skills-probes"},
+        )
+        self.assertEqual(suite_for_paths([".github/quality/visual-surface-registry.json"]), "impact")
+        self.assertEqual(
+            scope_for_paths([".github/scripts/test-visual-surface-registry.mjs"]),
+            {"skills-integrity"},
+        )
+        self.assertEqual(suite_for_paths([".github/scripts/test-visual-surface-registry.mjs"]), "impact")
+
+    def test_pipeline_changes_are_labelled_full(self):
         for path in (
-            ".github/quality/visual-surface-registry.json",
             ".github/workflows/skills-audit.yml",
             ".github/scripts/test_select_audit_scope.py",
             ".github/scripts/collect-visual-coverage-evidence.mjs",

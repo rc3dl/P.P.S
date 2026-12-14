@@ -72,7 +72,12 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
         ):
             return _all()
 
-        if path in {".github/skills/task-routing.json"}:
+        if path == ".github/quality/visual-surface-registry.json":
+            # Visual catalog changes require integrity plus application and visual probes, not unrelated domains.
+            selected.add("skills-probes")
+        elif path == ".github/scripts/test-visual-surface-registry.mjs":
+            selected.add("skills-integrity")
+        elif path in {".github/skills/task-routing.json"}:
             selected.add("skills-integrity")
         elif path in {".github/skills/GPT6-AGENT-RUNBOOK.md", ".github/skills/SKILL-APPLICATION-REPORT.template.md"}:
             continue
@@ -166,10 +171,9 @@ def outputs_for_scope(units: set[str], suite: str) -> dict[str, str]:
 
 
 def suite_for_paths(paths: Iterable[str]) -> str:
-    """Label pipeline/visual-registry trust-boundary changes as a full six-domain audit."""
+    """Reserve full audits for pipeline/provenance changes; visual catalog changes use impact scopes."""
     changed = [_normalise(path) for path in paths if _normalise(path)]
     full_paths = {
-        ".github/quality/visual-surface-registry.json",
         ".github/scripts/collect-visual-coverage-evidence.mjs",
         ".github/scripts/build-visual-baseline-index.mjs",
         ".github/scripts/persist-visual-baseline-index.mjs",
