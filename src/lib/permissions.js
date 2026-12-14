@@ -59,6 +59,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "voting:read", label: "Consultar todos los votos", description: "Ver votos, estados y comentarios privados.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "voting:review", label: "Aprobar o rechazar votos", description: "Decidir qué votos entran en el recuento oficial.", defaults: { coowner: false, admin: false }, dangerous: true },
       { key: "voting:delete", label: "Anular votos", description: "Eliminar un voto y actualizar el recuento.", defaults: { coowner: false, admin: false }, dangerous: true },
+      { key: "voting:export", label: "Exportar el historial de votos", description: "Descargar votos, comentarios y estados de revisión en CSV.", defaults: { coowner: false, admin: false }, dangerous: true },
     ],
   },
   {
@@ -90,6 +91,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
     description: "Trazabilidad de actividad administrativa.",
     permissions: [
       { key: "audit:read", label: "Consultar el historial de actividad", description: "Ver quién hizo cambios y cuándo.", defaults: { coowner: false, admin: false }, sensitive: true },
+      { key: "audit:export", label: "Exportar el historial de actividad", description: "Descargar el registro administrativo completo en CSV.", defaults: { coowner: false, admin: false }, sensitive: true },
     ],
   },
 ]);
