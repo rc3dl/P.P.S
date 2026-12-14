@@ -12,6 +12,12 @@ on:
         required: true
         default: full
         options: [full, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
+      record_cls_video:
+        description: Capture videos for CLS cases when diagnosing visual instability.
+        type: choice
+        required: false
+        default: "false"
+        options: ["false", "true"]
 
 permissions: {}
 concurrency:
@@ -383,29 +389,8 @@ jobs:
             --operation node-test-unit \
             --job-name "$PPS_JOB_NAME" \
             -- npm run test:unit
-      - name: Isolated participant-volume E2E regression
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource participant-volume-focused-e2e \
-            --operation playwright-focused-participant-volume \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "focused-test-results=artifacts/job-evidence/app-quality/focused-participant-volume/test-results" \
-            -- npx playwright test tests/e2e/participant-directory-volume.spec.js \
-              --project=chromium \
-              --reporter=line \
-              --output=artifacts/job-evidence/app-quality/focused-participant-volume/test-results
-      - name: Focused public category motion policy regression
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource application-e2e \
-            --operation playwright-focused-public-category-motion \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "focused-test-results=artifacts/job-evidence/app-quality/focused-public-category-motion/test-results" \
-            -- npx playwright test tests/e2e/public-visual-consistency.spec.js \
-              --project=chromium \
-              --grep "home and public category illustrations keep distinct motion, disabled sheen, and fully respect reduced motion" \
-              --reporter=line \
-              --output=artifacts/job-evidence/app-quality/focused-public-category-motion/test-results
+      # These critical regressions are already included in the full Playwright *.spec.js suite.
+      # Keep one execution so their coverage remains complete without paying for duplicate browser runs.
       - name: Measure application Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
@@ -485,6 +470,7 @@ jobs:
       PPS_JOB_NAME: skills-probes
       SKILLS_ROOT: ${{ github.workspace }}/artifacts/verified-skills/skills
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
+      PPS_CLS_RECORD_VIDEO: ${{ inputs.record_cls_video || 'false' }}
     steps:
       - name: Checkout exact audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

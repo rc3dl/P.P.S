@@ -3,7 +3,7 @@
 ## Identidad y alcance
 
 - Repositorio: `rc3dl/P.P.S`
-- Rama de trabajo: `fix/smart-modular-audit-efficiency`
+- Rama de referencia histórica: `feat/full-skill-utilization`; rama de optimización derivada: `feat/ci-pipeline-optimization`
 - Ejecución histórica completa #571: `49185387531`, SHA `e6b301947f491eecb81c211b8765aafe68775dfa`.
 - Primera ejecución con instrumentación JSONL v1 #582: `49191860306`, SHA `a0af809a0e2bafb714543744e314eff5ca4e3c38`.
 - #582 terminó con las seis unidades de dominio aprobadas y `finalize-review` aprobado. `candidate-validation` quedó `skipped` por modalidad `impact` en una rama de trabajo. Esto no es una validación publicable de `main`.
@@ -89,11 +89,18 @@ El `total_measurement_duration_ms` cubre los escaneos superficiales previos/post
 - El JSONL v1 fue válido para recuperar tiempos de comandos, pero no midió su propio overhead. V2 lo corrige y debe demostrarlo en una ejecución nueva que incluya el medidor.
 - Actionlint #330 pasó para el SHA #582.
 - No se declara ahorro ni se reduce cobertura.
-- No existe `package-lock.json` raíz versionado; no se cambia a `npm ci`.
+- `package-lock.json` raíz está versionado y la acción compartida ejecuta `npm ci --no-audit --no-fund`. Las cifras de #582 son históricas y no describen la configuración actual.
 
-## 5. Próximas mediciones y límites
+## 5. Línea base reciente — ejecución #800
+
+La ejecución #800 terminó en `success` en 10 min 03 s. GitHub reportó: App Quality 235 s, Skills Probes 243 s, Finalize Review 102 s, Security Contracts 60 s, Skills Integrity 26 s, KGE Core 31 s y Graph Explorer 25 s. App Quality consumió 182 s en la suite E2E completa; los prechecks de volumen de participantes y política de movimiento añadieron 10 s y 5 s respectivamente, antes de volver a ejecutarse dentro de la suite general. Skills Probes consumió 155 s en probes de diseño/visual y 60 s en el CLS.
+
+Artefactos comprimidos de GitHub Actions: evidencia App Quality 137.31 MiB; Skills Probes 37.99 MiB; evidencia agregada 208.59 MiB; paquete GPT-6 31.39 MiB. Son tamaños comprimidos informados por la API de GitHub, no bytes de red observados. La ejecución tuvo éxito, pero Candidate Validation fue omitida por la modalidad `impact` en una rama distinta de `main`.
+
+## 6. Próximas mediciones y límites
 
 - La ejecución que introduzca v2 generará la primera muestra de overhead. Se debe comparar por modalidad, SHA de código y SHA/blob del workflow.
+- Repetir la línea base #800 después de cada optimización, comparando tiempos de jobs, pasos, tasa de reintentos y tamaños de artefactos.
 - `actions/setup-node`, `setup-python`, cache restore, inicialización PostgreSQL, uploads y downloads se registrarán a partir de GitHub Jobs/Artifacts API y duración de steps. Cuando la API solo exponga el tiempo agregado de una acción compuesta, se conservará ese agregado y no se inventará un reparto interno.
-- `npm install` seguirá repitiéndose por runner hasta una fase posterior de agrupación compatible. Cache hit no comparte `node_modules`.
+- `npm ci` sigue repitiéndose por runner porque los runners hospedados son aislados. La caché comparte descargas npm, no `node_modules`.
 - No se fusionan jobs ni se alteran las condiciones de aprobación durante esta fase.

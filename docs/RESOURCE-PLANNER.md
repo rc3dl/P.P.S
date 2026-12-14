@@ -57,9 +57,15 @@ La identidad del plan incorpora repositorio, SHA del código evaluado, fichero d
 
 ## Node, npm y Playwright
 
-No existe un `package-lock.json` raíz versionado en esta rama. #582 creó un lockfile efímero durante `npm install`; por tanto, el catálogo no habilita `npm ci`. El cache de npm es reutilizable cuando coinciden SO, versión real de Node y fingerprint del manifiesto/lockfile; `node_modules` continúa siendo local al runner y workspace.
+El repositorio sí versiona `package-lock.json`. La acción `.github/actions/setup-node-deps` ejecuta `npm ci --no-audit --no-fund` y restaura una caché de descargas cuya clave incorpora SO, versión resuelta de Node, `package.json` y `package-lock.json`. Cada job alojado sigue instalando su propio `node_modules`: la caché npm no comparte el workspace entre runners.
 
 La revisión observada en #582 fue Node Playwright 1.65.2, Python Playwright 1.65.2 y Chromium 159.0.8154.6 (revisión Playwright 1255). El catálogo exige validar el tuple de versiones y la ruta exacta del ejecutable antes de que Node y Python compartan el navegador. No extrapola esa compatibilidad a versiones futuras.
+
+## Línea base reciente de CI — ejecución #800
+
+La ejecución #800 (14 de diciembre de 2026) terminó correctamente en 10 min 03 s. Los tiempos físicos medidos por GitHub fueron: App Quality 235 s; Skills Probes 243 s; Finalize Review 102 s; Security Contracts 60 s; Skills Integrity 26 s; KGE Core 31 s y Graph Explorer 25 s. App Quality incluyó 182 s de E2E completo y dos prechecks redundantes de 10 s y 5 s. Skills Probes incluyó 155 s de probes visuales y 60 s de CLS. Finalize Review dedicó 58 s a recopilar, verificar artefactos y generar el paquete GPT-6.
+
+Los artefactos comprimidos de esa ejecución incluyeron 137.31 MiB para evidencia de App Quality, 37.99 MiB para Skills Probes, 208.59 MiB para evidencia agregada y 31.39 MiB para el paquete GPT-6. Son tamaños ZIP informados por GitHub, no mediciones de bytes reales de red. Esta muestra justifica priorizar el paralelismo App Quality/Skills Probes, evitar E2E duplicadas y reducir grabaciones no necesarias.
 
 ## Snapshot KGE
 
@@ -71,10 +77,10 @@ El snapshot del commit anterior permanece separado y solo se requiere para la co
 
 | Candidato | Trabajo que podría eliminar | Paralelismo / contrapartida | Decisión de esta fase |
 |---|---|---|---|
-| `app-quality` + `skills-probes` | Una instalación raíz adicional de npm (~4,573 s en #582), una preparación Chromium + dependencias del sistema (~17,055 s) y transferencia del `dist` a otro runner (artefacto comprimido 232,605 bytes). | Skills Probes ya espera a App Quality y Skills Integrity; no se pierde concurrencia entre esas dos suites. La espera a Skills Integrity debe conservarse. El runner agrupado dura más y hay que mantener resultados lógicos separados. | Candidato de alta prioridad; no fusionar aún. |
+| Productor `app-build` + `app-quality` + `skills-probes` | Crear una sola compilación verificable y permitir que App Quality y Skills Probes la consuman en paralelo; elimina la barrera secuencial entre ambas suites. | Requiere trasladar la identidad del productor y el artefacto probado al colector modular, Candidate Validation y sus contratos. App Quality y Skills Probes conservan resultados y evidencias independientes; Skills Probes sigue esperando a Skills Integrity. | Candidato prioritario; implementar solo junto con pruebas de procedencia y de los gates. |
 | KGE Core + Graph Explorer | Una generación snapshot actual (~422 ms) y una copia local de 5,403,995 bytes observados por árbol. | Fusionar jobs reduciría paralelismo. Un productor/artefacto compartido permitiría mantener jobs separados, pero el handoff por artefacto puede introducir espera; evaluar una compuerta de nivel de tarea. | Compartir snapshot a nivel de recursos es preferible a fusionar jobs; aún no se implementa. |
 | Seguridad estática + contratos PostgreSQL | Evitar arrancar el servicio PostgreSQL cuando solo se requiere seguridad estática. | Los contratos SQL y la seguridad estática son independientes y podrían ejecutarse en paralelo; la separación aumenta jobs, pero elimina arranque y cliente SQL innecesarios para cambios estáticos. | Separación lógica ya modelada; split físico posterior. |
-| Node y npm | Reutilizar caché de descargas. | No compartir `node_modules` entre runners aislados; el lockfile raíz no está versionado. | Mantener aislamiento y `npm install`; revisar lockfile antes de `npm ci`. |
+| Node y npm | Reutilizar caché de descargas y ejecutar `npm ci` desde el lockfile versionado. | No compartir `node_modules` entre runners aislados; cada runner mantiene su instalación reproducible. | Mantener la caché y medir el coste real de instalaciones repetidas antes de agrupar jobs. |
 | Chromium Node/Python | En el mismo runner de Skills Probes, una instalación de navegador alimenta ambos drivers tras comprobar ruta y revisión. | No compartir físicamente entre runners separados. Deben mantenerse drivers/versiones y dependencias del sistema compatibles. | Compatibilidad modelada y comprobada en #582; agrupación física pendiente. |
 
 ### Cuantificación preliminar derivada de #582
@@ -93,7 +99,7 @@ Estas sumas son minutos/tiempos de comandos consumidos en runners distintos, no 
 - `app-quality` sigue agrupando unit tests, build y E2E en el mismo runner; un cambio solo unitario evita Chromium en el plan lógico, pero no en la estructura física actual.
 - `skills-probes` conserva su runner propio mientras la agrupación no se apruebe e implemente.
 - KGE Core y Graph Explorer continúan generando snapshots independientes en el workflow actual; la asignación de productor único es aún plan, no comportamiento desplegado.
-- No existe lockfile raíz versionado.
+- `package-lock.json` raíz está versionado y `setup-node-deps` ejecuta `npm ci`.
 - La transferencia de artefactos informa ID, digest y tamaño de archivo ZIP desde la API oficial de GitHub. No se inventan bytes de red.
 - Las acciones externas (setup-node, setup-python, cache, arranque de servicios y uploads/downloads) se contabilizan mediante metadatos/tiempos oficiales por step en `artifact-provenance.json`; los comandos internos se miden con JSONL.
 - El manifiesto no instala herramientas ni prepara recursos. Esta validación no cambia los jobs, no altera la cobertura y no habilita publicación.
