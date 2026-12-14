@@ -127,7 +127,8 @@ function workflowIdentity(root) {
   if (!workflowFile.startsWith(".github/workflows/") || !refPath.startsWith(prefix) || refPath.slice(prefix.length) !== workflowFile) {
     throw new Error("PPS_WORKFLOW_FILE does not match GITHUB_WORKFLOW_REF");
   }
-  const target = path.resolve(root, workflowFile);
+  const repositoryRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+  const target = path.resolve(repositoryRoot, workflowFile);
   const stat = fs.lstatSync(target);
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("Workflow definition is not a regular file");
   const checkedOutSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -169,7 +170,7 @@ const [jobs, artifacts] = await Promise.all([
 const matches = jobs.filter((job) => job.name === jobKey);
 if (matches.length !== 1) throw new Error(`Expected one current-attempt job named ${jobKey}; found ${matches.length}`);
 const job = matches[0];
-const workflow = workflowIdentity(root);
+const workflow = workflowIdentity(process.cwd());
 const relevantArtifacts = artifacts
   .filter((artifact) => !artifact.workflow_run || artifact.workflow_run.id === Number(runId))
   .map((artifact) => ({
