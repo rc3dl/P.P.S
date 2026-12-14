@@ -93,9 +93,11 @@ const FIXTURES={
 
 async function settle(page){
   await page.waitForLoadState("networkidle");
-  await page.evaluate(()=>document.fonts?.ready);
+  await page.evaluate(async()=>{
+    await document.fonts?.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
   await page.locator(".pps-welcome-loader.is-hidden").waitFor({state:"attached",timeout:3500}).catch(()=>{});
-  await page.waitForTimeout(120);
 }
 
 async function assertAdminTabletLayout(page, viewport) {
