@@ -14,7 +14,10 @@
         "keyframes",
         "animacion",
         "transicion",
-        "movimiento"
+        "movimiento",
+        "animaciones",
+        "animaciones del hero",
+        "animacion del hero"
       ],
       "domains": [
         "animation",
@@ -29,7 +32,10 @@
         "animation review",
         "motion audit",
         "revisar animacion",
-        "auditar animacion"
+        "auditar animacion",
+        "revisar las animaciones",
+        "revisar movimiento",
+        "revisar animaciones"
       ],
       "domains": [
         "animation-review"
@@ -157,7 +163,11 @@
         "maquetacion",
         "espaciado",
         "tipografia",
-        "contraste"
+        "contraste",
+        "espaciado de tarjetas",
+        "espaciado entre tarjetas",
+        "revision visual",
+        "revisar visualmente"
       ],
       "domains": [
         "visual-quality",
@@ -196,7 +206,10 @@
         "interface quality",
         "critica visual",
         "refinar interfaz",
-        "calidad de interfaz"
+        "calidad de interfaz",
+        "revisar visualmente el panel administrativo",
+        "criticar panel administrativo",
+        "calidad visual del panel"
       ],
       "domains": [
         "craft",
@@ -268,7 +281,13 @@
         "movil",
         "telefono",
         "pantalla pequeña",
-        "dispositivo movil"
+        "dispositivo movil",
+        "celular",
+        "en el celular",
+        "pantallas pequeñas",
+        "pantalla reducida",
+        "menu en movil",
+        "menu movil"
       ],
       "domains": [
         "mobile",
@@ -408,7 +427,12 @@
         "dropped frames",
         "jank",
         "rendimiento de animacion",
-        "frames perdidos"
+        "frames perdidos",
+        "animaciones lentas",
+        "animaciones se sienten lentas",
+        "rendimiento de la animacion",
+        "rendimiento de animaciones",
+        "fluidez de animaciones"
       ],
       "domains": [
         "motion-performance"
@@ -448,7 +472,10 @@
         "excessive animation",
         "eliminar animaciones",
         "reducir movimiento",
-        "animacion excesiva"
+        "animacion excesiva",
+        "reduccion de movimiento",
+        "movimiento reducido",
+        "prefers reduced motion"
       ],
       "domains": [
         "motion-reduction"
@@ -662,7 +689,13 @@
         "motion audit",
         "auditoria de animaciones",
         "auditar movimiento de la aplicacion",
-        "mejorar las animaciones de la aplicacion"
+        "mejorar las animaciones de la aplicacion",
+        "mejorar las animaciones del hero",
+        "animaciones del hero",
+        "las animaciones se sienten lentas",
+        "mejorar movimiento existente",
+        "auditar animaciones existentes",
+        "revisar movimiento existente"
       ],
       "technology": [
         "web",
@@ -841,7 +874,13 @@
         "adapt mobile",
         "construir para movil",
         "adaptar para movil",
-        "experiencia movil"
+        "experiencia movil",
+        "corrige el diseño en pantallas pequeñas",
+        "corregir el diseño en pantallas pequeñas",
+        "ajustar para pantallas pequeñas",
+        "mejorar el menu en movil",
+        "menu en movil",
+        "hacer que el menu funcione mejor en movil"
       ],
       "technology": [
         "web-mobile"

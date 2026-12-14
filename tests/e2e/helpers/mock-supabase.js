@@ -134,7 +134,37 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       rpcCalls.push({name,body});
       const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
       let result=null;
-      if(name==="admin_list_participants"){
+      if(name==="admin_vote_dashboard_summary"){
+        if(role!=="owner"){
+          await fail("Insufficient permissions to read the vote dashboard summary.");
+          return;
+        }
+        const voteRows=Array.isArray(data.votes)?data.votes:[];
+        const approvedRows=voteRows.filter(row=>row.status==="approved");
+        const approvedByProposal=new Map();
+        for(const row of Array.isArray(data.tallies)?data.tallies:[]){
+          if(!row?.proposal_id)continue;
+          approvedByProposal.set(row.proposal_id,(approvedByProposal.get(row.proposal_id)||0)+Math.max(0,Number(row.vote_count)||0));
+        }
+        const weekStart=Date.now()-6*24*60*60*1000;
+        const daily=new Map();
+        const dayInPanama=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Panama",year:"numeric",month:"2-digit",day:"2-digit"}).format(value);
+        for(const row of approvedRows){
+          const date=new Date(row.created_at||0);
+          if(Number.isNaN(date.getTime())||date.getTime()<weekStart)continue;
+          const day=dayInPanama(date);
+          daily.set(day,(daily.get(day)||0)+1);
+        }
+        result={
+          total_count:voteRows.length,
+          pending_count:voteRows.filter(row=>row.status==="pending").length,
+          approved_count:[...approvedByProposal.values()].reduce((sum,count)=>sum+count,0),
+          rejected_count:voteRows.filter(row=>row.status==="rejected").length,
+          approved_user_ids:[...new Set(approvedRows.map(row=>row.user_id).filter(Boolean))].sort(),
+          weekly_approved:[...daily].sort(([a],[b])=>a.localeCompare(b)).map(([day,count])=>({day,count})),
+          approved_by_proposal:[...approvedByProposal].sort(([a],[b])=>a.localeCompare(b)).map(([proposal_id,vote_count])=>({proposal_id,vote_count})),
+        };
+      }else if(name==="admin_list_participants"){
         if(!["owner","coowner","admin"].includes(role)){
           await fail("Insufficient permissions to list institutional participants.");return;
         }

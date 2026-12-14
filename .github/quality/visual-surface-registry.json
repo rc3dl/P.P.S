@@ -2096,6 +2096,31 @@
       "evidence_kind": "functional",
       "viewport_ids": [],
       "registration_status": "registered"
+    },
+    {
+      "id": "admin.owner.results-card-insets",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "results",
+      "state": "zero-one-many-votes-responsive-card-insets",
+      "fixture_id": "result-distribution-edge-cases",
+      "test_file": "tests/e2e/admin-results-layout.spec.js",
+      "test_name": "Owner result distribution cards keep safe insets and non-overlapping geometry across responsive viewports",
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered"
     }
   ],
   "pending_scenarios": [

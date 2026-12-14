@@ -158,3 +158,46 @@ test("Unicode normalization handles NFC and NFD Spanish text",()=>{
  assert.equal(normalizeSkillText("diseño"),normalizeSkillText("disen\u0303o"));
  assert.equal(normalizeSkillText("a\u1AB0"),"a");
 });
+
+test("Spanish plural motion request selects the existing-app motion recipe",()=>{
+ const p=plan("Mejora las animaciones del hero");
+ assert.deepEqual(p.selected_workflow_ids,["B"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
+});
+test("slow mobile animations retain both motion and mobile expertise without rebuilding the mobile stack",()=>{
+ const p=plan("Las animaciones se sienten lentas en el celular");
+ assert.deepEqual(p.selected_workflow_ids,["B"]);
+ assert.ok(p.skills.some(s=>s.id==="mobile-native"));
+ assert.ok(p.skills.some(s=>s.id==="animation-performance"));
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
+});
+test("natural Spanish small-screen layout correction selects the mobile recipe",()=>{
+ const p=plan("Corrige el diseño en pantallas pequeñas");
+ assert.deepEqual(p.selected_workflow_ids,["C"]);
+ assert.ok(p.skills.some(s=>s.id==="mobile-native"));
+});
+test("Spanish mobile navigation request selects the mobile recipe",()=>{
+ const p=plan("Haz que el menú funcione mejor en móvil");
+ assert.deepEqual(p.selected_workflow_ids,["C"]);
+});
+test("table export request stays in semantic review instead of loading frontend Skills",()=>{
+ const p=plan("Agrega un botón para exportar la tabla");
+ assert.equal(p.status,"needs-review");
+ assert.equal(p.selected_skill_count,0);
+});
+test("Spanish security shorthand remains fail-closed",()=>{
+ const result=run("Audita las políticas RLS");
+ assert.equal(result.status,1);
+ const p=JSON.parse(fs.readFileSync(path.join(temp,"plan.json"),"utf8"));
+ assert.equal(p.status,"blocked");
+});
+test("visual Spanish requests select design review rather than an unrelated full workflow",()=>{
+ const p=plan("Revisa visualmente el panel administrativo");
+ assert.ok(p.skills.some(s=>s.id==="impeccable"));
+ assert.ok(p.skills.some(s=>s.id==="design-taste-frontend"));
+ assert.equal(p.selected_workflow_ids.length,0);
+});
+test("reduced motion phrasing selects the subtractive motion Skill",()=>{
+ const p=plan("Comprueba el movimiento con reducción de movimiento");
+ assert.ok(p.skills.some(s=>s.id==="remove-animations"));
+});

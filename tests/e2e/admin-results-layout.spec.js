@@ -1,0 +1,176 @@
+import { test, expect } from "@playwright/test";
+import { mockSupabase, seedSupabaseSession } from "./helpers/mock-supabase.js";
+
+const OWNER = "00000000-0000-4000-8000-000000000901";
+const LONG_TITLE = "Propuesta institucional de vestuario para la generación con una descripción extensa que debe adaptarse sin invadir el contador ni salirse de la tarjeta";
+const PROPOSALS = [
+  {
+    id: "00000000-0000-4000-8000-000000000951",
+    title: "Propuesta sin votos",
+    category: "prenda",
+    description: "Fixture sintético con cero votos aprobados.",
+    image_url: null,
+    status: "open",
+    starts_at: null,
+    ends_at: null,
+    results_published: false,
+    created_by: OWNER,
+    created_at: "2026-12-14T12:00:00Z",
+    updated_at: "2026-12-14T12:00:00Z",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000952",
+    title: "Propuesta con un voto",
+    category: "prenda",
+    description: "Fixture sintético con un voto aprobado.",
+    image_url: null,
+    status: "open",
+    starts_at: null,
+    ends_at: null,
+    results_published: false,
+    created_by: OWNER,
+    created_at: "2026-12-14T12:01:00Z",
+    updated_at: "2026-12-14T12:01:00Z",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000953",
+    title: LONG_TITLE,
+    category: "prenda",
+    description: "Fixture sintético de volumen para comprobar el ancho del contenido.",
+    image_url: null,
+    status: "open",
+    starts_at: null,
+    ends_at: null,
+    results_published: false,
+    created_by: OWNER,
+    created_at: "2026-12-14T12:02:00Z",
+    updated_at: "2026-12-14T12:02:00Z",
+  },
+];
+const VIEWPORTS = [
+  { name: "mobile-narrow-320", width: 320, height: 640 },
+  { name: "mobile-360", width: 360, height: 640 },
+  { name: "mobile-390", width: 390, height: 844 },
+  { name: "mobile-430", width: 430, height: 932 },
+  { name: "tablet-portrait-768", width: 768, height: 1024 },
+  { name: "tablet-landscape-1024", width: 1024, height: 768 },
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "desktop-wide-1920", width: 1920, height: 1080 },
+];
+
+function intersects(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+test("Owner result distribution cards keep safe insets and non-overlapping geometry across responsive viewports", async ({ page }, testInfo) => {
+  const now = new Date().toISOString();
+  const mock = await mockSupabase(page, {
+    role: "owner",
+    userId: OWNER,
+    fixtures: {
+      proposals: PROPOSALS,
+      options: [],
+      participants: [],
+      votes: [
+        {
+          id: "00000000-0000-4000-8000-000000000961",
+          proposal_id: PROPOSALS[1].id,
+          option_id: "00000000-0000-4000-8000-000000000971",
+          user_id: "00000000-0000-4000-8000-000000000981",
+          status: "approved",
+          comment: null,
+          created_at: now,
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000962",
+          proposal_id: PROPOSALS[2].id,
+          option_id: "00000000-0000-4000-8000-000000000972",
+          user_id: "00000000-0000-4000-8000-000000000982",
+          status: "pending",
+          comment: null,
+          created_at: now,
+        },
+      ],
+      tallies: [
+        { proposal_id: PROPOSALS[0].id, option_id: "00000000-0000-4000-8000-000000000970", vote_count: 0 },
+        { proposal_id: PROPOSALS[1].id, option_id: "00000000-0000-4000-8000-000000000971", vote_count: 1 },
+        { proposal_id: PROPOSALS[2].id, option_id: "00000000-0000-4000-8000-000000000972", vote_count: 1284 },
+      ],
+      invites: [],
+      roles: [{ user_id: OWNER, role: "owner", assigned_by: OWNER, created_at: "2026-01-01T00:00:00Z" }],
+      audit: [],
+    },
+  });
+  await seedSupabaseSession(page, { userId: OWNER, email: "owner-results-layout@example.test" });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pps-admin-shell")).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
+  await nav.getByRole("button", { name: "Votaciones y resultados" }).click();
+  await expect(page.getByRole("heading", { name: "Votaciones y resultados", level: 1 })).toBeVisible();
+  const cards = page.locator(".pps-result-card");
+  await expect(cards).toHaveCount(3);
+
+  const zeroCard = cards.filter({ has: page.getByRole("heading", { name: "Propuesta sin votos" }) });
+  const oneCard = cards.filter({ has: page.getByRole("heading", { name: "Propuesta con un voto" }) });
+  const manyCard = cards.filter({ has: page.getByRole("heading", { name: LONG_TITLE }) });
+  await expect(zeroCard.locator(".pps-result-card-head > strong")).toContainText("0");
+  await expect(oneCard.locator(".pps-result-card-head > strong")).toContainText("1");
+  const formattedMany = await page.evaluate(value => new Intl.NumberFormat("es-PA").format(value), 1284);
+  await expect(manyCard.locator(".pps-result-card-head > strong")).toContainText(formattedMany);
+  await expect(manyCard.locator(".pps-result-card-head h3")).toBeVisible();
+
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await cards.evaluateAll(nodes => nodes.map(card => {
+      const rect = node => {
+        const value = node.getBoundingClientRect();
+        return { left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height };
+      };
+      const style = getComputedStyle(card);
+      const heading = card.querySelector(".pps-result-card-head");
+      const title = card.querySelector(".pps-result-card-head h3");
+      const count = card.querySelector(".pps-result-card-head > strong");
+      const track = card.querySelector(".pps-result-bar > i");
+      const fill = track?.querySelector("span");
+      return {
+        card: rect(card),
+        heading: rect(heading),
+        title: rect(title),
+        count: rect(count),
+        track: rect(track),
+        fill: fill ? rect(fill) : null,
+        paddingLeft: Number.parseFloat(style.paddingLeft),
+        paddingRight: Number.parseFloat(style.paddingRight),
+        scrollWidth: card.scrollWidth,
+        clientWidth: card.clientWidth,
+        titleCountOverlap: intersects(rect(title), rect(count)),
+      };
+    }));
+    for (const item of metrics) {
+      expect(item.paddingLeft, viewport.name + " left inset").toBeGreaterThanOrEqual(12);
+      expect(item.paddingRight, viewport.name + " right inset").toBeGreaterThanOrEqual(12);
+      expect(item.heading.left, viewport.name + " heading starts inside card padding").toBeGreaterThanOrEqual(item.card.left + item.paddingLeft - 1);
+      expect(item.heading.right, viewport.name + " heading ends inside card padding").toBeLessThanOrEqual(item.card.right - item.paddingRight + 1);
+      expect(item.track.left, viewport.name + " bar starts inside card padding").toBeGreaterThanOrEqual(item.card.left + item.paddingLeft - 1);
+      expect(item.track.right, viewport.name + " bar ends inside card padding").toBeLessThanOrEqual(item.card.right - item.paddingRight + 1);
+      expect(item.titleCountOverlap, viewport.name + " title and approved count do not overlap").toBe(false);
+      expect(item.scrollWidth, viewport.name + " result card has no internal horizontal overflow").toBeLessThanOrEqual(item.clientWidth + 1);
+      expect(item.fill.width, viewport.name + " progress fill stays within its track").toBeLessThanOrEqual(item.track.width + 1);
+    }
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(documentWidth, viewport.name + " document has no horizontal overflow").toBeLessThanOrEqual(viewport.width + 1);
+    await page.screenshot({
+      path: testInfo.outputPath("admin-results-card-insets-" + viewport.name + ".png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+  }
+
+  expect(pageErrors).toEqual([]);
+  expect(mock.rpcCalls.some(call => call.name === "admin_vote_dashboard_summary")).toBe(true);
+  expect(mock.requests.every(request => request.intercepted)).toBe(true);
+});

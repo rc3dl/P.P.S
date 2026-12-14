@@ -1316,7 +1316,23 @@
 }
 .pps-participation-copy h2{font-size:clamp(22px,2.6vw,31px);letter-spacing:-.045em}
 .pps-results-stats{gap:13px}
-.pps-result-card{border:1px solid #E9E5DA;border-radius:14px;background:#FFFEFA;box-shadow:0 7px 19px rgba(37,47,88,.035)}
+.pps-result-card{
+  padding:15px clamp(12px,1.5vw,18px);
+  border:1px solid #E9E5DA;border-radius:14px;background:#FFFEFA;
+  box-shadow:0 7px 19px rgba(37,47,88,.035);
+}
+.pps-result-card-head>div{flex:1;min-width:0}
+.pps-result-card-head h3{line-height:1.35;overflow-wrap:anywhere}
+.pps-result-card-head>strong{flex:none;font-variant-numeric:tabular-nums}
+.pps-result-bar>div{align-items:flex-start}
+.pps-result-bar>div span{min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.pps-result-bar>div b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pps-result-bar>i{width:100%;min-width:0}
+.pps-result-publish-row>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){
+  .pps-result-card{padding:14px 12px}
+  .pps-result-card-head{align-items:flex-start;gap:9px}
+}
 .pps-audit-list>article{padding:15px 0;border-top-color:#EEEAE1}
 .pps-modal-backdrop{backdrop-filter:blur(7px);background:rgba(10,20,58,.52)}
 .pps-modal{border:1px solid #ECE6D8;border-radius:19px;box-shadow:0 28px 90px rgba(7,18,54,.28)}
