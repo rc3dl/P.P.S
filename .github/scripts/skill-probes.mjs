@@ -122,16 +122,31 @@ const secondWave = await Promise.all([
     "artifacts/skills-audit/webapp-testing/rendered-home.html",
     "--kind","software","--json"
   ],{timeout:90000,findingCodes:[1]}),
-  execSkill("design-taste-frontend","layout-check","node",[
-    path.join(taste,"assets/layout/check.mjs"),"--url",baseUrl,
-    "--profile",path.join(temp,"taste-layout-profile"),
-    "--sizes","1440x900,768x1024,390x844",
-    "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
-  ],{timeout:240000,findingCodes:[1]}),
+  execSkill("pps","native-layout-contract","node",[
+    path.resolve(".github/scripts/pps-layout-contract.mjs")
+  ],{timeout:180000})
   execSkill("pps","native-layout-contract","node",[
     path.resolve(".github/scripts/pps-layout-contract.mjs")
   ],{timeout:180000})
 ]);
+
+// The original Taste layout checker requires its own .wrap + sections[] structure.
+// P.P.S is a React SPA; the native contract above replaces that incompatible check
+// with seven real viewport measurements, so don't spend a browser launch repeating
+// a known structural mismatch. Preserve the decision explicitly in the evidence.
+const layoutCheckDecision = {
+  skill:"design-taste-frontend",
+  probe:"layout-check",
+  status:"not-applicable",
+  execution:"not-run",
+  exit_code:null,
+  compatibility_note:"Not executed: the original checker requires a .wrap container and sections[] data that P.P.S does not use. The P.P.S native layout contract supersedes this template-specific check with seven viewport measurements for real overflow, clipping, column overlap, and card alignment. The original Skill files remain unchanged."
+};
+results.push(layoutCheckDecision);
+fs.writeFileSync(
+  path.join(outDir,"probe-design-taste-frontend-layout-check.json"),
+  JSON.stringify(layoutCheckDecision,null,2)+"\\n"
+);
 
 // Run the canvas benchmark alone. Other browser probes have completed so CPU contention
 // from concurrent Chromium processes cannot be mistaken for hero-canvas cost.
@@ -153,7 +168,7 @@ if (fs.existsSync(webappResult)) {
   if (record.status !== "executed-and-passed") executionErrors.push("webapp-testing/python-playwright");
 }
 const compatibilityLimitations = results
-  .filter(result => result.status === "partial-compatibility-structural-contract")
+  .filter(result => ["partial-compatibility-structural-contract","not-applicable"].includes(result.status))
   .map(result => ({ skill:result.skill, probe:result.probe, note:result.compatibility_note }));
 const report = {
   schema:1,
