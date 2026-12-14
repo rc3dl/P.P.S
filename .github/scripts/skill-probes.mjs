@@ -128,10 +128,19 @@ const secondWave = await Promise.all([
     "--sizes","1440x900,768x1024,390x844",
     "--shots",path.join(outDir,"taste-layout-shots"),"--root","dist","--json"
   ],{timeout:240000,findingCodes:[1]}),
-  execSkill("design-taste-frontend","layout-adapter","node",[
-    path.join(path.resolve(".github/scripts"),"taste-layout-adapter.mjs")
-  ],{timeout:180000,findingCodes:[1]})
+  execSkill("pps","native-layout-contract","node",[
+    path.resolve(".github/scripts/pps-layout-contract.mjs")
+  ],{timeout:180000}),
+  execSkill("pps","hero-canvas-benchmark","node",[
+    path.resolve(".github/scripts/pps-canvas-benchmark.mjs")
+  ],{timeout:180000})
+)
 ]);
+
+// Produce a project-aware interpretation without altering the original Skill reports.
+await execSkill("pps","visual-findings-review","node",[
+  path.resolve(".github/scripts/visual-findings-review.mjs")
+],{timeout:90000});
 
 // Model-directed instruction contracts are recorded by the parallel static-probe producer.
 
