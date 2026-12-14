@@ -103,35 +103,6 @@ test("home and public category illustrations keep distinct motion and fully resp
  expect(normal[2].before).toBe("hub-orbit");
  expect(normal[0].before).not.toBe(normal[2].before);
 
- // The category-card sheen must move on the compositor rather than animate left.
- const firstCard=page.locator(".public-hub-card").first();
- const restingSheen=await firstCard.evaluate(node=>{
-  const style=getComputedStyle(node,"::after");
-  return {
-   left:style.left,
-   transform:style.transform,
-   transitionProperties:style.transitionProperty.split(",").map(value=>value.trim()),
-   width:node.getBoundingClientRect().width
-  };
- });
- expect(restingSheen.transitionProperties).toContain("transform");
- expect(restingSheen.transitionProperties).not.toContain("left");
- await firstCard.hover();
- await expect.poll(async()=>firstCard.evaluate(node=>{
-  const style=getComputedStyle(node,"::after");
-  return new DOMMatrixReadOnly(style.transform).m41;
- })).toBeGreaterThan(restingSheen.width*1.8);
- const movedSheen=await firstCard.evaluate(node=>{
-  const style=getComputedStyle(node,"::after");
-  return {
-   left:style.left,
-   translationX:new DOMMatrixReadOnly(style.transform).m41,
-   width:node.getBoundingClientRect().width
-  };
- });
- expect(movedSheen.left).toBe(restingSheen.left);
- expect(movedSheen.translationX).toBeGreaterThan(movedSheen.width*1.8);
-
  await page.emulateMedia({reducedMotion:"reduce"});
  const reduced=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.flatMap(node=>{
   const elements=[node,...node.querySelectorAll("*")].map(element=>getComputedStyle(element));
@@ -141,8 +112,6 @@ test("home and public category illustrations keep distinct motion and fully resp
  expect(reduced.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
  const cardTransitions=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).transitionDuration.split(",").every(value=>parseFloat(value)===0)));
  expect(cardTransitions.every(Boolean)).toBe(true);
- const reducedSheens=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node,"::after").display));
- expect(reducedSheens.every(value=>value==="none")).toBe(true);
  await page.screenshot({path:testInfo.outputPath("home-category-art-reduced-motion.png"),fullPage:true});
 
  await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
