@@ -253,7 +253,7 @@ test("staff can save and activate their own proposal without Owner approval", as
   await expect(page.getByText(/Owner decidirá cuándo abrir la votación/)).toBeVisible();
   const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: title });
   await proposalCard.getByRole("button", { name: "Habilitar propuesta" }).click();
-  await expect(proposalCard.locator(".pps-status")).toHaveText("Aprobada");
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Habilitada (estado anterior)");
   expect(mock.rpcCalls.some(call => call.name === "activate_proposal" && call.body.p_proposal_id)).toBe(true);
   expect(mock.rpcCalls.some(call => call.name === "submit_proposal_for_review")).toBe(false);
   await expect(page.getByRole("button", { name: "Aprobar", exact: true })).toHaveCount(0);
@@ -353,7 +353,7 @@ test("Owner can activate a legacy pending proposal and open the voting without a
   const proposalCard = page.locator(".pps-proposal-row").filter({ hasText: proposal.title });
   await expect(proposalCard.locator(".pps-status")).toHaveText("Lista para habilitar (estado anterior)");
   await proposalCard.getByRole("button", { name: "Habilitar propuesta" }).click();
-  await expect(proposalCard.locator(".pps-status")).toHaveText("Aprobada");
+  await expect(proposalCard.locator(".pps-status")).toHaveText("Habilitada (estado anterior)");
   expect(mock.rpcCalls.some(call => call.name === "activate_proposal" && call.body.p_proposal_id === proposal.id)).toBe(true);
 
   await proposalCard.getByRole("button", { name: "Abrir votación" }).click();
