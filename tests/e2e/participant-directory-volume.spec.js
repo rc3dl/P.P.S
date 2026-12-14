@@ -14,7 +14,7 @@ async function expectParticipantCount(page, expected) {
   await expect(heading).toBeVisible();
   const accessibleText = (await heading.innerText()).replace(/\s+/gu, " ").trim();
   const match = accessibleText.match(/^Participantes registrados\s+([\d.,\u00a0\u202f]+)$/u);
-  expect(match, \`Unexpected participant-count heading: "\${accessibleText}"\`).not.toBeNull();
+  expect(match, "Unexpected participant-count heading: \"" + accessibleText + "\"").not.toBeNull();
   const displayedCount = Number(match[1].replace(/[.,\s\u00a0\u202f]/gu, ""));
   expect(Number.isSafeInteger(displayedCount), "Displayed participant count must parse as a safe integer").toBe(true);
   expect(displayedCount, "Displayed participant count must equal the exact expected total").toBe(expected);
