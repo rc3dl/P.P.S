@@ -43,7 +43,7 @@ test("owner dashboard loads synthetic data and keeps the edit modal keyboard-saf
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  await expect(nav.getByRole("button",{name:"Votaciones y resultados"})).toBeVisible();
  await expect(nav.getByRole("button",{name:"Administradores"})).toBeVisible();
- await expect(nav.getByRole("button",{name:/^Actividad\s+Historial de cambios$/})).toBeVisible();
+ await expect(nav.getByRole("button",{name:/^Actividad\s+Historial y exportación de cambios$/})).toBeVisible();
  await expect(page.getByText("1 vencidas por cerrar")).toBeVisible();
 
  await nav.getByRole("button",{name:"Propuestas"}).click();
@@ -311,12 +311,13 @@ test("all owner administration sections remain usable across the responsive matr
  await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
  const sections=[
   ["Estado general y actividad","Resumen general"],
-  ["Directorio escolar","Participantes"],
-  ["Ideas para votar","Propuestas"],
-  ["Control y recuentos","Votaciones y resultados"],
-  ["Invitaciones del equipo","Administradores"],
-  ["Historial de cambios","Registro de actividad"]
- ];;
+  ["Directorio y operaciones escolares","Participantes"],
+  ["Ideas y ciclo de votación","Propuestas"],
+  ["Recuento, revisión y exportaciones","Votaciones y resultados"],
+  ["Invitaciones y roles del equipo","Administradores"],
+  ["Control exclusivo del Owner","Permisos del equipo"],
+  ["Historial y exportación de cambios","Registro de actividad"]
+ ];
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
  for(const [width,height] of [[320,640],[360,800],[390,844],[430,900],[768,1024],[1024,768],[1366,900]]){
   await page.setViewportSize({width,height});
@@ -350,7 +351,7 @@ test("all owner administration sections remain usable across the responsive matr
    expect(metrics.contentRight,"admin content outside viewport in "+label+" at "+width+"px").toBeLessThanOrEqual(width+1);
    expect(metrics.contentLeft).toBeGreaterThanOrEqual(-1);
    expect(metrics.navScrollWidth,"admin navigation must not require horizontal scrolling at "+width+"px: "+JSON.stringify(metrics)).toBeLessThanOrEqual(metrics.navClientWidth+2);
-   expect(metrics.navButtonCount).toBe(6);
+   expect(metrics.navButtonCount).toBe(7);
    expect(metrics.navButtonMaxOverflow,"an admin navigation item is visibly clipped at "+width+"px: "+JSON.stringify(metrics)).toBeLessThanOrEqual(2);
    if(width===390||width===1366){
     const filename=label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -358,6 +359,43 @@ test("all owner administration sections remain usable across the responsive matr
    }
   }
  }
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+
+test("Owner can manage delegated Admin and Co-owner permissions independently",async({page})=>{
+ const adminId="00000000-0000-4000-8000-000000000902";
+ const coownerId="00000000-0000-4000-8000-000000000903";
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{roles:[
+   {user_id:adminId,role:"admin",email:"admin-permissions@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+   {user_id:coownerId,role:"coowner",email:"coowner-permissions@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}
+  ]}
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ await nav.getByRole("button",{name:"Permisos del equipo"}).click();
+ await expect(page.getByRole("heading",{name:"Centro de permisos"})).toBeVisible();
+ await expect(page.getByText("Protección permanente de Owner")).toBeVisible();
+ const coowner=page.locator(".pps-permission-member").filter({hasText:"coowner-permissions@example.test"});
+ await expect(coowner).toBeVisible();
+ await coowner.click();
+ const dashboardPermission=page.getByRole("checkbox",{name:"Ver el panel general activo"});
+ await expect(dashboardPermission).toBeChecked();
+ await dashboardPermission.click();
+ await expect(page.getByText("Permiso desactivado. La configuración ya está guardada.")).toBeVisible();
+ expect(mock.rpcCalls.some(call=>call.name==="owner_set_staff_permissions"&&
+  call.body.p_user_id===coownerId&&
+  Array.isArray(call.body.p_enabled_permissions)&&
+  !call.body.p_enabled_permissions.includes("dashboard:read"))).toBe(true);
+ const admin=page.locator(".pps-permission-member").filter({hasText:"admin-permissions@example.test"});
+ await admin.click();
+ await expect(page.getByRole("heading",{name:"admin-permissions@example.test"})).toBeVisible();
+ await expect(page.getByRole("checkbox",{name:"Ver el panel general activo"})).toBeChecked();
+ expect(mock.data.staffPermissionOverrides[adminId]).toBeUndefined();
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
