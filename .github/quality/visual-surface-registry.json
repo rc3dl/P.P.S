@@ -2896,7 +2896,7 @@
         "desktop-1440"
       ],
       "status": "pending",
-      "reason": "CLS observer, slow-network run and route/module video evidence remain to be implemented.",
+      "reason": "La instrumentación CLS y su ejecución contra el build probado se añadieron al job skills-probes; falta inspeccionar el reporte, capturas y vídeos del run siguiente antes de cerrar el hallazgo.",
       "stress_viewport_ids": [],
       "execution_status": "NOT_RUN"
     },

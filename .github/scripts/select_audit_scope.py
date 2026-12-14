@@ -93,6 +93,8 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             selected.update({"security-contracts", "skills-integrity", "app-quality", "skills-probes"})
         elif "static-skill-probe-contract" in path:
             selected.add("skills-integrity")
+        elif "pps-layout-shift-audit" in path:
+            selected.update({"skills-integrity", "skills-probes"})
         elif path == ".github/scripts/verify-playwright-browser.mjs":
             selected.update({"app-quality", "graph-explorer", "skills-probes"})
         elif path.startswith(".github/scripts/"):
@@ -101,7 +103,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             elif any(token in path for token in (
                 "skill-probes", "webapp-testing", "taste-layout-adapter",
                 "pps-layout-contract", "pps-canvas-benchmark",
-                "visual-findings-review", "test-visual-findings",
+                "pps-layout-shift-audit", "visual-findings-review", "test-visual-findings",
             )):
                 selected.add("skills-probes")
             elif any(token in path for token in ("visual-baseline-memory", "visual-baseline-index", "generate-modular-review-packet")):
@@ -162,6 +164,29 @@ def outputs_for_scope(units: set[str], suite: str) -> dict[str, str]:
     }
 
 
+
+def suite_for_paths(paths: Iterable[str]) -> str:
+    """Label pipeline/visual-registry trust-boundary changes as a full six-domain audit."""
+    changed = [_normalise(path) for path in paths if _normalise(path)]
+    full_paths = {
+        ".github/quality/visual-surface-registry.json",
+        ".github/scripts/collect-visual-coverage-evidence.mjs",
+        ".github/scripts/build-visual-baseline-index.mjs",
+        ".github/scripts/persist-visual-baseline-index.mjs",
+        ".github/scripts/visual-baseline-memory.mjs",
+        ".github/scripts/collect-modular-evidence.py",
+        ".github/scripts/generate-modular-review-packet.mjs",
+        ".github/scripts/write-job-provenance.mjs",
+        ".github/scripts/verify-job-provenance.mjs",
+        ".github/scripts/select_audit_scope.py",
+        ".github/scripts/resolve_resource_plan.py",
+        ".github/ci/resource-catalog.json",
+    }
+    if not changed or any(path.startswith((".github/workflows/", ".github/actions/")) for path in changed):
+        return "full"
+    return "full" if any(path in full_paths for path in changed) else "impact"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--paths-file")
@@ -179,7 +204,7 @@ def main() -> None:
             parser.error("provide --suite or --paths-file")
         changed_paths = sorted({_normalise(path) for path in Path(args.paths_file).read_text(encoding="utf-8").splitlines() if _normalise(path)})
         units = scope_for_paths(changed_paths)
-        suite = "impact"
+        suite = suite_for_paths(changed_paths)
 
     outputs = outputs_for_scope(units, suite)
     if args.github_output:

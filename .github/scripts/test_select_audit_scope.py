@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from select_audit_scope import UNITS, scope_for_dispatch, scope_for_paths, outputs_for_scope
+from select_audit_scope import UNITS, scope_for_dispatch, scope_for_paths, outputs_for_scope, suite_for_paths
 
 
 class SelectAuditScopeTests(unittest.TestCase):
@@ -184,6 +184,28 @@ class SelectAuditScopeTests(unittest.TestCase):
         self.assertEqual(outputs["suite"], "impact")
         self.assertEqual(outputs["run_app_quality"], "true")
         self.assertEqual(outputs["run_skills_probes"], "false")
+
+
+    def test_layout_shift_audit_selects_skills_integrity_and_skills_probes(self):
+        for path in (
+            ".github/scripts/pps-layout-shift-audit.mjs",
+            ".github/scripts/test-pps-layout-shift-audit.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), {"skills-integrity", "skills-probes"})
+
+    def test_visual_registry_and_pipeline_changes_are_labelled_full(self):
+        for path in (
+            ".github/quality/visual-surface-registry.json",
+            ".github/workflows/skills-audit.yml",
+            ".github/scripts/collect-visual-coverage-evidence.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(suite_for_paths([path]), "full")
+
+    def test_ordinary_app_changes_remain_impact_suite(self):
+        self.assertEqual(suite_for_paths(["src/App.jsx"]), "impact")
+        self.assertEqual(suite_for_paths(["docs/README-notes.md"]), "impact")
 
     def test_cli_writes_exact_selection_manifest(self):
         with tempfile.TemporaryDirectory() as temporary:

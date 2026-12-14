@@ -258,6 +258,8 @@ jobs:
         run: node --test .github/scripts/test-skill-static-probes.mjs
       - name: Test fail-closed static Skill probe execution reporting
         run: node --test .github/scripts/test-static-skill-probe-contract.mjs
+      - name: Test cold-load Layout Shift metrics and CLS session windows
+        run: node --test .github/scripts/test-pps-layout-shift-audit.mjs
       - name: Test visual registry, finding classification, baseline validity and persistence
         run: node --test .github/scripts/test-visual-surface-registry.mjs .github/scripts/test-visual-baseline-memory.mjs .github/scripts/test-build-visual-baseline-index.mjs .github/scripts/test-persist-visual-baseline-index.mjs .github/scripts/test-generate-modular-review-packet.mjs
       - name: Test language-aware visual finding classification
@@ -593,6 +595,29 @@ jobs:
           curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
           export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
           node .github/scripts/skill-probes.mjs
+      - name: Measure cold-load Layout Shift across public and authenticated surfaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/pps-cls-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          cleanup() { kill "$PREVIEW_PID" 2>/dev/null || true; wait "$PREVIEW_PID" 2>/dev/null || true; }
+          trap cleanup EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
+          export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
+          python .github/scripts/measure_resource.py \
+            --resource pps-layout-shift-audit \
+            --operation cold-cache-slow-network-cls \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "layout-shift-report=artifacts/skills-audit/pps-layout-shift/report.json" \
+            --observe "layout-shift-videos=artifacts/skills-audit/pps-layout-shift/videos" \
+            --metadata network=slow-4g \
+            --metadata cpu_throttling=4x \
+            -- node .github/scripts/pps-layout-shift-audit.mjs
       - name: Preserve specialized Skill reports
         if: always()
         shell: bash
