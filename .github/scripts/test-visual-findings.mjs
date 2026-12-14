@@ -59,4 +59,13 @@ test("the original report counts are preserved and unsupported layout results ar
   assert.equal(result.native_layout_contract.status,"passed");
   assert.equal(result.canvas_benchmark.status,"measured");
   assert.equal(result.classified_counts["false-positive"],1);
+
+  const skippedTemplateCheck = buildVisualReview({
+    consistency:{widths:[]},
+    layoutCheck:{status:"not-applicable",compatibility_note:"superseded by native contract"},
+    nativeLayout:{status:"passed"},
+    canvasBenchmark:{viewports:[{assessment:"measured"}]}
+  });
+  assert.equal(skippedTemplateCheck.layout_checker.classification,"not-applicable");
+  assert.match(skippedTemplateCheck.layout_checker.note,/superseded by native contract/);
 });
