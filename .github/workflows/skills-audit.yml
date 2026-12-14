@@ -122,8 +122,8 @@ jobs:
         run: |
           set -euo pipefail
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/fixtures/pps_postgres_vote_contract_setup.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000200_restore_vote_tally_trigger.sql
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000200_restore_vote_tally_trigger.sql
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000100_admin_vote_dashboard_summary_contract.sql
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000200_vote_tally_trigger_contract.sql
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000300_vote_dashboard_postgres_integration.sql
