@@ -6,6 +6,20 @@ const OWNER_ID = "00000000-0000-4000-8000-000000000901";
 const GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
 const idFor = index => "00000000-0000-4000-8000-" + String(100000000000 + index).slice(-12);
 
+async function expectParticipantCount(page, expected) {
+  const heading = page.getByRole("heading", {
+    level: 2,
+    name: /^Participantes registrados(?:\\s|$)/u,
+  });
+  await expect(heading).toBeVisible();
+  const accessibleText = (await heading.innerText()).replace(/\\s+/gu, " ").trim();
+  const match = accessibleText.match(/^Participantes registrados\\s+([\\d.,\\u00a0\\u202f]+)$/u);
+  expect(match, `Unexpected participant-count heading: "${accessibleText}"`).not.toBeNull();
+  const displayedCount = Number(match[1].replace(/[.,\\s\\u00a0\\u202f]/gu, ""));
+  expect(Number.isSafeInteger(displayedCount), "Displayed participant count must parse as a safe integer").toBe(true);
+  expect(displayedCount, "Displayed participant count must equal the exact expected total").toBe(expected);
+}
+
 function syntheticParticipants(count = 1284) {
   return Array.from({ length: count }, (_, index) => {
     const group = index === count - 1 ? "Ñ" : GROUPS[index % GROUPS.length];
@@ -55,7 +69,7 @@ test("Owner gestiona 1284 participantes con paginación real de RPC, filtros com
   const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
   await nav.getByRole("button", { name: "Participantes" }).click();
   await expect(page.getByRole("heading", { name: "Participantes", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Participantes registrados.*1284/ })).toBeVisible({ timeout: 10000 });
+  await expectParticipantCount(page, participants.length);
   const tableRows = page.locator(".pps-participants-table tbody tr");
   await expect(tableRows).toHaveCount(50);
   await expect(page.getByText("Página 1 de 26")).toBeVisible();
@@ -92,7 +106,7 @@ test("Owner gestiona 1284 participantes con paginación real de RPC, filtros com
   await page.getByLabel("Buscar participantes").fill("");
   await page.getByLabel("Filtrar participantes por grupo").selectOption("all");
   await page.getByLabel("Filtrar participantes por estado").selectOption("all");
-  await expect(page.getByRole("heading", { name: /Participantes registrados.*1284/ })).toBeVisible();
+  await expectParticipantCount(page, participants.length);
 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exportar CSV para Excel" }).click();
