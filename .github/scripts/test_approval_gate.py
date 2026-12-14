@@ -31,6 +31,9 @@ class ApprovalGateTests(unittest.TestCase):
             {"id":56,"name":"pps-gpt6-review-packet-9","expired":False,"digest":"sha256:"+"f"*64},
         ]
 
+    def validate_payload(self, payload, author, sha):
+        return gate.validate_payload(payload, author, sha, source_reader=gate._fixture_source_sha256)
+
     def make_evidence_zip(self):
         manifest_text=chr(10).join([
             "MANIFEST_SHA256="+self.payload["manifest_sha256"],
@@ -52,47 +55,59 @@ class ApprovalGateTests(unittest.TestCase):
         return stream.getvalue()
 
     def test_positive_exact_commit_evidence_and_artifact_digest(self):
-        self.assertEqual([],gate.validate_payload(self.payload,"rc3dl",self.sha))
+        self.assertEqual([],self.validate_payload(self.payload,"rc3dl",self.sha))
         self.assertEqual([],gate.validate_remote_evidence(self.payload,self.run,self.artifacts,self.sha,"2026-12-12T10:01:00Z"))
 
     def test_wrong_author_blocked(self):
-        self.assertTrue(gate.validate_payload(self.payload,"someone-else",self.sha))
+        self.assertTrue(self.validate_payload(self.payload,"someone-else",self.sha))
 
     def test_wrong_commit_blocked(self):
-        self.assertTrue(gate.validate_payload(self.payload,"rc3dl","b"*40))
+        self.assertTrue(self.validate_payload(self.payload,"rc3dl","b"*40))
 
     def test_missing_skill_blocked(self):
         broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["skills"]=dict(broken["review_record"]["skills"]); broken["review_record"]["skills"].pop("animate")
-        self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+        self.assertTrue(self.validate_payload(broken,"rc3dl",self.sha))
 
     def test_incomplete_skill_review_blocked(self):
         broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["skills"]=dict(broken["review_record"]["skills"]); broken["review_record"]["skills"]["animate"]=dict(broken["review_record"]["skills"]["animate"]); broken["review_record"]["skills"]["animate"]["status"]="pending"
-        self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+        self.assertTrue(self.validate_payload(broken,"rc3dl",self.sha))
 
     def test_missing_audit_area_blocked(self):
         broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["areas"]=dict(broken["review_record"]["areas"]); broken["review_record"]["areas"].pop("animation")
-        self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+        self.assertTrue(self.validate_payload(broken,"rc3dl",self.sha))
 
     def test_blocker_blocks(self):
         broken=dict(self.payload); broken["blockers"]=1
-        self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+        self.assertTrue(self.validate_payload(broken,"rc3dl",self.sha))
 
     def test_skill_review_requires_every_pinned_source_file_and_hash(self):
         broken = json.loads(json.dumps(self.payload))
         files_read = broken["review_record"]["skills"]["fix-layout-shift"]["files_read"]
         files_read.pop()
-        self.assertTrue(any("required pinned files" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+        self.assertTrue(any("required pinned files" in item for item in self.validate_payload(broken, "rc3dl", self.sha)))
+
+    def test_forged_skill_hash_with_valid_sha256_shape_is_rejected(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["skills"]["emil-design-eng"]["files_read"][0]["sha256"] = "a" * 64
+        errors = self.validate_payload(broken, "rc3dl", self.sha)
+        self.assertTrue(any("SHA-256 does not match the exact source bytes" in item for item in errors))
+
+    def test_forged_area_hash_with_valid_sha256_shape_is_rejected(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["areas"]["frontend-react"]["inspected_files"][0]["sha256"] = "b" * 64
+        errors = self.validate_payload(broken, "rc3dl", self.sha)
+        self.assertTrue(any("SHA-256 does not match the exact source bytes" in item for item in errors))
 
     def test_skill_review_rejects_a_different_upstream_pin(self):
         broken = json.loads(json.dumps(self.payload))
         broken["review_record"]["skills"]["mobile-native"]["ref"] = "0" * 40
-        self.assertTrue(any("source identity" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+        self.assertTrue(any("source identity" in item for item in self.validate_payload(broken, "rc3dl", self.sha)))
 
     def test_area_review_requires_inspected_files_and_passing_verification(self):
         broken = json.loads(json.dumps(self.payload))
         broken["review_record"]["areas"]["layout-stability"]["inspected_files"] = []
         broken["review_record"]["areas"]["layout-stability"]["verification"][0]["result"] = "skipped"
-        errors = gate.validate_payload(broken, "rc3dl", self.sha)
+        errors = self.validate_payload(broken, "rc3dl", self.sha)
         self.assertTrue(any("inspected_files" in item for item in errors))
         self.assertTrue(any("did not pass" in item for item in errors))
 
@@ -104,13 +119,13 @@ class ApprovalGateTests(unittest.TestCase):
             "recommendation": "Keep hover tilt on non-touch pointers only.",
             "resolution": "Pending implementation", "status": "accepted"
         }]
-        self.assertTrue(any("high/critical severity must be resolved" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+        self.assertTrue(any("high/critical severity must be resolved" in item for item in self.validate_payload(broken, "rc3dl", self.sha)))
 
     def test_review_record_must_bind_the_exact_commit_and_audit_run(self):
         broken = json.loads(json.dumps(self.payload))
         broken["review_record"]["commit_sha"] = "b" * 40
         broken["review_record"]["audit_run"] = "https://github.com/rc3dl/P.P.S/actions/runs/777"
-        errors = gate.validate_payload(broken, "rc3dl", self.sha)
+        errors = self.validate_payload(broken, "rc3dl", self.sha)
         self.assertTrue(any("exact audited commit" in item for item in errors))
         self.assertTrue(any("does not bind" in item for item in errors))
 
@@ -184,7 +199,7 @@ class ApprovalGateTests(unittest.TestCase):
 
     def test_missing_manifest_digest_blocks(self):
         broken=dict(self.payload); broken.pop("manifest_sha256")
-        self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+        self.assertTrue(self.validate_payload(broken,"rc3dl",self.sha))
 
     def test_failed_audit_blocks(self):
         broken=dict(self.run,conclusion="failure")
