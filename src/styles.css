@@ -5038,3 +5038,8 @@ html:focus-within{scroll-behavior:auto!important}
     font-size:16px;
   }
 }
+
+
+/* Break UI: prevent long imported proposal content from widening public cards. */
+.public-proposal-card>h2,.public-proposal-content>h2{overflow-wrap:anywhere;word-break:normal}
+.public-proposal-description{overflow-wrap:anywhere}
