@@ -75,7 +75,7 @@ test("Owner gestiona 1284 participantes con paginación real de RPC, filtros com
   await expect(page.getByText("Página 1 de 26")).toBeVisible();
   await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("A");
   await expect(tableRows.nth(19).locator(".pps-group-chip")).toHaveText("A");
-  await expect(tableRows.nth(20).locator(".pps-group-chip")).toHaveText("B");
+  await expect(tableRows.nth(49).locator(".pps-group-chip")).toHaveText("A");
   await expect(tableRows.first().locator(".pps-person-cell strong")).toHaveText("Estudiante010 Prueba Apellido1274 Fixture");
   await page.screenshot({ path: testInfo.outputPath("participants-1284-desktop-1440.png"), fullPage: true, animations: "disabled" });
 
@@ -91,6 +91,7 @@ test("Owner gestiona 1284 participantes con paginación real de RPC, filtros com
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByText("Página 2 de 26")).toBeVisible();
   await expect(tableRows).toHaveCount(50);
+  await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("B");
 
   await page.getByLabel("Buscar participantes").fill("Garcia");
   await expect(tableRows).toHaveCount(1);
