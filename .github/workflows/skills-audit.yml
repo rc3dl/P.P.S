@@ -75,10 +75,24 @@ jobs:
     env:
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pps_contracts
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pps_contracts"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout exact audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -93,6 +107,26 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
+      - name: Install PostgreSQL client for disposable migration tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Execute Supabase SQL migrations and contracts against PostgreSQL
+        shell: bash
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: pps_contracts
+        run: |
+          set -euo pipefail
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/fixtures/pps_postgres_vote_contract_setup.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000200_restore_vote_tally_trigger.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000100_admin_vote_dashboard_summary_contract.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000200_vote_tally_trigger_contract.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000300_vote_dashboard_postgres_integration.sql
       - name: Run positive and negative security/provenance contracts
         shell: bash
         run: |

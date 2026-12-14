@@ -6,7 +6,7 @@ Esta infraestructura separa tres responsabilidades:
 
 1. GitHub Actions instala las Skills oficiales fijadas por SHA, instala Chromium, compila y ejecuta validadores deterministas y pruebas de navegador.
 2. GPT-6 recupera el artefacto de evidencia desde GitHub, interpreta las instrucciones originales de las Skills, inspecciona el código del SHA auditado y emite su dictamen.
-3. El control de publicación permanece deliberadamente fail-closed: `deploy.yml` no es todavía un publicador y rechaza todas las ejecuciones. Antes de habilitarlo, debe incorporarse un job de Deploy que vuelva a descargar y verificar el artefacto exacto aprobado, consuma el gate y publique sin reconstruir.
+3. La publicación está implementada como un flujo manual de dos fases en `deploy.yml`: `preflight` comprueba la auditoría completa de `main`, el paquete de revisión y el candidato exactos, además de Pages y el Environment; después `publish` espera la revisión humana del Environment `github-pages`, vuelve a verificar el mismo candidato y lo publica sin reconstruir. No se ejecuta automáticamente en `push` y no se ha realizado un despliegue en esta tanda.
 
 El runner no invoca a ChatGPT ni tiene acceso a esta conversación. No se utiliza Codex, Claude Code, otro agente ni una API de modelo externa.
 
@@ -35,7 +35,7 @@ flowchart TD
   CV --> FR
 ```
 
-- `security-contracts`: ejecuta `test-skill-integrity.mjs`, pruebas del gate, manifiestos, ZIP, contratos de intentos/artefactos y una lectura real del Deploy gate que debe rechazar el SHA sin aprobación. No escribe en Issue #1.
+- `security-contracts`: ejecuta contratos de seguridad/procedencia, validadores estáticos y pruebas SQL contra un servicio PostgreSQL efímero: aplica las migraciones de voto, ejecuta los contratos SQL y comprueba el comportamiento del trigger y del RPC. No conecta ni escribe en el Supabase remoto.
 - `skills-integrity`: instala las diez Skills desde identidades y SHA fijados en `RUNNER_TEMP/pps-skills`, valida el contenido original e inventarios, y publica `pps-skills-bundle-<run_number>-attempt-<attempt>`.
 - `app-quality`: conserva `npm install` (el repositorio no tiene `package-lock.json` raíz), Node.js 22, Chromium, `npm run build` y `npm run test:e2e`. Publica el directorio `dist` exacto que superó el build/E2E como `pps-app-dist-<run_number>-attempt-<attempt>`.
 - `skills-probes`: depende únicamente de `skills-integrity` y `app-quality`. Descarga y verifica ambos artefactos exactos, conserva Python Playwright 1.65.2, comprueba que Node/Python resuelven el mismo Chromium, exporta `CHROME_PATH`, ejecuta el flujo original de `webapp-testing` y las probes visuales.
@@ -52,7 +52,7 @@ flowchart TD
 - `skills-probes` incluye automáticamente sus prerrequisitos `skills-integrity` y `app-quality`.
 - Las demás suites ejecutan la unidad seleccionada. No se ejecutan unidades no requeridas y el finalizador las registra como omitidas/no disponibles.
 - Toda suite parcial es diagnóstica. No puede crear candidato, producir una aprobación ni satisfacer el Deploy gate.
-- `push` y `pull_request` ejecutan la cobertura completa. Un PR nunca es candidato aprobable: la elegibilidad exige `refs/heads/main` y un evento permitido.
+- `push` sobre `main` ejecuta `full`. Los `push` en ramas de trabajo y los `pull_request` a `main` calculan el alcance por impacto; según los archivos modificados pueden activar desde una unidad hasta las seis. Esas ejecuciones son diagnósticas y no producen candidatos. `workflow_dispatch` permite elegir `full` o una unidad; `candidate-validation` solo puede ejecutarse en `main` con `full` y un evento permitido.
 - Una falla en KGE, Graph Explorer o una unidad independiente no detiene las pruebas de las demás. Sí bloquea el candidato final.
 
 ### Contrato de evidencias y reejecución selectiva
@@ -110,52 +110,34 @@ Este mecanismo utiliza la conexión de GitHub y el paquete de archivos del propi
 
 Workflow: `.github/workflows/deploy.yml`
 
-**Estado actual: interlock fail-closed. No es todavía un publicador protegido.**
+**Estado del código: publicador implementado en dos fases; no se ha ejecutado un despliegue desde esta revisión.**
 
-- Solo tiene trigger `workflow_dispatch`; no tiene trigger `push`.
-- Tiene únicamente `contents: read`.
-- No solicita `pages: write` ni `id-token: write`.
-- No construye la aplicación, no sube un Pages artifact y no ejecuta `actions/deploy-pages`.
-- Su único job imprime `BLOCKED` y termina con error. No puede publicar aunque se invoque manualmente.
+- El único trigger es `workflow_dispatch`; no hay publicación automática por `push`.
+- El despacho exige cuatro identificadores concretos: SHA del candidato, ID del run de auditoría, ID del artefacto candidato y digest SHA-256 del artefacto.
+- `preflight` solo tiene permisos de lectura. Comprueba que el run sea una auditoría `full` exitosa de `main`, que el SHA siga siendo el HEAD actual de `main`, que el paquete GPT-6 y el candidato sean los artefactos exactos ligados a ese run, y que el candidato pase la verificación de inventario y hashes.
+- El preflight también comprueba la fuente y URL de GitHub Pages, el Environment `github-pages`, su reviewer obligatorio `rc3dl`, el bloqueo del bypass de administradores, la allowlist exclusiva de `main` y la ausencia de un deployment duplicado.
+- `publish` solo se habilita si `preflight` termina correctamente. El job entra en el Environment `github-pages`, donde GitHub aplica la aprobación manual configurada; después vuelve a ejecutar el preflight en fase `publish`, recupera y verifica el mismo ZIP, y utiliza `actions/upload-pages-artifact` y `actions/deploy-pages`. No reconstruye la aplicación.
+- Los permisos `pages: write` e `id-token: write` están limitados al job `publish`; el preflight conserva permisos de lectura.
 
-El contrato de autorización está implementado en `.github/scripts/approval_gate.py` y probado por `test_approval_gate.py`:
+El control efectivo está en `.github/scripts/deployment_preflight.py`. El workflow no consume un comentario de aprobación de Issue #1: el único mecanismo de aprobación humana de publicación configurado en el código es el reviewer requerido por el Environment `github-pages`. El paquete GPT-6 aporta evidencia y procedencia, pero el runner no ejecuta GPT-6 ni demuestra que el modelo haya leído o aprobado semánticamente el código. Esa revisión debe ocurrir fuera de Actions, y la aprobación del Environment debe realizarla la cuenta propietaria autorizada.
 
-- Lee comentarios de Issue #1 con identidad autenticada de GitHub y considera solo los marcadores escritos por `rc3dl`.
-- Exige `<!-- GPT6_APPROVAL_V1 -->`, SHA completo, lista exacta de diez Skills, diez revisiones, cinco áreas, cero bloqueadores, reviewer declarado, URL canónica, digest SHA-256 del candidato y SHA-256 del manifiesto.
-- Comprueba que el run referenciado sea el workflow correcto, para `main` y el SHA exacto, esté completado con `success`, sea posterior a la aprobación y conserve los artefactos esperados.
-- Compara el digest GitHub del artefacto candidato con el valor declarado en la aprobación.
-- La última acción marcada por el propietario prevalece: una revocación posterior invalida la aprobación anterior.
-- El comentario `reviewer: "ChatGPT GPT-6"` es una declaración del dictamen, no una firma criptográfica del modelo.
-
-La auditoría construye `pps-artifact-manifest.json` dentro de `dist/`, sube el candidato con archivos ocultos incluidos y luego `verify_uploaded_candidate.py` vuelve a descargar el ZIP real desde GitHub. `verify_candidate_archive.py` compara el digest del ZIP, valida rutas, SHA de código, ID del run, SHA del manifiesto, inventario exacto de archivos y hashes de cada archivo. El informe `candidate-verification.json` registra el resultado.
-
-El gate descarga también el ZIP de evidencia y verifica su digest GitHub, el registro `pages-artifact-manifest.txt` y `candidate-verification.json`: SHA, run ID, artifact ID/nombre, digest del candidato, hash del manifiesto y estado `verified` deben coincidir. El auditor descarga por separado el ZIP candidato y comprueba cada archivo contra el manifiesto. **El futuro job de Deploy deberá volver a descargar ese mismo candidato del run aprobado y ejecutar otra vez `verify_candidate_archive.py` justo antes de transferirlo a Pages.** El workflow actual permanece deshabilitado, por lo que esa segunda verificación dentro de un publicador aún no existe ni se afirma como implementada.
-
-Las pruebas positivas integradas simulan un payload y respuestas de GitHub sin crear un comentario real ni publicar. Las pruebas negativas cubren identidad, SHA, estados de revisión, bloqueadores, auditoría, digest, artefactos y revocación. La prueba remota de Actions confirma que Issue #1 sin aprobación devuelve `BLOCKED`.
-
-### Esquema que GPT-6 debe registrar en Issue #1
-
-El comentario debe contener el marcador `<!-- GPT6_APPROVAL_V1 -->` y un bloque JSON con el esquema descrito en el Issue. `report` debe ser el URL de la ejecución de auditoría que GPT-6 descargó y revisó. El comentario solo puede emitirse después de que GPT-6 haya leído el artefacto y los archivos del SHA exacto. No emitirlo cuando una Skill o área no se ha revisado, una prueba falla o queda un bloqueador.
-
-La propiedad `reviewer` es una declaración de procedencia en el dictamen. GitHub autentica la cuenta propietaria que publica el comentario; GitHub no firma criptográficamente que el texto del dictamen haya sido producido por el modelo GPT-6. La validación de identidad se obtiene de la cuenta autora `rc3dl`, no de esa cadena.
+Por tanto, deben distinguirse tres estados: (1) el código del publicador existe; (2) la configuración real del Environment/Pages debe superar el preflight; (3) solo un run de publicación exitoso demuestra que el sitio fue actualizado. En esta revisión se ha verificado el código, pero no se ha ejecutado Deploy ni se ha confirmado el estado remoto del Environment.
 
 ## Limitaciones de seguridad de plataforma que requieren configuración del propietario
 
-El control de workflow comprueba el único publicador Pages que existe en el código, y no publica en push. Sin embargo, el control de un archivo YAML no puede protegerse de un administrador que cambie o elimine el propio control en una nueva revisión de `main`.
+El preflight consulta en cada intento la configuración del repositorio, Pages y el Environment `github-pages`, y falla cerrado si no cumple los requisitos. Aun así, el YAML y el script no pueden impedir que un administrador cambie el propio control de publicación en una revisión posterior de `main`; esa protección debe reforzarse en GitHub con reglas de rama y revisión de workflows.
 
-Durante la implementación, la conexión pudo leer la colección de rulesets y devolvió una lista vacía, pero no tuvo permiso para leer el endpoint de branch protection de `main` (403); tampoco se pudo verificar la configuración del Environment `github-pages`. Por lo tanto, no se afirma que las protecciones de plataforma estén activadas.
+En la inspección disponible, la lectura de rulesets devolvió una lista vacía y el endpoint de branch protection de `main` respondió 403; tampoco se pudo confirmar por separado el Environment o la configuración de Pages. Esos resultados son límites de observación, no pruebas de que las protecciones estén activadas o desactivadas. El preflight es la comprobación operativa que debe verificarlas antes de permitir el paso a `publish`.
 
-Antes de habilitar una publicación real, el propietario debe completar estos pasos en la interfaz de GitHub:
+Antes del primer despliegue, el propietario debe comprobar/configurar:
 
-1. **Settings → Rules → Rulesets → New branch ruleset** (o **Settings → Branches** si usa la protección clásica). Apuntar a la rama `main`, activar la regla, exigir Pull Request, exigir el check ``security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer``, bloquear force-push y borrado, y dejar vacía la lista de bypass ordinarios. Verificar que administradores también queden sujetos a la regla si la configuración del plan lo permite.
-2. **Protección de workflows:** añadir un segundo reviewer de confianza mediante CODEOWNERS para `.github/workflows/**`, `.github/scripts/**` y `.github/skills/**`. No inventar el usuario: debe ser una cuenta real y distinta de la del propietario. Exigir esa revisión en el ruleset. Si no existe un segundo revisor disponible, documentar que no hay independencia frente a cambios maliciosos del propietario.
-3. **Settings → Environments → github-pages:** crear o abrir el Environment, exigir revisores cuando el plan lo permita, impedir autoaprobación, y limitar las ramas de despliegue a `main`. Si GitHub no ofrece required reviewers en el plan actual, dejarlo explícito como limitación.
-4. **Settings → Pages → Build and deployment:** seleccionar `GitHub Actions` como fuente. No usar publicación desde una rama o carpeta.
-5. **Settings → Actions → General:** dejar los permisos predeterminados del `GITHUB_TOKEN` en lectura y comprobar que ningún workflow reciba permisos de Pages salvo el publicador futuro después de la aprobación.
+1. **Settings → Rules → Rulesets** (o **Settings → Branches**): proteger `main`, exigir Pull Request y los seis checks obligatorios, bloquear force-push y borrado, y limitar bypass ordinarios. Comprobar también cómo quedan sujetos los administradores según el plan.
+2. **Protección de workflows:** usar CODEOWNERS y revisión independiente para `.github/workflows/**`, `.github/scripts/**` y `.github/skills/**`. No inventar una cuenta revisora; debe ser una identidad real y distinta del propietario.
+3. **Settings → Environments → github-pages:** exigir reviewer `rc3dl`, impedir autoaprobación/bypass de administradores y limitar las ramas de despliegue exclusivamente a `main`.
+4. **Settings → Pages → Build and deployment:** seleccionar `GitHub Actions` como fuente.
+5. **Settings → Actions → General:** mantener el permiso predeterminado de `GITHUB_TOKEN` en lectura y reservar permisos de Pages para el job `publish`.
 
-Al terminar, volver a consultar el ruleset, branch protection, Environment y Pages. La API conectada devolvió cero rulesets, 403 al leer branch protection y no permitió leer Environment/Pages; por ello no se puede confirmar ninguno de esos ajustes desde esta sesión.
-
-No se debe habilitar un Deploy real hasta completar esa configuración de plataforma y volver a ejecutar una auditoría sobre el SHA de `main`.
+No ejecutar un despacho de Deploy hasta tener un candidato elegible producido por una auditoría completa del SHA actual de `main` y confirmar que el preflight acepta la configuración. Incluso después del preflight, la publicación requiere la aprobación humana del Environment.
 
 ## Comandos locales útiles
 
@@ -172,8 +154,9 @@ El último comando valida solo el formato del payload; no prueba un comentario r
 
 ## Estado de despliegue durante esta implementación
 
-No se ejecutó Deploy ni se modificó Supabase, autenticación, RLS, datos ni lógica de votación. La infraestructura está integrada en `main` mediante el PR #2 y las correcciones posteriores. El inventario de `.github/workflows` devuelve exactamente dos archivos: `skills-audit.yml` y `deploy.yml`. El primero solo instala/audita y tiene permisos de lectura; el segundo permanece bloqueado con un job que rechaza la publicación. No hay otro workflow de Pages detectado en ese directorio. La conexión devuelve cero rulesets, pero el endpoint de protección de `main` devuelve 403 y no se puede leer el Environment `github-pages`; por tanto la protección de rama queda inaccesible y la configuración del Environment no verificada. El propietario debe configurarlos manualmente antes de habilitar publicación. La rama de trabajo autorizada es `main`.
+No se ejecutó Deploy ni se modificó GitHub Pages, Supabase, autenticación, RLS, datos ni lógica de votación. El publicador de dos fases ya está versionado: `preflight` valida la auditoría/candidato exactos y el estado de Pages/Environment; `publish` queda condicionado a la aprobación del Environment y verifica otra vez el mismo artefacto antes de usar GitHub Pages. No hay trigger de publicación por `push`.
 
+El estado de `main` y el de la rama de mejora deben mantenerse separados: esta rama de trabajo no se ha integrado. La configuración de branch protection, rulesets y Environment no se pudo confirmar con la conexión disponible; el preflight debe comprobarla antes de permitir una publicación.
 
 ## Actualización de auditoría — 12-12-2026
 
@@ -193,9 +176,9 @@ El run #91 falló por NameError: urllib no estaba importado en verify_uploaded_c
 
 La API de ramas informó main.protected=false y skills-integration/bootstrap.protected=false; la consulta de rulesets del repositorio devolvió cero elementos. La lectura de branch protection clásica devolvió 403 por permisos de la integración. La configuración de Pages no pudo consultarse con la conexión disponible. Por tanto, no se puede afirmar que branch protection, required checks, Environment github-pages o la fuente de Pages estén correctamente configurados.
 
-deploy.yml sigue siendo un interlock que falla siempre, con workflow_dispatch y solo contents:read. No hay job de publicación ni reconstrucción durante Deploy; tampoco existe todavía un publicador protegido que recupere el candidato aprobado. El Issue #1 continúa sin comentarios de aprobación. No se ha publicado ni habilitado Pages.
+`deploy.yml` ya contiene los jobs `preflight` y `publish`: es un flujo manual con validación de auditoría/candidato exactos y aprobación del Environment `github-pages`. El código de publicación existe, pero no se ha ejecutado en este trabajo; no se afirma que el sitio haya sido actualizado. La aprobación de Issue #1 no forma parte del camino efectivo de publicación.
 
-No se ha demostrado una serialización atómica entre una revocación y una publicación concurrente. La prueba de revocación unitaria no demuestra una condición de carrera real; esa garantía queda pendiente mientras Deploy siga bloqueado.
+No se ha demostrado una serialización atómica entre un cambio/revocación de autorización y una publicación concurrente. El preflight repetido después de la revisión del Environment reduce la ventana de exposición, pero las pruebas unitarias no demuestran la ausencia de todas las condiciones de carrera.
 
 record_candidate_artifact.py no forma parte del camino activo del workflow; el paso utilizado actualmente es verify_uploaded_candidate.py.
 
@@ -357,7 +340,7 @@ El gate sigue verificando el SHA, la identidad exacta de run/attempt, el artifac
 
 El repositorio no contiene un `package-lock.json` raíz versionado y el workflow usa `npm install`. El lockfile producido dentro del runner se conserva como evidencia, pero no hace que la resolución de dependencias sea reproducible entre ejecuciones. No se debe afirmar que el workflow usa `npm ci`; su adopción requiere incorporar un lockfile raíz revisado y repetir la auditoría.
 
-La API visible ha informado `main.protected=false` y cero rulesets a nivel del repositorio. La consulta de protección clásica devolvió 403; Pages y el Environment no pudieron verificarse. Son límites de observación, no señales de que estén configurados correctamente. `deploy.yml` permanece como interlock fail-closed; no se habilitó publicación, no se modificó Pages, no se escribió en Issue #1 y la UI pública quedó fuera del alcance de esta auditoría.
+La API visible informó `main.protected=false` y cero rulesets a nivel del repositorio; la consulta de protección clásica devolvió 403. La configuración de Pages y del Environment no quedó confirmada. Son límites de observación, no pruebas de que estén configurados correctamente. `deploy.yml` contiene ahora un publicador manual con preflight y Environment gate, pero no se ejecutó ni se habilitó una publicación desde esta auditoría; no se modificó Pages ni la UI pública.
 
 ## Registro de la modularización — 12-12-2026
 
@@ -369,7 +352,7 @@ Resultados históricos ligados a sus SHA (no trasladables al HEAD posterior):
 - Workflow de diagnóstico #3, SHA `0475618e30d1aba79437c7140cb861b922ae47a0`: `actionlint` terminó correctamente.
 - La auditoría #185, SHA `0475618e30d1aba79437c7140cb861b922ae47a0`, estaba en ejecución al iniciar esta actualización. No se declara completa ni aprobada hasta que termine y se inspeccione el paquete de evidencias.
 
-Durante esta modularización no se cambió la UI pública, la lógica de votaciones ni Supabase. Issue #1 no recibió comentarios, no se cambió la configuración de Pages y `deploy.yml` continúa como interlock fail-closed deshabilitado.
+Durante esa modularización no se cambió la UI pública, la lógica de votaciones ni Supabase. No se ejecutó Deploy ni se cambió la configuración de Pages; el estado de publicación debe interpretarse según el workflow de dos fases descrito en la sección de estado actual.
 
 ## Auditoría selectiva por impacto — rama de mejora
 
@@ -396,4 +379,4 @@ Los resultados públicos se ensamblan con índices por propuesta y opción. El E
 
 **Límites actuales que siguen pendientes:** el repositorio todavía no incluye un `package-lock.json` raíz, por lo que `npm install` no es completamente reproducible entre ejecuciones. La preparación Node/npm de los jobs de aplicación, Skills Probes, KGE y Graph Explorer está centralizada en `.github/actions/setup-node-deps`, que reutiliza la caché de paquetes npm sin cambiar la resolución de dependencias ni presentarla como reproducible. La rama incorpora ahora `public.admin_vote_dashboard_summary()` como RPC de solo lectura, con `SECURITY INVOKER`, comprobación de Owner, `search_path` vacío y permisos restringidos; el panel usa sus agregados exactos cuando la función existe y dispone de un fallback paginado compatible mientras la migración no se aplique. La cola de revisión consulta 100 votos por página y carga los nombres de esos votantes; las estadísticas no dependen de los registros de la página. La exportación recupera todas las filas por lotes limitados y comprueba el total antes y después, por lo que no se sustituye un historial completo por una muestra truncada.
 
-La migración `supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql` y su contrato de seguridad son únicamente archivos de esta rama. **No se ejecutó SQL ni se modificó el proyecto Supabase desplegado.** Hasta que el propietario aplique y valide esa migración por separado, el código seguirá usando el fallback de lectura existente.
+La migración `supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql`, el contrato RPC y la corrección del trigger son archivos versionados de esta rama. La CI ejecuta esos SQL en un PostgreSQL efímero para validar sintaxis, catálogo y comportamiento; esa prueba no consulta ni acredita el estado del Supabase remoto. La conexión Supabase no permitió leer el proyecto `PPS` durante esta revisión, por lo que no se pudo determinar si allí ya existe un trigger equivalente. **No se ejecutó SQL ni se modificó el proyecto desplegado.** La migración nueva se protege contra triggers de mantenimiento alternativos detectables: si encuentra uno, aborta en vez de duplicar actualizaciones; la inspección remota sigue siendo necesaria antes de aplicarla.
