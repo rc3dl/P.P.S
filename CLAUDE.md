@@ -1,11 +1,11 @@
-# P.P.S — Claude entrypoint
+# P.P.S — Punto de entrada para Claude
 
-**Read [AGENTS.md](AGENTS.md) first.**
+**Lee [AGENTS.md](AGENTS.md) y después [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) completos antes de realizar cualquier tarea.**
 
-For work that audits, fixes or improves P.P.S. itself, read [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) completely.
+El prompt maestro es la única especificación vigente para mejorar P.P.S. Define la auditoría del sistema, Skills, routing, cuatro workflows, P.P.S. Complete Visual Audit, memoria, CI, pruebas, recursos y Knowledge Graph.
 
-For work that extracts, exports or reproduces the P.P.S. engineering system in another repository, read [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) completely and use it as the governing transfer procedure. It covers the portable engineering system, not merely the P.P.S. frontend: agent instructions, Skills, routing, workflows, CI, tools, tests, visual audits, evidence, baselines, security and continuity.
+Después sigue [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Comprueba rama, HEAD, cambios sin commit y evidencias actuales antes de editar. Reutiliza trabajo y pruebas válidas; no empieces de cero.
 
-The two documents are complementary; do not conflate implementation in the source with replication into a destination. Also follow the current [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md), verify the live branch and HEAD, and preserve existing valid work.
+La tarea actual ocurre dentro de P.P.S. El archivo PPS_SYSTEM_REPLICATION_PROMPT.md es solo una referencia para una futura solicitud explícita de exportar o reproducir el sistema en otro repositorio. No ejecutes ahora tareas de exportación o réplica externa.
 
-All authorized P.P.S. work remains on \`feat/full-skill-utilization\`. Do not modify \`main\`, merge, create a PR or deploy.
+Mantén el trabajo autorizado en feat/full-skill-utilization. No modifiques main, no hagas merge, no crees PR y no despliegues.
