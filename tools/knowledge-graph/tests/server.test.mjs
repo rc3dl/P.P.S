@@ -12,11 +12,28 @@ async function fixture(t){
  const node=builder.addNode({type:"project",key:"api",name:"API fixture",source:{path:"."}});
  const graphPath=path.join(root,"graph.json"),outDir=path.join(root,"dist");
  await fs.writeFile(graphPath,JSON.stringify(graph));
- await fs.mkdir(outDir);await fs.writeFile(path.join(outDir,"index.html"),"<!doctype html><title>fixture</title>");
+ await fs.mkdir(path.join(outDir,"assets"),{recursive:true});
+ await fs.writeFile(path.join(outDir,"index.html"),"<!doctype html><title>fixture</title><link rel=\"stylesheet\" href=\"/assets/index.css\"><script type=\"module\" src=\"/assets/index.js\"></script>");
+ await fs.writeFile(path.join(outDir,"assets","index.css"),"body{color:#123456}");
+ await fs.writeFile(path.join(outDir,"assets","index.js"),"document.body.dataset.loaded = \"yes\";");
  const instance=await startViewerServer({graphPath,outDir,port:0,host:"127.0.0.1"});
  t.after(async()=>{await instance.close();await fs.rm(root,{recursive:true,force:true});});
  return {base:instance.url,node};
 }
+test("serves root and nested built assets without escaping the static directory",async t=>{
+ const {base}=await fixture(t);
+ const page=await fetch(base);
+ assert.equal(page.status,200);
+ assert.match(await page.text(),/assets\\/index\\.css/);
+ const css=await fetch(base+"assets/index.css");
+ assert.equal(css.status,200);
+ assert.match(css.headers.get("content-type"),/text\\/css/);
+ assert.equal(await css.text(),"body{color:#123456}");
+ const js=await fetch(base+"assets/index.js");
+ assert.equal(js.status,200);
+ assert.match(js.headers.get("content-type"),/javascript/);
+ assert.match(await js.text(),/dataset\\.loaded/);
+});
 test("local API lists tools and plans/executes read-only queries with graph provenance",async t=>{
  const {base,node}=await fixture(t);
  const toolsResponse=await fetch(base+"api/tools");
