@@ -51,7 +51,7 @@ function inspectResource(base, relative) {
     return { path: relative, exists: false, type: "unsafe-directory", sha256: null, error: String(error.message || error) };
   }
   entries.sort((a,b)=>a.path.localeCompare(b.path));
-  const inventory = entries.map(item=>item.path + "\\0" + item.sha256).join("\\n");
+  const inventory = entries.map(item=>item.path + "\0" + item.sha256).join("\n");
   return { path: relative, exists: true, type: "directory", file_count: entries.length, sha256: digest(inventory), inventory };
 }
 
