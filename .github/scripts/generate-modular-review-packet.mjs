@@ -13,7 +13,7 @@ function writeJson(file,value){
 function md(value){return String(value??"").replace(/\|/g,"\\|").replace(/\r?\n/g," ");}
 function safeList(value){return Array.isArray(value)?value:[];}
 
-function markdown(index,summary,identity,runUrl,collectionError){
+function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  const lines=[];
  const add=value=>lines.push(value);
  add("# P.P.S — GPT-6 Modular Engineering Audit");
@@ -126,7 +126,23 @@ function markdown(index,summary,identity,runUrl,collectionError){
  add("- GitHub Pages settings and production Environment configuration remain external prerequisites; this audit does not alter them.");
  add("- GitHub Pages settings, production deployment, environments, Supabase and app logic are outside this workflow change.");
  add("");
- add("## 8. GPT-6 review checklist");
+ add("## 8. GPT-6 agent Skills context");
+ add("");
+ add("- Skills context status: **"+md(skillsContext?.status||"missing")+"**");
+ add("- Verified Skills: **"+md(skillsContext?.verified_skill_count??0)+"/"+md(skillsContext?.expected_skill_count??0)+"**");
+ if(skillsContext?.status==="verified"){
+  add("- Original pinned Skill files are included at `skills-context/bundle/skills/<skill-id>/`.");
+  add("- Agent entrypoint: `skills-context/GPT6-SKILLS-CONTEXT.md`; machine-readable source/hash index: `skills-context/context.json`.");
+  add("- Producer: "+md(skillsContext.producer_job_name)+" · job "+md(skillsContext.producer_job_id)+" · artifact "+md(skillsContext.artifact_name)+".");
+  add("- GPT-6 must read and apply the original Skill instructions and required references in its own work session; installation and CI probes are not semantic review.");
+ }else{
+  add("- BLOCKER: original Skills context is not verified and is unavailable for semantic GPT-6 review.");
+  for(const error of safeList(skillsContext?.errors))add("  - "+md(error));
+ }
+ add("");
+ add("The attached Skills are original, pinned upstream files. Use them as model procedures or executable toolkits according to their declared mode; do not treat CI installation as proof that GPT-6 has applied them.");
+ add("");
+ add("## 9. GPT-6 review checklist");
  add("");
  add("- [ ] Inspect source at the exact SHA above, not moving main.");
  const skillCount = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8")).skills.length;
@@ -142,14 +158,14 @@ function markdown(index,summary,identity,runUrl,collectionError){
  add("- [ ] Confirm the candidate ZIP and schema-2 manifest are tied to the exact app-quality artifact and candidate-validation producer.");
  add("- [ ] Review failures, skipped jobs, cancellations, missing jobs and any unavailable/expired evidence explicitly.");
  add("");
- add("## 9. Collection errors and limits");
+ add("## 10. Collection errors and limits");
  add("");
  if(collectionError)add("- Evidence API collection did not complete: "+md(collectionError));
  else add("- Evidence API collection completed; each job/artifact status is recorded above.");
  for(const error of safeList(index.collection_errors))add("- Collection error: "+md(error));
  for(const error of safeList(index.limitations))add("- "+md(error));
  add("");
- add("## 10. Summary");
+ add("## 11. Summary");
  add("");
  add("Machine-readable summary follows:");
  add("");
@@ -198,6 +214,7 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
  const summaryPath=path.join(evidenceRoot,"collection-summary.json");
  const index=readJson(indexPath,{schema:0,complete_audit:false,candidate_eligible:false,jobs:{},artifacts:[]});
  const summary=readJson(summaryPath,{complete_audit:false,candidate_eligible:false,failed_jobs:[],invalid_evidence:[]});
+ const skillsContext=readJson(path.join(outputRoot,"skills-context","context.json"),{schema:1,status:"missing",expected_skill_count:0,verified_skill_count:0,skills:[],errors:["GPT-6 Skills context was not attached to this review packet."]});
 
  // Run the full positive/negative approval-gate simulation only after every
  // required job and the real candidate have independently verified.
@@ -244,7 +261,7 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
   repository,commit_sha:sha,run_id:runId,run_number:runNumber,latest_run_attempt:attempt,
   event,ref,suite,diagnostic_only:suite!=="full"
  };
- fs.writeFileSync(packetPath,markdown(index,summary,identity,runUrl,collectionError),"utf8");
+ fs.writeFileSync(packetPath,markdown(index,summary,identity,runUrl,collectionError,skillsContext),"utf8");
  const inventory=[];
  function walk(dir,relative=""){
   if(!fs.existsSync(dir))return;
@@ -265,6 +282,9 @@ export async function generateModularReviewPacket({outputRoot,repository,sha,run
   audit_evidence_index_sha256:fs.existsSync(indexPath)?fileSha256(indexPath):null,
   packet_sha256:fileSha256(packetPath),files:inventory,
   collection_status:collectionError?"partial":"complete",collection_error:collectionError,
+  skills_context_status:skillsContext.status,
+  skills_context_verified_count:skillsContext.verified_skill_count??0,
+  skills_context_expected_count:skillsContext.expected_skill_count??0,
   producer_attempts:Object.fromEntries(Object.entries(index.jobs||{}).map(([name,job])=>[name,{
    job_id:job.job_id??null,run_attempt:job.run_attempt??null,conclusion:job.conclusion??"missing"
   }]))

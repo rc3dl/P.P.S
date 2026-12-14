@@ -200,6 +200,7 @@ jobs:
           python .github/scripts/test_admin_vote_dashboard_rpc.py 2>&1 | tee artifacts/security-contracts/vote-dashboard-rpc-tests.txt
           python .github/scripts/test_measure_resource.py 2>&1 | tee artifacts/security-contracts/resource-telemetry-tests.txt
           python .github/scripts/test_resolve_resource_plan.py 2>&1 | tee artifacts/security-contracts/resource-plan-tests.txt
+          python .github/scripts/test_prepare_gpt6_skills_context.py 2>&1 | tee artifacts/security-contracts/gpt6-skills-context-tests.txt
           python -m py_compile .github/scripts/*.py
           node --check .github/scripts/write-job-provenance.mjs
           node --check .github/scripts/verify-job-provenance.mjs
@@ -887,6 +888,40 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
+      - name: Attach verified original Skills to the GPT-6 review workspace
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRODUCER_JOB_ID: ${{ needs.skills-integrity.outputs.producer_job_id }}
+          PRODUCER_ATTEMPT: ${{ needs.skills-integrity.outputs.producer_attempt }}
+          ARTIFACT_ID: ${{ needs.skills-integrity.outputs.bundle_artifact_id }}
+          ARTIFACT_NAME: ${{ needs.skills-integrity.outputs.bundle_artifact_name }}
+          ARTIFACT_DIGEST: ${{ needs.skills-integrity.outputs.bundle_artifact_digest }}
+          PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'impact' }}
+        run: |
+          set -euo pipefail
+          CONTEXT_DIR="artifacts/final-review/skills-context"
+          BUNDLE_DIR="$CONTEXT_DIR/bundle"
+          mkdir -p "$CONTEXT_DIR"
+          if [ "${{ needs.skills-integrity.result }}" = "success" ] && [ -n "$ARTIFACT_ID" ] && [ -n "$ARTIFACT_DIGEST" ]; then
+            if python .github/scripts/download_verified_job_artifact.py \
+              --artifact-id "$ARTIFACT_ID" \
+              --artifact-name "$ARTIFACT_NAME" \
+              --artifact-digest "$ARTIFACT_DIGEST" \
+              --job-id "$PRODUCER_JOB_ID" \
+              --job-name skills-integrity \
+              --attempt "$PRODUCER_ATTEMPT" \
+              --suite "$PPS_SUITE" \
+              --role skills-installation-bundle \
+              --out "$BUNDLE_DIR"; then
+              python .github/scripts/prepare-gpt6-skills-context.py --bundle-root "$BUNDLE_DIR" --out-dir "$CONTEXT_DIR"
+            else
+              python .github/scripts/prepare-gpt6-skills-context.py --out-dir "$CONTEXT_DIR" --missing-reason "The skills-integrity artifact could not be downloaded or its producer provenance did not verify."
+            fi
+          else
+            python .github/scripts/prepare-gpt6-skills-context.py --out-dir "$CONTEXT_DIR" --missing-reason "The skills-integrity job did not succeed or did not publish its immutable bundle outputs."
+          fi
       - name: Collect all job attempts and artifacts, then generate GPT-6 packet
         if: always()
         env:
