@@ -111,7 +111,7 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_schema_two_binds_candidate_and_source_app_producers(self):
         source={
             "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":123456,
-            "job_id":701,"job_name":"app-quality","run_attempt":1,
+            "job_id":701,"job_name":"app-build","run_attempt":1,
             "artifact_id":801,"artifact_name":"pps-app-dist-9-attempt-1",
             "artifact_digest":"sha256:"+"a"*64
         }
@@ -122,7 +122,7 @@ class ArtifactManifestTests(unittest.TestCase):
         manifest.verify(self.root,self.sha,123456,2,manifest_sha,
                         producer_job_id=702,producer_job_name="candidate-validation",
                         suite="full",source_app_build=source,require_schema2=True)
-        with self.assertRaisesRegex(SystemExit,"source app-quality artifact provenance mismatch"):
+        with self.assertRaisesRegex(SystemExit,"candidate source app-build artifact provenance mismatch"):
             manifest.verify(self.root,self.sha,123456,2,manifest_sha,
                             producer_job_id=702,producer_job_name="candidate-validation",
                             suite="full",source_app_build={**source,"run_attempt":2},require_schema2=True)

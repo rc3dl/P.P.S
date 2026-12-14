@@ -142,3 +142,80 @@ test("home and public category illustrations keep distinct motion, disabled shee
  expect(publicCategoryMotion.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("cold voting navigation keeps category geometry mounted while proposal data is delayed",async({page})=>{
+  const proposal={
+    id:"00000000-0000-4000-8000-000000000701",
+    title:"Propuesta de vestuario sintética",
+    description:"Contenido de prueba válido para comprobar la estabilidad de carga.",
+    category:"prenda",image_url:null,status:"open",starts_at:null,ends_at:null,
+    results_published:false,created_by:"00000000-0000-4000-8000-000000000901",
+    created_at:"2026-01-04T12:00:00Z",updated_at:"2026-01-04T12:00:00Z"
+  };
+  const option={
+    id:"00000000-0000-4000-8000-000000000702",
+    proposal_id:proposal.id,label:"Diseño azul y dorado",description:"",
+    sort_order:0
+  };
+  const mock=await mockSupabase(page,{
+    publicProposalSuccessDelayMs:900,
+    fixtures:{proposals:[proposal],options:[option]}
+  });
+  await page.addInitScript(()=>{
+    window.__ppsLayoutShifts=[];
+    try{
+      new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()){
+          if(!entry.hadRecentInput) window.__ppsLayoutShifts.push({value:entry.value,time:entry.startTime});
+        }
+      }).observe({type:"layout-shift",buffered:true});
+    }catch{}
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
+
+  const categoryNav=page.locator(".pps-category-jump");
+  const categoryStack=page.locator(".public-category-stack");
+  const categorySection=page.locator(".public-category-section[data-category='prenda']");
+  await expect(categoryNav).toBeVisible();
+  await expect(categoryStack).toBeVisible();
+  await expect(categorySection).toBeVisible();
+  await expect(categoryNav.locator("button").first().locator("small")).toHaveText("Cargando…");
+  await expect(categorySection.getByRole("status")).toHaveText("Cargando propuestas…");
+
+  const before=await page.evaluate(()=>{
+    const rect=selector=>{
+      const value=document.querySelector(selector).getBoundingClientRect();
+      return {x:value.x,y:value.y,width:value.width,height:value.height};
+    };
+    return {nav:rect(".pps-category-jump"),stack:rect(".public-category-stack"),heading:rect(".public-category-heading")};
+  });
+  await expect(page.getByRole("heading",{name:proposal.title})).toBeVisible({timeout:12000});
+  await expect(categoryNav.locator("button").first().locator("small")).toHaveText("1 propuesta");
+  const after=await page.evaluate(()=>{
+    const rect=selector=>{
+      const value=document.querySelector(selector).getBoundingClientRect();
+      return {x:value.x,y:value.y,width:value.width,height:value.height};
+    };
+    return {nav:rect(".pps-category-jump"),stack:rect(".public-category-stack"),heading:rect(".public-category-heading")};
+  });
+  expect(Math.abs(after.nav.y-before.nav.y),"category navigation must not move after data resolves").toBeLessThan(1);
+  expect(Math.abs(after.stack.y-before.stack.y),"category section must not be inserted below the loading panel").toBeLessThan(1);
+  expect(Math.abs(after.heading.y-before.heading.y),"category heading must keep its initial position").toBeLessThan(1);
+  await page.waitForTimeout(500);
+  const cls=await page.evaluate(()=>{
+    const sessions=[];
+    for(const entry of (window.__ppsLayoutShifts||[]).slice().sort((a,b)=>a.time-b.time)){
+      let current=sessions[sessions.length-1];
+      if(!current||entry.time-current.startTime>5000||entry.time-current.lastTime>1000){
+        current={startTime:entry.time,lastTime:entry.time,value:0};sessions.push(current);
+      }
+      current.value+=entry.value;current.lastTime=entry.time;
+    }
+    return Math.max(0,...sessions.map(session=>session.value));
+  });
+  expect(cls,"cold voting CLS should stay below the review threshold: "+cls).toBeLessThan(0.1);
+  expect(mock.publicProposalSuccessRequests).toBe(1);
+  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});

@@ -63,3 +63,20 @@ test("uses maximum session CLS, not page-lifetime total",()=>{
  assert.equal(result.cls,0.16);
  assert.notEqual(result.cls,0.29);
 });
+
+
+test("Layout Shift audit repeats admin routes after the welcome screen has already been seen", async () => {
+ const {layoutShiftScenarios}=await import("./pps-layout-shift-scenarios.mjs");
+ const firstVisit=layoutShiftScenarios.filter(item=>item.hash==="#admin"&&!item.welcomeSeen);
+ const returning=layoutShiftScenarios.filter(item=>item.hash==="#admin"&&item.welcomeSeen);
+ assert.deepEqual(
+  firstVisit.map(({role,viewports})=>({role,viewports})),
+  [{role:"guest",viewports:[390]},{role:"owner",viewports:[390,1440]}]
+ );
+ assert.deepEqual(
+  returning.map(({role,viewports})=>({role,viewports})),
+  [{role:"guest",viewports:[390]},{role:"owner",viewports:[390,1440]}]
+ );
+ assert.equal(new Set(layoutShiftScenarios.map(item=>item.id)).size,layoutShiftScenarios.length);
+ assert.equal(returning.every(item=>item.welcomeSeen===true),true);
+});

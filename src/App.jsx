@@ -475,53 +475,69 @@ function App() {
 
   useEffect(() => {
     let active = true;
+    let authEventReceived = false;
+    let readinessGeneration = 0;
     if (!supabase) {
       setAuthReady(true);
       return undefined;
     }
 
-    const hydrate = async (session) => {
-      if (!active) return;
+    const hydrate = async (session, { claimInvite = true, generation } = {}) => {
+      if (!active || generation !== readinessGeneration) return;
       const user = session?.user ?? null;
       setAuthUser(user);
       if (!user) {
-        setAuthRole(null);
-        setParticipant(null);
-        setAuthReady(true);
-        return;
-      }
-      setAuthReady(false);
-      await refreshAccount(user, { claimInvite: true });
-      if (active) setAuthReady(true);
-    };
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) setAuthError(error.message);
-      hydrate(data?.session);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setAuthUser(session?.user ?? null);
-      if (!session?.user) {
         accountRefreshGeneration.current += 1;
         inviteClaimPromises.current.clear();
         setAuthRole(null);
         setParticipant(null);
+        if (active && generation === readinessGeneration) setAuthReady(true);
+        return;
+      }
+
+      setAuthReady(false);
+      await refreshAccount(user, { claimInvite });
+      // A late getSession/INITIAL_SESSION/focus request must never mark a newer
+      // account refresh ready while its role lookup is still pending.
+      if (active && generation === readinessGeneration) setAuthReady(true);
+    };
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || authEventReceived) return;
+      if (error) setAuthError(error.message);
+      const generation = ++readinessGeneration;
+      void hydrate(data?.session, { claimInvite: true, generation });
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      authEventReceived = true;
+      if (!session?.user) {
+        readinessGeneration += 1;
+        accountRefreshGeneration.current += 1;
+        inviteClaimPromises.current.clear();
+        setAuthUser(null);
+        setAuthRole(null);
+        setParticipant(null);
         setAuthReady(true);
         return;
       }
+
+      const generation = ++readinessGeneration;
+      setAuthUser(session.user);
       setAuthReady(false);
       const claimInvite = event === "SIGNED_IN" || event === "INITIAL_SESSION";
+      // Defer Supabase work out of its auth callback, but retain the generation
+      // assigned here so an older getSession result cannot win the race.
       window.setTimeout(() => {
-        if (active) refreshAccount(session.user, { claimInvite }).finally(() => {
-          if (active) setAuthReady(true);
-        });
+        if (active && generation === readinessGeneration) {
+          void hydrate(session, { claimInvite, generation });
+        }
       }, 0);
     });
 
     return () => {
       active = false;
+      readinessGeneration += 1;
       subscription.unsubscribe();
     };
   }, []);
@@ -1115,7 +1131,34 @@ function AdminPage({
     }
   };
 
-  if (authorized && authReady) {
+  if (!authReady) {
+    return (
+      <section className="inner-page section-wrap admin-page admin-gateway admin-auth-pending" aria-busy="true">
+        <div className="admin-page-topline">
+          <button className="admin-return" type="button" onClick={() => onNavigate("inicio")}><Icon name="arrow" size={15}/> Volver al inicio</button>
+          <span className="admin-reference">P.P.S. <i/> PROMOCIÓN 2027</span>
+        </div>
+        <div className="admin-gateway-content admin-auth-pending-content">
+          <div className="admin-gateway-heading">
+            <span className="admin-overline"><i/> VERIFICACIÓN DE ACCESO</span>
+            <h1>Preparando <em>tu acceso.</em></h1>
+            <p>Estamos comprobando tu sesión y los permisos asociados antes de mostrar las opciones disponibles.</p>
+          </div>
+          <div className="admin-access admin-login-card admin-gateway-card admin-auth-pending-card">
+            <div className="admin-lock"><Icon name="clock" size={25}/></div>
+            <div className="admin-login-copy">
+              <span className="admin-access-kicker">SESIÓN Y PERMISOS</span>
+              <h2>Comprobando <em>tu cuenta.</em></h2>
+              <p role="status" aria-live="polite">La administración solo se mostrará cuando la verificación de acceso haya terminado.</p>
+            </div>
+            <div className="admin-login-foot"><Icon name="shield" size={14}/><span>Los permisos se comprueban antes de mostrar cualquier módulo administrativo.</span></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (authorized) {
     return (
       <Suspense fallback={<div className="admin-dashboard-loading" role="status" aria-live="polite">Cargando el panel administrativo…</div>}>
         <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>

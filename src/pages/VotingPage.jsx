@@ -5,6 +5,18 @@ import {
   PublicPageNav, CategoryArtwork, CategoryEmpty, CategoryJumpNav, PublicVoteStamp,
 } from "./public-shared.jsx";
 
+function VotingCategoryHeading({ category, count, loading = false }) {
+  return (
+    <div className="public-category-heading">
+      <div className="pps-category-heading-main">
+        <CategoryArtwork category={category.id}/>
+        <div><span>{category.eyebrow}</span><h2>{category.label}</h2><p>{category.description}</p></div>
+      </div>
+      <strong>{loading ? "—" : String(count).padStart(2, "0")} <small>{loading ? " " : count === 1 ? "propuesta" : "propuestas"}</small></strong>
+    </div>
+  );
+}
+
 function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant, selectedCategory, onNavigate }) {
   const [proposals, setProposals] = useState([]);
   const [ownVotes, setOwnVotes] = useState([]);
@@ -209,29 +221,21 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
           <small>P.P.S. · PROMOCIÓN</small>
         </div>
       </header>
-      {!loading && !loadError && <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory}/>}
-
-      {loading ? (
-        <div className="content-panel public-loading" role="status">Cargando propuestas…</div>
-      ) : loadError ? (
-        <div className="content-panel">
-          <EmptyState icon="clock" title="No se pudo cargar la información" text={loadError}/>
-          <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
-        </div>
-      ) : (
-        <div className="public-category-stack">
-          {PROPOSAL_CATEGORIES.filter((category) => category.id === activeCategory).map((category) => {
-            const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
-            return (
-              <section id={`category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
-                <div className="public-category-heading">
-                  <div className="pps-category-heading-main">
-                    <CategoryArtwork category={category.id}/>
-                    <div><span>{category.eyebrow}</span><h2>{category.label}</h2><p>{category.description}</p></div>
-                  </div>
-                  <strong>{String(categoryProposals.length).padStart(2, "0")} <small>{categoryProposals.length === 1 ? "propuesta" : "propuestas"}</small></strong>
+      <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} loading={loading}/>
+      <div className="public-category-stack" aria-busy={loading || undefined}>
+        {PROPOSAL_CATEGORIES.filter((category) => category.id === activeCategory).map((category) => {
+          const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
+          return (
+            <section id={`category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}>
+              <VotingCategoryHeading category={category} count={categoryProposals.length} loading={loading || Boolean(loadError)}/>
+              {loading ? (
+                <div className="public-category-loading" role="status">Cargando propuestas…</div>
+              ) : loadError ? (
+                <div className="public-category-error">
+                  <EmptyState icon="clock" title="No se pudo cargar la información" text={loadError}/>
+                  <div className="public-retry-action"><button className="public-action-button" type="button" onClick={() => setReloadKey((value) => value + 1)}>Reintentar consulta</button></div>
                 </div>
-                {categoryProposals.length ? <div className="public-proposal-grid">
+              ) : categoryProposals.length ? <div className="public-proposal-grid">
                   {categoryProposals.map((proposal) => {
                     const startsAt = proposal.starts_at ? new Date(proposal.starts_at).getTime() : null;
                     const endsAt = proposal.ends_at ? new Date(proposal.ends_at).getTime() : null;
@@ -336,11 +340,10 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
                     );
                   })}
                 </div> : <CategoryEmpty category={category}/>}
-              </section>
-            );
-          })}
-        </div>
-      )}
+            </section>
+          );
+        })}
+      </div>
     </section>
   );
 }

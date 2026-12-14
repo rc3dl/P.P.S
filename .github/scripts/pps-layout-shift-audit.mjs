@@ -9,18 +9,11 @@ const root=process.cwd();
 const outDir=path.resolve("artifacts/skills-audit/pps-layout-shift");
 const screenshotDir=path.join(outDir,"screenshots");
 const videoDir=path.join(outDir,"videos");
-const videoCaptureEnabled=process.env.PPS_CLS_RECORD_VIDEO==="true";
 const baseUrl=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 const slowNetwork={offline:false,latency:562,downloadThroughput:180000,uploadThroughput:84375,connectionType:"cellular4g"};
 const viewportCases=[{width:390,height:844},{width:1440,height:900}];
-const cases=[
-  {id:"guest-home",role:"guest",hash:"#inicio",viewports:[390,1440]},
-  {id:"guest-voting",role:"guest",hash:"#votaciones/prenda",viewports:[390,1440]},
-  {id:"guest-results",role:"guest",hash:"#resultados/prenda",viewports:[390,1440]},
-  {id:"guest-admin-gateway",role:"guest",hash:"#admin",viewports:[390]},
-  {id:"student-voting",role:"student",hash:"#votaciones/prenda",viewports:[390]},
-  {id:"owner-overview",role:"owner",hash:"#admin",viewports:[390,1440]}
-];
+import {layoutShiftScenarios} from "./pps-layout-shift-scenarios.mjs";
+
 const participant={
   id:"00000000-0000-4000-8000-000000000501",
   user_id:"00000000-0000-4000-8000-000000000601",
@@ -51,8 +44,8 @@ async function waitForStableSurface(page,scenario){
   if(scenario.id==="guest-home") await page.locator(".canyon-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-voting"||scenario.id==="student-voting") await page.locator(".pps-voting-page-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-results") await page.locator(".pps-results-hero").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="guest-admin-gateway") await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="owner-overview"){
+  if(scenario.id.startsWith("guest-admin-gateway")) await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
+  if(scenario.id.startsWith("owner-overview")){
     await page.locator(".pps-participation-hero").waitFor({state:"visible",timeout:30000});
   }
   await page.evaluate(()=>document.fonts.ready);
@@ -61,10 +54,14 @@ async function runCase(browser,scenario,viewport){
   const id=scenario.id+"-"+viewport.width;
   const context=await browser.newContext({
     viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1,
-    reducedMotion:"no-preference",
-    ...(videoCaptureEnabled?{recordVideo:{dir:videoDir,size:viewport}}:{})
+    reducedMotion:"no-preference",recordVideo:{dir:videoDir,size:viewport}
   });
   const page=await context.newPage();
+  if(scenario.welcomeSeen){
+    await page.addInitScript(()=>{
+      try{window.sessionStorage.setItem("pps-welcome-seen-v1","1");}catch{}
+    });
+  }
   const cdp=await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
@@ -149,30 +146,31 @@ async function runCase(browser,scenario,viewport){
   });
   const screenshotPath=path.join(screenshotDir,id+".png");
   await page.screenshot({path:screenshotPath,fullPage:true,animations:"disabled"}).catch(()=>{});
-  const video=videoCaptureEnabled?page.video():null;
+  const video=page.video();
   await context.close();
   const videoPath=video?await video.path().catch(()=>null):null;
   const videoOutput=path.join(videoDir,id+".webm");
   if(videoPath&&fs.existsSync(videoPath)&&videoPath!==videoOutput) fs.copyFileSync(videoPath,videoOutput);
   return {
-    id,route:scenario.hash,role:scenario.role,viewport,navigation_error:navigationError,
+    id,route:scenario.hash,role:scenario.role,viewport,
+    welcome_overlay:scenario.welcomeSeen?"already-seen-session":"first-visit-session",
+    navigation_error:navigationError,
     ...browserMetrics,page_errors:pageErrors,console_errors:consoleErrors,
     failed_requests:failedRequests,bad_responses:badResponses,
     intercepted_request_count:mock?.requests?.length||0,
     every_supabase_request_intercepted:(mock?.requests||[]).every(item=>item.intercepted===true),
     screenshot:fs.existsSync(screenshotPath)?path.relative(root,screenshotPath).replace(/\\/g,"/"):null,
-    video:videoCaptureEnabled&&fs.existsSync(videoOutput)?path.relative(root,videoOutput).replace(/\\/g,"/"):null,
+    video:fs.existsSync(videoOutput)?path.relative(root,videoOutput).replace(/\\/g,"/"):null,
     review_threshold:0.1,
     interpretation:browserMetrics.cls>0.1?"REVIEW_REQUIRED":"MEASURED_BELOW_CLS_REVIEW_THRESHOLD"
   };
 }
 async function main(){
-  fs.mkdirSync(screenshotDir,{recursive:true});
-  if(videoCaptureEnabled)fs.mkdirSync(videoDir,{recursive:true});
+  fs.mkdirSync(screenshotDir,{recursive:true});fs.mkdirSync(videoDir,{recursive:true});
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const results=[];
   try{
-    for(const scenario of cases){
+    for(const scenario of layoutShiftScenarios){
       for(const width of scenario.viewports){
         const viewport=viewportCases.find(item=>item.width===width);
         results.push(await runCase(browser,scenario,viewport));
@@ -185,16 +183,14 @@ async function main(){
     generated_at:new Date().toISOString(),repository:"rc3dl/P.P.S",
     commit_sha:process.env.GITHUB_SHA||null,run_id:process.env.GITHUB_RUN_ID||null,
     run_attempt:process.env.GITHUB_RUN_ATTEMPT||null,preview_url:baseUrl,
-    measurement_mode:"cold-navigation-only; no scripted page scroll or post-load tab click",
-    video_capture_enabled:videoCaptureEnabled,
+    measurement_mode:"cold-navigation-only; first-visit and welcome-seen session variants; no scripted page scroll or post-load tab click",
     throttling:{network:"slow-4g",...slowNetwork,cpu_rate:4,cache_disabled:true},
     case_count:results.length,review_required_count:reviewRequired.length,cases:results,
     limitations:[
       "Chromium emulation does not replace physical iOS/Android measurement.",
       "CLS excludes hadRecentInput and uses the maximum session window (five-second maximum, one-second gap).",
       "The 0.1 threshold is a review trigger, not a field/Core Web Vitals compliance claim.",
-      "Screenshots and raw shift sources are retained for every case; video is optional and disabled by default. Set PPS_CLS_RECORD_VIDEO=true for diagnostic recordings.",
-      "Screenshots and optional videos document emulated runs only."
+      "Videos and screenshots document emulated runs only."
     ]
   };
   fs.writeFileSync(path.join(outDir,"report.json"),JSON.stringify(summary,null,2)+"\n");
@@ -204,12 +200,11 @@ async function main(){
     "- Run: "+(summary.run_id||"local")+" / attempt "+(summary.run_attempt||"1"),
     "- Network: slow 4G; CPU 4×; cache disabled.",
     "- Measurement: cold navigation only; no scripted scroll or in-page tab interaction.",
-    "- Video capture: "+(summary.video_capture_enabled?"enabled for every case":"disabled; set PPS_CLS_RECORD_VIDEO=true for diagnostic recordings"),
     "- Cases: "+summary.case_count+"; review trigger > 0.1: "+summary.review_required_count,
     "- Status: "+summary.status,"",
     "| Case | CLS | Raw shifts | Recent-input excluded | Screenshot | Video |",
     "|---|---:|---:|---:|---|---|",
-    ...results.map(item=>"| "+item.id+" | "+item.cls.toFixed(4)+" | "+item.observedShiftCount+" | "+item.excludedRecentInputCount+" | "+(item.screenshot||"missing")+" | "+(item.video||(summary.video_capture_enabled?"missing":"not-requested"))+" |"),
+    ...results.map(item=>"| "+item.id+" | "+item.cls.toFixed(4)+" | "+item.observedShiftCount+" | "+item.excludedRecentInputCount+" | "+(item.screenshot||"missing")+" | "+(item.video||"missing")+" |"),
     "","## Per-case source entries","",
     ...results.map(item=>"### "+item.id+"\n\nCLS "+item.cls.toFixed(4)+" — "+item.interpretation+".\n\n"+item.shifts.flatMap(shift=>shift.sources||[]).map(source=>"- "+(source.selector||"unknown")+"; previous "+JSON.stringify(source.previousRect)+"; current "+JSON.stringify(source.currentRect)).join("\n")),
     "","## Limitations","",...summary.limitations.map(item=>"- "+item)
