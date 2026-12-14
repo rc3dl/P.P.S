@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect } from "@playwright/test";
 import { mockSupabase, seedSupabaseSession } from "./helpers/mock-supabase.js";
 
@@ -48,14 +50,15 @@ const PROPOSALS = [
   },
 ];
 const VIEWPORTS = [
-  { name: "mobile-narrow-320", width: 320, height: 640 },
   { name: "mobile-360", width: 360, height: 640 },
   { name: "mobile-390", width: 390, height: 844 },
   { name: "mobile-430", width: 430, height: 932 },
   { name: "tablet-portrait-768", width: 768, height: 1024 },
   { name: "tablet-landscape-1024", width: 1024, height: 768 },
+  { name: "laptop-1366", width: 1366, height: 768 },
   { name: "desktop-1440", width: 1440, height: 900 },
   { name: "desktop-wide-1920", width: 1920, height: 1080 },
+  { name: "mobile-narrow-320", width: 320, height: 640 },
 ];
 
 test("Owner result distribution cards keep safe insets and non-overlapping geometry across responsive viewports", async ({ page }, testInfo) => {
@@ -168,8 +171,15 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
     }
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(documentWidth, viewport.name + " document has no horizontal overflow").toBeLessThanOrEqual(viewport.width + 1);
+    const screenshotName = "admin-owner-results-card-insets-" + viewport.name + ".png";
+    fs.mkdirSync(path.resolve("test-results/visual-module-coverage"), { recursive: true });
     await page.screenshot({
-      path: testInfo.outputPath("admin-results-card-insets-" + viewport.name + ".png"),
+      path: path.resolve("test-results/visual-module-coverage", screenshotName),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await page.screenshot({
+      path: testInfo.outputPath(screenshotName),
       fullPage: true,
       animations: "disabled",
     });

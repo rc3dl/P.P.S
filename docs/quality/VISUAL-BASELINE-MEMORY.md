@@ -1,52 +1,51 @@
 # P.P.S — memoria objetiva de baselines visuales
 
-**Estado verificado a 14 de diciembre de 2026, HEAD `41171c9167feb1df561ecedfcd649737cd5b4bbe`:** el ciclo de artefactos entre ejecuciones ya está conectado al finalizador de GitHub Actions. La publicación y recuperación de un índice versionado se observaron en dos ejecuciones consecutivas de esta rama. **Aún no se ha demostrado la persistencia de una entrada `PASSED_CLEAN` no vacía ni el reuso de una captura válida**, porque ambas ejecuciones disponibles generaron cero baselines y bloquearon sus 61 escenarios.
+**Estado actualizado a 14 de diciembre de 2026.** En el SHA `890843e01519bef7ee6bea5ca9ac149f20727f61`, #793 demostró que se puede heredar y validar un artifact de la misma rama y sembrar 17 baselines limpios con evidencia real. Un defecto de metadatos en el registro visual dejó 41 de los 61 escenarios bloqueados aunque App Quality había ejecutado 61/61 pruebas limpiamente. El commit que sigue corrige esos metadatos y amplía las pruebas del registro; su evidencia se debe validar en un nuevo run antes de afirmar que desaparecieron los bloqueos.
 
-## Qué protege
+## Contrato de evidencia
 
-La memoria es objetiva y está separada de cualquier preferencia estética aprobada. Un baseline solo se crea con un escenario `PASSED_CLEAN`, una única ejecución Playwright aprobada, cero reintentos, todas las capturas exactas de referencia/stress, cero findings abiertos y dos artefactos con productor verificable: App Quality y el dist probado.
+Un baseline solo se crea con una ejecución Playwright única `PASSED_CLEAN`, cero reintentos, capturas exactas de todas las resoluciones de referencia y stress para escenarios visuales, cero findings abiertos para esa unidad y productores verificables de App Quality y del dist probado. Los escenarios funcionales `state_coverage` usan evidencia DOM/funcional y no se presentan como inspección visual.
 
-El fingerprint por escenario combina la definición del escenario, la definición de su ruta/rol, el hash de fixture, el SHA-256 de los archivos contenidos en el dist, hashes de dependencias, viewport/DPR, SO/arquitectura, Node, Playwright/Chromium y fuentes SHA fijadas de Skills. La identidad Git se guarda como procedencia y no se confunde con el SHA-256 del contenido. El digest SHA-256 del ZIP publicado por GitHub Actions se conserva por separado del inventario/hash del contenido del dist.
+El fingerprint por escenario incluye el registro del escenario, route-role, fixture, el cierre transitivo de imports locales de los source_files declarados y el test registrado, el hash del dist probado, runtime real de Chromium/Playwright, viewport/DPR, SO/arquitectura y SHA-256 de las Skills aplicables del bundle verificado. Los archivos fuente, fixtures y pruebas inline quedan cubiertos por los hashes de test_file y los imports locales que resuelve el builder.
 
 ## Estados
 
-- `NOT_RUN`: el escenario no tiene una ejecución correspondiente. No significa que haya fallado.
-- `BLOCKED`: faltan prerrequisitos o evidencias verificables para decidir o crear un baseline.
-- `PASSED_CLEAN`: ejecución única aprobada, sin reintentos, con capturas completas y sin findings abiertos.
-- `REVIEW_REQUIRED`: existen findings que requieren juicio humano.
-- `FAILED`: el intento real falló; nunca se transforma en baseline limpio.
+- `NOT_RUN`: el escenario no tiene una ejecución correspondiente.
+- `BLOCKED`: falta un requisito de registro, productor o evidencia verificable para emitir un baseline.
+- `PASSED_CLEAN`: ejecución única aprobada, cero reintentos, evidencia exacta completa y ningún finding abierto.
+- `REVIEW_REQUIRED`: hay findings que necesitan juicio humano o un test pasó solo tras reintento.
+- `FAILED`: el intento real falló; nunca se convierte en baseline limpio.
 - `REUSED_VALID`: fingerprint y artefactos disponibles/no expirados coinciden.
 - `INVALIDATED`: cambió una condición relevante o se exigió auditoría full.
-- `EXPIRED`: el artefacto necesario expiró o ya no está disponible.
-- `RUNNING`: estado de ejecución, no evidencia limpia.
+- `EXPIRED`: la evidencia o artifact ya no está disponible.
+- `RUNNING`: ejecución activa, no evidencia limpia.
 
-Un escenario ausente de la cobertura ejecutada se representa como `NOT_RUN`. La falta de un productor, paquete, dist, evidencia visual o procedencia requerida bloquea el baseline; no se corrige inventando archivos. Un full obliga a volver a ejecutar; no convierte evidencia antigua en aprobación nueva.
+La ausencia de test es `NOT_RUN`; un test omitido por una condición conocida puede ser `BLOCKED`; un test fallido no se convierte en `NOT_RUN`. La falta de fixture/source_files en el registro bloquea la memoria aunque Playwright haya pasado: el consumidor no debe inferir dependencias ni inventar un fixture.
 
-## Persistencia y procedencia verificadas
+## Persistencia real
 
-El finalizador produce `pps-visual-baseline-memory` con dos miembros exactos: `visual-baseline-index.json` y `baseline-artifact-provenance.json`. El índice/provenance registran repositorio, branch/ref, commit Git, run, intento, workflow, job productor `finalize-review`, SHA-256 del índice, digest del ZIP, y referencia al artefacto previo heredado cuando existe.
+El artifact `pps-visual-baseline-memory` contiene `visual-baseline-index.json` y `baseline-artifact-provenance.json`. El consumidor comprueba repo/ref/branch, SHA Git, run, attempt, job productor, artifact ID/nombre, digest del ZIP, expiración, contenido y hash del índice. Cada registro interior se valida otra vez antes de fusionarse.
 
-El consumidor busca artefactos del mismo repositorio y rama, verifica que el job finalizador histórico terminó correctamente, comprueba ID/nombre/digest/expiración, vuelve a calcular el SHA-256 real del ZIP, exige los dos miembros exactos del ZIP y revalida la identidad del índice y su SHA-256. Cada baseline interior vuelve a validarse antes de fusionarse. Duplicados idénticos de escenario/fingerprint/run/productor se deduplican; registros de distintos runs o fingerprints permanecen separados.
-
-| Ejecución | Artefacto | Resultado |
+| Run | Índice | Resultado |
 |---|---|---|
-| #791 · run `49372475152` · SHA `7f18e91a0e820693d4eedd7715043d6ce5722387` | ID `16800102032` · digest `sha256:960a4982877b0ab5964710172397e9e6712050b2ea2d2d2bb766a22c5fbc39e5` | Primer índice publicado; 0 entradas, 61 escenarios bloqueados; no había memoria previa. |
-| #792 · run `49373102009` · SHA `41171c9167feb1df561ecedfcd649737cd5b4bbe` | ID `16801211379` · digest `sha256:fa7f14fb41a27941424dcc95e075b00e9264ede010cc72b8027aaab5fafe6715` | Recuperó y validó el artefacto de #791 de la misma rama. `inherited_from` coincide con el ID/digest/productor/expiración de #791; fusionó 0+0 entradas. |
+| #791 · run `49372475152` · SHA `7f18e91a0e820693d4eedd7715043d6ce5722387` | Artifact `16800102032` · digest `sha256:960a4982877b0ab5964710172397e9e6712050b2ea2d2d2bb766a22c5fbc39e5` | Índice inicial vacío; 0 entradas. |
+| #792 · run `49373102009` · SHA `41171c9167feb1df561ecedfcd649737cd5b4bbe` | Artifact `16801211379` · digest `sha256:fa7f14fb41a27941424dcc95e075b00e9264ede010cc72b8027aaab5fafe6715` | Recuperó y verificó #791, fusionó 0+0. |
+| #793 · run `49375301168` · SHA `890843e01519bef7ee6bea5ca9ac149f20727f61` | Artifact `16802985006` · digest `sha256:b96d31a837384bd17a591d1c86036da34915b7c81ba83d2d0834fc215e0bfa74` | Recuperó/verificó #792 y sembró 17 baselines; 3 escenarios en revisión humana y 41 bloqueados por metadata ausente en el registro. |
 
-La #792 publicó el índice con `baseline_history_artifact_found: true`, pero los 61 escenarios terminaron `BLOCKED` porque la evidencia actual de Skills Probes/Design Taste no estaba disponible/verificada. Esto demuestra transporte, integridad y continuidad del índice vacío entre dos runs; **no demuestra todavía** el merge de evidencia limpia ni una reducción real de ejecuciones Playwright.
+El #793 index SHA-256 fue `cce6aab2665a959c81cebef2b7875f8334d2ec84f17f5b9025ee2c433b45350f`. El ZIP digest es independiente. El SHA de Git se conserva como identidad de commit; no se compara con SHA-256 de contenido.
 
 ## Retención
 
-Los artefactos se publican con retención de **30 días**. El índice conserva la expiración del proveedor y la validación rechaza artefactos expirados/no disponibles. No es almacenamiento indefinido: si GitHub elimina el archivo por expiración, el historial ya no puede recuperarse desde ese artefacto. No se debe reutilizar una captura cuyo contenido ya no esté disponible cuando se necesita comparar la unidad afectada.
+La retención de GitHub Actions está fijada en **30 días** y el índice registra la expiración exacta. No es almacenamiento indefinido. La memoria no se reutiliza tras expiración o cuando el artifact no puede descargarse/verificarse.
 
-## Qué falta para completar la aceptación
+## Brechas que permanecen
 
-- Corregir los consumidores del parser Chromium en el selector para incluir `skills-integrity`.
-- Registrar las sondas estáticas omitidas como `NOT_RUN`, con causa y `coverage_claimed: false`; mantener los fallos reales como `FAILED` y bloquear reportes incompletos.
-- Obtener una ejecución de los seis dominios en la rama con Skills Probes realmente ejecutadas y revisión Design Taste verificable.
-- Conseguir al menos una entrada `PASSED_CLEAN` con procedencia exacta y capturas.
-- Demostrar en un run posterior la recuperación de esa entrada, validación, deduplicación, adición de nueva evidencia y conservación de fingerprints distintos.
-- Ejecutar casos adversariales para artefactos expirados, adulterados, de otra rama y con productor/procedencia incorrectos.
-- Conectar reuso/invalidez al selector/resolvedor solo cuando pueda invalidar con seguridad las dependencias. Hoy el artefacto no omite Playwright ni declara ahorro.
+- Corregir el registro de fixture/source_files para los 41 escenarios del #793 y volver a sembrar baselines desde el SHA nuevo. Si los hallazgos visuales siguen abiertos, deben quedar en `REVIEW_REQUIRED`, no se debe forzar su aprobación.
+- Hacer que el siguiente run recupere un índice no vacío de #793, verifique 17 entradas, las deduplique correctamente y conserve fingerprints distintos. Ese run debe añadir/actualizar evidencia sin perder los registros previos.
+- Añadir/ejecutar casos adversariales de artefacto expirado, adulterado, de otra rama y con productor/procedencia incorrectos.
+- El resolver/selector aún no demuestra que omita tests Playwright cuando hay un baseline válido; por ahora la persistencia no acredita ahorro de ejecución.
+- La matriz adversarial Break UI y el fixture `visual-worst-case` aún necesitan una prueba visual dedicada para contenido extremo de todos los módulos.
+- Falta CLS en carga fría/red lenta y evidencia de animaciones/reduced motion revisada por humano y asociada a cada superficie.
+- La prueba física iOS/Android no se ejecuta en el runner; queda explícitamente fuera de la evidencia emulada.
 
-No afirmes que un workflow verde equivale a revisión visual ni que el número de ejecuciones disminuyó sin métricas comparables.
+No afirmes cobertura integral, ahorro de CI, reuso de capturas o cierre de hallazgos solo por éxito del workflow.

@@ -89,3 +89,31 @@ test("pending and not-applicable scenarios remain explicitly unresolved",()=>{
 test("strict mode refuses unfinished scenarios",()=>{
  if(process.argv.includes("--strict")) assert.deepEqual(registry.pending_scenarios.filter(s=>s.status==="pending").map(s=>s.id),[]);
 });
+
+test("every registered fixture is defined and every scenario declares its source dependency closure",()=>{
+ const fixtureIds=new Set(registry.fixtures.map(item=>item.id));
+ assert.equal(fixtureIds.size,registry.fixtures.length,"fixture IDs must be unique");
+ const fixtureDefinitions=new Map(registry.fixtures.map(item=>[item.id,item]));
+ for(const scenario of [...registry.visual_scenarios,...registry.state_coverage]){
+  assert.ok(fixtureIds.has(scenario.fixture_id),scenario.id+" references an undefined fixture "+scenario.fixture_id);
+  assert.ok(fixtureDefinitions.get(scenario.fixture_id).description?.trim(),scenario.id+" fixture needs a traceable description");
+  assert.ok(Array.isArray(scenario.source_files)&&scenario.source_files.length>0,scenario.id+" must declare source_files for fingerprint closure");
+  assert.equal(new Set(scenario.source_files).size,scenario.source_files.length,scenario.id+" source_files must not repeat");
+  for(const source of scenario.source_files){
+   assert.ok(!source.startsWith("/")&&!source.split("/").includes(".."),scenario.id+" source path must remain repository-relative");
+   assert.ok(fs.existsSync(source),scenario.id+" source dependency does not exist: "+source);
+  }
+ }
+});
+
+test("Owner results edge-case coverage is a real visual scenario with all reference and stress captures",()=>{
+ const scenario=registry.visual_scenarios.find(item=>item.id==="admin.owner.results-card-insets");
+ assert.ok(scenario);
+ assert.equal(scenario.fixture_id,"result-distribution-edge-cases");
+ assert.equal(scenario.capture_name,"admin-owner-results-card-insets");
+ assert.deepEqual(scenario.viewport_ids,registry.reference_viewports.map(item=>item.id));
+ assert.deepEqual(scenario.stress_viewport_ids,registry.stress_viewports.map(item=>item.id));
+ assert.ok(scenario.skill_ids.includes("break-ui"));
+ assert.ok(scenario.source_files.includes("src/admin/AdminDashboard.css"));
+ assert.equal(registry.state_coverage.some(item=>item.id==="admin.owner.results-card-insets"),false);
+});
