@@ -83,9 +83,12 @@ test("Public published-results tie insight stays readable with multiple proposal
   await fs.mkdir(screenshotRoot, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
 
+  await page.goto("#resultados", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pps-results-active-category")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto("#resultados", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => document.fonts.ready);
     const active = page.locator(".pps-results-active-category");
     const insight = active.locator(".public-category-insight");
     const cards = active.locator(".public-proposal-card");
@@ -149,7 +152,7 @@ test("Public published-results tie insight stays readable with multiple proposal
   expect(pageErrors).toEqual([]);
   expect(failedRequests).toEqual([]);
   expect(badResponses).toEqual([]);
-  expect(mock.publicProposalSuccessRequests).toBe(viewports.length);
+  expect(mock.publicProposalSuccessRequests).toBe(1);
   expect(mock.requests.every(request => request.intercepted)).toBe(true);
   expect(mock.requests.every(request => [
     "/rest/v1/voting_proposals",
