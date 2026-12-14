@@ -38,18 +38,6 @@ runs:
     - name: Record browser cache outcome
       shell: bash
       run: echo "PPS_PLAYWRIGHT_CACHE_HIT=${{ steps.browser_cache.outputs.cache-hit || 'false' }}" >> "$GITHUB_ENV"
-    - name: Install runner-local Playwright system dependencies
-      shell: bash
-      run: |
-        set -euo pipefail
-        python .github/scripts/measure_resource.py \
-          --resource playwright-system-dependencies \
-          --operation install-os-dependencies \
-          --job-name "$PPS_JOB_NAME" \
-          --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
-          --metadata browser=chromium \
-          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
-          -- npx playwright install-deps chromium
     - name: Install Chromium on exact cache miss
       if: steps.browser_cache.outputs.cache-hit != 'true'
       shell: bash
@@ -62,7 +50,26 @@ runs:
           --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
           --metadata playwright_cache_hit=false \
           -- npx playwright install chromium
-    - name: Verify cached browser executable and headless launch
+    - name: Preflight Chromium before installing system dependencies
+      id: preflight
+      continue-on-error: true
+      shell: bash
+      run: node .github/scripts/verify-playwright-browser.mjs
+    - name: Install runner-local Playwright system dependencies when required
+      if: steps.preflight.outcome != 'success'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python .github/scripts/measure_resource.py \
+          --resource playwright-system-dependencies \
+          --operation install-os-dependencies-after-preflight-failure \
+          --job-name "$PPS_JOB_NAME" \
+          --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
+          --metadata browser=chromium \
+          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
+          --metadata browser_preflight=failed \
+          -- npx playwright install-deps chromium
+    - name: Verify Chromium after dependency preflight
       id: verify
       continue-on-error: true
       shell: bash
