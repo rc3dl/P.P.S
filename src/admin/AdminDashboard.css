@@ -1415,7 +1415,7 @@
 /* P.P.S participant directory: compact controls, sortable headers and stable paging. */
 .pps-participant-directory-tools{
   display:grid;
-  grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(100px,.65fr)) minmax(115px,.8fr) auto auto;
+  grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(130px,.75fr)) minmax(120px,.8fr) auto auto;
   align-items:center;
   gap:9px;
 }
@@ -1685,6 +1685,11 @@
   .pps-admin-nav button b{margin-left:auto;flex:none}
 }
 
-
 /* Break UI: keep schema-limit proposal titles readable at narrow widths. */
 .pps-proposal-row-main h3{overflow-wrap:anywhere;word-break:normal}
+
+/* Break UI: stack directory filters before native select labels become clipped. */
+@media(max-width:430px){
+  .pps-participant-directory-tools{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pps-participant-directory-tools .pps-search{grid-column:1/-1}
+}

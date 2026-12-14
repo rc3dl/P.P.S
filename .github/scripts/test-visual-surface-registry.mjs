@@ -106,6 +106,22 @@ test("every registered fixture is defined and every scenario declares its source
  }
 });
 
+test("schema-bound Break UI scenarios are registered with exact viewport capture coverage",()=>{
+ const scenarios=registry.visual_scenarios.filter(item=>item.id.startsWith("break-ui."));
+ assert.deepEqual(scenarios.map(item=>item.id).sort(),[
+  "break-ui.owner.participants-worst-case",
+  "break-ui.owner.proposals-worst-case",
+  "break-ui.owner.vote-review-worst-case",
+  "break-ui.student.voting-worst-case"
+ ].sort());
+ for(const scenario of scenarios){
+  assert.equal(scenario.fixture_id,"visual-worst-case");
+  assert.deepEqual(scenario.viewport_ids,registry.reference_viewports.map(item=>item.id));
+  assert.deepEqual(scenario.stress_viewport_ids,registry.stress_viewports.map(item=>item.id));
+  assert.ok(scenario.capture_name.startsWith("break-ui-"));
+ }
+});
+
 test("Owner results edge-case coverage is a real visual scenario with all reference and stress captures",()=>{
  const scenario=registry.visual_scenarios.find(item=>item.id==="admin.owner.results-card-insets");
  assert.ok(scenario);
