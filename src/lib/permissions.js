@@ -16,6 +16,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "participants:create", label: "Crear participantes", description: "Añadir un registro individual.", defaults: { coowner: true, admin: true } },
       { key: "participants:import", label: "Importar participantes", description: "Cargar registros mediante CSV.", defaults: { coowner: true, admin: true } },
       { key: "participants:update:operational", label: "Editar datos de participantes", description: "Corregir nombres, apellidos, grado y grupo.", defaults: { coowner: true, admin: true } },
+      { key: "participants:update:any", label: "Editar cualquier ficha del directorio", description: "Conceder edición transversal de cualquier registro, además de las fichas asignadas a la cuenta.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "participants:activate", label: "Activar o desactivar participantes", description: "Habilitar o suspender el acceso escolar.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "participants:delete", label: "Eliminar participantes", description: "Eliminar registros del directorio.", defaults: { coowner: false, admin: false }, dangerous: true },
       { key: "participants:export", label: "Exportar el directorio", description: "Descargar el padrón en CSV.", defaults: { coowner: true, admin: true } },
