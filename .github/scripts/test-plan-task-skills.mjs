@@ -20,8 +20,8 @@ for (const skill of manifest.skills) {
     else fs.writeFileSync(target, "fixture");
   }
 }
-function run(task) {
-  return spawnSync(process.execPath, [script, "--task", task, "--skills-root", skillsRoot], {encoding:"utf8"});
+function run(task, extra = []) {
+  return spawnSync(process.execPath, [script, "--task", task, "--skills-root", skillsRoot, ...extra], {encoding:"utf8"});
 }
 test("routing maps every pinned Skill exactly once", () => {
   assert.equal(routing.skills.length, manifest.skills.length);
@@ -38,6 +38,12 @@ test("animation review selects the review and improvement Skills", () => {
   assert.match(result.stdout, /review-animations/);
   assert.match(result.stdout, /improve-animations/);
   assert.match(result.stdout, /animate/);
+});
+test("explicit full audit selects all fourteen Skills", () => {
+  const result = run("Complete engineering audit", ["--all"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Selected:\\*\\* 14\\/14/);
+  assert.match(result.stdout, /Force all:\\*\\* true/);
 });
 test("unmatched tasks fail open to the complete Skill set", () => {
   const result = run("Investigate an unusual repository maintenance request");
