@@ -81,7 +81,8 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
                 selected.add("skills-probes")
             elif any(token in path for token in (
                 "install-skills", "verify-skills", "skill-integrity",
-                "skill-installer-safety",
+                "skill-installer-safety", "prepare-gpt6-skills-context",
+                "test_prepare_gpt6_skills_context",
             )):
                 selected.update({"skills-integrity", "skills-probes", "security-contracts"})
             else:
