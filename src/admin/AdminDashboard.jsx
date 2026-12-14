@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
 import { csvCell } from "../lib/csv.js";
 import { can, canEditParticipant } from "../lib/permissions.js";
+import OwnerPermissionsPanel from "./OwnerPermissionsPanel.jsx";
+import "./OwnerPermissionsPanel.css";
 import { buildVoteDashboardSummary, loadVoteDashboardSummary, fetchPagedRows } from "../lib/vote-data.js";
 import "./AdminDashboard.css";
 
@@ -13,11 +15,12 @@ const ROLE_LABELS = {
   student: "Estudiante",
 };
 const NAV_ITEMS = [
-  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["participants:read"] },
-  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", capabilities: ["participants:read"] },
-  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", capabilities: ["proposals:create"] },
-  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", capabilities: ["results:manage"] },
-  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", capabilities: ["invites:manage", "invites:create:admin"] },
+  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["dashboard:read"] },
+  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", capabilities: ["participants:read", "participants:create", "participants:import", "participants:update:operational"] },
+  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", capabilities: ["proposals:read:own", "proposals:read:any", "proposals:create", "proposals:activate", "proposals:open", "proposals:close", "proposals:publish", "proposals:delete:any"] },
+  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", capabilities: ["results:read", "results:manage", "results:export", "voting:read", "voting:review"] },
+  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", capabilities: ["invites:read", "invites:create:admin", "invites:create:coowner", "invites:cancel", "roles:manage"] },
+  { id: "permissions", label: "Permisos del equipo", description: "Control exclusivo del Owner", icon: "shield", capabilities: ["permissions:manage"] },
   { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", capabilities: ["audit:read"] },
 ];
 
@@ -245,10 +248,13 @@ function DonutChart({ items, total }) {
   );
 }
 
-export default function AdminDashboard({ authUser, authRole, onSignOut, onNavigate }) {
-  const isOwner = can(authRole, "proposals:review");
+export default function AdminDashboard({ authUser, authRole, authPermissions = [], onSignOut, onNavigate }) {
+  const isOwner = authRole === "owner";
   const isCoowner = authRole === "coowner";
-  const canInvite = can(authRole, "invites:manage") || can(authRole, "invites:create:admin");
+  const hasPermission = (permission) => can(authRole, permission, authPermissions);
+  const canInvite = hasPermission("invites:create:admin") || hasPermission("invites:create:coowner");
+  const canReadInvites = hasPermission("invites:read") || canInvite || hasPermission("roles:manage");
+  const canReadResults = hasPermission("results:read") || hasPermission("results:manage");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState({
@@ -1788,9 +1794,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
     if (activeTab === "proposals") return renderProposals();
-    if (activeTab === "results" && isOwner) return renderResults();
-    if (activeTab === "team" && canInvite) return renderTeam();
-    if (activeTab === "audit" && isOwner) return renderAudit();
+    if (activeTab === "results" && (hasPermission("results:read") || hasPermission("voting:read"))) return renderResults();
+    if (activeTab === "team" && canReadInvites) return renderTeam();
+    if (activeTab === "permissions" && isOwner) return <OwnerPermissionsPanel/>;
+    if (activeTab === "audit" && hasPermission("audit:read")) return renderAudit();
     return renderOverview();
   };
 
@@ -1800,7 +1807,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.capabilities.some((capability) => can(authRole, capability))).map((item) => (
+          {NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability))).map((item) => (
             <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
               aria-current={activeTab === item.id ? "page" : undefined}
               title={item.description}
