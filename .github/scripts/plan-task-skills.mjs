@@ -25,6 +25,7 @@ const manifestPath = path.resolve(arg("manifest", ".github/skills/manifest.json"
 const routingPath = path.resolve(arg("routing", ".github/skills/task-routing.json"));
 const skillsRoot = path.resolve(arg("skills-root", process.env.SKILLS_ROOT || path.join(process.env.RUNNER_TEMP || "/tmp", "pps-skills")));
 const outPath = arg("out");
+const forceAll = process.argv.includes("--all");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const routing = JSON.parse(fs.readFileSync(routingPath, "utf8"));
 if (!Array.isArray(manifest.skills) || !Array.isArray(routing.skills)) fail("Invalid manifest or routing configuration.");
@@ -33,10 +34,13 @@ const routeIds = routing.skills.map(skill => skill.id);
 if (new Set(routeIds).size !== routeIds.length || routeIds.length !== specs.size || routeIds.some(id => !specs.has(id))) {
   fail("Routing configuration must map every manifest Skill exactly once.");
 }
-const normalized = taskText.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+const normalized = taskText.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const selected = [];
-for (const route of routing.skills) {
-  const matches = (route.triggers || []).filter(trigger => normalized.includes(trigger.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()));
+if (forceAll) {
+  for (const route of routing.skills) selected.push({ route, matches: [] });
+}
+for (const route of (forceAll ? [] : routing.skills)) {
+  const matches = (route.triggers || []).filter(trigger => normalized.includes(trigger.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()));
   if (matches.length) selected.push({ route, matches });
 }
 let fallbackUsed = false;
@@ -63,7 +67,7 @@ const planSkills = selected.map(({route,matches}) => {
 const missing = planSkills.filter(skill => skill.missing_resources.length);
 const result = {
   schema: 1, task: taskText, task_sha256: createHash("sha256").update(taskText, "utf8").digest("hex"), generated_at: new Date().toISOString(),
-  routing: { method: "deterministic-keyword-first-pass-plus-model-semantic-review", fallback_used: fallbackUsed },
+  routing: { method: "deterministic-keyword-first-pass-plus-model-semantic-review", fallback_used: fallbackUsed, force_all: forceAll },
   repository: process.env.GITHUB_REPOSITORY || null, commit_sha: process.env.GITHUB_SHA || null,
   skills_root: skillsRoot, selected_skill_count: planSkills.length, manifest_skill_count: specs.size,
   status: missing.length ? "blocked" : "ready", skills: planSkills,
@@ -78,7 +82,7 @@ const result = {
 };
 const markdown = [
   "# P.P.S task-specific Skills plan", "",
-  "**Status:** " + result.status, "**Selected:** " + planSkills.length + "/" + specs.size, "**Fallback to all:** " + fallbackUsed, "",
+  "**Status:** " + result.status, "**Selected:** " + planSkills.length + "/" + specs.size, "**Fallback to all:** " + fallbackUsed, "**Force all:** " + forceAll, "",
   "## Task", taskText, "", "## Required Skills",
   ...planSkills.flatMap(skill => [
     "", "### " + skill.id + " (" + skill.mode + ") — " + skill.status,
@@ -92,7 +96,7 @@ if (outPath) {
   const destination = path.resolve(outPath);
   fs.mkdirSync(path.dirname(destination), {recursive:true});
   fs.writeFileSync(destination, JSON.stringify(result, null, 2) + "\n");
-  fs.writeFileSync(destination.replace(/\\.json$/i, ".md"), markdown);
+  fs.writeFileSync(destination.replace(/\.json$/i, ".md"), markdown);
 }
 console.log(markdown);
 if (missing.length) process.exitCode = 1;
