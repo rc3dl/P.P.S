@@ -7,7 +7,7 @@ const ROOT="test-results/visual-module-coverage";
 const BASE_URL=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 mkdirSync(ROOT,{recursive:true});
 const VISUAL_REGISTRY=JSON.parse(readFileSync(new URL("../../.github/quality/visual-surface-registry.json",import.meta.url),"utf8"));
-const VIEWPORTS=VISUAL_REGISTRY.viewports;
+const VIEWPORTS=[...VISUAL_REGISTRY.reference_viewports,...VISUAL_REGISTRY.stress_viewports];
 const OWNER="00000000-0000-4000-8000-000000000901";
 const ADMIN="00000000-0000-4000-8000-000000000902";
 const COOWNER="00000000-0000-4000-8000-000000000903";
@@ -158,7 +158,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test.setTimeout(600000);
   test.describe.configure({mode:"parallel"});
 
-  test("Guest home and student access at nine required reference viewports",async({browser})=>{
+  test("Guest home and student access at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     const mock=await mockSupabase(page,{});
@@ -194,7 +194,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   });
 
 
-  test("Owner: all six administrative modules at nine required reference viewports",async({browser})=>{
+  test("Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",label:"Participantes",title:"Directorio escolar",heading:"Participantes"},
@@ -231,7 +231,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Admin: every permitted administrative module at nine required reference viewports",async({browser})=>{
+  test("Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -268,7 +268,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Co-owner: every permitted module at nine required reference viewports",async({browser})=>{
+  test("Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -306,7 +306,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Student: profile, profile editor, voting and published results at nine required reference viewports",async({browser})=>{
+  test("Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});

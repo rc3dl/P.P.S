@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
+
 const registry=JSON.parse(fs.readFileSync(".github/quality/visual-surface-registry.json","utf8"));
 const app=fs.readFileSync("src/App.jsx","utf8");
 const admin=fs.readFileSync("src/admin/AdminDashboard.jsx","utf8");
@@ -15,10 +17,14 @@ function permissionMap(){
  for(const m of block[1].matchAll(/^\s{2}([a-z]+): Object\.freeze\(\[([\s\S]*?)\]\),?$/gm)) out[m[1]]=strings(m[2]);
  return out;
 }
-test("nine exact reference viewports are registered",()=>{
- const expected=[[320,640],[360,640],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
- assert.deepEqual(registry.viewports.map(v=>[v.width,v.height]),expected);
- assert.equal(new Set(registry.viewports.map(v=>v.id)).size,9);
+test("exactly eight reference viewports and the 320px stress viewport are distinct",()=>{
+ const expected=[[360,640],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
+ assert.deepEqual(registry.reference_viewports.map(v=>[v.width,v.height]),expected);
+ assert.equal(registry.reference_viewports.length,8);
+ assert.deepEqual(registry.stress_viewports.map(v=>[v.width,v.height]),[[320,640]]);
+ assert.ok(!registry.reference_viewports.some(v=>v.width===320));
+ const ids=[...registry.reference_viewports,...registry.stress_viewports].map(v=>v.id);
+ assert.equal(new Set(ids).size,9);
 });
 test("all base routes and voting/results categories match App.jsx",()=>{
  const valid=app.match(/const validPages = new Set\(\[([^\]]+)\]\)/);
@@ -50,29 +56,36 @@ test("every route has an explicit access decision for every role",()=>{
   for(const role of roles) assert.ok(["allowed","denied"].includes(matrix[role].access),route.id+"/"+role);
  }
 });
-test("visual and state scenarios resolve to real tests and declared Skills",()=>{
- const skills=new Set(manifest.skills.map(s=>s.id)),viewports=new Set(registry.viewports.map(v=>v.id));
+test("visual and state scenario registrations are not mistaken for executed coverage",()=>{
+ const skillIds=new Set(manifest.skills.map(s=>s.id));
  const all=[...registry.visual_scenarios,...registry.state_coverage];
  const ids=all.map(s=>s.id);
  assert.equal(new Set(ids).size,ids.length);
+ const referenceIds=new Set(registry.reference_viewports.map(v=>v.id));
+ const stressIds=new Set(registry.stress_viewports.map(v=>v.id));
  for(const scenario of all){
   assert.ok(routeIds.includes(scenario.route_id),scenario.id);
   assert.ok(roles.includes(scenario.role),scenario.id);
   assert.ok(scenario.fixture_id&&scenario.test_file&&scenario.test_name,scenario.id);
-  assert.ok(fs.existsSync(scenario.test_file),scenario.id+" missing test");
-  assert.ok(fs.readFileSync(scenario.test_file,"utf8").includes(scenario.test_name),scenario.id+" missing test title");
-  for(const skill of scenario.skill_ids||[]) assert.ok(skills.has(skill),scenario.id+" unknown Skill "+skill);
-  for(const viewport of scenario.viewport_ids||[]) assert.ok(viewports.has(viewport),scenario.id+" unknown viewport "+viewport);
- }
- for(const scenario of registry.visual_scenarios){
-  assert.equal(scenario.viewport_ids.length,registry.viewports.length,scenario.id+" must cover nine viewports");
-  assert.ok(scenario.capture_prefix&&fs.readFileSync(scenario.test_file,"utf8").includes(scenario.capture_prefix),scenario.id+" lacks screenshot capture");
+  assert.ok(scenario.registration_status==="registered",scenario.id);
+  assert.equal(scenario.status,"NOT_RUN",scenario.id+" must not claim execution before evidence collection");
+  assert.ok(fs.existsSync(scenario.test_file),scenario.id+" missing test file");
+  assert.ok(fs.readFileSync(scenario.test_file,"utf8").includes(scenario.test_name),scenario.id+" missing registered test title");
+  for(const skill of scenario.skill_ids||[]) assert.ok(skillIds.has(skill),scenario.id+" unknown Skill "+skill);
+  for(const viewport of scenario.viewport_ids||[]) assert.ok(referenceIds.has(viewport),scenario.id+" unknown reference viewport "+viewport);
+  for(const viewport of scenario.stress_viewport_ids||[]) assert.ok(stressIds.has(viewport),scenario.id+" unknown stress viewport "+viewport);
+  if(registry.visual_scenarios.includes(scenario)){
+   assert.deepEqual(scenario.viewport_ids,registry.reference_viewports.map(v=>v.id),scenario.id+" reference coverage");
+   assert.deepEqual(scenario.stress_viewport_ids,registry.stress_viewports.map(v=>v.id),scenario.id+" stress coverage");
+   assert.ok(scenario.capture_name,scenario.id+" missing capture name");
+  }
  }
 });
-test("pending and not-applicable scenarios are explicit and strict mode refuses unfinished work",()=>{
- for(const scenario of registry.pending_scenarios){
-  assert.ok(["pending","not-applicable"].includes(scenario.status));
-  if(scenario.status==="not-applicable") assert.ok(scenario.reason);
- }
+test("pending and not-applicable scenarios remain explicitly unresolved",()=>{
+ assert.deepEqual(registry.pending_scenarios.filter(s=>s.status==="pending").map(s=>s.id).sort(),
+  ["break-ui.worst-case","layout-shift.audit","motion.audit","visual.baseline.memory"].sort());
+ assert.ok(registry.pending_scenarios.filter(s=>s.status==="not-applicable").every(s=>s.reason));
+});
+test("strict mode refuses unfinished scenarios",()=>{
  if(process.argv.includes("--strict")) assert.deepEqual(registry.pending_scenarios.filter(s=>s.status==="pending").map(s=>s.id),[]);
 });

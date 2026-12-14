@@ -429,6 +429,20 @@ jobs:
           mkdir -p artifacts/job-evidence/app-quality
           if [ -d playwright-report ]; then cp -a playwright-report artifacts/job-evidence/app-quality/; fi
           if [ -d test-results ]; then cp -a test-results artifacts/job-evidence/app-quality/; fi
+      - name: Collect actual route-role-state-viewport execution evidence
+        if: always()
+        env:
+          PPS_JOB_NAME: app-quality
+        run: |
+          set -euo pipefail
+          node .github/scripts/collect-visual-coverage-evidence.mjs \\
+            --registry .github/quality/visual-surface-registry.json \\
+            --results test-results/results.json \\
+            --screenshots test-results/visual-module-coverage \\
+            --out artifacts/job-evidence/app-quality/visual-coverage
+      - name: Validate visual execution evidence contract
+        if: always()
+        run: node --test .github/scripts/test-collect-visual-coverage-evidence.mjs .github/scripts/test-visual-surface-registry.mjs
       - name: Package exact dist that passed build and E2E
         if: success()
         env:

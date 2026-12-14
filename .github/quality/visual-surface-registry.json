@@ -1,16 +1,9 @@
 {
-  "schema": 1,
-  "version": "2026-12-14.1",
+  "schema": 2,
+  "version": "2026-12-14.2",
   "product": "P.P.S",
-  "source_of_truth": "Explicit route × role × module × state × viewport coverage contract. Update whenever a route, role, module, fixture or visual state changes.",
+  "source_of_truth": "Explicit route × role × module × state × fixture × eight reference viewports plus separately declared stress viewports. Test references are registrations only; execution status and evidence are established exclusively by collect-visual-coverage-evidence.mjs.",
   "viewports": [
-    {
-      "id": "mobile-narrow-320",
-      "name": "mobile-narrow-320",
-      "width": 320,
-      "height": 640,
-      "dpr": 1
-    },
     {
       "id": "mobile-360",
       "name": "mobile-360",
@@ -545,7 +538,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Guest home and student access at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -571,7 +563,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "home-guest-student-access"
     },
     {
       "id": "voting.guest.readonly",
@@ -583,7 +580,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Guest home and student access at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -609,7 +605,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "guest-voting"
     },
     {
       "id": "results.guest.readonly",
@@ -621,7 +622,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Guest home and student access at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -647,7 +647,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "guest-results"
     },
     {
       "id": "admin.guest.gateway",
@@ -659,7 +664,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Guest home and student access at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -685,7 +689,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "guest-admin-gateway"
     },
     {
       "id": "admin.student.gateway",
@@ -697,7 +706,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -723,7 +731,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-admin-gateway"
     },
     {
       "id": "admin.owner.overview",
@@ -735,7 +748,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -762,7 +774,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-overview"
     },
     {
       "id": "admin.owner.participants",
@@ -774,7 +791,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -801,7 +817,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-participants"
     },
     {
       "id": "admin.owner.proposals",
@@ -813,7 +834,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -840,7 +860,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-proposals"
     },
     {
       "id": "admin.owner.results",
@@ -852,7 +877,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -879,7 +903,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-results"
     },
     {
       "id": "admin.owner.team",
@@ -891,7 +920,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -918,7 +946,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-team"
     },
     {
       "id": "admin.owner.audit",
@@ -930,7 +963,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Owner: all six administrative modules at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -957,7 +989,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-audit"
     },
     {
       "id": "admin.admin.overview",
@@ -969,7 +1006,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Admin: every permitted administrative module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -996,7 +1032,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-overview"
     },
     {
       "id": "admin.admin.participants",
@@ -1008,7 +1049,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Admin: every permitted administrative module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1035,7 +1075,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-participants"
     },
     {
       "id": "admin.admin.proposals",
@@ -1047,7 +1092,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Admin: every permitted administrative module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1074,7 +1118,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-proposals"
     },
     {
       "id": "admin.coowner.overview",
@@ -1086,7 +1135,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Co-owner: every permitted module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1113,7 +1161,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-coowner-overview"
     },
     {
       "id": "admin.coowner.participants",
@@ -1125,7 +1178,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Co-owner: every permitted module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1152,7 +1204,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-coowner-participants"
     },
     {
       "id": "admin.coowner.proposals",
@@ -1164,7 +1221,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Co-owner: every permitted module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1191,7 +1247,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-coowner-proposals"
     },
     {
       "id": "admin.coowner.team",
@@ -1203,7 +1264,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Co-owner: every permitted module at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1230,7 +1290,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "admin-role-coowner-team"
     },
     {
       "id": "home.student.profile",
@@ -1242,7 +1307,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1268,7 +1332,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-profile"
     },
     {
       "id": "home.student.profile-editor",
@@ -1280,7 +1349,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1306,7 +1374,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-profile-editor"
     },
     {
       "id": "voting.student.prenda",
@@ -1318,7 +1391,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1344,7 +1416,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-voting-prenda"
     },
     {
       "id": "results.student.prenda",
@@ -1356,7 +1433,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1382,7 +1458,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-published-results-prenda"
     },
     {
       "id": "voting.student.nombre",
@@ -1394,7 +1475,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1420,7 +1500,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-voting-nombre"
     },
     {
       "id": "results.student.nombre",
@@ -1432,7 +1517,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1458,7 +1542,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-published-results-nombre"
     },
     {
       "id": "voting.student.libre",
@@ -1470,7 +1559,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1496,7 +1584,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-voting-libre"
     },
     {
       "id": "results.student.libre",
@@ -1508,7 +1601,6 @@
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
       "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -1534,7 +1626,12 @@
         "vercel-react-best-practices",
         "impeccable"
       ],
-      "status": "covered"
+      "status": "NOT_RUN",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "registration_status": "registered",
+      "capture_name": "student-published-results-libre"
     }
   ],
   "state_coverage": [
@@ -1547,8 +1644,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "unlinked authenticated Student can complete the profile themselves without staff approval",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "student.profile.update",
@@ -1559,8 +1658,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "student can correct own names and choose Ñ without editing protected fields",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "student.vote.pending",
@@ -1571,8 +1672,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "active Student can submit a vote without a comment and receives a pending confirmation",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "student.vote.comment",
@@ -1583,8 +1686,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "active Student can submit an optional vote comment",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "student.vote.duplicate",
@@ -1595,8 +1700,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "duplicate vote conflict is reconciled with the already registered vote",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "staff.admin.vote-denied",
@@ -1607,8 +1714,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "Admin cannot vote even if linked to an active participant",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "staff.coowner.vote-denied",
@@ -1619,8 +1728,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "Co-owner cannot vote even if linked to an active participant",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.coowner.tutorial",
@@ -1631,8 +1742,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "Co-owner receives a first-use tutorial and can reopen it from Help",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.proposal.draft-review",
@@ -1643,8 +1756,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "staff can save a proposal draft and explicitly submit it for Owner review",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.proposal.image-replace",
@@ -1655,8 +1770,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "staff replaces a proposal image and removes the previous owned file",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.proposal.owner-approval",
@@ -1667,8 +1784,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "Owner can review and open a proposal after approval",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.participant.coowner-edit",
@@ -1679,8 +1798,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "Co-owner can correct a participant profile without changing email or activation",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.csv.preview",
@@ -1691,8 +1812,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "CSV import shows a preview before adding new participants",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.csv.duplicate-email",
@@ -1703,8 +1826,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
       "test_name": "CSV import refuses an email that already exists",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.session.refresh",
@@ -1715,8 +1840,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/admin-access.spec.js",
       "test_name": "administrative role changes are refreshed when the session regains focus",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.student.denied",
@@ -1727,8 +1854,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/admin-access.spec.js",
       "test_name": "student session cannot enter the administration dashboard",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.keyboard-modal",
@@ -1739,8 +1868,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/admin-access.spec.js",
       "test_name": "owner dashboard loads synthetic data and keeps the edit modal keyboard-safe",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.mobile-touch-edit",
@@ -1751,8 +1882,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/admin-access.spec.js",
       "test_name": "mobile touch can reach participant editing and the dialog stays inside the viewport",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "admin.participant.volume",
@@ -1763,8 +1896,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/participant-directory-volume.spec.js",
       "test_name": "Owner gestiona 1284 participantes con paginación real de RPC, filtros combinados y exportación completa",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "results.loading-error-retry",
@@ -1775,8 +1910,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/results.spec.js",
       "test_name": "Resultados muestra carga, error recuperable y éxito tras reintentar una consulta lenta",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "results.scroll-visibility",
@@ -1787,8 +1924,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/results.spec.js",
       "test_name": "Contenido de resultados visible antes y después del desplazamiento",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "public.category.empty",
@@ -1799,8 +1938,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/public-visual-consistency.spec.js",
       "test_name": "category empty states reuse the matching detailed artwork",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "public.motion.reduced",
@@ -1811,8 +1952,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/public-visual-consistency.spec.js",
       "test_name": "home and public category illustrations keep distinct motion and fully respect reduced motion",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.keyboard-focus",
@@ -1823,8 +1966,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Skip link, brand anchors and keyboard focus remain visible",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.live-errors",
@@ -1835,8 +1980,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Student sign-in failures are announced inside the active form",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.admin-live-errors",
@@ -1847,8 +1994,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Admin form exposes an associated live error announcement",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.home-touch-targets",
@@ -1859,8 +2008,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Home controls meet the project's 44px mobile tap-target baseline",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.public-touch-targets",
@@ -1871,8 +2022,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Public section navigation keeps a 44px mobile hit area on voting and results",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.contrast",
@@ -1883,8 +2036,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Historical report contrast failures are corrected on the measured surfaces",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.mobile-first-screen",
@@ -1895,8 +2050,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Student access stays reachable on the first mobile screen",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "a11y.free-ideas-art",
@@ -1907,8 +2064,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/accessibility-regressions.spec.js",
       "test_name": "Free-ideas artwork stays inside its card on narrow screens",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "welcome.one-time",
@@ -1919,8 +2078,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/welcome.spec.js",
       "test_name": "La insignia de Promoción aparece una vez durante la bienvenida y no regresa",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     },
     {
       "id": "welcome.reduced-motion",
@@ -1931,8 +2092,10 @@
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/welcome.spec.js",
       "test_name": "La bienvenida respeta prefers-reduced-motion y se cierra sin espera larga",
-      "status": "covered",
-      "evidence_kind": "functional"
+      "status": "NOT_RUN",
+      "evidence_kind": "functional",
+      "viewport_ids": [],
+      "registration_status": "registered"
     }
   ],
   "pending_scenarios": [
@@ -1946,7 +2109,6 @@
       "test_file": "tests/e2e/visual-worst-case.spec.js",
       "test_name": "Owner dashboard survives worst-case text, empty, one-item and large-volume fixtures",
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-390",
         "tablet-portrait-768",
         "tablet-landscape-1024",
@@ -1954,7 +2116,11 @@
         "desktop-wide-1920"
       ],
       "status": "pending",
-      "reason": "Test-only fixture switch and cross-module stress captures remain to be implemented."
+      "reason": "Test-only fixture switch and cross-module stress captures remain to be implemented.",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "execution_status": "NOT_RUN"
     },
     {
       "id": "layout-shift.audit",
@@ -1970,7 +2136,9 @@
         "desktop-1440"
       ],
       "status": "pending",
-      "reason": "CLS observer, slow-network run and route/module video evidence remain to be implemented."
+      "reason": "CLS observer, slow-network run and route/module video evidence remain to be implemented.",
+      "stress_viewport_ids": [],
+      "execution_status": "NOT_RUN"
     },
     {
       "id": "motion.audit",
@@ -1986,7 +2154,9 @@
         "desktop-1440"
       ],
       "status": "pending",
-      "reason": "Read-only motion inventory and review verdict remain to be recorded."
+      "reason": "Read-only motion inventory and review verdict remain to be recorded.",
+      "stress_viewport_ids": [],
+      "execution_status": "NOT_RUN"
     },
     {
       "id": "visual.baseline.memory",
@@ -1998,7 +2168,6 @@
       "test_file": null,
       "test_name": null,
       "viewport_ids": [
-        "mobile-narrow-320",
         "mobile-360",
         "mobile-390",
         "mobile-430",
@@ -2009,7 +2178,11 @@
         "desktop-wide-1920"
       ],
       "status": "pending",
-      "reason": "Persistent baseline index, invalidation planner, artifact lifecycle and workflow integration remain to be implemented."
+      "reason": "Persistent baseline index, invalidation planner, artifact lifecycle and workflow integration remain to be implemented.",
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "execution_status": "NOT_RUN"
     },
     {
       "id": "mobile.physical-device",
@@ -2022,7 +2195,8 @@
       "test_name": null,
       "viewport_ids": [],
       "status": "not-applicable",
-      "reason": "No physical iOS/Android device is attached to this GitHub Actions environment; emulated browser evidence is reported separately."
+      "reason": "No physical iOS/Android device is attached to this GitHub Actions environment; emulated browser evidence is reported separately.",
+      "stress_viewport_ids": []
     },
     {
       "id": "rtl.locale",
@@ -2035,7 +2209,8 @@
       "test_name": null,
       "viewport_ids": [],
       "status": "not-applicable",
-      "reason": "P.P.S currently declares Spanish/LTR and exposes no RTL locale."
+      "reason": "P.P.S currently declares Spanish/LTR and exposes no RTL locale.",
+      "stress_viewport_ids": []
     }
   ],
   "summary": {
@@ -2046,6 +2221,77 @@
     "viewports": 9,
     "roles": 5,
     "routes": 10,
-    "admin_modules": 6
-  }
+    "admin_modules": 6,
+    "reference_viewports": 8,
+    "stress_viewports": 1,
+    "total_executed_viewports": 9
+  },
+  "reference_viewports": [
+    {
+      "id": "mobile-360",
+      "name": "mobile-360",
+      "width": 360,
+      "height": 640,
+      "dpr": 1
+    },
+    {
+      "id": "mobile-390",
+      "name": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    {
+      "id": "mobile-430",
+      "name": "mobile-430",
+      "width": 430,
+      "height": 932,
+      "dpr": 1
+    },
+    {
+      "id": "tablet-portrait-768",
+      "name": "tablet-portrait-768",
+      "width": 768,
+      "height": 1024,
+      "dpr": 1
+    },
+    {
+      "id": "tablet-landscape-1024",
+      "name": "tablet-landscape-1024",
+      "width": 1024,
+      "height": 768,
+      "dpr": 1
+    },
+    {
+      "id": "laptop-1366",
+      "name": "laptop-1366",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1
+    },
+    {
+      "id": "desktop-1440",
+      "name": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    {
+      "id": "desktop-wide-1920",
+      "name": "desktop-wide-1920",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1
+    }
+  ],
+  "stress_viewports": [
+    {
+      "id": "mobile-narrow-320",
+      "name": "mobile-narrow-320",
+      "width": 320,
+      "height": 640,
+      "dpr": 1,
+      "reason": "Additional narrow-screen stress case; not part of the eight reference viewports."
+    }
+  ]
 }

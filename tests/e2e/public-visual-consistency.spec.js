@@ -8,7 +8,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
  const mock=await mockSupabase(page,{});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
 
- for(const viewport of VISUAL_REGISTRY.viewports){
+ for(const viewport of [...VISUAL_REGISTRY.reference_viewports,...VISUAL_REGISTRY.stress_viewports]){
   const {width,height}=viewport;
   await page.setViewportSize({width,height});
   await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
