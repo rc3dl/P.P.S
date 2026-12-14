@@ -1,3 +1,5 @@
+import { defaultPermissionsForRole } from "../../../src/lib/permissions.js";
+
 const publishedProposals=[
   {id:"00000000-0000-4000-8000-000000000011",title:"Fixture · Prenda A",description:"Resultado sintético A.",category:"prenda",image_url:null,created_at:"2026-01-03T00:00:00Z"},
   {id:"00000000-0000-4000-8000-000000000012",title:"Fixture · Prenda B",description:"Resultado sintético B.",category:"prenda",image_url:null,created_at:"2026-01-02T00:00:00Z"},
@@ -134,6 +136,11 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       rpcCalls.push({name,body});
       const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
       let result=null;
+      if(name==="get_my_permissions"){
+        result=defaultPermissionsForRole(role);
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
       if(name==="admin_list_participants"){
         if(!["owner","coowner","admin"].includes(role)){
           await fail("Insufficient permissions to list institutional participants.");return;
