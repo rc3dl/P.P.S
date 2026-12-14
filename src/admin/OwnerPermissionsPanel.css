@@ -47,3 +47,6 @@
   .pps-permission-state>small{font-size:6px}
   .pps-permission-copy small{max-width:230px}
 }
+
+.pps-permission-row.is-dangerous .pps-permission-copy strong{color:#8C4B4B}
+.pps-permission-row.is-sensitive .pps-permission-copy strong{color:#80652E}
