@@ -30,6 +30,17 @@ class SelectAuditScopeTests(unittest.TestCase):
             {"skills-integrity", "app-quality", "skills-probes"},
         )
 
+    def test_gpt6_skills_context_bridge_runs_all_required_producers(self):
+        for path in (
+            ".github/scripts/prepare-gpt6-skills-context.py",
+            ".github/scripts/test_prepare_gpt6_skills_context.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    scope_for_paths([path]),
+                    {"security-contracts", "skills-integrity", "app-quality", "skills-probes"},
+                )
+
     def test_pipeline_or_provenance_change_expands_to_all_units(self):
         for path in (
             ".github/workflows/skills-audit.yml",
