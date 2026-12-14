@@ -58,10 +58,6 @@ const VIEWPORTS = [
   { name: "desktop-wide-1920", width: 1920, height: 1080 },
 ];
 
-function intersects(a, b) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-}
-
 test("Owner result distribution cards keep safe insets and non-overlapping geometry across responsive viewports", async ({ page }, testInfo) => {
   const now = new Date().toISOString();
   const mock = await mockSupabase(page, {
@@ -147,7 +143,7 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
         paddingRight: Number.parseFloat(style.paddingRight),
         scrollWidth: card.scrollWidth,
         clientWidth: card.clientWidth,
-        titleCountOverlap: intersects(rect(title), rect(count)),
+        titleCountOverlap: (() => { const a=rect(title), b=rect(count); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; })(),
       };
     }));
     for (const item of metrics) {
