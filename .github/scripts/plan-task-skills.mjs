@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf("--" + name);
@@ -61,7 +62,7 @@ const planSkills = selected.map(({route,matches}) => {
 });
 const missing = planSkills.filter(skill => skill.missing_resources.length);
 const result = {
-  schema: 1, task: taskText, task_sha256: null, generated_at: new Date().toISOString(),
+  schema: 1, task: taskText, task_sha256: createHash("sha256").update(taskText, "utf8").digest("hex"), generated_at: new Date().toISOString(),
   routing: { method: "deterministic-keyword-first-pass-plus-model-semantic-review", fallback_used: fallbackUsed },
   repository: process.env.GITHUB_REPOSITORY || null, commit_sha: process.env.GITHUB_SHA || null,
   skills_root: skillsRoot, selected_skill_count: planSkills.length, manifest_skill_count: specs.size,
