@@ -54,9 +54,7 @@ async function noDocumentOverflow(page,label){
  expect(size.document,label+" must not overflow the viewport: "+JSON.stringify(size)).toBeLessThanOrEqual(size.viewport+1);
 }
 async function settle(page){
- await page.waitForLoadState("networkidle");
- await page.evaluate(()=>document.fonts?.ready);
- await page.waitForTimeout(100);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
 
 test("Owner directory, proposal review and vote queue survive schema-bound worst-case content",async({page})=>{
@@ -73,15 +71,44 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
  await expect(page.locator(".pps-participants-table tbody tr")).toHaveCount(1);
  await expect(page.locator(".pps-person-cell strong")).toContainText(LONG_NAME);
  await expect(page.locator(".pps-person-cell small").first()).toHaveText(LONG_EMAIL);
+ await page.evaluate(()=>document.fonts.ready);
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
   await noDocumentOverflow(page,"participants-"+viewport.id);
-  const expectedFilterWidth=viewport.width<=430?viewport.width-36:viewport.width>=1200?130:120;
-  const gradeFilterWidth=await page.getByLabel("Filtrar participantes por grado").evaluate(node=>node.getBoundingClientRect().width);
-  const groupFilterWidth=await page.getByLabel("Filtrar participantes por grupo").evaluate(node=>node.getBoundingClientRect().width);
-  expect(gradeFilterWidth,"grade filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
-  expect(groupFilterWidth,"group filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
+  const measureSelectedFilter = async (label) => page.getByLabel(label).evaluate(node => {
+   const styles = window.getComputedStyle(node);
+   const context = document.createElement("canvas").getContext("2d");
+   const selectedLabel = node.selectedOptions[0]?.textContent?.trim() || "";
+   if (!context) return { width: 0, containerWidth: 0, selectedLabel, selectedLabelWidth: Infinity, availableTextWidth: 0 };
+   context.font = `${styles.fontWeight} ${styles.fontSize} ${styles.fontFamily}`;
+   const selectedLabelWidth = context.measureText(selectedLabel).width;
+   const horizontalPadding = Number.parseFloat(styles.paddingLeft) + Number.parseFloat(styles.paddingRight);
+   const nativeArrowAllowance = 24;
+   return {
+    width: node.getBoundingClientRect().width,
+    containerWidth: node.closest(".pps-participant-directory-tools")?.clientWidth ?? 0,
+    selectedLabel,
+    selectedLabelWidth,
+    availableTextWidth: node.clientWidth - horizontalPadding - nativeArrowAllowance
+   };
+  });
+  const [gradeFilter, groupFilter] = await Promise.all([
+   measureSelectedFilter("Filtrar participantes por grado"),
+   measureSelectedFilter("Filtrar participantes por grupo")
+  ]);
+  for (const filter of [gradeFilter, groupFilter]) {
+   if (viewport.width <= 430) {
+    expect(filter.width, "directory filter must fill its real mobile container at " + viewport.id).toBeGreaterThanOrEqual(filter.containerWidth - 1);
+   } else {
+    const expectedFilterWidth = viewport.width >= 1200 ? 130 : 120;
+    expect(filter.width, "directory filter must retain its minimum control width at " + viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
+   }
+   expect(
+    filter.selectedLabelWidth,
+    "selected filter label \"" + filter.selectedLabel + "\" must fit inside its control at " + viewport.id
+   ).toBeLessThanOrEqual(filter.availableTextWidth);
+  }
   const metrics=await page.locator(".pps-person-cell").evaluate(cell=>{
    const name=cell.querySelector("strong"),email=cell.querySelector("small");
    return {
@@ -141,6 +168,7 @@ test("Student voting keeps schema-limit proposal titles and descriptions inside 
  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:10000});
  await expect(page.getByRole("heading",{name:LONG_TITLE})).toBeVisible({timeout:20000});
+ await page.evaluate(()=>document.fonts.ready);
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
