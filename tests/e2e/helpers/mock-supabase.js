@@ -141,7 +141,10 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         result=[...new Set((data.participants||[])
           .map(row=>String(row.email||"").trim().toLowerCase())
           .filter(email=>email&&requested.has(email)))];
-      }else if(name==="admin_vote_dashboard_summary"){
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="admin_vote_dashboard_summary"){
         const permissions=new Set(defaultPermissionsForRole(role));
         if(role!=="owner"&&!["results:read","results:manage","results:export"].some(key=>permissions.has(key))){
           await fail("Insufficient permissions to read the vote dashboard summary.");return;
@@ -160,7 +163,10 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
           weekly_approved:[],
           approved_by_proposal:[...approvedByProposal.entries()].map(([proposal_id,vote_count])=>({proposal_id,vote_count}))
         };
-      }else if(name==="owner_list_staff_permissions"){
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="owner_list_staff_permissions"){
         if(role!=="owner"){await fail("Only Owner can manage staff permissions.");return;}
         result=(data.roles||[])
           .filter(member=>["admin","coowner"].includes(member.role))
@@ -174,20 +180,27 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
               enabled:enabled.has(permission_key)
             }));
           });
-      }else if(name==="owner_set_staff_permissions"){
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="owner_set_staff_permissions"){
         if(role!=="owner"){await fail("Only Owner can change staff permissions.");return;}
         const target=(data.roles||[]).find(member=>member.user_id===body.p_user_id&&["admin","coowner"].includes(member.role));
         const next=Array.isArray(body.p_enabled_permissions)?body.p_enabled_permissions:[];
         if(!target||next.some(key=>!STAFF_PERMISSION_KEYS.includes(key))){await fail("Invalid staff permission target or capability.",400);return;}
         data.staffPermissionOverrides[target.user_id]=[...new Set(next)];
-        result=null;
-      }else if(name==="owner_reset_staff_permissions"){
+        await route.fulfill({status:200,contentType:"application/json",body:"null"});
+        return;
+      }
+      if(name==="owner_reset_staff_permissions"){
         if(role!=="owner"){await fail("Only Owner can reset staff permissions.");return;}
         const target=(data.roles||[]).find(member=>member.user_id===body.p_user_id&&["admin","coowner"].includes(member.role));
         if(!target){await fail("Invalid staff permission target.",400);return;}
         delete data.staffPermissionOverrides[target.user_id];
-        result=null;
-      }else if(name==="get_my_permissions"){
+        await route.fulfill({status:200,contentType:"application/json",body:"null"});
+        return;
+      }
+      if(name==="get_my_permissions"){
         result=defaultPermissionsForRole(role);
         await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
         return;
