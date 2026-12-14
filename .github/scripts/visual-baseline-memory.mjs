@@ -8,11 +8,16 @@ export const BASELINE_STATES = Object.freeze([
   "REUSED_VALID","INVALIDATED","EXPIRED","BLOCKED"
 ]);
 const SHA256 = /^(?:sha256:)?[a-f0-9]{64}$/i;
+const SOURCE_SHA = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i;
 const POSITIVE_INT = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
 function assert(condition,message){if(!condition)throw new Error(message);}
 function digest(value,label){
   assert(typeof value==="string"&&SHA256.test(value),label+" must be a SHA-256 digest.");
   return value.toLowerCase().replace(/^sha256:/,"");
+}
+function sourceSha(value,label){
+  assert(typeof value==="string"&&SOURCE_SHA.test(value),label+" must be a full Git commit SHA or a SHA-256 source identifier.");
+  return value.toLowerCase();
 }
 function canonical(value){
   if(value===null||typeof value==="string"||typeof value==="boolean")return JSON.stringify(value);
@@ -91,7 +96,7 @@ function producerIdentity(value,label){
   assert(POSITIVE_INT(value.run_id)&&POSITIVE_INT(value.run_attempt)&&POSITIVE_INT(value.job_id),label+" run, attempt and job IDs must be positive integers.");
   assert(typeof value.job_name==="string"&&value.job_name,label+" job name is required.");
   return {
-    repository:value.repository,sha256:digest(value.sha256,label+" source SHA"),
+    repository:value.repository,sha256:sourceSha(value.sha256,label+" source SHA"),
     run_id:Number(value.run_id),run_number:POSITIVE_INT(value.run_number)?Number(value.run_number):null,
     run_attempt:Number(value.run_attempt),job_name:value.job_name,job_id:Number(value.job_id)
   };

@@ -34,6 +34,15 @@ const artifacts={
 const create=overrides=>createBaselineEntry({scenario:{...scenario,...overrides},validity,provenance,artifacts,recordedAt:"2026-12-14T17:00:00Z"});
 const availability={app_quality:true,tested_dist:true};
 
+test("accepts exact 40-character Git commit identity separately from content SHA-256",()=>{
+ const valid={...producer,sha256:"a".repeat(40)};
+ const entry=createBaselineEntry({scenario,validity,provenance:{...provenance,sha256:"a".repeat(40)},artifacts:{
+  app_quality:{...artifacts.app_quality,producer:{...producer,sha256:"a".repeat(40)}},
+  tested_dist:{...artifacts.tested_dist,producer:{...producer,sha256:"a".repeat(40)}}
+ },recordedAt:"2026-12-14T17:00:00Z"});
+ assert.equal(entry.identity.source_sha256,"a".repeat(40));
+ assert.throws(()=>createBaselineEntry({scenario,validity,provenance:{...provenance,sha256:"abc"},artifacts}),/full Git commit SHA/);
+});
 test("fingerprint is deterministic for object-key order and dependency ordering",()=>{
  const first=buildValidityFingerprint({scenario,validity});
  const reordered=buildValidityFingerprint({scenario:{...scenario},validity:{...validity,runtime:{...validity.runtime},dependencies:[...validity.dependencies].reverse()}});
