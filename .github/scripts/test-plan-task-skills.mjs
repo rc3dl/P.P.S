@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const script = path.join(root, ".github/scripts/plan-task-skills.mjs");
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), "pps-skill-plan-"));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, ".github/skills/manifest.json"), "utf8"));
+const routing = JSON.parse(fs.readFileSync(path.join(root, ".github/skills/task-routing.json"), "utf8"));
+const skillsRoot = path.join(temp, "skills");
+for (const skill of manifest.skills) {
+  const base = path.join(skillsRoot, skill.id);
+  for (const relative of skill.required_paths) {
+    const target = path.join(base, relative);
+    fs.mkdirSync(path.dirname(target), {recursive:true});
+    if (relative === "rules") fs.mkdirSync(target, {recursive:true});
+    else fs.writeFileSync(target, "fixture");
+  }
+}
+function run(task) {
+  return spawnSync(process.execPath, [script, "--task", task, "--skills-root", skillsRoot], {encoding:"utf8"});
+}
+test("routing maps every pinned Skill exactly once", () => {
+  assert.equal(routing.skills.length, manifest.skills.length);
+  assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
+});
+test("React task selects React best practices", () => {
+  const result = run("Improve React component rendering performance");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /vercel-react-best-practices/);
+});
+test("animation review selects the review and improvement Skills", () => {
+  const result = run("Review animation quality and improve motion transitions");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /review-animations/);
+  assert.match(result.stdout, /improve-animations/);
+  assert.match(result.stdout, /animate/);
+});
+test("unmatched tasks fail open to the complete Skill set", () => {
+  const result = run("Investigate an unusual repository maintenance request");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Selected:\\*\\* 14\\/14/);
+  assert.match(result.stdout, /Fallback to all:\\*\\* true/);
+});
+test("missing required resources block the plan", () => {
+  const brokenRoot = path.join(temp, "broken");
+  fs.mkdirSync(brokenRoot, {recursive:true});
+  const result = spawnSync(process.execPath, [script, "--task", "React component", "--skills-root", brokenRoot], {encoding:"utf8"});
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /blocked-missing-resources/);
+});
