@@ -257,6 +257,8 @@ jobs:
         run: node --test .github/scripts/test-visual-findings.mjs
       - name: Test dependency-aware audit selector
         run: python .github/scripts/test_select_audit_scope.py
+      - name: Validate visual probe orchestrator syntax
+        run: node --check .github/scripts/skill-probes.mjs
       - name: Install fourteen pinned upstream Skills into runner temp
         run: |
           set -euo pipefail
