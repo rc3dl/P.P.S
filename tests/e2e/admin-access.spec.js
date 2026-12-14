@@ -383,6 +383,34 @@ test("all owner administration sections remain usable across the responsive matr
   for(const [label,heading] of sections){
    await nav.locator('button[title="'+label+'"]').click();
    await expect(page.locator(".pps-page-heading h1")).toHaveText(heading);
+   if(label==="Ideas para votar"){
+    const proposalFilters=await page.locator(".pps-proposal-filter-actions select").evaluateAll(nodes=>nodes.map(node=>{
+     const styles=window.getComputedStyle(node);
+     const context=document.createElement("canvas").getContext("2d");
+     const selectedLabel=node.selectedOptions[0]?.textContent?.trim()||"";
+     if(!context)return {width:0,containerWidth:0,selectedLabel,selectedLabelWidth:Infinity,availableTextWidth:0};
+     context.font=`${styles.fontWeight} ${styles.fontSize} ${styles.fontFamily}`;
+     const selectedLabelWidth=context.measureText(selectedLabel).width;
+     const horizontalPadding=Number.parseFloat(styles.paddingLeft)+Number.parseFloat(styles.paddingRight);
+     return {
+      width:node.getBoundingClientRect().width,
+      containerWidth:node.parentElement.getBoundingClientRect().width,
+      selectedLabel,
+      selectedLabelWidth,
+      availableTextWidth:node.clientWidth-horizontalPadding-24
+     };
+    }));
+    expect(proposalFilters).toHaveLength(2);
+    for(const filter of proposalFilters){
+     if(width<=560){
+      expect(filter.width,"proposal filter must fill its mobile toolbar at "+width+"px").toBeGreaterThanOrEqual(filter.containerWidth-1);
+     }
+     expect(
+      filter.selectedLabelWidth,
+      "proposal filter label \""+filter.selectedLabel+"\" must fit at "+width+"px"
+     ).toBeLessThanOrEqual(filter.availableTextWidth);
+    }
+   }
    const metrics=await page.evaluate(()=>{
     const heading=document.querySelector(".pps-page-heading h1");
     const content=document.querySelector(".pps-admin-content");

@@ -1701,3 +1701,17 @@
     gap:7px;
   }
 }
+
+/* Break UI: stack proposal category and status filters on narrow admin screens. */
+@media(max-width:560px){
+  .pps-proposal-filter-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    width:100%;
+  }
+  .pps-proposal-filter-actions select{
+    width:100%;
+    max-width:none;
+  }
+}

@@ -1540,7 +1540,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap">
           <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Revisa los borradores enviados, decide y abre las propuestas aprobadas." : "Gestiona tus borradores y envíalos al Owner para revisión. No se publican automáticamente."}</p></div>
-          <div className="pps-toolbar-actions">
+          <div className="pps-toolbar-actions pps-proposal-filter-actions">
             <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
               <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
