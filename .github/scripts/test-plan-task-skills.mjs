@@ -6,108 +6,155 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { normalizeSkillText } from "./skill-text-normalization.mjs";
 
-const root = process.cwd();
-const script = path.join(root, ".github/scripts/plan-task-skills.mjs");
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), "pps-skill-plan-"));
-const manifest = JSON.parse(fs.readFileSync(path.join(root, ".github/skills/manifest.json"), "utf8"));
-const routing = JSON.parse(fs.readFileSync(path.join(root, ".github/skills/task-routing.json"), "utf8"));
-const skillsRoot = path.join(temp, "skills");
-for (const skill of manifest.skills) {
-  const base = path.join(skillsRoot, skill.id);
-  for (const relative of skill.required_paths) {
-    const target = path.join(base, relative);
-    fs.mkdirSync(path.dirname(target), {recursive:true});
-    if (relative === "rules") fs.mkdirSync(target, {recursive:true});
-    else fs.writeFileSync(target, "fixture");
-  }
+const root=process.cwd();
+const script=path.join(root,".github/scripts/plan-task-skills.mjs");
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),"pps-skill-plan-"));
+const manifest=JSON.parse(fs.readFileSync(path.join(root,".github/skills/manifest.json"),"utf8"));
+const routing=JSON.parse(fs.readFileSync(path.join(root,".github/skills/task-routing.json"),"utf8"));
+const skillsRoot=path.join(temp,"skills");
+for(const skill of manifest.skills){
+ const base=path.join(skillsRoot,skill.id);
+ for(const relative of skill.required_paths){
+  const target=path.join(base,relative);
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  if(relative==="rules") fs.mkdirSync(target,{recursive:true});
+  else fs.writeFileSync(target,"fixture");
+ }
 }
-function run(task, extra = []) {
-  return spawnSync(process.execPath, [script, "--task", task, "--skills-root", skillsRoot, ...extra], {encoding:"utf8"});
+const packagePath=path.join(temp,"package.json");
+fs.writeFileSync(packagePath,JSON.stringify({dependencies:{react:"19",vite:"7"}}));
+function run(task,extra=[]){
+ return spawnSync(process.execPath,[script,"--task",task,"--skills-root",skillsRoot,"--out",path.join(temp,"plan.json"),...extra],{encoding:"utf8",cwd:root});
 }
-test("routing maps every pinned Skill exactly once", () => {
-  assert.equal(routing.skills.length, manifest.skills.length);
-  assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
-  assert.ok(routing.skills.every(skill => Array.isArray(skill.triggers) && skill.triggers.length > 0));
-  for (const skill of routing.skills) {
-    const normalized = skill.triggers.map(normalizeSkillText);
-    assert.equal(new Set(normalized).size, normalized.length, `Duplicate normalized triggers in ${skill.id}`);
-  }
+function plan(task,extra=[]){
+ const result=run(task,extra);
+ assert.equal(result.status,0,result.stderr);
+ return JSON.parse(fs.readFileSync(path.join(temp,"plan.json"),"utf8"));
+}
+test("manifest and routing cover every Skill exactly once",()=>{
+ assert.equal(routing.skills.length,manifest.skills.length);
+ assert.deepEqual(new Set(routing.skills.map(s=>s.id)),new Set(manifest.skills.map(s=>s.id)));
+ assert.ok(routing.skills.every(s=>Array.isArray(s.triggers)&&s.triggers.length>0));
+ for(const route of routing.skills){
+  const normalized=route.triggers.map(normalizeSkillText);
+  assert.equal(new Set(normalized).size,normalized.length,"Duplicate triggers in "+route.id);
+ }
 });
-test("React task selects React best practices and emits resource hashes", () => {
-  const result = run("Improve React component rendering performance");
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /vercel-react-best-practices/);
+test("the four workflows preserve their exact nominal recipe order",()=>{
+ const expected={
+  A:["prototype","animate","break-ui","review-animations","learn-taste"],
+  B:["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"],
+  C:["pick-ui-library","gestures","mobile-native","animation-performance"],
+  D:["break-ui","fix-layout-shift","mobile-native","review-animations","emil-design-eng"]
+ };
+ for(const workflow of routing.workflows){
+  assert.deepEqual(workflow.sequence.map(s=>s.skill_id),expected[workflow.id]);
+  const positions=new Map(workflow.sequence.map((s,i)=>[s.step_id,i]));
+  for(const step of workflow.sequence) for(const dep of step.depends_on||[]) assert.ok(positions.get(dep)<positions.get(step.step_id));
+ }
 });
-test("animation review selects the review and improvement Skills", () => {
-  const result = run("Review animation quality and improve motion transitions");
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /review-animations/);
-  assert.match(result.stdout, /improve-animations/);
-  assert.match(result.stdout, /animate/);
+test("React task selects React best practices and emits required resource hashes",()=>{
+ const p=plan("Improve React component rendering performance");
+ assert.ok(p.skills.some(s=>s.id==="vercel-react-best-practices"));
+ assert.ok(p.skills.find(s=>s.id==="vercel-react-best-practices").required_resources.every(r=>/^[a-f0-9]{64}$/.test(r.sha256)));
 });
-test("explicit full audit selects all fourteen Skills", () => {
-  const result = run("Complete engineering audit", ["--all"]);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Selected:\*\* 14\/14/);
-  assert.match(result.stdout, /Force all:\*\* true/);
+test("new interface selects the Build Something New recipe without auto-promotion",()=>{
+ const p=plan("Build something new: create a new interface component");
+ assert.deepEqual(p.selected_workflow_ids,["A"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["prototype","animate","break-ui","review-animations","learn-taste"]);
+ assert.match(p.workflow_steps[0].exit_criteria,/owner/);
+ assert.equal(p.workflow_steps.find(s=>s.skill_id==="learn-taste").initial_status,"AWAITING_OWNER_APPROVAL");
 });
-test("unmatched tasks fail open to the complete Skill set", () => {
-  const result = run("Investigate an unusual repository maintenance request");
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Selected:\*\* 14\/14/);
-  assert.match(result.stdout, /Fallback to all:\*\* true/);
+test("existing app motion audit selects the Fix an Existing App recipe",()=>{
+ const p=plan("Audit existing animations and improve the animations in this app");
+ assert.deepEqual(p.selected_workflow_ids,["B"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
+ assert.equal(p.workflow_steps[1].mode,"read-only");
+ assert.equal(p.workflow_steps[2].mode,"proposal");
+ assert.ok(p.workflow_steps[0].conflicts.includes("B.animate"));
 });
-test("missing required resources block the plan", () => {
-  const brokenRoot = path.join(temp, "broken");
-  fs.mkdirSync(brokenRoot, {recursive:true});
-  const result = spawnSync(process.execPath, [script, "--task", "React component", "--skills-root", brokenRoot], {encoding:"utf8"});
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /blocked-missing-resources/);
+test("mobile web task selects Build for Mobile without selecting Expo",()=>{
+ const p=plan("Build for mobile: adapt this mobile web interface");
+ assert.deepEqual(p.selected_workflow_ids,["C"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["pick-ui-library","gestures","mobile-native","animation-performance"]);
+ assert.equal(p.skills.some(s=>s.id==="animate-expo"),false);
 });
-
-test("planner writes SHA-256 for required files and directories", () => {
-  const out = path.join(temp, "plan.json");
-  const result = run("React component", ["--out", out]);
-  assert.equal(result.status, 0, result.stderr);
-  const report = JSON.parse(fs.readFileSync(out, "utf8"));
-  const skill = report.skills.find(item => item.id === "vercel-react-best-practices");
-  assert.ok(skill);
-  assert.ok(skill.required_resources.every(item => item.exists && /^[a-f0-9]{64}$/.test(item.sha256)));
-  assert.equal(skill.required_resources.find(item => item.path === "rules").type, "directory");
+test("product polish selects the full ordered product recipe",()=>{
+ const p=plan("Polish existing app: complete visual audit of all pages and states");
+ assert.deepEqual(p.selected_workflow_ids,["D"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["break-ui","fix-layout-shift","mobile-native","review-animations","emil-design-eng"]);
 });
-
-test("short UI trigger matches a token, not the middle of build", () => {
-  const result = run("Build a React application and run tests");
-  assert.equal(result.status, 0, result.stderr);
-  const out = path.join(temp, "build-plan.json");
-  const planned = run("Build a React application and run tests", ["--out", out]);
-  assert.equal(planned.status, 0, planned.stderr);
-  const report = JSON.parse(fs.readFileSync(out, "utf8"));
-  assert.equal(report.skills.some(item => item.id === "frontend-design"), false);
+test("overlapping motion and product workflows deduplicate repeated execution steps",()=>{
+ const p=plan("Polish existing app and audit existing animations");
+ assert.deepEqual(p.selected_workflow_ids,["B","D"]);
+ const ids=p.execution_steps.map(s=>s.skill_id);
+ assert.equal(new Set(ids).size,ids.length);
+ assert.equal(ids.filter(id=>id==="review-animations").length,1);
+ assert.equal(ids.filter(id=>id==="mobile-native").length,1);
+ const index=new Map(ids.map((id,i)=>[id,i]));
+ assert.ok(index.get("remove-animations")<index.get("improve-animations"));
+ assert.ok(index.get("improve-animations")<index.get("find-animation-opportunities"));
+ assert.ok(index.get("find-animation-opportunities")<index.get("animate"));
+ assert.ok(index.get("animate")<index.get("animation-performance"));
+ assert.ok(index.get("break-ui")<index.get("fix-layout-shift"));
+ assert.ok(index.get("fix-layout-shift")<index.get("mobile-native"));
+ assert.ok(index.get("mobile-native")<index.get("review-animations"));
+ assert.ok(index.get("review-animations")<index.get("emil-design-eng"));
+ for(const step of p.execution_steps) for(const dependency of step.depends_on_skill_ids) assert.ok(index.get(dependency)<index.get(step.skill_id));
 });
-
-test("Spanish accents normalize to the same Skill route", () => {
-  const out = path.join(temp, "spanish-plan.json");
-  const result = run("Revisar la animación de la interfaz", ["--out", out]);
-  assert.equal(result.status, 0, result.stderr);
-  const report = JSON.parse(fs.readFileSync(out, "utf8"));
-  assert.ok(report.skills.some(item => item.id === "animate"));
+test("Spanish accents normalize for workflow routing",()=>{
+ const p=plan("Realizar una auditoría visual integral y pulir el producto");
+ assert.deepEqual(p.selected_workflow_ids,["D"]);
 });
-
-test("planner and routing tests share NFC/NFD Unicode normalization", () => {
-  assert.equal(normalizeSkillText("diseño"), normalizeSkillText("disen\u0303o"));
-  assert.equal(normalizeSkillText("a\u1AB0"), "a");
-
-  const nfcPath = path.join(temp, "unicode-nfc-plan.json");
-  const nfdPath = path.join(temp, "unicode-nfd-plan.json");
-  const nfc = run("Mejorar el diseño visual de la interfaz", ["--out", nfcPath]);
-  const nfd = run("Mejorar el disen\u0303o visual de la interfaz", ["--out", nfdPath]);
-  assert.equal(nfc.status, 0, nfc.stderr);
-  assert.equal(nfd.status, 0, nfd.stderr);
-
-  const nfcReport = JSON.parse(fs.readFileSync(nfcPath, "utf8"));
-  const nfdReport = JSON.parse(fs.readFileSync(nfdPath, "utf8"));
-  const nfcIds = nfcReport.skills.map(skill => skill.id).sort();
-  const nfdIds = nfdReport.skills.map(skill => skill.id).sort();
-  assert.deepEqual(nfcIds, nfdIds);
+test("documentation-only and ambiguous tasks do not select the whole catalogue",()=>{
+ const docs=plan("Update documentation for the release notes");
+ assert.equal(docs.status,"needs-review");
+ assert.equal(docs.selected_skill_count,0);
+ const ambiguous=plan("Help me with this");
+ assert.equal(ambiguous.status,"needs-review");
+ assert.equal(ambiguous.selected_skill_count,0);
+});
+test("security tasks fail closed when no approved security Skill route exists",()=>{
+ const result=run("Review security and authorization contracts");
+ assert.equal(result.status,1);
+ const p=JSON.parse(fs.readFileSync(path.join(temp,"plan.json"),"utf8"));
+ assert.equal(p.status,"blocked");
+});
+test("Expo and Sonner Skills are marked not applicable in this React/Vite project",()=>{
+ const p=plan("Use Expo animation and Sonner toast in this app");
+ const expo=p.skills.find(s=>s.id==="animate-expo");
+ const sonner=p.skills.find(s=>s.id==="ask-sonner");
+ assert.equal(expo.status,"NOT_APPLICABLE");
+ assert.equal(sonner.status,"NOT_APPLICABLE");
+ assert.match(expo.applicability_reason,/React\/Vite/);
+ assert.match(sonner.applicability_reason,/Sonner is not present/);
+});
+test("missing required resources block the plan",()=>{
+ const broken=path.join(temp,"broken");
+ fs.mkdirSync(broken,{recursive:true});
+ const result=spawnSync(process.execPath,[script,"--task","Polish existing app","--skills-root",broken],{encoding:"utf8",cwd:root});
+ assert.equal(result.status,1);
+ assert.match(result.stdout,/BLOCKED_MISSING_RESOURCES/);
+});
+test("full catalogue selection is explicit and derives its count from the manifest",()=>{
+ const p=plan("Complete engineering audit",["--all"]);
+ assert.equal(p.selected_skill_count,manifest.skills.length);
+ assert.equal(p.manifest_skill_count,manifest.skills.length);
+ assert.equal(p.workflows.length,routing.workflows.length);
+ assert.equal(p.routing.force_all,true);
+});
+test("task identity is stable for the same task and repository state",()=>{
+ const a=plan("Polish existing app",["--branch","feat/full-skill-utilization","--head","abc123"]);
+ const b=plan("Polish existing app",["--branch","feat/full-skill-utilization","--head","abc123"]);
+ assert.equal(a.task_id,b.task_id);
+ assert.equal(a.branch,"feat/full-skill-utilization");
+ assert.equal(a.starting_head,"abc123");
+});
+test("short trigger matching uses whole tokens, not substrings",()=>{
+ const p=plan("Build a React application and run tests");
+ assert.equal(p.skills.some(s=>s.id==="frontend-design"),false);
+});
+test("Unicode normalization handles NFC and NFD Spanish text",()=>{
+ assert.equal(normalizeSkillText("diseño"),normalizeSkillText("disen\u0303o"));
+ assert.equal(normalizeSkillText("a\u1AB0"),"a");
 });

@@ -1,12 +1,12 @@
 {
-  "schema": 1,
-  "note": "Original upstream SKILL.md files are installed byte-for-byte. The name field inside each SKILL.md is authoritative.",
+  "schema": 2,
+  "note": "Original upstream Skill files are installed byte-for-byte. The name field inside each SKILL.md is authoritative. Catalogue counts are derived from this manifest; upstream snapshots are pinned and must never float.",
   "skills": [
     {
       "id": "animate",
       "declared_name": "animate",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/animate",
       "required_paths": [
         "SKILL.md",
@@ -23,7 +23,7 @@
       "id": "review-animations",
       "declared_name": "review-animations",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/review-animations",
       "required_paths": [
         "SKILL.md",
@@ -40,7 +40,7 @@
       "id": "improve-animations",
       "declared_name": "improve-animations",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/improve-animations",
       "required_paths": [
         "SKILL.md",
@@ -203,7 +203,7 @@
       "id": "emil-design-eng",
       "declared_name": "emil-design-eng",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/emil-design-eng",
       "required_paths": [
         "SKILL.md"
@@ -219,7 +219,7 @@
       "id": "break-ui",
       "declared_name": "break-ui",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/break-ui",
       "required_paths": [
         "SKILL.md",
@@ -236,7 +236,7 @@
       "id": "fix-layout-shift",
       "declared_name": "fix-layout-shift",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/fix-layout-shift",
       "required_paths": [
         "SKILL.md",
@@ -253,7 +253,7 @@
       "id": "mobile-native",
       "declared_name": "mobile-native",
       "repo": "emilkowalski/skills",
-      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "source_path": "skills/mobile-native",
       "required_paths": [
         "SKILL.md"
@@ -264,6 +264,234 @@
       ],
       "compatibility": "Instruction-compatible; phone-specific behavior still requires real-device validation.",
       "agent_specific": "No physical-device validation is claimed by installation or CI alone."
+    },
+    {
+      "id": "animation-vocabulary",
+      "declared_name": "animation-vocabulary",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/animation-vocabulary",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Read-only interpretation; no source changes."
+      ],
+      "compatibility": "Instruction-compatible; GPT-6 applies the vocabulary to motion plans.",
+      "agent_specific": "No standalone executor."
+    },
+    {
+      "id": "pick-ui-library",
+      "declared_name": "pick-ui-library",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/pick-ui-library",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Inspect package.json and lockfile before recommending a dependency."
+      ],
+      "compatibility": "Instruction-compatible; dependency decision only.",
+      "agent_specific": "Does not install packages."
+    },
+    {
+      "id": "prototype",
+      "declared_name": "prototype",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/prototype",
+      "required_paths": [
+        "SKILL.md",
+        "PICKER.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Requires an isolated prototype surface and owner choice before promotion."
+      ],
+      "compatibility": "Instruction-compatible; prototypes remain separate from production.",
+      "agent_specific": "No automatic production promotion."
+    },
+    {
+      "id": "ask-emil",
+      "declared_name": "ask-emil",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/ask-emil",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Advisory router; verify all recommendations against the P.P.S. manifest and recipe contracts."
+      ],
+      "compatibility": "Instruction-compatible; advisory only.",
+      "agent_specific": "Does not replace the deterministic P.P.S. router."
+    },
+    {
+      "id": "choreograph",
+      "declared_name": "choreograph",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/choreograph",
+      "required_paths": [
+        "SKILL.md",
+        "RECIPES.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Only for multi-element choreography; not a single transition."
+      ],
+      "compatibility": "Instruction-compatible; requires model-directed review.",
+      "agent_specific": "No standalone executor."
+    },
+    {
+      "id": "apple-design",
+      "declared_name": "apple-design",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/apple-design",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Use only when the interaction problem benefits; do not imitate Apple's brand/UI."
+      ],
+      "compatibility": "Instruction-compatible; contextual design reference.",
+      "agent_specific": "No platform-specific code runtime."
+    },
+    {
+      "id": "gestures",
+      "declared_name": "gestures",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/gestures",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Only when the product has a justified user-driven gesture; preserve keyboard alternatives."
+      ],
+      "compatibility": "Instruction-compatible; requires browser and device validation.",
+      "agent_specific": "No standalone executor."
+    },
+    {
+      "id": "animate-expo",
+      "declared_name": "animate-expo",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/animate-expo",
+      "required_paths": [
+        "SKILL.md",
+        "RECIPES.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Only for React Native/Expo projects; not applicable to React/Vite web."
+      ],
+      "compatibility": "Instruction-compatible; runtime-specific instructions only.",
+      "agent_specific": "Not applicable to the P.P.S. web frontend."
+    },
+    {
+      "id": "ask-sonner",
+      "declared_name": "ask-sonner",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/ask-sonner",
+      "required_paths": [
+        "SKILL.md",
+        "API.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Only when Sonner is already installed or explicitly selected; never add it to justify this Skill."
+      ],
+      "compatibility": "Instruction-compatible; library-specific reference.",
+      "agent_specific": "No standalone executor."
+    },
+    {
+      "id": "animation-performance",
+      "declared_name": "animation-performance",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/animation-performance",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Requires real browser profiling; separate component cost from global page long tasks."
+      ],
+      "compatibility": "Instruction-compatible; browser evidence required.",
+      "agent_specific": "No physical-device performance claim from emulation."
+    },
+    {
+      "id": "interrupt-ui",
+      "declared_name": "interrupt-ui",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/interrupt-ui",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Only for interruptible/reversible interactions in scope."
+      ],
+      "compatibility": "Instruction-compatible; browser interaction evidence required.",
+      "agent_specific": "No standalone executor."
+    },
+    {
+      "id": "find-animation-opportunities",
+      "declared_name": "find-animation-opportunities",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/find-animation-opportunities",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Read-only proposal; does not implement motion."
+      ],
+      "compatibility": "Instruction-compatible; no source mutation.",
+      "agent_specific": "Additive changes require explicit approval."
+    },
+    {
+      "id": "remove-animations",
+      "declared_name": "remove-animations",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/remove-animations",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Subtractive only; do not remove functional feedback or accessibility affordances without evidence."
+      ],
+      "compatibility": "Instruction-compatible; changes require confirmed excess motion.",
+      "agent_specific": "Must precede any later approved additive motion in the same scope."
+    },
+    {
+      "id": "learn-taste",
+      "declared_name": "learn-taste",
+      "repo": "emilkowalski/skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source_path": "skills/learn-taste",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "Owner approval required before persisting any preference; inferred taste is not approval."
+      ],
+      "compatibility": "Instruction-compatible; approval-first memory.",
+      "agent_specific": "No automatic preference persistence."
     }
   ],
   "repository_files": {
@@ -295,5 +523,39 @@
       "README.md",
       "ENGINE_VERSION"
     ]
+  },
+  "upstream_sources": {
+    "emilkowalski/skills": {
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "web_skill_ids": [
+        "animation-vocabulary",
+        "pick-ui-library",
+        "prototype",
+        "ask-emil",
+        "emil-design-eng",
+        "animate",
+        "choreograph",
+        "apple-design",
+        "gestures",
+        "mobile-native",
+        "animate-expo",
+        "ask-sonner",
+        "animation-performance",
+        "break-ui",
+        "fix-layout-shift",
+        "interrupt-ui",
+        "review-animations",
+        "find-animation-opportunities",
+        "improve-animations",
+        "remove-animations",
+        "learn-taste"
+      ],
+      "excluded_skill_ids": [
+        "write-swift"
+      ],
+      "comparison_baseline": "8191efe18fc813cc77854c0b7dc10960d18130fa"
+    }
   }
 }

@@ -105,11 +105,11 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENCY, tasks.length) }, () => worker()));
 
-const instructionSkillIds = [
-  "animate", "review-animations", "improve-animations", "frontend-design",
-  "web-design-guidelines", "vercel-react-best-practices", "emil-design-eng",
-  "break-ui", "fix-layout-shift", "mobile-native"
-];
+const manifest = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8"));
+const instructionSkillIds = manifest.skills
+  .filter(skill => ["instruction-only", "instruction-and-reference-data"].includes(skill.mode))
+  .map(skill => skill.id)
+  .sort();
 for (const id of instructionSkillIds) {
   results.push({
     skill: id, probe: "instruction-contract",

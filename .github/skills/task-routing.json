@@ -1,7 +1,7 @@
 {
-  "schema": 1,
-  "description": "Deterministic first-pass routing from a task description to the pinned P.P.S Skills. GPT-6 must semantically review and may add Skills; keyword routing never overrides the original Skill instructions.",
-  "fallback": "all",
+  "schema": 2,
+  "description": "Contextual deterministic routing for P.P.S. Skills and the four ordered Emil workflows. The manifest is the source of truth for active Skills; no-match tasks go to semantic review rather than selecting the full catalogue.",
+  "fallback": "needs-review",
   "skills": [
     {
       "id": "animate",
@@ -273,6 +273,893 @@
       "domains": [
         "mobile",
         "native"
+      ]
+    },
+    {
+      "id": "animation-vocabulary",
+      "triggers": [
+        "animation vocabulary",
+        "motion vocabulary",
+        "motion brief",
+        "vocabulario de animacion",
+        "terminos de movimiento"
+      ],
+      "domains": [
+        "motion-brief",
+        "interpretation"
+      ]
+    },
+    {
+      "id": "pick-ui-library",
+      "triggers": [
+        "choose ui library",
+        "component library",
+        "ui library selection",
+        "elegir libreria ui",
+        "biblioteca de componentes"
+      ],
+      "domains": [
+        "dependency-decision",
+        "ui"
+      ]
+    },
+    {
+      "id": "prototype",
+      "triggers": [
+        "prototype",
+        "visual variants",
+        "design alternatives",
+        "prototipo",
+        "variantes visuales",
+        "alternativas de diseño"
+      ],
+      "domains": [
+        "prototype",
+        "exploration"
+      ]
+    },
+    {
+      "id": "ask-emil",
+      "triggers": [
+        "ask emil",
+        "skill routing advice",
+        "workflow recommendation",
+        "consultar emil",
+        "recomendar workflow"
+      ],
+      "domains": [
+        "routing-advice"
+      ]
+    },
+    {
+      "id": "choreograph",
+      "triggers": [
+        "choreography",
+        "stagger animation",
+        "coordinated motion",
+        "coreografia",
+        "animacion coordinada"
+      ],
+      "domains": [
+        "motion-composition"
+      ]
+    },
+    {
+      "id": "apple-design",
+      "triggers": [
+        "apple design principles",
+        "physical interaction",
+        "interaction materials",
+        "principios de interaccion fisica"
+      ],
+      "domains": [
+        "interaction-design",
+        "reference"
+      ]
+    },
+    {
+      "id": "gestures",
+      "triggers": [
+        "gesture",
+        "swipe",
+        "drag interaction",
+        "bottom sheet",
+        "gesto",
+        "deslizar",
+        "arrastrar"
+      ],
+      "domains": [
+        "gesture",
+        "touch"
+      ]
+    },
+    {
+      "id": "animate-expo",
+      "triggers": [
+        "expo animation",
+        "react native animation",
+        "react native",
+        "expo",
+        "animacion expo"
+      ],
+      "domains": [
+        "expo",
+        "native-mobile"
+      ]
+    },
+    {
+      "id": "ask-sonner",
+      "triggers": [
+        "sonner",
+        "toast library",
+        "sonner toast",
+        "notificacion toast"
+      ],
+      "domains": [
+        "notifications",
+        "library-specific"
+      ]
+    },
+    {
+      "id": "animation-performance",
+      "triggers": [
+        "animation performance",
+        "frame pacing",
+        "dropped frames",
+        "jank",
+        "rendimiento de animacion",
+        "frames perdidos"
+      ],
+      "domains": [
+        "motion-performance"
+      ]
+    },
+    {
+      "id": "interrupt-ui",
+      "triggers": [
+        "interrupt animation",
+        "interruptible transition",
+        "reversible animation",
+        "interrumpir animacion",
+        "transicion reversible"
+      ],
+      "domains": [
+        "motion-interruption"
+      ]
+    },
+    {
+      "id": "find-animation-opportunities",
+      "triggers": [
+        "animation opportunities",
+        "where to animate",
+        "motion opportunities",
+        "oportunidades de animacion",
+        "donde animar"
+      ],
+      "domains": [
+        "motion-opportunity"
+      ]
+    },
+    {
+      "id": "remove-animations",
+      "triggers": [
+        "remove animations",
+        "reduce motion",
+        "excessive animation",
+        "eliminar animaciones",
+        "reducir movimiento",
+        "animacion excesiva"
+      ],
+      "domains": [
+        "motion-reduction"
+      ]
+    },
+    {
+      "id": "learn-taste",
+      "triggers": [
+        "learn taste",
+        "save design preference",
+        "design preference memory",
+        "aprender mi estilo",
+        "guardar preferencia visual"
+      ],
+      "domains": [
+        "design-memory",
+        "approval-gate"
+      ]
+    }
+  ],
+  "security_fallback": "fail-closed",
+  "workflows": [
+    {
+      "id": "A",
+      "name": "Build Something New",
+      "intent": "Build a new component, interaction or surface when its visual direction is not settled.",
+      "triggers": [
+        "build something new",
+        "new component",
+        "new interaction",
+        "create a new interface",
+        "crear componente nuevo",
+        "crear nueva interfaz",
+        "nueva interaccion"
+      ],
+      "technology": [
+        "web",
+        "react",
+        "css",
+        "ui"
+      ],
+      "sequence": [
+        {
+          "step_id": "A.prototype",
+          "skill_id": "prototype",
+          "mode": "proposal",
+          "preconditions": [
+            "A new surface or interaction is in scope."
+          ],
+          "depends_on": [],
+          "conflicts": [],
+          "condition": "The visual direction is not already settled and comparison would help.",
+          "not_applicable_when": "The owner already chose the direction or no meaningful variants exist.",
+          "consumes": [
+            "task brief",
+            "existing design constraints"
+          ],
+          "produces": [
+            "isolated prototype variants",
+            "comparison record"
+          ],
+          "tests": [
+            "prototype isolation check"
+          ],
+          "commands": [
+            "Read the pinned prototype Skill and PICKER.md."
+          ],
+          "retry_policy": "Revise only the isolated prototype after review feedback.",
+          "exit_criteria": "A variant is selected by the owner or prototype is explicitly NOT_APPLICABLE.",
+          "return_to": "prototype",
+          "human_review_required": "owner selects/promotes a variant"
+        },
+        {
+          "step_id": "A.animate",
+          "skill_id": "animate",
+          "mode": "implementation",
+          "preconditions": [
+            "An interaction has a meaningful approved motion requirement."
+          ],
+          "depends_on": [
+            "A.prototype"
+          ],
+          "conflicts": [],
+          "condition": "Only implement motion that serves an interaction or approved design goal.",
+          "not_applicable_when": "No relevant motion is needed or the owner has not approved an additive motion change.",
+          "consumes": [
+            "selected variant",
+            "motion brief"
+          ],
+          "produces": [
+            "motion implementation diff"
+          ],
+          "tests": [
+            "motion interaction test",
+            "reduced-motion test"
+          ],
+          "commands": [
+            "Read the pinned animate Skill and RECIPES.md."
+          ],
+          "retry_policy": "Correct only the failed motion behavior and re-run the focused motion test.",
+          "exit_criteria": "Approved motion works and respects interruption/accessibility requirements.",
+          "return_to": "A.animate",
+          "human_review_required": "approval for additive motion"
+        },
+        {
+          "step_id": "A.break-ui",
+          "skill_id": "break-ui",
+          "mode": "verification",
+          "preconditions": [
+            "A first functional version exists."
+          ],
+          "depends_on": [
+            "A.animate"
+          ],
+          "conflicts": [],
+          "condition": "Always test applicable realistic edge cases after the first implementation.",
+          "not_applicable_when": "No user-facing data or visual surface exists.",
+          "consumes": [
+            "component schema",
+            "existing fixtures"
+          ],
+          "produces": [
+            "worst-case fixtures",
+            "break findings"
+          ],
+          "tests": [
+            "empty/one/large/long-data cases"
+          ],
+          "commands": [
+            "Read the pinned break-ui Skill and CATALOG.md."
+          ],
+          "retry_policy": "Fix confirmed failures and repeat affected fixtures.",
+          "exit_criteria": "Every applicable catalog category has a recorded pass or finding.",
+          "return_to": "A.animate",
+          "human_review_required": "decisions with multiple valid UI treatments"
+        },
+        {
+          "step_id": "A.review-animations",
+          "skill_id": "review-animations",
+          "mode": "approval-gate",
+          "preconditions": [
+            "Any implemented motion is present."
+          ],
+          "depends_on": [
+            "A.break-ui"
+          ],
+          "conflicts": [],
+          "condition": "Review all motion built by this workflow.",
+          "not_applicable_when": "No motion was implemented.",
+          "consumes": [
+            "motion diff",
+            "motion captures"
+          ],
+          "produces": [
+            "Approve/Block verdict"
+          ],
+          "tests": [
+            "review checklist"
+          ],
+          "commands": [
+            "Read the pinned review-animations Skill and STANDARDS.md."
+          ],
+          "retry_policy": "Block returns to A.animate; review again after a new diff.",
+          "exit_criteria": "Explicit Approve with evidence, or NOT_APPLICABLE with reason.",
+          "return_to": "A.animate",
+          "human_review_required": "model review; owner for unresolved subjective choices"
+        },
+        {
+          "step_id": "A.learn-taste",
+          "skill_id": "learn-taste",
+          "mode": "approval-gate",
+          "preconditions": [
+            "User corrections or preferences were explicitly expressed."
+          ],
+          "depends_on": [
+            "A.review-animations"
+          ],
+          "conflicts": [],
+          "condition": "Propose persistent rules only from explicit corrections.",
+          "not_applicable_when": "No explicit design correction or no owner approval.",
+          "consumes": [
+            "verbatim owner correction",
+            "proposed rule"
+          ],
+          "produces": [
+            "approved design rule or no-write decision"
+          ],
+          "tests": [
+            "duplicate/conflict check",
+            "approval record"
+          ],
+          "commands": [
+            "Read the pinned learn-taste Skill."
+          ],
+          "retry_policy": "Revise the proposed rule; never write before approval.",
+          "exit_criteria": "Rule is stored only after explicit approval.",
+          "return_to": "A.learn-taste",
+          "human_review_required": "explicit owner approval"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Fix an Existing App",
+      "intent": "Audit and improve motion in an existing application without accumulating unnecessary animation.",
+      "triggers": [
+        "fix an existing app",
+        "audit existing animations",
+        "audit all motion",
+        "improve the animations",
+        "motion audit",
+        "auditoria de animaciones",
+        "auditar movimiento de la aplicacion",
+        "mejorar las animaciones de la aplicacion"
+      ],
+      "technology": [
+        "web",
+        "existing-app"
+      ],
+      "sequence": [
+        {
+          "step_id": "B.remove-animations",
+          "skill_id": "remove-animations",
+          "mode": "implementation",
+          "preconditions": [
+            "An existing motion surface is in scope."
+          ],
+          "depends_on": [],
+          "conflicts": [
+            "B.animate"
+          ],
+          "condition": "Only if unnecessary motion is confirmed or explicitly requested for removal.",
+          "not_applicable_when": "No excessive motion is observed and the task does not request reduction.",
+          "consumes": [
+            "motion inventory"
+          ],
+          "produces": [
+            "subtractive motion diff or no-change decision"
+          ],
+          "tests": [
+            "before/after motion regression"
+          ],
+          "commands": [
+            "Read the pinned remove-animations Skill."
+          ],
+          "retry_policy": "Revert only an unsupported removal; preserve functional feedback.",
+          "exit_criteria": "Every removal has evidence and no functional/accessibility regression.",
+          "return_to": "B.remove-animations",
+          "human_review_required": "review ambiguous functional-vs-decorative motion"
+        },
+        {
+          "step_id": "B.improve-animations",
+          "skill_id": "improve-animations",
+          "mode": "read-only",
+          "preconditions": [
+            "Existing application motion is accessible in source."
+          ],
+          "depends_on": [
+            "B.remove-animations"
+          ],
+          "conflicts": [],
+          "condition": "Audit all motion surfaces in scope and produce prioritized plans.",
+          "not_applicable_when": "No motion surface exists.",
+          "consumes": [
+            "source code",
+            "motion inventory"
+          ],
+          "produces": [
+            "read-only motion audit",
+            "self-contained plans"
+          ],
+          "tests": [
+            "coverage of all motion categories"
+          ],
+          "commands": [
+            "Read SKILL.md, AUDIT.md and PLAN-TEMPLATE.md."
+          ],
+          "retry_policy": "Re-run only uncovered categories or stale source locations.",
+          "exit_criteria": "All applicable audit categories have findings or explicit clearance; no source edits.",
+          "return_to": "B.improve-animations",
+          "human_review_required": "owner chooses additive plans"
+        },
+        {
+          "step_id": "B.find-animation-opportunities",
+          "skill_id": "find-animation-opportunities",
+          "mode": "proposal",
+          "preconditions": [
+            "Motion audit is complete."
+          ],
+          "depends_on": [
+            "B.improve-animations"
+          ],
+          "conflicts": [],
+          "condition": "Propose only functional opportunities and explicit non-animation decisions.",
+          "not_applicable_when": "No relevant state transitions or interaction opportunities exist.",
+          "consumes": [
+            "motion audit"
+          ],
+          "produces": [
+            "ranked opportunities and non-animation list"
+          ],
+          "tests": [
+            "evidence/location check"
+          ],
+          "commands": [
+            "Read the pinned find-animation-opportunities Skill."
+          ],
+          "retry_policy": "Refine proposals with source evidence; do not implement.",
+          "exit_criteria": "Each proposal is justified and clearly marked read-only.",
+          "return_to": "B.find-animation-opportunities",
+          "human_review_required": "owner approval for additive motion"
+        },
+        {
+          "step_id": "B.animate",
+          "skill_id": "animate",
+          "mode": "implementation",
+          "preconditions": [
+            "A specific motion correction is approved."
+          ],
+          "depends_on": [
+            "B.find-animation-opportunities"
+          ],
+          "conflicts": [
+            "B.remove-animations"
+          ],
+          "condition": "Implement only approved motion plans; do not reintroduce removed motion.",
+          "not_applicable_when": "No motion change is approved or needed.",
+          "consumes": [
+            "approved plan",
+            "remove-motion decision"
+          ],
+          "produces": [
+            "motion implementation diff"
+          ],
+          "tests": [
+            "interaction/motion regression",
+            "reduced-motion"
+          ],
+          "commands": [
+            "Read the pinned animate Skill and RECIPES.md."
+          ],
+          "retry_policy": "Fix the measured defect, then re-run the exact motion test.",
+          "exit_criteria": "Approved changes pass behavior, interruption and accessibility checks.",
+          "return_to": "B.animate",
+          "human_review_required": "owner approval for additive motion"
+        },
+        {
+          "step_id": "B.animation-performance",
+          "skill_id": "animation-performance",
+          "mode": "verification",
+          "preconditions": [
+            "Relevant motion remains or was changed."
+          ],
+          "depends_on": [
+            "B.animate"
+          ],
+          "conflicts": [],
+          "condition": "Measure actual browser motion after implementation or confirmed cleanup.",
+          "not_applicable_when": "No relevant motion exists or no motion change was made.",
+          "consumes": [
+            "final motion diff",
+            "browser profile"
+          ],
+          "produces": [
+            "performance metrics and limitations"
+          ],
+          "tests": [
+            "frame pacing",
+            "layout/paint attribution",
+            "reduced motion"
+          ],
+          "commands": [
+            "Read the pinned animation-performance Skill."
+          ],
+          "retry_policy": "Return to B.animate only when a regression is attributable to the motion change.",
+          "exit_criteria": "Metrics are recorded with browser, device emulation and attribution limits.",
+          "return_to": "B.animate",
+          "human_review_required": "physical-device check when required"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Build for Mobile",
+      "intent": "Build or adapt a mobile web experience with justified interactions and minimal dependencies.",
+      "triggers": [
+        "build for mobile",
+        "mobile experience",
+        "mobile web interface",
+        "adapt mobile",
+        "construir para movil",
+        "adaptar para movil",
+        "experiencia movil"
+      ],
+      "technology": [
+        "web-mobile"
+      ],
+      "sequence": [
+        {
+          "step_id": "C.pick-ui-library",
+          "skill_id": "pick-ui-library",
+          "mode": "proposal",
+          "preconditions": [
+            "A missing UI primitive or component-library need is identified."
+          ],
+          "depends_on": [],
+          "conflicts": [],
+          "condition": "Compare existing project capabilities before suggesting new dependencies.",
+          "not_applicable_when": "Existing primitives solve the need without a new library.",
+          "consumes": [
+            "package.json",
+            "lockfile",
+            "component inventory"
+          ],
+          "produces": [
+            "library decision with compatibility/cost"
+          ],
+          "tests": [
+            "dependency/license/compatibility review"
+          ],
+          "commands": [
+            "Read the pinned pick-ui-library Skill."
+          ],
+          "retry_policy": "Re-evaluate only if the required primitive changes.",
+          "exit_criteria": "Choose an existing primitive or document a justified dependency recommendation.",
+          "return_to": "C.pick-ui-library",
+          "human_review_required": "owner approval before installing a new package"
+        },
+        {
+          "step_id": "C.gestures",
+          "skill_id": "gestures",
+          "mode": "implementation",
+          "preconditions": [
+            "A user-driven gesture is justified by the interaction."
+          ],
+          "depends_on": [
+            "C.pick-ui-library"
+          ],
+          "conflicts": [],
+          "condition": "Implement accessible swipe/drag/sheet only where useful.",
+          "not_applicable_when": "No gesture improves the required interaction.",
+          "consumes": [
+            "interaction specification"
+          ],
+          "produces": [
+            "gesture implementation and keyboard alternative"
+          ],
+          "tests": [
+            "touch threshold",
+            "cancel/interrupt",
+            "keyboard alternative"
+          ],
+          "commands": [
+            "Read the pinned gestures Skill."
+          ],
+          "retry_policy": "Correct the failing gesture behavior and re-test touch/keyboard.",
+          "exit_criteria": "Gesture feels coherent and does not hijack normal scroll.",
+          "return_to": "C.gestures",
+          "human_review_required": "physical-device validation where necessary"
+        },
+        {
+          "step_id": "C.mobile-native",
+          "skill_id": "mobile-native",
+          "mode": "verification",
+          "preconditions": [
+            "A mobile web surface exists."
+          ],
+          "depends_on": [
+            "C.gestures"
+          ],
+          "conflicts": [],
+          "condition": "Review mobile viewport, browser chrome, touch targets and responsive behavior.",
+          "not_applicable_when": "No mobile web surface is in scope.",
+          "consumes": [
+            "responsive matrix",
+            "mobile screenshots"
+          ],
+          "produces": [
+            "mobile-native findings and hardware limitations"
+          ],
+          "tests": [
+            "mobile reference viewports",
+            "safe-area/touch behavior"
+          ],
+          "commands": [
+            "Read the pinned mobile-native Skill."
+          ],
+          "retry_policy": "Re-test only changed mobile surfaces and dependent breakpoints.",
+          "exit_criteria": "All emulated checks pass or have documented hardware blockers.",
+          "return_to": "C.gestures",
+          "human_review_required": "physical device for platform-specific behavior"
+        },
+        {
+          "step_id": "C.animation-performance",
+          "skill_id": "animation-performance",
+          "mode": "verification",
+          "preconditions": [
+            "Motion is relevant to the mobile interaction."
+          ],
+          "depends_on": [
+            "C.mobile-native"
+          ],
+          "conflicts": [],
+          "condition": "Measure motion after mobile interactions are implemented.",
+          "not_applicable_when": "No motion is present or changed.",
+          "consumes": [
+            "mobile motion scenarios"
+          ],
+          "produces": [
+            "mobile browser performance evidence"
+          ],
+          "tests": [
+            "frame pacing",
+            "main-thread work"
+          ],
+          "commands": [
+            "Read the pinned animation-performance Skill."
+          ],
+          "retry_policy": "Return to the implementation step on attributable regression.",
+          "exit_criteria": "Measured evidence and hardware limitations recorded.",
+          "return_to": "C.gestures",
+          "human_review_required": "physical-device validation if required"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Polish Your Product",
+      "intent": "Audit and polish an existing product end to end without redesigning clean surfaces.",
+      "triggers": [
+        "polish your product",
+        "polish existing app",
+        "full product audit",
+        "complete visual audit",
+        "visual audit",
+        "audit all pages",
+        "auditoria visual integral",
+        "auditoria visual completa",
+        "auditar toda la aplicacion",
+        "pulir producto",
+        "revisar todas las paginas",
+        "revisar toda la interfaz"
+      ],
+      "technology": [
+        "web",
+        "existing-product"
+      ],
+      "sequence": [
+        {
+          "step_id": "D.break-ui",
+          "skill_id": "break-ui",
+          "mode": "verification",
+          "preconditions": [
+            "A real product UI and data contract exist."
+          ],
+          "depends_on": [],
+          "conflicts": [],
+          "condition": "Test realistic worst-case data and states for each applicable surface.",
+          "not_applicable_when": "No user-facing surface or data-driven UI is in scope.",
+          "consumes": [
+            "route/state inventory",
+            "schema-backed fixtures"
+          ],
+          "produces": [
+            "Break UI findings and deterministic fixtures"
+          ],
+          "tests": [
+            "long/short/empty/one/volume cases"
+          ],
+          "commands": [
+            "Read the pinned break-ui Skill and CATALOG.md."
+          ],
+          "retry_policy": "Fix confirmed defects and re-run affected fixtures.",
+          "exit_criteria": "All applicable worst-case categories are recorded.",
+          "return_to": "D.break-ui",
+          "human_review_required": "ambiguous truncate/wrap decisions"
+        },
+        {
+          "step_id": "D.fix-layout-shift",
+          "skill_id": "fix-layout-shift",
+          "mode": "implementation",
+          "preconditions": [
+            "A measurable layout-stability surface exists."
+          ],
+          "depends_on": [
+            "D.break-ui"
+          ],
+          "conflicts": [],
+          "condition": "Measure cold/slow loads and interaction shifts; fix confirmed causes.",
+          "not_applicable_when": "No layout shift is observed and coverage is complete.",
+          "consumes": [
+            "cold-load trace",
+            "layout metrics"
+          ],
+          "produces": [
+            "before/after CLS and shift evidence"
+          ],
+          "tests": [
+            "slow network 390px/1440px",
+            "interaction shift regression"
+          ],
+          "commands": [
+            "Read the pinned fix-layout-shift Skill and CATALOG.md."
+          ],
+          "retry_policy": "Re-test exact affected route/viewport after each correction.",
+          "exit_criteria": "Each confirmed shift is fixed or explicitly blocked.",
+          "return_to": "D.fix-layout-shift",
+          "human_review_required": "review ambiguous layout trade-offs"
+        },
+        {
+          "step_id": "D.mobile-native",
+          "skill_id": "mobile-native",
+          "mode": "verification",
+          "preconditions": [
+            "The product has a mobile web surface."
+          ],
+          "depends_on": [
+            "D.fix-layout-shift"
+          ],
+          "conflicts": [],
+          "condition": "Review mobile behavior using the shared responsive matrix.",
+          "not_applicable_when": "No mobile surface exists.",
+          "consumes": [
+            "responsive matrix",
+            "touch screenshots"
+          ],
+          "produces": [
+            "mobile findings and physical-device limitations"
+          ],
+          "tests": [
+            "mobile narrow/standard/large",
+            "tablet",
+            "orientation where relevant"
+          ],
+          "commands": [
+            "Read the pinned mobile-native Skill."
+          ],
+          "retry_policy": "Re-test affected mobile breakpoints after changes.",
+          "exit_criteria": "Emulated checks pass or physical-device blockers are explicit.",
+          "return_to": "D.fix-layout-shift",
+          "human_review_required": "physical-device check for platform-only behavior"
+        },
+        {
+          "step_id": "D.review-animations",
+          "skill_id": "review-animations",
+          "mode": "approval-gate",
+          "preconditions": [
+            "Motion surfaces have been inventoried."
+          ],
+          "depends_on": [
+            "D.mobile-native"
+          ],
+          "conflicts": [],
+          "condition": "Review actual motion behavior and reduced-motion handling.",
+          "not_applicable_when": "No motion exists in the product scope.",
+          "consumes": [
+            "motion captures",
+            "reduced-motion results"
+          ],
+          "produces": [
+            "Approve/Block verdict"
+          ],
+          "tests": [
+            "motion standards",
+            "interruptibility",
+            "reduced motion"
+          ],
+          "commands": [
+            "Read the pinned review-animations Skill and STANDARDS.md."
+          ],
+          "retry_policy": "A Block returns to the appropriate correction step and requires re-review.",
+          "exit_criteria": "Explicit verdict with evidence.",
+          "return_to": "D.review-animations",
+          "human_review_required": "model review and owner on unresolved aesthetic choices"
+        },
+        {
+          "step_id": "D.emil-design-eng",
+          "skill_id": "emil-design-eng",
+          "mode": "verification",
+          "preconditions": [
+            "Functional, responsive and motion findings are consolidated."
+          ],
+          "depends_on": [
+            "D.review-animations"
+          ],
+          "conflicts": [],
+          "condition": "Perform a final design-engineering review of the actual product.",
+          "not_applicable_when": "No user-facing design surface is in scope.",
+          "consumes": [
+            "screenshots",
+            "findings",
+            "code locations"
+          ],
+          "produces": [
+            "final craft review and accepted/pending findings"
+          ],
+          "tests": [
+            "hierarchy",
+            "spacing",
+            "accessibility",
+            "interaction",
+            "consistency"
+          ],
+          "commands": [
+            "Read the pinned emil-design-eng Skill."
+          ],
+          "retry_policy": "Return to the exact finding owner; avoid global redesign.",
+          "exit_criteria": "All objective findings are resolved or tracked; subjective choices remain explicit.",
+          "return_to": "D.emil-design-eng",
+          "human_review_required": "owner for subjective design decisions"
+        }
       ]
     }
   ]
