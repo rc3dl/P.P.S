@@ -88,10 +88,15 @@ test("Owner gestiona 1284 participantes con paginación real de RPC, filtros com
   await page.getByLabel("Filas por página").selectOption("50");
   await expect(tableRows).toHaveCount(50);
 
+  const lastNameOnPageOne = await tableRows.last().locator(".pps-person-cell strong").innerText();
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByText("Página 2 de 26")).toBeVisible();
   await expect(tableRows).toHaveCount(50);
-  await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("B");
+  const firstNameOnPageTwo = await tableRows.first().locator(".pps-person-cell strong").innerText();
+  expect(
+    firstNameOnPageTwo.localeCompare(lastNameOnPageOne, "es"),
+    "Ascending participant-name order must continue across the page boundary"
+  ).toBeGreaterThanOrEqual(0);
 
   await page.getByLabel("Buscar participantes").fill("Garcia");
   await expect(tableRows).toHaveCount(1);
