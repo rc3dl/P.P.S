@@ -30,13 +30,12 @@ Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos rep
 
 Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
 
-## Punto de entrada para agentes de IA
+## Punto de entrada obligatorio para agentes de IA
 
 Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer [AGENTS.md](AGENTS.md) y seguir sus instrucciones.
 
-Hay dos documentos maestros complementarios, con propósitos distintos:
+**La única especificación maestra de la tarea actual es [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md).** Ahí se explica cómo completar el sistema de Skills y workflows, su coordinación, la auditoría visual completa, la memoria de evidencias, la CI, las pruebas, el Knowledge Graph, las reglas de seguridad y los criterios de aceptación.
 
-1. **[PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md)** — gobierna la evolución y mejora del sistema dentro de P.P.S.: arquitectura actual, Skills, workflows, auditoría visual, evidencias, seguridad, fases y criterios de aceptación.
-2. **[PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md)** — explica cómo extraer, empaquetar y reproducir el sistema de ingeniería de P.P.S. en otro repositorio, adaptando agentes, Skills, routing, workflows, CI, pruebas, auditoría visual, evidencias y seguridad al proyecto de destino.
+Los archivos [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) redirigen al mismo documento y proporcionan instrucciones específicas de cada entorno.
 
-No confundas ambos encargos: mejorar P.P.S. no es lo mismo que transferir su sistema a otro proyecto. Los agentes específicos reciben punteros en [CLAUDE.md](CLAUDE.md) y [.github/copilot-instructions.md](.github/copilot-instructions.md).
+PPS_SYSTEM_REPLICATION_PROMPT.md queda como referencia para una futura solicitud explícita de exportar el sistema a otro repositorio. No forma parte del trabajo actual.
