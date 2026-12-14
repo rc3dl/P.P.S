@@ -421,119 +421,119 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const requestId = ++refreshRequestId.current;
     if (!silent) setLoading(true);
     try {
-    const loadProposals = async () => {
-      const modern = await supabase.from("voting_proposals")
-        .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, review_note")
-        .order("created_at", { ascending: false });
-      if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
-          /submitted_at|reviewed_at|review_note/.test(String(modern.error.message || ""))) {
-        const legacy = await supabase.from("voting_proposals")
-          .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at")
+      const loadProposals = async () => {
+        const modern = await supabase.from("voting_proposals")
+          .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, review_note")
           .order("created_at", { ascending: false });
-        return { ...legacy, data: (legacy.data || []).map((row) => ({
-          ...row, submitted_at: null, reviewed_at: null, review_note: null,
-        })) };
-      }
-      return modern;
-    };
-    const baseQueries = await Promise.all([
-      loadProposals(),
-      supabase.from("voting_options").select("id, proposal_id, label, description, sort_order").order("sort_order", { ascending: true }),
-    ]);
-
-    if (requestId !== refreshRequestId.current) return;
-    const [proposalsResult, optionsResult] = baseQueries;
-    const errors = [proposalsResult.error, optionsResult.error].filter(Boolean);
-
-    let voteRows = [];
-    let tallyRows = [];
-    let inviteRows = [];
-    let roleRows = [];
-    let auditRows = [];
-
-    let voteSummaryNext = buildVoteDashboardSummary({});
-    if (isOwner) {
-      const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-        loadVoteDashboardSummary(supabase)
-          .then((value) => ({ data: value, error: null }))
-          .catch((error) => ({ data: null, error })),
-        supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
-        supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
-        supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
-      ]);
-      if (summaryResult.error) errors.push(summaryResult.error);
-      else {
-        voteSummaryNext = summaryResult.data;
-        tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({
-          proposal_id: row.proposal_id,
-          vote_count: row.vote_count,
-        }));
-      }
-      inviteRows = invitesResult.data || [];
-      roleRows = rolesResult.data || [];
-      auditRows = auditResult.data || [];
-      errors.push(invitesResult.error, rolesResult.error, auditResult.error);
-    } else {
-      if (isCoowner) {
-        const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
-        inviteRows = invitesResult.data || [];
-        errors.push(invitesResult.error);
-      }
-      const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
-      if (publicIds.length) {
-        const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
-        tallyRows = talliesResult.data || [];
-        errors.push(talliesResult.error);
-      }
-    }
-
-    let relatedParticipantRows = [];
-    if (isOwner) {
-      const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
-      const participantBatches = [];
-      for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
-        participantBatches.push(relatedUserIds.slice(offset, offset + 100));
-      }
-      const participantResults = await Promise.all(participantBatches.map((batch) =>
-        supabase.from("participants")
-          .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
-          .in("user_id", batch)
-      ));
-      for (const result of participantResults) {
-        if (result.error) errors.push(result.error);
-        else relatedParticipantRows.push(...(result.data || []));
-      }
-    }
-
-    if (requestId !== refreshRequestId.current) return;
-    setVoteSummary(voteSummaryNext);
-    if (silent) setReviewRefreshKey((key) => key + 1);
-    setData((previous) => {
-      const participantMap = new Map();
-      if (isOwner) {
-        for (const participant of previous.relatedParticipants) {
-          if (participant.user_id) participantMap.set(participant.user_id, participant);
+        if (modern.error && ["42703", "PGRST204"].includes(modern.error.code) &&
+            /submitted_at|reviewed_at|review_note/.test(String(modern.error.message || ""))) {
+          const legacy = await supabase.from("voting_proposals")
+            .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at")
+            .order("created_at", { ascending: false });
+          return { ...legacy, data: (legacy.data || []).map((row) => ({
+            ...row, submitted_at: null, reviewed_at: null, review_note: null,
+          })) };
         }
-        for (const participant of relatedParticipantRows) {
-          if (participant.user_id) participantMap.set(participant.user_id, participant);
-        }
-      }
-      return {
-        ...previous,
-        relatedParticipants: [...participantMap.values()],
-        proposals: proposalsResult.data || [],
-        options: optionsResult.data || [],
-        votes: isOwner ? previous.votes : voteRows,
-        publishedTallies: tallyRows,
-        invites: inviteRows,
-        roles: roleRows,
-        audit: auditRows,
+        return modern;
       };
-    });
-    const firstError = errors.find(Boolean);
-    setLastQueriedAt(new Date());
-    if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
-  } catch (error) {
+      const baseQueries = await Promise.all([
+        loadProposals(),
+        supabase.from("voting_options").select("id, proposal_id, label, description, sort_order").order("sort_order", { ascending: true }),
+      ]);
+
+      if (requestId !== refreshRequestId.current) return;
+      const [proposalsResult, optionsResult] = baseQueries;
+      const errors = [proposalsResult.error, optionsResult.error].filter(Boolean);
+
+      let voteRows = [];
+      let tallyRows = [];
+      let inviteRows = [];
+      let roleRows = [];
+      let auditRows = [];
+
+      let voteSummaryNext = buildVoteDashboardSummary({});
+      if (isOwner) {
+        const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
+          loadVoteDashboardSummary(supabase)
+            .then((value) => ({ data: value, error: null }))
+            .catch((error) => ({ data: null, error })),
+          supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
+          supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
+          supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
+        ]);
+        if (summaryResult.error) errors.push(summaryResult.error);
+        else {
+          voteSummaryNext = summaryResult.data;
+          tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({
+            proposal_id: row.proposal_id,
+            vote_count: row.vote_count,
+          }));
+        }
+        inviteRows = invitesResult.data || [];
+        roleRows = rolesResult.data || [];
+        auditRows = auditResult.data || [];
+        errors.push(invitesResult.error, rolesResult.error, auditResult.error);
+      } else {
+        if (isCoowner) {
+          const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
+          inviteRows = invitesResult.data || [];
+          errors.push(invitesResult.error);
+        }
+        const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
+        if (publicIds.length) {
+          const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
+          tallyRows = talliesResult.data || [];
+          errors.push(talliesResult.error);
+        }
+      }
+
+      let relatedParticipantRows = [];
+      if (isOwner) {
+        const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
+        const participantBatches = [];
+        for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
+          participantBatches.push(relatedUserIds.slice(offset, offset + 100));
+        }
+        const participantResults = await Promise.all(participantBatches.map((batch) =>
+          supabase.from("participants")
+            .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
+            .in("user_id", batch)
+        ));
+        for (const result of participantResults) {
+          if (result.error) errors.push(result.error);
+          else relatedParticipantRows.push(...(result.data || []));
+        }
+      }
+
+      if (requestId !== refreshRequestId.current) return;
+      setVoteSummary(voteSummaryNext);
+      if (silent) setReviewRefreshKey((key) => key + 1);
+      setData((previous) => {
+        const participantMap = new Map();
+        if (isOwner) {
+          for (const participant of previous.relatedParticipants) {
+            if (participant.user_id) participantMap.set(participant.user_id, participant);
+          }
+          for (const participant of relatedParticipantRows) {
+            if (participant.user_id) participantMap.set(participant.user_id, participant);
+          }
+        }
+        return {
+          ...previous,
+          relatedParticipants: [...participantMap.values()],
+          proposals: proposalsResult.data || [],
+          options: optionsResult.data || [],
+          votes: isOwner ? previous.votes : voteRows,
+          publishedTallies: tallyRows,
+          invites: inviteRows,
+          roles: roleRows,
+          audit: auditRows,
+        };
+      });
+      const firstError = errors.find(Boolean);
+      setLastQueriedAt(new Date());
+      if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
+    } catch (error) {
       if (requestId === refreshRequestId.current) {
         notify("error", "No se pudo actualizar el panel administrativo: " + (error?.message || "Error desconocido."));
       }

@@ -21,6 +21,7 @@ env:
   VITE_SUPABASE_URL: https://arkojjyaqufiztrycksl.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_WfvvuZPKyiEIVxiKS4PneQ_mEu1Ue3P
 
+# A workflow change validates every quality domain; ordinary app changes are selected by impact.
 jobs:
   audit-scope:
     name: audit-scope
