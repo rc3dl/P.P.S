@@ -139,16 +139,25 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
         count: rect(count),
         track: rect(track),
         fill: fill ? rect(fill) : null,
+        percentage: Number.parseFloat(card.querySelector(".pps-result-bar>div b").textContent),
         paddingLeft: Number.parseFloat(style.paddingLeft),
         paddingRight: Number.parseFloat(style.paddingRight),
+        paddingTop: Number.parseFloat(style.paddingTop),
+        paddingBottom: Number.parseFloat(style.paddingBottom),
         scrollWidth: card.scrollWidth,
         clientWidth: card.clientWidth,
         titleCountOverlap: (() => { const a=rect(title), b=rect(count); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; })(),
+        barLabelOverlap: (() => { const label=rect(card.querySelector(".pps-result-bar>div span")), value=rect(card.querySelector(".pps-result-bar>div b")); return label.left < value.right && label.right > value.left && label.top < value.bottom && label.bottom > value.top; })(),
+        fillPercent: (() => { const width=fill?.getBoundingClientRect().width||0, trackWidth=track?.getBoundingClientRect().width||0; return trackWidth?width/trackWidth*100:0; })(),
       };
     }));
     for (const item of metrics) {
       expect(item.paddingLeft, viewport.name + " left inset").toBeGreaterThanOrEqual(12);
       expect(item.paddingRight, viewport.name + " right inset").toBeGreaterThanOrEqual(12);
+      expect(item.paddingTop, viewport.name + " top inset").toBeGreaterThanOrEqual(12);
+      expect(item.paddingBottom, viewport.name + " bottom inset").toBeGreaterThanOrEqual(12);
+      expect(item.barLabelOverlap, viewport.name + " progress label and percentage do not overlap").toBe(false);
+      expect(Math.abs(item.fillPercent-item.percentage), viewport.name + " bar width represents its displayed percentage").toBeLessThanOrEqual(1);
       expect(item.heading.left, viewport.name + " heading starts inside card padding").toBeGreaterThanOrEqual(item.card.left + item.paddingLeft - 1);
       expect(item.heading.right, viewport.name + " heading ends inside card padding").toBeLessThanOrEqual(item.card.right - item.paddingRight + 1);
       expect(item.track.left, viewport.name + " bar starts inside card padding").toBeGreaterThanOrEqual(item.card.left + item.paddingLeft - 1);
