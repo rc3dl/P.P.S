@@ -125,7 +125,8 @@ export function buildVisualReview({ consistency, layoutCheck, nativeLayout, canv
 
   for (const width of widths) {
     for (const finding of width.findings || []) {
-      const decision = classifyVisualFinding(finding, { language, appStructure, nativeLayout });
+      const cardRowsAligned = (nativeLayout?.viewports || []).some(viewport => viewport.metrics?.cardRowsAligned === true);
+      const decision = classifyVisualFinding(finding, { language, appStructure, nativeLayout: { cardRowsAligned } });
       items.push({
         viewport: width.width,
         original_severity: finding.sev || "UNKNOWN",
