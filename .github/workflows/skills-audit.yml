@@ -253,6 +253,8 @@ jobs:
           python-version: "3.12"
       - name: Test task-to-Skill routing and resource gating
         run: node --test .github/scripts/test-plan-task-skills.mjs
+      - name: Test language-aware visual finding classification
+        run: node --test .github/scripts/test-visual-findings.mjs
       - name: Install fourteen pinned upstream Skills into runner temp
         run: |
           set -euo pipefail
