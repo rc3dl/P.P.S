@@ -127,11 +127,11 @@ class ResourcePlanTests(unittest.TestCase):
         units = set(result["logical_units"]["required_closure"])
         resources = set(result["resources"]["required"])
         expected_units = {"skills-integrity", "skills-probes", "app-build", "app-unit-tests"}
-                self.assertTrue(expected_units.issubset(units))
-                self.assertNotIn("app-quality", units, "the split pipeline consumes app-build output directly; E2E is a parallel consumer")
-                app_dist = result["resources"]["producer_assignments"]["tested-application-dist"]
-                self.assertEqual(app_dist["producer_unit"], "app-build")
-                self.assertEqual(app_dist["producer_job"], "app-build")
+        self.assertTrue(expected_units.issubset(units))
+        self.assertNotIn("app-quality", units, "the split pipeline consumes app-build output directly; E2E is a parallel consumer")
+        app_dist = result["resources"]["producer_assignments"]["tested-application-dist"]
+        self.assertEqual(app_dist["producer_unit"], "app-build")
+        self.assertEqual(app_dist["producer_job"], "app-build")
         self.assertTrue({"verified-skills-bundle", "tested-application-dist", "python-playwright"}.issubset(resources))
 
     def test_workflow_change_selects_full_domains_and_workflow_lint(self):
@@ -158,8 +158,8 @@ class ResourcePlanTests(unittest.TestCase):
         result = plan(["skills-probes"])
         units = set(result["logical_units"]["required_closure"])
         expected = {"skills-probes", "skills-integrity", "app-build", "app-unit-tests"}
-                self.assertTrue(expected.issubset(units))
-                self.assertNotIn("app-quality", units, "app-quality must remain a parallel consumer, not a prerequisite of skills-probes")
+        self.assertTrue(expected.issubset(units))
+        self.assertNotIn("app-quality", units, "app-quality must remain a parallel consumer, not a prerequisite of skills-probes")
 
     def test_candidate_validation_is_added_only_for_full_main(self):
         main_plan = plan([], mode="full", is_main=True)
