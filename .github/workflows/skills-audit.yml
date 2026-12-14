@@ -256,7 +256,7 @@ jobs:
       - name: Test manifest-derived static Skill probe contracts
         run: node --test .github/scripts/test-skill-static-probes.mjs
       - name: Test visual registry, finding classification, baseline validity and persistence
-        run: node --test .github/scripts/test-visual-surface-registry.mjs .github/scripts/test-visual-baseline-memory.mjs .github/scripts/test-build-visual-baseline-index.mjs .github/scripts/test-persist-visual-baseline-index.mjs
+        run: node --test .github/scripts/test-visual-surface-registry.mjs .github/scripts/test-visual-baseline-memory.mjs .github/scripts/test-build-visual-baseline-index.mjs .github/scripts/test-persist-visual-baseline-index.mjs .github/scripts/test-generate-modular-review-packet.mjs
       - name: Test language-aware visual finding classification
         run: node --test .github/scripts/test-visual-findings.mjs
       - name: Test dependency-aware audit selector

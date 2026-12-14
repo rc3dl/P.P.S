@@ -101,6 +101,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             ".github/scripts/test-build-visual-baseline-index.mjs",
             ".github/scripts/persist-visual-baseline-index.mjs",
             ".github/scripts/test-persist-visual-baseline-index.mjs",
+            ".github/scripts/test-generate-modular-review-packet.mjs",
         ):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), {"skills-integrity"})
