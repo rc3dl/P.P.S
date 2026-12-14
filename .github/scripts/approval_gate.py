@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 import zipfile
 from datetime import datetime
@@ -333,40 +334,83 @@ def download_artifact_bytes(url,token):
 
 
 _SOURCE_TREE_CACHE = {}
+_SOURCE_DIGEST_CACHE = {}
+
+
+def api_get_public(url):
+    req = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "pps-gpt6-approval-gate",
+    })
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _source_tree(token, repository, ref):
+    cache_key = (repository, ref)
+    if cache_key in _SOURCE_TREE_CACHE:
+        return _SOURCE_TREE_CACHE[cache_key]
+    url = "https://api.github.com/repos/" + repository + "/git/trees/" + ref + "?recursive=1"
+    tree = api_get(url, token) if repository == REPO else api_get_public(url)
+    if tree.get("truncated"):
+        raise RuntimeError("GitHub returned a truncated source tree for " + repository + "@" + ref)
+    entries = tree.get("tree")
+    if not isinstance(entries, list):
+        raise RuntimeError("GitHub source tree is malformed for " + repository + "@" + ref)
+    indexed = {
+        entry.get("path"): entry for entry in entries
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str)
+    }
+    _SOURCE_TREE_CACHE[cache_key] = indexed
+    return indexed
+
+
+def _source_blob_bytes(token, repository, ref, entry):
+    if repository == REPO:
+        blob = api_get(
+            "https://api.github.com/repos/" + repository + "/git/blobs/" + entry["sha"],
+            token,
+        )
+        if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
+            raise RuntimeError("GitHub did not return base64 blob bytes for " + repository + "/" + entry["path"])
+        return base64.b64decode("".join(blob["content"].split()), validate=True)
+    raw_url = (
+        "https://raw.githubusercontent.com/" + repository + "/" + ref + "/"
+        + urllib.parse.quote(entry["path"], safe="/")
+    )
+    request = urllib.request.Request(raw_url, headers={"User-Agent": "pps-gpt6-approval-gate"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
 
 
 def fetch_source_path_sha256(token, repository, ref, path):
-    """Hash exact Git blob bytes at a pinned repository/ref; directories use a stable tree inventory digest."""
-    if not token:
-        raise RuntimeError("GitHub token is required for independent source hashing")
-    cache_key = (repository, ref)
-    if cache_key not in _SOURCE_TREE_CACHE:
-        tree = api_get("https://api.github.com/repos/" + repository + "/git/trees/" + ref + "?recursive=1", token)
-        if tree.get("truncated"):
-            raise RuntimeError("GitHub returned a truncated source tree for " + repository + "@" + ref)
-        entries = tree.get("tree")
-        if not isinstance(entries, list):
-            raise RuntimeError("GitHub source tree is malformed for " + repository + "@" + ref)
-        _SOURCE_TREE_CACHE[cache_key] = {
-            entry.get("path"): entry for entry in entries
-            if isinstance(entry, dict) and isinstance(entry.get("path"), str)
-        }
-    entries = _SOURCE_TREE_CACHE[cache_key]
+    """Hash pinned file bytes; directory records hash a sorted inventory of child-file SHA-256 values."""
+    if not token and repository == REPO:
+        raise RuntimeError("GitHub token is required for independent P.P.S source hashing")
+    cache_key = (repository, ref, path)
+    if cache_key in _SOURCE_DIGEST_CACHE:
+        return _SOURCE_DIGEST_CACHE[cache_key]
+    entries = _source_tree(token, repository, ref)
     item = entries.get(path)
     if item and item.get("type") == "blob":
-        blob = api_get("https://api.github.com/repos/" + repository + "/git/blobs/" + item["sha"], token)
-        if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
-            raise RuntimeError("GitHub did not return base64 blob bytes for " + repository + "/" + path)
-        raw = base64.b64decode(blob["content"], validate=True)
-        return hashlib.sha256(raw).hexdigest()
+        digest = hashlib.sha256(_source_blob_bytes(token, repository, ref, item)).hexdigest()
+        _SOURCE_DIGEST_CACHE[cache_key] = digest
+        return digest
     prefix = path.rstrip("/") + "/"
-    descendants = [entry for name, entry in entries.items() if name.startswith(prefix) and entry.get("type") == "blob"]
+    descendants = [
+        entry for name, entry in entries.items()
+        if name.startswith(prefix) and entry.get("type") == "blob"
+    ]
     if descendants:
-        inventory = "\\n".join(
-            entry["path"] + "\\0" + entry["sha"] + "\\0" + str(entry.get("size", 0))
-            for entry in sorted(descendants, key=lambda candidate: candidate["path"])
-        )
-        return hashlib.sha256(inventory.encode("utf-8")).hexdigest()
+        inventory_records = []
+        for entry in sorted(descendants, key=lambda candidate: candidate["path"]):
+            child_digest = hashlib.sha256(_source_blob_bytes(token, repository, ref, entry)).hexdigest()
+            inventory_records.append(entry["path"] + "\\0" + child_digest)
+        inventory = "\\n".join(inventory_records)
+        digest = hashlib.sha256(inventory.encode("utf-8")).hexdigest()
+        _SOURCE_DIGEST_CACHE[cache_key] = digest
+        return digest
     raise FileNotFoundError("Pinned source path does not exist: " + repository + "@" + ref + "/" + path)
 
 
