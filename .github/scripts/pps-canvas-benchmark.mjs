@@ -16,7 +16,7 @@ const browser=await chromium.launch({headless:true});
 const results=[];
 try {
   for (const viewport of viewports) {
-    const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+    const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.width<=430?3:1.5});
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     const cdp=await page.context().newCDPSession(page);
