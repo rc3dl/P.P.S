@@ -1018,7 +1018,7 @@ jobs:
 
   finalize-review:
     name: finalize-review
-    needs: [audit-scope, security-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
+    needs: [audit-scope, security-static, database-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation]
     # Failed runs still produce diagnostics; superseded pushes do not occupy the ref concurrency slot.
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
