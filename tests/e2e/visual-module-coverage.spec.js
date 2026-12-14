@@ -150,7 +150,7 @@ async function capture(page,name,viewport){
 
 test.describe("P.P.S complete role-module visual coverage",()=>{
   test.setTimeout(600000);
-  test.describe.configure({mode:"serial"});
+  test.describe.configure({mode:"parallel"});
 
   test("Guest home and student access at eight required reference viewports",async({browser})=>{
     for(const viewport of VIEWPORTS){

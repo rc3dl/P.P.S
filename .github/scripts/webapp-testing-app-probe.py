@@ -25,6 +25,17 @@ VIEWPORTS = [
 results = []
 page_errors = []
 
+def wait_for_finite_animations(page) -> None:
+    """Wait for finite CSS/Web Animations to finish without sleeping for a fixed duration."""
+    page.evaluate("""async () => {
+      const pending = document.getAnimations({subtree: true}).filter(animation => {
+        const timing = animation.effect?.getComputedTiming?.();
+        return timing && Number.isFinite(timing.endTime) && animation.playState !== 'finished';
+      });
+      await Promise.all(pending.map(animation => animation.finished.catch(() => undefined)));
+    }""")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         headless=True,
@@ -53,7 +64,7 @@ with sync_playwright() as playwright:
         }""", timeout=10000)
         # CSS animation delays can leave not-yet-started reveal animations idle.
         # Wait through the longest hero/card delay so captures reflect the settled UI.
-        page.wait_for_timeout(1450)
+        wait_for_finite_animations(page)
         if viewport["width"] > 560:
             page.locator(".canyon-quote").wait_for(state="visible", timeout=5000)
         if viewport["width"] >= 900:
@@ -200,7 +211,7 @@ with sync_playwright() as playwright:
             )
             if page.locator(".public-retry-action").count():
                 raise AssertionError(f"{viewport['name']} {route}: public Supabase query returned an error state")
-            page.wait_for_timeout(850)
+            wait_for_finite_animations(page)
             metrics = page.evaluate("""(selector) => {
               const hero = document.querySelector(selector);
               const rect = hero.getBoundingClientRect();
