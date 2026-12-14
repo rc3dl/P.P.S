@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import { resetCanvasSampleStats } from "./canvas-sample-stats.mjs";
 
 const baseUrl=process.env.PPS_PREVIEW_URL || "http://127.0.0.1:4173/P.P.S/";
 const outDir=path.resolve("artifacts/skills-audit/pps-canvas-benchmark");
@@ -21,15 +22,13 @@ try {
     page.on("pageerror",error=>errors.push(error.message));
     const cdp=await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
-    await page.addInitScript(() => {
+    function installCanvasInstrumentation(){
       const proto=window.CanvasRenderingContext2D?.prototype;
       const names=["clearRect","fillRect","beginPath","moveTo","lineTo","arc","stroke","fill","createRadialGradient","createLinearGradient","setTransform"];
       const stats={frames:[],methodCalls:0,methodMs:0,rafIntervals:[],longTasks:[],longAnimationFrames:[],canvasRafCallbackMs:[],insideRafCallback:false,currentRafHasCanvas:false,current:null,lastRaf:0,sampleStartedAt:performance.now()};
       window.__ppsCanvasStats={
         reset(){
-          stats.frames=[];stats.methodCalls=0;stats.methodMs=0;stats.rafIntervals=[];
-          stats.longTasks=[];stats.longAnimationFrames=[];stats.canvasRafCallbackMs=[];
-          stats.current=null;stats.lastRaf=0;stats.sampleStartedAt=performance.now();
+          window.__ppsResetCanvasSampleStats(stats,performance.now());
         },
         snapshot(){
           const frames=stats.frames.slice();
@@ -166,7 +165,9 @@ try {
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-    });
+    }
+    const canvasInstrumentation = `window.__ppsResetCanvasSampleStats = (${resetCanvasSampleStats.toString()});\n(${installCanvasInstrumentation.toString()})();`;
+    await page.addInitScript(canvasInstrumentation);
 
     await page.goto(baseUrl,{waitUntil:"domcontentloaded",timeout:45000});
     await page.locator(".pps-welcome-loader").waitFor({state:"hidden",timeout:10000}).catch(()=>{});
