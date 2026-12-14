@@ -1718,23 +1718,26 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const renderTeam = () => (
     <>
-      <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Admin institucional</h2><p>La única cuenta Admin corresponde a 2027 PPS Prom. Usa el correo verificado de esa cuenta; Owner conserva las decisiones finales.</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
+      {canInvite && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Invitar al equipo</h2><p>Cada invitación concede el rol elegido; los permisos operativos se pueden ajustar después desde el panel Owner.</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
         <form className="pps-form-grid pps-invite-form" onSubmit={addInvite}>
           <label className="pps-span-two">Correo de la persona<input required type="email" value={inviteDraft.email} onChange={(event) => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="Correo institucional verificado"/></label>
-          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="admin">Admin institucional · 2027 PPS Prom</option>{isOwner && <option value="coowner">Co-owner</option>}</select></label>
+          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}>
+            {hasPermission("invites:create:admin") && <option value="admin">Admin institucional · 2027 PPS Prom</option>}
+            {hasPermission("invites:create:coowner") && <option value="coowner">Co-owner</option>}
+          </select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="mail" size={15}/> Crear invitación</button></div>
         </form>
-      </section>
-      <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(data.invites.length)}</small></h2><p>Las invitaciones se activan cuando la persona inicia sesión con el mismo correo.</p></div></div>
+      </section>}
+      {(canReadInvites || hasPermission("roles:manage")) && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(managedTeamRows.length)}</small></h2><p>El rol define el tipo de cuenta; los permisos específicos se controlan por separado.</p></div></div>
         <div className="pps-team-list">
           <article className="pps-team-row">
             <div className="pps-team-avatar"><Glyph name="shield" size={18}/></div>
-            <div className="pps-team-info"><strong>{authUser.email}</strong><span>{isOwner ? "Propietario actual" : "Co-owner actual"}</span><small>Sesión administrativa activa</small></div>
+            <div className="pps-team-info"><strong>{authUser.email}</strong><span>{ROLE_LABELS[authRole] || "Cuenta administrativa"}</span><small>Sesión administrativa activa</small></div>
             <div className="pps-team-actions"><span className="pps-status is-active"><i/>En línea</span></div>
           </article>
-          {data.invites.map((invite) => {
+          {managedTeamRows.map((invite) => {
             const member = invite.claimed_by ? roleByUser.get(invite.claimed_by) : null;
             const currentRole = member?.role || invite.role;
             return <article className="pps-team-row" key={invite.id}>
@@ -1742,14 +1745,15 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
               <div className="pps-team-info"><strong>{invite.email}</strong><span>{ROLE_LABELS[currentRole] || currentRole}</span><small>{invite.claimed_at ? "Acceso activado · " + dateLabel(invite.claimed_at, true) : "Invitación pendiente · " + dateLabel(invite.created_at, true)}</small></div>
               <div className="pps-team-actions">
                 <span className={invite.claimed_at ? "pps-status is-active" : "pps-status is-pending"}><i/>{invite.claimed_at ? "Activo" : "Pendiente"}</span>
-                {isOwner && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Admin institucional · 2027 PPS Prom</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
-                {isOwner && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
+                {hasPermission("roles:manage") && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Admin institucional · 2027 PPS Prom</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
+                {hasPermission("invites:manage") && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Editar correo de invitación" onClick={() => updateInviteEmail(invite)}><Glyph name="edit" size={15}/></button>}
+                {hasPermission("invites:cancel") && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
               </div>
             </article>;
           })}
-          {!data.invites.length && <EmptyPanel icon="shield" title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
+          {!managedTeamRows.length && <EmptyPanel icon="shield" title="No hay invitaciones ni cuentas de equipo" text="Los accesos administrativos aparecerán aquí cuando se creen."/>}
         </div>
-      </section>
+      </section>}
     </>
   );
 
@@ -1757,7 +1761,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     <section className="pps-panel">
       <div className="pps-panel-heading pps-audit-heading">
         <div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Historial de acciones realizadas en los registros de la promoción.</p></div>
-        <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>
+        {hasPermission("audit:export") && <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>}
       </div>
       <div className="pps-audit-list">
         {data.audit.map((row) => {
