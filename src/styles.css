@@ -2604,7 +2604,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(prefers-reduced-motion:reduce){
   .public-hub-art-prenda:before,.public-hub-art-nombre i,.public-hub-art-nombre b,
   .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{animation:none!important}
-    .public-proposal-card{transition:none}
+  .public-proposal-card{transition:none}
 }
 
 
