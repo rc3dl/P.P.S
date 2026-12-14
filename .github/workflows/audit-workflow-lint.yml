@@ -2,8 +2,14 @@ name: "P.P.S workflow syntax diagnostics"
 on:
   push:
     branches: ["**"]
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
   pull_request:
     branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
 permissions: {}
 jobs:
   actionlint:
@@ -15,6 +21,7 @@ jobs:
     env:
       PPS_JOB_NAME: actionlint
       PPS_SUITE: impact
+      PPS_WORKFLOW_FILE: .github/workflows/audit-workflow-lint.yml
     steps:
       - name: Checkout audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -25,10 +32,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          go version
           python .github/scripts/measure_resource.py \
             --resource go-actionlint \
-            --operation run-actionlint             --job-name "$PPS_JOB_NAME"             --observe "go-module-cache=$HOME/go/pkg/mod"             --metadata actionlint_version=v1.7.12             -- go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= .github/workflows/skills-audit.yml .github/workflows/deploy.yml
+            --operation run-actionlint \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "go-module-cache=$HOME/go/pkg/mod" \
+            --metadata actionlint_version=v1.7.12 \
+            -- go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= .github/workflows/skills-audit.yml .github/workflows/audit-workflow-lint.yml .github/workflows/deploy.yml
       - name: Upload Actionlint resource evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence

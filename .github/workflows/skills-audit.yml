@@ -20,6 +20,7 @@ concurrency:
 env:
   VITE_SUPABASE_URL: https://arkojjyaqufiztrycksl.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_WfvvuZPKyiEIVxiKS4PneQ_mEu1Ue3P
+  PPS_WORKFLOW_FILE: .github/workflows/skills-audit.yml
 
 # A workflow change validates every quality domain; ordinary app changes are selected by impact.
 # Resource telemetry records each preparation against its logical consumer and exact workflow definition.
@@ -27,8 +28,12 @@ jobs:
   audit-scope:
     name: audit-scope
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
+    env:
+      PPS_JOB_NAME: audit-scope
     outputs:
       suite: ${{ steps.select.outputs.suite }}
       run_security_contracts: ${{ steps.select.outputs.run_security_contracts }}
@@ -52,10 +57,12 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          mkdir -p artifacts/job-evidence/audit-scope
+          SELECTION="artifacts/job-evidence/audit-scope/selection.json"
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            python .github/scripts/select_audit_scope.py --suite "${REQUESTED_SUITE:-full}" --github-output "$GITHUB_OUTPUT"
+            python .github/scripts/select_audit_scope.py --suite "${REQUESTED_SUITE:-full}" --github-output "$GITHUB_OUTPUT" --json-output "$SELECTION"
           elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            python .github/scripts/select_audit_scope.py --suite full --github-output "$GITHUB_OUTPUT"
+            python .github/scripts/select_audit_scope.py --suite full --github-output "$GITHUB_OUTPUT" --json-output "$SELECTION"
           else
             if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
               BASE="$BASE_SHA"
@@ -67,8 +74,39 @@ jobs:
               BASE="$(git merge-base origin/main "$GITHUB_SHA")"
             fi
             git diff --name-only "$BASE" "$GITHUB_SHA" > "$RUNNER_TEMP/changed-paths.txt"
-            python .github/scripts/select_audit_scope.py --paths-file "$RUNNER_TEMP/changed-paths.txt" --github-output "$GITHUB_OUTPUT"
+            python .github/scripts/select_audit_scope.py --paths-file "$RUNNER_TEMP/changed-paths.txt" --github-output "$GITHUB_OUTPUT" --json-output "$SELECTION"
           fi
+      - name: Record the resolved audit mode for telemetry
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${{ steps.select.outputs.suite }}"
+          echo "PPS_SUITE=${{ steps.select.outputs.suite }}" >> "$GITHUB_ENV"
+      - name: Validate dependency-aware resource plan before domain preparation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python .github/scripts/measure_resource.py \
+            --resource resolved-resource-plan \
+            --operation resolve-audit-units-and-resource-dependencies \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "selection=artifacts/job-evidence/audit-scope/selection.json" \
+            --observe "resource-plan=artifacts/job-evidence/audit-scope/resource-plan.json" \
+            --metadata catalog_sha256="$(sha256sum .github/ci/resource-catalog.json | cut -d' ' -f1)" \
+            -- python .github/scripts/resolve_resource_plan.py \
+              --manifest .github/ci/resource-catalog.json \
+              --selection-file artifacts/job-evidence/audit-scope/selection.json \
+              --output artifacts/job-evidence/audit-scope/resource-plan.json
+      - name: Upload audit-scope selection and resource-plan evidence
+        if: always()
+        uses: ./.github/actions/upload-job-evidence
+        with:
+          job-name: audit-scope
+          artifact-name: pps-evidence-audit-scope-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          suite: ${{ steps.select.outputs.suite || 'impact' }}
+          step-outcomes: ${{ toJson(steps) }}
+          github-token: ${{ github.token }}
+
   security-contracts:
     name: security-contracts
     needs: [audit-scope]
@@ -159,6 +197,7 @@ jobs:
           python .github/scripts/test_admin_participant_directory.py 2>&1 | tee artifacts/security-contracts/participant-directory-rpc-tests.txt
           python .github/scripts/test_admin_vote_dashboard_rpc.py 2>&1 | tee artifacts/security-contracts/vote-dashboard-rpc-tests.txt
           python .github/scripts/test_measure_resource.py 2>&1 | tee artifacts/security-contracts/resource-telemetry-tests.txt
+          python .github/scripts/test_resolve_resource_plan.py 2>&1 | tee artifacts/security-contracts/resource-plan-tests.txt
           python -m py_compile .github/scripts/*.py
           node --check .github/scripts/write-job-provenance.mjs
           node --check .github/scripts/generate-review-packet.mjs
@@ -403,7 +442,17 @@ jobs:
           PPS_SUITE: ${{ env.PPS_SUITE }}
         run: |
           set -euo pipefail
-          python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name skills-integrity --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role skills-installation-bundle --out artifacts/verified-skills
+          python .github/scripts/measure_resource.py \
+            --resource verified-skills-bundle-download \
+            --operation download-and-verify-skills-bundle \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "verified-skills=artifacts/verified-skills" \
+            --metadata "artifact_id=$ARTIFACT_ID" \
+            --metadata "artifact_name=$ARTIFACT_NAME" \
+            --metadata "artifact_digest=$ARTIFACT_DIGEST" \
+            --metadata "producer_job_id=$PRODUCER_JOB_ID" \
+            --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name skills-integrity --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role skills-installation-bundle --out artifacts/verified-skills
       - name: Download and verify the exact app-quality dist
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -415,7 +464,17 @@ jobs:
           PPS_SUITE: ${{ env.PPS_SUITE }}
         run: |
           set -euo pipefail
-          python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
+          python .github/scripts/measure_resource.py \
+            --resource tested-application-dist-download \
+            --operation download-and-verify-tested-application-build \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "verified-app-dist=artifacts/verified-app-quality" \
+            --metadata "artifact_id=$ARTIFACT_ID" \
+            --metadata "artifact_name=$ARTIFACT_NAME" \
+            --metadata "artifact_digest=$ARTIFACT_DIGEST" \
+            --metadata "producer_job_id=$PRODUCER_JOB_ID" \
+            --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
           cp -a artifacts/verified-app-quality/dist ./dist
       - name: Measure shared Node Playwright Chromium installation
         run: |
@@ -730,7 +789,17 @@ jobs:
           PPS_SUITE: full
         run: |
           set -euo pipefail
-          python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-quality
+          python .github/scripts/measure_resource.py \
+            --resource tested-application-dist-download \
+            --operation download-and-verify-tested-application-build \
+            --job-name candidate-validation \
+            --observe "verified-app-dist=artifacts/source-app-quality" \
+            --metadata "artifact_id=$ARTIFACT_ID" \
+            --metadata "artifact_name=$ARTIFACT_NAME" \
+            --metadata "artifact_digest=$ARTIFACT_DIGEST" \
+            --metadata "producer_job_id=$PRODUCER_JOB_ID" \
+            --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-quality
           cp -a artifacts/source-app-quality/dist ./dist
       - name: Create schema-2 candidate manifest bound to both producers
         env:
@@ -797,6 +866,9 @@ jobs:
     permissions:
       contents: read
       actions: read
+    env:
+      PPS_JOB_NAME: finalize-review
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'impact' }}
     steps:
       - name: Checkout exact audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -817,7 +889,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PPS_MODULAR_AUDIT: "true"
           PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'impact' }}
-        run: node .github/scripts/generate-review-packet.mjs --finalize --evidence-root artifacts/raw-evidence --out-dir artifacts/final-review
+        run: |
+          set -euo pipefail
+          python .github/scripts/measure_resource.py \
+            --resource review-evidence-and-packet \
+            --operation collect-producer-jobs-verify-artifacts-and-generate-review-packet \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "raw-evidence=artifacts/raw-evidence" \
+            --observe "final-review=artifacts/final-review" \
+            -- node .github/scripts/generate-review-packet.mjs --finalize --evidence-root artifacts/raw-evidence --out-dir artifacts/final-review
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -838,3 +918,12 @@ jobs:
           retention-days: 30
           compression-level: 6
           if-no-files-found: error
+      - name: Upload finalizer resource and evidence telemetry
+        if: always()
+        uses: ./.github/actions/upload-job-evidence
+        with:
+          job-name: finalize-review
+          artifact-name: pps-evidence-finalize-review-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          suite: ${{ env.PPS_SUITE }}
+          step-outcomes: ${{ toJson(steps) }}
+          github-token: ${{ github.token }}

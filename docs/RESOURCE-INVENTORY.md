@@ -1,74 +1,99 @@
-# P.P.S — inventario de recursos del pipeline
+# P.P.S — inventario instrumentado de recursos
 
-Esta es la primera línea base instrumentada. Separa la evidencia de ejecuciones anteriores de lo que la instrumentación nueva medirá automáticamente.
+## Identidad y alcance
 
-## Identidad de referencia
+- Repositorio: `rc3dl/P.P.S`
+- Rama de trabajo: `fix/smart-modular-audit-efficiency`
+- Ejecución histórica completa #571: `49185387531`, SHA `e6b301947f491eecb81c211b8765aafe68775dfa`.
+- Primera ejecución con instrumentación JSONL v1 #582: `49191860306`, SHA `a0af809a0e2bafb714543744e314eff5ca4e3c38`.
+- #582 terminó con las seis unidades de dominio aprobadas y `finalize-review` aprobado. `candidate-validation` quedó `skipped` por modalidad `impact` en una rama de trabajo. Esto no es una validación publicable de `main`.
 
-- Repositorio: \`rc3dl/P.P.S\`
-- Ejecución completa: [#571](https://github.com/rc3dl/P.P.S/actions/runs/49185387531)
-- SHA de referencia: \`e6b301947f491eecb81c211b8765aafe68775dfa\`
-- Rama: \`fix/smart-modular-audit-efficiency\`
-- Modalidad: \`impact\`; se ejecutaron las seis unidades obligatorias porque el pipeline formaba parte de los cambios.
-- \`candidate-validation\`: omitida por ser una rama de trabajo y una auditoría diagnóstica.
+Las cifras de #571 se mantienen como línea histórica aproximada basada en logs. Las cifras de #582 se obtuvieron de JSONL por job, registros oficiales de GitHub Actions y metadatos de artefactos. No se presenta reducción de costes: #582 es línea base instrumentada.
 
-## Preparaciones observadas
+## 1. Línea histórica #571 (logs; aproximada)
 
-| Recurso | Consumidores | Preparaciones | Evidencia |
+| Recurso | Preparaciones | Evidencia histórica |
+|---|---:|---|
+| `npm install` raíz | 4 | Cuatro jobs informaron 76 paquetes y aproximadamente 5–6 s cada uno. |
+| Chromium Playwright | 3 | App Quality, Skills Probes y Graph Explorer prepararon Chromium y Headless Shell por separado. |
+| Python Playwright | 1 | Skills Probes instaló 1.65.2. |
+| Snapshot KGE actual | 2 | KGE Core y Graph Explorer generaron el mismo snapshot del SHA en jobs distintos. |
+| Snapshot anterior KGE | 1 | Recurso diferente usado por el diff de KGE. |
+| Skills fijadas | 10 | Instalación/verificación en `skills-integrity`. |
+| PostgreSQL 16 | 1 servicio | Un servicio compartido dentro de `security-contracts`. |
+
+## 2. Mediciones JSONL #582
+
+Todos los eventos que recuperé para los seis jobs de dominio tienen `status=PASSED`. El campo `duration_ms` de los registros v1 corresponde únicamente al comando envuelto; no mide el coste total del helper. La instrumentación v2 separa expresamente el comando y su propio overhead.
+
+### Comandos internos medidos
+
+| Recurso / operación | Consumidor | `command_duration_ms` v1 en #582 | Notas |
 |---|---|---:|---|
-| Dependencias npm raíz | app-quality, skills-probes, kge-core, graph-explorer | 4 | Cada runner ejecutó \`npm install\`; cada uno informó 76 paquetes y aproximadamente 5–6 s. Skills Probes informó cache hit, pero volvió a crear su propio \`node_modules\`. |
-| Chromium Playwright Node | app-quality, skills-probes, graph-explorer | 3 | Cada runner descargó Chromium 159.0.8154.6 / revisión 1255 y Chrome Headless Shell. |
-| Python Playwright | skills-probes | 1 | Instaló Playwright 1.65.2 y verificó que compartía el ejecutable de Chromium con Node en ese runner. |
-| Snapshot actual KGE | kge-core, graph-explorer | 2 | Dos comandos construyeron el snapshot del mismo SHA. |
-| Snapshot anterior KGE | kge-core | 1 | Recurso distinto, requerido por la comparación de evolución. |
-| Skills verificadas | skills-integrity | 1 | Instaló diez Skills fijadas por el manifiesto y verificó sus hashes. |
-| PostgreSQL 16 | security-contracts | 1 servicio | Un servicio por job, compartido por sus contratos SQL. |
-| Cliente PostgreSQL | security-contracts | 1 | Instalación mediante apt. |
-| Actionlint | workflow syntax diagnostics | 1 job | El workflow se disparaba también con cambios ajenos a workflows. |
+| npm install | app-quality | 5,087 | 76 paquetes; cache npm hit. |
+| npm install | skills-probes | 4,573 | 76 paquetes; cache npm hit. |
+| npm install | kge-core | 6,209 | 76 paquetes. |
+| npm install | graph-explorer | 5,573 | 76 paquetes. |
+| Chromium + dependencias del sistema | app-quality | 18,788 | Chromium 159.0.8154.6 / revisión 1255. |
+| Chromium + dependencias del sistema | skills-probes | 17,055 | Misma revisión; se verificó ruta compartida en ese runner con Python. |
+| Chromium + dependencias del sistema | graph-explorer | 20,258 | Misma revisión. |
+| Python Playwright install | skills-probes | 2,301 | Playwright 1.65.2. |
+| Python webapp-testing probe | skills-probes | 887 | Probe de fixture local. |
+| Vite build app | app-quality | 1,714 | Vite 7.3.8; dist 883,589 bytes descomprimidos, 11 archivos. |
+| App unit tests | app-quality | 201 | Suite aprobada. |
+| App E2E | app-quality | 207,783 | 53 pruebas aprobadas (3.5 min reportados por Playwright). |
+| KGE core tests | kge-core | 801 | Suite aprobada. |
+| Snapshot actual | kge-core | 336 | Árbol: 5,403,995 bytes / 14 archivos. |
+| Snapshot actual | graph-explorer | 422 | Mismo tamaño observado: 5,403,995 bytes / 14 archivos. |
+| Snapshot anterior + comparación | kge-core | 2,498 | Árbol anterior: 5,396,868 bytes / 14 archivos. No es duplicado del actual. |
+| Graph Explorer viewer build | graph-explorer | 1,645 | Vite 7.3.8; dist 1,386,429 bytes, 4 archivos. |
+| Graph Explorer E2E | graph-explorer | 6,448 | 7 pruebas aprobadas. |
+| Instalación de 10 Skills fijadas | skills-integrity | 6,751 | 43,539,833 bytes y 1,907 archivos observados en el árbol de instalación. |
+| Cliente PostgreSQL | security-contracts | 8,285 | Instalación apt. |
+| SQL migrations/contracts PostgreSQL 16 | security-contracts | 313 | Se ejecutaron fixture, migraciones y contratos SQL. |
 
-### Tiempos existentes en los logs de #571
+Acumulados de comandos duplicados observados: npm 21,442 ms en cuatro runners; Chromium/paquetes del sistema 56,101 ms en tres runners; snapshot actual KGE 758 ms en dos runners. Son tiempo de comando consumido en runners independientes, no una estimación del ahorro en wall-clock.
 
-Los tiempos derivados de marcas UTC son aproximados, no mediciones normalizadas:
+### Preparaciones externas y transferencias: fuentes oficiales
 
-- app-quality: npm informó 6 s; Vite informó 1,23 s de build; E2E terminó con 53 pruebas aprobadas en 3,3 min.
-- kge-core: npm informó 6 s; generó el snapshot actual y la comparación con el commit anterior.
-- graph-explorer: npm informó 6 s; generó otro snapshot actual y descargó otra copia de Chromium.
-- skills-probes: npm informó 5 s pese al cache hit; descargó Chromium y Headless Shell, instaló Python Playwright 1.65.2 y ejecutó las sondas del navegador.
-- skills-integrity: instaló diez Skills con sus hashes y recuentos de archivos.
+`write-job-provenance.mjs` v2 adjuntará por job el tiempo de cada paso que GitHub expone vía Jobs API (`started_at` / `completed_at`), clasificándolo como setup-node, setup-python, cache, servicio, transferencia de artefacto, checkout, instalación medida u otro. El mismo registro consultará la Artifacts API y anotará ID, nombre, tamaño comprimido, digest, estado y fechas del artefacto.
 
-No se suman tiempos de jobs paralelos para inferir el ahorro del tiempo total. No se deducen bytes de red del tamaño de carpetas.
+Los tiempos históricos observables en logs #582 para acciones externas incluyen, por ejemplo: setup-node app-quality 494 ms; restauración de caché npm app-quality 1,183 ms; setup-node skills-probes 477 ms; restauración caché skills-probes 846 ms; setup-node kge-core 506 ms; setup-node graph-explorer 579 ms. PostgreSQL aparece en `Initialize containers` / `docker pull postgres:16`, pero su preparación no está envuelta por el helper.
 
-## Instrumentación añadida
+Artefactos #582 (tamaño comprimido de GitHub Actions):
 
-\`.github/scripts/measure_resource.py\` envuelve el comando real manteniendo sus argumentos y registra un evento JSONL por runner en:
+| Artefacto | ID | Tamaño | Digest |
+|---|---:|---:|---|
+| App dist probado | 16708513244 | 232,605 B | `sha256:60e78da18390d3a1b1e7da8a36ef682564801ea74dcc7b7e6715f0b7d4190864` |
+| Bundle Skills verificado | 16708408169 | 32,387,779 B | `sha256:ffb2c4af783d3803bd3193e2e353323a1e9f06693d227a28df05e77f3d216c67` |
+| Snapshot KGE | 16709050154 | 544,669 B | `sha256:68cdc6771c550976ec131edc7faeb57f385ba05b9f3b169b039c1a6359429618` |
+| Evidencia final GPT-6 | 16708019395 | 155,874,102 B | `sha256:4ed1067b6d1e71fbd2fc57903e2a7a6b99ee394e6a478af56597e3a2f12e89dd` |
 
-\`artifacts/job-evidence/<job>/resource-telemetry.jsonl\`
+El tamaño del ZIP de un artefacto no es necesariamente igual a bytes transferidos a través de la interfaz de red. `download_bytes` permanece `null` si no existe un contador confiable. Los tamaños expandidos de filesystem son otra métrica separada.
 
-Cada evento captura identidad del repositorio y SHA fuente, run, intento, job consumidor, recurso, operación, inicio/fin UTC, duración, resultado, versiones detectables, hash de manifiestos npm, tamaños/cantidad de archivos observados y metadatos de caché/rol. También registra el commit que define el workflow activo y el SHA de su blob, separados del SHA fuente para permitir comparaciones A/B más precisas.
+## 3. Deficiencias corregidas en instrumentación v2
 
-El JSONL queda dentro de la evidencia inmutable existente del job. No crea una vía alternativa de aprobación.
+1. `duration_ms` v1 solo midió el comando. V2 separa `command_duration_ms`, `filesystem_scan_duration_ms`, `context_collection_duration_ms`, `instrumentation_overhead_ms` y `total_measurement_duration_ms`.
+2. El contexto invariante del job (identidad, versiones base y fingerprint de package.json) se calcula una vez y se cachea en `RUNNER_TEMP` con clave ligada a repositorio, SHA, workflow, run, attempt y job. Las versiones específicas de Playwright se consultan solo para los recursos compatibles.
+3. El observador no sigue symlinks; los errores se anotan como `observation_status=PARTIAL` y no ocultan el exit code del comando. Los fallos de ejecución conservan exactamente el código de salida original.
+4. Workflow se identifica mediante `PPS_WORKFLOW_FILE` y `GITHUB_WORKFLOW_REF`, se valida su correspondencia, existencia, tipo regular y blob SHA exacto. No se infiere el archivo desde el nombre visible.
+5. Los registros distinguen SHA fuente, workflow SHA, workflow blob SHA, modalidad, run y attempt.
+6. Los tiempos de acciones externas y las transferencias de artifacts se obtienen de las APIs oficiales de GitHub en el registro de procedencia; no se simulan con contadores de carpetas.
 
-### Cómo interpretar bytes
+El `total_measurement_duration_ms` cubre los escaneos superficiales previos/posteriores, el contexto y el comando. Los escaneos de carpetas usan una sola llamada `scandir` por ruta y no recorren recursivamente `node_modules`, cachés de navegador ni árboles de Skills. La escritura del propio JSONL se informa como límite del intervalo para evitar una medición recursiva; no se oculta ese límite.
 
-- \`filesystem_delta_bytes\` es crecimiento o reducción observado en disco; no es tráfico de red.
-- \`download_bytes\` queda en \`null\` cuando no existe un contador de tráfico fiable.
-- Los artefactos GitHub conservan su tamaño y digest obtenidos de los metadatos oficiales de Actions.
-- Los pasos \`setup-node\`, \`setup-python\` y la creación de servicios también se pueden contrastar con los tiempos de pasos de GitHub; el helper mide principalmente comandos ejecutados dentro del runner.
+## 4. Estado de cierre de la línea base
 
-## Operaciones instrumentadas
+- #582 y sus artefactos: completos y recuperables.
+- Seis jobs de dominio: `success`; finalizer: `success`; candidate-validation: `skipped` esperado en branch impact.
+- El JSONL v1 fue válido para recuperar tiempos de comandos, pero no midió su propio overhead. V2 lo corrige y debe demostrarlo en una ejecución nueva que incluya el medidor.
+- Actionlint #330 pasó para el SHA #582.
+- No se declara ahorro ni se reduce cobertura.
+- No existe `package-lock.json` raíz versionado; no se cambia a `npm ci`.
 
-- npm install y crecimiento de caché/ \`node_modules\`.
-- Instalación de cliente PostgreSQL y ejecución de contratos SQL.
-- Instalación del bundle de Skills.
-- Instalación Chromium/paquetes del sistema en app-quality, skills-probes y graph-explorer.
-- Instalación Python Playwright y sus sondas.
-- Build de la aplicación, pruebas unitarias y E2E.
-- KGE Core, generación de snapshot actual/anterior, comparación y build del visor.
-- Invocación de Actionlint.
+## 5. Próximas mediciones y límites
 
-## Límites de esta fase
-
-1. No agrupa jobs ni cambia paralelismo.
-2. No crea \`package-lock.json\`; sigue siendo necesario revisarlo antes de pasar a \`npm ci\`.
-3. La caché npm no convierte \`node_modules\` en un recurso compartido entre runners.
-4. No se atribuyen bytes de red a los cambios de filesystem.
-5. #571 precede a la instrumentación. La primera ejecución con los nuevos registros será la muestra medida y debe compararse por modalidad, SHA de código y SHA del workflow.
+- La ejecución que introduzca v2 generará la primera muestra de overhead. Se debe comparar por modalidad, SHA de código y SHA/blob del workflow.
+- `actions/setup-node`, `setup-python`, cache restore, inicialización PostgreSQL, uploads y downloads se registrarán a partir de GitHub Jobs/Artifacts API y duración de steps. Cuando la API solo exponga el tiempo agregado de una acción compuesta, se conservará ese agregado y no se inventará un reparto interno.
+- `npm install` seguirá repitiéndose por runner hasta una fase posterior de agrupación compatible. Cache hit no comparte `node_modules`.
+- No se fusionan jobs ni se alteran las condiciones de aprobación durante esta fase.

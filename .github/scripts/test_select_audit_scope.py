@@ -1,4 +1,10 @@
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+
 from select_audit_scope import UNITS, scope_for_dispatch, scope_for_paths, outputs_for_scope
 
 
@@ -11,7 +17,7 @@ class SelectAuditScopeTests(unittest.TestCase):
         selected = scope_for_paths(["supabase/migrations/20261214_example.sql"])
         self.assertEqual(selected, {"security-contracts", "app-quality"})
 
-    def test_knowledge_graph_core_change_does_not_run_application_e2e(self):
+    def test_knowledge_graph_core_change_runs_kge_and_graph_explorer(self):
         selected = scope_for_paths(["tools/knowledge-graph/core/query.mjs"])
         self.assertEqual(selected, {"kge-core", "graph-explorer"})
 
@@ -29,25 +35,32 @@ class SelectAuditScopeTests(unittest.TestCase):
             ".github/workflows/skills-audit.yml",
             ".github/scripts/collect-modular-evidence.py",
             ".github/scripts/write-job-provenance.mjs",
+            ".github/scripts/resolve_resource_plan.py",
+            ".github/scripts/measure_resource.py",
+            ".github/scripts/test_measure_resource.py",
+            ".github/scripts/test_resolve_resource_plan.py",
+            ".github/scripts/test_select_audit_scope.py",
+            ".github/ci/resource-catalog.json",
         ):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), set(UNITS))
 
+    def test_generic_documentation_change_runs_no_domain_unit(self):
+        self.assertEqual(scope_for_paths(["docs/README-notes.md", "plans/proposal.md"]), set())
+        self.assertEqual(scope_for_paths(["README.md"]), set())
+
+    def test_knowledge_graph_documentation_still_runs_graph_units(self):
+        self.assertEqual(scope_for_paths(["docs/knowledge-graph/schema.md"]), {"kge-core", "graph-explorer"})
+
     def test_github_hidden_directory_paths_keep_their_leading_dot(self):
-        self.assertEqual(
-            scope_for_paths([".github/workflows/skills-audit.yml"]),
-            set(UNITS),
-        )
+        self.assertEqual(scope_for_paths([".github/workflows/skills-audit.yml"]), set(UNITS))
 
     def test_unknown_or_empty_change_set_fails_safe_to_full(self):
         self.assertEqual(scope_for_paths([]), set(UNITS))
         self.assertEqual(scope_for_paths(["unknown.binary"]), set(UNITS))
 
     def test_manual_diagnostic_suite_keeps_prerequisites(self):
-        self.assertEqual(
-            scope_for_dispatch("skills-probes"),
-            {"skills-integrity", "app-quality", "skills-probes"},
-        )
+        self.assertEqual(scope_for_dispatch("skills-probes"), {"skills-integrity", "app-quality", "skills-probes"})
         self.assertEqual(scope_for_dispatch("full"), set(UNITS))
 
     def test_manual_unknown_suite_is_rejected(self):
@@ -59,6 +72,23 @@ class SelectAuditScopeTests(unittest.TestCase):
         self.assertEqual(outputs["suite"], "impact")
         self.assertEqual(outputs["run_app_quality"], "true")
         self.assertEqual(outputs["run_skills_probes"], "false")
+
+    def test_cli_writes_exact_selection_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            changed = root / "changed.txt"
+            changed.write_text("docs/only.md\n", encoding="utf-8")
+            output = root / "selection.json"
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("select_audit_scope.py")), "--paths-file", str(changed), "--json-output", str(output)],
+                check=False, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            selection = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(selection["suite"], "impact")
+            self.assertEqual(selection["selected_units"], [])
+            self.assertEqual(selection["changed_paths"], ["docs/only.md"])
+            self.assertTrue(all(value == "false" for key, value in selection["outputs"].items() if key.startswith("run_")))
 
 
 if __name__ == "__main__":
