@@ -137,7 +137,7 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
     workflow_ref:repo+"/"+WORKFLOW_FILE+"@refs/heads/"+branch
    };
    validatePreviousBundle({index,provenance,run:runInfo,artifact,indexBytes});
-   return {index,artifact,producer:producer[0],run,zip_digest:actual};
+   return {index,artifact,producer,run,zip_digest:actual};
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
  }
  return null;

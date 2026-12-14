@@ -103,6 +103,16 @@ class ResourcePlanTests(unittest.TestCase):
         self.assertEqual(gates[0]["gates"][0]["consumer_unit"], "graph-explorer")
         self.assertTrue(gates[0]["gates"][0]["must_not_wait_for_entire_producer_job_when_step_level_handoff_is_possible"])
 
+    def test_app_quality_and_skills_probes_share_app_build_dist_as_parallel_consumers(self):
+        result = plan(["app-quality", "skills-probes"])
+        required = set(result["logical_units"]["required_closure"])
+        self.assertTrue({"app-quality", "app-build", "app-unit-tests", "skills-integrity", "skills-probes"}.issubset(required))
+        self.assertNotIn("candidate-validation", required)
+        app_dist = result["resources"]["producer_assignments"]["tested-application-dist"]
+        self.assertEqual(app_dist["producer_unit"], "app-build")
+        self.assertEqual(app_dist["producer_job"], "app-build")
+        self.assertEqual(app_dist["consumers"], ["app-quality", "skills-probes"])
+
     def test_sql_only_change_selects_database_contracts_not_security_static(self):
         result = plan(["security-contracts", "app-quality"], ["supabase/migrations/example.sql"])
         units = set(result["logical_units"]["selected"])
