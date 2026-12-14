@@ -37,6 +37,7 @@ class SelectAuditScopeTests(unittest.TestCase):
         for path in (
             ".github/scripts/plan-task-skills.mjs",
             ".github/scripts/test-plan-task-skills.mjs",
+            ".github/scripts/skill-text-normalization.mjs",
             ".github/skills/task-routing.json",
         ):
             with self.subTest(path=path):
@@ -67,6 +68,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             scope_for_paths([
                 ".github/scripts/plan-task-skills.mjs",
                 ".github/scripts/test-plan-task-skills.mjs",
+                ".github/scripts/skill-text-normalization.mjs",
                 ".github/skills/task-routing.json",
             ]),
             {"skills-integrity"},
