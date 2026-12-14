@@ -148,16 +148,32 @@ async function capture(page,name,viewport){
   });
 }
 
+async function loadAtViewport(page,viewport,initialHash,firstViewport){
+  await page.setViewportSize({width:viewport.width,height:viewport.height});
+  if(firstViewport){
+    await page.goto(BASE_URL+initialHash,{waitUntil:"domcontentloaded"});
+    return;
+  }
+  await page.evaluate(targetHash=>{
+    const url=new URL(window.location.href);
+    url.hash=targetHash;
+    window.history.replaceState(window.history.state,"",url);
+  },initialHash);
+  await page.reload({waitUntil:"domcontentloaded"});
+}
+
 test.describe("P.P.S complete role-module visual coverage",()=>{
   test.setTimeout(600000);
   test.describe.configure({mode:"parallel"});
 
   test("Guest home and student access at eight required reference viewports",async({browser})=>{
-    for(const viewport of VIEWPORTS){
-      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
-      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
+      const errorsAtStart=errors.length;
+      const requestsAtStart=mock.requests.length;
+      await loadAtViewport(page,viewport,"#inicio",viewportIndex===0);
       const mock=await mockSupabase(page,{});
-      await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".canyon-hero")).toBeVisible({timeout:15000});
       await expect(page.locator(".canyon-pitch h1")).toContainText("Votaciones");
       await expect(page.locator(".canyon-auth-card")).toBeVisible();
@@ -165,10 +181,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.getByLabel("Correo electrónico")).toBeVisible();
       await settle(page);
       await capture(page,"home-guest-student-access",viewport);
-      expect(errors,"guest home browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
-      await page.close();
+      expect(errors.slice(errorsAtStart),"guest home browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
   });
 
 
@@ -181,12 +197,14 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       {id:"team",label:"Administradores",title:"Invitaciones del equipo",heading:"Administradores"},
       {id:"audit",label:"Actividad",title:"Historial de cambios",heading:"Registro de actividad"},
     ];
-    for(const viewport of VIEWPORTS){
-      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
-      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
+      const errorsAtStart=errors.length;
+      const requestsAtStart=mock.requests.length;
+      await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
       const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
-      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -201,10 +219,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         }
         await capture(page,"admin-"+module.id,viewport);
       }
-      expect(errors,"owner module browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
-      await page.close();
+      expect(errors.slice(errorsAtStart),"owner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
   });
 
   test("Admin: every permitted administrative module at eight required reference viewports",async({browser})=>{
@@ -213,12 +231,14 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
       {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
     ];
-    for(const viewport of VIEWPORTS){
-      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
-      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
+      const errorsAtStart=errors.length;
+      const requestsAtStart=mock.requests.length;
+      await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
       const mock=await mockSupabase(page,{role:"admin",userId:ADMIN,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:ADMIN,email:"admin-visual@example.test"});
-      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -236,10 +256,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         }
         await capture(page,"admin-role-"+module.id,viewport);
       }
-      expect(errors,"admin module browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
-      await page.close();
+      expect(errors.slice(errorsAtStart),"admin module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
   });
 
   test("Co-owner: every permitted module at eight required reference viewports",async({browser})=>{
@@ -249,13 +269,15 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
       {id:"team",title:"Invitaciones del equipo",heading:"Administradores"},
     ];
-    for(const viewport of VIEWPORTS){
-      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
-      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
+      const errorsAtStart=errors.length;
+      const requestsAtStart=mock.requests.length;
+      await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
       const mock=await mockSupabase(page,{role:"coowner",userId:COOWNER,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:COOWNER,email:"coowner-visual@example.test"});
       await page.addInitScript((userId)=>localStorage.setItem("pps-coowner-tutorial-v1:"+userId,"dismissed"),COOWNER);
-      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -272,20 +294,22 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         }
         await capture(page,"admin-role-coowner-"+module.id,viewport);
       }
-      expect(errors,"coowner module browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
-      await page.close();
+      expect(errors.slice(errorsAtStart),"coowner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
   });
 
   test("Student: profile, profile editor, voting and published results at eight required reference viewports",async({browser})=>{
-    for(const viewport of VIEWPORTS){
-      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
-      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
+      const errorsAtStart=errors.length;
+      const requestsAtStart=mock.requests.length;
+      await loadAtViewport(page,viewport,"#inicio",viewportIndex===0);
       const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
       await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
 
-      await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".canyon-auth-card")).toBeVisible({timeout:15000});
       await expect(page.getByRole("button",{name:"Editar mi perfil"})).toBeVisible();
       const profileActions=page.locator(".student-profile-actions");
@@ -338,10 +362,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         await capture(page,"student-published-results-"+category.id,viewport);
       }
 
-      expect(errors,"student module browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
-      await page.close();
+      expect(errors.slice(errorsAtStart),"student module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
   });
 
   test("Reduced motion uses instant programmatic scrolling",async({browser})=>{

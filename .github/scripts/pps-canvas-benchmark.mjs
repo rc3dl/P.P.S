@@ -24,15 +24,16 @@ try {
     await page.addInitScript(() => {
       const proto=window.CanvasRenderingContext2D?.prototype;
       const names=["clearRect","fillRect","beginPath","moveTo","lineTo","arc","stroke","fill","createRadialGradient","createLinearGradient","setTransform"];
-      const stats={frames:[],methodCalls:0,methodMs:0,rafIntervals:[],longTasks:[],current:null,lastRaf:0};
+      const stats={frames:[],methodCalls:0,methodMs:0,rafIntervals:[],longTasks:[],canvasRafCallbackMs:[],insideRafCallback:false,currentRafHasCanvas:false,current:null,lastRaf:0};
       window.__ppsCanvasStats={
-        reset(){stats.frames=[];stats.methodCalls=0;stats.methodMs=0;stats.rafIntervals=[];stats.longTasks=[];stats.current=null;},
+        reset(){stats.frames=[];stats.methodCalls=0;stats.methodMs=0;stats.rafIntervals=[];stats.longTasks=[];stats.canvasRafCallbackMs=[];stats.current=null;},
         snapshot(){
           const frames=stats.frames.slice();
           if(stats.current) frames.push({...stats.current,apiMs:stats.current.apiMs});
           const sorted=frames.map(item=>item.apiMs).sort((a,b)=>a-b);
           const quantile=(arr,q)=>arr.length?arr[Math.min(arr.length-1,Math.floor((arr.length-1)*q))]:0;
           const raf=stats.rafIntervals.slice().sort((a,b)=>a-b);
+          const canvasRaf=stats.canvasRafCallbackMs.slice().sort((a,b)=>a-b);
           return {
             canvasDrawCount:frames.length,
             canvasMethods:stats.methodCalls,
@@ -43,11 +44,28 @@ try {
             rafSamples:raf.length,
             rafIntervalP50Ms:Number(quantile(raf,.50).toFixed(2)),
             rafIntervalP95Ms:Number(quantile(raf,.95).toFixed(2)),
+            canvasRafCallbackSamples:canvasRaf.length,
+            canvasRafCallbackP50Ms:Number(quantile(canvasRaf,.50).toFixed(2)),
+            canvasRafCallbackP95Ms:Number(quantile(canvasRaf,.95).toFixed(2)),
+            canvasRafCallbackMaxMs:Number((canvasRaf.at(-1)||0).toFixed(2)),
             longTasks:stats.longTasks.length,
             longestLongTaskMs:Number(Math.max(0,...stats.longTasks).toFixed(2))
           };
         }
       };
+      const nativeRequestAnimationFrame=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=callback=>nativeRequestAnimationFrame(time=>{
+        const started=performance.now();
+        const wasInside=stats.insideRafCallback;
+        stats.insideRafCallback=true;
+        stats.currentRafHasCanvas=false;
+        try{return callback(time);}
+        finally{
+          if(stats.currentRafHasCanvas) stats.canvasRafCallbackMs.push(performance.now()-started);
+          stats.insideRafCallback=wasInside;
+          stats.currentRafHasCanvas=false;
+        }
+      });
       if(proto&&!proto.__ppsCanvasInstrumented){
         Object.defineProperty(proto,"__ppsCanvasInstrumented",{value:true,configurable:false});
         for(const name of names){
@@ -59,6 +77,7 @@ try {
             value:function(...args){
               const tracked=this.canvas?.classList?.contains("hero-canvas");
               if(!tracked) return original.apply(this,args);
+              if(stats.insideRafCallback) stats.currentRafHasCanvas=true;
               if(name==="clearRect"&&stats.current){
                 stats.frames.push(stats.current);
                 stats.current=null;
@@ -99,28 +118,73 @@ try {
     const active=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
     const activeRate=Number((active.canvasDrawCount/(sampleMs/1000)).toFixed(2));
 
-    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-    await page.waitForTimeout(900);
-    await page.evaluate(()=>window.__ppsCanvasStats.reset());
-    await page.waitForTimeout(1500);
-    const offscreen=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
-
-    // The app listens to prefers-reduced-motion changes at runtime. Toggle it on
-    // this page instead of reloading the entire SPA; allow the handler's one static
-    // paint to finish, then measure that animation remains suspended.
+    // Verify reduced motion while the hero remains visible, independently of
+    // IntersectionObserver suspension.
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForTimeout(150);
     await page.evaluate(()=>window.__ppsCanvasStats.reset());
     await page.waitForTimeout(1500);
     const reduced=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
 
+    // Restore the normal preference and prove that visible animation resumes.
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.waitForTimeout(150);
+    await page.evaluate(()=>window.__ppsCanvasStats.reset());
+    await page.waitForTimeout(250);
+    const resumed=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
+
+    // Give the document enough inert height to put the entire hero outside the
+    // viewport. This spacer exists only in the benchmark page, not in the app.
+    const offscreenPreparation=await page.evaluate(()=>{
+      const hero=document.querySelector(".canyon-hero");
+      if(!hero) return {outsideViewport:false,reason:"hero-not-found"};
+      const before=hero.getBoundingClientRect();
+      const targetScroll=window.scrollY+before.bottom+24;
+      const requiredHeight=targetScroll+window.innerHeight+2;
+      const missingHeight=Math.max(1,requiredHeight-document.documentElement.scrollHeight);
+      const spacer=document.createElement("div");
+      spacer.dataset.ppsCanvasBenchmarkSpacer="true";
+      spacer.setAttribute("aria-hidden","true");
+      spacer.style.cssText="height:"+missingHeight+"px;width:1px;visibility:hidden;pointer-events:none;";
+      document.body.appendChild(spacer);
+      window.scrollTo({top:targetScroll,behavior:"instant"});
+      const after=hero.getBoundingClientRect();
+      return {
+        outsideViewport:after.bottom<=0||after.top>=window.innerHeight,
+        heroTop:Number(after.top.toFixed(1)),
+        heroBottom:Number(after.bottom.toFixed(1)),
+        viewportHeight:window.innerHeight,
+        spacerHeight:missingHeight
+      };
+    });
+    await page.waitForTimeout(900);
+    const offscreenProof=await page.evaluate(()=>{
+      const hero=document.querySelector(".canyon-hero");
+      if(!hero) return {outsideViewport:false,reason:"hero-not-found"};
+      const rect=hero.getBoundingClientRect();
+      return {
+        outsideViewport:rect.bottom<=0||rect.top>=window.innerHeight,
+        heroTop:Number(rect.top.toFixed(1)),
+        heroBottom:Number(rect.bottom.toFixed(1)),
+        viewportHeight:window.innerHeight
+      };
+    });
+    await page.evaluate(()=>window.__ppsCanvasStats.reset());
+    await page.waitForTimeout(1500);
+    const offscreen=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
+
     const p95=active.canvasApiP95Ms;
+    const canvasRafP95=active.canvasRafCallbackP95Ms;
     const lifecycleIssues=[];
     if(activeRate<10) lifecycleIssues.push("The visible hero did not sustain the expected canvas draw cadence.");
-    if(offscreen.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued after the hero left the viewport.");
-    if(reduced.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued while reduced motion was enabled.");
+    if(reduced.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued while reduced motion was enabled with the hero visible.");
+    if(resumed.canvasDrawCount<1) lifecycleIssues.push("Canvas drawing did not resume after reduced motion was disabled.");
+    if(!offscreenProof.outsideViewport) lifecycleIssues.push("The benchmark could not move the hero fully outside the viewport; the offscreen lifecycle sample is inconclusive.");
+    else if(offscreen.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued after the hero was proven outside the viewport.");
     if(errors.length) lifecycleIssues.push("Browser page errors occurred during the benchmark.");
-    if(p95>10||active.longestLongTaskMs>50) lifecycleIssues.push("Canvas API time or long-task duration exceeded the review threshold.");
+    if(p95>10) lifecycleIssues.push("Canvas 2D API time exceeded the 10ms p95 review threshold.");
+    if(canvasRafP95>50) lifecycleIssues.push("The hero canvas rAF callback exceeded the 50ms p95 review threshold.");
+    if(active.longestLongTaskMs>50) lifecycleIssues.push("A browser main-thread long task exceeded 50ms; compare the canvas rAF callback metrics before attributing it to the canvas.");
     const assessment=lifecycleIssues.length?"review":"within-observed-budget";
     const result={
       viewport,
@@ -128,15 +192,16 @@ try {
       sample_ms:sampleMs,
       canvas_size:canvasSize,
       active:{...active,drawsPerSecond:activeRate},
-      offscreen:{drawsDuringSample:offscreen.canvasDrawCount,expected:"0 after observer settles"},
-      reduced_motion:{drawsDuringSample:reduced.canvasDrawCount,expected:"0 after static initial paint"},
+      reduced_motion:{drawsWhileHeroVisible:reduced.canvasDrawCount,expected:"0 after the static initial paint"},
+      resumed_motion:{drawsAfterPreferenceRestored:resumed.canvasDrawCount,expected:"greater than zero while hero remains visible"},
+      offscreen:{preparation:offscreenPreparation,proof:offscreenProof,drawsDuringSample:offscreen.canvasDrawCount,expected:"0 only after hero is proven outside viewport"},
       assessment,
       lifecycleIssues,
       pageErrors:errors
     };
     results.push(result);
     await fs.promises.writeFile(path.join(outDir,viewport.name+".json"),JSON.stringify(result,null,2)+"\n");
-    console.log("P.P.S CANVAS "+viewport.name+": "+activeRate+" draws/s; API p95="+p95+"ms; offscreen="+offscreen.canvasDrawCount+"; reduced="+reduced.canvasDrawCount+"; "+assessment);
+    console.log("P.P.S CANVAS "+viewport.name+": "+activeRate+" draws/s; API p95="+p95+"ms; canvas rAF p95="+canvasRafP95+"ms; reduced="+reduced.canvasDrawCount+"; resumed="+resumed.canvasDrawCount+"; offscreen="+offscreen.canvasDrawCount+" (proven="+offscreenProof.outsideViewport+"); "+assessment);
     await page.close();
   }
 } finally {
