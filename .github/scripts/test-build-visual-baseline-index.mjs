@@ -46,7 +46,7 @@ function setup(){
  write(skills,"manifest.json",JSON.stringify({skills:[{id:"emil-design-eng"}]}));
  write(skills,"skills/emil-design-eng/SKILL.md","# skill");
  write(evidence,"units/app-quality/artifacts/job-evidence/resource-telemetry.jsonl",JSON.stringify({resource:"application-build",versions:{node:"v22.23.5",platform:"Linux x64"},runner_arch:"X64",runner_image_os:"ubuntu24"}));
- write(app,"test-results/results.json",JSON.stringify({config:{version:"1.65.2",projects:[{use:{userAgent:"Mozilla/5.0 Chrome/159.0.0.1 Safari/537.36"}}]}}));
+ write(app,"test-results/results.json",JSON.stringify({config:{version:"1.65.2",metadata:{ppsRuntime:{playwright_version:"1.65.2",chromium_version:"159.0.8154.6",chromium_revision:"1255"}},projects:[{use:{browserName:"chromium"}}]}}));
  const registry={
   routes:[route],route_role_matrix:{home:{guest:{access:"allowed"}}},adminModuleAccess:{guest:[]},
   fixtures:[fixture],reference_viewports:[viewport],stress_viewports:[],
@@ -79,8 +79,21 @@ test("builds only scenario-specific visual baselines from verified clean evidenc
   assert.equal(result.entries.length,1);
   assert.equal(result.entries[0].scenario_id,"home.guest.default");
   assert.equal(result.entries[0].identity.branch,"refs/heads/feat/test");
-  assert.equal(result.scenario_decisions.find(x=>x.scenario_id==="student.registration").state,"BLOCKED");
+  assert.equal(result.scenario_decisions.find(x=>x.scenario_id==="student.registration").state,"NOT_RUN");
   assert.equal(result.identity.diagnostic_only,true);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+test("blocks baseline creation if Playwright did not capture actual Chromium version and revision",()=>{
+ const {root,evidence,registry}=setup();
+ try{
+  const resultsPath=path.join(evidence,"units/app-quality/artifacts/job-evidence/test-results/results.json");
+  const results=JSON.parse(fs.readFileSync(resultsPath,"utf8"));
+  delete results.config.metadata.ppsRuntime;
+  fs.writeFileSync(resultsPath,JSON.stringify(results));
+  const report=buildBaselineIndex({evidenceRoot:evidence,registry,repositoryRoot:root});
+  assert.equal(report.entries.length,0);
+  assert.equal(report.summary.blocked,2);
+  assert(report.scenario_decisions.every(item=>item.state==="BLOCKED"&&/Chromium version/.test(item.reason)));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 test("does not seed a clean baseline when required Design Taste evidence is absent",async()=>{

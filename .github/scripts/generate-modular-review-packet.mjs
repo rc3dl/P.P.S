@@ -175,9 +175,13 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  return lines.join("\n")+"\n";
 }
 
-export async function generateModularReviewPacket({outputRoot,repository,sha,runId,runNumber,attempt,event,ref,runUrl}){
+export function resolveReviewEvidenceRoot(requestedEvidenceRoot,outputRoot){
+ return path.resolve(requestedEvidenceRoot||path.join(outputRoot,"evidence"));
+}
+
+export async function generateModularReviewPacket({evidenceRoot:requestedEvidenceRoot,outputRoot,repository,sha,runId,runNumber,attempt,event,ref,runUrl}){
  const collector=path.resolve(".github/scripts/collect-modular-evidence.py");
- const evidenceRoot=path.join(outputRoot,"evidence");
+ const evidenceRoot=resolveReviewEvidenceRoot(requestedEvidenceRoot,outputRoot);
  fs.mkdirSync(outputRoot,{recursive:true});
  const suite=process.env.PPS_SUITE||"full";
  const result=spawnSync(process.env.PYTHON||"python",[

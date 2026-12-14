@@ -1030,7 +1030,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pps-skills-evidence-${{ github.run_number }}${{ github.run_attempt > 1 && format('-attempt-{0}', github.run_attempt) || '' }}
-          path: artifacts/final-review/evidence/
+          path: artifacts/raw-evidence/
           include-hidden-files: true
           retention-days: 30
           compression-level: 6

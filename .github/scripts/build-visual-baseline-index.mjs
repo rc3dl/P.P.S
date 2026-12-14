@@ -110,11 +110,13 @@ function validateRunIdentity(index,appProvenance){
   assert(appProvenance.artifact_role==="job-evidence","App Quality producer artifact role is invalid.");
   assert(["impact","full"].includes(identity.suite),"Audit suite is not explicit.");
 }
-function buildRuntime(results,telemetry){
-  const browserUse=results.config?.projects?.[0]?.use||{};
-  const userAgent=String(browserUse.userAgent||"");
-  const browserMatch=userAgent.match(/(?:Chrome|Chromium)\/([0-9.]+)/);
-  assert(browserMatch,"Chromium version is missing from the Playwright result metadata.");
+export function buildRuntime(results,telemetry){
+  const browserIdentity=results.config?.metadata?.ppsRuntime||null;
+  assert(browserIdentity&&typeof browserIdentity==="object","Playwright did not record the actual Chromium runtime identity.");
+  const browserVersion=String(browserIdentity.chromium_version||"").trim();
+  const browserRevision=String(browserIdentity.chromium_revision||"").trim();
+  const recordedPlaywrightVersion=String(browserIdentity.playwright_version||"").trim();
+  assert(browserVersion&&browserRevision&&recordedPlaywrightVersion,"Chromium version, Playwright version, or pinned Chromium revision is missing from Playwright runtime metadata.");
   const appEvent=telemetry.find(item=>item.resource==="application-build"&&item.versions?.node)||telemetry.find(item=>item.logical_consumer==="app-quality"&&item.versions?.node);
   assert(appEvent,"App Quality runtime telemetry is missing.");
   const nodeVersion=String(appEvent.versions.node||"").trim();
@@ -123,12 +125,11 @@ function buildRuntime(results,telemetry){
   const os=String(appEvent.runner_image_os||appEvent.runner_os||"");
   assert(nodeVersion&&platform&&arch&&os,"App Quality runtime identity is incomplete.");
   const playwrightVersion=String(results.config?.version||"");
-  assert(playwrightVersion,"Playwright version is missing from results.json.");
-  const browserVersion=browserMatch[1];
+  assert(playwrightVersion&&playwrightVersion===recordedPlaywrightVersion,"Recorded Playwright version does not match test-results.json.");
   return {
     os:os+"; "+platform,architecture:arch,node_version:nodeVersion,
     playwright_version:playwrightVersion,browser_name:"chromium",
-    browser_version:browserVersion,browser_revision:"chromium-build-"+browserVersion
+    browser_version:browserVersion,browser_revision:browserRevision
   };
 }
 function normalizedScreenshotRoot(file){
@@ -179,7 +180,10 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
   assert(skillJob?.conclusion==="success"&&skillJob.evidence_validation?.status==="verified"&&skillJob.role_artifact_validation?.status==="verified","Pinned Skill bundle must be verified.");
   const results=readJson(path.join(appRoot,"test-results","results.json"));
   const telemetry=fs.readFileSync(path.join(appRoot,"resource-telemetry.jsonl"),"utf8").split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
-  const runtime=buildRuntime(results,telemetry);
+  let runtime=null;
+  let runtimeBlocker=null;
+  try{runtime=buildRuntime(results,telemetry);}
+  catch(error){runtimeBlocker=error.message;}
   const distInventory=(distProvenance.files||[]).filter(file=>file.path.startsWith("dist/")).map(file=>{
     const rel=safeRelative(file.path.slice("dist/".length),"Dist file");
     const absolute=path.join(distRoot,"dist",rel);
@@ -211,6 +215,40 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
       content_sha256:distContentSha,expires_at:distExpiry,producer
     }
   };
+  const sourceIdentity={
+    repository:identity.repository,branch,source_sha256:sourceSha,run_id:identity.run_id,
+    run_number:identity.run_number,run_attempt:identity.latest_run_attempt,
+    workflow_file:identity.workflow_file,workflow_ref:workflow,
+    workflow_sha:identity.workflow_sha,workflow_blob_sha:identity.workflow_blob_sha,
+    suite:identity.suite,diagnostic_only:identity.diagnostic_only,
+    complete_audit:identity.suite==="full"&&identity.diagnostic_only===false
+  };
+  const sourceEvidence={
+    audit_index_sha256:fileDigest(sourceIndexPath),visual_coverage_sha256:fileDigest(coveragePath),
+    app_quality_provenance_sha256:fileDigest(appProvenancePath),
+    tested_dist_provenance_sha256:fileDigest(distProvenancePath),
+    visual_review_sha256:fileDigest(visualReviewPath),
+    skill_manifest_sha256:fileDigest(path.join(bundleRoot,"manifest.json")),
+    app_quality_artifact:{id:evidenceArtifact.id,name:evidenceArtifact.name,digest:evidenceArtifact.digest,expires_at:evidenceExpiry},
+    tested_dist_artifact:{id:distArtifact.id,name:distArtifact.name,digest:distArtifact.digest,content_sha256:distContentSha,expires_at:distExpiry},
+    skills_probe_artifact:probeJob.evidence_artifact||null
+  };
+  if(runtimeBlocker){
+    const all=[...registry.visual_scenarios,...registry.state_coverage];
+    for(const scenario of all){
+      summary.evidence_scenarios++;summary.blocked++;
+      decisions.push({scenario_id:scenario.id,state:"BLOCKED",reason:"Actual browser/runtime fingerprint unavailable: "+runtimeBlocker});
+    }
+    return {
+      schema:1,generated_at:generatedAt,identity:sourceIdentity,summary,entries,
+      scenario_decisions:decisions,source_evidence:sourceEvidence,
+      notes:[
+        "No baseline was created because Playwright did not record the actual Chromium version and pinned browser revision.",
+        "This is a fail-closed verification blocker, not evidence that browser tests failed.",
+        "The exact App Quality and tested-dist artifact provenance was verified and retained."
+      ]
+    };
+  }
   const routes=new Map(registry.routes.map(route=>[route.id,route]));
   const fixtures=new Map(registry.fixtures.map(fixture=>[fixture.id,fixture]));
   const viewports=new Map([...registry.reference_viewports,...registry.stress_viewports].map(viewport=>[viewport.id,viewport]));
@@ -324,25 +362,9 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
   }
   return {
     schema:1,generated_at:generatedAt,
-    identity:{
-      repository:identity.repository,branch,source_sha256:sourceSha,run_id:identity.run_id,
-      run_number:identity.run_number,run_attempt:identity.latest_run_attempt,
-      workflow_file:identity.workflow_file,workflow_ref:workflow,
-      workflow_sha:identity.workflow_sha,workflow_blob_sha:identity.workflow_blob_sha,
-      suite:identity.suite,diagnostic_only:identity.diagnostic_only,
-      complete_audit:identity.suite==="full"&&identity.diagnostic_only===false
-    },
+    identity:sourceIdentity,
     summary,entries,scenario_decisions:decisions,
-    source_evidence:{
-      audit_index_sha256:fileDigest(sourceIndexPath),visual_coverage_sha256:fileDigest(coveragePath),
-      app_quality_provenance_sha256:fileDigest(appProvenancePath),
-      tested_dist_provenance_sha256:fileDigest(distProvenancePath),
-      visual_review_sha256:fileDigest(visualReviewPath),
-      skill_manifest_sha256:fileDigest(path.join(bundleRoot,"manifest.json")),
-      app_quality_artifact:{id:evidenceArtifact.id,name:evidenceArtifact.name,digest:evidenceArtifact.digest,expires_at:evidenceExpiry},
-      tested_dist_artifact:{id:distArtifact.id,name:distArtifact.name,digest:distArtifact.digest,content_sha256:distContentSha,expires_at:distExpiry},
-      skills_probe_artifact:probeJob.evidence_artifact||null
-    },
+    source_evidence:sourceEvidence,
     notes:[
       "Per-scenario records are objective test evidence, not approved design preferences.",
       "The current audit suite and diagnostic_only flag remain attached; an impact run is not a full audit.",
