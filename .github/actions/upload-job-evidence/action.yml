@@ -45,5 +45,6 @@ runs:
         path: artifacts/job-evidence/${{ inputs.job-name }}/
         include-hidden-files: true
         retention-days: 30
-        compression-level: 6
+        # Most evidence is already compressed (PNG, WebM, traces); avoid spending runner CPU recompressing it.
+        compression-level: 1
         if-no-files-found: error
