@@ -7,6 +7,7 @@ const COLORS={structural:"#2852A3",functional:"#6B4CC5",operational:"#147D73",ev
 const IMPACT_RELATIONS=new Set(["depends_on","imports","calls","uses","requires","implements","validates","executes","produces","consumes"]);
 const PAGE_SIZE=80,CANVAS_LIMIT=420,EDGE_LIMIT=650;
 const label=value=>String(value??"—");
+const hashEdge=value=>{let result=2166136261;for(let i=0;i<String(value).length;i++){result^=String(value).charCodeAt(i);result=Math.imul(result,16777619);}return result>>>0;};
 
 function indexGraph(raw) {
   const nodes=[],nodeById=new Map(),duplicateNodeIds=new Set();
@@ -115,16 +116,56 @@ function App() {
   const rendered=firstCanvasNodes.some(node=>node.id===selected)||!active?firstCanvasNodes:[...firstCanvasNodes.slice(0,CANVAS_LIMIT-1),active];
   const renderedIds=useMemo(()=>new Set(rendered.map(node=>node.id)),[rendered]);
   const renderedEdges=useMemo(()=>edges.filter(edge=>renderedIds.has(edge.from)&&renderedIds.has(edge.to)).slice(0,EDGE_LIMIT),[edges,renderedIds]);
+  const canvasHeight=Math.max(760,Math.ceil(Math.sqrt(rendered.length||1))*48+180);
   const positions=useMemo(()=>{
-    const map=new Map(),groups=new Map();
-    for(const node of rendered){const key=node.dimension||"structural";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(node);}
-    DIMENSIONS.forEach((dimensionName,column)=>{
-      const group=(groups.get(dimensionName)||[]).slice().sort((a,b)=>String(a.type).localeCompare(String(b.type))||String(a.name).localeCompare(String(b.name))||a.id.localeCompare(b.id));
-      group.forEach((node,row)=>map.set(node.id,{x:150+column*310+(row%2)*16,y:90+Math.floor(row/2)*92}));
+    const count=rendered.length,map=new Map();
+    if(!count)return map;
+    const width=1320,height=canvasHeight;
+    const anchors={
+      structural:{x:width*.27,y:height*.28},
+      functional:{x:width*.73,y:height*.28},
+      operational:{x:width*.27,y:height*.72},
+      evidence:{x:width*.73,y:height*.72}
+    };
+    const hash=value=>{let result=2166136261;for(let i=0;i<String(value).length;i++){result^=String(value).charCodeAt(i);result=Math.imul(result,16777619);}return result>>>0;};
+    const points=rendered.map((node,index)=>{
+      const anchor=anchors[node.dimension]||anchors.structural;
+      const seed=hash(node.id),angle=(seed%100000)/100000*Math.PI*2+index*2.399963;
+      const radius=24+Math.sqrt(index%Math.max(1,Math.ceil(count/4)))*19;
+      return {node,x:anchor.x+Math.cos(angle)*radius,y:anchor.y+Math.sin(angle)*radius,anchor};
     });
+    const indexById=new Map(points.map((point,index)=>[point.node.id,index]));
+    const links=renderedEdges.map(edge=>({from:indexById.get(edge.from),to:indexById.get(edge.to)})).filter(link=>link.from!==undefined&&link.to!==undefined&&link.from!==link.to);
+    const iterations=count>300?58:76;
+    for(let step=0;step<iterations;step++){
+      const fx=new Float64Array(count),fy=new Float64Array(count),cooling=1-step/iterations;
+      for(let i=0;i<count;i++){
+        const a=points[i];
+        for(let j=i+1;j<count;j++){
+          const b=points[j],dx=a.x-b.x,dy=a.y-b.y;
+          const distance=Math.max(1,Math.hypot(dx,dy)),minimum=76;
+          const force=(distance<minimum?1550:680)/(distance*distance);
+          const vx=dx/distance*force,vy=dy/distance*force;
+          fx[i]+=vx;fy[i]+=vy;fx[j]-=vx;fy[j]-=vy;
+        }
+        const dx=a.anchor.x-a.x,dy=a.anchor.y-a.y;
+        fx[i]+=dx*.012;fy[i]+=dy*.012;
+      }
+      for(const link of links){
+        const a=points[link.from],b=points[link.to],dx=b.x-a.x,dy=b.y-a.y;
+        const distance=Math.max(1,Math.hypot(dx,dy)),force=(distance-112)*.008;
+        const vx=dx/distance*force,vy=dy/distance*force;
+        fx[link.from]+=vx;fy[link.from]+=vy;fx[link.to]-=vx;fy[link.to]-=vy;
+      }
+      for(let i=0;i<count;i++){
+        const point=points[i];
+        point.x=Math.max(48,Math.min(width-48,point.x+Math.max(-8,Math.min(8,fx[i]*cooling))));
+        point.y=Math.max(48,Math.min(height-48,point.y+Math.max(-8,Math.min(8,fy[i]*cooling))));
+      }
+    }
+    for(const point of points)map.set(point.node.id,{x:point.x,y:point.y});
     return map;
-  },[rendered]);
-  const canvasHeight=Math.max(680,...DIMENSIONS.map(d=>Math.ceil(rendered.filter(node=>node.dimension===d).length/2)*92+180));
+  },[rendered,renderedEdges,canvasHeight]);
   const countByDimension=Object.fromEntries(DIMENSIONS.map(d=>[d,nodes.filter(node=>node.dimension===d).length]));
   const incoming=index.incoming.get(selected)||[],outgoing=index.outgoing.get(selected)||[];
   const validatingTests=incoming.filter(edge=>edge.type==="validates"&&edge.state==="verified").map(edge=>index.nodeById.get(edge.from)).filter(Boolean);
@@ -256,16 +297,23 @@ function App() {
           <svg viewBox={"0 0 1320 "+canvasHeight} role="group" aria-label="Grafo dirigido del proyecto. Usa las flechas para recorrer los nodos visibles.">
             <defs><marker id="edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9BAEC8"/></marker></defs>
             <g transform={"translate("+pan.x+" "+pan.y+") scale("+zoom+")"}>
-              {renderedEdges.map(edge=>{
+              {renderedEdges.map((edge,index)=>{
                 const from=positions.get(edge.from),to=positions.get(edge.to);if(!from||!to)return null;
                 const highlighted=pathResult?.includes(edge.from)&&pathResult?.includes(edge.to);
-                return <line key={edge.id} x1={from.x} y1={from.y} x2={to.x} y2={to.y} markerEnd={edge.direction==="directed"?"url(#edge-arrow)":undefined} className={highlighted?"edge highlighted":"edge"} aria-hidden="true"/>;
+                const related=edge.from===selected||edge.to===selected;
+                const dx=to.x-from.x,dy=to.y-from.y,distance=Math.max(1,Math.hypot(dx,dy));
+                const bend=((hashEdge(edge.id)%5)-2)*Math.min(15,distance*.035);
+                const cx=(from.x+to.x)/2-(dy/distance)*bend,cy=(from.y+to.y)/2+(dx/distance)*bend;
+                return <path key={edge.id} d={"M "+from.x+" "+from.y+" Q "+cx+" "+cy+" "+to.x+" "+to.y} markerEnd={edge.direction==="directed"?"url(#edge-arrow)":undefined} className={highlighted?"edge highlighted":related?"edge related":"edge"} aria-hidden="true"/>;
               })}
               {rendered.map(node=>{
                 const point=positions.get(node.id);
-                return <g key={node.id} role="button" tabIndex={node.id===focusableCanvasId?0:-1} aria-label={node.name+" · "+node.type} aria-pressed={selected===node.id} className={selected===node.id?"graph-node active":"graph-node"} transform={"translate("+point.x+" "+point.y+")"} onClick={()=>pick(node.id)} onKeyDown={event=>handleGraphNodeKey(event,node.id)}>
-                  <circle r={selected===node.id?13:9} fill={COLORS[node.dimension]||"#667085"}/>
-                  <text x="18" y="4">{String(node.name||node.id).length>30?String(node.name||node.id).slice(0,28)+"…":node.name||node.id}</text>
+                if(!point)return null;
+                const related=node.id===selected||(index.incoming.get(selected)||[]).some(edge=>edge.from===node.id)||(index.outgoing.get(selected)||[]).some(edge=>edge.to===node.id);
+                const showLabel=node.id===selected||related||zoom>=1.25;
+                return <g key={node.id} role="button" tabIndex={node.id===focusableCanvasId?0:-1} aria-label={node.name+" · "+node.type} aria-pressed={selected===node.id} className={selected===node.id?"graph-node active":related?"graph-node related":"graph-node"} transform={"translate("+point.x+" "+point.y+")"} onClick={()=>pick(node.id)} onKeyDown={event=>handleGraphNodeKey(event,node.id)}>
+                  <circle r={selected===node.id?12:related?8:6} fill={COLORS[node.dimension]||"#667085"}/>
+                  {showLabel&&<text x="13" y="4">{String(node.name||node.id).length>30?String(node.name||node.id).slice(0,28)+"…":node.name||node.id}</text>}
                 </g>;
               })}
             </g>
