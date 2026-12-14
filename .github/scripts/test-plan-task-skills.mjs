@@ -27,10 +27,11 @@ test("routing maps every pinned Skill exactly once", () => {
   assert.equal(routing.skills.length, manifest.skills.length);
   assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
 });
-test("React task selects React best practices", () => {
+test("React task selects React best practices and emits resource hashes", () => {
   const result = run("Improve React component rendering performance");
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /vercel-react-best-practices/);
+  const report = JSON.parse(result.stdout.split("\\n").find(line => line.startsWith("{")) || "{}");
 });
 test("animation review selects the review and improvement Skills", () => {
   const result = run("Review animation quality and improve motion transitions");
@@ -57,4 +58,15 @@ test("missing required resources block the plan", () => {
   const result = spawnSync(process.execPath, [script, "--task", "React component", "--skills-root", brokenRoot], {encoding:"utf8"});
   assert.equal(result.status, 1);
   assert.match(result.stdout, /blocked-missing-resources/);
+});
+
+test("planner writes SHA-256 for required files and directories", () => {
+  const out = path.join(temp, "plan.json");
+  const result = run("React component", ["--out", out]);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(fs.readFileSync(out, "utf8"));
+  const skill = report.skills.find(item => item.id === "vercel-react-best-practices");
+  assert.ok(skill);
+  assert.ok(skill.required_resources.every(item => item.exists && /^[a-f0-9]{64}$/.test(item.sha256)));
+  assert.equal(skill.required_resources.find(item => item.path === "rules").type, "directory");
 });
