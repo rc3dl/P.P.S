@@ -505,7 +505,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
     if (requestId !== refreshRequestId.current) return;
     setVoteSummary(voteSummaryNext);
-    setReviewRefreshKey((key) => key + 1);
+    if (silent) setReviewRefreshKey((key) => key + 1);
     if (reviewPage > 0 && reviewPage * 100 >= reviewTotalNext) {
       setReviewPage(Math.max(0, Math.ceil(reviewTotalNext / 100) - 1));
     }
