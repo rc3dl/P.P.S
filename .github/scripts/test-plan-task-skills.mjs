@@ -42,14 +42,14 @@ test("animation review selects the review and improvement Skills", () => {
 test("explicit full audit selects all fourteen Skills", () => {
   const result = run("Complete engineering audit", ["--all"]);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Selected:\\*\\* 14\\/14/);
-  assert.match(result.stdout, /Force all:\\*\\* true/);
+  assert.match(result.stdout, /Selected:\*\* 14\/14/);
+  assert.match(result.stdout, /Force all:\*\* true/);
 });
 test("unmatched tasks fail open to the complete Skill set", () => {
   const result = run("Investigate an unusual repository maintenance request");
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Selected:\\*\\* 14\\/14/);
-  assert.match(result.stdout, /Fallback to all:\\*\\* true/);
+  assert.match(result.stdout, /Selected:\*\* 14\/14/);
+  assert.match(result.stdout, /Fallback to all:\*\* true/);
 });
 test("missing required resources block the plan", () => {
   const brokenRoot = path.join(temp, "broken");
@@ -68,4 +68,14 @@ test("planner writes SHA-256 for required files and directories", () => {
   assert.ok(skill);
   assert.ok(skill.required_resources.every(item => item.exists && /^[a-f0-9]{64}$/.test(item.sha256)));
   assert.equal(skill.required_resources.find(item => item.path === "rules").type, "directory");
+});
+
+test("short UI trigger matches a token, not the middle of build", () => {
+  const result = run("Build a release bundle");
+  assert.equal(result.status, 0, result.stderr);
+  const out = path.join(temp, "build-plan.json");
+  const planned = run("Build a release bundle", ["--out", out]);
+  assert.equal(planned.status, 0, planned.stderr);
+  const report = JSON.parse(fs.readFileSync(out, "utf8"));
+  assert.equal(report.skills.some(item => item.id === "frontend-design"), false);
 });
