@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { normalizeSkillText } from "./skill-text-normalization.mjs";
 
 const root = process.cwd();
 const script = path.join(root, ".github/scripts/plan-task-skills.mjs");
@@ -28,7 +29,7 @@ test("routing maps every pinned Skill exactly once", () => {
   assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
   assert.ok(routing.skills.every(skill => Array.isArray(skill.triggers) && skill.triggers.length > 0));
   for (const skill of routing.skills) {
-    const normalized = skill.triggers.map(trigger => trigger.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim());
+    const normalized = skill.triggers.map(normalizeSkillText);
     assert.equal(new Set(normalized).size, normalized.length, `Duplicate normalized triggers in ${skill.id}`);
   }
 });
@@ -91,4 +92,22 @@ test("Spanish accents normalize to the same Skill route", () => {
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(fs.readFileSync(out, "utf8"));
   assert.ok(report.skills.some(item => item.id === "animate"));
+});
+
+test("planner and routing tests share NFC/NFD Unicode normalization", () => {
+  assert.equal(normalizeSkillText("diseño"), normalizeSkillText("disen\u0303o"));
+  assert.equal(normalizeSkillText("a\u1AB0"), "a");
+
+  const nfcPath = path.join(temp, "unicode-nfc-plan.json");
+  const nfdPath = path.join(temp, "unicode-nfd-plan.json");
+  const nfc = run("Mejorar el diseño visual de la interfaz", ["--out", nfcPath]);
+  const nfd = run("Mejorar el disen\u0303o visual de la interfaz", ["--out", nfdPath]);
+  assert.equal(nfc.status, 0, nfc.stderr);
+  assert.equal(nfd.status, 0, nfd.stderr);
+
+  const nfcReport = JSON.parse(fs.readFileSync(nfcPath, "utf8"));
+  const nfdReport = JSON.parse(fs.readFileSync(nfdPath, "utf8"));
+  const nfcIds = nfcReport.skills.map(skill => skill.id).sort();
+  const nfdIds = nfdReport.skills.map(skill => skill.id).sort();
+  assert.deepEqual(nfcIds, nfdIds);
 });
