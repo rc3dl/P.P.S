@@ -29,7 +29,7 @@ const producer={repository:"rc3dl/P.P.S",sha256:sourceSha,run_id:754,run_number:
 const provenance={...producer,branch:"feat/full-skill-utilization",workflow:"P.P.S Skills and Quality Audit"};
 const artifacts={
   app_quality:{id:9001,name:"pps-evidence-app-quality-754-attempt-1",digest:"sha256:"+hash("5"),expires_at:"2027-03-14T17:00:00Z",producer},
-  tested_dist:{id:9002,name:"pps-app-dist-754-attempt-1",digest:"sha256:"+distSha,expires_at:"2027-03-14T17:00:00Z",producer}
+  tested_dist:{id:9002,name:"pps-app-dist-754-attempt-1",digest:"sha256:"+hash("7"),content_sha256:"sha256:"+distSha,expires_at:"2027-03-14T17:00:00Z",producer}
 };
 const create=overrides=>createBaselineEntry({scenario:{...scenario,...overrides},validity,provenance,artifacts,recordedAt:"2026-12-14T17:00:00Z"});
 const availability={app_quality:true,tested_dist:true};
@@ -61,6 +61,15 @@ test("rejects open findings and mismatched evidence producers",()=>{
 test("reuses baseline only when all fingerprints and artifacts match",()=>{
  const entry=create();
  assert.deepEqual(evaluateBaselineReuse(entry,{scenario,validity},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:availability}),{state:"REUSED_VALID",reusable:true,reason:"all-validity-inputs-and-artifacts-match"});
+});
+test("keeps the GitHub archive digest distinct from the tested dist content fingerprint",()=>{
+ const entry=create();
+ assert.notEqual(entry.evidence.tested_dist_artifact.digest,entry.validity.dist_sha256);
+ assert.equal(entry.evidence.tested_dist_artifact.content_sha256,entry.validity.dist_sha256);
+});
+test("rejects a tested dist whose content inventory does not match the baseline fingerprint",()=>{
+ const wrong={...artifacts,tested_dist:{...artifacts.tested_dist,content_sha256:hash("8")}};
+ assert.throws(()=>createBaselineEntry({scenario,validity,provenance,artifacts:wrong}),/content digest must match/);
 });
 test("source dependency change invalidates the tested unit",()=>{
  const entry=create();

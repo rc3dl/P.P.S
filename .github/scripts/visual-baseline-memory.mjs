@@ -103,7 +103,9 @@ function artifactIdentity(value,label,expectedProducer){
   assert(Number.isFinite(expires),label+" artifact expiration timestamp is required.");
   const producer=producerIdentity(value.producer,label);
   assert(canonical(producer)===canonical(expectedProducer),label+" producer does not match the source run/job.");
-  return {id:Number(value.id),name:value.name,digest:"sha256:"+digest(value.digest,label+" digest"),expires_at:new Date(expires).toISOString(),producer};
+  const normalized={id:Number(value.id),name:value.name,digest:"sha256:"+digest(value.digest,label+" artifact archive digest"),expires_at:new Date(expires).toISOString(),producer};
+  if(value.content_sha256!==undefined&&value.content_sha256!==null)normalized.content_sha256=digest(value.content_sha256,label+" content digest");
+  return normalized;
 }
 function scenarioEvidence(scenario){
   assert(scenario.status==="PASSED_CLEAN","Only PASSED_CLEAN scenarios can become baselines.");
@@ -138,7 +140,8 @@ export function createBaselineEntry({scenario,validity,provenance,artifacts,open
   assert(typeof provenance.workflow==="string"&&provenance.workflow,"Workflow identity is required.");
   const appEvidence=artifactIdentity(artifacts?.app_quality,"App Quality evidence",source);
   const testedDist=artifactIdentity(artifacts?.tested_dist,"Tested dist",source);
-  assert(digest(validity.dist_sha256,"Tested dist validity")===digest(testedDist.digest,"Tested dist artifact"),"Fingerprint dist digest must match the exact tested dist artifact.");
+  assert(testedDist.content_sha256,"Tested dist content SHA-256 is required separately from the GitHub artifact archive digest.");
+  assert(digest(validity.dist_sha256,"Tested dist content fingerprint")===testedDist.content_sha256,"Fingerprint dist content digest must match the tested dist file inventory; GitHub's ZIP archive digest is tracked separately.");
   const timestamp=Date.parse(recordedAt);
   assert(Number.isFinite(timestamp),"Baseline timestamp is invalid.");
   return {
@@ -159,7 +162,8 @@ export function validateBaselineEntry(entry){
   const source=producerIdentity({repository:entry.identity.repository,sha256:entry.identity.source_sha256,run_id:entry.identity.run_id,run_number:entry.identity.run_number,run_attempt:entry.identity.run_attempt,job_name:entry.identity.producer_job_name,job_id:entry.identity.producer_job_id},"Baseline");
   artifactIdentity(entry.evidence.app_quality_artifact,"App Quality evidence",source);
   const dist=artifactIdentity(entry.evidence.tested_dist_artifact,"Tested dist",source);
-  assert(built.validity.dist_sha256===digest(dist.digest,"Tested dist artifact"),"Stored validity dist digest does not match its tested artifact.");
+  assert(dist.content_sha256,"Stored tested dist content digest is missing.");
+  assert(built.validity.dist_sha256===dist.content_sha256,"Stored validity dist content digest does not match its tested file inventory.");
   const reconstructed={
     status:"PASSED_CLEAN",execution:{status:"PASSED_CLEAN",attempts:[{status:"passed"}],retry_count:0},
     evidence_kind:entry.evidence.kind,viewport_evidence:{status:"complete",expected_count:entry.evidence.screenshots.length,actual_count:entry.evidence.screenshots.length,files:entry.evidence.screenshots}
