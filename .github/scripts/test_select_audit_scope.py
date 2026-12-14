@@ -186,14 +186,15 @@ class SelectAuditScopeTests(unittest.TestCase):
         self.assertEqual(outputs["run_skills_probes"], "false")
 
 
-    def test_layout_shift_audit_selects_skills_integrity_and_skills_probes(self):
+    def test_layout_shift_audit_selects_skills_integrity_and_all_probe_prerequisites(self):
+        expected = {"skills-integrity", "app-quality", "skills-probes"}
         for path in (
             ".github/scripts/pps-layout-shift-audit.mjs",
             ".github/scripts/pps-layout-shift-metrics.mjs",
             ".github/scripts/test-pps-layout-shift-audit.mjs",
         ):
             with self.subTest(path=path):
-                self.assertEqual(scope_for_paths([path]), {"skills-integrity", "skills-probes"})
+                self.assertEqual(scope_for_paths([path]), expected)
 
     def test_visual_registry_and_pipeline_changes_are_labelled_full(self):
         for path in (
