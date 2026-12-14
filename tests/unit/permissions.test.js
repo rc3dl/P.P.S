@@ -19,6 +19,10 @@ test("staff permission catalog is complete, unique and grouped", () => {
     group.permissions.some((permission) => permission.key === "participants:update:any")));
   assert.ok(STAFF_PERMISSION_GROUPS.some((group) => group.id === "voting" &&
     group.permissions.some((permission) => permission.key === "voting:review")));
+  assert.ok(STAFF_PERMISSION_GROUPS.some((group) => group.id === "voting" &&
+    group.permissions.some((permission) => permission.key === "voting:export")));
+  assert.ok(STAFF_PERMISSION_GROUPS.some((group) => group.id === "audit" &&
+    group.permissions.some((permission) => permission.key === "audit:export")));
   assert.ok(STAFF_PERMISSION_GROUPS.some((group) => group.id === "team" &&
     group.permissions.some((permission) => permission.key === "roles:manage")));
 });
