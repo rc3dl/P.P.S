@@ -694,6 +694,7 @@ function App() {
             configured={isSupabaseConfigured}
             authUser={authUser}
             authRole={authRole}
+            authPermissions={authPermissions}
             authReady={authReady}
           />
         )}
