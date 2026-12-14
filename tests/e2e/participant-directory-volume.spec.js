@@ -6,19 +6,19 @@ const OWNER_ID = "00000000-0000-4000-8000-000000000901";
 const GROUPS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Ñ","O","P","Q","R","S","T","U","V","W","X","Y"];
 const idFor = index => "00000000-0000-4000-8000-" + String(100000000000 + index).slice(-12);
 
-function syntheticParticipants(count = 520) {
+function syntheticParticipants(count = 1284) {
   return Array.from({ length: count }, (_, index) => {
     const group = index === count - 1 ? "Ñ" : GROUPS[index % GROUPS.length];
     const active = index % 7 !== 0;
     const lastName = index === count - 1 ? "García" : "Apellido" + String(index).padStart(3, "0");
-    const firstName = index === count - 1 ? "María" : "Estudiante" + String(count - index).padStart(3, "0");
+    const firstName = index === count - 1 ? "María" : index === 0 ? "María Fernanda de los Ángeles del Carmen" : "Estudiante" + String(count - index).padStart(3, "0");
     return {
       id: idFor(index + 1),
       email: index === count - 1 ? "maria.garcia@example.test" : "estudiante" + String(index).padStart(3, "0") + "@example.test",
       first_name: firstName,
-      second_name: index === count - 1 ? "Elena" : "Prueba",
-      last_name: lastName,
-      second_last_name: "Fixture",
+      second_name: index === count - 1 ? "Elena" : index === 0 ? "Alejandra" : "Prueba",
+      last_name: index === 0 ? "Rodríguez Hernández de la Cruz" : lastName,
+      second_last_name: index === 0 ? "González de los Santos" : "Fixture",
       academic_year: "12°",
       group_name: group,
       user_id: null,
@@ -28,8 +28,8 @@ function syntheticParticipants(count = 520) {
   });
 }
 
-test("Owner gestiona 520 participantes con paginación real de RPC, filtros combinados y exportación completa", async ({ page }, testInfo) => {
-  const participants = syntheticParticipants(520);
+test("Owner gestiona 1284 participantes con paginación real de RPC, filtros combinados y exportación completa", async ({ page }, testInfo) => {
+  const participants = syntheticParticipants(1284);
   const mock = await mockSupabase(page, {
     role: "owner",
     userId: OWNER_ID,
@@ -55,15 +55,15 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   const nav = page.getByRole("navigation", { name: "Navegación administrativa" });
   await nav.getByRole("button", { name: "Participantes" }).click();
   await expect(page.getByRole("heading", { name: "Participantes", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Participantes registrados.*520/ })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole("heading", { name: /Participantes registrados.*1284/ })).toBeVisible({ timeout: 10000 });
   const tableRows = page.locator(".pps-participants-table tbody tr");
   await expect(tableRows).toHaveCount(50);
-  await expect(page.getByText("Página 1 de 11")).toBeVisible();
+  await expect(page.getByText("Página 1 de 26")).toBeVisible();
   await expect(tableRows.first().locator(".pps-group-chip")).toHaveText("A");
   await expect(tableRows.nth(19).locator(".pps-group-chip")).toHaveText("A");
   await expect(tableRows.nth(20).locator(".pps-group-chip")).toHaveText("B");
-  await expect(tableRows.first().locator(".pps-person-cell strong")).toHaveText("Estudiante026 Prueba Apellido494 Fixture");
-  await page.screenshot({ path: testInfo.outputPath("participants-520-desktop-1440.png"), fullPage: true, animations: "disabled" });
+  await expect(tableRows.first().locator(".pps-person-cell strong")).toHaveText("Estudiante010 Prueba Apellido1274 Fixture");
+  await page.screenshot({ path: testInfo.outputPath("participants-1284-desktop-1440.png"), fullPage: true, animations: "disabled" });
 
   const groupHeader = page.locator(".pps-participants-table thead th").nth(2);
   await expect(groupHeader).toHaveAttribute("aria-sort", "ascending");
@@ -75,7 +75,7 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await expect(tableRows).toHaveCount(50);
 
   await page.getByRole("button", { name: "Siguiente" }).click();
-  await expect(page.getByText("Página 2 de 11")).toBeVisible();
+  await expect(page.getByText("Página 2 de 26")).toBeVisible();
   await expect(tableRows).toHaveCount(50);
 
   await page.getByLabel("Buscar participantes").fill("Garcia");
@@ -92,7 +92,7 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   await page.getByLabel("Buscar participantes").fill("");
   await page.getByLabel("Filtrar participantes por grupo").selectOption("all");
   await page.getByLabel("Filtrar participantes por estado").selectOption("all");
-  await expect(page.getByRole("heading", { name: /Participantes registrados.*520/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Participantes registrados.*1284/ })).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exportar CSV para Excel" }).click();
@@ -101,21 +101,31 @@ test("Owner gestiona 520 participantes con paginación real de RPC, filtros comb
   const downloadedPath = await download.path();
   expect(downloadedPath).toBeTruthy();
   const csv = await readFile(downloadedPath, "utf8");
-  expect(csv.split(/\r?\n/).filter(Boolean)).toHaveLength(521);
+  expect(csv.split(/\r?\n/).filter(Boolean)).toHaveLength(1285);
 
   const exportCalls = mock.rpcCalls.filter(call => call.name === "admin_list_participants" && call.body.p_search == null);
   expect(exportCalls.some(call => call.body.p_page_size === 100)).toBe(true);
-  expect(new Set(exportCalls.map(call => call.body.p_page)).size).toBeGreaterThanOrEqual(6);
+  expect(new Set(exportCalls.map(call => call.body.p_page)).size).toBeGreaterThanOrEqual(13);
   expect(mock.requests.every(request => request.intercepted)).toBe(true);
   expect(pageErrors).toEqual([]);
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".pps-admin-shell")).toBeVisible();
-  await expect(page.getByLabel("Buscar participantes")).toBeVisible();
-  await expect(page.getByLabel("Ordenar participantes")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cambiar a orden descendente" })).toBeVisible();
-  await expect(tableRows.first()).toBeVisible();
-  const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  expect(horizontalOverflow).toBe(false);
-  await page.screenshot({ path: testInfo.outputPath("participants-520-mobile-390.png"), fullPage: true, animations: "disabled" });
+  const stressViewports=[
+    {id:"mobile-narrow-320",width:320,height:640},
+    {id:"mobile-390",width:390,height:844},
+    {id:"tablet-portrait-768",width:768,height:1024},
+    {id:"tablet-landscape-1024",width:1024,height:768},
+    {id:"desktop-1440",width:1440,height:900},
+    {id:"desktop-wide-1920",width:1920,height:1080},
+  ];
+  for(const viewport of stressViewports){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await expect(page.locator(".pps-admin-shell")).toBeVisible();
+    await expect(page.getByLabel("Buscar participantes")).toBeVisible();
+    await expect(page.getByLabel("Ordenar participantes")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cambiar a orden descendente" })).toBeVisible();
+    await expect(tableRows.first()).toBeVisible();
+    const geometry=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}));
+    expect(geometry.document,"document must not overflow at "+viewport.id).toBeLessThanOrEqual(geometry.viewport+1);
+    await page.screenshot({path:testInfo.outputPath("participants-1284-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
+  }
 });

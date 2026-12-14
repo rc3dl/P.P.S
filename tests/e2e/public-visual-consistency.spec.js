@@ -1,12 +1,16 @@
 import {test,expect} from "@playwright/test";
 import {mockSupabase} from "./helpers/mock-supabase.js";
+import {readFileSync} from "node:fs";
+
+const VISUAL_REGISTRY=JSON.parse(readFileSync(new URL("../../.github/quality/visual-surface-registry.json",import.meta.url),"utf8"));
 
 test("Votaciones and Resultados share the public hero and active navigation system",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
 
- for(const width of [320,360,390,430,768,1024,1366]){
-  await page.setViewportSize({width,height:width<=430?844:900});
+ for(const viewport of VISUAL_REGISTRY.viewports){
+  const {width,height}=viewport;
+  await page.setViewportSize({width,height});
   await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
   const votingHero=page.locator(".pps-public-page-hero.pps-voting-page-hero");
   await expect(votingHero).toBeVisible({timeout:15000});
@@ -24,7 +28,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   expect(votingStyle.left).toBeGreaterThanOrEqual(-1);
   expect(votingStyle.right).toBeLessThanOrEqual(width+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  if(width===390||width===1366) await page.screenshot({path:testInfo.outputPath("votaciones-"+width+".png"),fullPage:true});
+  if(width===390||width===1440||width===1920) await page.screenshot({path:testInfo.outputPath("votaciones-"+width+".png"),fullPage:true});
 
   await page.goto("#resultados",{waitUntil:"domcontentloaded"});
   const resultsHero=page.locator(".pps-public-page-hero.pps-results-hero");

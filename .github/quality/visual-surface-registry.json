@@ -1,0 +1,2051 @@
+{
+  "schema": 1,
+  "version": "2026-12-14.1",
+  "product": "P.P.S",
+  "source_of_truth": "Explicit route × role × module × state × viewport coverage contract. Update whenever a route, role, module, fixture or visual state changes.",
+  "viewports": [
+    {
+      "id": "mobile-narrow-320",
+      "name": "mobile-narrow-320",
+      "width": 320,
+      "height": 640,
+      "dpr": 1
+    },
+    {
+      "id": "mobile-360",
+      "name": "mobile-360",
+      "width": 360,
+      "height": 640,
+      "dpr": 1
+    },
+    {
+      "id": "mobile-390",
+      "name": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    {
+      "id": "mobile-430",
+      "name": "mobile-430",
+      "width": 430,
+      "height": 932,
+      "dpr": 1
+    },
+    {
+      "id": "tablet-portrait-768",
+      "name": "tablet-portrait-768",
+      "width": 768,
+      "height": 1024,
+      "dpr": 1
+    },
+    {
+      "id": "tablet-landscape-1024",
+      "name": "tablet-landscape-1024",
+      "width": 1024,
+      "height": 768,
+      "dpr": 1
+    },
+    {
+      "id": "laptop-1366",
+      "name": "laptop-1366",
+      "width": 1366,
+      "height": 768,
+      "dpr": 1
+    },
+    {
+      "id": "desktop-1440",
+      "name": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    {
+      "id": "desktop-wide-1920",
+      "name": "desktop-wide-1920",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1
+    }
+  ],
+  "roles": [
+    {
+      "id": "guest",
+      "auth_state": "unauthenticated"
+    },
+    {
+      "id": "student",
+      "auth_state": "authenticated-student"
+    },
+    {
+      "id": "owner",
+      "auth_state": "authenticated-staff"
+    },
+    {
+      "id": "admin",
+      "auth_state": "authenticated-staff"
+    },
+    {
+      "id": "coowner",
+      "auth_state": "authenticated-staff"
+    }
+  ],
+  "routes": [
+    {
+      "id": "home",
+      "hash": "#inicio",
+      "base_page": "inicio",
+      "category": null
+    },
+    {
+      "id": "voting",
+      "hash": "#votaciones",
+      "base_page": "votaciones",
+      "category": null
+    },
+    {
+      "id": "voting-prenda",
+      "hash": "#votaciones/prenda",
+      "base_page": "votaciones",
+      "category": "prenda"
+    },
+    {
+      "id": "voting-nombre",
+      "hash": "#votaciones/nombre",
+      "base_page": "votaciones",
+      "category": "nombre"
+    },
+    {
+      "id": "voting-libre",
+      "hash": "#votaciones/libre",
+      "base_page": "votaciones",
+      "category": "libre"
+    },
+    {
+      "id": "results",
+      "hash": "#resultados",
+      "base_page": "resultados",
+      "category": null
+    },
+    {
+      "id": "results-prenda",
+      "hash": "#resultados/prenda",
+      "base_page": "resultados",
+      "category": "prenda"
+    },
+    {
+      "id": "results-nombre",
+      "hash": "#resultados/nombre",
+      "base_page": "resultados",
+      "category": "nombre"
+    },
+    {
+      "id": "results-libre",
+      "hash": "#resultados/libre",
+      "base_page": "resultados",
+      "category": "libre"
+    },
+    {
+      "id": "admin",
+      "hash": "#admin",
+      "base_page": "admin",
+      "category": null
+    }
+  ],
+  "route_role_matrix": {
+    "home": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "voting": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "voting-prenda": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "voting-nombre": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "voting-libre": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "results": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "results-prenda": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "results-nombre": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "results-libre": {
+      "guest": {
+        "access": "allowed",
+        "state": "public-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "student": {
+        "access": "allowed",
+        "state": "participant-interaction",
+        "coverage": "shared-public-renderer"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "shared-public-renderer"
+      }
+    },
+    "admin": {
+      "guest": {
+        "access": "denied",
+        "state": "authentication-or-role-gateway",
+        "coverage": "role-specific"
+      },
+      "student": {
+        "access": "denied",
+        "state": "authentication-or-role-gateway",
+        "coverage": "role-specific"
+      },
+      "owner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "role-specific"
+      },
+      "admin": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "role-specific"
+      },
+      "coowner": {
+        "access": "allowed",
+        "state": "staff-read-only",
+        "coverage": "role-specific"
+      }
+    }
+  },
+  "admin_modules": [
+    {
+      "id": "overview",
+      "label": "Resumen",
+      "capabilities": [
+        "participants:read"
+      ]
+    },
+    {
+      "id": "participants",
+      "label": "Participantes",
+      "capabilities": [
+        "participants:read"
+      ]
+    },
+    {
+      "id": "proposals",
+      "label": "Propuestas",
+      "capabilities": [
+        "proposals:create"
+      ]
+    },
+    {
+      "id": "results",
+      "label": "Votaciones y resultados",
+      "capabilities": [
+        "results:manage"
+      ]
+    },
+    {
+      "id": "team",
+      "label": "Administradores",
+      "capabilities": [
+        "invites:manage",
+        "invites:create:admin"
+      ]
+    },
+    {
+      "id": "audit",
+      "label": "Actividad",
+      "capabilities": [
+        "audit:read"
+      ]
+    }
+  ],
+  "admin_module_access": {
+    "guest": [],
+    "student": [],
+    "owner": [
+      "overview",
+      "participants",
+      "proposals",
+      "results",
+      "team",
+      "audit"
+    ],
+    "admin": [
+      "overview",
+      "participants",
+      "proposals"
+    ],
+    "coowner": [
+      "overview",
+      "participants",
+      "proposals",
+      "team"
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "default",
+      "description": "Stable synthetic default dataset."
+    },
+    {
+      "id": "student-default",
+      "description": "Active student session with one participant and published categories."
+    },
+    {
+      "id": "owner-default",
+      "description": "Owner with all six permitted administrative modules."
+    },
+    {
+      "id": "admin-default",
+      "description": "Admin with the three permitted operational modules."
+    },
+    {
+      "id": "coowner-default",
+      "description": "Co-owner with four permitted modules, including invitations."
+    },
+    {
+      "id": "visual-worst-case",
+      "description": "1284 participants, long valid names and email, 140-character proposal title, 1200-character description, 140-character option, 500-character comment, large tallies and long audit metadata."
+    },
+    {
+      "id": "empty",
+      "description": "Zero rows in each applicable data collection."
+    },
+    {
+      "id": "one",
+      "description": "Exactly one row in each applicable data collection."
+    },
+    {
+      "id": "slow-network",
+      "description": "Controlled delayed responses and cold asset load."
+    },
+    {
+      "id": "network-error",
+      "description": "Controlled failure with explicit retry path."
+    }
+  ],
+  "visual_scenarios": [
+    {
+      "id": "home.guest.default",
+      "route_id": "home",
+      "role": "guest",
+      "module": "home",
+      "state": "unauthenticated-landing",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Guest home and student access at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "home-guest-student-access",
+      "source_files": [
+        "src/App.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "voting.guest.readonly",
+      "route_id": "voting",
+      "role": "guest",
+      "module": "voting",
+      "state": "public-read-only",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Guest home and student access at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "guest-voting",
+      "source_files": [
+        "src/pages/VotingPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "results.guest.readonly",
+      "route_id": "results",
+      "role": "guest",
+      "module": "results",
+      "state": "public-read-only",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Guest home and student access at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "guest-results",
+      "source_files": [
+        "src/pages/ResultsPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.guest.gateway",
+      "route_id": "admin",
+      "role": "guest",
+      "module": "admin-gateway",
+      "state": "unauthenticated",
+      "fixture_id": "default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Guest home and student access at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "guest-admin-gateway",
+      "source_files": [
+        "src/App.jsx",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.student.gateway",
+      "route_id": "admin",
+      "role": "student",
+      "module": "admin-gateway",
+      "state": "authenticated-insufficient-role",
+      "fixture_id": "student-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-admin-gateway",
+      "source_files": [
+        "src/App.jsx",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.overview",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "overview",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.participants",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.proposals",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "proposals",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.results",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "results",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.team",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "team",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.owner.audit",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "audit",
+      "state": "authorized-default",
+      "fixture_id": "owner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.admin.overview",
+      "route_id": "admin",
+      "role": "admin",
+      "module": "overview",
+      "state": "authorized-limited-default",
+      "fixture_id": "admin-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.admin.participants",
+      "route_id": "admin",
+      "role": "admin",
+      "module": "participants",
+      "state": "authorized-limited-default",
+      "fixture_id": "admin-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.admin.proposals",
+      "route_id": "admin",
+      "role": "admin",
+      "module": "proposals",
+      "state": "authorized-limited-default",
+      "fixture_id": "admin-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.coowner.overview",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "overview",
+      "state": "authorized-limited-default",
+      "fixture_id": "coowner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-coowner-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.coowner.participants",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "participants",
+      "state": "authorized-limited-default",
+      "fixture_id": "coowner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-coowner-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.coowner.proposals",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "proposals",
+      "state": "authorized-limited-default",
+      "fixture_id": "coowner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-coowner-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "admin.coowner.team",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "team",
+      "state": "authorized-limited-default",
+      "fixture_id": "coowner-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "admin-role-coowner-",
+      "source_files": [
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/lib/permissions.js"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.student.profile",
+      "route_id": "home",
+      "role": "student",
+      "module": "profile",
+      "state": "complete-profile",
+      "fixture_id": "student-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-profile",
+      "source_files": [
+        "src/App.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.student.profile-editor",
+      "route_id": "home",
+      "role": "student",
+      "module": "profile-editor",
+      "state": "editable-profile",
+      "fixture_id": "student-default",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-profile-editor",
+      "source_files": [
+        "src/App.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "voting.student.prenda",
+      "route_id": "voting-prenda",
+      "role": "student",
+      "module": "voting",
+      "state": "active-category",
+      "fixture_id": "prenda-open",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-voting-",
+      "source_files": [
+        "src/pages/VotingPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "results.student.prenda",
+      "route_id": "results-prenda",
+      "role": "student",
+      "module": "results",
+      "state": "published-category",
+      "fixture_id": "prenda-published",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-published-results-",
+      "source_files": [
+        "src/pages/ResultsPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "voting.student.nombre",
+      "route_id": "voting-nombre",
+      "role": "student",
+      "module": "voting",
+      "state": "active-category",
+      "fixture_id": "nombre-open",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-voting-",
+      "source_files": [
+        "src/pages/VotingPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "results.student.nombre",
+      "route_id": "results-nombre",
+      "role": "student",
+      "module": "results",
+      "state": "published-category",
+      "fixture_id": "nombre-published",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-published-results-",
+      "source_files": [
+        "src/pages/ResultsPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "voting.student.libre",
+      "route_id": "voting-libre",
+      "role": "student",
+      "module": "voting",
+      "state": "active-category",
+      "fixture_id": "libre-open",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-voting-",
+      "source_files": [
+        "src/pages/VotingPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "results.student.libre",
+      "route_id": "results-libre",
+      "role": "student",
+      "module": "results",
+      "state": "published-category",
+      "fixture_id": "libre-published",
+      "test_file": "tests/e2e/visual-module-coverage.spec.js",
+      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "capture_prefix": "student-published-results-",
+      "source_files": [
+        "src/pages/ResultsPage.jsx",
+        "src/styles.css"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "fix-layout-shift",
+        "mobile-native",
+        "review-animations",
+        "emil-design-eng",
+        "webapp-testing",
+        "web-design-guidelines",
+        "vercel-react-best-practices",
+        "impeccable"
+      ],
+      "status": "covered"
+    }
+  ],
+  "state_coverage": [
+    {
+      "id": "student.registration",
+      "route_id": "home",
+      "role": "student",
+      "module": "registration",
+      "state": "unlinked-profile-registration",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "unlinked authenticated Student can complete the profile themselves without staff approval",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "student.profile.update",
+      "route_id": "home",
+      "role": "student",
+      "module": "profile-editor",
+      "state": "profile-correction",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "student can correct own names and choose Ñ without editing protected fields",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "student.vote.pending",
+      "route_id": "voting",
+      "role": "student",
+      "module": "vote-form",
+      "state": "pending-confirmation",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "active Student can submit a vote without a comment and receives a pending confirmation",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "student.vote.comment",
+      "route_id": "voting",
+      "role": "student",
+      "module": "vote-form",
+      "state": "optional-comment",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "active Student can submit an optional vote comment",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "student.vote.duplicate",
+      "route_id": "voting",
+      "role": "student",
+      "module": "vote-form",
+      "state": "duplicate-conflict-recovery",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "duplicate vote conflict is reconciled with the already registered vote",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "staff.admin.vote-denied",
+      "route_id": "voting",
+      "role": "admin",
+      "module": "vote-form",
+      "state": "permission-denied",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "Admin cannot vote even if linked to an active participant",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "staff.coowner.vote-denied",
+      "route_id": "voting",
+      "role": "coowner",
+      "module": "vote-form",
+      "state": "permission-denied",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "Co-owner cannot vote even if linked to an active participant",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.coowner.tutorial",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "tutorial",
+      "state": "first-use-and-reopen",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "Co-owner receives a first-use tutorial and can reopen it from Help",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.proposal.draft-review",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "proposals",
+      "state": "draft-to-review",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "staff can save a proposal draft and explicitly submit it for Owner review",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.proposal.image-replace",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "proposals",
+      "state": "replace-owned-image",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "staff replaces a proposal image and removes the previous owned file",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.proposal.owner-approval",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "proposals",
+      "state": "approve-and-open",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "Owner can review and open a proposal after approval",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.participant.coowner-edit",
+      "route_id": "admin",
+      "role": "coowner",
+      "module": "participants",
+      "state": "operational-profile-edit",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "Co-owner can correct a participant profile without changing email or activation",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.csv.preview",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "import-preview",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "CSV import shows a preview before adding new participants",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.csv.duplicate-email",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "duplicate-email-blocked",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/product-workflows.spec.js",
+      "test_name": "CSV import refuses an email that already exists",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.session.refresh",
+      "route_id": "admin",
+      "role": "admin",
+      "module": "admin-gateway",
+      "state": "role-refresh-after-focus",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/admin-access.spec.js",
+      "test_name": "administrative role changes are refreshed when the session regains focus",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.student.denied",
+      "route_id": "admin",
+      "role": "student",
+      "module": "admin-gateway",
+      "state": "authenticated-insufficient-role",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/admin-access.spec.js",
+      "test_name": "student session cannot enter the administration dashboard",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.keyboard-modal",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "edit-modal-keyboard-safe",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/admin-access.spec.js",
+      "test_name": "owner dashboard loads synthetic data and keeps the edit modal keyboard-safe",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.mobile-touch-edit",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "touch-edit-modal",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/admin-access.spec.js",
+      "test_name": "mobile touch can reach participant editing and the dialog stays inside the viewport",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "admin.participant.volume",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "1284-rows-pagination-filter-export",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/participant-directory-volume.spec.js",
+      "test_name": "Owner gestiona 1284 participantes con paginación real de RPC, filtros combinados y exportación completa",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "results.loading-error-retry",
+      "route_id": "results",
+      "role": "guest",
+      "module": "results",
+      "state": "loading-error-retry",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/results.spec.js",
+      "test_name": "Resultados muestra carga, error recuperable y éxito tras reintentar una consulta lenta",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "results.scroll-visibility",
+      "route_id": "results",
+      "role": "guest",
+      "module": "results",
+      "state": "before-and-after-scroll",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/results.spec.js",
+      "test_name": "Contenido de resultados visible antes y después del desplazamiento",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "public.category.empty",
+      "route_id": "voting",
+      "role": "guest",
+      "module": "voting",
+      "state": "category-empty-states",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/public-visual-consistency.spec.js",
+      "test_name": "category empty states reuse the matching detailed artwork",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "public.motion.reduced",
+      "route_id": "voting",
+      "role": "guest",
+      "module": "public-illustrations",
+      "state": "reduced-motion",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/public-visual-consistency.spec.js",
+      "test_name": "home and public category illustrations keep distinct motion and fully respect reduced motion",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.keyboard-focus",
+      "route_id": "home",
+      "role": "guest",
+      "module": "keyboard-navigation",
+      "state": "focus-visible",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Skip link, brand anchors and keyboard focus remain visible",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.live-errors",
+      "route_id": "home",
+      "role": "guest",
+      "module": "forms",
+      "state": "live-error-announcement",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Student sign-in failures are announced inside the active form",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.admin-live-errors",
+      "route_id": "admin",
+      "role": "guest",
+      "module": "admin-gateway",
+      "state": "live-error-announcement",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Admin form exposes an associated live error announcement",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.home-touch-targets",
+      "route_id": "home",
+      "role": "guest",
+      "module": "touch-targets",
+      "state": "44px-baseline",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Home controls meet the project's 44px mobile tap-target baseline",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.public-touch-targets",
+      "route_id": "voting",
+      "role": "guest",
+      "module": "touch-targets",
+      "state": "44px-public-navigation",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Public section navigation keeps a 44px mobile hit area on voting and results",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.contrast",
+      "route_id": "home",
+      "role": "guest",
+      "module": "contrast",
+      "state": "measured-surfaces",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Historical report contrast failures are corrected on the measured surfaces",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.mobile-first-screen",
+      "route_id": "home",
+      "role": "guest",
+      "module": "student-access",
+      "state": "first-mobile-screen",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Student access stays reachable on the first mobile screen",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "a11y.free-ideas-art",
+      "route_id": "voting-libre",
+      "role": "student",
+      "module": "illustration",
+      "state": "narrow-screen-contained",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/accessibility-regressions.spec.js",
+      "test_name": "Free-ideas artwork stays inside its card on narrow screens",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "welcome.one-time",
+      "route_id": "home",
+      "role": "guest",
+      "module": "welcome",
+      "state": "single-display",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/welcome.spec.js",
+      "test_name": "La insignia de Promoción aparece una vez durante la bienvenida y no regresa",
+      "status": "covered",
+      "evidence_kind": "functional"
+    },
+    {
+      "id": "welcome.reduced-motion",
+      "route_id": "home",
+      "role": "guest",
+      "module": "welcome",
+      "state": "reduced-motion",
+      "fixture_id": "existing-fixture",
+      "test_file": "tests/e2e/welcome.spec.js",
+      "test_name": "La bienvenida respeta prefers-reduced-motion y se cierra sin espera larga",
+      "status": "covered",
+      "evidence_kind": "functional"
+    }
+  ],
+  "pending_scenarios": [
+    {
+      "id": "break-ui.worst-case",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "all-admin-modules",
+      "state": "worst-case-long-content-and-volume",
+      "fixture_id": "visual-worst-case",
+      "test_file": "tests/e2e/visual-worst-case.spec.js",
+      "test_name": "Owner dashboard survives worst-case text, empty, one-item and large-volume fixtures",
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-390",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "status": "pending",
+      "reason": "Test-only fixture switch and cross-module stress captures remain to be implemented."
+    },
+    {
+      "id": "layout-shift.audit",
+      "route_id": "home",
+      "role": "guest",
+      "module": "all-routes",
+      "state": "cold-load-slow-network-and-interaction-shifts",
+      "fixture_id": "slow-network",
+      "test_file": "tests/e2e/layout-shift.spec.js",
+      "test_name": "All registered routes remain stable on cold load and slow network",
+      "viewport_ids": [
+        "mobile-390",
+        "desktop-1440"
+      ],
+      "status": "pending",
+      "reason": "CLS observer, slow-network run and route/module video evidence remain to be implemented."
+    },
+    {
+      "id": "motion.audit",
+      "route_id": "home",
+      "role": "guest",
+      "module": "motion-surfaces",
+      "state": "read-only-motion-inventory-and-review",
+      "fixture_id": "default",
+      "test_file": null,
+      "test_name": null,
+      "viewport_ids": [
+        "mobile-390",
+        "desktop-1440"
+      ],
+      "status": "pending",
+      "reason": "Read-only motion inventory and review verdict remain to be recorded."
+    },
+    {
+      "id": "visual.baseline.memory",
+      "route_id": "home",
+      "role": "guest",
+      "module": "all-registered-scenarios",
+      "state": "persistent-fingerprinted-baseline",
+      "fixture_id": "registry-fixtures",
+      "test_file": null,
+      "test_name": null,
+      "viewport_ids": [
+        "mobile-narrow-320",
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "status": "pending",
+      "reason": "Persistent baseline index, invalidation planner, artifact lifecycle and workflow integration remain to be implemented."
+    },
+    {
+      "id": "mobile.physical-device",
+      "route_id": "home",
+      "role": "student",
+      "module": "touch-and-safe-area",
+      "state": "real-device-validation",
+      "fixture_id": "physical-device",
+      "test_file": null,
+      "test_name": null,
+      "viewport_ids": [],
+      "status": "not-applicable",
+      "reason": "No physical iOS/Android device is attached to this GitHub Actions environment; emulated browser evidence is reported separately."
+    },
+    {
+      "id": "rtl.locale",
+      "route_id": "home",
+      "role": "guest",
+      "module": "all-routes",
+      "state": "rtl-language-direction",
+      "fixture_id": "rtl-locale",
+      "test_file": null,
+      "test_name": null,
+      "viewport_ids": [],
+      "status": "not-applicable",
+      "reason": "P.P.S currently declares Spanish/LTR and exposes no RTL locale."
+    }
+  ],
+  "summary": {
+    "visual_scenarios": 26,
+    "state_scenarios": 33,
+    "pending_scenarios": 4,
+    "not_applicable": 2,
+    "viewports": 9,
+    "roles": 5,
+    "routes": 10,
+    "admin_modules": 6
+  }
+}

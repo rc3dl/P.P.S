@@ -1,21 +1,13 @@
 import {test,expect} from "@playwright/test";
-import {mkdirSync} from "node:fs";
+import {mkdirSync,readFileSync} from "node:fs";
 import {join} from "node:path";
 import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
 
 const ROOT="test-results/visual-module-coverage";
 const BASE_URL=process.env.PPS_PREVIEW_URL||"http://127.0.0.1:4173/P.P.S/";
 mkdirSync(ROOT,{recursive:true});
-const VIEWPORTS=[
-  {name:"mobile-360",width:360,height:640},
-  {name:"mobile-390",width:390,height:844},
-  {name:"mobile-430",width:430,height:932},
-  {name:"tablet-portrait-768",width:768,height:1024},
-  {name:"tablet-landscape-1024",width:1024,height:768},
-  {name:"laptop-1366",width:1366,height:768},
-  {name:"desktop-1440",width:1440,height:900},
-  {name:"desktop-wide-1920",width:1920,height:1080},
-];
+const VISUAL_REGISTRY=JSON.parse(readFileSync(new URL("../../.github/quality/visual-surface-registry.json",import.meta.url),"utf8"));
+const VIEWPORTS=VISUAL_REGISTRY.viewports;
 const OWNER="00000000-0000-4000-8000-000000000901";
 const ADMIN="00000000-0000-4000-8000-000000000902";
 const COOWNER="00000000-0000-4000-8000-000000000903";
@@ -166,7 +158,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test.setTimeout(600000);
   test.describe.configure({mode:"parallel"});
 
-  test("Guest home and student access at eight required reference viewports",async({browser})=>{
+  test("Guest home and student access at nine required reference viewports",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     const mock=await mockSupabase(page,{});
@@ -181,14 +173,28 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.getByLabel("Correo electrónico")).toBeVisible();
       await settle(page);
       await capture(page,"home-guest-student-access",viewport);
-      expect(errors.slice(errorsAtStart),"guest home browser errors at "+viewport.name).toEqual([]);
+      await page.goto(BASE_URL+"#votaciones",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".pps-public-page-hero").first()).toBeVisible({timeout:15000});
+      await expect(page.getByRole("heading",{name:/Votaciones/}).first()).toBeVisible();
+      await settle(page);
+      await capture(page,"guest-voting",viewport);
+      await page.goto(BASE_URL+"#resultados",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".pps-public-page-hero").first()).toBeVisible({timeout:15000});
+      await expect(page.getByRole("heading",{name:/Resultados publicados/}).first()).toBeVisible();
+      await settle(page);
+      await capture(page,"guest-results",viewport);
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".admin-gateway")).toBeVisible({timeout:15000});
+      await expect(page.getByRole("heading",{name:/Acceso administrativo/})).toBeVisible();
+      await capture(page,"guest-admin-gateway",viewport);
+      expect(errors.slice(errorsAtStart),"guest route browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
     await page.close();
   });
 
 
-  test("Owner: all six administrative modules at eight required reference viewports",async({browser})=>{
+  test("Owner: all six administrative modules at nine required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",label:"Participantes",title:"Directorio escolar",heading:"Participantes"},
@@ -225,7 +231,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Admin: every permitted administrative module at eight required reference viewports",async({browser})=>{
+  test("Admin: every permitted administrative module at nine required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -262,7 +268,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Co-owner: every permitted module at eight required reference viewports",async({browser})=>{
+  test("Co-owner: every permitted module at nine required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",title:"Directorio escolar",heading:"Participantes"},
@@ -300,7 +306,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await page.close();
   });
 
-  test("Student: profile, profile editor, voting and published results at eight required reference viewports",async({browser})=>{
+  test("Student: profile, profile editor, voting and published results at nine required reference viewports",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
@@ -361,7 +367,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         await settle(page);
         await capture(page,"student-published-results-"+category.id,viewport);
       }
-
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+      await expect(page.locator(".admin-gateway")).toBeVisible({timeout:15000});
+      await expect(page.getByRole("heading",{name:/Cuenta sin permisos/})).toBeVisible();
+      await capture(page,"student-admin-gateway",viewport);
       expect(errors.slice(errorsAtStart),"student module browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
