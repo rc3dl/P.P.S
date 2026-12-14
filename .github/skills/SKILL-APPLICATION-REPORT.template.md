@@ -18,8 +18,8 @@
 
 For every selected Skill, preserve one row. Add rows for Skills included after semantic review.
 
-| Skill | Pinned source (repo@SHA) | Required resources read (path + SHA-256) | Original tools executed (exact command) | Result / limitations | How the Skill changed the work |
-|---|---|---|---|---|---|
+| Skill | Application state | Pinned source (repo@SHA) | Required resources read (path + SHA-256) | Original tools executed (exact command) | Result / limitations | How the Skill changed the work |
+|---|---|---|---|---|---|---|
 | | | | | | |
 
 Allowed application states:
