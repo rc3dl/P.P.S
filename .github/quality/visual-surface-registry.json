@@ -2896,7 +2896,7 @@
         "desktop-1440"
       ],
       "status": "pending",
-      "reason": "La instrumentación CLS y su ejecución contra el build probado se añadieron al job skills-probes; falta inspeccionar el reporte, capturas y vídeos del run siguiente antes de cerrar el hallazgo.",
+      "reason": "The first #799 measurement included scripted full-page scrolling and an Owner in-page tab click, which can contaminate cold-load CLS. The probe was changed to measure navigation only; the uncontaminated retest and video review remain pending.",
       "stress_viewport_ids": [],
       "execution_status": "NOT_RUN"
     },

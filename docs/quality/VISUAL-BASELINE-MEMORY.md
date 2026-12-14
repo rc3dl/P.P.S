@@ -45,7 +45,7 @@ La retención de GitHub Actions está fijada en **30 días** y el índice regist
 - Añadir/ejecutar casos adversariales de artefacto expirado, adulterado, de otra rama y con productor/procedencia incorrectos.
 - El resolver/selector aún no demuestra que omita tests Playwright cuando hay un baseline válido; por ahora la persistencia no acredita ahorro de ejecución.
 - La matriz adversarial Break UI y el fixture `visual-worst-case` aún necesitan una prueba visual dedicada para contenido extremo de todos los módulos.
-- Se incorporó el probe CLS frío/red lenta al job skills-probes; sus medidas, vídeos y capturas necesitan revisión en el artifact antes de cerrar layout shift.
+- La primera medición #799 se conservó como raw, pero quedó contaminada por scroll sintético y un click de pestaña en el caso Owner (0,498 móvil / 0,287 escritorio en votaciones y 0,191 en Owner escritorio). El probe ahora mide exclusivamente navegación fría, sin scroll ni clicks post-load; hay que inspeccionar el nuevo artifact antes de cerrar CLS.
 - La prueba física iOS/Android no se ejecuta en el runner; queda explícitamente fuera de la evidencia emulada.
 
 No afirmes cobertura integral, ahorro de CI, reuso de capturas o cierre de hallazgos solo por éxito del workflow.

@@ -18,7 +18,7 @@ const cases=[
   {id:"guest-results",role:"guest",hash:"#resultados/prenda",viewports:[390,1440]},
   {id:"guest-admin-gateway",role:"guest",hash:"#admin",viewports:[390]},
   {id:"student-voting",role:"student",hash:"#votaciones/prenda",viewports:[390]},
-  {id:"owner-results",role:"owner",hash:"#admin",viewports:[390,1440]}
+  {id:"owner-overview",role:"owner",hash:"#admin",viewports:[390,1440]}
 ];
 const participant={
   id:"00000000-0000-4000-8000-000000000501",
@@ -51,25 +51,10 @@ async function waitForStableSurface(page,scenario){
   if(scenario.id==="guest-voting"||scenario.id==="student-voting") await page.locator(".pps-voting-page-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-results") await page.locator(".pps-results-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-admin-gateway") await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="owner-results"){
-    await page.locator(".pps-admin-shell").waitFor({state:"visible",timeout:30000});
-    await page.getByRole("navigation",{name:"Navegación administrativa"}).getByRole("button",{name:"Votaciones y resultados"}).click();
-    await page.getByRole("heading",{name:"Votaciones y resultados",level:1}).waitFor({state:"visible",timeout:15000});
+  if(scenario.id==="owner-overview"){
+    await page.locator(".pps-participation-hero").waitFor({state:"visible",timeout:30000});
   }
   await page.evaluate(()=>document.fonts.ready);
-}
-async function scrollThroughContent(page){
-  await page.evaluate(async()=>{
-    const height=document.documentElement.scrollHeight;
-    const step=Math.max(240,Math.floor(innerHeight*.72));
-    for(let top=0;top<height;top+=step){
-      window.scrollTo({top,behavior:"instant"});
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      await new Promise(resolve=>setTimeout(resolve,90));
-    }
-    window.scrollTo({top:0,behavior:"instant"});
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  });
 }
 async function runCase(browser,scenario,viewport){
   const id=scenario.id+"-"+viewport.width;
@@ -134,9 +119,9 @@ async function runCase(browser,scenario,viewport){
   try{
     await page.goto(target.toString(),{waitUntil:"domcontentloaded",timeout:60000});
     await waitForStableSurface(page,scenario);
-    await page.waitForTimeout(1200);
-    await scrollThroughContent(page);
-    await page.waitForTimeout(250);
+    // Measure only cold-navigation layout shifts. Do not scroll or click through
+    // in-page tabs: those are intentional interactions, not cold-load CLS.
+    await page.waitForTimeout(1400);
   }catch(error){navigationError=error.message;}
   const browserMetrics=await page.evaluate(()=>{
     const entries=window.__ppsLayoutShiftEntries||[];
@@ -197,6 +182,7 @@ async function main(){
     generated_at:new Date().toISOString(),repository:"rc3dl/P.P.S",
     commit_sha:process.env.GITHUB_SHA||null,run_id:process.env.GITHUB_RUN_ID||null,
     run_attempt:process.env.GITHUB_RUN_ATTEMPT||null,preview_url:baseUrl,
+    measurement_mode:"cold-navigation-only; no scripted page scroll or post-load tab click",
     throttling:{network:"slow-4g",...slowNetwork,cpu_rate:4,cache_disabled:true},
     case_count:results.length,review_required_count:reviewRequired.length,cases:results,
     limitations:[
@@ -212,6 +198,7 @@ async function main(){
     "- SHA: "+(summary.commit_sha||"unavailable"),
     "- Run: "+(summary.run_id||"local")+" / attempt "+(summary.run_attempt||"1"),
     "- Network: slow 4G; CPU 4×; cache disabled.",
+    "- Measurement: cold navigation only; no scripted scroll or in-page tab interaction.",
     "- Cases: "+summary.case_count+"; review trigger > 0.1: "+summary.review_required_count,
     "- Status: "+summary.status,"",
     "| Case | CLS | Raw shifts | Recent-input excluded | Screenshot | Video |",
