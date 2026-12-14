@@ -258,6 +258,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [loading, setLoading] = useState(true);
   const [voteSummary, setVoteSummary] = useState(() => buildVoteDashboardSummary({}));
   const [reviewPageCount, setReviewPageCount] = useState(0);
+  const [reviewPage, setReviewPage] = useState(0);
   const [lastQueriedAt, setLastQueriedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -458,7 +459,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         loadVoteDashboardSummary(supabase)
           .then((value) => ({ data: value, error: null }))
           .catch((error) => ({ data: null, error })),
-        reviewQuery.range(0, 99),
+        reviewQuery.range(reviewPage * 100, reviewPage * 100 + 99),
         supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
         supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
@@ -512,6 +513,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (requestId !== refreshRequestId.current) return;
     setVoteSummary(voteSummaryNext);
     setReviewPageCount(reviewTotalNext);
+    if (reviewPage > 0 && reviewPage * 100 >= reviewTotalNext) {
+      setReviewPage(Math.max(0, Math.ceil(reviewTotalNext / 100) - 1));
+    }
     setData((previous) => ({
       ...previous,
       relatedParticipants: relatedParticipantRows,
@@ -531,7 +535,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   useEffect(() => {
     refreshAll();
-  }, [authRole, voteFilter]);
+  }, [authRole, voteFilter, reviewPage]);
 
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
   const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
@@ -1576,7 +1580,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <div className="pps-panel-heading pps-panel-heading-wrap">
             <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(reviewPageCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
             <div className="pps-toolbar-actions">
-              <select value={voteFilter} onChange={(event) => setVoteFilter(event.target.value)} aria-label="Filtrar votos por estado">
+              <select value={voteFilter} onChange={(event) => { setVoteFilter(event.target.value); setReviewPage(0); }} aria-label="Filtrar votos por estado">
                 <option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="all">Todos</option>
               </select>
             </div>
@@ -1612,7 +1616,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </tbody>
             </table>
           </div>
-          {reviewPageCount > data.votes.length && <p className="pps-table-foot">Se muestran los 100 votos más recientes del filtro. La exportación incluye el historial completo.</p>}
+          {reviewPageCount > 100 && <div className="pps-table-foot pps-vote-pagination">
+            <span>Mostrando {moneylessNumber(reviewPage * 100 + 1)}–{moneylessNumber(Math.min((reviewPage + 1) * 100, reviewPageCount))} de {moneylessNumber(reviewPageCount)} votos</span>
+            <div className="pps-toolbar-actions">
+              <button type="button" className="pps-secondary-button" disabled={reviewPage === 0 || loading || busy} onClick={() => setReviewPage((page) => Math.max(0, page - 1))}>Anterior</button>
+              <button type="button" className="pps-secondary-button" disabled={(reviewPage + 1) * 100 >= reviewPageCount || loading || busy} onClick={() => setReviewPage((page) => page + 1)}>Siguiente</button>
+            </div>
+          </div>}
         </section>
       </>
     );

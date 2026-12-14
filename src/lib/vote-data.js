@@ -20,6 +20,8 @@ export function buildVoteDashboardSummary(raw = {}) {
   const weeklyByDay = new Map();
   for (const row of Array.isArray(raw.weekly_approved) ? raw.weekly_approved : []) {
     if (typeof row?.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.day)) continue;
+    const calendarDate = new Date(row.day + "T00:00:00.000Z");
+    if (Number.isNaN(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== row.day) continue;
     weeklyByDay.set(row.day, (weeklyByDay.get(row.day) || 0) + safeCount(row.count));
   }
 
@@ -95,10 +97,14 @@ async function loadFallbackVoteSummary(client) {
     if (result.error) throw result.error;
   }
 
-  const weekStart = new Date();
-  weekStart.setHours(0, 0, 0, 0);
-  weekStart.setDate(weekStart.getDate() - 6);
-  const weekStartIso = weekStart.toISOString();
+  const panamaParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Panama", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const panamaToday = Object.fromEntries(panamaParts.map((part) => [part.type, part.value]));
+  const weekStartDate = new Date(Date.UTC(
+    Number(panamaToday.year), Number(panamaToday.month) - 1, Number(panamaToday.day) - 6, 5, 0, 0,
+  ));
+  const weekStartIso = weekStartDate.toISOString();
   const approvedCount = safeCount(approvedResult.count);
   const [approvedUserRows, weeklyRows] = await Promise.all([
     fetchPagedRows(
@@ -125,7 +131,11 @@ async function loadFallbackVoteSummary(client) {
   for (const row of weeklyRows) {
     const date = new Date(row.created_at);
     if (Number.isNaN(date.getTime())) continue;
-    const day = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Panama", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(date);
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    const day = values.year + "-" + values.month + "-" + values.day;
     weeklyByDay.set(day, (weeklyByDay.get(day) || 0) + 1);
   }
 
