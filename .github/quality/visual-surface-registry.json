@@ -1754,6 +1754,161 @@
         "impeccable"
       ],
       "capture_name": "admin-owner-results-card-insets"
+    },
+    {
+      "fixture_id": "visual-worst-case",
+      "test_file": "tests/e2e/break-ui-worst-case.spec.js",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "mobile-native",
+        "emil-design-eng",
+        "impeccable",
+        "webapp-testing"
+      ],
+      "status": "NOT_RUN",
+      "registration_status": "registered",
+      "id": "break-ui.owner.participants-worst-case",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "participants",
+      "state": "schema-bound-long-names-and-email",
+      "test_name": "Owner directory, proposal review and vote queue survive schema-bound worst-case content",
+      "capture_name": "break-ui-owner-participants",
+      "source_files": [
+        "src/App.jsx",
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/styles.css"
+      ]
+    },
+    {
+      "fixture_id": "visual-worst-case",
+      "test_file": "tests/e2e/break-ui-worst-case.spec.js",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "mobile-native",
+        "emil-design-eng",
+        "impeccable",
+        "webapp-testing"
+      ],
+      "status": "NOT_RUN",
+      "registration_status": "registered",
+      "id": "break-ui.owner.proposals-worst-case",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "proposals",
+      "state": "schema-bound-long-title-description-and-review-note",
+      "test_name": "Owner directory, proposal review and vote queue survive schema-bound worst-case content",
+      "capture_name": "break-ui-owner-proposals",
+      "source_files": [
+        "src/App.jsx",
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/styles.css"
+      ]
+    },
+    {
+      "fixture_id": "visual-worst-case",
+      "test_file": "tests/e2e/break-ui-worst-case.spec.js",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "mobile-native",
+        "emil-design-eng",
+        "impeccable",
+        "webapp-testing"
+      ],
+      "status": "NOT_RUN",
+      "registration_status": "registered",
+      "id": "break-ui.owner.vote-review-worst-case",
+      "route_id": "admin",
+      "role": "owner",
+      "module": "results",
+      "state": "schema-bound-long-vote-comment",
+      "test_name": "Owner directory, proposal review and vote queue survive schema-bound worst-case content",
+      "capture_name": "break-ui-owner-vote-review",
+      "source_files": [
+        "src/App.jsx",
+        "src/admin/AdminDashboard.jsx",
+        "src/admin/AdminDashboard.css",
+        "src/styles.css"
+      ]
+    },
+    {
+      "fixture_id": "visual-worst-case",
+      "test_file": "tests/e2e/break-ui-worst-case.spec.js",
+      "viewport_ids": [
+        "mobile-360",
+        "mobile-390",
+        "mobile-430",
+        "tablet-portrait-768",
+        "tablet-landscape-1024",
+        "laptop-1366",
+        "desktop-1440",
+        "desktop-wide-1920"
+      ],
+      "stress_viewport_ids": [
+        "mobile-narrow-320"
+      ],
+      "skill_ids": [
+        "break-ui",
+        "mobile-native",
+        "emil-design-eng",
+        "impeccable",
+        "webapp-testing"
+      ],
+      "status": "NOT_RUN",
+      "registration_status": "registered",
+      "id": "break-ui.student.voting-worst-case",
+      "route_id": "voting-prenda",
+      "role": "student",
+      "module": "voting",
+      "state": "schema-bound-long-proposal-title-and-description",
+      "test_name": "Student voting keeps schema-limit proposal titles and descriptions inside narrow viewports",
+      "capture_name": "break-ui-student-voting",
+      "source_files": [
+        "src/App.jsx",
+        "src/pages/VotingPage.jsx",
+        "src/styles.css"
+      ]
     }
   ],
   "state_coverage": [
@@ -3052,7 +3207,7 @@
     }
   ],
   "summary": {
-    "visual_scenarios": 28,
+    "visual_scenarios": 32,
     "state_scenarios": 36,
     "pending_scenarios": 4,
     "not_applicable": 2,

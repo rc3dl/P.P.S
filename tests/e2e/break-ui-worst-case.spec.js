@@ -1,4 +1,6 @@
 import {test,expect} from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
 
 const OWNER="00000000-0000-4000-8000-000000000901";
@@ -7,6 +9,8 @@ const PARTICIPANT_ID="00000000-0000-4000-8000-000000000501";
 const PROPOSAL_ID="00000000-0000-4000-8000-000000000701";
 const OPTION_ID="00000000-0000-4000-8000-000000000711";
 const VOTE_ID="00000000-0000-4000-8000-000000000721";
+const CAPTURE_ROOT=path.resolve("test-results/visual-module-coverage");
+fs.mkdirSync(CAPTURE_ROOT,{recursive:true});
 const LONG_EMAIL="bartholomew.fitzgerald+promocion2027@northwind-industries-holdings.example.com";
 const LONG_NAME="Aleksandra María José de los Ángeles del Carmen Wiśniewska-Kowalczyk Rodríguez Hernández de la Cruz";
 const LONG_TITLE=("Propuesta de identidad · "+"Q3BoardDeckFINALrevisedv12approvedbylegal-").repeat(4).slice(0,140);
@@ -35,11 +39,15 @@ const fixtures={
  invites:[],audit:[]
 };
 const viewports=[
- {id:"320",width:320,height:700},
- {id:"390",width:390,height:844},
- {id:"768",width:768,height:1024},
- {id:"1024",width:1024,height:768},
- {id:"1440",width:1440,height:900}
+ {id:"mobile-360",name:"mobile-360",width:360,height:640},
+ {id:"mobile-390",name:"mobile-390",width:390,height:844},
+ {id:"mobile-430",name:"mobile-430",width:430,height:932},
+ {id:"tablet-portrait-768",name:"tablet-portrait-768",width:768,height:1024},
+ {id:"tablet-landscape-1024",name:"tablet-landscape-1024",width:1024,height:768},
+ {id:"laptop-1366",name:"laptop-1366",width:1366,height:768},
+ {id:"desktop-1440",name:"desktop-1440",width:1440,height:900},
+ {id:"desktop-wide-1920",name:"desktop-wide-1920",width:1920,height:1080},
+ {id:"mobile-narrow-320",name:"mobile-narrow-320",width:320,height:640}
 ];
 async function noDocumentOverflow(page,label){
  const size=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}));
@@ -51,10 +59,11 @@ async function settle(page){
  await page.waitForTimeout(100);
 }
 
-test("Owner directory, proposal review and vote queue survive schema-bound worst-case content",async({page},testInfo)=>{
+test("Owner directory, proposal review and vote queue survive schema-bound worst-case content",async({page})=>{
  const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures});
  await seedSupabaseSession(page,{userId:OWNER,email:"owner@example.test"});
  await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:10000});
  await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:20000});
  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
 
@@ -68,6 +77,11 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
   await noDocumentOverflow(page,"participants-"+viewport.id);
+  const expectedFilterWidth=viewport.width<=430?viewport.width-36:viewport.width>=1200?130:120;
+  const gradeFilterWidth=await page.getByLabel("Filtrar participantes por grado").evaluate(node=>node.getBoundingClientRect().width);
+  const groupFilterWidth=await page.getByLabel("Filtrar participantes por grupo").evaluate(node=>node.getBoundingClientRect().width);
+  expect(gradeFilterWidth,"grade filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
+  expect(groupFilterWidth,"group filter must expose its full selected label at "+viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
   const metrics=await page.locator(".pps-person-cell").evaluate(cell=>{
    const name=cell.querySelector("strong"),email=cell.querySelector("small");
    return {
@@ -80,7 +94,7 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
   expect(metrics.nameScroll,"participant name must wrap instead of clipping at "+viewport.id).toBeLessThanOrEqual(metrics.nameClient+1);
   expect(metrics.emailScroll,"long email must wrap instead of widening the document at "+viewport.id).toBeLessThanOrEqual(metrics.emailClient+1);
   expect(metrics.regionScroll).toBeGreaterThanOrEqual(metrics.regionClient);
-  await page.screenshot({path:testInfo.outputPath("break-ui-participants-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
+  await page.screenshot({path:path.join(CAPTURE_ROOT,"break-ui-owner-participants-"+viewport.name+".png"),fullPage:true,animations:"disabled"});
  }
 
  await page.getByLabel("Buscar participantes").fill("");
@@ -102,7 +116,7 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
   });
   expect(metrics.titleScroll,"140-character proposal title must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.titleClient+1);
   expect(metrics.descriptionScroll,"1200-character proposal description must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.descriptionClient+1);
-  await page.screenshot({path:testInfo.outputPath("break-ui-proposals-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
+  await page.screenshot({path:path.join(CAPTURE_ROOT,"break-ui-owner-proposals-"+viewport.name+".png"),fullPage:true,animations:"disabled"});
  }
 
  await nav.getByRole("button",{name:"Votaciones y resultados"}).click();
@@ -115,16 +129,17 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
   const metrics=await page.locator(".pps-vote-comment").evaluate(node=>({client:node.clientWidth,scroll:node.scrollWidth,height:node.getBoundingClientRect().height}));
   expect(metrics.scroll,"1000-character vote comment must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.client+1);
   expect(metrics.height).toBeGreaterThan(30);
-  await page.screenshot({path:testInfo.outputPath("break-ui-vote-review-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
+  await page.screenshot({path:path.join(CAPTURE_ROOT,"break-ui-owner-vote-review-"+viewport.name+".png"),fullPage:true,animations:"disabled"});
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
-test("Student voting keeps schema-limit proposal titles and descriptions inside narrow viewports",async({page},testInfo)=>{
+test("Student voting keeps schema-limit proposal titles and descriptions inside narrow viewports",async({page})=>{
  const studentFixtures={...fixtures,proposals:[studentProposal]};
  const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:studentFixtures});
  await seedSupabaseSession(page,{userId:STUDENT,email:LONG_EMAIL});
  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:10000});
  await expect(page.getByRole("heading",{name:LONG_TITLE})).toBeVisible({timeout:20000});
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
@@ -139,7 +154,7 @@ test("Student voting keeps schema-limit proposal titles and descriptions inside 
   });
   expect(metrics.titleScroll,"public proposal title must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.titleClient+1);
   expect(metrics.descriptionScroll,"public proposal description must wrap at "+viewport.id).toBeLessThanOrEqual(metrics.descriptionClient+1);
-  await page.screenshot({path:testInfo.outputPath("break-ui-student-voting-"+viewport.id+".png"),fullPage:true,animations:"disabled"});
+  await page.screenshot({path:path.join(CAPTURE_ROOT,"break-ui-student-voting-"+viewport.name+".png"),fullPage:true,animations:"disabled"});
  }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });

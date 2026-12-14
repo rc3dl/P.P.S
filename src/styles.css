@@ -2718,7 +2718,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-result-denominator{margin:8px 0 0;color:#7D89A3;font:500 11px/1.55 var(--pps-font-body)}
 .public-category-insight{
   margin:0 0 16px;padding:12px 15px;
-  border-left:3px solid #E7BE43;background:#F7F8FC;
+  border:1px solid rgba(231,190,67,.48);border-radius:10px;background:#FFFCF3;
   color:#495A84;font:600 12px/1.55 var(--pps-font-body)
 }
 .public-hub-card-prenda{
@@ -4381,8 +4381,8 @@ html:focus-within{scroll-behavior:auto!important}
 }
 .pps-public-page-hero:before{
   content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.14;
-  background-image:linear-gradient(rgba(255,255,255,.19) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.19) 1px,transparent 1px);
-  background-size:38px 38px;mask-image:linear-gradient(110deg,transparent,#000 80%);
+  background-image:radial-gradient(circle at 18% 24%,rgba(231,190,67,.12),transparent 44%);
+  background-size:auto;mask-image:none;
 }
 .pps-public-page-hero-copy{position:relative;z-index:1;max-width:720px}
 .pps-public-eyebrow{
