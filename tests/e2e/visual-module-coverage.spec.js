@@ -188,6 +188,7 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:{
         ...FIXTURES,
         roles:[
+          {user_id:OWNER,role:"owner",email:"owner-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"},
           {user_id:ADMIN,role:"admin",email:"admin-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"},
           {user_id:COOWNER,role:"coowner",email:"coowner-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"}
         ]
