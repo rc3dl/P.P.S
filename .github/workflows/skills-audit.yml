@@ -437,7 +437,7 @@ jobs:
           path: artifacts/app-quality-build/
           include-hidden-files: true
           retention-days: 30
-          compression-level: 6
+          compression-level: 1
           if-no-files-found: error
       - name: Capture exact tested dist ID and digest
         id: capture_dist
@@ -1024,7 +1024,7 @@ jobs:
           path: artifacts/raw-evidence/
           include-hidden-files: true
           retention-days: 30
-          compression-level: 6
+          compression-level: 1
           if-no-files-found: error
       - name: Upload consolidated GPT-6 review packet
         if: always()
@@ -1034,7 +1034,7 @@ jobs:
           path: artifacts/final-review/
           include-hidden-files: true
           retention-days: 30
-          compression-level: 6
+          compression-level: 1
           if-no-files-found: error
       - name: Upload finalizer resource and evidence telemetry
         if: always()
