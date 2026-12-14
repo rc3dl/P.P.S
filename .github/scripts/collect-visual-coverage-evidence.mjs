@@ -57,7 +57,7 @@ function screenshotEvidence(root,captureName,viewports){
  }
  return {status:"complete",files:evidence,missing:null};
 }
-export function collectCoverage({registry,results,resultsPresent=true,screenshotRoot,repository,sha,runId,runNumber,runAttempt,jobName,jobId,workflow,artifactName}){
+export function collectCoverage({registry,results,resultsPresent=true,screenshotRoot,repository,sha,runId,runNumber,runAttempt,jobName,jobId,workflow,artifactName,registrySha256=null}){
  const specs=flattenSuites(resultsPresent?results.suites:[]);
  const viewportById=new Map([...registry.reference_viewports,...registry.stress_viewports].map(v=>[v.id,v]));
  const scenarios=[];
@@ -95,7 +95,7 @@ export function collectCoverage({registry,results,resultsPresent=true,screenshot
   schema:1,generated_at:new Date().toISOString(),
   identity:{repository,sha,run_id:Number(runId)||null,run_number:Number(runNumber)||null,run_attempt:Number(runAttempt)||null,job_name:jobName,job_id:Number(jobId)||null,workflow,artifact_name:artifactName||null},
   source:{
-   registry_sha256:sha256(Buffer.from(JSON.stringify(registry))),
+   registry_sha256:registrySha256||sha256(Buffer.from(JSON.stringify(registry))),
    results_present:resultsPresent,
    results_stats:results?.stats||null,
    test_spec_count:specs.length,
@@ -125,11 +125,12 @@ const registryPath=path.resolve(arg("registry",".github/quality/visual-surface-r
 const resultPath=path.resolve(arg("results","test-results/results.json"));
 const screenshotRoot=path.resolve(arg("screenshots","test-results/visual-module-coverage"));
 const outDir=path.resolve(arg("out","artifacts/job-evidence/app-quality/visual-coverage"));
-const registry=JSON.parse(fs.readFileSync(registryPath,"utf8"));
+const registryBytes=fs.readFileSync(registryPath);
+const registry=JSON.parse(registryBytes.toString("utf8"));
 const resultsPresent=fs.existsSync(resultPath);
 const results=resultsPresent?JSON.parse(fs.readFileSync(resultPath,"utf8")):{suites:[],stats:null};
 const report=collectCoverage({
- registry,results,resultsPresent,screenshotRoot,
+ registry,results,resultsPresent,screenshotRoot,registrySha256:sha256(registryBytes),
  repository:process.env.GITHUB_REPOSITORY||arg("repository","unknown"),
  sha:process.env.GITHUB_SHA||arg("sha","unknown"),
  runId:process.env.GITHUB_RUN_ID||arg("run-id"),

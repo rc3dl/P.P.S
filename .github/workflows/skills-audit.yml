@@ -435,11 +435,7 @@ jobs:
           PPS_JOB_NAME: app-quality
         run: |
           set -euo pipefail
-          node .github/scripts/collect-visual-coverage-evidence.mjs \\
-            --registry .github/quality/visual-surface-registry.json \\
-            --results test-results/results.json \\
-            --screenshots test-results/visual-module-coverage \\
-            --out artifacts/job-evidence/app-quality/visual-coverage
+          node .github/scripts/collect-visual-coverage-evidence.mjs --registry .github/quality/visual-surface-registry.json --results test-results/results.json --screenshots test-results/visual-module-coverage --out artifacts/job-evidence/app-quality/visual-coverage
       - name: Validate visual execution evidence contract
         if: always()
         run: node --test .github/scripts/test-collect-visual-coverage-evidence.mjs .github/scripts/test-visual-surface-registry.mjs

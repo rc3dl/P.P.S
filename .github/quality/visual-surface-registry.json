@@ -536,7 +536,7 @@
       "state": "unauthenticated-landing",
       "fixture_id": "default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Guest home and student access at nine required reference viewports",
+      "test_name": "Guest home and student access at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -578,7 +578,7 @@
       "state": "public-read-only",
       "fixture_id": "default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Guest home and student access at nine required reference viewports",
+      "test_name": "Guest home and student access at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -620,7 +620,7 @@
       "state": "public-read-only",
       "fixture_id": "default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Guest home and student access at nine required reference viewports",
+      "test_name": "Guest home and student access at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -662,7 +662,7 @@
       "state": "unauthenticated",
       "fixture_id": "default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Guest home and student access at nine required reference viewports",
+      "test_name": "Guest home and student access at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -704,7 +704,7 @@
       "state": "authenticated-insufficient-role",
       "fixture_id": "student-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -746,7 +746,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -789,7 +789,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -832,7 +832,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -875,7 +875,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -918,7 +918,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -961,7 +961,7 @@
       "state": "authorized-default",
       "fixture_id": "owner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Owner: all six administrative modules at nine required reference viewports",
+      "test_name": "Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1004,7 +1004,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "admin-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "test_name": "Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1047,7 +1047,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "admin-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "test_name": "Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1090,7 +1090,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "admin-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Admin: every permitted administrative module at nine required reference viewports",
+      "test_name": "Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1133,7 +1133,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "coowner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "test_name": "Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1176,7 +1176,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "coowner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "test_name": "Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1219,7 +1219,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "coowner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "test_name": "Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1262,7 +1262,7 @@
       "state": "authorized-limited-default",
       "fixture_id": "coowner-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Co-owner: every permitted module at nine required reference viewports",
+      "test_name": "Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1305,7 +1305,7 @@
       "state": "complete-profile",
       "fixture_id": "student-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1347,7 +1347,7 @@
       "state": "editable-profile",
       "fixture_id": "student-default",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1389,7 +1389,7 @@
       "state": "active-category",
       "fixture_id": "prenda-open",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1431,7 +1431,7 @@
       "state": "published-category",
       "fixture_id": "prenda-published",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1473,7 +1473,7 @@
       "state": "active-category",
       "fixture_id": "nombre-open",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1515,7 +1515,7 @@
       "state": "published-category",
       "fixture_id": "nombre-published",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1557,7 +1557,7 @@
       "state": "active-category",
       "fixture_id": "libre-open",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",
@@ -1599,7 +1599,7 @@
       "state": "published-category",
       "fixture_id": "libre-published",
       "test_file": "tests/e2e/visual-module-coverage.spec.js",
-      "test_name": "Student: profile, profile editor, voting and published results at nine required reference viewports",
+      "test_name": "Student: profile, profile editor, voting and published results at eight reference viewports plus the separate 320px stress viewport",
       "viewport_ids": [
         "mobile-360",
         "mobile-390",

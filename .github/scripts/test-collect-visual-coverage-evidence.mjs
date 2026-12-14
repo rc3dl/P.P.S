@@ -33,6 +33,12 @@ test("real single-attempt test plus exact reference/stress captures becomes PASS
  assert.equal(result.scenarios[0].viewport_evidence.files.length,2);
  assert.equal(result.scenarios[1].status,"PASSED_CLEAN");
 });
+test("the evidence report accepts the exact source registry SHA-256",()=>{
+ const f=fixture();
+ const expected="a".repeat(64);
+ const result=collectCoverage({registry:f.registry,results:f.results,screenshotRoot:f.shotRoot,registrySha256:expected});
+ assert.equal(result.source.registry_sha256,expected);
+});
 test("test reference without actual Playwright test execution remains NOT_RUN",()=>{
  const f=fixture();f.results.suites[0].specs=[];
  const result=collectCoverage({registry:f.registry,results:f.results,screenshotRoot:f.shotRoot});
