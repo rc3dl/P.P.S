@@ -46,7 +46,7 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0,roleLookupDelayMs=0}={}){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0,roleLookupDelayMs=0,roleLookupGate=null}={}){
   const requests=[];
   const rpcCalls=[];
   const storageUploads=[];
@@ -55,6 +55,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
   let publicProposalRequests=0;
   let publicProposalFailureRequests=0;
   let publicProposalSuccessRequests=0;
+  let roleLookupRequests=0;
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
@@ -336,7 +337,11 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         table==="user_roles"?data.roles:
         table==="votes"?data.votes:
         table==="admin_invites"?data.invites:data.audit;
-      if(table==="user_roles"&&roleLookupDelayMs>0) await page.waitForTimeout(roleLookupDelayMs);
+      if(table==="user_roles"){
+        roleLookupRequests+=1;
+        if(roleLookupGate) await roleLookupGate;
+        else if(roleLookupDelayMs>0) await page.waitForTimeout(roleLookupDelayMs);
+      }
       const filteredRows=filterRowsByPostgrestParams(rows,url);
       await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(filteredRows)});return;
     }
@@ -347,7 +352,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     requests.push({method:request.method(),path:new URL(request.url()).pathname,intercepted:true});
     await route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({code:"mock_auth_unavailable",message:"Synthetic test auth is not configured."})});
   });
-  return {requests,rpcCalls,storageUploads,storageDeletes,voteInserts,data,get publicProposalRequests(){return publicProposalRequests;},get publicProposalFailureRequests(){return publicProposalFailureRequests;},get publicProposalSuccessRequests(){return publicProposalSuccessRequests;}};
+  return {requests,rpcCalls,storageUploads,storageDeletes,voteInserts,data,get publicProposalRequests(){return publicProposalRequests;},get publicProposalFailureRequests(){return publicProposalFailureRequests;},get publicProposalSuccessRequests(){return publicProposalSuccessRequests;},get roleLookupRequests(){return roleLookupRequests;}};
 }
 
 export async function seedSupabaseSession(page,{userId="00000000-0000-4000-8000-000000000901",email="owner@example.test"}={}){

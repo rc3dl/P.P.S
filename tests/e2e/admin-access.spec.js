@@ -431,26 +431,35 @@ test("mobile touch can reach participant editing and the dialog stays inside the
 
 
 test("restoring an authenticated Owner session does not flash the public login gateway",async({page})=>{
-  const mock=await mockSupabase(page,{role:"owner",userId:ownerId,roleLookupDelayMs:700});
+  let releaseRoleLookup;
+  const roleLookupGate=new Promise(resolve=>{releaseRoleLookup=resolve;});
+  const mock=await mockSupabase(page,{role:"owner",userId:ownerId,roleLookupGate});
   await page.addInitScript(()=>{
     window.__ppsAdminGatewayEverMounted=false;
     const scan=()=>{
-      if(document.querySelector(".admin-gateway:not(.admin-auth-pending)")) window.__ppsAdminGatewayEverMounted=true;
+      if(document.querySelector(".admin-gateway:not(.admin-auth-pending)")){
+        window.__ppsAdminGatewayEverMounted=true;
+      }
     };
     const observer=new MutationObserver(scan);
     observer.observe(document,{childList:true,subtree:true});
     document.addEventListener("DOMContentLoaded",scan,{once:true});
   });
   await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
-  await page.goto("#admin",{waitUntil:"domcontentloaded"});
-  await expect(page.locator(".admin-auth-pending")).toBeVisible({timeout:5000});
-  await expect(page.locator(".admin-auth-pending")).toHaveAttribute("aria-busy","true");
-  await expect(page.locator(".admin-gateway-auth")).toHaveCount(0);
-  await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
+  try{
+    await page.goto("#admin",{waitUntil:"domcontentloaded"});
+    await expect.poll(()=>mock.roleLookupRequests,{timeout:15000}).toBeGreaterThan(0);
+    await expect(page.locator(".admin-auth-pending")).toBeVisible({timeout:5000});
+    await expect(page.locator(".admin-auth-pending")).toHaveAttribute("aria-busy","true");
+    await expect(page.locator(".admin-gateway-auth")).toHaveCount(0);
+    await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
+  }finally{
+    releaseRoleLookup();
+  }
   await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:20000});
   await expect(page.locator(".admin-auth-pending")).toHaveCount(0);
   await expect(page.locator(".admin-gateway:not(.admin-auth-pending)")).toHaveCount(0);
   expect(await page.evaluate(()=>window.__ppsAdminGatewayEverMounted)).toBe(false);
-  expect(mock.requests.some(request=>request.path==="/rest/v1/user_roles")).toBe(true);
+  expect(mock.roleLookupRequests).toBeGreaterThan(0);
   expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
