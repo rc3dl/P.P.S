@@ -406,8 +406,8 @@ def fetch_source_path_sha256(token, repository, ref, path):
         inventory_records = []
         for entry in sorted(descendants, key=lambda candidate: candidate["path"]):
             child_digest = hashlib.sha256(_source_blob_bytes(token, repository, ref, entry)).hexdigest()
-            inventory_records.append(entry["path"] + "\\0" + child_digest)
-        inventory = "\\n".join(inventory_records)
+            inventory_records.append(entry["path"] + chr(0) + child_digest)
+        inventory = "\n".join(inventory_records)
         digest = hashlib.sha256(inventory.encode("utf-8")).hexdigest()
         _SOURCE_DIGEST_CACHE[cache_key] = digest
         return digest
