@@ -154,7 +154,12 @@ export function buildVisualReview({ consistency, layoutCheck, nativeLayout, canv
     classification: "not-run",
     note: "No se recibió evidencia del checker original."
   };
-  if (layoutCheck?.status === "partial-compatibility-structural-contract") {
+  if (layoutCheck?.status === "not-applicable") {
+    layoutCompatibility = {
+      classification: "not-applicable",
+      note: layoutCheck.compatibility_note || "El checker genérico no se ejecutó porque su contrato estructural no corresponde a P.P.S y está sustituido por el contrato nativo de la aplicación."
+    };
+  } else if (layoutCheck?.status === "partial-compatibility-structural-contract") {
     layoutCompatibility = {
       classification: "unsupported",
       note: layoutCheck.compatibility_note || "El checker original no pudo completar el análisis debido a una estructura DOM incompatible."
