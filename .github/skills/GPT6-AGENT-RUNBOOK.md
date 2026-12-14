@@ -1,14 +1,12 @@
 # P.P.S — Runbook de agentes de IA
 
-> **Punto de entrada obligatorio:** lee íntegramente [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../../PPS_MASTER_IMPLEMENTATION_PROMPT.md) antes de realizar cualquier tarea en este repositorio. No sustituyas ese documento por un resumen ni mantengas un plan paralelo.
+> **Punto de entrada obligatorio:** lee íntegramente [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../../PPS_MASTER_IMPLEMENTATION_PROMPT.md) antes de realizar cualquier tarea en este repositorio. Es la única especificación maestra de la tarea actual. No la sustituyas por un resumen ni mantengas un plan paralelo.
 
-## Selección del documento maestro según la tarea
+## Alcance actual
 
-- Para mejorar, corregir o auditar P.P.S., sigue `PPS_MASTER_IMPLEMENTATION_PROMPT.md`.
-- Para extraer, exportar o reconstruir el sistema de ingeniería en otro repositorio, sigue también `PPS_SYSTEM_REPLICATION_PROMPT.md`. Ese documento define el inventario, el paquete de transferencia, la matriz de portabilidad y la validación de paridad.
-- La replicación se refiere al sistema de agentes, Skills, routing, workflows, CI, pruebas, auditoría visual, evidencias, baselines, seguridad y continuidad; no significa copiar automáticamente la aplicación o sus datos de dominio.
+El trabajo actual consiste en completar el sistema de ingeniería asistida por IA dentro de P.P.S.: Skills, routing, cuatro workflows, auditoría visual integral, memoria de preferencias y verificaciones, pruebas, CI, recursos, procedencia y Knowledge Graph.
 
-Ambos documentos son complementarios. Elige por objetivo y no los mezcles en un único plan ambiguo.
+`PPS_SYSTEM_REPLICATION_PROMPT.md` es una referencia reservada para una futura solicitud explícita de exportación o réplica en otro repositorio. No forma parte del trabajo actual. No generes ZIPs, paquetes de exportación ni implementaciones externas salvo petición explícita del propietario.
 
 ## 1. Bootstrap de cada sesión
 
