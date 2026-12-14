@@ -26,6 +26,7 @@ function run(task, extra = []) {
 test("routing maps every pinned Skill exactly once", () => {
   assert.equal(routing.skills.length, manifest.skills.length);
   assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
+  assert.ok(routing.skills.every(skill => Array.isArray(skill.triggers) && skill.triggers.length > 0));
 });
 test("React task selects React best practices and emits resource hashes", () => {
   const result = run("Improve React component rendering performance");
@@ -78,4 +79,12 @@ test("short UI trigger matches a token, not the middle of build", () => {
   assert.equal(planned.status, 0, planned.stderr);
   const report = JSON.parse(fs.readFileSync(out, "utf8"));
   assert.equal(report.skills.some(item => item.id === "frontend-design"), false);
+});
+
+test("Spanish accents normalize to the same Skill route", () => {
+  const out = path.join(temp, "spanish-plan.json");
+  const result = run("Revisar la animación de la interfaz", ["--out", out]);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(fs.readFileSync(out, "utf8"));
+  assert.ok(report.skills.some(item => item.id === "animate"));
 });
