@@ -256,7 +256,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const canReadInvites = hasPermission("invites:read") || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
   const canReadResults = hasPermission("results:read") || hasPermission("results:manage") || hasPermission("results:export");
   const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
-  const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete") || hasPermission("voting:export");
+  const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete");
   const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete") || hasPermission("participants:export");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const visibleNavItems = NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability)));
@@ -1318,7 +1318,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const renderOverview = () => (
     <>
-      {isOwner ? (
+      {canReadResults ? (
         <section className="pps-participation-hero" aria-labelledby="pps-participation-title">
           <div className="pps-participation-copy">
             <span className="pps-overline">PARTICIPACIÓN DEL PADRÓN ACTIVO</span>
@@ -1338,7 +1338,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       )}
       <div className="pps-stat-grid pps-stat-grid-secondary">
         <StatCard label="Participantes activos" value={moneylessNumber(participantActiveCount)} note={moneylessNumber(participantInactiveCount) + " inactivos"} icon="users"/>
-        {isOwner
+        {canReadResults
           ? <StatCard label="Votos pendientes" value={moneylessNumber(voteSummary.pendingCount)} note="Revisión administrativa" icon="vote" accent={voteSummary.pendingCount ? "gold" : ""}/>
           : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
         <StatCard label="Votaciones activas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas · " + moneylessNumber(expiredOpenProposals.length) + " vencidas por cerrar"} icon="vote"/>
@@ -1346,7 +1346,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
       <div className="pps-dashboard-grid">
         <section className="pps-panel pps-chart-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>{isOwner ? "Comparación basada en votos aprobados." : "Comparación limitada a resultados publicados."}</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>{canReadResults ? "Comparación basada en votos aprobados." : "Comparación limitada a resultados publicados."}</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
           <BarChart items={proposalVoteStats} emptyText="Los gráficos aparecerán cuando se registren votos."/>
         </section>
         <section className="pps-panel pps-chart-panel">
@@ -1354,7 +1354,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           <DonutChart items={groupStats} total={participantActiveCount}/>
         </section>
         <section className="pps-panel pps-chart-panel pps-wide-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{isOwner ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{canReadResults ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
             <select value={selectedProposal?.id || ""} onChange={(event) => setSelectedChartProposal(event.target.value)}>
               <option value="">Selecciona una propuesta</option>
               {data.proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.title}</option>)}
@@ -1362,7 +1362,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           </div>
           {selectedProposal ? <BarChart items={selectedProposalChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
         </section>
-        {isOwner && <section className="pps-panel pps-chart-panel pps-wide-panel">
+        {canReadResults && <section className="pps-panel pps-chart-panel pps-wide-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ACTIVIDAD RECIENTE</span><h2>Votos por día · últimos 7 días</h2><p>Ritmo de participación registrado en la base de datos.</p></div><span className="pps-panel-mark"><Glyph name="calendar"/></span></div>
           <TrendChart items={weeklyVoteStats}/>
         </section>}
@@ -1664,7 +1664,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
         </section>
 
-        <section className="pps-panel pps-vote-review-panel">
+        {canViewVotes && <section className="pps-panel pps-vote-review-panel">
           <div className="pps-panel-heading pps-panel-heading-wrap">
             <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(voteSummary.totalCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
             <div className="pps-toolbar-actions">
@@ -1711,7 +1711,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
               <button type="button" className="pps-secondary-button" disabled={(reviewPage + 1) * 100 >= reviewPageCount || loading || busy || reviewLoading} onClick={() => setReviewPage((page) => page + 1)}>Siguiente</button>
             </div>
           </div>}
-        </section>
+        </section>}
       </>
     );
   };
@@ -1763,7 +1763,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Historial de acciones realizadas en los registros de la promoción.</p></div>
         {hasPermission("audit:export") && <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>}
       </div>
-      <div className="pps-audit-list">
+      {hasPermission("audit:read") && <div className="pps-audit-list">
         {data.audit.map((row) => {
           const actor = participantByUserId.get(row.actor_id);
           const actorRole = roleByUser.get(row.actor_id)?.role;
@@ -1789,7 +1789,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           );
         })}
         {!data.audit.length && <EmptyPanel icon="history" title="Todavía no hay actividad" text="Las acciones administrativas aparecerán aquí con su fecha y registro afectado."/>}
-      </div>
+      </div>}
     </section>
   );
 
@@ -1798,6 +1798,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     participants: ["REGISTRO ESCOLAR", "Participantes", "Directorio e importación de estudiantes."],
     proposals: ["CONTENIDO DE VOTACIÓN", "Propuestas", "Prepara las propuestas y administra su ciclo de publicación."],
     results: ["SUPERVISIÓN ELECTORAL", "Votaciones y resultados", "Control de aperturas, cierres, recuentos y publicación oficial."],
+    permissions: ["CONTROL DEL OWNER", "Permisos del equipo", "Activa o desactiva cada permiso del Admin y Co-owner."],
     team: ["CUENTAS Y PERMISOS", "Administradores", "Gestiona invitaciones y accesos autorizados."],
     audit: ["CONTROL INTERNO", "Registro de actividad", "Trazabilidad de los cambios realizados en la plataforma."],
   };
@@ -1807,8 +1808,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
     if (activeTab === "proposals") return renderProposals();
-    if (activeTab === "results" && (canReadResults || canViewVotes || hasPermission("proposals:publish"))) return renderResults();
-    if (activeTab === "team" && canReadInvites) return renderTeam();
+    if (activeTab === "results" && (canReadResults || canViewVotes || hasPermission("proposals:publish") || hasPermission("voting:export"))) return renderResults();
+    if (activeTab === "team" && (canReadInvites || canInvite)) return renderTeam();
     if (activeTab === "permissions" && isOwner) return <OwnerPermissionsPanel/>;
     if (activeTab === "audit" && canReadAudit) return renderAudit();
     if (activeTab === "restricted") return <section className="pps-panel"><h2>Sin módulos habilitados</h2><p>Owner todavía no ha activado permisos para esta cuenta.</p></section>;
