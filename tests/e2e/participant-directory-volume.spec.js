@@ -9,13 +9,13 @@ const idFor = index => "00000000-0000-4000-8000-" + String(100000000000 + index)
 async function expectParticipantCount(page, expected) {
   const heading = page.getByRole("heading", {
     level: 2,
-    name: /^Participantes registrados(?:\\s|$)/u,
+    name: /^Participantes registrados/u,
   });
   await expect(heading).toBeVisible();
-  const accessibleText = (await heading.innerText()).replace(/\\s+/gu, " ").trim();
-  const match = accessibleText.match(/^Participantes registrados\\s+([\\d.,\\u00a0\\u202f]+)$/u);
-  expect(match, `Unexpected participant-count heading: "${accessibleText}"`).not.toBeNull();
-  const displayedCount = Number(match[1].replace(/[.,\\s\\u00a0\\u202f]/gu, ""));
+  const accessibleText = (await heading.innerText()).replace(/\s+/gu, " ").trim();
+  const match = accessibleText.match(/^Participantes registrados\s+([\d.,\u00a0\u202f]+)$/u);
+  expect(match, \`Unexpected participant-count heading: "\${accessibleText}"\`).not.toBeNull();
+  const displayedCount = Number(match[1].replace(/[.,\s\u00a0\u202f]/gu, ""));
   expect(Number.isSafeInteger(displayedCount), "Displayed participant count must parse as a safe integer").toBe(true);
   expect(displayedCount, "Displayed participant count must equal the exact expected total").toBe(expected);
 }

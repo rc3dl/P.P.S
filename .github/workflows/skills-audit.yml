@@ -401,6 +401,17 @@ jobs:
             --operation node-test-unit \
             --job-name "$PPS_JOB_NAME" \
             -- npm run test:unit
+      - name: Isolated participant-volume E2E regression
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource participant-volume-focused-e2e \
+            --operation playwright-focused-participant-volume \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "focused-test-results=artifacts/job-evidence/app-quality/focused-participant-volume/test-results" \
+            -- npx playwright test tests/e2e/participant-directory-volume.spec.js \
+              --project=chromium \
+              --reporter=line \
+              --output=artifacts/job-evidence/app-quality/focused-participant-volume/test-results
       - name: Measure application Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
