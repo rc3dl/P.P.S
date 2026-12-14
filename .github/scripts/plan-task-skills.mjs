@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { normalizeSkillText } from "./skill-text-normalization.mjs";
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf("--" + name);
@@ -78,10 +79,10 @@ const routeIds = routing.skills.map(skill => skill.id);
 if (new Set(routeIds).size !== routeIds.length || routeIds.length !== specs.size || routeIds.some(id => !specs.has(id))) {
   fail("Routing configuration must map every manifest Skill exactly once.");
 }
-const normalized = taskText.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const normalized = normalizeSkillText(taskText);
 const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
 function triggerMatches(trigger) {
-  const value = trigger.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const value = normalizeSkillText(trigger);
   return value.includes(" ") ? normalized.includes(value) : words.has(value);
 }
 const selected = [];
