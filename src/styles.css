@@ -4996,3 +4996,15 @@ html:focus-within{scroll-behavior:auto!important}
   font-weight: 650;
   text-align: center;
 }
+
+
+/* Public route chunks are loaded on demand to keep first paint lean. */
+.pps-route-loading {
+  min-height: 45vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: var(--ink, #17233f);
+  font-weight: 650;
+  text-align: center;
+}
