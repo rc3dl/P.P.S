@@ -32,6 +32,25 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), {"security-contracts"})
 
+
+    def test_task_skill_router_and_tests_run_in_skills_integrity(self):
+        for path in (
+            ".github/scripts/plan-task-skills.mjs",
+            ".github/scripts/test-plan-task-skills.mjs",
+            ".github/skills/task-routing.json",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), {"skills-integrity"})
+
+    def test_agent_runbook_and_report_template_are_documentation_only(self):
+        self.assertEqual(
+            scope_for_paths([
+                ".github/skills/GPT6-AGENT-RUNBOOK.md",
+                ".github/skills/SKILL-APPLICATION-REPORT.template.md",
+            ]),
+            set(),
+        )
+
     def test_probe_changes_include_application_and_skill_prerequisites(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/skill-probes.mjs"]),
