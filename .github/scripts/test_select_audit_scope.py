@@ -24,6 +24,14 @@ class SelectAuditScopeTests(unittest.TestCase):
     def test_graph_viewer_change_runs_only_graph_explorer(self):
         self.assertEqual(scope_for_paths(["tools/knowledge-graph/viewer/src/main.jsx"]), {"graph-explorer"})
 
+    def test_approval_gate_changes_always_run_security_contracts(self):
+        for path in (
+            ".github/scripts/approval_gate.py",
+            ".github/scripts/test_approval_gate.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), {"security-contracts"})
+
     def test_probe_changes_include_application_and_skill_prerequisites(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/skill-probes.mjs"]),
