@@ -6,8 +6,8 @@ declare
   v_tgtype integer;
   v_enabled "char";
 begin
-  select pg_catalog.count(*), pg_catalog.min(t.tgtype), pg_catalog.min(t.tgenabled)
-    into v_trigger_count, v_tgtype, v_enabled
+  select pg_catalog.count(*)
+    into v_trigger_count
   from pg_catalog.pg_trigger t
   where t.tgrelid = 'public.votes'::regclass
     and not t.tgisinternal
@@ -17,6 +17,13 @@ begin
     raise exception 'expected exactly one public.votes trigger for private.sync_vote_tally(), found %',
       v_trigger_count;
   end if;
+
+  select t.tgtype, t.tgenabled
+    into v_tgtype, v_enabled
+  from pg_catalog.pg_trigger t
+  where t.tgrelid = 'public.votes'::regclass
+    and not t.tgisinternal
+    and t.tgfoid = 'private.sync_vote_tally()'::regprocedure;
 
   -- tgtype bits: ROW=1, BEFORE=2, INSERT=4, DELETE=8, UPDATE=16.
   if (v_tgtype & 1) <> 1
