@@ -1051,7 +1051,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       if (error || !inserted) throw error || new Error("No se pudo guardar el borrador.");
       setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
       setProposalPreviewOpen(false);
-      notify("success", "Borrador guardado. Todavía no está publicado ni visible para los estudiantes. Puedes enviarlo a revisión cuando esté listo.");
+      notify("success", "Borrador guardado. Todavía no está publicado ni visible para los estudiantes. Puedes habilitarlo cuando esté listo; Owner decidirá cuándo abrir la votación.");
     } catch (error) {
       if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
       notify("error", error?.message || "No se pudo crear la propuesta.");
