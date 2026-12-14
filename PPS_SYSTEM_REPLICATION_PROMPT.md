@@ -1,6 +1,6 @@
 # P.P.S. — PROMPT MAESTRO DE EXTRACCIÓN Y REPLICACIÓN DEL SISTEMA
 
-**Documento complementario a \`PPS_MASTER_IMPLEMENTATION_PROMPT.md\`**  
+**Documento complementario a `PPS_MASTER_IMPLEMENTATION_PROMPT.md`**  
 **Propósito:** convertir P.P.S. en una fuente de conocimiento técnico portable y reconstruir su sistema de ingeniería en otro repositorio.  
 **Idioma de trabajo:** español, salvo nombres técnicos, identificadores, código y convenciones propias de las herramientas.  
 **Regla principal:** no confundas replicar el sistema de desarrollo de P.P.S. con copiar únicamente su aplicación web.
@@ -86,7 +86,7 @@ Se dispone del checkout de P.P.S., su archivo comprimido o acceso de lectura al 
 Debes:
 
 1. Identificar repositorio, rama, commit y fecha de la instantánea.
-2. Inventariar el árbol completo, incluidos archivos ocultos y carpetas \`.github\`.
+2. Inventariar el árbol completo, incluidos archivos ocultos y carpetas `.github`.
 3. Leer las instrucciones de entrada y el documento maestro de implementación.
 4. Revisar archivos reales, no deducir la implementación solo desde nombres.
 5. Seguir referencias entre workflows, scripts, configuraciones, pruebas y artefactos.
@@ -106,14 +106,14 @@ Debes:
 1. Localizar y reconocer el paquete fuente.
 2. Verificar si está completo y si conserva los archivos ocultos.
 3. Leer el índice de exportación, si existe.
-4. Comprobar que incluye \`.github/workflows\`, \`.github/skills\`, scripts, configuración, pruebas y documentación relevante.
+4. Comprobar que incluye `.github/workflows`, `.github/skills`, scripts, configuración, pruebas y documentación relevante.
 5. Comparar el inventario declarado con los archivos realmente disponibles.
 6. Marcar como ausentes los elementos que no estén en el paquete.
 7. No inventar contenido faltante.
 8. Construir el blueprint con la evidencia disponible.
 9. Solicitar acceso o archivos adicionales únicamente cuando sean indispensables para una capacidad crítica; mientras tanto, continuar con lo que sí esté disponible.
 
-Un ZIP que omita \`.github\`, archivos ocultos, scripts, locks o tests no es una exportación completa del sistema.
+Un ZIP que omita `.github`, archivos ocultos, scripts, locks o tests no es una exportación completa del sistema.
 
 ## Modo C — Reconstrucción en un repositorio de destino
 
@@ -183,10 +183,10 @@ Nunca copies desde la fuente:
 
 En su lugar, crea contratos y plantillas con nombres de variables y valores de ejemplo seguros, por ejemplo:
 
-\`\`\`env
+```env
 REQUIRED_SERVICE_TOKEN=replace-with-a-secret-managed-outside-repository
 PUBLIC_API_BASE_URL=https://example.invalid
-\`\`\`
+```
 
 No incluyas valores funcionales de credenciales dentro de ejemplos.
 
@@ -234,12 +234,12 @@ Inspecciona y cataloga al menos estos grupos:
 
 Busca:
 
-- \`AGENTS.md\`
-- \`CLAUDE.md\`
-- \`GEMINI.md\`
-- \`COPILOT.md\`
-- \`.github/copilot-instructions.md\`
-- \`README.md\`
+- `AGENTS.md`
+- `CLAUDE.md`
+- `GEMINI.md`
+- `COPILOT.md`
+- `.github/copilot-instructions.md`
+- `README.md`
 - documentos maestros.
 - runbooks.
 - instrucciones locales de carpetas.
@@ -437,7 +437,7 @@ Extrae la arquitectura completa de revisión visual:
 
 La cobertura debe expresarse como una matriz:
 
-\`ruta × rol × estado × viewport × fixture\`
+`ruta × rol × estado × viewport × fixture`
 
 Una ruta probada como visitante no prueba el mismo recorrido como administrador. Una captura de escritorio no prueba responsive. Una captura normal no prueba estados vacíos, error, carga, modales o permisos.
 
@@ -517,7 +517,7 @@ En el repositorio fuente, crea o prepara una exportación lógica del sistema. E
 
 La estructura siguiente es una referencia. Adáptala si existe una convención mejor, pero conserva todos los contenidos y sus relaciones.
 
-\`\`\`text
+```text
 PPS-SYSTEM-EXPORT/
 ├── SYSTEM_EXPORT_INDEX.md
 ├── SOURCE_SNAPSHOT.json
@@ -551,7 +551,7 @@ PPS-SYSTEM-EXPORT/
     ├── ci-job-dependencies.mmd
     ├── evidence-lineage.mmd
     └── visual-coverage.mmd
-\`\`\`
+```
 
 No generes manifiestos con información inventada. Cada elemento debe tener una fuente o estar marcado explícitamente como propuesta.
 
@@ -641,7 +641,7 @@ Debe existir una entrada clara para cualquier agente.
 
 Como mínimo:
 
-- \`AGENTS.md\` como entrada universal cuando el entorno lo reconozca.
+- `AGENTS.md` como entrada universal cuando el entorno lo reconozca.
 - Punteros específicos para Claude, Copilot u otros agentes solo cuando sean útiles.
 - Un documento maestro del sistema de ingeniería.
 - Un documento de perfil del proyecto destino.
@@ -668,27 +668,27 @@ Implementa un catálogo basado en manifiesto, no una cifra fija ni listas duplic
 
 El registro debe contemplar, al menos, las 21 Skills del catálogo de referencia compartido para este sistema:
 
-1. \`animation-vocabulary\`
-2. \`pick-ui-library\`
-3. \`prototype\`
-4. \`ask-emil\`
-5. \`emil-design-eng\`
-6. \`animate\`
-7. \`choreograph\`
-8. \`apple-design\`
-9. \`gestures\`
-10. \`mobile-native\`
-11. \`animation-performance\`
-12. \`break-ui\`
-13. \`fix-layout-shift\`
-14. \`interrupt-ui\`
-15. \`review-animations\`
-16. \`find-animation-opportunities\`
-17. \`improve-animations\`
-18. \`remove-animations\`
-19. \`animate-expo\`
-20. \`ask-sonner\`
-21. \`learn-taste\`
+1. `animation-vocabulary`
+2. `pick-ui-library`
+3. `prototype`
+4. `ask-emil`
+5. `emil-design-eng`
+6. `animate`
+7. `choreograph`
+8. `apple-design`
+9. `gestures`
+10. `mobile-native`
+11. `animation-performance`
+12. `break-ui`
+13. `fix-layout-shift`
+14. `interrupt-ui`
+15. `review-animations`
+16. `find-animation-opportunities`
+17. `improve-animations`
+18. `remove-animations`
+19. `animate-expo`
+20. `ask-sonner`
+21. `learn-taste`
 
 **Importante:** esta lista es el catálogo de referencia objetivo, no una afirmación de que las 21 estén instaladas, disponibles o verificadas en cada instantánea. En la fuente P.P.S. se identificó un manifiesto con 14 entradas en el estado auditado. El agente debe contrastar la instantánea real, el upstream, las versiones y la disponibilidad del destino antes de incorporarlas.
 
@@ -707,15 +707,15 @@ Reglas de selección:
 
 La semántica particular importa:
 
-- \`improve-animations\` puede funcionar como auditoría de solo lectura y producir un plan; no afirmes que modificó el código si no lo hizo.
-- \`remove-animations\` elimina o reduce movimiento; no debe mezclarse indiscriminadamente con una tarea que añade o reconfigura movimiento.
-- \`find-animation-opportunities\` propone oportunidades; no implica que se hayan implementado.
-- \`review-animations\` actúa como gate de aprobación o bloqueo.
-- \`prototype\` crea exploraciones aisladas; no promociones todas las variantes automáticamente.
-- \`pick-ui-library\` debe inspeccionar primero el stack y las dependencias.
-- \`animate-expo\` solo aplica a React Native/Expo.
-- \`ask-sonner\` requiere que Sonner exista o sea una decisión válida del proyecto.
-- \`learn-taste\` requiere aprobación antes de guardar preferencias persistentes; no inventes preferencias del usuario.
+- `improve-animations` puede funcionar como auditoría de solo lectura y producir un plan; no afirmes que modificó el código si no lo hizo.
+- `remove-animations` elimina o reduce movimiento; no debe mezclarse indiscriminadamente con una tarea que añade o reconfigura movimiento.
+- `find-animation-opportunities` propone oportunidades; no implica que se hayan implementado.
+- `review-animations` actúa como gate de aprobación o bloqueo.
+- `prototype` crea exploraciones aisladas; no promociones todas las variantes automáticamente.
+- `pick-ui-library` debe inspeccionar primero el stack y las dependencias.
+- `animate-expo` solo aplica a React Native/Expo.
+- `ask-sonner` requiere que Sonner exista o sea una decisión válida del proyecto.
+- `learn-taste` requiere aprobación antes de guardar preferencias persistentes; no inventes preferencias del usuario.
 
 ## 5.3. Capa 3 — Router y orquestación
 
@@ -971,7 +971,7 @@ No inventes rutas, roles ni estados.
 
 Estructura la cobertura como:
 
-\`ruta × rol × estado × viewport × fixture\`
+`ruta × rol × estado × viewport × fixture`
 
 Incluye estados aplicables como:
 
@@ -1065,14 +1065,14 @@ Los hallazgos subjetivos de estilo deben separarse de bugs objetivos y requieren
 
 El sistema de destino puede adoptar etiquetas equivalentes a:
 
-- \`CONFIRMED_BUG\`
-- \`FIXED_VERIFIED\`
-- \`CLEAN_BASELINE\`
-- \`ACCEPTED_DESIGN\`
-- \`NOT_APPLICABLE\`
-- \`NEEDS_REVIEW\`
-- \`BLOCKED\`
-- \`REGRESSION\`
+- `CONFIRMED_BUG`
+- `FIXED_VERIFIED`
+- `CLEAN_BASELINE`
+- `ACCEPTED_DESIGN`
+- `NOT_APPLICABLE`
+- `NEEDS_REVIEW`
+- `BLOCKED`
+- `REGRESSION`
 
 No conviertas advertencias de una herramienta en bugs confirmados sin analizarlas. Conserva los hallazgos originales y registra por separado la clasificación derivada.
 
@@ -1082,7 +1082,7 @@ Si el producto usa animaciones o Canvas:
 
 - inventaría las secuencias;
 - comprueba estados y transiciones;
-- respeta \`prefers-reduced-motion\`;
+- respeta `prefers-reduced-motion`;
 - registra errores de consola;
 - mide duración y trabajo bloqueante;
 - inspecciona elementos fuera del viewport;
@@ -1457,13 +1457,13 @@ Entrega un informe verificable y conciso, respaldado por detalles consultables.
 
 Estados permitidos:
 
-- \`VERIFIED_PARITY\`
-- \`ADAPTED_VERIFIED\`
-- \`PARTIAL\`
-- \`DOCUMENTED_ONLY\`
-- \`BLOCKED\`
-- \`NOT_APPLICABLE\`
-- \`NOT_STARTED\`
+- `VERIFIED_PARITY`
+- `ADAPTED_VERIFIED`
+- `PARTIAL`
+- `DOCUMENTED_ONLY`
+- `BLOCKED`
+- `NOT_APPLICABLE`
+- `NOT_STARTED`
 
 ## 12.3. Pruebas
 
@@ -1498,9 +1498,9 @@ Declara qué no pudo probarse por falta de herramientas, permisos, credenciales,
 Cuando el propietario extraiga el repositorio P.P.S. y te entregue el ZIP o sus archivos:
 
 1. No comiences a modificar el proyecto de destino a ciegas.
-2. Localiza primero este prompt y \`PPS_MASTER_IMPLEMENTATION_PROMPT.md\`, si están incluidos.
+2. Localiza primero este prompt y `PPS_MASTER_IMPLEMENTATION_PROMPT.md`, si están incluidos.
 3. Inspecciona la estructura completa de la extracción.
-4. Busca explícitamente archivos ocultos y carpetas \`.github\`.
+4. Busca explícitamente archivos ocultos y carpetas `.github`.
 5. Construye el inventario y detecta archivos ausentes.
 6. Lee los documentos fuente y contrasta sus afirmaciones con scripts, manifests, workflows y pruebas reales.
 7. Construye el paquete canónico de transferencia.
@@ -1587,12 +1587,12 @@ La tarea está terminada solo cuando:
 
 # 17. RELACIÓN CON EL DOCUMENTO MAESTRO DE P.P.S.
 
-Este documento y \`PPS_MASTER_IMPLEMENTATION_PROMPT.md\` tienen propósitos distintos y complementarios:
+Este documento y `PPS_MASTER_IMPLEMENTATION_PROMPT.md` tienen propósitos distintos y complementarios:
 
 | Documento | Pregunta que responde | Uso principal |
 |---|---|---|
-| \`PPS_MASTER_IMPLEMENTATION_PROMPT.md\` | ¿Cómo debe otra IA completar y mejorar el sistema dentro de P.P.S.? | Evolución del repositorio fuente |
-| \`PPS_SYSTEM_REPLICATION_PROMPT.md\` | ¿Cómo extraer el sistema de P.P.S. y reconstruirlo en otro repositorio? | Exportación, transferencia y réplica |
+| `PPS_MASTER_IMPLEMENTATION_PROMPT.md` | ¿Cómo debe otra IA completar y mejorar el sistema dentro de P.P.S.? | Evolución del repositorio fuente |
+| `PPS_SYSTEM_REPLICATION_PROMPT.md` | ¿Cómo extraer el sistema de P.P.S. y reconstruirlo en otro repositorio? | Exportación, transferencia y réplica |
 
 Para mejorar P.P.S., utiliza el documento maestro de implementación.
 
