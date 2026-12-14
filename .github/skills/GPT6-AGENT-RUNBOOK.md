@@ -15,6 +15,13 @@ GitHub Actions does not run the ChatGPT model. It installs and verifies the orig
 5. For a full engineering audit, read all 14 original `SKILL.md` files and every resource in each Skill's `required_paths`. For a focused task, load every directly relevant Skill and all its required references. Do not infer a Skill's content from its name or from CI probe output.
 6. Use original executables where compatible. Follow each Skill's operating instructions; for example, `webapp-testing` requires checking helper usage with `--help` before using it. If a tool cannot run in the current agent environment, record the limitation instead of claiming it ran.
 7. Apply model-directed Skills to the actual source, not only to the report. Record per Skill: source repository/ref/path, exact files read and SHA-256 hashes, substantive review summary, findings, and their resolutions. The deployment approval gate expects complete per-Skill and per-area review records.
+
+### SHA-256 evidence format
+
+- For a file, `sha256` is SHA-256 over the exact raw bytes read from the declared pinned upstream commit.
+- For P.P.S audit-area files, `sha256` is SHA-256 over the exact raw bytes at the audited repository commit SHA.
+- When a manifest `required_paths` entry is a directory (currently the React `rules` directory), record one directory digest: sort every descendant file by repository-relative path, form one record per file as `path + NUL + lowercase-file-sha256`, join records with LF, then SHA-256 the UTF-8 bytes of that joined inventory. Do not use Git object IDs as SHA-256 values.
+- The approval gate independently retrieves the pinned source tree and file bytes. A correctly shaped but fabricated 64-character value is rejected; a missing source, truncated tree, or retrieval failure blocks approval.
 8. Run focused tests after changes, then re-run the relevant CI domains. Separate deterministic probe results from GPT-6 semantic judgments and from physical-device checks.
 
 ## Boundaries
