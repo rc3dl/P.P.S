@@ -27,6 +27,10 @@ test("routing maps every pinned Skill exactly once", () => {
   assert.equal(routing.skills.length, manifest.skills.length);
   assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
   assert.ok(routing.skills.every(skill => Array.isArray(skill.triggers) && skill.triggers.length > 0));
+  for (const skill of routing.skills) {
+    const normalized = skill.triggers.map(trigger => trigger.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim());
+    assert.equal(new Set(normalized).size, normalized.length, `Duplicate normalized triggers in ${skill.id}`);
+  }
 });
 test("React task selects React best practices and emits resource hashes", () => {
   const result = run("Improve React component rendering performance");

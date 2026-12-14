@@ -51,6 +51,25 @@ class SelectAuditScopeTests(unittest.TestCase):
             set(),
         )
 
+
+    def test_audit_selector_implementation_and_its_tests_force_full_suite(self):
+        for path in (
+            ".github/scripts/select_audit_scope.py",
+            ".github/scripts/test_select_audit_scope.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), set(UNITS))
+
+    def test_task_router_implementation_is_scoped_to_skills_integrity_only(self):
+        self.assertEqual(
+            scope_for_paths([
+                ".github/scripts/plan-task-skills.mjs",
+                ".github/scripts/test-plan-task-skills.mjs",
+                ".github/skills/task-routing.json",
+            ]),
+            {"skills-integrity"},
+        )
+
     def test_probe_changes_include_application_and_skill_prerequisites(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/skill-probes.mjs"]),

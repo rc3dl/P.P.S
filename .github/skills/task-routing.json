@@ -13,9 +13,7 @@
         "microinteraction",
         "keyframes",
         "animacion",
-        "animación",
         "transicion",
-        "transición",
         "movimiento"
       ],
       "domains": [
@@ -31,9 +29,7 @@
         "animation review",
         "motion audit",
         "revisar animacion",
-        "revisar animación",
-        "auditar animacion",
-        "auditar animación"
+        "auditar animacion"
       ],
       "domains": [
         "animation-review"
@@ -47,9 +43,7 @@
         "animation quality",
         "motion quality",
         "mejorar animacion",
-        "mejorar animación",
-        "corregir animacion",
-        "corregir animación"
+        "corregir animacion"
       ],
       "domains": [
         "animation-improvement"
@@ -70,9 +64,7 @@
         "landing",
         "interfaz",
         "diseño",
-        "diseno",
         "pagina",
-        "página",
         "css",
         "tailwind",
         "visual"
@@ -102,7 +94,6 @@
         "navegador",
         "verificar",
         "regresion",
-        "regresión",
         "error"
       ],
       "domains": [
@@ -121,10 +112,7 @@
         "design guidelines",
         "accesibilidad",
         "estandares web",
-        "estándares web",
-        "responsive",
-        "semantica",
-        "semántica"
+        "semantica"
       ],
       "domains": [
         "web-guidelines",
@@ -167,10 +155,8 @@
         "acabado visual",
         "consistencia visual",
         "maquetacion",
-        "maquetación",
         "espaciado",
         "tipografia",
-        "tipografía",
         "contraste"
       ],
       "domains": [
@@ -209,7 +195,6 @@
         "refine interface",
         "interface quality",
         "critica visual",
-        "crítica visual",
         "refinar interfaz",
         "calidad de interfaz"
       ],
@@ -226,9 +211,7 @@
         "component interaction",
         "interaction pattern",
         "diseño de interaccion",
-        "diseño de interacción",
-        "patron de interaccion",
-        "patrón de interacción"
+        "patron de interaccion"
       ],
       "domains": [
         "interaction-design"
@@ -246,9 +229,7 @@
         "error state",
         "romper interfaz",
         "casos limite interfaz",
-        "casos límite interfaz",
-        "estados vacios",
-        "estados vacíos"
+        "estados vacios"
       ],
       "domains": [
         "ui-stress",
@@ -285,12 +266,9 @@
         "phone",
         "native app",
         "movil",
-        "móvil",
         "telefono",
-        "teléfono",
         "pantalla pequeña",
-        "dispositivo movil",
-        "dispositivo móvil"
+        "dispositivo movil"
       ],
       "domains": [
         "mobile",
