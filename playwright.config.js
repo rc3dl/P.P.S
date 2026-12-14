@@ -18,7 +18,7 @@ const chromiumVersionOutput = execFileSync(chromiumExecutable, ["--version"], {
   timeout: 10_000,
   stdio: ["ignore", "pipe", "pipe"],
 }).trim();
-const chromiumVersionMatch = chromiumVersionOutput.match(/(?:Chromium|Google Chrome) ([0-9.]+)/i);
+const chromiumVersionMatch = chromiumVersionOutput.match(/^(?:Chromium|Google Chrome(?: for Testing)?|Chrome for Testing)\\s+([0-9.]+)/i);
 if (!chromiumVersionMatch) {
   throw new Error("Could not read the installed Chromium version: " + chromiumVersionOutput);
 }

@@ -93,7 +93,7 @@ test("blocks baseline creation if Playwright did not capture actual Chromium ver
   const report=buildBaselineIndex({evidenceRoot:evidence,registry,repositoryRoot:root});
   assert.equal(report.entries.length,0);
   assert.equal(report.summary.blocked,2);
-  assert(report.scenario_decisions.every(item=>item.state==="BLOCKED"&&/Chromium version/.test(item.reason)));
+  assert(report.scenario_decisions.every(item=>item.state==="BLOCKED"&&/Chromium runtime identity/.test(item.reason)));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 test("does not seed a clean baseline when required Design Taste evidence is absent",async()=>{
