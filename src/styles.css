@@ -2471,11 +2471,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .public-hub-card:after{
   content:"";position:absolute;top:-50%;left:-75%;width:48%;height:200%;
-  transform:rotate(21deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
-  transition:left .65s ease;pointer-events:none;
+  transform:translateX(0) rotate(21deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+  transition:transform .65s ease;pointer-events:none;
 }
 .public-hub-card:hover{transform:translateY(-6px);box-shadow:0 22px 45px rgba(20,38,100,.12)}
-.public-hub-card:hover:after{left:135%}
+.public-hub-card:hover:after{transform:translateX(437.5%) rotate(21deg)}
 .public-hub-art{
   position:relative;display:grid;place-items:center;align-self:center;
   width:76px;height:82px;border:1px solid rgba(36,61,151,.11);border-radius:17px;
