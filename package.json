@@ -20,9 +20,7 @@
     "kge:build": "node tools/knowledge-graph/cli.mjs build --root . --project pps --repository rc3dl/P.P.S --out artifacts/knowledge-graph",
     "kge:test": "node --test tools/knowledge-graph/tests/*.test.mjs",
     "kge:viewer:build": "vite build --config tools/knowledge-graph/viewer/vite.config.js",
-    "kge:viewer": "vite --config tools/knowledge-graph/viewer/vite.config.js --host 127.0.0.1 --port 4174",
-    "skills:plan": "node .github/scripts/plan-task-skills.mjs",
-    "test:skills-plan": "node --test .github/scripts/test-plan-task-skills.mjs"
+    "kge:viewer": "vite --config tools/knowledge-graph/viewer/vite.config.js --host 127.0.0.1 --port 4174"
   },
   "engines": {
     "node": ">=22.12.0"
