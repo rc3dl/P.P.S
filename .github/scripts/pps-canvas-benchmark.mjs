@@ -105,10 +105,11 @@ try {
     await page.waitForTimeout(1500);
     const offscreen=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
 
+    // The app listens to prefers-reduced-motion changes at runtime. Toggle it on
+    // this page instead of reloading the entire SPA; allow the handler's one static
+    // paint to finish, then measure that animation remains suspended.
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.reload({waitUntil:"domcontentloaded"});
-    await page.locator(".pps-welcome-loader").waitFor({state:"hidden",timeout:10000}).catch(()=>{});
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(150);
     await page.evaluate(()=>window.__ppsCanvasStats.reset());
     await page.waitForTimeout(1500);
     const reduced=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
