@@ -59,7 +59,7 @@ try {
       const title = document.querySelector(selectors.title);
       const card = document.querySelector(selectors.accessCard);
       let heroColumnsOverlap = false;
-      if (visible(title) && visible(card)) {
+      if (title && card && visible(title) && visible(card)) {
         const a=title.getBoundingClientRect(), b=card.getBoundingClientRect();
         heroColumnsOverlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
       }
