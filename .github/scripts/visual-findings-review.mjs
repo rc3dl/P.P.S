@@ -135,6 +135,7 @@ export function buildVisualReview({ consistency, layoutCheck, nativeLayout, canv
         text: finding.text || "",
         message: finding.msg || "",
         crop: finding.crop || null,
+        related_labels: [...String(finding.msg || "").matchAll(/more like it:\s*"([^"]+)"/g)].map(match => match[1]),
         ...decision
       });
     }
