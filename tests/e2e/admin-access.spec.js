@@ -369,6 +369,7 @@ test("Owner can manage delegated Admin and Co-owner permissions independently",a
  const mock=await mockSupabase(page,{
   role:"owner",userId:ownerId,
   fixtures:{roles:[
+   {user_id:ownerId,role:"owner",email:"owner@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
    {user_id:adminId,role:"admin",email:"admin-permissions@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
    {user_id:coownerId,role:"coowner",email:"coowner-permissions@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}
   ]}
