@@ -43,7 +43,7 @@ No se suman tiempos de jobs paralelos para inferir el ahorro del tiempo total. N
 
 \`artifacts/job-evidence/<job>/resource-telemetry.jsonl\`
 
-Cada evento captura identidad del repositorio, SHA, run, intento, job consumidor, recurso, operación, inicio/fin UTC, duración, resultado, versiones detectables, hash de manifiestos npm, tamaños/cantidad de archivos en paths observados y metadatos de caché/rol.
+Cada evento captura identidad del repositorio y SHA fuente, run, intento, job consumidor, recurso, operación, inicio/fin UTC, duración, resultado, versiones detectables, hash de manifiestos npm, tamaños/cantidad de archivos observados y metadatos de caché/rol. También registra el commit que define el workflow activo y el SHA de su blob, separados del SHA fuente para permitir comparaciones A/B más precisas.
 
 El JSONL queda dentro de la evidencia inmutable existente del job. No crea una vía alternativa de aprobación.
 

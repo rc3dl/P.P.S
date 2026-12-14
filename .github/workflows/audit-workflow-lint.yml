@@ -11,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     env:
       PPS_JOB_NAME: actionlint
+      PPS_SUITE: impact
     steps:
       - name: Checkout audited commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -27,3 +29,12 @@ jobs:
           python .github/scripts/measure_resource.py \
             --resource go-actionlint \
             --operation run-actionlint             --job-name "$PPS_JOB_NAME"             --observe "go-module-cache=$HOME/go/pkg/mod"             --metadata actionlint_version=v1.7.12             -- go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck= .github/workflows/skills-audit.yml .github/workflows/deploy.yml
+      - name: Upload Actionlint resource evidence
+        if: always()
+        uses: ./.github/actions/upload-job-evidence
+        with:
+          job-name: actionlint
+          artifact-name: pps-evidence-actionlint-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          suite: impact
+          step-outcomes: ${{ toJson(steps) }}
+          github-token: ${{ github.token }}

@@ -41,6 +41,12 @@ def scan(raw):
     except OSError as exc: item["error"]=f"{type(exc).__name__}: {str(exc)[:200]}"
     return item
 
+def workflow_identity():
+    active = ".github/workflows/audit-workflow-lint.yml" if "syntax" in (os.environ.get("GITHUB_WORKFLOW") or "").lower() else ".github/workflows/skills-audit.yml"
+    commit = probe(["git", "log", "-1", "--format=%H", "HEAD", "--", active])
+    blob = probe(["git", "rev-parse", "HEAD:" + active])
+    return {"file": active, "commit_sha": commit, "blob_sha": blob}
+
 def versions(resource):
     v={"node":probe(["node","--version"]),"npm":probe(["npm","--version"]),
        "python":probe([sys.executable,"--version"]),"go":probe(["go","version"]),
@@ -93,10 +99,12 @@ def main():
           "bytes_before":b["bytes"],"bytes_after":z["bytes"],"filesystem_delta_bytes":z["bytes"]-b["bytes"],
           "files_before":b["files"],"files_after":z["files"],"directories_after":z["directories"],"scan_error":z["error"] or b["error"]}
     root=Path.cwd()
+    workflow_info=workflow_identity()
     event={"schema_version":1,"event_type":"resource_preparation","resource":a.resource,"operation":a.operation,
       "logical_consumer":a.job_name,"physical_job":os.environ.get("GITHUB_JOB") or a.job_name,
       "repository":os.environ.get("GITHUB_REPOSITORY"),"source_sha":os.environ.get("GITHUB_SHA"),
-      "workflow_sha":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),
+      "workflow_sha":workflow_info["commit_sha"],"workflow_definition_file":workflow_info["file"],
+      "workflow_definition_blob_sha":workflow_info["blob_sha"],"run_id":os.environ.get("GITHUB_RUN_ID"),
       "run_number":os.environ.get("GITHUB_RUN_NUMBER"),"run_attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),
       "workflow":os.environ.get("GITHUB_WORKFLOW"),"event":os.environ.get("GITHUB_EVENT_NAME"),
       "runner_os":os.environ.get("RUNNER_OS") or platform.system(),"runner_arch":os.environ.get("RUNNER_ARCH") or platform.machine(),
