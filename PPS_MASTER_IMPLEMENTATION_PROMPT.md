@@ -526,7 +526,7 @@ En el baseline de este documento, el manifiesto de P.P.S contiene 14 Skills. Sie
 - `fix-layout-shift`
 - `mobile-native`
 
-La colección de Emil que el propietario ha indicado contiene 21 Skills y cuatro workflows de composición. El repositorio upstream puede haber avanzado desde el SHA fijado por P.P.S.; consulta el upstream real y compara cambios antes de actualizar.
+La colección de Emil que el propietario ha indicado contiene 21 Skills de interfaz y cuatro workflows de composición. En la revisión de upstream inspeccionada durante esta auditoría, `emilkowalski/skills` estaba en el commit `8660acef2380863cd8a6f40febd208e4f396d0d2`, su raíz declara licencia MIT y el directorio `skills/` contiene las 21 Skills de interfaz solicitadas, además de `write-swift`, que queda fuera del catálogo web de P.P.S. Este SHA es una instantánea de comparación, no una orden de actualizar automáticamente. La IA debe comparar cada Skill, sus archivos requeridos, referencias y licencia contra el pin actual `8191efe18fc813cc77854c0b7dc10960d18130fa` antes de decidir una actualización.
 
 ## 4.2. Catálogo deseado de Emil — 21 Skills
 
