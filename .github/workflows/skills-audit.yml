@@ -191,6 +191,7 @@ jobs:
           python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-contracts/modular-audit-tests.txt
           python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-contracts/approval-gate-tests.txt
           node --test .github/scripts/test-job-provenance.mjs 2>&1 | tee artifacts/security-contracts/job-provenance-tests.txt
+          node --test .github/scripts/test-chromium-runtime-identity.mjs 2>&1 | tee artifacts/security-contracts/chromium-runtime-identity-tests.txt
           python .github/scripts/test_select_audit_scope.py 2>&1 | tee artifacts/security-contracts/select-audit-scope-tests.txt
           python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-contracts/modular-collector-tests.txt
           python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt

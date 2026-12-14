@@ -1,4 +1,5 @@
 import { chromium, defineConfig, devices } from "@playwright/test";
+import { parseInstalledChromiumVersion } from "./.github/scripts/chromium-runtime-identity.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -18,13 +19,10 @@ const chromiumVersionOutput = execFileSync(chromiumExecutable, ["--version"], {
   timeout: 10_000,
   stdio: ["ignore", "pipe", "pipe"],
 }).trim();
-const chromiumVersionMatch = chromiumVersionOutput.match(/^(?:Chromium|Google Chrome(?: for Testing)?|Chrome for Testing)\\s+([0-9.]+)/i);
-if (!chromiumVersionMatch) {
-  throw new Error("Could not read the installed Chromium version: " + chromiumVersionOutput);
-}
+const chromiumVersion = parseInstalledChromiumVersion(chromiumVersionOutput);
 const ppsRuntime = Object.freeze({
   playwright_version: playwrightCorePackage.version,
-  chromium_version: chromiumVersionMatch[1],
+  chromium_version: chromiumVersion,
   chromium_revision: String(chromiumManifest.revision),
 });
 

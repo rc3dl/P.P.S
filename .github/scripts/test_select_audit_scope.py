@@ -112,6 +112,17 @@ class SelectAuditScopeTests(unittest.TestCase):
             {"skills-integrity"},
         )
 
+    def test_chromium_runtime_identity_parser_runs_with_all_consumers(self):
+        for path in (
+            ".github/scripts/chromium-runtime-identity.mjs",
+            ".github/scripts/test-chromium-runtime-identity.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    scope_for_paths([path]),
+                    {"security-contracts", "app-quality", "skills-probes"},
+                )
+
     def test_playwright_browser_verifier_selects_all_browser_consumers_and_prerequisite(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/verify-playwright-browser.mjs"]),
