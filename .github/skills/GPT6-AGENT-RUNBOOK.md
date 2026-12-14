@@ -22,7 +22,7 @@ GitHub Actions does not run the ChatGPT model. It installs and verifies the orig
 - For P.P.S audit-area files, `sha256` is SHA-256 over the exact raw bytes at the audited repository commit SHA.
 - When a manifest `required_paths` entry is a directory (currently the React `rules` directory), record one directory digest: sort every descendant file by repository-relative path, form one record per file as `path + NUL + lowercase-file-sha256`, join records with LF, then SHA-256 the UTF-8 bytes of that joined inventory. Do not use Git object IDs as SHA-256 values.
 - The approval gate independently retrieves the pinned source tree and file bytes. A correctly shaped but fabricated 64-character value is rejected; a missing source, truncated tree, or retrieval failure blocks approval.
-8. Run focused tests after changes, then re-run the relevant CI domains. Preserve the generated `skill-plan.json` and `skill-plan.md` with the task evidence, and include a per-Skill application record: `read`, `executed` (where executable), `applied`, `not-applicable`, or `blocked`, with reasons and evidence. Separate deterministic probe results from GPT-6 semantic judgments and from physical-device checks.
+8. Run focused tests after changes, then re-run the relevant CI domains. Preserve the generated `skill-plan.json` and `skill-plan.md` with the task evidence. Complete `.github/skills/SKILL-APPLICATION-REPORT.template.md` as the task report, recording per Skill: `read-and-applied`, `read-not-applicable`, or `blocked`, with exact files and SHA-256 hashes, commands actually executed, findings, concrete changes and verification. Separate deterministic probe results from GPT-6 semantic judgments and from physical-device checks.
 
 ## Boundaries
 
