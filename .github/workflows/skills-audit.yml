@@ -73,6 +73,7 @@ jobs:
     needs: [audit-scope]
     if: ${{ needs.audit-scope.outputs.run_security_contracts == 'true' }}
     env:
+      PPS_JOB_NAME: security-contracts
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -107,10 +108,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Install PostgreSQL client for disposable migration tests
+      - name: Measure PostgreSQL client installation
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
+          python .github/scripts/measure_resource.py \
+            --resource postgres-client \
+            --operation apt-install             --job-name "$PPS_JOB_NAME"             --observe "postgres-client=/usr/lib/postgresql"             -- bash -lc "sudo apt-get update && sudo apt-get install --yes postgresql-client"
       - name: Execute Supabase SQL migrations and contracts against PostgreSQL
         shell: bash
         env:
@@ -121,12 +123,17 @@ jobs:
           PGDATABASE: pps_contracts
         run: |
           set -euo pipefail
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/fixtures/pps_postgres_vote_contract_setup.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000200_restore_vote_tally_trigger.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000100_admin_vote_dashboard_summary_contract.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000200_vote_tally_trigger_contract.sql
-          psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000300_vote_dashboard_postgres_integration.sql
+          python .github/scripts/measure_resource.py \
+            --resource postgres-contract-database \
+            --operation execute-migrations-and-contracts \
+            --job-name "$PPS_JOB_NAME"             --metadata postgres_version=16             --metadata database=pps_contracts             -- bash -euo pipefail -c '
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/fixtures/pps_postgres_vote_contract_setup.sql
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000100_admin_vote_dashboard_summary_rpc.sql
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/migrations/20261214000200_restore_vote_tally_trigger.sql
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000100_admin_vote_dashboard_summary_contract.sql
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000200_vote_tally_trigger_contract.sql
+              psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000300_vote_dashboard_postgres_integration.sql
+            '
       - name: Run positive and negative security/provenance contracts
         shell: bash
         run: |
@@ -144,6 +151,7 @@ jobs:
           python .github/scripts/test_public_table_acl_migration.py 2>&1 | tee artifacts/security-contracts/public-table-acl-migration-tests.txt
           python .github/scripts/test_admin_participant_directory.py 2>&1 | tee artifacts/security-contracts/participant-directory-rpc-tests.txt
           python .github/scripts/test_admin_vote_dashboard_rpc.py 2>&1 | tee artifacts/security-contracts/vote-dashboard-rpc-tests.txt
+          python .github/scripts/test_measure_resource.py 2>&1 | tee artifacts/security-contracts/resource-telemetry-tests.txt
           python -m py_compile .github/scripts/*.py
           node --check .github/scripts/write-job-provenance.mjs
           node --check .github/scripts/generate-review-packet.mjs
@@ -195,7 +203,10 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/skills-audit
           mkdir -p "$RUNNER_TEMP/pps-skills"
-          node .github/scripts/install-skills.mjs .github/skills/manifest.json "$RUNNER_TEMP/pps-skills" artifacts/skills-audit/skills-install.json
+          python .github/scripts/measure_resource.py \
+            --resource verified-skills-bundle \
+            --operation install-pinned-skills \
+            --job-name "$PPS_JOB_NAME"             --observe "skills-root=$RUNNER_TEMP/pps-skills"             --observe "install-manifest=artifacts/skills-audit/skills-install.json"             -- node .github/scripts/install-skills.mjs .github/skills/manifest.json "$RUNNER_TEMP/pps-skills" artifacts/skills-audit/skills-install.json
       - name: Verify official identities, original files and required resources
         run: node .github/scripts/verify-skills.mjs
       - name: Assemble and provenance-bind exact Skills bundle
@@ -244,6 +255,7 @@ jobs:
     needs: [audit-scope]
     if: ${{ needs.audit-scope.outputs.run_app_quality == 'true' }}
     env:
+      PPS_JOB_NAME: app-quality
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -264,14 +276,30 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Install Chromium for application E2E
-        run: npx playwright install --with-deps chromium
-      - name: Build unchanged P.P.S application
-        run: npm run build
-      - name: Run shared participant, group and permissions unit tests
-        run: npm run test:unit
-      - name: Run complete existing Chromium E2E suite
-        run: npm run test:e2e
+      - name: Measure Chromium installation for application E2E
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource playwright-chromium \
+            --operation install-browser-and-os-dependencies \
+            --job-name "$PPS_JOB_NAME"             --observe "playwright-browser-cache=$HOME/.cache/ms-playwright"             --metadata browser=chromium             --metadata with_os_dependencies=true             -- npx playwright install --with-deps chromium
+      - name: Measure production application build
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource application-build \
+            --operation vite-production-build \
+            --job-name "$PPS_JOB_NAME"             --observe "dist=dist"             -- npm run build
+      - name: Measure application unit tests
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource application-unit-tests \
+            --operation node-test-unit \
+            --job-name "$PPS_JOB_NAME"             -- npm run test:unit
+      - name: Measure application Chromium E2E suite
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource application-e2e \
+            --operation playwright-test-e2e \
+            --job-name "$PPS_JOB_NAME"             --observe "playwright-report=playwright-report"             --observe "test-results=test-results"             -- npm run test:e2e
       - name: Preserve reports, screenshots and traces
         if: always()
         shell: bash
@@ -329,6 +357,7 @@ jobs:
       contents: read
       actions: read
     env:
+      PPS_JOB_NAME: skills-probes
       SKILLS_ROOT: ${{ github.workspace }}/artifacts/verified-skills/skills
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     steps:
@@ -368,10 +397,17 @@ jobs:
           set -euo pipefail
           python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-quality --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/verified-app-quality
           cp -a artifacts/verified-app-quality/dist ./dist
-      - name: Install Node Chromium and OS dependencies
-        run: npx playwright install --with-deps chromium
-      - name: Install matching Python Playwright 1.65.2
-        run: python -m pip install --disable-pip-version-check playwright==1.65.2
+      - name: Measure shared Node Playwright Chromium installation
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource playwright-chromium \
+            --operation install-browser-and-os-dependencies \
+            --job-name "$PPS_JOB_NAME"             --observe "playwright-browser-cache=$HOME/.cache/ms-playwright"             --metadata browser=chromium             --metadata with_os_dependencies=true             -- npx playwright install --with-deps chromium
+      - name: Measure Python Playwright installation
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource python-playwright \
+            --operation pip-install-playwright             --job-name "$PPS_JOB_NAME"             --observe "pip-cache=$HOME/.cache/pip"             --metadata requested_version=1.65.2             -- python -m pip install --disable-pip-version-check playwright==1.65.2
       - name: Verify Node and Python share the exact Chromium executable
         shell: bash
         run: |
@@ -391,8 +427,11 @@ jobs:
           printf '%s\n' '#!/usr/bin/env bash' "exec \"$CHROME\" --no-sandbox --disable-dev-shm-usage \"\$@\"" > "$WRAPPER"
           chmod +x "$WRAPPER"
           echo "CHROME_PATH=$WRAPPER" >> "$GITHUB_ENV"
-      - name: Execute original webapp-testing Skill with Python Playwright
-        run: python .github/scripts/webapp-testing-probe.py
+      - name: Measure original webapp-testing Skill browser probe
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource python-playwright-probe \
+            --operation execute-webapp-testing-skill             --job-name "$PPS_JOB_NAME"             --observe "skill-probe-output=artifacts/skills-audit/webapp-testing"             -- python .github/scripts/webapp-testing-probe.py
       - name: Run original visual/design probes against exact tested dist
         shell: bash
         run: |
@@ -435,6 +474,7 @@ jobs:
       contents: read
       actions: read
     env:
+      PPS_JOB_NAME: kge-core
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     outputs:
       producer_job_id: ${{ steps.capture_snapshot.outputs.producer_job_id }}
@@ -450,30 +490,36 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Run complete KGE suite
-        run: npm run kge:test
-      - name: Build exact P.P.S Knowledge Graph snapshot
+      - name: Measure KGE core tests
         run: |
-          set -euo pipefail
-          node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out artifacts/knowledge-graph
-      - name: Build previous snapshot and execute Graph Explorer queries
+          python .github/scripts/measure_resource.py \
+            --resource kge-core-tests \
+            --operation node-test-kge             --job-name "$PPS_JOB_NAME"             -- npm run kge:test
+      - name: Measure current KGE snapshot generation
         run: |
-          set -euo pipefail
-          PREVIOUS_SHA="$(git rev-parse "${GITHUB_SHA}^")"
-          PREVIOUS_ROOT="$RUNNER_TEMP/pps-previous"
-          PREVIOUS_OUT="$RUNNER_TEMP/pps-previous-graph"
-          git worktree add --detach "$PREVIOUS_ROOT" "$PREVIOUS_SHA"
-          cleanup_previous() {
-            git worktree remove --force "$PREVIOUS_ROOT" >/dev/null 2>&1 || true
-            git worktree prune
-          }
-          trap cleanup_previous EXIT
-          git config --global --add safe.directory "$PREVIOUS_ROOT"
-          if [ ! -e "$PREVIOUS_ROOT/node_modules" ]; then
-            ln -s "$GITHUB_WORKSPACE/node_modules" "$PREVIOUS_ROOT/node_modules"
-          fi
-          env -u GITHUB_RUN_ID -u GITHUB_RUN_ATTEMPT node "$PREVIOUS_ROOT/tools/knowledge-graph/cli.mjs" build --root "$PREVIOUS_ROOT" --project pps --repository "$GITHUB_REPOSITORY" --sha "$PREVIOUS_SHA" --out "$PREVIOUS_OUT"
-          node .github/scripts/kge-audit-queries.mjs --graph artifacts/knowledge-graph/graph.json --previous "$PREVIOUS_OUT/graph.json" --out artifacts/knowledge-graph/query-evidence.json
+          python .github/scripts/measure_resource.py \
+            --resource kge-snapshot \
+            --operation generate-current-snapshot             --job-name "$PPS_JOB_NAME"             --observe "snapshot=artifacts/knowledge-graph"             --metadata snapshot_role=current             --metadata snapshot_sha="$GITHUB_SHA"             -- node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out artifacts/knowledge-graph
+      - name: Measure previous snapshot and graph comparison
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource kge-previous-snapshot             --operation generate-previous-snapshot-and-compare             --job-name "$PPS_JOB_NAME"             --observe "previous-snapshot=$RUNNER_TEMP/pps-previous-graph"             --observe "query-evidence=artifacts/knowledge-graph/query-evidence.json"             -- bash -euo pipefail -c '
+              PREVIOUS_SHA="$(git rev-parse "${GITHUB_SHA}^")"
+              PREVIOUS_ROOT="$RUNNER_TEMP/pps-previous"
+              PREVIOUS_OUT="$RUNNER_TEMP/pps-previous-graph"
+              git worktree add --detach "$PREVIOUS_ROOT" "$PREVIOUS_SHA"
+              cleanup_previous() {
+                git worktree remove --force "$PREVIOUS_ROOT" >/dev/null 2>&1 || true
+                git worktree prune
+              }
+              trap cleanup_previous EXIT
+              git config --global --add safe.directory "$PREVIOUS_ROOT"
+              if [ ! -e "$PREVIOUS_ROOT/node_modules" ]; then
+                ln -s "$GITHUB_WORKSPACE/node_modules" "$PREVIOUS_ROOT/node_modules"
+              fi
+              env -u GITHUB_RUN_ID -u GITHUB_RUN_ATTEMPT node "$PREVIOUS_ROOT/tools/knowledge-graph/cli.mjs" build --root "$PREVIOUS_ROOT" --project pps --repository "$GITHUB_REPOSITORY" --sha "$PREVIOUS_SHA" --out "$PREVIOUS_OUT"
+              node .github/scripts/kge-audit-queries.mjs --graph artifacts/knowledge-graph/graph.json --previous "$PREVIOUS_OUT/graph.json" --out artifacts/knowledge-graph/query-evidence.json
+            '
       - name: Bind snapshot to exact producer job and attempt
         if: success()
         env:
@@ -518,6 +564,7 @@ jobs:
       contents: read
       actions: read
     env:
+      PPS_JOB_NAME: graph-explorer
       KGE_OUT: ${{ github.workspace }}/artifacts/graph-explorer-snapshot
       KGE_GRAPH: ${{ github.workspace }}/artifacts/graph-explorer-snapshot/graph.json
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
@@ -529,20 +576,26 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Build an isolated snapshot independent from kge-core
+      - name: Measure Graph Explorer snapshot generation
         run: |
-          set -euo pipefail
-          node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out "$KGE_OUT"
+          python .github/scripts/measure_resource.py \
+            --resource kge-snapshot             --operation generate-current-snapshot             --job-name "$PPS_JOB_NAME"             --observe "snapshot=$KGE_OUT"             --metadata snapshot_role=current             --metadata snapshot_sha="$GITHUB_SHA"             -- node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out "$KGE_OUT"
       - name: Validate E2E test syntax
         run: node --check tools/knowledge-graph/tests/e2e/explorer.spec.mjs
       - name: Run local server and declarative Execution Engine tests
         run: node --test tools/knowledge-graph/tests/server.test.mjs tools/knowledge-graph/tests/execution.test.mjs
-      - name: Build Graph Explorer assets
-        run: npm run kge:viewer:build
-      - name: Install Chromium for Graph Explorer E2E
-        run: npx playwright install --with-deps chromium
-      - name: Run full Graph Explorer E2E suite
-        run: npx playwright test --config tools/knowledge-graph/viewer/playwright.config.js
+      - name: Measure Graph Explorer asset build
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource graph-explorer-build             --operation vite-viewer-build             --job-name "$PPS_JOB_NAME"             --observe "viewer-dist=tools/knowledge-graph/viewer/dist"             -- npm run kge:viewer:build
+      - name: Measure Chromium installation for Graph Explorer E2E
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource playwright-chromium             --operation install-browser-and-os-dependencies             --job-name "$PPS_JOB_NAME"             --observe "playwright-browser-cache=$HOME/.cache/ms-playwright"             --metadata browser=chromium             --metadata with_os_dependencies=true             -- npx playwright install --with-deps chromium
+      - name: Measure Graph Explorer Chromium E2E suite
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource graph-explorer-e2e             --operation playwright-graph-explorer             --job-name "$PPS_JOB_NAME"             --observe "test-results=test-results"             -- npx playwright test --config tools/knowledge-graph/viewer/playwright.config.js
       - name: Preserve screenshots, reports and traces
         if: always()
         shell: bash

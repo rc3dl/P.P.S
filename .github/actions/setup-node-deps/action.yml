@@ -9,12 +9,22 @@ runs:
       with:
         node-version: 22
     - name: Restore reusable npm package cache
+      id: npm_cache
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
         path: ~/.npm
         key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
         restore-keys: |
           ${{ runner.os }}-node-22-npm-
-    - name: Install dependencies
+    - name: Measure Node dependency installation
       shell: bash
-      run: npm install --no-audit --no-fund
+      run: |
+        set -euo pipefail
+        python .github/scripts/measure_resource.py \
+          --resource node-dependencies \
+          --operation npm-install \
+          --job-name "${PPS_JOB_NAME:-unknown}" \
+          --observe "npm-cache=$HOME/.npm" \
+          --observe "node-modules=node_modules" \
+          --metadata "npm_cache_hit=${{ steps.npm_cache.outputs.cache-hit || 'false' }}" \
+          -- npm install --no-audit --no-fund
