@@ -1084,7 +1084,7 @@ function HomeFooter({ onNavigate }) {
 
 function AdminPage({
   onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp, onSignOut, onClearAuthError,
-  authError, configured, authUser, authRole, authReady
+  authError, configured, authUser, authRole, authPermissions = [], authReady
 }) {
   const authorized = ["owner", "coowner", "admin"].includes(authRole);
   const [email, setEmail] = useState("");
