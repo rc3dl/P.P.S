@@ -524,7 +524,10 @@ using (
 drop policy if exists "staff can add participants" on public.participants;
 create policy "permitted staff can add participants"
 on public.participants for insert to authenticated
-with check (created_by=(select auth.uid()) and user_id is null and private.has_permission('participants:create'));
+with check (
+  created_by=(select auth.uid()) and user_id is null
+  and (private.has_permission('participants:create') or private.has_permission('participants:import'))
+);
 
 drop policy if exists "owner deletes participants" on public.participants;
 create policy "permitted staff can delete participants"
@@ -557,6 +560,8 @@ using (
   or private.has_permission('proposals:delete:any')
   or private.has_permission('proposals:publish')
   or private.has_permission('proposals:export')
+  or private.has_permission('proposals:images:delete:own')
+  or private.has_permission('proposals:images:delete:any')
   or private.has_permission('results:read')
   or private.has_permission('results:manage')
   or private.has_permission('results:export')
@@ -581,6 +586,8 @@ using (
         or private.has_permission('proposals:delete:any')
         or private.has_permission('proposals:publish')
         or private.has_permission('proposals:export')
+        or private.has_permission('proposals:images:delete:own')
+        or private.has_permission('proposals:images:delete:any')
         or private.has_permission('results:read')
         or private.has_permission('results:manage')
         or private.has_permission('results:export')))
@@ -608,9 +615,15 @@ on public.admin_audit_log for select to authenticated
 using (private.has_permission('audit:read') or private.has_permission('audit:export'));
 
 drop policy if exists "owner and coowner read invites" on public.admin_invites;
+drop policy if exists "permitted staff read invites" on public.admin_invites;
 create policy "permitted staff read invites"
 on public.admin_invites for select to authenticated
-using (private.has_permission('invites:read'));
+using (
+  private.has_permission('invites:read')
+  or private.has_permission('invites:manage')
+  or private.has_permission('invites:cancel')
+  or private.has_permission('roles:manage')
+);
 
 drop policy if exists "owner and coowner create admin invites" on public.admin_invites;
 create policy "permitted staff create role invites"
@@ -655,6 +668,36 @@ using (
       and private.has_permission('proposals:images:delete:own'))
   )
 );
+
+-- Standalone image removal is independent from proposal editing.
+create or replace function public.delete_proposal_image(p_proposal_id uuid)
+returns text
+language plpgsql security definer
+set search_path=''
+as $function$
+declare v_proposal public.voting_proposals%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Authentication required.'; end if;
+  select * into v_proposal
+  from public.voting_proposals
+  where id=p_proposal_id
+  for update;
+  if v_proposal.id is null then raise exception 'Proposal not found.'; end if;
+  if not (
+    private.has_permission('proposals:images:delete:any')
+    or (v_proposal.created_by=auth.uid() and private.has_permission('proposals:images:delete:own'))
+  ) then
+    raise exception 'Insufficient permission to remove this proposal image.';
+  end if;
+  if v_proposal.image_url is null then return null; end if;
+  update public.voting_proposals
+  set image_url=null,updated_at=now()
+  where id=p_proposal_id;
+  return v_proposal.image_url;
+end;
+$function$;
+revoke all on function public.delete_proposal_image(uuid) from public,anon;
+grant execute on function public.delete_proposal_image(uuid) to authenticated;
 
 -- Owner retains exclusive access to this panel; no staff override can grant it.
 comment on table private.staff_permission_overrides is
