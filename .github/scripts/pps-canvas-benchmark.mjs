@@ -238,8 +238,8 @@ try {
     const canvasRafP95=active.canvasRafCallbackP95Ms;
     const lifecycleIssues=[];
     const diagnostics=[];
-    if(active.canvasRafCallbackP95Ms>8) lifecycleIssues.push("The hero canvas rAF callback exceeded the 8ms 120Hz frame-budget review threshold.");
-    else if(active.canvasRafCallbackP95Ms>16.7) lifecycleIssues.push("The hero canvas rAF callback exceeded the 16.7ms 60Hz frame-budget review threshold.");
+    if(active.canvasRafCallbackP95Ms>16.7) lifecycleIssues.push("The hero canvas rAF callback exceeded the 16.7ms 60Hz frame-budget review threshold.");
+    else if(active.canvasRafCallbackP95Ms>8) lifecycleIssues.push("The hero canvas rAF callback exceeded the 8ms 120Hz frame-budget review threshold.");
     if(reduced.canvasAnimationFrameDrawCount>0) lifecycleIssues.push("Canvas animation frames continued while reduced motion was enabled and the hero remained visible.");
     if(resumed.canvasAnimationFrameDrawCount<1) lifecycleIssues.push("Canvas animation did not resume after reduced motion was disabled.");
     if(!offscreenProof.outsideViewport) lifecycleIssues.push("The benchmark could not move the hero fully outside the viewport; the offscreen lifecycle sample is inconclusive.");
@@ -248,7 +248,7 @@ try {
     if(p95>8) lifecycleIssues.push("Canvas 2D API time exceeded the 8ms 120Hz frame-budget review threshold.");
     if(active.longTaskCount>0){
       const attributedScripts=active.longAnimationFrames.flatMap(frame=>frame.scripts||[]);
-      const canvasScripts=attributedScripts.filter(script=>/AnimatedBackdrop|hero-canvas|\\bdraw\\b/i.test([script.invoker,script.sourceURL,script.sourceFunctionName].filter(Boolean).join(" ")));
+      const canvasScripts=attributedScripts.filter(script=>/AnimatedBackdrop|hero-canvas|draw/i.test([script.invoker,script.sourceURL,script.sourceFunctionName].filter(Boolean).join(" ")));
       if(canvasScripts.length){
         diagnostics.push({kind:"canvas-attributed-long-animation-frame",count:canvasScripts.length,scripts:canvasScripts.slice(0,20)});
       }else{
