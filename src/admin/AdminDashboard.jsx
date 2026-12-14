@@ -1346,7 +1346,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const renderParticipants = () => (
     <>
-      <details className="pps-panel pps-form-disclosure">
+      {hasPermission("participants:create") && <details className="pps-panel pps-form-disclosure">
         <summary>
           <span><small className="pps-overline">NUEVO REGISTRO</small><strong>Añadir participante</strong><small>Incorpora un estudiante a la lista autorizada de la promoción.</small></span>
           <i><Glyph name="plus" size={18}/></i>
@@ -1361,13 +1361,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           <label>Grupo<select required value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
         </form>
-      </details>
+      </details>}
 
-      <section className="pps-panel">
+      {canReadDirectory && <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(participantTotalCount)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
           <div className="pps-toolbar-actions">
-            <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>
-            <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>
+            {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+            {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
           </div>
         </div>
         <div className="pps-table-tools pps-participant-directory-tools">
@@ -1422,7 +1422,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   <th>Cuenta</th>
   <th aria-sort={participantSort === "status" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("status"); setParticipantSortAscending(participantSort === "status" ? !participantSortAscending : true); setParticipantPage(1); }}>Estado</button></th>
   <th aria-sort={participantSort === "created_at" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("created_at"); setParticipantSortAscending(participantSort === "created_at" ? !participantSortAscending : true); setParticipantPage(1); }}>Fecha de alta</button></th>
-  {canEditParticipant(authRole, "group_name") && <th>Acciones</th>}
+  {(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) && <th>Acciones</th>}
 </tr></thead>
             <tbody>
               {searchedParticipants.map((row) => (
@@ -1433,11 +1433,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                   <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
                   <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
                   <td><time dateTime={row.created_at}>{dateLabel(row.created_at)}</time></td>
-                  {canEditParticipant(authRole, "group_name") && <td><div className="pps-row-actions"><button type="button" title="Editar participante" aria-label={`Editar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>{isOwner && <button type="button" title="Eliminar participante" aria-label={`Eliminar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
+                  {(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) && <td><div className="pps-row-actions">{(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate")) && <button type="button" title="Editar participante" aria-label={`Editar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>}{hasPermission("participants:delete") && <button type="button" title="Eliminar participante" aria-label={`Eliminar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
                 </tr>
               ))}
-              {participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><div className="pps-directory-empty">Cargando participantes…</div></td></tr>}
-              {!participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><EmptyPanel icon="users" title={participantError ? "No se pudo cargar el directorio" : "No hay participantes"} text={participantError || "Ajusta la búsqueda o añade el primer registro."}/></td></tr>}
+              {participantLoading && !searchedParticipants.length && <tr><td colSpan={(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) ? 7 : 6}><div className="pps-directory-empty">Cargando participantes…</div></td></tr>}
+              {!participantLoading && !searchedParticipants.length && <tr><td colSpan={(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) ? 7 : 6}><EmptyPanel icon="users" title={participantError ? "No se pudo cargar el directorio" : "No hay participantes"} text={participantError || "Ajusta la búsqueda o añade el primer registro."}/></td></tr>}
             </tbody>
           </table>
         </div>
@@ -1450,7 +1450,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           </div>
           <span className="pps-directory-help">{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span>
         </div>
-      </section>
+      </section>}
     </>
   );
 
@@ -1488,7 +1488,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
               <textarea rows={3} maxLength={1200} value={proposalDraft.description} onChange={(event) => setProposalDraft({ ...proposalDraft, description: event.target.value })} placeholder={proposalDraft.category === "prenda" ? "Describe colores, estilo, material o detalles importantes." : proposalDraft.category === "nombre" ? "Cuenta el significado o la razón de esta sugerencia." : "Describe cómo funcionaría y por qué sería valiosa para la promoción."}/>
             </label>
 
-            {proposalDraft.category === "prenda" && (
+            {proposalDraft.category === "prenda" && hasPermission("proposals:images:upload") && (
               <div className="pps-image-field pps-span-two">
                 <div><strong>Imagen de referencia</strong><small>Opcional · JPG, PNG o WebP · máximo 5 MB</small></div>
                 <label className="pps-image-picker">
@@ -1523,7 +1523,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-panel-heading pps-panel-heading-wrap">
           <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Revisa los borradores enviados, decide y abre las propuestas aprobadas." : "Gestiona tus borradores y envíalos al Owner para revisión. No se publican automáticamente."}</p></div>
           <div className="pps-toolbar-actions">
-            <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
+            {hasPermission("proposals:export") && <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>}
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
               <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
             </select>
@@ -1597,7 +1597,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     const reviewedCount = voteSummary.reviewedCount;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>{hasPermission("voting:review") ? "Revisión de votos" : "Votos y resultados"}</h2><p>Las operaciones aparecen de acuerdo con los permisos asignados a esta cuenta.</p></div><div>{hasPermission("voting:export") && <button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button>}{hasPermission("results:export") && <button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button>}</div></div>
         <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
@@ -1622,7 +1622,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                   <div><span>Porcentaje de votos aprobados en su categoría</span><b>{percentage}%</b></div>
                   <i><span style={{ width: percentage + "%" }}/></i>
                 </div>
-                {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
+                {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span>{hasPermission("proposals:publish") && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button>}</div>}
               </div>
             );
           }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
@@ -1655,10 +1655,10 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                       <td><span className={`pps-status ${stateClass}`}><i/>{stateLabel}</span>{vote.reviewed_at && <small className="pps-vote-reviewed-at">Revisado {dateLabel(vote.reviewed_at, true)}</small>}</td>
                       <td>
                         <div className="pps-vote-review-actions">
-                          {vote.status === "pending" ? <>
+                          {vote.status === "pending" && hasPermission("voting:review") ? <>
                             <button type="button" className="pps-primary-button" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "approved")}><Glyph name="check" size={14}/> Aprobar</button>
                             <button type="button" className="pps-danger-light" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "rejected")}>Rechazar</button>
-                          </> : <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy || reviewLoading} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button>}
+                          </> : hasPermission("voting:delete") ? <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy || reviewLoading} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button> : <span className="pps-readonly-note">Solo consulta</span>}
                         </div>
                       </td>
                     </tr>
@@ -1872,7 +1872,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <label>Correo vinculado<input type="email" value={participantEditor.email || ""} readOnly aria-readonly="true"/></label>
         <label>Grado / año<select required value={participantEditor.academic_year || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, academic_year: event.target.value })}>{participantEditor.academic_year && participantEditor.academic_year !== "12°" && <option value={participantEditor.academic_year}>Valor histórico: {participantEditor.academic_year}</option>}<option value="12°">12°</option></select></label>
         <label>Grupo<select required value={participantEditor.group_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
-        {isOwner && <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>}
+        {hasPermission("participants:activate") && <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>}
         <div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div>
       </form></section></div>}
 
@@ -1885,7 +1885,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                 <label>Categoría<select value={proposalEditor.category} onChange={(event) => setProposalEditor({ ...proposalEditor, category: event.target.value, imageFile: null, imagePreview: event.target.value === "prenda" ? proposalEditor.image_url || "" : "" })}><option value="prenda">Prenda</option><option value="nombre">Nombre</option><option value="libre">Libre</option></select></label>
                 <label className="pps-span-two">Título<input required value={proposalEditor.title} onChange={(event) => setProposalEditor({ ...proposalEditor, title: event.target.value })}/></label>
                 <label className="pps-span-two">Descripción<textarea rows={3} value={proposalEditor.description} onChange={(event) => setProposalEditor({ ...proposalEditor, description: event.target.value })}/></label>
-                {proposalEditor.category === "prenda" && (
+                {proposalEditor.category === "prenda" && hasPermission("proposals:images:upload") && (
                   <div className="pps-image-field pps-span-two">
                     <div><strong>Imagen de referencia</strong><small>JPG, PNG o WebP · máximo 5 MB</small></div>
                     <label className="pps-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectProposalImage(event, setProposalEditor)}/><span><Glyph name="image" size={19}/><strong>{proposalEditor.imageFile ? "Cambiar imagen" : "Actualizar imagen"}</strong><small>Selecciona una imagen</small></span></label>
