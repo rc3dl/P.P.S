@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -40,6 +41,12 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_URL_RE = re.compile(r"https://github\.com/rc3dl/P\.P\.S/actions/runs/[0-9]+")
 
 
+def _fixture_source_sha256(repository, ref, path):
+    """Deterministic content identity used only by the local contract self-test."""
+    payload = "PPS-APPROVAL-GATE-FIXTURE\\0" + repository + "\\0" + ref + "\\0" + path
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def parse_time(value):
     return datetime.fromisoformat(value.replace("Z","+00:00"))
 
@@ -63,7 +70,7 @@ def _validate_timestamp(value, label):
     return []
 
 
-def _validate_file_records(records, label, required_paths=None):
+def _validate_file_records(records, label, required_paths=None, source_repository=None, source_ref=None, source_root="", source_reader=None):
     errors = []
     if not isinstance(records, list) or not records:
         return [label + " must list the files actually inspected"]
@@ -82,6 +89,18 @@ def _validate_file_records(records, label, required_paths=None):
         seen.add(path)
         if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
             errors.append(label + " contains a missing or invalid SHA-256 for " + path)
+        elif source_repository is not None:
+            if not callable(source_reader):
+                errors.append(label + " cannot independently verify source bytes for " + path)
+            else:
+                source_path = "/".join(part for part in (source_root, path) if part)
+                try:
+                    expected_digest = source_reader(source_repository, source_ref, source_path)
+                except Exception as error:
+                    errors.append(label + " could not retrieve exact source bytes for " + path + ": " + str(error))
+                else:
+                    if digest != expected_digest:
+                        errors.append(label + " SHA-256 does not match the exact source bytes for " + path)
     if required_paths is not None and seen != set(required_paths):
         missing = sorted(set(required_paths) - seen)
         extra = sorted(seen - set(required_paths))
@@ -126,7 +145,7 @@ def sample_payload(sha, report):
             "ref": spec["ref"],
             "source_path": spec["source_path"],
             "reviewed_at": reviewed_at,
-            "files_read": [{"path": item, "sha256": "a" * 64} for item in spec["required_paths"]],
+            "files_read": [{"path": item, "sha256": _fixture_source_sha256(spec["repo"], spec["ref"], spec["source_path"] + "/" + item)} for item in spec["required_paths"]],
             "summary": "Test fixture only: structured review summary with exact pinned source coverage.",
             "findings": [],
         }
@@ -135,7 +154,7 @@ def sample_payload(sha, report):
             "status": "approved",
             "reviewed_at": reviewed_at,
             "summary": "Test fixture only: inspected evidence and passing verification are recorded for this audit area.",
-            "inspected_files": [{"path": "src/App.jsx", "sha256": "b" * 64}],
+            "inspected_files": [{"path": "src/App.jsx", "sha256": _fixture_source_sha256(REPO, sha, "src/App.jsx")}],
             "verification": [{"name": "contract fixture", "result": "passed", "run_url": report}],
             "findings": [],
         }
@@ -162,7 +181,7 @@ def sample_payload(sha, report):
     }
 
 
-def validate_payload(payload, author, expected_sha):
+def validate_payload(payload, author, expected_sha, source_reader=None):
     errors = []
     if author.lower() != OWNER:
         errors.append("approval author is not the repository owner")
@@ -215,7 +234,11 @@ def validate_payload(payload, author, expected_sha):
         summary = review.get("summary")
         if not isinstance(summary, str) or len(summary.strip()) < 40:
             errors.append(label + " requires a substantive review summary")
-        errors.extend(_validate_file_records(review.get("files_read"), label + " files_read", spec["required_paths"]))
+        errors.extend(_validate_file_records(
+            review.get("files_read"), label + " files_read", spec["required_paths"],
+            source_repository=spec["repo"], source_ref=spec["ref"],
+            source_root=spec["source_path"], source_reader=source_reader,
+        ))
         errors.extend(_validate_findings(review.get("findings"), label))
 
     area_reviews = record.get("areas")
@@ -234,7 +257,10 @@ def validate_payload(payload, author, expected_sha):
         summary = review.get("summary")
         if not isinstance(summary, str) or len(summary.strip()) < 40:
             errors.append(label + " requires a substantive review summary")
-        errors.extend(_validate_file_records(review.get("inspected_files"), label + " inspected_files"))
+        errors.extend(_validate_file_records(
+            review.get("inspected_files"), label + " inspected_files",
+            source_repository=REPO, source_ref=expected_sha, source_reader=source_reader,
+        ))
         verification = review.get("verification")
         if not isinstance(verification, list) or not verification:
             errors.append(label + " requires at least one linked verification result")
@@ -304,6 +330,44 @@ def api_get(url,token):
 
 def download_artifact_bytes(url,token):
     return _download_artifact_bytes(url,token)
+
+
+_SOURCE_TREE_CACHE = {}
+
+
+def fetch_source_path_sha256(token, repository, ref, path):
+    """Hash exact Git blob bytes at a pinned repository/ref; directories use a stable tree inventory digest."""
+    if not token:
+        raise RuntimeError("GitHub token is required for independent source hashing")
+    cache_key = (repository, ref)
+    if cache_key not in _SOURCE_TREE_CACHE:
+        tree = api_get("https://api.github.com/repos/" + repository + "/git/trees/" + ref + "?recursive=1", token)
+        if tree.get("truncated"):
+            raise RuntimeError("GitHub returned a truncated source tree for " + repository + "@" + ref)
+        entries = tree.get("tree")
+        if not isinstance(entries, list):
+            raise RuntimeError("GitHub source tree is malformed for " + repository + "@" + ref)
+        _SOURCE_TREE_CACHE[cache_key] = {
+            entry.get("path"): entry for entry in entries
+            if isinstance(entry, dict) and isinstance(entry.get("path"), str)
+        }
+    entries = _SOURCE_TREE_CACHE[cache_key]
+    item = entries.get(path)
+    if item and item.get("type") == "blob":
+        blob = api_get("https://api.github.com/repos/" + repository + "/git/blobs/" + item["sha"], token)
+        if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
+            raise RuntimeError("GitHub did not return base64 blob bytes for " + repository + "/" + path)
+        raw = base64.b64decode(blob["content"], validate=True)
+        return hashlib.sha256(raw).hexdigest()
+    prefix = path.rstrip("/") + "/"
+    descendants = [entry for name, entry in entries.items() if name.startswith(prefix) and entry.get("type") == "blob"]
+    if descendants:
+        inventory = "\\n".join(
+            entry["path"] + "\\0" + entry["sha"] + "\\0" + str(entry.get("size", 0))
+            for entry in sorted(descendants, key=lambda candidate: candidate["path"])
+        )
+        return hashlib.sha256(inventory.encode("utf-8")).hexdigest()
+    raise FileNotFoundError("Pinned source path does not exist: " + repository + "@" + ref + "/" + path)
 
 
 def validate_evidence_packet(payload,run,artifacts,archive_bytes,attempt_job_records=None,require_modular=False):
@@ -462,7 +526,7 @@ def main():
     args=parser.parse_args()
     if args.self_test:
         payload=sample_payload(args.sha,"https://github.com/rc3dl/P.P.S/actions/runs/123456")
-        errors=validate_payload(payload,OWNER,args.sha)
+        errors=validate_payload(payload,OWNER,args.sha,source_reader=_fixture_source_sha256)
         if errors: print(json.dumps(errors)); return 1
         print("APPROVAL GATE SELF-TEST: PASS (payload contract only; no remote approval granted)")
         return 0
@@ -479,7 +543,10 @@ def main():
     try: payload=extract_payload(body)
     except Exception as error:
         print("BLOCKED: "+str(error),file=sys.stderr); return 1
-    errors=validate_payload(payload,latest["user"]["login"],args.sha)
+    errors=validate_payload(
+        payload, latest["user"]["login"], args.sha,
+        source_reader=lambda repository, ref, path: fetch_source_path_sha256(token, repository, ref, path),
+    )
     if errors:
         for error in errors: print("BLOCKED: "+error,file=sys.stderr)
         return 1
