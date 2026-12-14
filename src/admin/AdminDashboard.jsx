@@ -381,6 +381,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const loadParticipantsPage = async ({ silent = false } = {}) => {
     const requestId = ++participantRequestId.current;
+    if (!hasPermission("participants:read")) {
+      setData((previous) => ({ ...previous, participants: [] }));
+      setParticipantTotalCount(0); setParticipantActiveCount(0); setParticipantInactiveCount(0);
+      setParticipantActiveUserIds([]); setParticipantGroupCounts([]);
+      setParticipantLoading(false); setParticipantError("");
+      return;
+    }
     if (!silent) setParticipantLoading(true);
     setParticipantError("");
     try {
@@ -422,7 +429,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   useEffect(() => {
     void loadParticipantsPage();
-  }, [authRole, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
+  }, [authRole, authPermissions, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
   const refreshAll = async (silent = false) => {
     const requestId = ++refreshRequestId.current;
     if (!silent) setLoading(true);
@@ -458,43 +465,34 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       let auditRows = [];
 
       let voteSummaryNext = buildVoteDashboardSummary({});
-      if (isOwner) {
+      if (canReadResults || canReadInvites || hasPermission("audit:read")) {
         const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-          loadVoteDashboardSummary(supabase)
-            .then((value) => ({ data: value, error: null }))
-            .catch((error) => ({ data: null, error })),
-          supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
-          supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
-          supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
+          canReadResults ? loadVoteDashboardSummary(supabase).then((value) => ({ data: value, error: null })).catch((error) => ({ data: null, error })) : Promise.resolve({ data: null, error: null }),
+          canReadInvites ? supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+          Promise.resolve({ data: [], error: null }),
+          hasPermission("audit:read") ? supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
         ]);
         if (summaryResult.error) errors.push(summaryResult.error);
-        else {
+        else if (summaryResult.data) {
           voteSummaryNext = summaryResult.data;
-          tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({
-            proposal_id: row.proposal_id,
-            vote_count: row.vote_count,
-          }));
+          tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({ proposal_id: row.proposal_id, vote_count: row.vote_count }));
         }
-        inviteRows = invitesResult.data || [];
-        roleRows = rolesResult.data || [];
-        auditRows = auditResult.data || [];
-        errors.push(invitesResult.error, rolesResult.error, auditResult.error);
+        inviteRows = invitesResult.data || []; roleRows = rolesResult.data || []; auditRows = auditResult.data || [];
+        errors.push(invitesResult.error, auditResult.error);
       } else {
-        if (isCoowner) {
+        if (canReadInvites) {
           const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
-          inviteRows = invitesResult.data || [];
-          errors.push(invitesResult.error);
+          inviteRows = invitesResult.data || []; errors.push(invitesResult.error);
         }
         const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
-        if (publicIds.length) {
+        if (!canReadResults && publicIds.length) {
           const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
-          tallyRows = talliesResult.data || [];
-          errors.push(talliesResult.error);
+          tallyRows = talliesResult.data || []; errors.push(talliesResult.error);
         }
       }
 
       let relatedParticipantRows = [];
-      if (isOwner) {
+      if (hasPermission("voting:read") || hasPermission("audit:read")) {
         const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
         const participantBatches = [];
         for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
@@ -516,7 +514,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       if (silent) setReviewRefreshKey((key) => key + 1);
       setData((previous) => {
         const participantMap = new Map();
-        if (isOwner) {
+        if (hasPermission("voting:read") || hasPermission("audit:read")) {
           for (const participant of previous.relatedParticipants) {
             if (participant.user_id) participantMap.set(participant.user_id, participant);
           }
@@ -529,7 +527,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           relatedParticipants: [...participantMap.values()],
           proposals: proposalsResult.data || [],
           options: optionsResult.data || [],
-          votes: isOwner ? previous.votes : voteRows,
+          votes: hasPermission("voting:read") ? previous.votes : [],
           publishedTallies: tallyRows,
           invites: inviteRows,
           roles: roleRows,
@@ -553,8 +551,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     setReviewLoading(true);
     setReviewPageCount(0);
     setData((previous) => ({ ...previous, votes: [] }));
-    if (!isOwner) {
+    if (!hasPermission("voting:read")) {
       setReviewLoading(false);
+      setData((previous) => ({ ...previous, votes: [] }));
       return;
     }
 
@@ -610,11 +609,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   useEffect(() => {
     refreshAll();
-  }, [authRole]);
+  }, [authRole, authPermissions]);
 
   useEffect(() => {
     void loadVoteReviewPage();
-  }, [authRole, voteFilter, reviewPage, reviewRefreshKey]);
+  }, [authRole, authPermissions, voteFilter, reviewPage, reviewRefreshKey]);
 
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
   const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
@@ -639,14 +638,14 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     return counts;
   }, [metrics]);
   const proposalVoteStats = useMemo(() => data.proposals
-    .filter((proposal) => isOwner || proposal.results_published)
+    .filter((proposal) => hasPermission("results:read") || proposal.results_published)
     .map((proposal) => ({
       id: proposal.id,
       label: proposal.title,
       value: metricCountByProposal.get(proposal.id) || 0,
     }))
     .sort((a, b) => b.value - a.value)
-    .slice(0, 6), [data.proposals, metricCountByProposal, isOwner]);
+    .slice(0, 6), [data.proposals, metricCountByProposal, authRole, authPermissions]);
   const groupStats = participantGroupCounts;
   const activeParticipantUserIdSet = useMemo(() => new Set(participantActiveUserIds), [participantActiveUserIds]);
   const approvedUserIdSet = useMemo(() => new Set(voteSummary.approvedUserIds), [voteSummary.approvedUserIds]);
@@ -694,6 +693,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
 
   const exportParticipants = async () => {
+    if (!hasPermission("participants:export")) return;
     setBusy(true);
     try {
       const rows = [];
@@ -734,7 +734,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       setBusy(false);
     }
   };
-  const exportProposals = () => downloadCsv("pps-propuestas.csv",
+  const exportProposals = () => { if (!hasPermission("proposals:export")) return; downloadCsv("pps-propuestas.csv",
     ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
     data.proposals.map((proposal) => [
       proposal.category || "libre",
@@ -746,9 +746,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       dateLabel(proposal.starts_at, true),
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
-    ]));
+    ])); }
   const exportVotes = async () => {
-    if (!isOwner || busy) return;
+    if (!hasPermission("voting:read") || busy) return;
     setBusy(true);
     try {
       const countResult = await supabase.from("votes").select("id", { count: "exact", head: true });
@@ -812,7 +812,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     }
   };
   const exportResults = () => {
-    if (!isOwner) return;
+    if (!hasPermission("results:export")) return;
     const rows = data.proposals.map((proposal) => {
       const total = approvedCountByProposal.get(proposal.id) || 0;
       return [
@@ -829,6 +829,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const addParticipant = async (event) => {
     event.preventDefault();
+    if (!hasPermission("participants:create")) return;
     const names = [participantDraft.first_name, participantDraft.second_name, participantDraft.last_name, participantDraft.second_last_name];
     if (names.some((value) => !value.trim()) ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participantDraft.email.trim()) ||
@@ -859,6 +860,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const importParticipants = async (event) => {
+    if (!hasPermission("participants:import")) return;
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -887,7 +889,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const confirmImportParticipants = async () => {
-    if (!pendingImportRows?.length || busy) return;
+    if (!hasPermission("participants:import") || !pendingImportRows?.length || busy) return;
     const rows = pendingImportRows.map((row) => ({
       ...row, is_active: true, user_id: null, created_by: authUser.id,
     }));
@@ -913,7 +915,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const saveParticipant = async (event) => {
     event.preventDefault();
-    if (!canEditParticipant(authRole, "group_name") || !participantEditor) return;
+    if ((!canEditParticipant(authRole, "group_name", authPermissions) && !hasPermission("participants:activate")) || !participantEditor) return;
     const group = normaliseGroup(participantEditor.group_name);
     const academicYear = normaliseAcademicYear(participantEditor.academic_year);
     if (!participantEditor.first_name.trim() || !participantEditor.last_name.trim() || !group || !academicYear) {
@@ -929,7 +931,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       p_second_last_name: (participantEditor.second_last_name || "").trim(),
       p_academic_year: academicYear,
       p_group_name: group,
-      p_is_active: isOwner ? Boolean(participantEditor.is_active) : null,
+      p_is_active: hasPermission("participants:activate") ? Boolean(participantEditor.is_active) : null,
     });
     setBusy(false);
     if (error) notify("error", error.message);
@@ -940,7 +942,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     }
   };
   const deleteParticipant = async (row) => {
-    if (!isOwner || !window.confirm("¿Eliminar a " + participantFullName(row) + "? Esta acción no se puede deshacer.")) return;
+    if (!hasPermission("participants:delete") || !window.confirm("¿Eliminar a " + participantFullName(row) + "? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     const { error } = await supabase.from("participants").delete().eq("id", row.id);
     setBusy(false);
@@ -949,6 +951,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const selectProposalImage = (event, setter) => {
+    if (!hasPermission("proposals:images:upload")) return;
     const file = event.target.files?.[0];
     if (!file) return;
     const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -993,6 +996,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const addProposal = async (event) => {
     event.preventDefault();
+    if (!hasPermission("proposals:create")) return;
     if (!proposalDraft.title.trim()) {
       notify("error", "Escribe el nombre o título de la propuesta.");
       return;
@@ -1043,8 +1047,9 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const updateProposal = async (event) => {
     event.preventDefault();
-    if (!proposalEditor ||
-        !(isOwner || data.proposals.some((row) => row.id === proposalEditor.id && row.created_by === authUser.id))) return;
+    const existingProposal = proposalEditor && data.proposals.find((row) => row.id === proposalEditor.id);
+    if (!proposalEditor || !(hasPermission("proposals:update:any") || (hasPermission("proposals:update:own") && existingProposal?.created_by === authUser.id))) return;
+    if (existingProposal && ["open", "closed"].includes(existingProposal.status) && !hasPermission("proposals:edit:live")) return;
     if (!proposalEditor.title.trim()) {
       notify("error", "El título de la propuesta no puede quedar vacío.");
       return;
@@ -1057,10 +1062,10 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     let uploadedImage = null;
     let proposalUpdated = false;
     try {
-      const proposalOwnerId = proposalEditor.created_by || authUser.id;
       const previousImagePath = proposalImageStoragePath(proposalEditor.image_url);
       if (proposalEditor.category === "prenda" && proposalEditor.imageFile) {
-        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, proposalOwnerId);
+        if (!hasPermission("proposals:images:upload")) throw new Error("No tienes permiso para subir imágenes.");
+        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, authUser.id);
       }
       const patch = {
         title: proposalEditor.title.trim(),
@@ -1082,10 +1087,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       if (error) throw error;
       proposalUpdated = true;
 
-      const previousImageBelongsToProposal = previousImagePath.startsWith(`proposals/${proposalOwnerId}/`);
+      const previousImageBelongsToOwnFolder = previousImagePath.startsWith("proposals/" + authUser.id + "/");
+      const canDeletePreviousImage = hasPermission("proposals:images:delete:any") || (previousImageBelongsToOwnFolder && hasPermission("proposals:images:delete:own"));
       const imageWasReplacedOrRemoved = proposalEditor.image_url && patch.image_url !== proposalEditor.image_url;
       let cleanupError = null;
-      if (previousImageBelongsToProposal && imageWasReplacedOrRemoved) {
+      if (canDeletePreviousImage && imageWasReplacedOrRemoved) {
         try {
           const { error: removeError } = await supabase.storage.from("proposal-images").remove([previousImagePath]);
           cleanupError = removeError;
@@ -1119,71 +1125,38 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const setProposalStatus = async (proposal, status) => {
-    if (!isOwner) return;
-    if (status === "open" && proposal.status !== "approved" && proposal.status !== "closed") {
-      notify("error", "Solo se puede abrir una propuesta aprobada por Owner.");
-      return;
-    }
+    if (status === "open" && !hasPermission("proposals:open")) return;
+    if (status === "closed" && !hasPermission("proposals:close")) return;
     if (status === "open") {
       const optionCount = data.options.filter((option) => option.proposal_id === proposal.id).length;
       if (optionCount < 1) { notify("error", "Esta propuesta todavía no tiene habilitado su registro de voto."); return; }
+      if (proposal.starts_at && new Date(proposal.starts_at) > new Date()) { notify("error", "La fecha de apertura todavía no ha llegado."); return; }
       if (proposal.ends_at && new Date(proposal.ends_at) <= new Date()) { notify("error", "La fecha de cierre ya pasó. Ajusta las fechas antes de abrirla."); return; }
       if (!window.confirm("¿Abrir la votación «" + proposal.title + "»? Los participantes elegibles podrán votar.")) return;
-    }
-    if (status === "closed" && !window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
+    } else if (status === "closed") {
+      if (proposal.status !== "open") return;
+      if (!window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
+    } else return;
     setBusy(true);
-    const { error } = await supabase.rpc("set_proposal_status", {
-      p_proposal_id: proposal.id,
-      p_status: status,
-    });
+    const { error } = await supabase.rpc("set_proposal_status", { p_proposal_id: proposal.id, p_status: status });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); }
+    else { notify("success", status === "open" ? "Votación abierta." : "Votación cerrada."); refreshAll(true); }
   };
-  const submitProposalForReview = async (proposal) => {
-    if (!(isOwner || proposal.created_by === authUser.id) ||
-        !["draft", "changes_requested"].includes(proposal.status)) return;
-    if (!window.confirm("Enviar «" + proposal.title + "» al Owner para revisión? Todavía no será visible para los estudiantes.")) return;
+  const activateProposal = async (proposal) => {
+    if (!hasPermission("proposals:activate") ||
+        !(proposal.created_by === authUser.id || hasPermission("proposals:update:any")) ||
+        !["draft", "changes_requested", "rejected", "pending_review"].includes(proposal.status)) return;
+    if (!window.confirm("¿Habilitar «" + proposal.title + "»? No necesita aprobación del Owner; Owner decidirá cuándo abrir la votación.")) return;
     setBusy(true);
-    const { error } = await supabase.rpc("submit_proposal_for_review", { p_proposal_id: proposal.id });
+    const { error } = await supabase.rpc("activate_proposal", { p_proposal_id: proposal.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else {
-      notify("success", "Propuesta enviada a revisión. El Owner debe aprobarla antes de abrirla.");
-      refreshAll(true);
-    }
-  };
-
-  const reviewProposal = async (proposal, decision) => {
-    if (!isOwner || proposal.status !== "pending_review") return;
-    let note = "";
-    if (decision !== "approved") {
-      note = window.prompt(decision === "rejected" ? "Indica el motivo del rechazo:" : "Indica qué debe corregirse:") || "";
-      if (!note.trim()) {
-        notify("error", "Añade un motivo para que el autor sepa qué debe corregir.");
-        return;
-      }
-    }
-    const labels = { approved: "aprobar", rejected: "rechazar", changes_requested: "devolver para cambios" };
-    if (!window.confirm("¿" + labels[decision] + " «" + proposal.title + "»?")) return;
-    setBusy(true);
-    const { error } = await supabase.rpc("review_proposal", {
-      p_proposal_id: proposal.id,
-      p_decision: decision,
-      p_note: note.trim() || null,
-    });
-    setBusy(false);
-    if (error) notify("error", error.message);
-    else {
-      notify("success", decision === "approved" ? "Propuesta aprobada. Owner puede abrirla cuando esté lista." :
-        decision === "rejected" ? "Propuesta rechazada. El motivo quedó registrado." :
-        "Propuesta devuelta para cambios. El autor puede editarla y enviarla de nuevo.");
-      refreshAll(true);
-    }
+    else { notify("success", "Propuesta habilitada sin aprobación del Owner."); refreshAll(true); }
   };
 
   const togglePublished = async (proposal) => {
-    if (!isOwner) return;
+    if (!hasPermission("proposals:publish")) return;
     if (!proposal.results_published && proposal.status !== "closed") {
       notify("error", "Cierra la votación antes de publicar sus resultados.");
       return;
@@ -1191,13 +1164,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     const next = !proposal.results_published;
     if (!window.confirm(next ? "¿Publicar oficialmente los resultados de «" + proposal.title + "»?" : "¿Ocultar los resultados públicos de «" + proposal.title + "»?")) return;
     setBusy(true);
-    const { error } = await supabase.from("voting_proposals").update({ results_published: next }).eq("id", proposal.id);
+    const { error } = await supabase.rpc("set_proposal_results_published", { p_proposal_id: proposal.id, p_published: next });
     setBusy(false);
     if (error) notify("error", error.message);
     else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
   };
   const deleteProposal = async (proposal) => {
-    if (!isOwner || proposal.status !== "draft") return;
+    if (!hasPermission("proposals:delete:any")) return;
     const voteCountResult = await supabase.from("votes")
       .select("id", { count: "exact", head: true })
       .eq("proposal_id", proposal.id);
@@ -1205,17 +1178,17 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       notify("error", "No se pudo verificar si la propuesta tiene votos. No se eliminó.");
       return;
     }
-    if (Number(voteCountResult.count) > 0) { notify("error", "No se puede eliminar una propuesta que ya tiene votos registrados."); return; }
-    if (!window.confirm("¿Eliminar definitivamente el borrador «" + proposal.title + "»?")) return;
+    if (Number(voteCountResult.count) > 0) { notify("error", "No se puede eliminar una propuesta que ya tiene votos. El historial electoral queda protegido."); return; }
+    if (!window.confirm("¿Eliminar definitivamente la propuesta «" + proposal.title + "»?")) return;
     setBusy(true);
     const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", "Borrador eliminado."); refreshAll(true); }
+    else { notify("success", "Propuesta eliminada."); refreshAll(true); }
   };
 
   const reviewVote = async (vote, decision) => {
-    if (!isOwner || vote.status !== "pending" || !["approved", "rejected"].includes(decision)) return;
+    if (!hasPermission("voting:review") || vote.status !== "pending" || !["approved", "rejected"].includes(decision)) return;
     setBusy(true);
     const { error } = await supabase.rpc("review_vote", {
       p_vote_id: vote.id,
@@ -1233,10 +1206,11 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
 
   const addInvite = async (event) => {
     event.preventDefault();
+    if ((inviteDraft.role === "admin" && !hasPermission("invites:create:admin")) || (inviteDraft.role === "coowner" && !hasPermission("invites:create:coowner"))) return;
     const email = inviteDraft.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notify("error", "Introduce un correo electrónico válido."); return; }
     if (email === (authUser.email || "").toLowerCase()) { notify("error", "No puedes crear una invitación para tu propia cuenta."); return; }
-    if (!isOwner && inviteDraft.role !== "admin") { notify("error", "El co-owner solo puede invitar al Admin institucional."); return; }
+
     if (inviteDraft.role === "admin" && invitedAdminCount > 0) {
       notify("error", "P.P.S. solo admite una cuenta Admin institucional. La cuenta designada es 2027 PPS Prom.");
       return;
@@ -1249,7 +1223,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
   };
   const changeMemberRole = async (invite, nextRole) => {
-    if (!isOwner || !invite.claimed_by) return;
+    if (!hasPermission("roles:manage") || !invite.claimed_by || nextRole === "owner" || roleByUser.get(invite.claimed_by)?.role === "owner") return;
     const currentRole = roleByUser.get(invite.claimed_by);
     if (nextRole === "admin" && currentRole !== "admin" && invitedAdminCount > 0) {
       notify("error", "La plaza Admin institucional ya está ocupada o tiene una invitación pendiente.");
@@ -1257,25 +1231,14 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     }
     if (!window.confirm("¿Cambiar el acceso de " + invite.email + " a " + (ROLE_LABELS[nextRole] || nextRole) + "?")) return;
     setBusy(true);
-    if (nextRole === "student") {
-      const { error: roleError } = await supabase.from("user_roles").update({ role: "student", assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
-      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
-      const { error: inviteError } = await supabase.from("admin_invites").delete().eq("id", invite.id);
-      setBusy(false);
-      if (inviteError) notify("error", inviteError.message);
-      else notify("success", "Acceso administrativo retirado.");
-    } else {
-      const { error: roleError } = await supabase.from("user_roles").update({ role: nextRole, assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
-      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
-      const { error: inviteError } = await supabase.from("admin_invites").update({ role: nextRole }).eq("id", invite.id);
-      setBusy(false);
-      if (inviteError) notify("error", inviteError.message);
-      else notify("success", "Permiso actualizado.");
-    }
+    const { error } = await supabase.rpc("owner_set_staff_role", { p_user_id: invite.claimed_by, p_next_role: nextRole });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else notify("success", nextRole === "student" ? "Acceso administrativo retirado." : "Rol actualizado.");
     refreshAll(true);
   };
   const deleteInvite = async (invite) => {
-    if (!isOwner || invite.claimed_at) return;
+    if (!hasPermission("invites:cancel") || invite.claimed_at) return;
     if (!window.confirm("¿Cancelar la invitación de " + invite.email + "?")) return;
     setBusy(true);
     const { error } = await supabase.from("admin_invites").delete().eq("id", invite.id);
@@ -1285,7 +1248,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const deleteVote = async (vote) => {
-    if (!isOwner || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
+    if (!hasPermission("voting:delete") || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
     setBusy(true);
     const { error } = await supabase.from("votes").delete().eq("id", vote.id);
     setBusy(false);
@@ -1484,8 +1447,8 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-panel-heading">
           <div>
             <span className="pps-overline">NUEVA PROPUESTA</span>
-            <h2>Crear una propuesta en borrador</h2>
-            <p>Guardar conserva tu trabajo. La propuesta solo llegará a estudiantes cuando Owner la apruebe y abra.</p>
+            <h2>Crear una propuesta</h2>
+            <p>Guarda un borrador y habilítalo cuando esté listo. No necesita aprobación del Owner; solo será visible cuando Owner abra la votación.</p>
           </div>
           <span className="pps-panel-mark"><Glyph name="layers"/></span>
         </div>
@@ -1527,7 +1490,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
             <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
           </div>
           <div className="pps-proposal-form-foot">
-            <p><Glyph name="info" size={14}/> Guardar crea un borrador privado. Subir una imagen no publica la propuesta.</p>
+            <p><Glyph name="info" size={14}/> Guardar crea un borrador privado. Habilitarla la deja lista para abrir; no requiere aprobación del Owner.</p>
             <button type="button" className="pps-secondary-button" onClick={() => setProposalPreviewOpen((value) => !value)} disabled={!proposalDraft.title.trim()}>{proposalPreviewOpen ? "Ocultar vista previa" : "Vista previa"}</button>
             <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar borrador</button>
           </div>
@@ -1537,7 +1500,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
               {proposalDraft.imagePreview && <img src={proposalDraft.imagePreview} alt="Vista previa del material de propuesta"/>}
               <h3>{proposalDraft.title || "Título de la propuesta"}</h3>
               <p>{proposalDraft.description || "Aquí aparecerá la descripción de la propuesta."}</p>
-              <small>Estado al guardar: Borrador · Requiere revisión del Owner</small>
+              <small>Estado al guardar: Borrador · No requiere aprobación del Owner</small>
             </article>
           )}
         </form>
@@ -1588,23 +1551,20 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
                   </div>
                 </div>
                 <div className="pps-proposal-actions">
-                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
+                  {(hasPermission("proposals:update:any") || (hasPermission("proposals:update:own") && proposal.created_by === authUser.id)) &&
+                    (!["open", "closed"].includes(proposal.status) || hasPermission("proposals:edit:live")) && (
                     <button type="button" className="pps-secondary-button" onClick={() => editProposal(proposal)}><Glyph name="edit" size={14}/> Editar</button>
                   )}
-                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
-                    <button type="button" className="pps-primary-button" onClick={() => submitProposalForReview(proposal)} disabled={busy}>Enviar a revisión</button>
+                  {hasPermission("proposals:activate") &&
+                    (proposal.created_by === authUser.id || hasPermission("proposals:update:any")) &&
+                    ["draft", "changes_requested", "rejected", "pending_review"].includes(proposal.status) && (
+                    <button type="button" className="pps-primary-button" onClick={() => activateProposal(proposal)} disabled={busy}>Habilitar propuesta</button>
                   )}
-                  {isOwner && proposal.status === "pending_review" && <>
-                    <button type="button" className="pps-primary-button" onClick={() => reviewProposal(proposal, "approved")} disabled={busy}>Aprobar</button>
-                    <button type="button" className="pps-secondary-button" onClick={() => reviewProposal(proposal, "changes_requested")} disabled={busy}>Devolver</button>
-                    <button type="button" className="pps-danger-light" onClick={() => reviewProposal(proposal, "rejected")} disabled={busy}>Rechazar</button>
-                  </>}
-                  {isOwner && proposal.status === "approved" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Aprobar y abrir</button>}
-                  {isOwner && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
-                  {isOwner && proposal.status === "closed" && !proposal.results_published && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Reabrir votación</button>}
-                  {isOwner && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
-                  {isOwner && proposal.status === "draft" && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
-                  {!isOwner && !["draft", "changes_requested"].includes(proposal.status) && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> {proposal.status === "pending_review" ? "Esperando al Owner" : "Solo consulta"}</span>}
+                  {hasPermission("proposals:open") && proposal.status !== "open" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>{proposal.status === "closed" ? "Reabrir votación" : "Abrir votación"}</button>}
+                  {hasPermission("proposals:close") && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
+                  {hasPermission("proposals:publish") && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
+                  {hasPermission("proposals:delete:any") && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
+                  {!hasPermission("proposals:read:any") && proposal.created_by !== authUser.id && !proposal.results_published && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> Solo consulta</span>}
                 </div>
               </article>
             );
