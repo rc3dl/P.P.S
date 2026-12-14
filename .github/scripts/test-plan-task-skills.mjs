@@ -71,10 +71,10 @@ test("planner writes SHA-256 for required files and directories", () => {
 });
 
 test("short UI trigger matches a token, not the middle of build", () => {
-  const result = run("Build a release bundle");
+  const result = run("Build a React application and run tests");
   assert.equal(result.status, 0, result.stderr);
   const out = path.join(temp, "build-plan.json");
-  const planned = run("Build a release bundle", ["--out", out]);
+  const planned = run("Build a React application and run tests", ["--out", out]);
   assert.equal(planned.status, 0, planned.stderr);
   const report = JSON.parse(fs.readFileSync(out, "utf8"));
   assert.equal(report.skills.some(item => item.id === "frontend-design"), false);
