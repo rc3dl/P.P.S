@@ -114,7 +114,13 @@ try {
     const reduced=await page.evaluate(()=>window.__ppsCanvasStats.snapshot());
 
     const p95=active.canvasApiP95Ms;
-    const assessment=p95>10||active.longestLongTaskMs>50?"review":"within-observed-budget";
+    const lifecycleIssues=[];
+    if(activeRate<10) lifecycleIssues.push("The visible hero did not sustain the expected canvas draw cadence.");
+    if(offscreen.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued after the hero left the viewport.");
+    if(reduced.canvasDrawCount>1) lifecycleIssues.push("Canvas drawing continued while reduced motion was enabled.");
+    if(errors.length) lifecycleIssues.push("Browser page errors occurred during the benchmark.");
+    if(p95>10||active.longestLongTaskMs>50) lifecycleIssues.push("Canvas API time or long-task duration exceeded the review threshold.");
+    const assessment=lifecycleIssues.length?"review":"within-observed-budget";
     const result={
       viewport,
       cpu_throttle_rate:4,
@@ -124,6 +130,7 @@ try {
       offscreen:{drawsDuringSample:offscreen.canvasDrawCount,expected:"0 after observer settles"},
       reduced_motion:{drawsDuringSample:reduced.canvasDrawCount,expected:"0 after static initial paint"},
       assessment,
+      lifecycleIssues,
       pageErrors:errors
     };
     results.push(result);
