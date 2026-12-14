@@ -79,11 +79,10 @@ if (new Set(routeIds).size !== routeIds.length || routeIds.length !== specs.size
   fail("Routing configuration must map every manifest Skill exactly once.");
 }
 const normalized = taskText.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
 function triggerMatches(trigger) {
   const value = trigger.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (value.includes(" ")) return normalized.includes(value);
-  const escaped = value.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\const normalized = taskText.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();");
-  return new RegExp("(^|[^a-z0-9])" + escaped + "($|[^a-z0-9])").test(normalized);
+  return value.includes(" ") ? normalized.includes(value) : words.has(value);
 }
 const selected = [];
 if (forceAll) {
