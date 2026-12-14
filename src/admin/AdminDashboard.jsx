@@ -420,6 +420,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const refreshAll = async (silent = false) => {
     const requestId = ++refreshRequestId.current;
     if (!silent) setLoading(true);
+    try {
     const loadProposals = async () => {
       const modern = await supabase.from("voting_proposals")
         .select("id, title, description, category, image_url, status, starts_at, ends_at, results_published, created_by, created_at, updated_at, submitted_at, reviewed_at, review_note")
@@ -532,7 +533,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const firstError = errors.find(Boolean);
     setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
-    if (requestId === refreshRequestId.current) setLoading(false);
+  } catch (error) {
+      if (requestId === refreshRequestId.current) {
+        notify("error", "No se pudo actualizar el panel administrativo: " + (error?.message || "Error desconocido."));
+      }
+    } finally {
+      if (requestId === refreshRequestId.current) setLoading(false);
+    }
   };
 
   const loadVoteReviewPage = async () => {
