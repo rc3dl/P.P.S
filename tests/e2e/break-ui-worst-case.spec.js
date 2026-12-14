@@ -93,15 +93,16 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
     availableTextWidth: node.clientWidth - horizontalPadding - nativeArrowAllowance
    };
   });
-  const [gradeFilter, groupFilter] = await Promise.all([
+  const [gradeFilter, groupFilter, statusFilter] = await Promise.all([
    measureSelectedFilter("Filtrar participantes por grado"),
-   measureSelectedFilter("Filtrar participantes por grupo")
+   measureSelectedFilter("Filtrar participantes por grupo"),
+   measureSelectedFilter("Filtrar participantes por estado")
   ]);
-  for (const filter of [gradeFilter, groupFilter]) {
+  for (const filter of [gradeFilter, groupFilter, statusFilter]) {
    if (viewport.width <= 430) {
     expect(filter.width, "directory filter must fill its real mobile container at " + viewport.id).toBeGreaterThanOrEqual(filter.containerWidth - 1);
    } else {
-    const expectedFilterWidth = viewport.width >= 1200 ? 130 : 120;
+    const expectedFilterWidth = viewport.width > 1200 && viewport.width <= 1440 ? 150 : viewport.width >= 1200 ? 130 : 120;
     expect(filter.width, "directory filter must retain its minimum control width at " + viewport.id).toBeGreaterThanOrEqual(expectedFilterWidth);
    }
    expect(

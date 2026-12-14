@@ -11,7 +11,7 @@ on:
         type: choice
         required: true
         default: full
-        options: [full, security-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
+        options: [full, security-contracts, security-static, database-contracts, skills-integrity, app-quality, skills-probes, kge-core, graph-explorer]
       record_cls_video:
         description: Capture videos for CLS cases when diagnosing visual instability.
         type: choice
@@ -45,7 +45,8 @@ jobs:
       PPS_JOB_NAME: audit-scope
     outputs:
       suite: ${{ steps.select.outputs.suite }}
-      run_security_contracts: ${{ steps.select.outputs.run_security_contracts }}
+      run_security_static: ${{ steps.select.outputs.run_security_static }}
+      run_database_contracts: ${{ steps.select.outputs.run_database_contracts }}
       run_skills_integrity: ${{ steps.select.outputs.run_skills_integrity }}
       run_app_quality: ${{ steps.select.outputs.run_app_quality }}
       run_skills_probes: ${{ steps.select.outputs.run_skills_probes }}
@@ -116,15 +117,85 @@ jobs:
           step-outcomes: ${{ toJson(steps) }}
           github-token: ${{ github.token }}
 
-  security-contracts:
-    name: security-contracts
+  security-static:
+    name: security-static
     needs: [audit-scope]
-    if: ${{ needs.audit-scope.outputs.run_security_contracts == 'true' }}
+    if: ${{ needs.audit-scope.outputs.run_security_static == 'true' }}
     env:
-      PPS_JOB_NAME: security-contracts
+      PPS_JOB_NAME: security-static
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact audited commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 20
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Run positive and negative security/provenance contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/security-static
+          node --test .github/scripts/test-skill-integrity.mjs 2>&1 | tee artifacts/security-static/node-skill-integrity.txt
+          python .github/scripts/test_artifact_manifest.py 2>&1 | tee artifacts/security-static/manifest-tests.txt
+          python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-static/candidate-archive-tests.txt
+          python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-static/deployment-preflight-tests.txt
+          python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-static/modular-audit-tests.txt
+          python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-static/approval-gate-tests.txt
+          node --test .github/scripts/test-job-provenance.mjs 2>&1 | tee artifacts/security-static/job-provenance-tests.txt
+          node --test .github/scripts/test-chromium-runtime-identity.mjs 2>&1 | tee artifacts/security-static/chromium-runtime-identity-tests.txt
+          python .github/scripts/test_select_audit_scope.py 2>&1 | tee artifacts/security-static/select-audit-scope-tests.txt
+          python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-static/modular-collector-tests.txt
+          python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-static/verified-artifact-tests.txt
+          python .github/scripts/test_student_vote_role_migration.py 2>&1 | tee artifacts/security-static/student-vote-role-migration-tests.txt
+          python .github/scripts/test_public_table_acl_migration.py 2>&1 | tee artifacts/security-static/public-table-acl-migration-tests.txt
+          python .github/scripts/test_admin_participant_directory.py 2>&1 | tee artifacts/security-static/participant-directory-rpc-tests.txt
+          python .github/scripts/test_admin_vote_dashboard_rpc.py 2>&1 | tee artifacts/security-static/vote-dashboard-rpc-tests.txt
+          python .github/scripts/test_measure_resource.py 2>&1 | tee artifacts/security-static/resource-telemetry-tests.txt
+          python .github/scripts/test_resolve_resource_plan.py 2>&1 | tee artifacts/security-static/resource-plan-tests.txt
+          python .github/scripts/test_prepare_gpt6_skills_context.py 2>&1 | tee artifacts/security-static/gpt6-skills-context-tests.txt
+          python .github/scripts/test_wait_for_kge_snapshot.py 2>&1 | tee artifacts/security-static/kge-snapshot-handoff-tests.txt
+          python .github/scripts/test_workflow_resource_splits.py 2>&1 | tee artifacts/security-static/workflow-resource-split-tests.txt
+          python -m py_compile .github/scripts/*.py
+          node --check .github/scripts/write-job-provenance.mjs
+          node --check .github/scripts/verify-job-provenance.mjs
+          node --check .github/scripts/job-provenance-contract.mjs
+          node --check .github/scripts/generate-review-packet.mjs
+          node --check .github/scripts/generate-modular-review-packet.mjs
+          node --check .github/scripts/skill-static-probes.mjs
+          node --check .github/scripts/verify-playwright-browser.mjs
+      - name: Upload security evidence
+        if: always()
+        uses: ./.github/actions/upload-job-evidence
+        with:
+          job-name: security-static
+          artifact-name: pps-evidence-security-static-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          suite: ${{ env.PPS_SUITE }}
+          step-outcomes: ${{ toJson(steps) }}
+          github-token: ${{ github.token }}
+
+
+  database-contracts:
+    name: database-contracts
+    needs: [audit-scope]
+    if: ${{ needs.audit-scope.outputs.run_database_contracts == 'true' }}
+    env:
+      PPS_JOB_NAME: database-contracts
+      PPS_SUITE: ${{ needs.audit-scope.outputs.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read
@@ -147,15 +218,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 20
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 22
-      - name: Set up Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
+          fetch-depth: 1
       - name: Measure PostgreSQL client installation
         run: |
           python .github/scripts/measure_resource.py \
@@ -188,47 +251,15 @@ jobs:
               psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000200_vote_tally_trigger_contract.sql
               psql --no-psqlrc --set ON_ERROR_STOP=1 --file supabase/tests/20261214000300_vote_dashboard_postgres_integration.sql
             '
-      - name: Run positive and negative security/provenance contracts
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts/security-contracts
-          node --test .github/scripts/test-skill-integrity.mjs 2>&1 | tee artifacts/security-contracts/node-skill-integrity.txt
-          python .github/scripts/test_artifact_manifest.py 2>&1 | tee artifacts/security-contracts/manifest-tests.txt
-          python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-contracts/candidate-archive-tests.txt
-          python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-contracts/deployment-preflight-tests.txt
-          python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-contracts/modular-audit-tests.txt
-          python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-contracts/approval-gate-tests.txt
-          node --test .github/scripts/test-job-provenance.mjs 2>&1 | tee artifacts/security-contracts/job-provenance-tests.txt
-          node --test .github/scripts/test-chromium-runtime-identity.mjs 2>&1 | tee artifacts/security-contracts/chromium-runtime-identity-tests.txt
-          python .github/scripts/test_select_audit_scope.py 2>&1 | tee artifacts/security-contracts/select-audit-scope-tests.txt
-          python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-contracts/modular-collector-tests.txt
-          python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt
-          python .github/scripts/test_student_vote_role_migration.py 2>&1 | tee artifacts/security-contracts/student-vote-role-migration-tests.txt
-          python .github/scripts/test_public_table_acl_migration.py 2>&1 | tee artifacts/security-contracts/public-table-acl-migration-tests.txt
-          python .github/scripts/test_admin_participant_directory.py 2>&1 | tee artifacts/security-contracts/participant-directory-rpc-tests.txt
-          python .github/scripts/test_admin_vote_dashboard_rpc.py 2>&1 | tee artifacts/security-contracts/vote-dashboard-rpc-tests.txt
-          python .github/scripts/test_measure_resource.py 2>&1 | tee artifacts/security-contracts/resource-telemetry-tests.txt
-          python .github/scripts/test_resolve_resource_plan.py 2>&1 | tee artifacts/security-contracts/resource-plan-tests.txt
-          python .github/scripts/test_prepare_gpt6_skills_context.py 2>&1 | tee artifacts/security-contracts/gpt6-skills-context-tests.txt
-          python -m py_compile .github/scripts/*.py
-          node --check .github/scripts/write-job-provenance.mjs
-          node --check .github/scripts/verify-job-provenance.mjs
-          node --check .github/scripts/job-provenance-contract.mjs
-          node --check .github/scripts/generate-review-packet.mjs
-          node --check .github/scripts/generate-modular-review-packet.mjs
-          node --check .github/scripts/skill-static-probes.mjs
-          node --check .github/scripts/verify-playwright-browser.mjs
-      - name: Upload security evidence
+      - name: Upload database-contracts evidence
         if: always()
         uses: ./.github/actions/upload-job-evidence
         with:
-          job-name: security-contracts
-          artifact-name: pps-evidence-security-contracts-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          job-name: database-contracts
+          artifact-name: pps-evidence-database-contracts-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           suite: ${{ env.PPS_SUITE }}
           step-outcomes: ${{ toJson(steps) }}
           github-token: ${{ github.token }}
-
   skills-integrity:
     name: skills-integrity
     needs: [audit-scope]
@@ -620,7 +651,7 @@ jobs:
             --job-name "$PPS_JOB_NAME" \
             --observe "skill-probe-output=artifacts/skills-audit/webapp-testing" \
             -- python .github/scripts/webapp-testing-probe.py
-      - name: Run original visual/design probes against exact tested dist
+      - name: Run visual/design and cold-load CLS probes against one preview server
         shell: bash
         run: |
           set -euo pipefail
@@ -635,20 +666,6 @@ jobs:
           curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
           export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
           node .github/scripts/skill-probes.mjs
-      - name: Measure cold-load Layout Shift across public and authenticated surfaces
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/pps-cls-preview.log" 2>&1 &
-          PREVIEW_PID=$!
-          cleanup() { kill "$PREVIEW_PID" 2>/dev/null || true; wait "$PREVIEW_PID" 2>/dev/null || true; }
-          trap cleanup EXIT
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null; then break; fi
-            sleep 1
-          done
-          curl --fail --silent "http://127.0.0.1:4173/P.P.S/" >/dev/null
-          export PPS_PREVIEW_URL="http://127.0.0.1:4173/P.P.S/"
           python .github/scripts/measure_resource.py \
             --resource pps-layout-shift-audit \
             --operation cold-cache-slow-network-cls \
@@ -799,16 +816,6 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
-      - name: Measure Graph Explorer snapshot generation
-        run: |
-          python .github/scripts/measure_resource.py \
-            --resource kge-snapshot \
-            --operation generate-current-snapshot \
-            --job-name "$PPS_JOB_NAME" \
-            --observe "snapshot=$KGE_OUT" \
-            --metadata snapshot_role=current \
-            --metadata snapshot_sha="$GITHUB_SHA" \
-            -- node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out "$KGE_OUT"
       - name: Validate E2E test syntax
         run: node --check tools/knowledge-graph/tests/e2e/explorer.spec.mjs
       - name: Run local server and declarative Execution Engine tests
@@ -823,6 +830,45 @@ jobs:
             -- npm run kge:viewer:build
       - name: Restore exact Chromium cache and runner-local dependencies
         uses: ./.github/actions/setup-playwright-browser
+      - name: Resolve verified KGE Core snapshot at the point of use
+        if: ${{ needs.audit-scope.outputs.run_kge_core == 'true' }}
+        id: shared_snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/scripts/wait_for_kge_snapshot.py --timeout-seconds 1500
+      - name: Download and verify the exact shared KGE Core snapshot
+        if: ${{ steps.shared_snapshot.outputs.reuse == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRODUCER_JOB_ID: ${{ steps.shared_snapshot.outputs.producer_job_id }}
+          PRODUCER_ATTEMPT: ${{ steps.shared_snapshot.outputs.producer_attempt }}
+          ARTIFACT_ID: ${{ steps.shared_snapshot.outputs.artifact_id }}
+          ARTIFACT_NAME: ${{ steps.shared_snapshot.outputs.artifact_name }}
+          ARTIFACT_DIGEST: ${{ steps.shared_snapshot.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          python .github/scripts/measure_resource.py \
+            --resource kge-snapshot \
+            --operation reuse-verified-kge-core-snapshot \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "snapshot=$KGE_OUT" \
+            --metadata producer_job_id="$PRODUCER_JOB_ID" \
+            --metadata producer_attempt="$PRODUCER_ATTEMPT" \
+            --metadata artifact_id="$ARTIFACT_ID" \
+            --metadata artifact_digest="$ARTIFACT_DIGEST" \
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name kge-core --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role knowledge-graph-snapshot --out "$KGE_OUT"
+      - name: Generate Graph Explorer fallback snapshot when no verified KGE artifact is reusable
+        if: ${{ steps.shared_snapshot.outputs.reuse != 'true' }}
+        run: |
+          python .github/scripts/measure_resource.py \
+            --resource kge-snapshot \
+            --operation generate-current-snapshot \
+            --job-name "$PPS_JOB_NAME" \
+            --observe "snapshot=$KGE_OUT" \
+            --metadata snapshot_role=current \
+            --metadata snapshot_sha="$GITHUB_SHA" \
+            -- node tools/knowledge-graph/cli.mjs build --root . --project pps --repository "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --out "$KGE_OUT"
+
       - name: Measure Graph Explorer Chromium E2E suite
         run: |
           python .github/scripts/measure_resource.py \
@@ -851,10 +897,10 @@ jobs:
 
   candidate-validation:
     name: candidate-validation
-    needs: [audit-scope, security-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer]
+    needs: [audit-scope, security-static, database-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer]
     if: >-
       ${{ !cancelled() && needs.audit-scope.outputs.suite == 'full' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-          needs.security-contracts.result == 'success' && needs.skills-integrity.result == 'success' &&
+          needs.security-static.result == 'success' && needs.database-contracts.result == 'success' && needs.skills-integrity.result == 'success' &&
           needs.app-build.result == 'success' && needs.app-quality.result == 'success' && needs.skills-probes.result == 'success' &&
           needs.kge-core.result == 'success' && needs.graph-explorer.result == 'success' }}
     runs-on: ubuntu-latest

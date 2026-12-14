@@ -8,14 +8,15 @@ from pathlib import Path
 from typing import Iterable
 
 UNITS = (
-    "security-contracts",
+    "security-static",
+    "database-contracts",
     "skills-integrity",
     "app-quality",
     "skills-probes",
     "kge-core",
     "graph-explorer",
 )
-DIAGNOSTIC_SUITES = set(UNITS)
+DIAGNOSTIC_SUITES = set(UNITS) | {"security-contracts"}
 
 
 def _normalise(path: str) -> str:
@@ -87,7 +88,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             ".github/scripts/approval_gate.py",
             ".github/scripts/test_approval_gate.py",
         }:
-            selected.add("security-contracts")
+            selected.add("security-static")
         elif path == ".github/scripts/skill-static-probes.mjs":
             selected.add("skills-integrity")
         elif path in {
@@ -95,7 +96,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
             ".github/scripts/test-chromium-runtime-identity.mjs",
         }:
             # The baseline indexer imports this parser and its tests live in skills-integrity.
-            selected.update({"security-contracts", "skills-integrity", "app-quality", "skills-probes"})
+            selected.update({"security-static", "skills-integrity", "app-quality", "skills-probes"})
         elif "static-skill-probe-contract" in path:
             selected.add("skills-integrity")
         elif "pps-layout-shift-" in path:
@@ -118,18 +119,18 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
                 "skill-installer-safety", "prepare-gpt6-skills-context",
                 "test_prepare_gpt6_skills_context",
             )):
-                selected.update({"skills-integrity", "skills-probes", "security-contracts"})
+                selected.update({"skills-integrity", "skills-probes", "security-static"})
             else:
-                selected.add("security-contracts")
+                selected.add("security-static")
         elif path.startswith("src/") or path.startswith("public/") or path == "index.html":
             selected.update({"app-quality", "skills-probes"})
             if path in {"src/lib/permissions.js", "src/lib/supabase.js"}:
-                selected.add("security-contracts")
+                selected.add("security-static")
         elif path.startswith("tests/e2e/") or path.startswith("tests/unit/"):
             # These suites currently live in the same physical app-quality job.
             selected.add("app-quality")
         elif path.startswith("supabase/"):
-            selected.update({"security-contracts", "app-quality"})
+            selected.update({"database-contracts", "app-quality"})
         elif path.startswith("tools/knowledge-graph/viewer/"):
             selected.add("graph-explorer")
         elif path.startswith("tools/knowledge-graph/"):
@@ -142,7 +143,7 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
         elif path in {"package.json", "package-lock.json", "npm-shrinkwrap.json", "vite.config.js", "playwright.config.js"}:
             return _all()
         elif path in {".env.example", ".gitignore"}:
-            selected.update({"security-contracts", "app-quality"})
+            selected.update({"security-static", "app-quality"})
         else:
             # Unknown inputs fail safe to a full domain audit.
             return _all()
@@ -156,7 +157,8 @@ def scope_for_dispatch(suite: str) -> set[str]:
         return _all()
     if requested not in DIAGNOSTIC_SUITES:
         raise ValueError("Unsupported audit suite: " + requested)
-    return _with_dependencies({requested})
+    diagnostic_units = {"security-static", "database-contracts"} if requested == "security-contracts" else {requested}
+    return _with_dependencies(diagnostic_units)
 
 
 def outputs_for_scope(units: set[str], suite: str) -> dict[str, str]:

@@ -130,7 +130,9 @@ class ResourcePlanTests(unittest.TestCase):
         self.assertNotIn("database-contracts", units)
         self.assertNotIn("postgres16-service", resources)
         self.assertNotIn("postgresql-client", resources)
-        self.assertIn("postgres16-service", result["physical_execution"]["known_resource_overfetch"]["security-contracts"]["resources"])
+        self.assertNotIn("security-static", result["physical_execution"]["known_resource_overfetch"])
+        self.assertNotIn("postgres16-service", resources)
+        self.assertNotIn("postgresql-client", resources)
 
     def test_skills_change_resolves_bundle_and_application_prerequisites(self):
         result = plan(["skills-integrity", "skills-probes"], [".github/skills/webapp-testing/SKILL.md"])

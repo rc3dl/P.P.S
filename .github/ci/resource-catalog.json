@@ -79,13 +79,8 @@
         "node22-runtime",
         "python312-runtime"
       ],
-      "physical_job": "security-contracts",
-      "logical_result": true,
-      "current_physical_overfetch": [
-        "postgres16-service",
-        "postgresql-client"
-      ],
-      "future_physical_split": "security-static"
+      "physical_job": "security-static",
+      "logical_result": true
     },
     "database-contracts": {
       "description": "Apply the versioned Supabase migrations and execute SQL contracts against one disposable PostgreSQL service.",
@@ -93,15 +88,11 @@
       "resources": [
         "linux-runner",
         "postgres16-service",
-        "postgresql-client"
+        "postgresql-client",
+        "python-runner-default"
       ],
-      "physical_job": "security-contracts",
-      "logical_result": true,
-      "current_physical_overfetch": [
-        "node22-runtime",
-        "python312-runtime"
-      ],
-      "future_physical_split": "database-contracts"
+      "physical_job": "database-contracts",
+      "logical_result": true
     },
     "skills-integrity": {
       "description": "Install and verify fourteen pinned upstream Skills, then execute static deterministic probes and ten model-directed instruction contracts while app-quality runs in parallel; publish the integrity-bound bundle.",
@@ -499,7 +490,10 @@
       "compatibility": {
         "postgres_major": "16"
       },
-      "sharing": "One disposable PostgreSQL service per database-contracts physical runner. Startup time belongs to GitHub's Initialize containers step."
+      "sharing": "One disposable PostgreSQL service per database-contracts physical runner. Startup time belongs to GitHub's Initialize containers step.",
+      "consumers": [
+        "database-contracts"
+      ]
     },
     "postgresql-client": {
       "kind": "system-package",
@@ -516,7 +510,10 @@
           "Linux"
         ]
       },
-      "sharing": "Only required by database-contracts."
+      "sharing": "Only required by database-contracts.",
+      "consumers": [
+        "database-contracts"
+      ]
     },
     "upstream-skills": {
       "kind": "verified-upstream-input",
@@ -605,7 +602,7 @@
       "dependencies": [
         "node-root-dependencies"
       ],
-      "producer_policy": "single producer: kge-core when both consumers are selected; otherwise the sole selected KGE consumer",
+      "producer_policy": "kge-core produces the shared snapshot when selected; graph-explorer waits only at the snapshot-consumption step and reuses its verified artifact. If kge-core is not selected or fails, graph-explorer generates a fallback snapshot.",
       "producer_candidates": [
         "kge-core",
         "graph-explorer"
