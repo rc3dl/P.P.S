@@ -330,6 +330,15 @@ jobs:
           fetch-depth: 20
       - name: Prepare shared P.P.S Node.js toolchain
         uses: ./.github/actions/setup-node-deps
+      - name: Capture generated root npm lockfile for deterministic pinning
+        if: success() && hashFiles('package-lock.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pps-root-npm-lock-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
       - name: Measure Chromium installation for application E2E
         run: |
           python .github/scripts/measure_resource.py \
