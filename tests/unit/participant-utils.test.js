@@ -45,9 +45,11 @@ test("participant comparator orders by institutional group then full name in Spa
 });
 
 test("permissions distinguish delegated staff actions from Owner-only actions", () => {
-  assert.equal(can("coowner", "proposals:submit"), true);
-  assert.equal(can("admin", "proposals:submit"), true);
-  assert.equal(can("coowner", "proposals:review"), false);
+  assert.equal(can("coowner", "proposals:create"), true);
+  assert.equal(can("admin", "proposals:create"), true);
+  assert.equal(can("coowner", "proposals:activate"), true);
+  assert.equal(can("admin", "proposals:activate"), true);
+  assert.equal(can("coowner", "voting:review"), false);
   assert.equal(can("admin", "proposals:publish"), false);
   assert.equal(canEditParticipant("coowner", "academic_year"), true);
   assert.equal(canEditParticipant("admin", "group_name"), true);
