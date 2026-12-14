@@ -58,6 +58,199 @@ La segunda prioridad es evitar trabajo redundante: una verificación limpia debe
 
 La tercera prioridad es que las Skills se seleccionen y combinen con precisión, aprovechando sus conocimientos y herramientas sin ejecutar indiscriminadamente todo el catálogo en cualquier tarea.
 
+
+## 0.3. Alcance exacto de esta tarea: evolucionar P.P.S., no exportarlo
+
+La tarea actual es completar y mejorar el sistema que vive dentro de P.P.S. El resultado que debe producir la IA es una infraestructura de ingeniería asistida por IA mejor coordinada, más completa, verificable, eficiente y fácil de mantener dentro de este repositorio.
+
+Queda fuera del alcance actual:
+- crear un ZIP o paquete de exportación de todo el sistema;
+- preparar una réplica en otro repositorio;
+- implementar un instalador de P.P.S. para proyectos externos;
+- trasladar el sistema a otra plataforma;
+- construir una documentación de migración como entregable principal.
+
+Puede existir en el repositorio un documento separado de replicación futura. Ese documento es una referencia para cuando el propietario decida exportar el sistema; no forma parte del trabajo actual, no sustituye este prompt, no debe disparar tareas de exportación y no debe desviar presupuesto de implementación. No actualices ni ejecutes ese flujo salvo petición expresa del propietario.
+
+La portabilidad es un principio de diseño deseable: utiliza identificadores claros, contratos, manifiestos, adapters y dependencias explícitas para que el sistema pueda adaptarse a otros proyectos algún día. Pero la prioridad actual es que P.P.S. funcione correctamente y demuestre todas las capacidades que este documento exige.
+
+## 0.4. Estado real del sistema que debes recuperar
+
+La siguiente información es una fotografía técnica verificada durante la revisión del 14 de diciembre de 2026. No es una licencia para asumir que nada cambió: vuelve a comprobar rutas, archivos, hashes, SHA y ejecuciones actuales antes de tocar el repositorio.
+
+### Producto y stack detectados
+
+- Aplicación web SPA construida con React 19 y Vite 7.
+- Supabase JS 2.120.0 como dependencia de aplicación.
+- Node requerido: >=22.12.0.
+- Playwright Test 1.65.2 como herramienta E2E.
+- El paquete raíz tiene package-lock.json; no inventes una migración de package manager ni cambies política de instalación sin medirlo.
+- El servidor E2E de Playwright levanta el build preview en localhost y usa el base path /P.P.S/ en GitHub Actions.
+- Los comandos de verificación existentes incluyen:
+  - npm run test:unit
+  - npm run build
+  - npm run test:e2e
+  - npm run verify:quick
+  - npm run verify:app
+  - npm run verify:kge
+  - npm run verify:all
+- El Knowledge Graph tiene comandos propios para tests, build y viewer. Mantén las rutas oficiales de comando del package.json; no introduzcas comandos alternativos sin motivo.
+
+### Entrada y superficies de producto
+
+La aplicación usa las vistas principales identificadas en src/App.jsx: inicio, votaciones, resultados y admin. La administración tiene módulos y permisos distintos; no trates cada módulo como una URL independiente si la navegación real lo implementa como estado interno. Descubre el comportamiento exacto en código y tests.
+
+La matriz visual existente ya representa estos recorridos:
+
+- visitante en inicio y acceso de estudiante;
+- propietario: seis módulos administrativos;
+- administrador: tres módulos permitidos y módulos prohibidos ausentes;
+- co-propietario: cuatro módulos permitidos y módulos prohibidos ausentes;
+- estudiante: perfil, edición de perfil, votaciones de categorías y resultados publicados.
+
+Los IDs, títulos, roles y módulos se deben comprobar contra ROLE_PERMISSIONS, AdminDashboard y la navegación real. No cambies los permisos para hacer pasar una captura. Si una prueba contradice el contrato de permisos, determina cuál de los dos está desactualizado mediante evidencia.
+
+### Auditoría visual ya existente
+
+No empieces desde cero ni sustituyas los mecanismos existentes. En el árbol actual se identificaron, entre otros:
+
+- tests/e2e/visual-module-coverage.spec.js;
+- tests/e2e/accessibility-regressions.spec.js;
+- tests/e2e/admin-access.spec.js;
+- tests/e2e/navigation-and-forms.spec.js;
+- tests/e2e/participant-directory-volume.spec.js;
+- tests/e2e/product-workflows.spec.js;
+- tests/e2e/public-visual-consistency.spec.js;
+- tests/e2e/results.spec.js;
+- tests/e2e/welcome.spec.js;
+- .github/scripts/webapp-testing-app-probe.py;
+- .github/scripts/pps-layout-contract.mjs;
+- .github/scripts/pps-canvas-benchmark.mjs;
+- .github/scripts/visual-findings-review.mjs;
+- .github/scripts/skill-probes.mjs.
+
+El test de cobertura de módulos usa ocho viewports definidos actualmente:
+- 360×640;
+- 390×844;
+- 430×932;
+- 768×1024;
+- 1024×768;
+- 1366×768;
+- 1440×900;
+- 1920×1080.
+
+La prueba actual captura fullPage y realiza comprobaciones de overflow, roles, módulos, errores de navegador y requests interceptadas. No declares que ya cubre todas las combinaciones de estados, modales, filtros, errores y loading: debes verificar la cobertura real y cerrar los huecos sin duplicar los tests que ya están bien.
+
+El contrato nativo de layout mide siete anchuras reales del DOM. El test visual principal y el contrato de layout tienen objetivos distintos; no los confundas ni elimines uno para conservar el otro.
+
+### Biblioteca de Skills detectada
+
+El manifiesto actual .github/skills/manifest.json contiene 14 entradas:
+- animate;
+- review-animations;
+- improve-animations;
+- frontend-design;
+- webapp-testing;
+- web-design-guidelines;
+- vercel-react-best-practices;
+- design-taste-frontend;
+- ui-ux-pro-max;
+- impeccable;
+- emil-design-eng;
+- break-ui;
+- fix-layout-shift;
+- mobile-native.
+
+De estas, siete pertenecen a la colección de Emil. El propietario quiere incorporar y verificar las otras catorce Skills para disponer de las 21 de interfaz. No elimines las siete Skills adicionales que P.P.S. ya utiliza si siguen siendo compatibles y aportan valor.
+
+El manifiesto tiene skillCount=14 y la CI describe la instalación como catorce Skills. Hay conteos y contratos que deben derivarse del manifiesto; una ampliación no está completa hasta corregir todos los conteos, probes, reportes y validaciones que dependen de ese número.
+
+### Routing actual y brecha de workflows
+
+.task-routing.json (en .github/skills/) contiene 14 rutas de Skills, schema 1 y fallback "all". El planificador .github/scripts/plan-task-skills.mjs realiza una primera selección por palabras clave, comprueba que el routing cubra cada ID del manifiesto exactamente una vez y calcula recursos obligatorios. Si ninguna ruta coincide y fallback es all, selecciona el catálogo completo.
+
+Esta primera aproximación no es todavía un orquestador suficiente:
+- no modela formalmente las cuatro recetas solicitadas;
+- no expresa fases, gates, precondiciones y condiciones de omisión;
+- el fallback all puede consumir recursos innecesariamente;
+- una lista de Skills seleccionadas no demuestra que se leyeron o aplicaron;
+- el plan debe validarse contra las capacidades reales, los conflictos y las condiciones del proyecto.
+
+El encargo exige evolucionar el router y su esquema sin destruir el validador fail-closed que ya detecta referencias desconocidas, rutas ausentes, rutas inseguras y manifiestos desalineados.
+
+### Probes actuales
+
+El orquestador de probes actual ejecuta comprobaciones reales, entre ellas:
+- webapp-testing sobre la aplicación;
+- consistencia y copy-lint de design-taste-frontend;
+- contrato nativo de layout P.P.S.;
+- benchmark aislado de Canvas;
+- revisión derivada de hallazgos visuales.
+
+El layout-check original de Design Taste no se ejecuta porque espera una estructura .wrap y sections[] que no corresponde al marcado de la SPA P.P.S. Esta incompatibilidad debe seguir explícita y acompañarse de un adaptador/contrato propio cuando exista una comprobación equivalente. No modifiques el frontend para fingir que utiliza la estructura .wrap de otra herramienta.
+
+### Automatización y CI detectadas
+
+El workflow principal es .github/workflows/skills-audit.yml. En el estado auditado contiene, como mínimo, estos jobs físicos:
+- audit-scope;
+- security-contracts;
+- skills-integrity;
+- app-quality;
+- skills-probes;
+- kge-core;
+- graph-explorer;
+- candidate-validation;
+- finalize-review.
+
+Los seis dominios principales de auditoría son security-contracts, skills-integrity, app-quality, skills-probes, kge-core y graph-explorer. audit-scope y finalize-review tienen funciones de coordinación/evidencia. candidate-validation se reserva al flujo full permitido en main cuando sus dependencias aprobaron. workflow-lint se ejecuta por separado mediante audit-workflow-lint.yml. deploy.yml es un flujo separado de publicación.
+
+El resource-catalog define unidades lógicas, recursos, alias, dependencias y relación con jobs físicos. Hay agrupaciones y overfetch conocidos: por ejemplo, app-quality ejecuta unit tests, build y Playwright como un job físico, aunque el catálogo distinga unidades lógicas. No dividas jobs solo para que el diagrama quede más bonito; mide coste, aislamiento y concurrencia.
+
+### Knowledge Graph
+
+P.P.S. ya contiene un KGE con CLI, core, schema, discovery, adapters, fixtures, tests y Graph Explorer. No crees un segundo grafo paralelo. Amplía el grafo existente para representar Skills, workflows, dependencias, rutas, roles, estados, jobs, pruebas, artefactos, baselines y hallazgos, con procedencia y distinción entre relaciones observadas, inferidas y verificadas.
+
+### Evidencia de la ejecución #690
+
+El último run examinado para el snapshot 4266516... fue #690:
+- audit-scope: success;
+- security-contracts: success;
+- skills-integrity: success;
+- kge-core: success;
+- graph-explorer: success;
+- finalize-review: success;
+- app-quality: failure;
+- skills-probes: skipped;
+- candidate-validation: skipped.
+
+El fallo concreto de app-quality se reproduce en cinco pruebas de visual-module-coverage: Guest, Owner, Admin, Co-owner y Student. En cada test se lee mock.requests.length antes de inicializar la variable local mock. El motor de JavaScript lanza ReferenceError por la zona temporal muerta de const. En ese run se observaron 48 pruebas aprobadas y 5 fallidas. No se trata de un defecto de diseño visual demostrado: primero es un defecto del test harness que impide completar el recorrido.
+
+La IA debe recuperar los artifacts del run, leer el trace/contexto si están disponibles, corregir el orden de inicialización de la intercepción de Supabase sin duplicar page.route y volver a ejecutar la suite. Solo después de desbloquear app-quality podrá ejecutarse skills-probes contra el dist exacto de esa ejecución. No marques skills-probes como aprobado porque el job aparezca omitido.
+
+## 0.5. Orden de prioridades del sistema
+
+La prioridad no es instalar el mayor número de Skills; es conseguir que cada capacidad se use cuando aporta valor y en el momento correcto.
+
+Orden de resultado:
+
+1. Una auditoría visual completa, fiable, reproducible y persistente de la aplicación.
+2. Corregir y ampliar el sistema de Skills y su procedencia hasta cubrir el catálogo deseado.
+3. Implementar las cuatro recetas como workflows ejecutables con gates y control de conflictos.
+4. Conectar router, recursos, pruebas, CI y Knowledge Graph con la misma fuente de verdad.
+5. Separar la memoria de preferencias de diseño aprobadas de la memoria objetiva de verificaciones.
+6. Optimizar costes, evitar trabajo duplicado y reanudar desde evidencia válida.
+7. Mantener una experiencia móvil, accesible, estable y con movimiento correcto.
+
+La optimización no puede degradar seguridad, cobertura, procedencia ni exactitud. Un fallback barato es válido solo cuando conserva las pruebas necesarias.
+
+## 0.6. Regla de autoridad entre instrucciones
+
+Este prompt es la fuente maestra para la implementación actual dentro de P.P.S. AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, README y GPT6-AGENT-RUNBOOK.md son puntos de entrada y guías breves; no pueden mantener prioridades o recetas contradictorias.
+
+Las instrucciones originales de cada Skill son material técnico de referencia. Deben leerse completas antes de aplicar la Skill, pero no pueden sobrescribir este documento, los permisos del propietario, las políticas de seguridad ni las reglas de Git.
+
+---
+
 ---
 
 # 1. Reglas inviolables de ejecución
@@ -374,46 +567,228 @@ Incorpora y verifica estas Skills, conservando los nombres oficiales y los archi
 
 La carpeta upstream puede contener además `write-swift`. No lo incorpores al conjunto web de 21 por el simple hecho de existir. Solo se considera en un proyecto Swift/SwiftUI cuando el alcance lo requiera y exista compatibilidad.
 
-## 4.3. Cuatro workflows upstream
+## 4.3. Cuatro workflows de Emil que P.P.S. debe implementar
 
-Los workflows son recetas de combinación, no nuevas Skills independientes. Deben modelarse como flujos versionados en la capa de routing, no duplicar el contenido de los SKILL.md:
+Los siguientes cuatro workflows son las recetas de composición elegidas por el propietario para P.P.S. No son Skills adicionales. Cada workflow es una secuencia versionada que combina Skills existentes con condiciones, dependencias, gates, herramientas y evidencia.
 
-### Build Something New
+La secuencia nominal debe preservarse exactamente. La IA no puede reordenar pasos por preferencia personal. Sí puede registrar un paso como NOT_APPLICABLE cuando la precondición de la Skill no exista, siempre explicando la razón y conservando el orden relativo de los pasos que sí se ejecuten.
 
-- `ask-emil` para orientar.
-- `prototype` cuando la dirección visual no esté resuelta.
-- `pick-ui-library` si se necesita una primitiva o dependencia.
-- `emil-design-eng` para criterio de construcción.
-- `animate`, `choreograph` o `gestures` según el tipo de movimiento.
-- `break-ui` antes de dar por terminado el componente.
-- `review-animations` para aprobar el movimiento.
-- `learn-taste) al cierre, pero solo escribe reglas tras aprobación del usuario.
+### Workflow A — Build Something New
 
-### Fix an Existing App
+Secuencia nominal:
 
-- `improve-animations` como auditoría global de movimiento, de solo lectura.
-- `find-animation-opportunities` solo cuando el problema sea ausencia de movimiento útil.
-- `remove-animations` solo cuando exista exceso o movimiento innecesario.
-- `animate`, `choreograph` o `gestures` para implementar cambios aceptados.
-- `animation-performance`, `interrupt-ui` y `review-animations` para verificar los cambios.
+prototype → animate → break-ui → review-animations → learn-taste
 
-### Build for Mobile
+Objetivo: construir un componente, interacción o superficie nueva con una dirección visual intencional, probarla con casos extremos y cerrar con revisión de movimiento y aprendizaje aprobado.
 
-- `pick-ui-library) cuando una dependencia sea necesaria.
-- `gestures` para interacción guiada por el dedo.
-- `mobile-native` para adaptar la aplicación web al teléfono.
-- `animate-expo` únicamente para Expo/React Native.
-- `animation-performance` cuando haya evidencia de pérdida de frames.
-- Prueba en dispositivo físico cuando la Skill así lo requiera.
+Proceso:
 
-### Polish Your Product
+1. prototype:
+   - Identifica el componente o flujo aún no decidido.
+   - Crea variantes claramente distintas en una superficie aislada o prototipo.
+   - Mantén el prototipo separado de la aplicación productiva.
+   - Registra diferencias, beneficios y costes.
+   - No promociones una variante automáticamente. La selección/promoción requiere decisión del propietario o criterio previamente autorizado.
+   - Si la dirección ya está resuelta y el usuario no necesita comparar variantes, registra prototype como NOT_APPLICABLE en vez de generar trabajo artificial.
 
-- `break-ui` con datos realistas y límites de esquema.
-- `fix-layout-shift` con medición y evidencia de antes/después.
-- `mobile-native` cuando exista soporte móvil web.
-- `review-animations` para aprobar/bloquear el movimiento.
-- `emil-design-eng` para valorar la experiencia completa.
-- La auditoría visual P.P.S. debe recorrer todas las páginas y estados definidos, no solo el componente recién modificado.
+2. animate:
+   - Diseña movimiento solo cuando la interacción lo justifique.
+   - Identifica evento disparador, estado inicial/final, duración, easing, propiedades y comportamiento de interrupción.
+   - No añadas movimiento decorativo por el simple hecho de que la Skill esté seleccionada.
+   - Si no hay movimiento relevante, no inventes una animación para justificar el paso.
+
+3. break-ui:
+   - Después de implementar la primera versión funcional, prueba datos extremos plausibles.
+   - Incluye texto corto/largo, nombres internacionales, labels extensas, listas vacías, listas numerosas, valores grandes, imágenes ausentes y errores de datos.
+   - Registra cada caso con fixture determinista.
+   - Corrige overflow, superposición, clipping, truncamiento accidental y pérdida de legibilidad sin deformar el diseño.
+
+4. review-animations:
+   - Revisa las animaciones reales que se construyeron.
+   - Debe emitir una conclusión de aprobación o bloqueo con razones concretas.
+   - Si no hay animación, el paso es NOT_APPLICABLE.
+   - Si bloquea, vuelve al paso animate para corregir, y repite review-animations. No marques éxito por haber modificado el CSS.
+
+5. learn-taste:
+   - Ejecuta la recopilación de correcciones expresadas durante la sesión.
+   - Separa preferencia explícita del usuario de una inferencia de la IA.
+   - Presenta cada regla propuesta y su motivo.
+   - Solo guarda una regla persistente en DESIGN.md o el repositorio de criterio cuando el propietario la haya expresado o aprobado.
+   - No conviertas una observación aislada, un comentario casual o una elección automática en preferencia permanente sin aprobación.
+
+Salidas mínimas:
+- prototipo y variante seleccionada o razón de no prototipar;
+- diff de la implementación;
+- informe Break UI y fixtures usados;
+- revisión de animaciones con veredicto;
+- reglas de diseño propuestas y las efectivamente aprobadas.
+
+### Workflow B — Fix an Existing App
+
+Secuencia nominal:
+
+remove-animations → improve-animations → find-animation-opportunities → animate → animation-performance
+
+Objetivo: corregir una aplicación existente sin acumular movimiento innecesario, detectar problemas de motion, proponer oportunidades legítimas y verificar que lo implementado funciona con buen rendimiento.
+
+Reglas críticas para evitar conflictos entre Skills:
+
+- remove-animations es una operación sustractiva. Solo modifica aquello que se haya identificado como movimiento innecesario o que el propietario haya pedido reducir. No elimina transiciones que comunican estado, feedback esencial, accesibilidad o continuidad espacial sin análisis.
+- improve-animations es una auditoría de solo lectura del movimiento existente. Produce hallazgos y planes; no se debe afirmar que modificó código.
+- find-animation-opportunities es una propuesta de solo lectura. Indica qué podría beneficiarse del movimiento y qué no debe animarse. No añade movimiento automáticamente.
+- animate implementa únicamente un plan aprobado y necesario. No debe revertir silenciosamente una decisión de remove-animations.
+- animation-performance mide/analiza el resultado final. No atribuye métricas globales de página a un componente sin evidencia.
+
+Proceso:
+
+1. remove-animations:
+   - Inventaría las animaciones que están dentro del alcance de la corrección.
+   - Distingue movimiento decorativo redundante, feedback funcional, navegación, loading y motion que ayuda a entender jerarquía.
+   - Retira solo lo que tenga justificación.
+   - Si la petición no busca reducir movimiento y no hay exceso observado, registra NOT_APPLICABLE sin cambiar código.
+
+2. improve-animations:
+   - Audita el movimiento restante y genera un plan priorizado.
+   - Cada hallazgo debe incluir archivo/componente, transición, problema, severidad, impacto, recomendación y prueba propuesta.
+   - No edita source code.
+
+3. find-animation-opportunities:
+   - Examina las interacciones relevantes buscando oportunidades reales.
+   - Distingue una oportunidad funcional de un adorno.
+   - Indica explícitamente qué controles, secciones y cambios de estado no necesitan animación.
+   - No implementa cambios.
+
+4. animate:
+   - Combina el resultado de improve-animations y find-animation-opportunities.
+   - Solo implementa cambios incluidos en el alcance autorizado.
+   - Evita reintroducir movimiento que remove-animations haya retirado por una razón válida.
+   - Si ambos planes chocan, prevalece la decisión de diseño/alcance aprobada y se documenta el conflicto.
+
+5. animation-performance:
+   - Mide las transiciones implementadas y las rutas afectadas.
+   - Comprueba propiedades animadas, trabajo de layout/paint, frame pacing, input latency y reduced motion.
+   - Repite medición después de la corrección.
+   - Registra herramienta, entorno, navegador, viewport y límites de la medición.
+
+Ciclo de bloqueo:
+- Si improve-animations o find-animation-opportunities no puede inspeccionar una superficie, registra BLOCKED o NEEDS_REVIEW.
+- Si animate no tiene un cambio aprobado, no implementa.
+- Si animation-performance detecta regresión, vuelve a animate y repite las mediciones.
+- Una auditoría read-only no debe etiquetarse como implementación.
+
+Salidas mínimas:
+- inventario before/after de movimiento;
+- informe read-only de improve-animations;
+- propuestas de find-animation-opportunities;
+- diff de cambios aprobados;
+- mediciones antes/después de animation-performance;
+- estado de reduced motion.
+
+### Workflow C — Build for Mobile
+
+Secuencia nominal:
+
+pick-ui-library → gestures → mobile-native → animation-performance
+
+Objetivo: construir o adaptar una experiencia móvil que se sienta apropiada al dispositivo, manteniendo consistencia funcional y sin incorporar dependencias innecesarias.
+
+Proceso:
+
+1. pick-ui-library:
+   - Inspecciona package.json, package-lock, componentes existentes y dependencias ya instaladas.
+   - Determina si realmente hace falta una biblioteca.
+   - Prioriza primitivas existentes y dependencias ya mantenidas.
+   - Compara compatibilidad con React/Vite, tamaño, mantenimiento, accesibilidad, licencia, API y coste de integración.
+   - No instales una librería nueva para un control simple que el proyecto ya resuelve correctamente.
+   - Si no se requiere biblioteca, registra la decisión y no alteres dependencias.
+
+2. gestures:
+   - Diseña gestos solo cuando la interacción los necesita.
+   - Comprueba seguimiento del dedo, umbral, dirección, velocidad, cancelación, retorno, interrupción y conflictos con scroll del navegador.
+   - Conserva una alternativa accesible por teclado y controles visibles cuando corresponda.
+   - No conviertas cada click en swipe ni uses gestos como único mecanismo de operación.
+
+3. mobile-native:
+   - Revisa viewport, safe areas, browser chrome, 100vh/dvh, tap targets, sticky hover, tap highlight, zoom de inputs, teclado virtual, scroll, overscroll, posición de modales, orientación y densidad.
+   - Comprueba teléfonos estrechos, teléfonos altos y tablets.
+   - Comprueba comportamiento real en móvil, no solo que media queries existan.
+   - Identifica qué hallazgos requieren dispositivo físico.
+
+4. animation-performance:
+   - Perfilado después de aplicar los gestos y ajustes móviles.
+   - Comprueba que el hilo principal no queda bloqueado y que la interacción no presenta jank.
+   - Si no hay motion relevante, no inventes una animación; registra el alcance medido o NOT_APPLICABLE.
+   - Cuando se requiera hardware físico, separa los resultados de navegador emulado de los resultados reales.
+
+Reglas de compatibilidad:
+- animate-expo solo se activa cuando el destino sea React Native/Expo. P.P.S. es una aplicación web React/Vite y no debe ejecutar animate-expo sobre su frontend web.
+- apple-design puede complementar una decisión móvil/web cuando el problema se relacione con principios de interacción y el usuario quiera ese enfoque; no impone un rediseño de marca ni copia de iOS.
+- gestures requiere una interacción gestual real; si no existe, es NOT_APPLICABLE.
+
+Salidas mínimas:
+- decisión de biblioteca y evidencia de compatibilidad;
+- mapa de gestos implementados y alternativas;
+- informe Mobile Native por viewport y dispositivo;
+- mediciones de rendimiento;
+- limitaciones de hardware.
+
+### Workflow D — Polish Your Product
+
+Secuencia nominal:
+
+break-ui → fix-layout-shift → mobile-native → review-animations → emil-design-eng
+
+Objetivo: evaluar una aplicación existente como producto completo, encontrar defectos que afectan la experiencia y elevar su acabado sin rehacer indiscriminadamente lo que ya funciona.
+
+Proceso:
+
+1. break-ui:
+   - Ejecuta casos extremos con fixtures deterministas.
+   - Identifica defectos de composición, comportamiento, robustez y contenido.
+   - Registra capturas por hallazgo.
+
+2. fix-layout-shift:
+   - Mide desplazamientos al cargar y durante interacciones.
+   - Identifica la causa, no solo el elemento que se mueve.
+   - Comprueba fuentes, imágenes, contenido asíncrono, skeletons, transiciones y cambios de estado.
+   - Registra valores antes/después y un video o trace de cada corrección cuando la herramienta lo permita.
+   - No declara corregido CLS sin medición comparativa.
+
+3. mobile-native:
+   - Revisa el acabado móvil real.
+   - Si el producto no tiene superficie móvil o la tarea no la afecta, registra NOT_APPLICABLE con razón.
+   - No duplica las mismas capturas ya producidas por la auditoría integral: consume la matriz común.
+
+4. review-animations:
+   - Revisa las animaciones presentes y emite aprobación/bloqueo.
+   - El resultado no certifica el diseño completo; solo la calidad del movimiento revisado.
+   - Cualquier bloqueo vuelve a la etapa de corrección apropiada y exige nueva revisión.
+
+5. emil-design-eng:
+   - Realiza la revisión final de diseño/ingeniería de interacción dentro del alcance.
+   - Evalúa jerarquía, intención, feedback, consistencia, simplicidad, estados, accesibilidad y calidad perceptual.
+   - Distingue defectos objetivos de preferencias estéticas.
+   - No reescribe páginas limpias ni fuerza un rediseño global si la evidencia no lo justifica.
+
+Salidas mínimas:
+- matriz Break UI;
+- registro de CLS y correcciones;
+- revisión móvil;
+- veredicto de animaciones;
+- informe final Design Engineering con hallazgos, aceptación y pendientes.
+
+### Reglas transversales de composición
+
+- ask-emil puede usarse como consejero de selección cuando la tarea sea ambigua o el usuario pida ayuda para elegir un proceso. Su recomendación no sustituye el router local, el manifiesto, las condiciones del producto ni los permisos.
+- animation-vocabulary ayuda a convertir una petición en lenguaje de movimiento preciso. No es un ejecutor.
+- choreograph se añade cuando varios elementos deben moverse coordinadamente. No se invoca si solo hay una transición simple.
+- apple-design se añade cuando sus principios son relevantes para la superficie o interacción específica. No constituye una orden de imitar Apple.
+- ask-sonner solo se usa si Sonner está presente o se ha decidido incorporarlo; no introduzcas Sonner para justificar esta Skill.
+- animate-expo solo para React Native/Expo.
+- learn-taste solo persiste reglas aprobadas.
+- webapp-testing, web-design-guidelines, design-taste-frontend, impeccable, frontend-design, ui-ux-pro-max y vercel-react-best-practices son capacidades adicionales de P.P.S.; deben combinarse según superficie y objetivo, no ser invocadas como decoración en todas las tareas.
+- Una Skill puede estar disponible sin ser seleccionada, seleccionada sin ser leída, leída sin ser aplicada, o aplicada sin que una prueba haya aprobado. El reporte debe reflejar cada estado por separado.
+
 
 ## 4.4. Catálogo actual adicional que se debe conservar
 
@@ -436,13 +811,13 @@ El manifiesto final debe reflejar todas las Skills activas, no duplicar IDs, dec
 - Comprueba licencia y avisos de terceros; conserva los archivos de licencia pertinentes.
 - No alteres byte a byte los recursos originales de upstream para adaptar su funcionamiento.
 - Los adaptadores P.P.S. se implementan fuera del directorio original de la Skill.
-- Descarga e instala en directorio temporal aislado por `repo@SHA).
+- Descarga e instala en directorio temporal aislado por `repo@SHA`.
 - Verifica los archivos requeridos con SHA-256.
 - Comprueba enlaces simbólicos, rutas peligrosas, extracción y duplicados.
 - No compartas `FETCH_HEAD` entre repositorios o revisiones distintas.
 - Si un recurso exigido falta, marca la Skill como `blocked`; no fabriques un archivo vacío y lo presentes como real.
 - Si una Skill contiene hooks específicos de Claude, Codex u otro agente, registra que dichos hooks no se están ejecutando en ChatGPT/GitHub Actions salvo que exista un runtime real que lo demuestre.
-- Una instrucción que requiere lectura del modelo se clasifica como `instruction-only); no la etiquetes como toolkit ejecutable.
+- Una instrucción que requiere lectura del modelo se clasifica como `instruction-only`; no la etiquetes como toolkit ejecutable.
 - Las Skills que tienen scripts se clasifican con exactitud: ejecutable, parcialmente ejecutable o solo referencia. Ejecutar un script auxiliar no significa que se haya ejecutado todo el flujo descrito en la Skill.
 - Actualiza todos los conteos, pruebas y validadores que hoy estén codificados con el número 14. Los conteos deben derivarse del manifiesto y de los contratos de prueba. No codifiques 21, 14, 6 o 10 como valores de producto permanentes cuando dependan del catálogo; conviértelos en valores declarativos comprobados.
 - Mantén una relación uno-a-uno entre manifiesto y routing cuando la Skill esté activa. Si una Skill se retira, documenta razón, dependencia y transición.
@@ -553,11 +928,414 @@ Si el plan no puede validar un recurso requerido, no permitas que el agente lo m
 - No compartas `node_modules` entre runners aislados.
 - No adoptes `npm ci` ni cambies la política de dependencias hasta verificar el lockfile raíz actual y las pruebas exactas de instalación.
 
+
+
+## 5.5. Contrato obligatorio de workflows en el router
+
+La planificación debe producir dos selecciones distintas:
+1. workflow o combinación de workflows que responde a la intención;
+2. Skills concretas que deben ejecutarse en cada fase de esa receta.
+
+No confundas el workflow con el catálogo de Skills. No dupliques secuencias completas en múltiples scripts.
+
+Mantén una fuente declarativa canónica, preferentemente dentro de .github/skills/task-routing.json o en un archivo de workflows enlazado por ese manifiesto. Elige una opción y documenta por qué; no mantengas dos fuentes que puedan divergir.
+
+Cada workflow debe declarar:
+- id y nombre;
+- intención y criterios de activación;
+- alcance tecnológico;
+- secuencia ordenada de steps;
+- Skill asociada a cada step;
+- modo de cada Skill: read-only, proposal, implementation, verification o approval-gate;
+- precondiciones;
+- dependencias;
+- conflictos;
+- condición para ejecutarse;
+- condición para ser NOT_APPLICABLE;
+- artefactos que consume;
+- artefactos que produce;
+- pruebas que valida;
+- política de retry;
+- criterio de salida;
+- criterio para volver a una fase anterior;
+- nivel de revisión humana requerido.
+
+El plan generado por plan-task-skills.mjs debe incluir al menos:
+- task_id estable y task_sha256;
+- repository, branch y starting_head;
+- tipo de tarea y nivel de confianza;
+- workflow seleccionado;
+- motivo de selección;
+- steps en orden topológico;
+- Skill IDs y source SHA por step;
+- recursos requeridos y sus hashes;
+- estado inicial de cada step;
+- dependencias y conflictos detectados;
+- comandos exactos que el agente propone ejecutar;
+- tests asociados;
+- outputs esperados;
+- riesgos y permisos;
+- ruta del reporte;
+- condición de cierre.
+
+No permitas que el plan marque un step como ejecutado. El plan es una especificación de trabajo; un reporte posterior debe registrar resultados reales.
+
+### Router por etapas
+
+Implementa una clasificación económica y segura:
+
+1. Normalización multilingüe:
+   - español e inglés;
+   - acentos, variaciones comunes y plurales;
+   - no depender de coincidencia literal simple para todas las intenciones.
+
+2. Identificación de tipo:
+   - crear;
+   - corregir;
+   - pulir;
+   - móvil;
+   - animación;
+   - auditoría visual;
+   - accesibilidad;
+   - rendimiento;
+   - infraestructura/CI;
+   - documentación;
+   - seguridad;
+   - otra tarea.
+
+3. Identificación de superficie:
+   - aplicación;
+   - página/ruta;
+   - módulo;
+   - componente;
+   - animación/gesto;
+   - infraestructura;
+   - pruebas;
+   - documentación.
+
+4. Selección determinista inicial:
+   - utilizar triggers, dominios y patrones versionados;
+   - calcular confianza y cobertura;
+   - no confundir coincidencia de palabras con prueba de aplicabilidad.
+
+5. Selección de workflow:
+   - elegir una receta principal;
+   - combinar recetas solo cuando la tarea realmente abarque más de un objetivo;
+   - resolver solapamientos para evitar repetir el mismo step.
+
+6. Revisión semántica del agente:
+   - inspeccionar la descripción completa y el estado real del proyecto;
+   - añadir Skills relevantes que el clasificador omitió;
+   - retirar Skills que no aplican;
+   - declarar la razón;
+   - no alterar el orden relativo obligatorio de una receta.
+
+7. Validación:
+   - manifiesto y router alineados;
+   - recursos obligatorios presentes;
+   - versiones y hashes verificados;
+   - dependencias acíclicas;
+   - conflictos resueltos;
+   - herramientas disponibles;
+   - permisos suficientes.
+
+8. Emisión del plan:
+   - JSON reproducible;
+   - resumen legible;
+   - coste estimado cuando exista medición;
+   - tests y outputs esperados.
+
+### Política de fallback: sustituir fallback all indiscriminado
+
+El comportamiento actual fallback=all es demasiado costoso para una tarea trivial y puede ejecutar Skills incompatibles con el alcance.
+
+Implementa un fallback escalonado:
+- si una tarea coincide con un workflow claro, ejecuta la receta;
+- si coincide con Skills pero no una receta completa, crea un plan de Skills contextual;
+- si la clasificación tiene baja confianza, usa ask-emil como asesor cuando esté disponible, y revisión semántica del agente;
+- si no se puede determinar, no descargues ni ejecutes todo el catálogo de forma automática: solicita/indica la aclaración mínima o crea un plan limitado con estado NEEDS_REVIEW;
+- para una auditoría integral explícita, se permite seleccionar el catálogo necesario para esa auditoría;
+- para una verificación de seguridad o integridad de la cadena de confianza, conserva el fallback fail-closed apropiado.
+
+El fallback no puede omitir pruebas críticas ni dar por aprobados recursos que no se ejecutaron. Toda selección debe ser explicable.
+
+### Pruebas del router y workflows
+
+Incluye pruebas:
+- una tarea clara de crear interfaz;
+- una tarea de reparar motion existente;
+- una tarea móvil web;
+- una tarea de pulido integral;
+- una tarea de auditoría visual completa;
+- una tarea puramente de documentación;
+- una tarea de seguridad;
+- una tarea en español con acentos;
+- una tarea en inglés;
+- una petición ambigua;
+- una tarea sin Skill relevante;
+- una tarea con dos workflows parcialmente solapados;
+- conflicto remove-animations vs animate;
+- improve-animations read-only;
+- find-animation-opportunities read-only;
+- prototype sin promoción automática;
+- learn-taste sin aprobación;
+- animate-expo en aplicación web no aplicable;
+- ask-sonner sin Sonner no aplicable;
+- recursos ausentes;
+- SHA incorrecto;
+- dependencias cíclicas;
+- IDs duplicados;
+- Skills fuera del manifiesto;
+- fallback sin selección.
+
+La prueba debe validar los steps y el orden, no solo que aparecen los IDs.
+
+
 ---
 
 # 6. SISTEMA PRINCIPAL: P.P.S. COMPLETE VISUAL AUDIT
 
 Esta sección es el centro de la implementación. Debe dar lugar a una capacidad reutilizable que permita demostrar visualmente lo que ve el usuario en toda la aplicación.
+
+
+## 6.0. Protocolo operativo de P.P.S. Complete Visual Audit
+
+P.P.S. Complete Visual Audit es una capacidad propia del sistema P.P.S. Integra el catálogo de Skills, Playwright, webapp-testing, Design Taste, Impeccable, Web Design Guidelines, las pruebas de producto, las capturas, los hallazgos, las baselines y el Knowledge Graph.
+
+No es una Skill adicional y no debe duplicar las capacidades existentes. Es la orquestación de todas ellas para revisar el producto real de extremo a extremo.
+
+### A. Descubrir el universo real antes de capturar
+
+La IA debe obtener desde el código y las pruebas:
+- rutas principales y rutas hijas;
+- navegación y hash/path routing;
+- páginas lazy-loaded;
+- módulos internos;
+- componentes compartidos;
+- roles y permisos;
+- estados funcionales;
+- formularios;
+- overlays;
+- modales;
+- filtros y paginación;
+- estados de carga;
+- fallos de red;
+- errores de permisos;
+- resultados vacíos;
+- feedback de éxito;
+- estados cancelados;
+- contenido opcional/ausente.
+
+Cada elemento debe tener una fuente: archivo, export, test o configuración. No crees rutas ficticias para completar una tabla.
+
+### B. Construir la matriz declarativa
+
+La matriz base es:
+
+route × role × module × state × viewport × fixture
+
+Cuando un eje no aplique, decláralo como N/A con razón. No escondas combinaciones ausentes ni asumas que probar un rol prueba a los demás.
+
+Cada escenario debe tener:
+- scenario_id estable;
+- ruta y estado inicial;
+- rol e identidad sintética;
+- módulo;
+- viewport/DPR;
+- fixture y hash;
+- acciones a realizar;
+- aserciones funcionales;
+- aserciones de accesibilidad;
+- capturas esperadas;
+- prueba de errores de consola y página;
+- expectativa de requests interceptadas;
+- evidencia final.
+
+### C. Estados mínimos a investigar
+
+Comprueba en el código cuáles de estos aplican y cubre los relevantes:
+- visitante no autenticado;
+- acceso autenticado;
+- sesión expirada;
+- usuario sin perfil asociado;
+- rol insuficiente;
+- invitación pendiente;
+- onboarding/tutorial visible y descartado;
+- loader;
+- carga vacía;
+- datos normales;
+- datos largos/extremos;
+- error de red;
+- error de backend;
+- error de permisos;
+- retry;
+- formulario limpio;
+- formulario inválido;
+- submitting;
+- éxito;
+- cancelación;
+- modal abierto/cerrado;
+- filtros activos;
+- lista vacía;
+- paginación;
+- resultados no publicados;
+- resultados publicados;
+- propuesta draft/open/closed si el dominio lo soporta;
+- imagen ausente/rota;
+- foco de teclado;
+- reduced motion.
+
+No todos los estados aplican a todas las rutas. La matriz debe mostrarlo.
+
+### D. Viewports
+
+Para la suite integral conserva los ocho tamaños que ya usa el test de cobertura:
+360×640, 390×844, 430×932, 768×1024, 1024×768, 1366×768, 1440×900 y 1920×1080.
+
+No reemplaces esta matriz por otra sin comparar la cobertura y justificar el cambio. Se pueden añadir tamaños extremos adicionales (por ejemplo, 320px de ancho) cuando la aplicación los necesite, pero distingue los ocho tamaños de referencia del conjunto de estrés adicional.
+
+Comprueba:
+- landscape/portrait cuando relevante;
+- DPR cuando el componente lo necesite;
+- touch emulation;
+- teclado virtual si la herramienta lo permite;
+- safe areas en dispositivo o emulación compatible.
+
+### E. Fixtures de visualización
+
+Los fixtures deben ser sintéticos, reproducibles y compartidos entre tests cuando representen el mismo caso.
+
+Incluye:
+- texto breve y extremadamente largo;
+- nombres compuestos e internacionales;
+- caracteres Unicode y acentos;
+- correo largo;
+- contadores pequeños y grandes;
+- cero registros;
+- muchas filas;
+- descripciones largas;
+- etiquetas de botones extensas;
+- imágenes faltantes;
+- valores null/undefined permitidos por contrato;
+- fechas límite;
+- estados mixtos;
+- permisos diferentes.
+
+No cambies el producto para acomodar un fixture que contradiga el esquema real. Los fixtures extremos deben seguir siendo plausibles y válidos según el dominio.
+
+### F. Secuencia de la auditoría integral
+
+1. Inventario:
+   - generar el registro de rutas, módulos, roles, estados y viewports;
+   - detectar elementos no cubiertos;
+   - vincularlos a fuente.
+
+2. Preparación:
+   - construir el dist exacto;
+   - fijar el build digest;
+   - levantar preview local;
+   - inicializar mocks deterministas antes de navegar;
+   - confirmar que todas las solicitudes externas están interceptadas o deliberadamente permitidas.
+
+3. Cobertura funcional:
+   - recorrer cada escenario;
+   - validar navegación, permisos e interacciones;
+   - detectar excepciones JS;
+   - comprobar errores de red y requests fallidas.
+
+4. Cobertura visual:
+   - capturar viewport screenshot;
+   - capturar fullPage screenshot cuando tenga sentido;
+   - crops de encabezado, navegación, contenido crítico, formularios y overlays;
+   - registrar layout metrics;
+   - detectar overflow/clipping/overlap.
+
+5. Calidad perceptual:
+   - inspeccionar las capturas reales;
+   - evaluar jerarquía, composición, alineación, densidad, espacios, tipografía, contraste, legibilidad, ritmo, coherencia y affordances;
+   - separar observaciones subjetivas de defectos objetivos.
+
+6. Resistencia:
+   - aplicar Break UI;
+   - repetir escenarios con fixtures extremos;
+   - medir CLS y cambios de layout;
+   - revisar responsive.
+
+7. Movimiento:
+   - auditar todo el motion con Improve Animations;
+   - proponer oportunidades con Find Animation Opportunities;
+   - aplicar cambios aprobados mediante Animate/Choreograph/Gestures;
+   - revisar con Review Animations;
+   - medir Animation Performance;
+   - probar interrupciones y reduced motion.
+
+8. Móvil:
+   - ejecutar Mobile Native;
+   - verificar inputs, safe area, viewport, scroll, target size, sticky/hover, teclado y orientación;
+   - marcar pruebas que requieren hardware.
+
+9. Consolidación:
+   - clasificar hallazgos;
+   - guardar evidencias;
+   - actualizar baselines/invalidation;
+   - enlazar el escenario al KGE;
+   - emitir resumen.
+
+### G. Capturas estáticas y dinámicas
+
+Separa:
+- layout estable para comparación;
+- movimiento real para validar animaciones;
+- vídeo/trace de interacciones;
+- screenshots de estados y errores.
+
+Desactivar animaciones puede estabilizar un screenshot estático, pero no demuestra que el movimiento sea correcto. Una prueba de animaciones debe ejecutarse con movimiento habilitado y, por separado, con reduced motion.
+
+### H. Inspección visual efectiva
+
+No marques una página como visualmente aprobada por tener:
+- build exitoso;
+- DOM visible;
+- cero overflow;
+- cero errores de consola;
+- screenshot creado;
+- test de navegación aprobado.
+
+El agente debe ver/inspeccionar las imágenes, identificar hallazgos y referenciar archivo, escenario, viewport y captura. Si su runtime no permite inspección de imagen, debe declarar BLOCKED o NEEDS_REVIEW y entregar capturas para una revisión con capacidad visual. No simules un juicio perceptual.
+
+### I. Hallazgos
+
+Cada finding debe incluir:
+- ID;
+- severity;
+- category;
+- route/module/role/state/viewport;
+- screenshot/trace artifact;
+- elemento afectado;
+- descripción reproducible;
+- evidencia;
+- tipo: funcional, accesibilidad, responsive, visual, motion, performance o contenido;
+- objetivo vs subjetivo;
+- recomendación;
+- archivo probable;
+- confianza;
+- estado;
+- resolución y test de regresión.
+
+Conserva salida raw de Skills/validadores sin editar. El reporte de P.P.S. será derivado y debe enlazar a los archivos originales.
+
+### J. Cierre y repetición
+
+Después de cada corrección:
+- ejecuta primero el test enfocado;
+- vuelve a capturar la unidad afectada;
+- verifica dependencias;
+- corre el test de dominio;
+- actualiza finding y baseline;
+- ejecuta suite integral cuando el cambio global o petición del usuario lo requiera.
+
+No cierres el hallazgo solo por modificar código.
+
 
 ## 6.1. Objetivo
 
@@ -1159,6 +1937,88 @@ No conviertas “menos pruebas” en una mejora si se redujo cobertura necesaria
 
 ---
 
+
+## 8.7. Memoria de diseño y memoria objetiva: dos sistemas que no se mezclan
+
+### Memoria de preferencias aprobadas
+
+- Se deriva de correcciones expresadas por el usuario y de decisiones confirmadas.
+- Puede materializarse en DESIGN.md o en el formato de documentación de diseño que ya utilice P.P.S.
+- Cada regla debe incluir fecha, contexto, razón, alcance, ejemplos y estado.
+- La IA puede proponer reglas, no aprobarlas por el usuario.
+- Un criterio aprobado para una página no se convierte automáticamente en regla global.
+- No conviertas el silencio, el uso de una variante o una inferencia estética en una preferencia.
+- Las reglas deben revisarse cuando exista una instrucción posterior que las contradiga.
+
+### Memoria objetiva de verificación
+
+Debe guardar:
+- repositorio, SHA y branch;
+- build digest;
+- scenario ID;
+- ruta, módulo, rol y estado;
+- viewport, DPR y browser/version;
+- fixture ID/hash;
+- test/Skill/tool y versión;
+- artifact ID, nombre, digest y productor;
+- fecha y resultado;
+- findings y su estado;
+- dependencias;
+- expiración de imagen/vídeo;
+- decisión de reutilización/invalidez.
+
+Estas memorias deben tener almacenamiento, ciclo de vida y permisos distintos. Una preferencia de diseño no reemplaza una prueba; una prueba limpia no crea una preferencia.
+
+## 8.8. Política de baseline
+
+- Una primera auditoría integral produce una línea base de las unidades en alcance.
+- Los siguientes commits comparan fingerprints y dependencias.
+- Un cambio local reevalúa las unidades afectadas y sus dependencias transitivas.
+- Un cambio global de CSS/tokens/fuentes/layout compartido invalida las vistas dependientes.
+- Un cambio de permisos invalida escenarios de roles afectados.
+- Un cambio en routing invalida recorridos relacionados.
+- Un cambio de fixture invalida los escenarios que usan ese fixture.
+- Un cambio de browser, Playwright, Skill o configuración visual invalida cuando afecta la comparación.
+- Una auditoría explícitamente integral siempre fuerza una nueva ejecución, aunque exista baseline.
+- El modo publicación/candidato debe ejecutar los gates exigidos; la memoria no los salta.
+
+Mantén un estado visible por unidad: EXECUTED_PASS, EXECUTED_FAIL, REUSED_VALID, INVALIDATED, EXPIRED, NOT_RUN, BLOCKED o NOT_APPLICABLE.
+
+No mezcles resultado de ejecución actual con un baseline reutilizado. No llames PASS a REUSED_VALID sin informar la procedencia que lo sustenta.
+
+## 9.6. Reglas específicas del sistema CI actual
+
+- audit-scope clasifica rutas y emite selección y plan de recursos.
+- security-contracts ejecuta contratos estáticos y PostgreSQL efímero/local dentro del runner.
+- skills-integrity instala y verifica Skills fijadas, tests del router, probes estáticas y bundle con procedencia.
+- app-quality ejecuta pruebas unitarias, build y E2E. Actualmente esas unidades lógicas comparten un job físico; mide before splitting.
+- skills-probes consume el dist exacto aprobado por app-quality y el bundle exacto de skills-integrity; no debe ejecutarse sobre otro build ni sobre la web publicada.
+- kge-core genera y compara snapshots del grafo y ejecuta su suite.
+- graph-explorer valida viewer/build/server/engine/E2E.
+- finalize-review recopila resultados y artifacts de los intentos correctos.
+- candidate-validation solo corresponde a su condición full/main y no se convierte en aprobación de branch feature.
+- audit-workflow-lint es separado y se debe ejecutar/verificar cuando se modifican workflows/actions.
+- deploy.yml permanece separado: no se ejecuta por una auditoría ni por completar este prompt.
+
+Las unidades lógicas del resource-catalog no son sinónimos de jobs físicos. Mantén explícitos el overfetch y las dependencias.
+
+### Alineación de selección y ejecución
+
+Comprueba que:
+- selector de paths;
+- alias;
+- cierre de dependencias;
+- resource planner;
+- conditions de los jobs;
+- jobs realmente ejecutados;
+- reporte final;
+coinciden.
+
+Si una unidad fue seleccionada y su job no se ejecutó, falla la reconciliación. Si un job corrió sin estar en el plan, explica si fue always-required, dependencia, preparación, telemetría o error de selección.
+
+Los cambios a workflows, composite actions, contrato de artifacts/provenance, selector, resource planner o finalizer deben invalidar una auditoría completa de la cadena de confianza.
+
+
 # 9. Integración con GitHub Actions, recursos y Knowledge Graph
 
 ## 9.1. Selector y resolvedor
@@ -1254,6 +2114,81 @@ La auditoría no publica. Candidate validation no equivale a aprobación. El pre
 No ejecutes ese workflow, no apruebes un Environment y no cambies Pages.
 
 ---
+
+
+## 9.7. Knowledge Graph como mapa verificable del sistema
+
+Amplía el KGE existente, no construyas otro:
+- Skill y versiones;
+- workflows y pasos;
+- dependencias y conflictos;
+- router/selector;
+- scripts y herramientas;
+- recursos;
+- rutas, roles, módulos y estados;
+- pruebas y escenarios;
+- jobs lógicos/físicos;
+- artifacts y productores;
+- baselines y fingerprints;
+- findings y correcciones;
+- reglas de diseño aprobadas.
+
+Cada nodo debe tener ID estable, fuente, estado y procedencia. Cada relación debe clasificarse como OBSERVED, INFERRED o VERIFIED. El grafo debe derivarse de código, manifiestos, pruebas y evidencias. No mantengas un mapa manual que se vuelva obsoleto.
+
+Graph Explorer es para inspección/consulta. No habilites shell arbitrario, ejecución de comandos de despliegue, escritura libre, operaciones Supabase ni acciones destructivas desde el grafo.
+
+## 9.8. Telemetría y uso eficiente de recursos
+
+Usa el catálogo actual y amplíalo de forma medida:
+- mide instalación/cache de Skills;
+- separa npm download cache de node_modules y dist;
+- no compartas filesystem entre jobs hosted;
+- evita varias sesiones Chromium simultáneas si compiten por CPU;
+- mantiene Canvas benchmark aislado de los probes paralelos;
+- guarda comando, duración, tamaño, cache hit/miss, versión, exit code y status;
+- cuantifica reuso de baseline y ahorro real;
+- evita instalar herramientas que ya están disponibles;
+- no añadas servicios externos o APIs de pago como requisito obligatorio;
+- no confíes en latest flotante para actions, skills o dependencias críticas.
+
+La mejora de coste se demuestra con mediciones antes/después. Reducir jobs o pruebas sin demostrar cobertura equivalente no es optimización.
+
+## 10.0. Orden obligatorio de implementación para la IA ejecutora
+
+Usa este orden, con dependencias explícitas. No intentes hacer todo en una modificación masiva.
+
+1. Recuperar HEAD, rama, working tree, main y artifacts actuales.
+2. Recuperar el estado exacto del run #690 y fallos E2E; corregir el test harness sin alterar el producto para tapar el error.
+3. Reejecutar E2E y conseguir una base reproducible.
+4. Verificar el catálogo original de las 21 Skills en upstream, pinned SHA, license, required paths y diferencias respecto al repositorio.
+5. Ampliar manifiesto, installer, verifier, static probes, instruction contracts, routing y todos los conteos dinámicos.
+6. Implementar las cuatro recetas declarativas con el orden exacto del apartado 4.3.
+7. Implementar test de router/workflows, conflictos, precondiciones y gates.
+8. Completar el inventario declarativo de rutas/roles/módulos/estados/fixtures/viewports.
+9. Integrar los escenarios de Playwright y probes existentes, evitar duplicación y completar las combinaciones ausentes.
+10. Ejecutar P.P.S. Complete Visual Audit en dist exacto; inspeccionar capturas, clasificar findings, corregir hallazgos confirmados y repetir.
+11. Implementar memoria objetiva, fingerprints, invalidación transitiva, expiración y reuso.
+12. Implementar memoria de diseño aprobada mediante Learn Taste con gate de propietario.
+13. Ejecutar auditoría de animaciones, móvil, CLS, accesibilidad y rendimiento según la matriz.
+14. Alinear selector, resource planner, jobs físicos, evidencias, artifact provenance y finalizer.
+15. Extender KGE y Graph Explorer desde fuentes verificables.
+16. Actualizar bootstrap, runbook, plantillas, documentación técnica y tests estáticos de entrypoints.
+17. Ejecutar validación integral, leer artifacts y revisar el diff final del SHA.
+
+Los bloqueos críticos tienen prioridad sobre los trabajos posteriores. No continúes a una fase que depende de un build o una prueba que falló como si hubiera pasado.
+
+## 10.1. Gate de salida por fase
+
+Una fase solo se cierra si:
+- sus entregables existen;
+- sus pruebas se ejecutaron;
+- los errores quedaron resueltos o explícitamente bloqueados;
+- su estado y evidencia se registraron;
+- las dependencias están aprobadas;
+- el siguiente agente puede reanudarla.
+
+El agente no puede convertir un plan o una documentación en una fase implementada.
+
 
 # 10. Plan de implementación obligatorio
 
@@ -1387,7 +2322,7 @@ Implementa este trabajo por fases. Cada fase debe tener alcance, dependencias, e
 - Actualiza `README.md`.
 - Actualiza `.github/skills/GPT6-AGENT-RUNBOOK.md`.
 - Actualiza `.github/skills/SKILL-APPLICATION-REPORT.template.md` si el esquema cambia.
-- Actualiza `docs/DEVELOPER-WORKFLOW.md`, `docs/RESOURCE-PLANNER.md), `docs/RESOURCE-INVENTORY.md), `docs/SKILLS-AUDIT-PIPELINE.md) y documentación visual/KGE con el estado real.
+- Actualiza `docs/DEVELOPER-WORKFLOW.md`, `docs/RESOURCE-PLANNER.md`, `docs/RESOURCE-INVENTORY.md`, `docs/SKILLS-AUDIT-PIPELINE.md` y documentación visual/KGE con el estado real.
 - Marca los registros históricos claramente y no borres decisiones.
 - Añade los bootstrap pointers descritos en la sección 13.
 - Comprueba que no hay versiones divergentes de este prompt.
@@ -1600,6 +2535,43 @@ Al retomar:
 La IA nunca debe decir que seguirá trabajando en segundo plano. Cada sesión debe producir progreso verificable antes de terminar.
 
 ---
+
+
+# 16. Límite de trabajo futuro: replicación en otros repositorios
+
+La posibilidad de exportar P.P.S. y reproducir su sistema en otros proyectos queda reconocida como objetivo futuro. Para preservar esa posibilidad:
+- mantén manifiestos y contratos legibles;
+- separa la lógica de P.P.S. de los componentes genéricos cuando sea razonable;
+- fija fuentes, versiones y licencias;
+- documenta recursos y dependencias;
+- evita valores específicos codificados innebidamente;
+- conserva instrucciones comprensibles para agentes.
+
+Pero no ejecutes ahora una extracción, exportación, ZIP, instalación cruzada ni réplica en un segundo repositorio. No conviertas esta tarea en una tarea de documentación de portabilidad. Primero termina, prueba y consolida el sistema de P.P.S.
+
+Un documento futuro de replicación puede permanecer en el repositorio como referencia secundaria. Los agentes no deben leerlo como instrucción primaria ni actuar sobre él salvo que el propietario pida expresamente exportar o replicar el sistema.
+
+## Instrucción final revisada
+
+La IA debe trabajar en el sistema real de P.P.S. y cumplir la visión descrita por el propietario:
+- un coordinador que entiende una tarea en lenguaje natural;
+- un catálogo de capacidades bien instalado, versionado y verificado;
+- cuatro recetas que combinan Skills en el orden correcto;
+- selección contextual y económica, sin fallback indiscriminado;
+- auditoría visual completa de todas las páginas, roles, módulos, estados y tamaños aplicables;
+- pruebas reales con Playwright y herramientas existentes;
+- revisión visual de capturas;
+- controles de animación, gestos, móvil, accesibilidad, estabilidad y rendimiento;
+- dos memorias separadas: preferencias expresadas/aprobadas y verificación objetiva;
+- evidencias vinculadas a SHA, build, fixtures, jobs y artifacts;
+- Knowledge Graph actualizado desde fuentes reales;
+- CI que ejecuta lo necesario, informa omisiones y no confunde plan con resultado;
+- continuidad clara para cualquier IA que entre después.
+
+No reinventes componentes que ya existen. No ejecutes todas las Skills en toda tarea. No omitas pasos por ahorrar. No fuerces las herramientas a una aplicación que no coincide con sus contratos. No cambies el producto sin un hallazgo y una prueba. No declares éxito hasta demostrarlo.
+
+---
+
 
 # 15. Definición de terminado
 
