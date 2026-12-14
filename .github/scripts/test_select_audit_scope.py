@@ -21,6 +21,16 @@ class SelectAuditScopeTests(unittest.TestCase):
         selected = scope_for_paths(["tools/knowledge-graph/core/query.mjs"])
         self.assertEqual(selected, {"kge-core", "graph-explorer"})
 
+    def test_root_playwright_config_runs_only_app_quality(self):
+        self.assertEqual(scope_for_paths(["playwright.config.js"]), {"app-quality"})
+
+    def test_root_vite_config_runs_app_and_visual_probe_prerequisites_only(self):
+        self.assertEqual(
+            scope_for_paths(["vite.config.js"]),
+            {"app-quality", "skills-integrity", "skills-probes"},
+        )
+
+
     def test_graph_viewer_change_runs_only_graph_explorer(self):
         self.assertEqual(scope_for_paths(["tools/knowledge-graph/viewer/src/main.jsx"]), {"graph-explorer"})
 

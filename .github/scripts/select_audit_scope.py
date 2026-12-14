@@ -134,7 +134,13 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
         elif path.startswith("docs/") or path.startswith("plans/") or path == "README.md":
             # Generic documentation does not change the tested application or graph inputs.
             continue
-        elif path in {"package.json", "package-lock.json", "npm-shrinkwrap.json", "vite.config.js", "playwright.config.js"}:
+        elif path == "playwright.config.js":
+            # The root Playwright config is consumed by App Quality only.
+            selected.add("app-quality")
+        elif path == "vite.config.js":
+            # The root Vite config builds the application consumed by Skills Probes.
+            selected.update({"app-quality", "skills-probes"})
+        elif path in {"package.json", "package-lock.json", "npm-shrinkwrap.json"}:
             return _all()
         elif path in {".env.example", ".gitignore"}:
             selected.update({"security-contracts", "app-quality"})
