@@ -9,7 +9,7 @@ from pathlib import Path
 
 from resolve_resource_plan import PlanError, resolve_plan
 
-CATALOG_PATH = Path(__file__).with_name("resource-catalog.json")
+CATALOG_PATH = Path(__file__).resolve().parents[1] / "ci" / "resource-catalog.json"
 CATALOG_BYTES = CATALOG_PATH.read_bytes()
 CATALOG = json.loads(CATALOG_BYTES.decode("utf-8"))
 CATALOG_SHA = hashlib.sha256(CATALOG_BYTES).hexdigest()
