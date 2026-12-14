@@ -22,7 +22,7 @@ env:
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_WfvvuZPKyiEIVxiKS4PneQ_mEu1Ue3P
   PPS_WORKFLOW_FILE: .github/workflows/skills-audit.yml
 
-# A workflow change validates every quality domain; ordinary app changes are selected by impact.
+# Workflow-contract or provenance-gate changes require a full six-domain audit; ordinary app changes are selected by impact.
 # Resource telemetry records each preparation against its logical consumer and exact workflow definition.
 jobs:
   audit-scope:
