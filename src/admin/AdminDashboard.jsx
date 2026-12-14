@@ -507,20 +507,28 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (requestId !== refreshRequestId.current) return;
     setVoteSummary(voteSummaryNext);
     if (silent) setReviewRefreshKey((key) => key + 1);
-    if (reviewPage > 0 && reviewPage * 100 >= reviewTotalNext) {
-      setReviewPage(Math.max(0, Math.ceil(reviewTotalNext / 100) - 1));
-    }
-    setData((previous) => ({
-      ...previous,
-      relatedParticipants: relatedParticipantRows,
-      proposals: proposalsResult.data || [],
-      options: optionsResult.data || [],
-      votes: isOwner ? previous.votes : voteRows,
-      publishedTallies: tallyRows,
-      invites: inviteRows,
-      roles: roleRows,
-      audit: auditRows,
-    }));
+    setData((previous) => {
+      const participantMap = new Map();
+      if (isOwner) {
+        for (const participant of previous.relatedParticipants) {
+          if (participant.user_id) participantMap.set(participant.user_id, participant);
+        }
+        for (const participant of relatedParticipantRows) {
+          if (participant.user_id) participantMap.set(participant.user_id, participant);
+        }
+      }
+      return {
+        ...previous,
+        relatedParticipants: [...participantMap.values()],
+        proposals: proposalsResult.data || [],
+        options: optionsResult.data || [],
+        votes: isOwner ? previous.votes : voteRows,
+        publishedTallies: tallyRows,
+        invites: inviteRows,
+        roles: roleRows,
+        audit: auditRows,
+      };
+    });
     const firstError = errors.find(Boolean);
     setLastQueriedAt(new Date());
     if (firstError) notify("error", "Algunos datos no pudieron cargarse: " + firstError.message);
