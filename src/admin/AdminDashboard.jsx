@@ -257,7 +257,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const canReadResults = hasPermission("results:read") || hasPermission("results:manage") || hasPermission("results:export");
   const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
   const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete");
-  const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete") || hasPermission("participants:export");
+  const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
   const visibleNavItems = NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability)));
   const [activeTab, setActiveTab] = useState(() => visibleNavItems[0]?.id || "restricted");
@@ -1420,6 +1420,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         </form>
       </details>}
 
+      {!canReadDirectory && (hasPermission("participants:import") || hasPermission("participants:export")) && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">OPERACIONES DEL DIRECTORIO</span><h2>Importación y exportación</h2><p>Esta cuenta solo tiene habilitadas las operaciones que aparecen aquí.</p></div></div>
+        <div className="pps-toolbar-actions">
+          {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+          {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
+        </div>
+      </section>}
       {canReadDirectory && <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(participantTotalCount)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
           <div className="pps-toolbar-actions">
