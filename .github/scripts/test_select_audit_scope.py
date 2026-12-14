@@ -56,6 +56,8 @@ class SelectAuditScopeTests(unittest.TestCase):
         for path in (
             ".github/scripts/select_audit_scope.py",
             ".github/scripts/test_select_audit_scope.py",
+            ".github/workflows/skills-audit.yml",
+            ".github/ci/resource-catalog.json",
         ):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), set(UNITS))

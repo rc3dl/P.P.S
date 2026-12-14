@@ -28,7 +28,7 @@ test("routing maps every pinned Skill exactly once", () => {
   assert.deepEqual(new Set(routing.skills.map(skill => skill.id)), new Set(manifest.skills.map(skill => skill.id)));
   assert.ok(routing.skills.every(skill => Array.isArray(skill.triggers) && skill.triggers.length > 0));
   for (const skill of routing.skills) {
-    const normalized = skill.triggers.map(trigger => trigger.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim());
+    const normalized = skill.triggers.map(trigger => trigger.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim());
     assert.equal(new Set(normalized).size, normalized.length, `Duplicate normalized triggers in ${skill.id}`);
   }
 });
