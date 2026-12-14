@@ -169,11 +169,11 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test("Guest home and student access at eight required reference viewports",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const mock=await mockSupabase(page,{});
     for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
       const errorsAtStart=errors.length;
       const requestsAtStart=mock.requests.length;
       await loadAtViewport(page,viewport,"#inicio",viewportIndex===0);
-      const mock=await mockSupabase(page,{});
       await expect(page.locator(".canyon-hero")).toBeVisible({timeout:15000});
       await expect(page.locator(".canyon-pitch h1")).toContainText("Votaciones");
       await expect(page.locator(".canyon-auth-card")).toBeVisible();
@@ -199,12 +199,12 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     ];
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
+    await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
     for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
       const errorsAtStart=errors.length;
       const requestsAtStart=mock.requests.length;
       await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
-      const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
-      await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -233,12 +233,12 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     ];
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const mock=await mockSupabase(page,{role:"admin",userId:ADMIN,fixtures:FIXTURES});
+    await seedSupabaseSession(page,{userId:ADMIN,email:"admin-visual@example.test"});
     for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
       const errorsAtStart=errors.length;
       const requestsAtStart=mock.requests.length;
       await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
-      const mock=await mockSupabase(page,{role:"admin",userId:ADMIN,fixtures:FIXTURES});
-      await seedSupabaseSession(page,{userId:ADMIN,email:"admin-visual@example.test"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -271,13 +271,13 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     ];
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const mock=await mockSupabase(page,{role:"coowner",userId:COOWNER,fixtures:FIXTURES});
+    await seedSupabaseSession(page,{userId:COOWNER,email:"coowner-visual@example.test"});
+    await page.addInitScript((userId)=>localStorage.setItem("pps-coowner-tutorial-v1:"+userId,"dismissed"),COOWNER);
     for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
       const errorsAtStart=errors.length;
       const requestsAtStart=mock.requests.length;
       await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
-      const mock=await mockSupabase(page,{role:"coowner",userId:COOWNER,fixtures:FIXTURES});
-      await seedSupabaseSession(page,{userId:COOWNER,email:"coowner-visual@example.test"});
-      await page.addInitScript((userId)=>localStorage.setItem("pps-coowner-tutorial-v1:"+userId,"dismissed"),COOWNER);
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -303,12 +303,12 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test("Student: profile, profile editor, voting and published results at eight required reference viewports",async({browser})=>{
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
+    const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
+    await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
     for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
       const errorsAtStart=errors.length;
       const requestsAtStart=mock.requests.length;
       await loadAtViewport(page,viewport,"#inicio",viewportIndex===0);
-      const mock=await mockSupabase(page,{role:"student",userId:STUDENT,fixtures:FIXTURES});
-      await seedSupabaseSession(page,{userId:STUDENT,email:PARTICIPANT.email});
 
       await expect(page.locator(".canyon-auth-card")).toBeVisible({timeout:15000});
       await expect(page.getByRole("button",{name:"Editar mi perfil"})).toBeVisible();
