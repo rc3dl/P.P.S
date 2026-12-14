@@ -79,10 +79,11 @@ def review_packet_artifact_name(run_number: int, attempt: int) -> str:
 
 def selected_suite(event: str, requested: str | None) -> str:
     if event == "push":
-        return "full" if requested in (None, "full") else requested
-    if event == "pull_request":
-        return requested or "impact"
-    suite = requested or "full"
+        suite = "full"
+    elif event == "pull_request":
+        suite = requested or "impact"
+    else:
+        suite = requested or "full"
     if suite not in ("full", "impact") + REQUIRED_UNITS:
         raise ValueError("Unsupported audit suite: " + str(suite))
     return suite

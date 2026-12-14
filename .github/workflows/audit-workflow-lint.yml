@@ -1,6 +1,8 @@
 name: "P.P.S workflow syntax diagnostics"
 on:
   push:
+    branches: ["**"]
+  pull_request:
     branches: [main]
 permissions: {}
 jobs:

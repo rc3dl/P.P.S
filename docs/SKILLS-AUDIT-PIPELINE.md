@@ -370,3 +370,28 @@ Resultados históricos ligados a sus SHA (no trasladables al HEAD posterior):
 - La auditoría #185, SHA `0475618e30d1aba79437c7140cb861b922ae47a0`, estaba en ejecución al iniciar esta actualización. No se declara completa ni aprobada hasta que termine y se inspeccione el paquete de evidencias.
 
 Durante esta modularización no se cambió la UI pública, la lógica de votaciones ni Supabase. Issue #1 no recibió comentarios, no se cambió la configuración de Pages y `deploy.yml` continúa como interlock fail-closed deshabilitado.
+
+## Auditoría selectiva por impacto — rama de mejora
+
+El workflow ahora separa la **clasificación del cambio** de la ejecución de las unidades. El job inicial `audit-scope` compara el SHA exacto del evento con la base correspondiente y genera salidas explícitas para cada unidad. La selección es conservadora y está probada en `.github/scripts/test_select_audit_scope.py`.
+
+- Un cambio en la aplicación, sus estilos o recursos públicos activa `app-quality`; las comprobaciones visuales se incorporan cuando el cambio puede afectar la interfaz.
+- Los cambios de Supabase/migraciones activan contratos de seguridad y calidad de la aplicación.
+- Los cambios de KGE activan el motor y el Explorador cuando ambos dependen del código modificado; un cambio únicamente del visor no obliga a reconstruir el motor.
+- Los cambios en Skills activan la integridad y las sondas que dependen de ellas.
+- Los cambios en workflows, acciones, contratos de evidencia, procedencia y el propio selector amplían la selección a las seis unidades obligatorias.
+- Una ruta desconocida o un diff vacío se trata como cambio de alcance completo, nunca como una exclusión automática.
+
+Las ejecuciones de ramas y PR se etiquetan como `impact` (diagnósticas): aunque por impacto se ejecuten las seis unidades, no producen elegibilidad para publicar. La rama `main` y una ejecución manual `full` mantienen la auditoría completa y el gate de candidato. `candidate-validation` sigue exigiendo las seis unidades completas y exitosas, y consume el mismo artefacto de build verificado.
+
+Las ejecuciones nuevas del mismo ref cancelan las anteriores para evitar acumular trabajo obsoleto. Esto no elimina validaciones del SHA vigente: la evidencia y cualquier candidato siguen ligados al SHA, run, job, intento, artifact ID y digest exactos. El workflow independiente de `actionlint` también valida pushes de ramas y PRs.
+
+## Mejoras de eficiencia en la aplicación y herramientas
+
+La rama de mejora separa las páginas de Votaciones y Resultados en chunks diferidos; mantiene Inicio en la carga inicial y carga el panel administrativo después de que la sesión tenga permisos. Los componentes públicos compartidos se cargan en un módulo común.
+
+En la aplicación, las actualizaciones de sesión comparten la llamada de reclamación de invitación en curso, las verificaciones de permisos descartan resultados obsoletos y los eventos de foco/visibilidad se agrupan. El panel evita volver a cargar el directorio de participantes después de mutaciones que no lo alteran, descarta respuestas administrativas obsoletas y reutiliza índices de votos, propuestas y participantes. Las cargas de participantes relacionados se ejecutan en paralelo en lotes limitados.
+
+Los resultados públicos se ensamblan con índices por propuesta y opción. El Explorador de grafos conserva una adyacencia de impacto calculada al indexar el snapshot, en vez de reconstruirla cada vez que se selecciona un nodo; el inventario KGE cuenta tipos y dimensiones en un solo recorrido.
+
+**Límites actuales que siguen pendientes:** el repositorio todavía no incluye un `package-lock.json` raíz, por lo que la instalación de dependencias no es plenamente reproducible; el panel Owner aún recupera el historial de votos completo para estadísticas y exportaciones. No se debe sustituir por una carga truncada que distorsione los totales o las exportaciones. Una siguiente optimización de esa zona debe separar agregados de servidor, cola paginada de revisión y exportación paginada, con un RPC de solo lectura y permisos comprobados; esta rama no ejecuta migraciones ni altera la base de datos desplegada.

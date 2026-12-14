@@ -154,6 +154,9 @@ class ModularAuditContractTests(unittest.TestCase):
             {"skills-integrity", "app-quality", "skills-probes"},
         )
         self.assertEqual(selected_suite("pull_request", "impact"), "impact")
+        self.assertEqual(selected_suite("push", "impact"), "full")
+        with self.assertRaisesRegex(ValueError, "Unsupported audit suite"):
+            selected_suite("workflow_dispatch", "not-a-suite")
         with self.assertRaisesRegex(ValueError, "Unknown impact"):
             requested_jobs("impact", {"made-up-job"})
 
