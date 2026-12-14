@@ -198,6 +198,72 @@
       ],
       "compatibility": "partially executable; original deterministic detect CLI is attempted in CI; GPT-6 provides the independent design assessment",
       "agent_specific": "Skill documents Codex/Claude/Copilot workflows and optional agent hooks; those hooks are not invoked by GitHub Actions or ChatGPT."
+    },
+    {
+      "id": "emil-design-eng",
+      "declared_name": "emil-design-eng",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/emil-design-eng",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 reads the complete pinned SKILL.md."
+      ],
+      "compatibility": "Instruction-compatible; requires model-driven component and interaction review.",
+      "agent_specific": "No agent-specific hooks are installed or claimed to run in ChatGPT."
+    },
+    {
+      "id": "break-ui",
+      "declared_name": "break-ui",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/break-ui",
+      "required_paths": [
+        "SKILL.md",
+        "CATALOG.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 reads SKILL.md and CATALOG.md and designs adversarial fixtures where applicable."
+      ],
+      "compatibility": "Instruction-compatible; stress-test findings must be backed by app-quality evidence.",
+      "agent_specific": "The upstream Skill is preserved byte-for-byte; no autonomous agent runtime is installed."
+    },
+    {
+      "id": "fix-layout-shift",
+      "declared_name": "fix-layout-shift",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/fix-layout-shift",
+      "required_paths": [
+        "SKILL.md",
+        "CATALOG.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime at the pinned source revision; GPT-6 follows the documented slow-network layout-stability audit."
+      ],
+      "compatibility": "Instruction-compatible; before/after claims require recorded measurements or browser evidence.",
+      "agent_specific": "No physical-device result is inferred from a simulated viewport."
+    },
+    {
+      "id": "mobile-native",
+      "declared_name": "mobile-native",
+      "repo": "emilkowalski/skills",
+      "ref": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source_path": "skills/mobile-native",
+      "required_paths": [
+        "SKILL.md"
+      ],
+      "mode": "instruction-only",
+      "dependencies": [
+        "No standalone runtime; GPT-6 reads the complete pinned SKILL.md."
+      ],
+      "compatibility": "Instruction-compatible; phone-specific behavior still requires real-device validation.",
+      "agent_specific": "No physical-device validation is claimed by installation or CI alone."
     }
   ],
   "repository_files": {

@@ -18,7 +18,7 @@ from modular_audit import (
     REQUIRED_UNITS, ALL_UNITS, select_latest_job_records,
     job_record_executed_in_attempt, evidence_artifact_name, role_artifact_name, kge_artifact_name,
     candidate_artifact_name, aggregate_evidence_artifact_name,
-    find_artifact_by_id, verify_provenance,
+    find_artifact_by_id, current_workflow_identity, verify_provenance,
 )
 from verify_candidate_archive import verify_archive
 
@@ -201,6 +201,7 @@ def check_producer_artifact(repo,sha,run_id,run_number,suite,unit,artifact,role,
             provenance,repository=repo,commit_sha=sha,run_id=run_id,run_number=run_number,
             job_id=int(unit["job_id"]),job_name=unit["job_name"],run_attempt=int(unit["run_attempt"]),
             suite=suite,artifact_role=role,artifact_name=expected_name,
+            **current_workflow_identity(),
         )
         if errors:
             raise ValueError("; ".join(errors))

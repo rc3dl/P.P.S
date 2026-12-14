@@ -9,6 +9,7 @@ import sys
 import urllib.request
 import zipfile
 from datetime import datetime
+from pathlib import Path
 from github_artifact_download import download_artifact_bytes as _download_artifact_bytes
 from modular_audit import (
     aggregate_evidence_artifact_name, candidate_artifact_name, find_artifact_by_id,
@@ -22,44 +23,237 @@ WORKFLOW = ".github/workflows/skills-audit.yml"
 WORKFLOW_NAME = "P.P.S Skills and Quality Audit"
 APPROVAL_MARKER = "<!-- GPT6_APPROVAL_V1 -->"
 REVOKE_MARKER = "<!-- GPT6_REVOKE_V1 -->"
-SKILLS = ["animate","review-animations","improve-animations","frontend-design","webapp-testing","web-design-guidelines","vercel-react-best-practices","design-taste-frontend","ui-ux-pro-max","impeccable"]
-AREAS = ["visual-direction","animation","ui-ux-accessibility-responsive","frontend-react","chromium-playwright-validation"]
+SKILL_MANIFEST_PATH = Path(__file__).resolve().parents[1] / "skills" / "manifest.json"
+SKILL_MANIFEST = json.loads(SKILL_MANIFEST_PATH.read_text(encoding="utf-8"))
+SKILL_SPECS = {item["id"]: item for item in SKILL_MANIFEST["skills"]}
+SKILLS = list(SKILL_SPECS)
+AREAS = [
+    "visual-direction",
+    "animation",
+    "ui-ux-accessibility-responsive",
+    "frontend-react",
+    "chromium-playwright-validation",
+    "mobile-native-behavior",
+    "layout-stability",
+]
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+RUN_URL_RE = re.compile(r"https://github\.com/rc3dl/P\.P\.S/actions/runs/[0-9]+")
+
 
 def parse_time(value):
     return datetime.fromisoformat(value.replace("Z","+00:00"))
 
+
+def _valid_relative_path(value):
+    return (
+        isinstance(value, str) and bool(value) and not value.startswith("/")
+        and "\\" not in value and chr(0) not in value
+        and not re.match(r"^[A-Za-z]:", value)
+        and all(part not in ("", ".", "..") for part in value.split("/"))
+    )
+
+
+def _validate_timestamp(value, label):
+    if not isinstance(value, str):
+        return [label + " reviewed_at is missing"]
+    try:
+        parse_time(value)
+    except (TypeError, ValueError):
+        return [label + " reviewed_at is malformed"]
+    return []
+
+
+def _validate_file_records(records, label, required_paths=None):
+    errors = []
+    if not isinstance(records, list) or not records:
+        return [label + " must list the files actually inspected"]
+    seen = set()
+    for item in records:
+        if not isinstance(item, dict):
+            errors.append(label + " contains a malformed file record")
+            continue
+        path = item.get("path")
+        digest = item.get("sha256")
+        if not _valid_relative_path(path):
+            errors.append(label + " contains an unsafe or missing file path")
+            continue
+        if path in seen:
+            errors.append(label + " contains a duplicate file path: " + path)
+        seen.add(path)
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            errors.append(label + " contains a missing or invalid SHA-256 for " + path)
+    if required_paths is not None and seen != set(required_paths):
+        missing = sorted(set(required_paths) - seen)
+        extra = sorted(seen - set(required_paths))
+        if missing:
+            errors.append(label + " does not cover required pinned files: " + ", ".join(missing))
+        if extra:
+            errors.append(label + " contains files outside the pinned Skill source: " + ", ".join(extra))
+    return errors
+
+
+def _validate_findings(findings, label):
+    errors = []
+    if not isinstance(findings, list):
+        return [label + " findings must be an array (use [] when none were found)"]
+    for index, finding in enumerate(findings):
+        prefix = label + " finding " + str(index + 1)
+        if not isinstance(finding, dict):
+            errors.append(prefix + " is malformed")
+            continue
+        for field in ("id", "path", "evidence", "recommendation", "resolution"):
+            if not isinstance(finding.get(field), str) or len(finding[field].strip()) < 8:
+                errors.append(prefix + " requires a substantive " + field)
+        if not _valid_relative_path(finding.get("path")):
+            errors.append(prefix + " path is unsafe")
+        if finding.get("severity") not in ("info", "low", "medium", "high", "critical"):
+            errors.append(prefix + " severity is invalid")
+        status = finding.get("status")
+        if status not in ("resolved", "accepted"):
+            errors.append(prefix + " is unresolved; only resolved or explicitly accepted findings may be submitted")
+        if finding.get("severity") in ("high", "critical") and status != "resolved":
+            errors.append(prefix + " high/critical severity must be resolved before approval")
+    return errors
+
+
 def sample_payload(sha, report):
-    return {"schema":1,"status":"approved","commit_sha":sha,"reviewer":"ChatGPT GPT-6","blockers":0,"skills":SKILLS[:],
-            "skill_reviews":{name:"approved" for name in SKILLS},
-            "area_reviews":{name:"approved" for name in AREAS},
-            "candidate_artifact_digest":"sha256:"+"c"*64,"manifest_sha256":"d"*64,"report":report}
+    reviewed_at = "2026-12-13T00:00:00Z"
+    skill_reviews = {}
+    for name, spec in SKILL_SPECS.items():
+        skill_reviews[name] = {
+            "status": "approved",
+            "repository": spec["repo"],
+            "ref": spec["ref"],
+            "source_path": spec["source_path"],
+            "reviewed_at": reviewed_at,
+            "files_read": [{"path": item, "sha256": "a" * 64} for item in spec["required_paths"]],
+            "summary": "Test fixture only: structured review summary with exact pinned source coverage.",
+            "findings": [],
+        }
+    area_reviews = {
+        name: {
+            "status": "approved",
+            "reviewed_at": reviewed_at,
+            "summary": "Test fixture only: inspected evidence and passing verification are recorded for this audit area.",
+            "inspected_files": [{"path": "src/App.jsx", "sha256": "b" * 64}],
+            "verification": [{"name": "contract fixture", "result": "passed", "run_url": report}],
+            "findings": [],
+        }
+        for name in AREAS
+    }
+    return {
+        "schema": 2,
+        "status": "approved",
+        "commit_sha": sha,
+        "reviewer": "ChatGPT GPT-6",
+        "blockers": 0,
+        "review_record": {
+            "schema": 1,
+            "reviewer": "ChatGPT GPT-6",
+            "commit_sha": sha,
+            "audit_run": report,
+            "reviewed_at": reviewed_at,
+            "skills": skill_reviews,
+            "areas": area_reviews,
+        },
+        "candidate_artifact_digest": "sha256:" + "c" * 64,
+        "manifest_sha256": "d" * 64,
+        "report": report,
+    }
+
 
 def validate_payload(payload, author, expected_sha):
-    errors=[]
-    if author.lower()!=OWNER: errors.append("approval author is not the repository owner")
-    if not isinstance(payload,dict): return errors+["approval payload is not an object"]
-    if payload.get("schema")!=1: errors.append("unsupported approval schema")
-    if payload.get("status")!="approved": errors.append("status is not approved")
-    if payload.get("reviewer")!="ChatGPT GPT-6": errors.append("reviewer field must be ChatGPT GPT-6")
-    if payload.get("commit_sha")!=expected_sha: errors.append("approval SHA does not match the deployment SHA")
-    if type(payload.get("blockers")) is not int or payload.get("blockers")!=0: errors.append("blockers must be integer 0")
-    skills=payload.get("skills")
-    if not isinstance(skills,list) or len(skills)!=len(SKILLS) or set(skills)!=set(SKILLS):
-        errors.append("skills list must contain every required official identifier exactly once")
-    sr=payload.get("skill_reviews")
-    if not isinstance(sr,dict) or set(sr)!=set(SKILLS) or any(sr.get(s)!="approved" for s in SKILLS):
-        errors.append("each of the ten Skills must have an approved GPT-6 review")
-    ar=payload.get("area_reviews")
-    if not isinstance(ar,dict) or set(ar)!=set(AREAS) or any(ar.get(a)!="approved" for a in AREAS):
-        errors.append("all five audit areas must be approved")
-    report=payload.get("report","")
-    if not isinstance(report,str) or not re.fullmatch(r"https://github\.com/rc3dl/P\.P\.S/actions/runs/[0-9]+",report):
+    errors = []
+    if author.lower() != OWNER:
+        errors.append("approval author is not the repository owner")
+    if not isinstance(payload, dict):
+        return errors + ["approval payload is not an object"]
+    if payload.get("schema") != 2:
+        errors.append("approval payload schema 2 is required; legacy status-only approvals are not accepted")
+    if payload.get("status") != "approved":
+        errors.append("status is not approved")
+    if payload.get("reviewer") != "ChatGPT GPT-6":
+        errors.append("reviewer field must be ChatGPT GPT-6")
+    if payload.get("commit_sha") != expected_sha:
+        errors.append("approval SHA does not match the deployment SHA")
+    if type(payload.get("blockers")) is not int or payload.get("blockers") != 0:
+        errors.append("blockers must be integer 0")
+
+    report = payload.get("report", "")
+    if not isinstance(report, str) or not RUN_URL_RE.fullmatch(report):
         errors.append("report must be a canonical P.P.S GitHub Actions run URL")
-    artifact_digest=payload.get("candidate_artifact_digest")
-    if not isinstance(artifact_digest,str) or not re.fullmatch(r"sha256:[0-9a-f]{64}",artifact_digest):
+
+    record = payload.get("review_record")
+    if not isinstance(record, dict):
+        errors.append("traceable review_record is missing")
+        record = {}
+    if record.get("schema") != 1:
+        errors.append("review_record schema 1 is required")
+    if record.get("reviewer") != "ChatGPT GPT-6":
+        errors.append("review_record reviewer must be ChatGPT GPT-6")
+    if record.get("commit_sha") != expected_sha:
+        errors.append("review_record SHA does not match the exact audited commit")
+    if record.get("audit_run") != report:
+        errors.append("review_record audit_run does not bind the declared audit report")
+    errors.extend(_validate_timestamp(record.get("reviewed_at"), "review_record"))
+
+    reviews = record.get("skills")
+    if not isinstance(reviews, dict) or set(reviews) != set(SKILLS):
+        errors.append("review_record must contain every pinned Skill exactly once")
+        reviews = reviews if isinstance(reviews, dict) else {}
+    for name, spec in SKILL_SPECS.items():
+        review = reviews.get(name)
+        label = "Skill " + name
+        if not isinstance(review, dict):
+            errors.append(label + " review record is missing")
+            continue
+        if review.get("status") != "approved":
+            errors.append(label + " is not approved")
+        if review.get("repository") != spec["repo"] or review.get("ref") != spec["ref"] or review.get("source_path") != spec["source_path"]:
+            errors.append(label + " source identity does not match the pinned manifest")
+        errors.extend(_validate_timestamp(review.get("reviewed_at"), label))
+        summary = review.get("summary")
+        if not isinstance(summary, str) or len(summary.strip()) < 40:
+            errors.append(label + " requires a substantive review summary")
+        errors.extend(_validate_file_records(review.get("files_read"), label + " files_read", spec["required_paths"]))
+        errors.extend(_validate_findings(review.get("findings"), label))
+
+    area_reviews = record.get("areas")
+    if not isinstance(area_reviews, dict) or set(area_reviews) != set(AREAS):
+        errors.append("review_record must contain every audit area exactly once")
+        area_reviews = area_reviews if isinstance(area_reviews, dict) else {}
+    for area in AREAS:
+        review = area_reviews.get(area)
+        label = "Audit area " + area
+        if not isinstance(review, dict):
+            errors.append(label + " review record is missing")
+            continue
+        if review.get("status") != "approved":
+            errors.append(label + " is not approved")
+        errors.extend(_validate_timestamp(review.get("reviewed_at"), label))
+        summary = review.get("summary")
+        if not isinstance(summary, str) or len(summary.strip()) < 40:
+            errors.append(label + " requires a substantive review summary")
+        errors.extend(_validate_file_records(review.get("inspected_files"), label + " inspected_files"))
+        verification = review.get("verification")
+        if not isinstance(verification, list) or not verification:
+            errors.append(label + " requires at least one linked verification result")
+        else:
+            for item in verification:
+                if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+                    errors.append(label + " has a malformed verification record")
+                    continue
+                if item.get("result") != "passed":
+                    errors.append(label + " contains a verification that did not pass")
+                if not isinstance(item.get("run_url"), str) or not RUN_URL_RE.fullmatch(item["run_url"]):
+                    errors.append(label + " verification must link to a canonical GitHub Actions run")
+        errors.extend(_validate_findings(review.get("findings"), label))
+
+    artifact_digest = payload.get("candidate_artifact_digest")
+    if not isinstance(artifact_digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact_digest):
         errors.append("candidate_artifact_digest must be the GitHub SHA-256 digest of the tested Pages artifact")
-    manifest_sha=payload.get("manifest_sha256")
-    if not isinstance(manifest_sha,str) or not re.fullmatch(r"[0-9a-f]{64}",manifest_sha):
+    manifest_sha = payload.get("manifest_sha256")
+    if not isinstance(manifest_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", manifest_sha):
         errors.append("manifest_sha256 must bind the candidate's internal file manifest")
     return errors
 

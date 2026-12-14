@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import subprocess
 from datetime import datetime, timezone
 from typing import Any
 
@@ -206,6 +208,37 @@ def verify_artifact_reference(reference: Any, artifacts: list[dict[str, Any]], e
     return errors
 
 
+def current_workflow_identity() -> dict[str, str]:
+    """Resolve the exact workflow definition from the checked-out workflow run."""
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    commit_sha = os.environ.get("GITHUB_SHA", "").strip()
+    workflow_file = os.environ.get("PPS_WORKFLOW_FILE", "").strip().replace("\\", "/")
+    workflow_ref = os.environ.get("GITHUB_WORKFLOW_REF", "").strip()
+    if not repository or not SHA_RE.fullmatch(commit_sha):
+        raise ValueError("Missing or invalid repository/commit identity for workflow provenance")
+    if not workflow_file.startswith(".github/workflows/") or any(part in ("", ".", "..") for part in workflow_file.split("/")):
+        raise ValueError("PPS_WORKFLOW_FILE is missing or unsafe")
+    if not workflow_ref.startswith(repository + "/" + workflow_file + "@"):
+        raise ValueError("GITHUB_WORKFLOW_REF does not match repository and PPS_WORKFLOW_FILE")
+    checked_out = subprocess.run(
+        ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    if checked_out != commit_sha:
+        raise ValueError("Checked-out HEAD does not match GITHUB_SHA")
+    blob_sha = subprocess.run(
+        ["git", "rev-parse", f"{commit_sha}:{workflow_file}"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if not SHA_RE.fullmatch(blob_sha):
+        raise ValueError("Workflow definition blob SHA is invalid")
+    return {
+        "workflow_file": workflow_file,
+        "workflow_ref": workflow_ref,
+        "workflow_sha": commit_sha,
+        "workflow_blob_sha": blob_sha,
+    }
+
+
 def verify_provenance(
     provenance: Any,
     *,
@@ -219,12 +252,16 @@ def verify_provenance(
     suite: str,
     artifact_role: str,
     artifact_name: str,
+    workflow_file: str,
+    workflow_ref: str,
+    workflow_sha: str,
+    workflow_blob_sha: str,
 ) -> list[str]:
     errors: list[str] = []
     if not isinstance(provenance, dict):
         return ["artifact-provenance.json is missing or is not an object"]
     expected = {
-        "schema": 1,
+        "schema": 2,
         "repository": repository,
         "commit_sha": commit_sha,
         "run_id": run_id,
@@ -235,10 +272,22 @@ def verify_provenance(
         "suite": suite,
         "artifact_role": artifact_role,
         "artifact_name": artifact_name,
+        "workflow_file": workflow_file,
+        "workflow_ref": workflow_ref,
+        "workflow_sha": workflow_sha,
+        "workflow_blob_sha": workflow_blob_sha,
     }
     for key, value in expected.items():
         if provenance.get(key) != value:
             errors.append("artifact provenance mismatch: " + key)
+    if not isinstance(workflow_file, str) or not workflow_file.startswith(".github/workflows/") or any(part in ("", ".", "..") for part in workflow_file.split("/")):
+        errors.append("artifact provenance workflow_file is invalid")
+    if not isinstance(workflow_ref, str) or not workflow_ref.startswith(repository + "/" + str(workflow_file) + "@"):
+        errors.append("artifact provenance workflow_ref does not bind repository and workflow_file")
+    if workflow_sha != commit_sha or not SHA_RE.fullmatch(str(workflow_sha)):
+        errors.append("artifact provenance workflow_sha does not bind the audited commit")
+    if not isinstance(workflow_blob_sha, str) or not SHA_RE.fullmatch(workflow_blob_sha):
+        errors.append("artifact provenance workflow_blob_sha is invalid")
     generated_at = provenance.get("generated_at")
     if not isinstance(generated_at, str) or "T" not in generated_at:
         errors.append("artifact provenance generated_at is missing or malformed")
@@ -265,7 +314,6 @@ def verify_provenance(
             if type(size) is not int or size < 0:
                 errors.append("artifact provenance contains an invalid file size: " + path)
     return errors
-
 
 def validate_modular_index(
     index: Any,

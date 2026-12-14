@@ -282,7 +282,8 @@ function AnimatedBackdrop() {
 
     const movePointer = (event) => {
       const bounds = scene.getBoundingClientRect();
-      if (reduceMotion) return;
+      // Pointer-follow lighting and card tilt are hover affordances, not touch gestures.
+      if (reduceMotion || event.pointerType === "touch") return;
       pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
       pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
       pointer.targetEnergy = 1;
@@ -290,7 +291,7 @@ function AnimatedBackdrop() {
         const rect = element.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width - 0.5;
         const y = (event.clientY - rect.top) / rect.height - 0.5;
-        const strength = event.pointerType === "touch" ? 1.1 : 1.8;
+        const strength = 1.8;
         element.style.setProperty("--tilt-x", `${Math.max(-2, Math.min(2, -y * strength))}deg`);
         element.style.setProperty("--tilt-y", `${Math.max(-2.8, Math.min(2.8, x * strength))}deg`);
       });

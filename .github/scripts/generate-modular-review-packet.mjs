@@ -129,7 +129,11 @@ function markdown(index,summary,identity,runUrl,collectionError){
  add("## 8. GPT-6 review checklist");
  add("");
  add("- [ ] Inspect source at the exact SHA above, not moving main.");
- add("- [ ] Read the ten original Skills and every required resource; installation alone is not semantic review.");
+ const skillCount = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8")).skills.length;
+ add("- [ ] Read all "+skillCount+" pinned original Skills and every required resource; installation alone is not semantic review.");
+ add("- [ ] For every Skill, record the exact repository/ref/source path, all required files read and their SHA-256 hashes, a substantive summary and itemized findings/resolutions.");
+ add("- [ ] For every audit area, record inspected repository files and SHA-256 hashes, linked passing verification runs, findings and remediation status.");
+ add("- [ ] Ensure the review record binds the exact audited commit and report run; status-only or legacy approval payloads are invalid.");
  add("- [ ] Distinguish instruction-only Skills from executable probes.");
  add("- [ ] Inspect app-quality E2E, Playwright reports, screenshots and traces.");
  add("- [ ] Inspect the full KGE snapshot, validation, warnings, digest, provenance and multiproject tests.");

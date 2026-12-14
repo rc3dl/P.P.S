@@ -2,14 +2,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { validateProvenanceIdentity } from "./job-provenance-contract.mjs";
 function arg(name){const i=process.argv.indexOf(name);return i>=0?process.argv[i+1]:null;}
 function sha(file){return createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
 const root=path.resolve(arg("--root")||"");
 const provenance=JSON.parse(fs.readFileSync(path.join(root,"artifact-provenance.json"),"utf8"));
 const expected=JSON.parse(process.env.PPS_EXPECTED_PROVENANCE||"{}");
-for(const key of ["repository","commit_sha","run_id","run_number","job_id","job_name","run_attempt","suite","artifact_role","artifact_name"]){
- if(provenance[key]!==expected[key])throw new Error("Artifact provenance mismatch: "+key);
-}
+const identityErrors=validateProvenanceIdentity(provenance,expected);
+if(identityErrors.length)throw new Error(identityErrors.join("; "));
 const listed=new Map();
 for(const item of provenance.files||[]){
  if(!item||typeof item.path!=="string"||item.path.startsWith("/")||item.path.includes("\\")||item.path.split("/").some(part=>!part||part==="."||part===".."))throw new Error("Unsafe artifact provenance path");

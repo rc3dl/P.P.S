@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { createProvenanceRecord } from "./job-provenance-contract.mjs";
 
 function option(name, fallback = null) {
   const index = process.argv.indexOf(name);
@@ -184,34 +185,32 @@ const relevantArtifacts = artifacts
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-const record = {
-  schema: 2,
+const record = createProvenanceRecord({
   repository: repo,
-  commit_sha: process.env.GITHUB_SHA,
-  workflow_file: workflow.workflow_file,
-  workflow_ref: workflow.workflow_ref,
-  workflow_sha: workflow.workflow_sha,
-  workflow_blob_sha: workflow.workflow_blob_sha,
-  run_id: Number(runId),
-  run_number: Number(process.env.GITHUB_RUN_NUMBER),
-  run_attempt: Number(attempt),
-  event: process.env.GITHUB_EVENT_NAME || null,
-  ref: process.env.GITHUB_REF || null,
-  suite,
-  diagnostic_only: suite !== "full" || process.env.GITHUB_REF !== "refs/heads/main",
-  job_id: Number(job.id),
-  job_name: jobKey,
-  artifact_role: role,
-  artifact_name: artifactName,
-  generated_at: new Date().toISOString(),
-  job_started_at: job.started_at || null,
-  job_completed_at: job.completed_at || null,
-  job_duration_ms: job.started_at && job.completed_at ? Math.max(0, Date.parse(job.completed_at) - Date.parse(job.started_at)) : null,
-  runner_step_telemetry: buildStepTelemetry(job),
-  artifacts_visible_at_capture: relevantArtifacts,
-  artifact_size_note: "size_in_bytes is GitHub Actions artifact archive size metadata, not a network-interface byte counter.",
-  files: inventory(root),
-};
+  commitSha: process.env.GITHUB_SHA,
+  workflowIdentity: workflow,
+  metadata: {
+    run_id: Number(runId),
+    run_number: Number(process.env.GITHUB_RUN_NUMBER),
+    run_attempt: Number(attempt),
+    event: process.env.GITHUB_EVENT_NAME || null,
+    ref: process.env.GITHUB_REF || null,
+    suite,
+    diagnostic_only: suite !== "full" || process.env.GITHUB_REF !== "refs/heads/main",
+    job_id: Number(job.id),
+    job_name: jobKey,
+    artifact_role: role,
+    artifact_name: artifactName,
+    generated_at: new Date().toISOString(),
+    job_started_at: job.started_at || null,
+    job_completed_at: job.completed_at || null,
+    job_duration_ms: job.started_at && job.completed_at ? Math.max(0, Date.parse(job.completed_at) - Date.parse(job.started_at)) : null,
+    runner_step_telemetry: buildStepTelemetry(job),
+    artifacts_visible_at_capture: relevantArtifacts,
+    artifact_size_note: "size_in_bytes is GitHub Actions artifact archive size metadata, not a network-interface byte counter.",
+    files: inventory(root),
+  },
+});
 
 const target = path.join(root, "artifact-provenance.json");
 fs.writeFileSync(target, JSON.stringify(record, null, 2) + "\n", "utf8");

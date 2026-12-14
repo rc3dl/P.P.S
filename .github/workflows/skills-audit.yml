@@ -189,6 +189,8 @@ jobs:
           python .github/scripts/test_candidate_archive.py 2>&1 | tee artifacts/security-contracts/candidate-archive-tests.txt
           python .github/scripts/test_deployment_preflight.py 2>&1 | tee artifacts/security-contracts/deployment-preflight-tests.txt
           python .github/scripts/test_modular_audit.py 2>&1 | tee artifacts/security-contracts/modular-audit-tests.txt
+          python .github/scripts/test_approval_gate.py 2>&1 | tee artifacts/security-contracts/approval-gate-tests.txt
+          node --test .github/scripts/test-job-provenance.mjs 2>&1 | tee artifacts/security-contracts/job-provenance-tests.txt
           python .github/scripts/test_select_audit_scope.py 2>&1 | tee artifacts/security-contracts/select-audit-scope-tests.txt
           python .github/scripts/test_modular_evidence_collector.py 2>&1 | tee artifacts/security-contracts/modular-collector-tests.txt
           python .github/scripts/test_verified_job_artifact.py 2>&1 | tee artifacts/security-contracts/verified-artifact-tests.txt
@@ -200,6 +202,8 @@ jobs:
           python .github/scripts/test_resolve_resource_plan.py 2>&1 | tee artifacts/security-contracts/resource-plan-tests.txt
           python -m py_compile .github/scripts/*.py
           node --check .github/scripts/write-job-provenance.mjs
+          node --check .github/scripts/verify-job-provenance.mjs
+          node --check .github/scripts/job-provenance-contract.mjs
           node --check .github/scripts/generate-review-packet.mjs
           node --check .github/scripts/generate-modular-review-packet.mjs
       - name: Upload security evidence
@@ -244,7 +248,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Install ten pinned upstream Skills into runner temp
+      - name: Install fourteen pinned upstream Skills into runner temp
         run: |
           set -euo pipefail
           mkdir -p artifacts/skills-audit

@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 from modular_audit import (
     REQUIRED_UNITS, aggregate_evidence_artifact_name, candidate_artifact_name,
     evidence_artifact_name, is_diagnostic_suite, requested_jobs, selected_suite,
@@ -170,22 +172,34 @@ class ModularAuditContractTests(unittest.TestCase):
         self.assertEqual(selected["graph-explorer"]["conclusion"],"skipped")
         self.assertNotEqual(selected["graph-explorer"]["conclusion"],"success")
 
-    def test_provenance_rejects_attempt_and_producer_mismatch(self):
-        provenance={
-            "schema":1,"repository":"rc3dl/P.P.S","commit_sha":"a"*40,
-            "run_id":7,"run_number":44,"run_attempt":2,"job_id":102,
-            "job_name":"kge-core","suite":"full","artifact_role":"job-evidence",
-            "artifact_name":"pps-evidence-kge-core-44-attempt-2",
-            "generated_at":"2026-12-12T18:00:00Z","files":[
-                {"path":"report.json","sha256":"b"*64,"bytes":10}
-            ]
+    def test_provenance_v2_fixture_is_accepted_by_python_consumer(self):
+        fixture_path = Path(__file__).parent / "fixtures" / "job-provenance-v2.json"
+        provenance = json.loads(fixture_path.read_text(encoding="utf-8"))
+        kwargs = {
+            key: provenance[key] for key in (
+                "repository", "commit_sha", "run_id", "run_number", "job_id", "job_name",
+                "run_attempt", "suite", "artifact_role", "artifact_name",
+                "workflow_file", "workflow_ref", "workflow_sha", "workflow_blob_sha",
+            )
         }
-        kwargs=dict(repository="rc3dl/P.P.S",commit_sha="a"*40,run_id=7,run_number=44,
-                    job_id=102,job_name="kge-core",run_attempt=2,suite="full",
-                    artifact_role="job-evidence",artifact_name="pps-evidence-kge-core-44-attempt-2")
-        self.assertEqual(verify_provenance(provenance,**kwargs),[])
-        self.assertTrue(verify_provenance(provenance,**{**kwargs,"run_attempt":1}))
-        self.assertTrue(verify_provenance(provenance,**{**kwargs,"job_id":999}))
+        self.assertEqual(verify_provenance(provenance, **kwargs), [])
+
+    def test_provenance_rejects_schema_one_and_workflow_identity_mismatch(self):
+        fixture_path = Path(__file__).parent / "fixtures" / "job-provenance-v2.json"
+        provenance = json.loads(fixture_path.read_text(encoding="utf-8"))
+        kwargs = {
+            key: provenance[key] for key in (
+                "repository", "commit_sha", "run_id", "run_number", "job_id", "job_name",
+                "run_attempt", "suite", "artifact_role", "artifact_name",
+                "workflow_file", "workflow_ref", "workflow_sha", "workflow_blob_sha",
+            )
+        }
+        self.assertIn("artifact provenance mismatch: schema", verify_provenance(dict(provenance, schema=1), **kwargs))
+        for key in ("workflow_file", "workflow_ref", "workflow_sha", "workflow_blob_sha"):
+            with self.subTest(field=key):
+                self.assertIn("artifact provenance mismatch: " + key, verify_provenance(dict(provenance, **{key: "wrong"}), **kwargs))
+        self.assertTrue(verify_provenance(provenance, **{**kwargs, "run_attempt": 1}))
+        self.assertTrue(verify_provenance(provenance, **{**kwargs, "job_id": 999}))
 
 class ModularEvidenceIndexTests(unittest.TestCase):
     def _artifact(self, artifact_id, name, digest):
@@ -193,7 +207,10 @@ class ModularEvidenceIndexTests(unittest.TestCase):
 
     def _provenance(self, job_name, job_id, attempt, name, role="job-evidence"):
         return {
-            "schema":1,"repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
+            "schema":2,"repository":"rc3dl/P.P.S","commit_sha":"a"*40,
+            "workflow_file":".github/workflows/skills-audit.yml",
+            "workflow_ref":"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/fix/smart-modular-audit-efficiency",
+            "workflow_sha":"a"*40,"workflow_blob_sha":"b"*40,"run_id":7,
             "run_number":44,"run_attempt":attempt,"job_id":job_id,"job_name":job_name,
             "suite":"full","artifact_role":role,"artifact_name":name,
             "generated_at":"2026-12-12T18:00:00Z",

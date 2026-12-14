@@ -62,20 +62,58 @@ class ApprovalGateTests(unittest.TestCase):
         self.assertTrue(gate.validate_payload(self.payload,"rc3dl","b"*40))
 
     def test_missing_skill_blocked(self):
-        broken=dict(self.payload); broken["skills"]=broken["skills"][:-1]
+        broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["skills"]=dict(broken["review_record"]["skills"]); broken["review_record"]["skills"].pop("animate")
         self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
 
     def test_incomplete_skill_review_blocked(self):
-        broken=dict(self.payload); broken["skill_reviews"]=dict(broken["skill_reviews"]); broken["skill_reviews"]["animate"]="pending"
+        broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["skills"]=dict(broken["review_record"]["skills"]); broken["review_record"]["skills"]["animate"]=dict(broken["review_record"]["skills"]["animate"]); broken["review_record"]["skills"]["animate"]["status"]="pending"
         self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
 
     def test_missing_audit_area_blocked(self):
-        broken=dict(self.payload); broken["area_reviews"]=dict(broken["area_reviews"]); broken["area_reviews"].pop("animation")
+        broken=dict(self.payload); broken["review_record"]=dict(broken["review_record"]); broken["review_record"]["areas"]=dict(broken["review_record"]["areas"]); broken["review_record"]["areas"].pop("animation")
         self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
 
     def test_blocker_blocks(self):
         broken=dict(self.payload); broken["blockers"]=1
         self.assertTrue(gate.validate_payload(broken,"rc3dl",self.sha))
+
+    def test_skill_review_requires_every_pinned_source_file_and_hash(self):
+        broken = json.loads(json.dumps(self.payload))
+        files_read = broken["review_record"]["skills"]["fix-layout-shift"]["files_read"]
+        files_read.pop()
+        self.assertTrue(any("required pinned files" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+
+    def test_skill_review_rejects_a_different_upstream_pin(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["skills"]["mobile-native"]["ref"] = "0" * 40
+        self.assertTrue(any("source identity" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+
+    def test_area_review_requires_inspected_files_and_passing_verification(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["areas"]["layout-stability"]["inspected_files"] = []
+        broken["review_record"]["areas"]["layout-stability"]["verification"][0]["result"] = "skipped"
+        errors = gate.validate_payload(broken, "rc3dl", self.sha)
+        self.assertTrue(any("inspected_files" in item for item in errors))
+        self.assertTrue(any("did not pass" in item for item in errors))
+
+    def test_high_severity_finding_must_be_resolved(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["areas"]["mobile-native-behavior"]["findings"] = [{
+            "id": "MOB-001", "severity": "high", "path": "src/App.jsx",
+            "evidence": "Touch pointer movement changes decorative tilt while scrolling.",
+            "recommendation": "Keep hover tilt on non-touch pointers only.",
+            "resolution": "Pending implementation", "status": "accepted"
+        }]
+        self.assertTrue(any("high/critical severity must be resolved" in item for item in gate.validate_payload(broken, "rc3dl", self.sha)))
+
+    def test_review_record_must_bind_the_exact_commit_and_audit_run(self):
+        broken = json.loads(json.dumps(self.payload))
+        broken["review_record"]["commit_sha"] = "b" * 40
+        broken["review_record"]["audit_run"] = "https://github.com/rc3dl/P.P.S/actions/runs/777"
+        errors = gate.validate_payload(broken, "rc3dl", self.sha)
+        self.assertTrue(any("exact audited commit" in item for item in errors))
+        self.assertTrue(any("does not bind" in item for item in errors))
+
 
     def test_missing_artifact_blocks(self):
         self.assertTrue(gate.validate_remote_evidence(self.payload,self.run,[],self.sha,"2026-12-12T10:01:00Z"))

@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from github_artifact_download import download_artifact_to
-from modular_audit import verify_provenance
+from modular_audit import current_workflow_identity, verify_provenance
 
 MAX_FILES=30000
 MAX_EXPANDED=2*1024*1024*1024
@@ -170,7 +170,8 @@ def main():
         errors=verify_provenance(
             provenance,repository=repo,commit_sha=sha_commit,run_id=run_id,run_number=run_number,
             job_id=args.job_id,job_name=args.job_name,run_attempt=args.attempt,
-            suite=args.suite,artifact_role=args.role,artifact_name=args.artifact_name
+            suite=args.suite,artifact_role=args.role,artifact_name=args.artifact_name,
+            **current_workflow_identity()
         )
         if errors:
             raise SystemExit("BLOCKED: "+("; ".join(errors)))
