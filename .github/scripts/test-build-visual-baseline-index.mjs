@@ -83,6 +83,9 @@ test("builds only scenario-specific visual baselines from verified clean evidenc
   assert.equal(result.entries.length,1);
   assert.equal(result.entries[0].scenario_id,"home.guest.default");
   assert.equal(result.entries[0].identity.branch,"refs/heads/feat/test");
+  assert.equal(result.entries[0].identity.producer_job_name,"app-quality");
+  assert.equal(result.entries[0].evidence.tested_dist_artifact.producer.job_name,"app-build");
+  assert.equal(result.entries[0].evidence.tested_dist_artifact.producer.job_id,201);
   assert.equal(result.scenario_decisions.find(x=>x.scenario_id==="student.registration").state,"NOT_RUN");
   assert.equal(result.identity.diagnostic_only,true);
  }finally{fs.rmSync(root,{recursive:true,force:true});}

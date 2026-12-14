@@ -356,7 +356,7 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
     };
     const entry=createBaselineEntry({
       scenario:evidenceScenario,validity,provenance:{
-        ...producer,branch,workflow
+        ...appProducer,branch,workflow
       },artifacts,openFindingIds:[]
     });
     entry.audit_context={

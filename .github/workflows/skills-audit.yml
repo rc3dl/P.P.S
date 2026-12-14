@@ -888,7 +888,7 @@ jobs:
           APP_BUILD_ARTIFACT_NAME: ${{ needs.app-build.outputs.dist_artifact_name }}
           APP_BUILD_ARTIFACT_DIGEST: ${{ needs.app-build.outputs.dist_artifact_digest }}
         run: python .github/scripts/create-source-app-build.py
-      - name: Download and verify exact app-quality build artifact
+      - name: Download and verify exact app-build artifact
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PRODUCER_JOB_ID: ${{ needs.app-build.outputs.producer_job_id }}
@@ -903,14 +903,14 @@ jobs:
             --resource tested-application-dist-download \
             --operation download-and-verify-tested-application-build \
             --job-name candidate-validation \
-            --observe "verified-app-dist=artifacts/source-app-quality" \
+            --observe "verified-app-dist=artifacts/source-app-build" \
             --metadata "artifact_id=$ARTIFACT_ID" \
             --metadata "artifact_name=$ARTIFACT_NAME" \
             --metadata "artifact_digest=$ARTIFACT_DIGEST" \
             --metadata "producer_job_id=$PRODUCER_JOB_ID" \
             --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
-            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-build --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-quality
-          cp -a artifacts/source-app-quality/dist ./dist
+            -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name app-build --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role tested-application-build --out artifacts/source-app-build
+          cp -a artifacts/source-app-build/dist ./dist
       - name: Create schema-2 candidate manifest bound to both producers
         env:
           PPS_SOURCE_APP_BUILD: ${{ steps.source.outputs.source_app_build }}
