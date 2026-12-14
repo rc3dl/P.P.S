@@ -130,11 +130,14 @@ const secondWave = await Promise.all([
   ],{timeout:240000,findingCodes:[1]}),
   execSkill("pps","native-layout-contract","node",[
     path.resolve(".github/scripts/pps-layout-contract.mjs")
-  ],{timeout:180000}),
-  execSkill("pps","hero-canvas-benchmark","node",[
-    path.resolve(".github/scripts/pps-canvas-benchmark.mjs")
   ],{timeout:180000})
 ]);
+
+// Run the canvas benchmark alone. Other browser probes have completed so CPU contention
+// from concurrent Chromium processes cannot be mistaken for hero-canvas cost.
+await execSkill("pps","hero-canvas-benchmark","node",[
+  path.resolve(".github/scripts/pps-canvas-benchmark.mjs")
+],{timeout:180000});
 
 // Produce a project-aware interpretation without altering the original Skill reports.
 await execSkill("pps","visual-findings-review","node",[
