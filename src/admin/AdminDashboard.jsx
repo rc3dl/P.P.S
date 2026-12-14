@@ -259,6 +259,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [voteSummary, setVoteSummary] = useState(() => buildVoteDashboardSummary({}));
   const [reviewPageCount, setReviewPageCount] = useState(0);
   const [reviewPage, setReviewPage] = useState(0);
+  const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
+  const reviewRequestId = useRef(0);
   const [lastQueriedAt, setLastQueriedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -448,18 +450,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     let auditRows = [];
 
     let voteSummaryNext = buildVoteDashboardSummary({});
-    let reviewTotalNext = 0;
     if (isOwner) {
-      let reviewQuery = supabase.from("votes")
-        .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: true });
-      if (voteFilter !== "all") reviewQuery = reviewQuery.eq("status", voteFilter);
-      const [summaryResult, votesResult, invitesResult, rolesResult, auditResult] = await Promise.all([
+      const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
         loadVoteDashboardSummary(supabase)
           .then((value) => ({ data: value, error: null }))
           .catch((error) => ({ data: null, error })),
-        reviewQuery.range(reviewPage * 100, reviewPage * 100 + 99),
         supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
         supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
@@ -472,12 +467,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           vote_count: row.vote_count,
         }));
       }
-      voteRows = votesResult.data || [];
-      reviewTotalNext = Number(votesResult.count || 0);
       inviteRows = invitesResult.data || [];
       roleRows = rolesResult.data || [];
       auditRows = auditResult.data || [];
-      errors.push(votesResult.error, invitesResult.error, rolesResult.error, auditResult.error);
+      errors.push(invitesResult.error, rolesResult.error, auditResult.error);
     } else {
       if (isCoowner) {
         const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
@@ -512,7 +505,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
     if (requestId !== refreshRequestId.current) return;
     setVoteSummary(voteSummaryNext);
-    setReviewPageCount(reviewTotalNext);
+    setReviewRefreshKey((key) => key + 1);
     if (reviewPage > 0 && reviewPage * 100 >= reviewTotalNext) {
       setReviewPage(Math.max(0, Math.ceil(reviewTotalNext / 100) - 1));
     }
@@ -521,7 +514,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       relatedParticipants: relatedParticipantRows,
       proposals: proposalsResult.data || [],
       options: optionsResult.data || [],
-      votes: voteRows,
+      votes: isOwner ? previous.votes : voteRows,
       publishedTallies: tallyRows,
       invites: inviteRows,
       roles: roleRows,
@@ -533,9 +526,67 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (requestId === refreshRequestId.current) setLoading(false);
   };
 
+  const loadVoteReviewPage = async () => {
+    const requestId = ++reviewRequestId.current;
+    if (!isOwner) {
+      setReviewPageCount(0);
+      setData((previous) => ({ ...previous, votes: [] }));
+      return;
+    }
+
+    let query = supabase.from("votes")
+      .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true });
+    if (voteFilter !== "all") query = query.eq("status", voteFilter);
+    const result = await query.range(reviewPage * 100, reviewPage * 100 + 99);
+    if (requestId !== reviewRequestId.current) return;
+    if (result.error) {
+      notify("error", "No se pudo cargar la página de revisión de votos: " + result.error.message);
+      return;
+    }
+
+    const voteRows = result.data || [];
+    const userIds = [...new Set(voteRows.map((vote) => vote.user_id).filter(Boolean))];
+    let participantRows = [];
+    if (userIds.length) {
+      const participantsResult = await supabase.from("participants")
+        .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
+        .in("user_id", userIds);
+      if (requestId !== reviewRequestId.current) return;
+      if (participantsResult.error) {
+        notify("error", "No se pudieron cargar los nombres asociados a los votos: " + participantsResult.error.message);
+      } else {
+        participantRows = participantsResult.data || [];
+      }
+    }
+
+    setData((previous) => {
+      const participantsByUser = new Map(
+        previous.relatedParticipants.filter((participant) => participant.user_id)
+          .map((participant) => [participant.user_id, participant]),
+      );
+      for (const participant of participantRows) participantsByUser.set(participant.user_id, participant);
+      return {
+        ...previous,
+        votes: voteRows,
+        relatedParticipants: [...participantsByUser.values()],
+      };
+    });
+    const total = Number(result.count || 0);
+    setReviewPageCount(total);
+    if (reviewPage > 0 && reviewPage * 100 >= total) {
+      setReviewPage(Math.max(0, Math.ceil(total / 100) - 1));
+    }
+  };
+
   useEffect(() => {
     refreshAll();
-  }, [authRole, voteFilter, reviewPage]);
+  }, [authRole]);
+
+  useEffect(() => {
+    void loadVoteReviewPage();
+  }, [authRole, voteFilter, reviewPage, reviewRefreshKey]);
 
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
   const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
