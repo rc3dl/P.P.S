@@ -148,10 +148,10 @@ def main() -> None:
         suite = "impact"
 
     outputs = outputs_for_scope(units, suite)
-                stream.write(f"{key}={value}\n")
+    if args.github_output:
         with open(args.github_output, "a", encoding="utf-8") as stream:
             for key, value in outputs.items():
-                stream.write(f"{key}={value}\\n")
+                stream.write(f"{key}={value}\n")
     print(json.dumps({"suite": suite, "selected_units": sorted(units), "outputs": outputs}, indent=2))
 
 
