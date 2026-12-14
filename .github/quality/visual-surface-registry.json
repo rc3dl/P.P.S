@@ -1951,7 +1951,7 @@
       "state": "reduced-motion",
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/public-visual-consistency.spec.js",
-      "test_name": "home and public category illustrations keep distinct motion and fully respect reduced motion",
+      "test_name": "home and public category illustrations keep distinct motion, disabled sheen, and fully respect reduced motion",
       "status": "NOT_RUN",
       "evidence_kind": "functional",
       "viewport_ids": [],
