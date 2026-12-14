@@ -209,7 +209,7 @@ class ModularEvidenceIndexTests(unittest.TestCase):
         return {
             "schema":2,"repository":"rc3dl/P.P.S","commit_sha":"a"*40,
             "workflow_file":".github/workflows/skills-audit.yml",
-            "workflow_ref":"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/fix/smart-modular-audit-efficiency",
+            "workflow_ref":"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/main",
             "workflow_sha":"a"*40,"workflow_blob_sha":"b"*40,"run_id":7,
             "run_number":44,"run_attempt":attempt,"job_id":job_id,"job_name":job_name,
             "suite":"full","artifact_role":role,"artifact_name":name,
@@ -266,7 +266,10 @@ class ModularEvidenceIndexTests(unittest.TestCase):
         index={
             "schema":2,"identity":{"repository":"rc3dl/P.P.S","commit_sha":"a"*40,"run_id":7,
                 "run_number":44,"latest_run_attempt":2,"suite":"full","diagnostic_only":False,
-                "event":"push","ref":"refs/heads/main"},
+                "event":"push","ref":"refs/heads/main",
+                "workflow_file":".github/workflows/skills-audit.yml",
+                "workflow_ref":"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/main",
+                "workflow_sha":"a"*40,"workflow_blob_sha":"b"*40},
             "jobs":jobs,"candidate":candidate,"candidate_manifest_sha256":"d"*64,
             "candidate_artifact_digest":candidate_artifact["digest"],"candidate_eligible":True
         }
@@ -277,6 +280,20 @@ class ModularEvidenceIndexTests(unittest.TestCase):
     def test_mixed_attempt_valid_evidence_index_passes(self):
         index,run,artifacts,records=self._valid_index()
         self.assertEqual(validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records),[])
+
+    def test_modular_evidence_index_requires_workflow_identity_binding(self):
+        for key, value in (
+            ("workflow_file", ".github/workflows/deploy.yml"),
+            ("workflow_ref", "attacker/repo/workflow.yml@refs/heads/main"),
+            ("workflow_sha", "c" * 40),
+            ("workflow_blob_sha", "invalid"),
+        ):
+            with self.subTest(field=key):
+                index,run,artifacts,records=self._valid_index()
+                index["identity"][key]=value
+                errors=validate_modular_index(index,run=run,artifacts=artifacts,attempt_job_records=records)
+                self.assertTrue(any("workflow" in error for error in errors))
+
 
     def test_candidate_source_app_attempt_must_match_selected_app_quality_attempt(self):
         index,run,artifacts,records=self._valid_index()

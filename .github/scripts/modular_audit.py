@@ -338,6 +338,26 @@ def validate_modular_index(
     for key, value in expected_identity.items():
         if identity.get(key) != value:
             errors.append("modular evidence index identity mismatch: " + key)
+
+    workflow_identity = {
+        "workflow_file": identity.get("workflow_file"),
+        "workflow_ref": identity.get("workflow_ref"),
+        "workflow_sha": identity.get("workflow_sha"),
+        "workflow_blob_sha": identity.get("workflow_blob_sha"),
+    }
+    if workflow_identity["workflow_file"] != run.get("path"):
+        errors.append("modular evidence workflow_file does not match the GitHub run")
+    workflow_ref = workflow_identity["workflow_ref"]
+    if not isinstance(workflow_ref, str) or not workflow_ref.startswith(
+        str(identity.get("repository")) + "/" + str(run.get("path")) + "@"
+    ):
+        errors.append("modular evidence workflow_ref does not bind the GitHub run workflow")
+    if workflow_identity["workflow_sha"] != run.get("head_sha"):
+        errors.append("modular evidence workflow_sha does not match the GitHub run SHA")
+    if not isinstance(workflow_identity["workflow_blob_sha"], str) or not SHA_RE.fullmatch(
+        workflow_identity["workflow_blob_sha"] or ""
+    ):
+        errors.append("modular evidence workflow_blob_sha is invalid")
     suite = identity.get("suite")
     if suite != "full":
         errors.append("diagnostic suite cannot satisfy the approval gate")
@@ -430,6 +450,7 @@ def validate_modular_index(
                     suite="full",
                     artifact_role=expected_role_type,
                     artifact_name=expected_role_name,
+                    **workflow_identity,
                 )])
         provenance = unit.get("provenance")
         if isinstance(provenance, dict):
@@ -445,6 +466,7 @@ def validate_modular_index(
                 suite="full",
                 artifact_role="job-evidence",
                 artifact_name=str((reference or {}).get("name") or ""),
+                **workflow_identity,
             )])
         else:
             errors.append("artifact provenance is missing for job: " + name)

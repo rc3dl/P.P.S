@@ -276,9 +276,16 @@ def main():
     selected=select_latest_job_records(jobs_by_attempt)
     artifacts=api_list(f"{api}/repos/{repo}/actions/runs/{run_id}/artifacts","artifacts",token)
     run=api_json(f"{api}/repos/{repo}/actions/runs/{run_id}",token)
+    workflow_identity=current_workflow_identity()
     if (run.get("head_sha")!=sha or run.get("id")!=run_id or
         run.get("run_number")!=run_number or run.get("run_attempt")!=latest_attempt):
         raise SystemExit("BLOCKED: workflow run identity changed while collecting evidence")
+    if workflow_identity["workflow_file"]!=run.get("path"):
+        raise SystemExit("BLOCKED: checked-out workflow file differs from GitHub run metadata")
+    if not workflow_identity["workflow_ref"].startswith(repo+"/"+str(run.get("path"))+"@"):
+        raise SystemExit("BLOCKED: checked-out workflow ref differs from GitHub run metadata")
+    if workflow_identity["workflow_sha"]!=sha:
+        raise SystemExit("BLOCKED: workflow source SHA differs from the audited run")
     latest_attempt_start=attempt_metadata[-1]["run_started_at"] if attempt_metadata else None
     if run.get("run_started_at")!=latest_attempt_start:
         raise SystemExit("BLOCKED: latest workflow attempt start time changed while collecting evidence")
@@ -497,6 +504,7 @@ def main():
             "repository":repo,"commit_sha":sha,"run_id":run_id,"run_number":run_number,
             "latest_run_attempt":latest_attempt,"event":event,"ref":ref,"suite":suite,
             "diagnostic_only":suite!="full",
+            **workflow_identity,
         },
         "jobs":jobs,
         "candidate":candidate,
