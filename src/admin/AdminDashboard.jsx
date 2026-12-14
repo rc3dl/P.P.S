@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
 import { csvCell } from "../lib/csv.js";
 import { can, canEditParticipant } from "../lib/permissions.js";
+import { buildVoteDashboardSummary, loadVoteDashboardSummary, fetchPagedRows } from "../lib/vote-data.js";
 import "./AdminDashboard.css";
 
 const ROLE_LABELS = {
@@ -255,6 +256,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     publishedTallies: [], invites: [], roles: [], audit: [],
   });
   const [loading, setLoading] = useState(true);
+  const [voteSummary, setVoteSummary] = useState(() => buildVoteDashboardSummary({}));
+  const [reviewPageCount, setReviewPageCount] = useState(0);
   const [lastQueriedAt, setLastQueriedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -443,14 +446,33 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     let roleRows = [];
     let auditRows = [];
 
+    let voteSummaryNext = buildVoteDashboardSummary({});
+    let reviewTotalNext = 0;
     if (isOwner) {
-      const [votesResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-        supabase.from("votes").select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at").order("created_at", { ascending: false }),
+      let reviewQuery = supabase.from("votes")
+        .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true });
+      if (voteFilter !== "all") reviewQuery = reviewQuery.eq("status", voteFilter);
+      const [summaryResult, votesResult, invitesResult, rolesResult, auditResult] = await Promise.all([
+        loadVoteDashboardSummary(supabase)
+          .then((value) => ({ data: value, error: null }))
+          .catch((error) => ({ data: null, error })),
+        reviewQuery.range(0, 99),
         supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
         supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
       ]);
+      if (summaryResult.error) errors.push(summaryResult.error);
+      else {
+        voteSummaryNext = summaryResult.data;
+        tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({
+          proposal_id: row.proposal_id,
+          vote_count: row.vote_count,
+        }));
+      }
       voteRows = votesResult.data || [];
+      reviewTotalNext = Number(votesResult.count || 0);
       inviteRows = invitesResult.data || [];
       roleRows = rolesResult.data || [];
       auditRows = auditResult.data || [];
@@ -488,6 +510,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
 
     if (requestId !== refreshRequestId.current) return;
+    setVoteSummary(voteSummaryNext);
+    setReviewPageCount(reviewTotalNext);
     setData((previous) => ({
       ...previous,
       relatedParticipants: relatedParticipantRows,
@@ -507,24 +531,24 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   useEffect(() => {
     refreshAll();
-  }, [authRole]);
+  }, [authRole, voteFilter]);
 
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
   const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
   const closedProposals = useMemo(() => data.proposals.filter((row) => row.status === "closed"), [data.proposals]);
-  const approvedVotes = useMemo(() => data.votes.filter((vote) => vote.status === "approved"), [data.votes]);
-  const pendingVotes = useMemo(() => data.votes.filter((vote) => vote.status === "pending"), [data.votes]);
   const proposalById = useMemo(() => new Map(data.proposals.map((proposal) => [proposal.id, proposal])), [data.proposals]);
   const participantByUserId = useMemo(() => new Map(data.relatedParticipants.filter((row) => row.user_id).map((row) => [row.user_id, row])), [data.relatedParticipants]);
   const approvedCountByProposal = useMemo(() => {
     const counts = new Map();
-    for (const vote of approvedVotes) counts.set(vote.proposal_id, (counts.get(vote.proposal_id) || 0) + 1);
+    for (const row of data.publishedTallies) {
+      counts.set(row.proposal_id, (counts.get(row.proposal_id) || 0) + Number(row.vote_count || 0));
+    }
     return counts;
-  }, [approvedVotes]);
-  const metrics = useMemo(() => {
-    if (isOwner) return approvedVotes.map((vote) => ({ ...vote, quantity: 1 }));
-    return data.publishedTallies.map((row) => ({ ...row, quantity: Number(row.vote_count || 0) }));
-  }, [approvedVotes, data.publishedTallies, isOwner]);
+  }, [data.publishedTallies]);
+  const metrics = useMemo(() => data.publishedTallies.map((row) => ({
+    ...row,
+    quantity: Number(row.vote_count || 0),
+  })), [data.publishedTallies]);
   const totalVotes = metrics.reduce((sum, row) => sum + row.quantity, 0);
   const metricCountByProposal = useMemo(() => {
     const counts = new Map();
@@ -542,31 +566,36 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     .slice(0, 6), [data.proposals, metricCountByProposal, isOwner]);
   const groupStats = participantGroupCounts;
   const activeParticipantUserIdSet = useMemo(() => new Set(participantActiveUserIds), [participantActiveUserIds]);
+  const approvedUserIdSet = useMemo(() => new Set(voteSummary.approvedUserIds), [voteSummary.approvedUserIds]);
   const votedUsers = useMemo(
-    () => new Set(approvedVotes.filter((row) => activeParticipantUserIdSet.has(row.user_id)).map((row) => row.user_id)).size,
-    [approvedVotes, activeParticipantUserIdSet]
+    () => [...approvedUserIdSet].filter((userId) => activeParticipantUserIdSet.has(userId)).length,
+    [approvedUserIdSet, activeParticipantUserIdSet]
   );
   const participationRate = participantActiveCount ? Math.round((votedUsers / participantActiveCount) * 100) : 0;
   const weeklyVoteStats = useMemo(() => {
-    const byDay = new Map();
-    const today = new Date();
-    const keyOf = (date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const byDay = new Map(voteSummary.weeklyVotes.map((row) => [row.day, row.count]));
+    const dateKey = (date) => {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Panama", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(date);
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return values.year + "-" + values.month + "-" + values.day;
+    };
+    const todayKey = dateKey(new Date());
+    const anchor = new Date(todayKey + "T12:00:00Z");
     const dates = [];
     for (let offset = 6; offset >= 0; offset -= 1) {
-      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-      const id = keyOf(date);
-      byDay.set(id, 0);
-      dates.push({ id, label: new Intl.DateTimeFormat("es-PA", { weekday: "short", day: "numeric" }).format(date) });
+      const date = new Date(anchor);
+      date.setUTCDate(date.getUTCDate() - offset);
+      const id = date.toISOString().slice(0, 10);
+      dates.push({
+        id,
+        label: new Intl.DateTimeFormat("es-PA", { timeZone: "America/Panama", weekday: "short", day: "numeric" }).format(date),
+        value: byDay.get(id) || 0,
+      });
     }
-    for (const vote of approvedVotes) {
-      const date = new Date(vote.created_at);
-      if (!Number.isNaN(date.getTime())) {
-        const id = keyOf(date);
-        if (byDay.has(id)) byDay.set(id, byDay.get(id) + 1);
-      }
-    }
-    return dates.map((day) => ({ ...day, value: byDay.get(day.id) || 0 }));
-  }, [approvedVotes]);
+    return dates;
+  }, [voteSummary.weeklyVotes]);
   const selectedProposal = data.proposals.find((proposal) => proposal.id === selectedChartProposal) || data.proposals.find((proposal) => proposal.status === "open") || data.proposals[0];
   const selectedProposalChart = selectedProposal ? [{
     id: selectedProposal.id,
@@ -635,24 +664,69 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
     ]));
-  const exportVotes = () => {
-    if (!isOwner) return;
-    const participantsByUser = new Map(data.relatedParticipants.filter((row) => row.user_id).map((row) => [row.user_id, row]));
-    const proposalsById = new Map(data.proposals.map((row) => [row.id, row]));
-    downloadCsv("pps-votos-y-revision.csv",
-      ["Categoría", "Propuesta", "Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado del voto", "Comentario", "Fecha del voto", "Fecha de revisión"],
-      data.votes.map((vote) => {
-        const participant = participantsByUser.get(vote.user_id) || {};
-        const proposal = proposalsById.get(vote.proposal_id) || {};
-        return [
-          proposal.category || "libre", proposal.title || "",
-          participant.first_name || "", participant.second_name || "",
-          participant.last_name || "", participant.second_last_name || "",
-          participant.email || "", participant.group_name || "",
-          vote.status || "pending", vote.comment || "",
-          dateLabel(vote.created_at, true), dateLabel(vote.reviewed_at, true),
-        ];
-      }));
+  const exportVotes = async () => {
+    if (!isOwner || busy) return;
+    setBusy(true);
+    try {
+      const countResult = await supabase.from("votes").select("id", { count: "exact", head: true });
+      if (countResult.error) throw countResult.error;
+      const expectedCount = Number(countResult.count);
+      if (!Number.isSafeInteger(expectedCount) || expectedCount < 0) {
+        throw new Error("No se pudo verificar el total de votos para la exportación.");
+      }
+
+      const allVotes = await fetchPagedRows(
+        (offset, limit) => supabase.from("votes")
+          .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(offset, offset + limit - 1),
+        expectedCount,
+        500,
+        3,
+      );
+      const verifyCount = await supabase.from("votes").select("id", { count: "exact", head: true });
+      if (verifyCount.error) throw verifyCount.error;
+      if (Number(verifyCount.count) !== expectedCount) {
+        throw new Error("El historial cambió durante la exportación. Vuelve a intentarlo para obtener un archivo completo.");
+      }
+
+      const userIds = [...new Set(allVotes.map((vote) => vote.user_id).filter(Boolean))];
+      const participantBatches = [];
+      for (let offset = 0; offset < userIds.length; offset += 100) {
+        participantBatches.push(userIds.slice(offset, offset + 100));
+      }
+      const participantResults = await Promise.all(participantBatches.map((batch) =>
+        supabase.from("participants")
+          .select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id")
+          .in("user_id", batch)
+      ));
+      const participantsByUser = new Map();
+      for (const result of participantResults) {
+        if (result.error) throw result.error;
+        for (const participant of result.data || []) participantsByUser.set(participant.user_id, participant);
+      }
+      const proposalsById = new Map(data.proposals.map((proposal) => [proposal.id, proposal]));
+      downloadCsv("pps-votos-y-revision.csv",
+        ["Categoría", "Propuesta", "Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado del voto", "Comentario", "Fecha del voto", "Fecha de revisión"],
+        allVotes.map((vote) => {
+          const participant = participantsByUser.get(vote.user_id) || {};
+          const proposal = proposalsById.get(vote.proposal_id) || {};
+          return [
+            proposal.category || "libre", proposal.title || "",
+            participant.first_name || "", participant.second_name || "",
+            participant.last_name || "", participant.second_last_name || "",
+            participant.email || "", participant.group_name || "",
+            vote.status || "pending", vote.comment || "",
+            dateLabel(vote.created_at, true), dateLabel(vote.reviewed_at, true),
+          ];
+        }));
+      notify("success", "Exportación completa: " + moneylessNumber(allVotes.length) + " votos.");
+    } catch (error) {
+      notify("error", error?.message || "No se pudo exportar el historial completo de votos.");
+    } finally {
+      setBusy(false);
+    }
   };
   const exportResults = () => {
     if (!isOwner) return;
@@ -1041,8 +1115,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
   const deleteProposal = async (proposal) => {
     if (!isOwner || proposal.status !== "draft") return;
-    const hasVotes = data.votes.some((vote) => vote.proposal_id === proposal.id);
-    if (hasVotes) { notify("error", "No se puede eliminar una propuesta que ya tiene votos registrados."); return; }
+    const voteCountResult = await supabase.from("votes")
+      .select("id", { count: "exact", head: true })
+      .eq("proposal_id", proposal.id);
+    if (voteCountResult.error || !Number.isSafeInteger(Number(voteCountResult.count))) {
+      notify("error", "No se pudo verificar si la propuesta tiene votos. No se eliminó.");
+      return;
+    }
+    if (Number(voteCountResult.count) > 0) { notify("error", "No se puede eliminar una propuesta que ya tiene votos registrados."); return; }
     if (!window.confirm("¿Eliminar definitivamente el borrador «" + proposal.title + "»?")) return;
     setBusy(true);
     const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
@@ -1164,7 +1244,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       <div className="pps-stat-grid pps-stat-grid-secondary">
         <StatCard label="Participantes activos" value={moneylessNumber(participantActiveCount)} note={moneylessNumber(participantInactiveCount) + " inactivos"} icon="users"/>
         {isOwner
-          ? <StatCard label="Votos pendientes" value={moneylessNumber(pendingVotes.length)} note="Revisión administrativa" icon="vote" accent={pendingVotes.length ? "gold" : ""}/>
+          ? <StatCard label="Votos pendientes" value={moneylessNumber(voteSummary.pendingCount)} note="Revisión administrativa" icon="vote" accent={voteSummary.pendingCount ? "gold" : ""}/>
           : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
         <StatCard label="Votaciones activas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas · " + moneylessNumber(expiredOpenProposals.length) + " vencidas por cerrar"} icon="vote"/>
       </div>
@@ -1457,16 +1537,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       proposal,
       count: approvedCountByProposal.get(proposal.id) || 0,
     }));
-    const visibleVotes = data.votes
-      .filter((vote) => voteFilter === "all" || vote.status === voteFilter)
-      .slice(0, 100);
-    const reviewedCount = data.votes.filter((vote) => vote.status === "approved" || vote.status === "rejected").length;
+    const visibleVotes = data.votes;
+    const reviewedCount = voteSummary.reviewedCount;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
         <div className="pps-stat-grid pps-results-stats">
-          <StatCard label="Votos aprobados" value={moneylessNumber(approvedVotes.length)} note="Contabilizados oficialmente" icon="vote"/>
-          <StatCard label="Pendientes de revisión" value={moneylessNumber(pendingVotes.length)} note="Esperan una decisión" icon="clock" accent={pendingVotes.length ? "gold" : ""}/>
+          <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
+          <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
           <StatCard label="Propuestas cerradas" value={moneylessNumber(closedProposals.length)} note="Procesos finalizados" icon="lock"/>
           <StatCard label="Resultados públicos" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para la comunidad" icon="eye"/>
         </div>
@@ -1496,7 +1574,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
         <section className="pps-panel pps-vote-review-panel">
           <div className="pps-panel-heading pps-panel-heading-wrap">
-            <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(data.votes.length)}</small></h2><p>{moneylessNumber(pendingVotes.length)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
+            <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(reviewPageCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
             <div className="pps-toolbar-actions">
               <select value={voteFilter} onChange={(event) => setVoteFilter(event.target.value)} aria-label="Filtrar votos por estado">
                 <option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="all">Todos</option>
@@ -1534,7 +1612,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               </tbody>
             </table>
           </div>
-          {data.votes.length > 100 && <p className="pps-table-foot">Se muestran los 100 votos más recientes del filtro. La exportación incluye el historial completo.</p>}
+          {reviewPageCount > data.votes.length && <p className="pps-table-foot">Se muestran los 100 votos más recientes del filtro. La exportación incluye el historial completo.</p>}
         </section>
       </>
     );
