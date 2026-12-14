@@ -258,6 +258,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [loading, setLoading] = useState(true);
   const [voteSummary, setVoteSummary] = useState(() => buildVoteDashboardSummary({}));
   const [reviewPageCount, setReviewPageCount] = useState(0);
+  const [reviewLoading, setReviewLoading] = useState(true);
   const [reviewPage, setReviewPage] = useState(0);
   const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   const reviewRequestId = useRef(0);
@@ -528,55 +529,61 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const loadVoteReviewPage = async () => {
     const requestId = ++reviewRequestId.current;
+    setReviewLoading(true);
+    setReviewPageCount(0);
+    setData((previous) => ({ ...previous, votes: [] }));
     if (!isOwner) {
-      setReviewPageCount(0);
-      setData((previous) => ({ ...previous, votes: [] }));
+      setReviewLoading(false);
       return;
     }
 
-    let query = supabase.from("votes")
-      .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: true });
-    if (voteFilter !== "all") query = query.eq("status", voteFilter);
-    const result = await query.range(reviewPage * 100, reviewPage * 100 + 99);
-    if (requestId !== reviewRequestId.current) return;
-    if (result.error) {
-      notify("error", "No se pudo cargar la página de revisión de votos: " + result.error.message);
-      return;
-    }
-
-    const voteRows = result.data || [];
-    const userIds = [...new Set(voteRows.map((vote) => vote.user_id).filter(Boolean))];
-    let participantRows = [];
-    if (userIds.length) {
-      const participantsResult = await supabase.from("participants")
-        .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
-        .in("user_id", userIds);
+    try {
+      let query = supabase.from("votes")
+        .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true });
+      if (voteFilter !== "all") query = query.eq("status", voteFilter);
+      const result = await query.range(reviewPage * 100, reviewPage * 100 + 99);
       if (requestId !== reviewRequestId.current) return;
-      if (participantsResult.error) {
-        notify("error", "No se pudieron cargar los nombres asociados a los votos: " + participantsResult.error.message);
-      } else {
-        participantRows = participantsResult.data || [];
-      }
-    }
+      if (result.error) throw result.error;
 
-    setData((previous) => {
-      const participantsByUser = new Map(
-        previous.relatedParticipants.filter((participant) => participant.user_id)
-          .map((participant) => [participant.user_id, participant]),
-      );
-      for (const participant of participantRows) participantsByUser.set(participant.user_id, participant);
-      return {
-        ...previous,
-        votes: voteRows,
-        relatedParticipants: [...participantsByUser.values()],
-      };
-    });
-    const total = Number(result.count || 0);
-    setReviewPageCount(total);
-    if (reviewPage > 0 && reviewPage * 100 >= total) {
-      setReviewPage(Math.max(0, Math.ceil(total / 100) - 1));
+      const voteRows = result.data || [];
+      const userIds = [...new Set(voteRows.map((vote) => vote.user_id).filter(Boolean))];
+      let participantRows = [];
+      if (userIds.length) {
+        const participantsResult = await supabase.from("participants")
+          .select("id, email, first_name, second_name, last_name, second_last_name, academic_year, group_name, user_id, is_active, created_at")
+          .in("user_id", userIds);
+        if (requestId !== reviewRequestId.current) return;
+        if (participantsResult.error) {
+          notify("error", "No se pudieron cargar los nombres asociados a los votos: " + participantsResult.error.message);
+        } else {
+          participantRows = participantsResult.data || [];
+        }
+      }
+
+      setData((previous) => {
+        const participantsByUser = new Map(
+          previous.relatedParticipants.filter((participant) => participant.user_id)
+            .map((participant) => [participant.user_id, participant]),
+        );
+        for (const participant of participantRows) participantsByUser.set(participant.user_id, participant);
+        return {
+          ...previous,
+          votes: voteRows,
+          relatedParticipants: [...participantsByUser.values()],
+        };
+      });
+      const total = Number(result.count || 0);
+      setReviewPageCount(total);
+      if (reviewPage > 0 && reviewPage * 100 >= total) {
+        setReviewPage(Math.max(0, Math.ceil(total / 100) - 1));
+      }
+      setReviewLoading(false);
+    } catch (error) {
+      if (requestId !== reviewRequestId.current) return;
+      notify("error", "No se pudo cargar la página de revisión de votos: " + (error?.message || "Error desconocido."));
+      setReviewLoading(false);
     }
   };
 
@@ -1596,7 +1603,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const reviewedCount = voteSummary.reviewedCount;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
         <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
@@ -1629,7 +1636,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
         <section className="pps-panel pps-vote-review-panel">
           <div className="pps-panel-heading pps-panel-heading-wrap">
-            <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(reviewPageCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
+            <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(voteSummary.totalCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
             <div className="pps-toolbar-actions">
               <select value={voteFilter} onChange={(event) => { setVoteFilter(event.target.value); setReviewPage(0); }} aria-label="Filtrar votos por estado">
                 <option value="pending">Pendientes</option><option value="approved">Aprobados</option><option value="rejected">Rechazados</option><option value="all">Todos</option>
@@ -1655,23 +1662,23 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                       <td>
                         <div className="pps-vote-review-actions">
                           {vote.status === "pending" ? <>
-                            <button type="button" className="pps-primary-button" disabled={busy} onClick={() => reviewVote(vote, "approved")}><Glyph name="check" size={14}/> Aprobar</button>
-                            <button type="button" className="pps-danger-light" disabled={busy} onClick={() => reviewVote(vote, "rejected")}>Rechazar</button>
-                          </> : <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button>}
+                            <button type="button" className="pps-primary-button" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "approved")}><Glyph name="check" size={14}/> Aprobar</button>
+                            <button type="button" className="pps-danger-light" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "rejected")}>Rechazar</button>
+                          </> : <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy || reviewLoading} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button>}
                         </div>
                       </td>
                     </tr>
                   );
                 })}
-                {!visibleVotes.length && <tr><td colSpan="5"><EmptyPanel icon="vote" title={voteFilter === "pending" ? "No hay votos pendientes" : "No hay votos en esta vista"} text={voteFilter === "pending" ? "Los votos de los estudiantes aparecerán aquí cuando sean enviados." : "No hay registros que coincidan con este filtro."}/></td></tr>}
+                {!visibleVotes.length && <tr><td colSpan="5"><EmptyPanel icon="vote" title={reviewLoading ? "Cargando votos…" : voteFilter === "pending" ? "No hay votos pendientes" : "No hay votos en esta vista"} text={reviewLoading ? "Actualizando la cola de revisión." : voteFilter === "pending" ? "Los votos de los estudiantes aparecerán aquí cuando sean enviados." : "No hay registros que coincidan con este filtro."}/></td></tr>}
               </tbody>
             </table>
           </div>
           {reviewPageCount > 100 && <div className="pps-table-foot pps-vote-pagination">
             <span>Mostrando {moneylessNumber(reviewPage * 100 + 1)}–{moneylessNumber(Math.min((reviewPage + 1) * 100, reviewPageCount))} de {moneylessNumber(reviewPageCount)} votos</span>
             <div className="pps-toolbar-actions">
-              <button type="button" className="pps-secondary-button" disabled={reviewPage === 0 || loading || busy} onClick={() => setReviewPage((page) => Math.max(0, page - 1))}>Anterior</button>
-              <button type="button" className="pps-secondary-button" disabled={(reviewPage + 1) * 100 >= reviewPageCount || loading || busy} onClick={() => setReviewPage((page) => page + 1)}>Siguiente</button>
+              <button type="button" className="pps-secondary-button" disabled={reviewPage === 0 || loading || busy || reviewLoading} onClick={() => setReviewPage((page) => Math.max(0, page - 1))}>Anterior</button>
+              <button type="button" className="pps-secondary-button" disabled={(reviewPage + 1) * 100 >= reviewPageCount || loading || busy || reviewLoading} onClick={() => setReviewPage((page) => page + 1)}>Siguiente</button>
             </div>
           </div>}
         </section>
