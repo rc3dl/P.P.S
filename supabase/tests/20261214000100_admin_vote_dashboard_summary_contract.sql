@@ -30,8 +30,8 @@ begin
     raise exception 'admin_vote_dashboard_summary() must be STABLE';
   end if;
 
-  if pg_catalog.position('private.has_any_role' in v_definition) = 0
-     or pg_catalog.position('array[''owner'']' in pg_catalog.lower(v_definition)) = 0 then
+  if pg_catalog.strpos(v_definition, 'private.has_any_role') = 0
+     or pg_catalog.strpos(pg_catalog.lower(v_definition), 'array[''owner'']') = 0 then
     raise exception 'admin_vote_dashboard_summary() must enforce the Owner role inside the database';
   end if;
 
@@ -47,10 +47,10 @@ begin
     raise exception 'authenticated must execute the role-gated RPC';
   end if;
 
-  if pg_catalog.position('america/panama' in pg_catalog.lower(v_definition)) = 0
-     or pg_catalog.position('approved_by_proposal' in pg_catalog.lower(v_definition)) = 0
-     or pg_catalog.position('approved_user_ids' in pg_catalog.lower(v_definition)) = 0
-     or pg_catalog.position('weekly_approved' in pg_catalog.lower(v_definition)) = 0 then
+  if pg_catalog.strpos(pg_catalog.lower(v_definition), 'america/panama') = 0
+     or pg_catalog.strpos(pg_catalog.lower(v_definition), 'approved_by_proposal') = 0
+     or pg_catalog.strpos(pg_catalog.lower(v_definition), 'approved_user_ids') = 0
+     or pg_catalog.strpos(pg_catalog.lower(v_definition), 'weekly_approved') = 0 then
     raise exception 'vote summary fields and institutional timezone are required';
   end if;
 end;
