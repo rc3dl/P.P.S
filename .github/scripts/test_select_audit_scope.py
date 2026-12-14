@@ -80,6 +80,19 @@ class SelectAuditScopeTests(unittest.TestCase):
             {"skills-integrity", "app-quality", "skills-probes"},
         )
 
+    def test_native_visual_review_and_canvas_probes_run_in_skills_quality(self):
+        for path in (
+            ".github/scripts/pps-layout-contract.mjs",
+            ".github/scripts/pps-canvas-benchmark.mjs",
+            ".github/scripts/visual-findings-review.mjs",
+            ".github/scripts/test-visual-findings.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    scope_for_paths([path]),
+                    {"skills-integrity", "app-quality", "skills-probes"},
+                )
+
     def test_static_skill_probes_run_with_skills_integrity_without_dist_or_browser(self):
         self.assertEqual(
             scope_for_paths([".github/scripts/skill-static-probes.mjs"]),
