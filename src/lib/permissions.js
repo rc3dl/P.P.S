@@ -37,6 +37,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "proposals:close", label: "Cerrar votaciones", description: "Detener la recepción de votos.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "proposals:delete:any", label: "Eliminar propuestas sin votos", description: "Eliminar propuestas sin participación registrada. El historial con votos queda protegido.", defaults: { coowner: false, admin: false }, dangerous: true },
       { key: "proposals:publish", label: "Publicar u ocultar resultados", description: "Controlar la visibilidad pública de resultados ya cerrados.", defaults: { coowner: false, admin: false }, sensitive: true },
+      { key: "proposals:export", label: "Exportar propuestas", description: "Descargar el catálogo completo de propuestas en CSV.", defaults: { coowner: true, admin: true } },
     ],
   },
   {
