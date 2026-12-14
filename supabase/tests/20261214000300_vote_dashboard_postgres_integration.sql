@@ -35,8 +35,9 @@ begin
 
   if pg_catalog.jsonb_array_length(v_summary->'approved_user_ids') <> 1
      or pg_catalog.jsonb_array_length(v_summary->'weekly_approved') <> 1
-     or pg_catalog.jsonb_array_length(v_summary->'approved_by_proposal') <> 1
-     or v_summary #>> '{approved_by_proposal,0,vote_count}' <> '1' then
+     or pg_catalog.jsonb_array_length(v_summary->'approved_by_proposal') <> 2
+     or v_summary #>> '{approved_by_proposal,0,vote_count}' <> '1'
+     or v_summary #>> '{approved_by_proposal,1,vote_count}' <> '0' then
     raise exception 'RPC returned incorrect aggregate arrays: %', v_summary;
   end if;
 end;
