@@ -1693,3 +1693,11 @@
   .pps-participant-directory-tools{grid-template-columns:minmax(0,1fr);gap:8px}
   .pps-participant-directory-tools .pps-search{grid-column:1/-1}
 }
+
+/* Break UI: retain full selected labels in the intermediate desktop directory toolbar. */
+@media(min-width:1201px) and (max-width:1440px){
+  .pps-participant-directory-tools{
+    grid-template-columns:minmax(190px,1.35fr) repeat(3,minmax(150px,.8fr)) minmax(110px,.7fr) auto auto;
+    gap:7px;
+  }
+}
