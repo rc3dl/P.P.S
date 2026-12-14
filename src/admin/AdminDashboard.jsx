@@ -253,7 +253,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const isCoowner = authRole === "coowner";
   const hasPermission = (permission) => can(authRole, permission, authPermissions);
   const canInvite = hasPermission("invites:create:admin") || hasPermission("invites:create:coowner");
-  const canReadInvites = hasPermission("invites:read") || canInvite || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
+  const canReadInvites = hasPermission("invites:read") || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
   const canReadResults = hasPermission("results:read") || hasPermission("results:manage") || hasPermission("results:export");
   const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
   const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete") || hasPermission("voting:export");
@@ -311,7 +311,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
-  const [inviteDraft, setInviteDraft] = useState({ email: "", role: "admin" });
+  const [inviteDraft, setInviteDraft] = useState(() => ({ email: "", role: hasPermission("invites:create:admin") ? "admin" : "coowner" }));
   const modalRestoreFocus = useRef(null);
   const modalOpen = Boolean(participantEditor || proposalEditor || pendingImportRows);
 
@@ -487,7 +487,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
           tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({ proposal_id: row.proposal_id, vote_count: row.vote_count }));
         }
         inviteRows = invitesResult.data || []; roleRows = rolesResult.data || []; auditRows = auditResult.data || [];
-        errors.push(invitesResult.error, auditResult.error);
+        errors.push(invitesResult.error, rolesResult.error, auditResult.error);
       } else {
         if (canReadInvites) {
           const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
@@ -699,7 +699,26 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
   );
   const roleByUser = useMemo(() => new Map(data.roles.map((row) => [row.user_id, row])), [data.roles]);
-  const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
+  const managedTeamRows = useMemo(() => {
+    const inviteUserIds = new Set(data.invites.map((row) => row.claimed_by).filter(Boolean));
+    const rosterOnly = data.roles
+      .filter((row) => !inviteUserIds.has(row.user_id))
+      .map((row) => ({
+        id: "staff-" + row.user_id,
+        email: row.email,
+        role: row.role,
+        claimed_by: row.user_id,
+        claimed_at: row.claimed_at || row.created_at,
+        created_at: row.created_at,
+        roster_only: true,
+      }));
+    return [...data.invites, ...rosterOnly];
+  }, [data.invites, data.roles]);
+  const invitedAdminCount = new Set([
+    ...data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin"))
+      .map((row) => row.claimed_by || row.email.toLowerCase()),
+    ...data.roles.filter((row) => row.role === "admin").map((row) => row.user_id),
+  ]).size;
 
   const exportParticipants = async () => {
     if (!hasPermission("participants:export")) return;
@@ -1233,7 +1252,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
+    else { setInviteDraft({ email: "", role: hasPermission("invites:create:admin") ? "admin" : "coowner" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
   };
   const changeMemberRole = async (invite, nextRole) => {
     if (!hasPermission("roles:manage") || !invite.claimed_by || nextRole === "owner" || roleByUser.get(invite.claimed_by)?.role === "owner") return;
@@ -1250,6 +1269,22 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     else notify("success", nextRole === "student" ? "Acceso administrativo retirado." : "Rol actualizado.");
     refreshAll(true);
   };
+  const updateInviteEmail = async (invite) => {
+    if (!hasPermission("invites:manage") || invite.claimed_at) return;
+    const nextEmail = (window.prompt("Nuevo correo para la invitación pendiente:", invite.email) || "").trim().toLowerCase();
+    if (!nextEmail || nextEmail === invite.email.toLowerCase()) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) { notify("error", "Introduce un correo electrónico válido."); return; }
+    if (nextEmail === (authUser.email || "").toLowerCase() || data.invites.some((row) => row.id !== invite.id && row.email.toLowerCase() === nextEmail)) {
+      notify("error", "Ese correo ya pertenece a esta sesión o tiene otra invitación.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("admin_invites").update({ email: nextEmail }).eq("id", invite.id).is("claimed_at", null);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Correo de invitación actualizado."); refreshAll(true); }
+  };
+
   const deleteInvite = async (invite) => {
     if (!hasPermission("invites:cancel") || invite.claimed_at) return;
     if (!window.confirm("¿Cancelar la invitación de " + invite.email + "?")) return;
@@ -1270,6 +1305,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   };
 
   const changeTab = (tab) => {
+    if (!visibleNavItems.some((item) => item.id === tab)) return;
     setActiveTab(tab);
     setNotice(null);
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
