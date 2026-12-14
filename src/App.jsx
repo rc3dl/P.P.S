@@ -475,53 +475,69 @@ function App() {
 
   useEffect(() => {
     let active = true;
+    let authEventReceived = false;
+    let readinessGeneration = 0;
     if (!supabase) {
       setAuthReady(true);
       return undefined;
     }
 
-    const hydrate = async (session) => {
-      if (!active) return;
+    const hydrate = async (session, { claimInvite = true, generation } = {}) => {
+      if (!active || generation !== readinessGeneration) return;
       const user = session?.user ?? null;
       setAuthUser(user);
       if (!user) {
-        setAuthRole(null);
-        setParticipant(null);
-        setAuthReady(true);
-        return;
-      }
-      setAuthReady(false);
-      await refreshAccount(user, { claimInvite: true });
-      if (active) setAuthReady(true);
-    };
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) setAuthError(error.message);
-      hydrate(data?.session);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setAuthUser(session?.user ?? null);
-      if (!session?.user) {
         accountRefreshGeneration.current += 1;
         inviteClaimPromises.current.clear();
         setAuthRole(null);
         setParticipant(null);
+        if (active && generation === readinessGeneration) setAuthReady(true);
+        return;
+      }
+
+      setAuthReady(false);
+      await refreshAccount(user, { claimInvite });
+      // A late getSession/INITIAL_SESSION/focus request must never mark a newer
+      // account refresh ready while its role lookup is still pending.
+      if (active && generation === readinessGeneration) setAuthReady(true);
+    };
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || authEventReceived) return;
+      if (error) setAuthError(error.message);
+      const generation = ++readinessGeneration;
+      void hydrate(data?.session, { claimInvite: true, generation });
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      authEventReceived = true;
+      if (!session?.user) {
+        readinessGeneration += 1;
+        accountRefreshGeneration.current += 1;
+        inviteClaimPromises.current.clear();
+        setAuthUser(null);
+        setAuthRole(null);
+        setParticipant(null);
         setAuthReady(true);
         return;
       }
+
+      const generation = ++readinessGeneration;
+      setAuthUser(session.user);
       setAuthReady(false);
       const claimInvite = event === "SIGNED_IN" || event === "INITIAL_SESSION";
+      // Defer Supabase work out of its auth callback, but retain the generation
+      // assigned here so an older getSession result cannot win the race.
       window.setTimeout(() => {
-        if (active) refreshAccount(session.user, { claimInvite }).finally(() => {
-          if (active) setAuthReady(true);
-        });
+        if (active && generation === readinessGeneration) {
+          void hydrate(session, { claimInvite, generation });
+        }
       }, 0);
     });
 
     return () => {
       active = false;
+      readinessGeneration += 1;
       subscription.unsubscribe();
     };
   }, []);
