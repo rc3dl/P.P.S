@@ -1131,7 +1131,7 @@ function AdminPage({
     }
   };
 
-  if (!authReady && authUser) {
+  if (!authReady) {
     return (
       <section className="inner-page section-wrap admin-page admin-gateway admin-auth-pending" aria-busy="true">
         <div className="admin-page-topline">
@@ -1150,6 +1150,13 @@ function AdminPage({
               <span className="admin-access-kicker">SESIÓN Y PERMISOS</span>
               <h2>Comprobando <em>tu cuenta.</em></h2>
               <p role="status" aria-live="polite">La administración solo se mostrará cuando la verificación de acceso haya terminado.</p>
+              <div className="admin-auth-pending-controls" aria-hidden="true">
+                <span className="admin-auth-pending-provider"/>
+                <span className="admin-auth-pending-divider"/>
+                <span className="admin-auth-pending-label"/>
+                <span className="admin-auth-pending-input"/>
+                <span className="admin-auth-pending-submit"/>
+              </div>
             </div>
             <div className="admin-login-foot"><Icon name="shield" size={14}/><span>Los permisos se comprueban antes de mostrar cualquier módulo administrativo.</span></div>
           </div>
@@ -1199,8 +1206,7 @@ function AdminPage({
                 <span className="admin-access-kicker">IDENTIDAD Y ACCESO</span>
                 <h2>Continúa con tu<br/><em>cuenta autorizada.</em></h2>
                 <p>Accede directamente con Google o solicita un código de verificación por correo.</p>
-                <p className="admin-auth-session-status" role="status" aria-live="polite">{!authReady ? "Comprobando tu sesión antes de habilitar el acceso…" : "\u00a0"}</p>
-                <button className="button button-dark button-full google-login-button" type="button" onClick={onGoogleLogin} disabled={!authReady || !configured || busy}>
+                <button className="button button-dark button-full google-login-button" type="button" onClick={onGoogleLogin} disabled={!configured || busy}>
                   <GoogleMark/> Continuar con Google
                 </button>
                 <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
@@ -1208,7 +1214,7 @@ function AdminPage({
                   <label htmlFor="gateway-email">Correo electrónico</label>
                   <input id="gateway-email" name="email" type="email" value={email}
                     onChange={(event) => { setEmail(event.target.value); setToken(""); setLocalError(""); onClearAuthError?.(); }}
-                    placeholder="correo@ejemplo.com" autoComplete="email" spellCheck={false} disabled={!authReady || busy || otpSent}
+                    placeholder="correo@ejemplo.com" autoComplete="email" spellCheck={false} disabled={busy || otpSent}
                     aria-describedby="admin-auth-feedback" required/>
                   {otpSent && (
                     <>
@@ -1219,7 +1225,7 @@ function AdminPage({
                         placeholder="000000" aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>
                     </>
                   )}
-                  <button className="canyon-email-submit" type="submit" disabled={!authReady || !configured || busy || (otpSent && token.length !== 6)}>
+                  <button className="canyon-email-submit" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
                     {busy ? "Comprobando…" : otpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17}/>
                   </button>
                   <p id="admin-auth-feedback" className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"} aria-live={localError.startsWith("Enviamos") ? "polite" : "assertive"} aria-atomic="true" hidden={!localError && !authError}>{localError || authError}</p>

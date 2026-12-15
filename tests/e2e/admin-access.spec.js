@@ -625,6 +625,7 @@ test("restoring an authenticated Owner session does not flash the public login g
     await expect.poll(()=>mock.roleLookupRequests,{timeout:15000}).toBeGreaterThan(0);
     await expect(page.locator(".admin-auth-pending")).toBeVisible({timeout:5000});
     await expect(page.locator(".admin-auth-pending")).toHaveAttribute("aria-busy","true");
+    await expect(page.locator(".admin-auth-pending-controls")).toBeVisible();
     await expect(page.locator(".admin-gateway-auth")).toHaveCount(0);
     await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
   }finally{

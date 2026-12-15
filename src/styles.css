@@ -2372,20 +2372,59 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .admin-gateway-card .admin-login-foot{text-align:left}
 .admin-auth-pending-card .admin-login-copy p{
   max-width:390px;
-  margin:0;
+  margin:0 0 18px;
   color:#64718A;
   font-size:12px;
   line-height:1.7;
 }
-.admin-auth-pending-card .admin-login-foot{grid-column:1 / -1}
-.admin-page .admin-gateway-card .admin-auth-session-status{
-  display:block;
-  min-height:16px;
-  margin:9px 0 10px;
-  color:#687493;
-  font-size:10px;
-  line-height:16px;
+.admin-auth-pending-controls{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
 }
+.admin-auth-pending-controls span{display:block;min-width:0}
+.admin-auth-pending-provider{
+  height:46px;
+  border:1px solid #DDE4F3;
+  border-radius:11px;
+  background:#F2F5FB;
+}
+.admin-auth-pending-divider{
+  position:relative;
+  height:11px;
+  margin:18px 0;
+}
+.admin-auth-pending-divider:before,
+.admin-auth-pending-divider:after{
+  position:absolute;
+  top:5px;
+  width:38%;
+  height:1px;
+  background:#E1E6F1;
+  content:"";
+}
+.admin-auth-pending-divider:before{left:0}
+.admin-auth-pending-divider:after{right:0}
+.admin-auth-pending-label{
+  width:38%;
+  height:10px;
+  margin-bottom:7px;
+  border-radius:4px;
+  background:#E9EDF6;
+}
+.admin-auth-pending-input{
+  height:46px;
+  margin-bottom:14px;
+  border:1px solid #E0E5F0;
+  border-radius:10px;
+  background:#F8F9FC;
+}
+.admin-auth-pending-submit{
+  height:46px;
+  border-radius:10px;
+  background:#E6EBF8;
+}
+.admin-auth-pending-card .admin-login-foot{grid-column:1 / -1}
 @media(max-width:560px){
   .admin-auth-pending-card{grid-template-columns:1fr}
   .admin-auth-pending-card .admin-login-foot{grid-column:1}
