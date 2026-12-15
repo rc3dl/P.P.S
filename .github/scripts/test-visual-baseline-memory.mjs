@@ -118,19 +118,22 @@ test("missing baselines and malformed current fingerprints remain explicit",()=>
  assert.equal(evaluateBaselineReuse(null,{scenario,validity}).state,"NOT_RUN");
  assert.equal(evaluateBaselineReuse(create(),{scenario,validity:{...validity,fixture_sha256:"bad"}},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:availability}).state,"BLOCKED");
 });
-test("index preserves historical records and refreshes an identical fingerprint from a new run",()=>{
+test("baseline memory keeps only the newest accepted entry for each scenario",()=>{
  const first=create();
  const index=createBaselineIndex([first],"2026-12-14T17:01:00Z");
  assert.equal(appendBaselineEntry(index,first).appended,false);
  const second=create();
  second.identity.run_id=755;
+ second.recorded_at="2026-12-15T17:01:00Z";
  second.evidence.app_quality_artifact.id=9003;
  second.evidence.app_quality_artifact.producer.run_id=755;
  second.evidence.tested_dist_artifact.id=9004;
  second.evidence.tested_dist_artifact.producer.run_id=755;
  const appended=appendBaselineEntry(index,second);
  assert.equal(appended.appended,true);
- assert.equal(appended.index.entries.length,2);
+ assert.equal(appended.replaced,1);
+ assert.equal(appended.index.entries.length,1);
+ assert.equal(appended.index.entries[0].identity.run_id,755);
 });
 test("reuse planning reports per-scenario state and full mode invalidates every unit",()=>{
  const entry=create();
