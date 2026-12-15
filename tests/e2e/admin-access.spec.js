@@ -489,6 +489,32 @@ test("Owner can manage delegated Admin and Co-owner permissions independently",a
 });
 
 
+test("Admin with delegated roles:manage can load the staff-role roster",async({page})=>{
+ const adminId="00000000-0000-4000-8000-000000000904";
+ const coownerId="00000000-0000-4000-8000-000000000905";
+ const mock=await mockSupabase(page,{
+  role:"admin",userId:adminId,
+  fixtures:{
+   roles:[
+    {user_id:adminId,role:"admin",email:"admin-role-manager@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+    {user_id:coownerId,role:"coowner",email:"delegated-coowner@example.test",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z"}
+   ],
+   staffPermissionOverrides:{[adminId]:["dashboard:read","roles:manage"]}
+  }
+ });
+ await seedSupabaseSession(page,{userId:adminId,email:"admin-role-manager@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ const teamButton=nav.getByRole("button",{name:"Administradores"});
+ await expect(teamButton).toBeVisible();
+ expect(mock.rpcCalls.some(call=>call.name==="owner_list_staff_roles")).toBe(true);
+ await teamButton.click();
+ await expect(page.getByText("delegated-coowner@example.test")).toBeVisible();
+ await expect(page.locator('select[aria-label="Cambiar rol de delegated-coowner@example.test"]')).toHaveValue("coowner");
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
 test("mobile touch can reach participant editing and the dialog stays inside the viewport",async({browser},testInfo)=>{
  const context=await browser.newContext({baseURL:testInfo.project.use.baseURL,viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const page=await context.newPage();
