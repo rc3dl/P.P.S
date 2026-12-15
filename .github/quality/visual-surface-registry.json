@@ -2209,14 +2209,14 @@
       ]
     },
     {
-      "id": "admin.proposal.draft-review",
+      "id": "admin.proposal.draft-activation",
       "route_id": "admin",
       "role": "coowner",
       "module": "proposals",
-      "state": "draft-to-review",
+      "state": "draft-to-activation",
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
-      "test_name": "staff can save a proposal draft and explicitly submit it for Owner review",
+      "test_name": "staff can save and activate their own proposal without Owner approval",
       "status": "NOT_RUN",
       "evidence_kind": "functional",
       "viewport_ids": [],
