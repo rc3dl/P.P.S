@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import { pathToFileURL } from "node:url";
+import { mockSupabase } from "../../tests/e2e/helpers/mock-supabase.js";
 
 const ROOT = process.cwd();
 const OUTPUT = path.resolve("artifacts/skills-audit/flow-d");
@@ -118,6 +119,7 @@ async function captureScreenshots() {
       const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      await mockSupabase(page, {});
       await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
       await page.locator(".pps-welcome-loader").waitFor({ state: "hidden", timeout: 10000 });
       await page.evaluate(() => document.fonts.ready);
@@ -154,6 +156,9 @@ async function main() {
     "src/pages/ResultsPage.jsx", "src/pages/public-shared.jsx",
     "src/admin/AdminDashboard.jsx", "src/admin/AdminDashboard.css",
     "tests/e2e/break-ui-worst-case.spec.js", "tests/e2e/flow-d-visual-motion.spec.js",
+    ".github/skills/task-routing.json", ".github/skills/manifest.json",
+    ".github/scripts/skill-flow-d.mjs", ".github/scripts/test-skill-flow-d.mjs",
+    ".github/workflows/skills-audit.yml", "playwright.config.js",
   ];
   const sourceInventory = sourceFiles.map((file) => {
     if (!fs.existsSync(file)) throw new Error("Flow D required source is missing: " + file);

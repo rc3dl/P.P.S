@@ -134,11 +134,21 @@ test("Flow D keeps the high-frequency voting illustrations static when motion is
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".pps-welcome-loader")).toBeHidden({ timeout: 10000 });
+  const mock = await mockSupabase(page, {});
   const artwork = page.locator(".public-hub-art").first();
-  const style = await artwork.evaluate((element) => ({
-    animationName: getComputedStyle(element).animationName,
-    transitionDuration: getComputedStyle(element).transitionDuration,
-  }));
-  expect(style.animationName).toBe("none");
-  expect(style.transitionDuration.split(",").every((value) => value.trim() === "0s" || value.trim() === "0ms")).toBe(true);
+  const style = await artwork.evaluate((element) => {
+    const descendants = [element, ...element.querySelectorAll("*")];
+    const animations = descendants.map((node) => getComputedStyle(node).animationName);
+    animations.push(
+      getComputedStyle(element, "::before").animationName,
+      getComputedStyle(element, "::after").animationName,
+    );
+    return {
+      animations,
+      transitionDurations: descendants.map((node) => getComputedStyle(node).transitionDuration),
+    };
+  });
+  expect(style.animations.every((name) => name === "none"), "all card-art elements and pseudo-elements must remain static").toBe(true);
+  expect(style.transitionDurations.every((value) => value.split(",").every((duration) => duration.trim() === "0s" || duration.trim() === "0ms"))).toBe(true);
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
