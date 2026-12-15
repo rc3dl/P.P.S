@@ -75,10 +75,10 @@ def verify_real_candidate(report,artifact,*,source_root=None):
     if type(report.get("candidate_validation_job_id")) is not int or report["candidate_validation_job_id"]<1:
         raise SystemExit("BLOCKED: candidate validation producer job ID is invalid")
     source=report.get("source_app_build")
-    if not isinstance(source,dict) or source.get("job_name")!="app-quality":
-        raise SystemExit("BLOCKED: source app-quality producer identity is missing")
+    if not isinstance(source,dict) or source.get("job_name")!="app-build":
+        raise SystemExit("BLOCKED: source app-build producer identity is missing")
     if source.get("repository")!=REPO or source.get("commit_sha")!=SHA or source.get("run_id")!=RUN_ID:
-        raise SystemExit("BLOCKED: source app-quality artifact belongs to another repository/SHA/run")
+        raise SystemExit("BLOCKED: source app-build artifact belongs to another repository/SHA/run")
     candidate_attempt=report.get("candidate_validation_attempt")
     if type(candidate_attempt) is not int or candidate_attempt<1:
         raise SystemExit("BLOCKED: candidate-validation producer attempt is invalid")
@@ -210,15 +210,15 @@ def modular_full(args):
     reject("skipped_graph_explorer",lambda value:value["jobs"]["graph-explorer"].update(conclusion="skipped",status="skipped"))
     reject("candidate_source_app_attempt_mismatch",lambda value:value["candidate"].update(source_app_build={**source,"run_attempt":source["run_attempt"]+1}))
     def expire_role(value):
-        role=value["jobs"]["app-quality"]["role_artifact"]
+        role=value["jobs"]["app-build"]["role_artifact"]
         next(item for item in artifacts if str(item.get("id"))==str(role["id"]))["expired"]=True
     # Use an isolated copied artifact registry for this adversarial case.
     expired_artifacts=copy.deepcopy(artifacts)
-    role=index["jobs"]["app-quality"]["role_artifact"]
+    role=index["jobs"]["app-build"]["role_artifact"]
     next(item for item in expired_artifacts if str(item.get("id"))==str(role["id"]))["expired"]=True
     expired_errors=gate.validate_modular_index(index,run=run,artifacts=expired_artifacts,attempt_job_records=attempt_records)
-    if not expired_errors:raise SystemExit("BLOCKED: modular gate accepted an expired app-quality artifact")
-    cases["expired_app_quality_artifact"]={"status":"rejected","reasons":expired_errors}
+    if not expired_errors:raise SystemExit("BLOCKED: modular gate accepted an expired app-build artifact")
+    cases["expired_app_build_artifact"]={"status":"rejected","reasons":expired_errors}
     bad_candidate=copy.deepcopy(index)
     bad_candidate["candidate"]["artifact"]["digest"]="sha256:"+"0"*64
     candidate_errors=gate.validate_modular_index(bad_candidate,run=run,artifacts=artifacts,attempt_job_records=attempt_records)

@@ -112,6 +112,12 @@ function artifactIdentity(value,label,expectedProducer){
   if(value.content_sha256!==undefined&&value.content_sha256!==null)normalized.content_sha256=digest(value.content_sha256,label+" content digest");
   return normalized;
 }
+function assertSameRunProducer(source,producer,label){
+  for(const key of ["repository","sha256","run_id","run_number","run_attempt"]){
+    assert(source[key]===producer[key],label+" must belong to the same repository, commit, run and attempt as App Quality.");
+  }
+  assert(["app-build","app-quality"].includes(producer.job_name),label+" producer must be app-build or a legacy app-quality producer.");
+}
 function scenarioEvidence(scenario){
   assert(scenario.status==="PASSED_CLEAN","Only PASSED_CLEAN scenarios can become baselines.");
   assert(scenario.execution?.status==="PASSED_CLEAN","Execution status must be PASSED_CLEAN.");
@@ -144,7 +150,9 @@ export function createBaselineEntry({scenario,validity,provenance,artifacts,open
   assert(typeof provenance.branch==="string"&&provenance.branch,"Source branch is required.");
   assert(typeof provenance.workflow==="string"&&provenance.workflow,"Workflow identity is required.");
   const appEvidence=artifactIdentity(artifacts?.app_quality,"App Quality evidence",source);
-  const testedDist=artifactIdentity(artifacts?.tested_dist,"Tested dist",source);
+  const testedDistProducer=producerIdentity(artifacts?.tested_dist?.producer,"Tested dist");
+  assertSameRunProducer(source,testedDistProducer,"Tested dist");
+  const testedDist=artifactIdentity(artifacts?.tested_dist,"Tested dist",testedDistProducer);
   assert(testedDist.content_sha256,"Tested dist content SHA-256 is required separately from the GitHub artifact archive digest.");
   assert(digest(validity.dist_sha256,"Tested dist content fingerprint")===testedDist.content_sha256,"Fingerprint dist content digest must match the tested dist file inventory; GitHub's ZIP archive digest is tracked separately.");
   const timestamp=Date.parse(recordedAt);
@@ -166,7 +174,9 @@ export function validateBaselineEntry(entry){
   assert(Array.isArray(entry.open_finding_ids)&&entry.open_finding_ids.length===0,"Stored baseline has open findings.");
   const source=producerIdentity({repository:entry.identity.repository,sha256:entry.identity.source_sha256,run_id:entry.identity.run_id,run_number:entry.identity.run_number,run_attempt:entry.identity.run_attempt,job_name:entry.identity.producer_job_name,job_id:entry.identity.producer_job_id},"Baseline");
   artifactIdentity(entry.evidence.app_quality_artifact,"App Quality evidence",source);
-  const dist=artifactIdentity(entry.evidence.tested_dist_artifact,"Tested dist",source);
+  const distProducer=producerIdentity(entry.evidence.tested_dist_artifact?.producer,"Tested dist");
+  assertSameRunProducer(source,distProducer,"Stored tested dist");
+  const dist=artifactIdentity(entry.evidence.tested_dist_artifact,"Tested dist",distProducer);
   assert(dist.content_sha256,"Stored tested dist content digest is missing.");
   assert(built.validity.dist_sha256===dist.content_sha256,"Stored validity dist content digest does not match its tested file inventory.");
   const reconstructed={

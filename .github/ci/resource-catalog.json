@@ -25,10 +25,11 @@
     "database-contracts",
     "skills-integrity",
     "app-unit-tests",
-    "app-quality",
     "skills-probes",
     "kge-core",
-    "graph-explorer"
+    "graph-explorer",
+    "app-build",
+    "app-quality"
   ],
   "units": {
     "audit-scope": {
@@ -78,13 +79,8 @@
         "node22-runtime",
         "python312-runtime"
       ],
-      "physical_job": "security-contracts",
-      "logical_result": true,
-      "current_physical_overfetch": [
-        "postgres16-service",
-        "postgresql-client"
-      ],
-      "future_physical_split": "security-static"
+      "physical_job": "security-static",
+      "logical_result": true
     },
     "database-contracts": {
       "description": "Apply the versioned Supabase migrations and execute SQL contracts against one disposable PostgreSQL service.",
@@ -92,15 +88,11 @@
       "resources": [
         "linux-runner",
         "postgres16-service",
-        "postgresql-client"
+        "postgresql-client",
+        "python-runner-default"
       ],
-      "physical_job": "security-contracts",
-      "logical_result": true,
-      "current_physical_overfetch": [
-        "node22-runtime",
-        "python312-runtime"
-      ],
-      "future_physical_split": "database-contracts"
+      "physical_job": "database-contracts",
+      "logical_result": true
     },
     "skills-integrity": {
       "description": "Install and verify fourteen pinned upstream Skills, then execute static deterministic probes and ten model-directed instruction contracts while app-quality runs in parallel; publish the integrity-bound bundle.",
@@ -126,18 +118,17 @@
         "npm-download-cache",
         "node-root-dependencies"
       ],
-      "physical_job": "app-quality",
+      "physical_job": "app-build",
       "logical_result": true,
       "current_physical_overfetch": [
-        "application-build",
-        "chromium-node"
+        "application-build"
       ],
-      "note": "The current app-quality job runs unit tests, build and E2E as one physical job; the logical plan exposes this known overfetch without splitting the job in Phase 2."
+      "note": "Unit tests and production build share app-build; browser dependencies remain isolated to app-quality and skills-probes."
     },
     "app-quality": {
-      "description": "Production application build and full Chromium E2E suite.",
+      "description": "Run the full Chromium E2E suite against the exact immutable production dist produced by app-build.",
       "dependencies": [
-        "app-unit-tests"
+        "app-build"
       ],
       "resources": [
         "linux-runner",
@@ -147,19 +138,17 @@
         "node-playwright",
         "playwright-system-dependencies",
         "chromium-node",
-        "application-build"
-      ],
-      "physical_job": "app-quality",
-      "produces": [
         "tested-application-dist"
       ],
+      "physical_job": "app-quality",
+      "produces": [],
       "logical_result": true
     },
     "skills-probes": {
-      "description": "Run browser-based Skill probes and visual checks against the exact tested application dist and verified Skills bundle; static probes and instruction contracts are evidenced by skills-integrity.",
+      "description": "Run browser-based Skill probes and visual checks against the exact app-build dist and verified Skills bundle; these probes run in parallel with app-quality E2E.",
       "dependencies": [
         "skills-integrity",
-        "app-quality"
+        "app-build"
       ],
       "resources": [
         "linux-runner",
@@ -216,6 +205,7 @@
         "database-contracts",
         "skills-integrity",
         "app-unit-tests",
+        "app-build",
         "app-quality",
         "skills-probes",
         "kge-core",
@@ -230,6 +220,24 @@
       "physical_job": "candidate-validation",
       "logical_result": true,
       "condition": "mode=full AND ref=refs/heads/main AND every required domain unit passed"
+    },
+    "app-build": {
+      "description": "Run application unit tests, produce the Vite production dist, and publish its immutable provenance-bound artifact for parallel consumers.",
+      "dependencies": [
+        "app-unit-tests"
+      ],
+      "resources": [
+        "linux-runner",
+        "node22-runtime",
+        "npm-download-cache",
+        "node-root-dependencies",
+        "application-build"
+      ],
+      "physical_job": "app-build",
+      "produces": [
+        "tested-application-dist"
+      ],
+      "logical_result": true
     }
   },
   "resources": {
@@ -482,7 +490,10 @@
       "compatibility": {
         "postgres_major": "16"
       },
-      "sharing": "One disposable PostgreSQL service per database-contracts physical runner. Startup time belongs to GitHub's Initialize containers step."
+      "sharing": "One disposable PostgreSQL service per database-contracts physical runner. Startup time belongs to GitHub's Initialize containers step.",
+      "consumers": [
+        "database-contracts"
+      ]
     },
     "postgresql-client": {
       "kind": "system-package",
@@ -499,7 +510,10 @@
           "Linux"
         ]
       },
-      "sharing": "Only required by database-contracts."
+      "sharing": "Only required by database-contracts.",
+      "consumers": [
+        "database-contracts"
+      ]
     },
     "upstream-skills": {
       "kind": "verified-upstream-input",
@@ -547,8 +561,9 @@
       "dependencies": [
         "node-root-dependencies"
       ],
-      "producer": "app-quality",
+      "producer": "app-build",
       "consumers": [
+        "app-build",
         "app-quality",
         "skills-probes",
         "candidate-validation"
@@ -564,8 +579,9 @@
       "dependencies": [
         "application-build"
       ],
-      "producer": "app-quality",
+      "producer": "app-build",
       "consumers": [
+        "app-quality",
         "skills-probes",
         "candidate-validation"
       ],
@@ -586,7 +602,7 @@
       "dependencies": [
         "node-root-dependencies"
       ],
-      "producer_policy": "single producer: kge-core when both consumers are selected; otherwise the sole selected KGE consumer",
+      "producer_policy": "kge-core produces the shared snapshot when selected; graph-explorer waits only at the snapshot-consumption step and reuses its verified artifact. If kge-core is not selected or fails, graph-explorer generates a fallback snapshot.",
       "producer_candidates": [
         "kge-core",
         "graph-explorer"
@@ -722,26 +738,22 @@
   ],
   "grouping_candidates": [
     {
-      "id": "application-runtime-app-quality-plus-skills-probes",
+      "id": "parallel-app-quality-and-skills-probes",
       "logical_units": [
         "app-quality",
         "skills-probes"
       ],
       "resources_to_share": [
-        "node22-runtime",
-        "node-root-dependencies",
-        "chromium-node",
-        "playwright-system-dependencies",
-        "application-build"
+        "tested-application-dist"
       ],
       "independent_results": true,
       "observed_repeat_work": {
         "npm_install_ms_skills_probes": 4573,
         "chromium_install_ms_skills_probes": 17055
       },
-      "expected_effect": "One fewer npm install and one fewer Chromium/system-dependency preparation; keep the tested dist artifact for candidate-validation.",
-      "parallelism": "skills-probes already waits for app-quality and skills-integrity, so this grouping is a strong candidate; Skills Integrity remains a separate producer.",
-      "risk": "The grouped physical job is longer. App Quality and Skills Probes must retain separate logical results and reports even when the shared runner fails."
+      "expected_effect": "Both browser consumers start after one build artifact is produced, without waiting for one another; each verifies the same immutable artifact.",
+      "parallelism": "app-quality and skills-probes independently verify the same app-build artifact and run concurrently after their own prerequisites succeed.",
+      "risk": "Each hosted runner has isolated browser processes and evidence directories; account-level concurrency can affect queue times but not artifact identity."
     },
     {
       "id": "current-kge-snapshot-single-producer",

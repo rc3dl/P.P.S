@@ -54,9 +54,7 @@ async function noDocumentOverflow(page,label){
  expect(size.document,label+" must not overflow the viewport: "+JSON.stringify(size)).toBeLessThanOrEqual(size.viewport+1);
 }
 async function settle(page){
- await page.waitForLoadState("networkidle");
- await page.evaluate(()=>document.fonts?.ready);
- await page.waitForTimeout(100);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
 
 test("Owner directory, proposal review and vote queue survive schema-bound worst-case content",async({page})=>{
@@ -73,6 +71,7 @@ test("Owner directory, proposal review and vote queue survive schema-bound worst
  await expect(page.locator(".pps-participants-table tbody tr")).toHaveCount(1);
  await expect(page.locator(".pps-person-cell strong")).toContainText(LONG_NAME);
  await expect(page.locator(".pps-person-cell small").first()).toHaveText(LONG_EMAIL);
+ await page.evaluate(()=>document.fonts.ready);
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);
@@ -170,6 +169,7 @@ test("Student voting keeps schema-limit proposal titles and descriptions inside 
  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".pps-welcome-loader")).toBeHidden({timeout:10000});
  await expect(page.getByRole("heading",{name:LONG_TITLE})).toBeVisible({timeout:20000});
+ await page.evaluate(()=>document.fonts.ready);
  for(const viewport of viewports){
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await settle(page);

@@ -7,6 +7,7 @@ import {
 } from "./visual-baseline-memory.mjs";
 import {
   mergeBaselineEntries,
+  selectPriorBaselineProducer,
   validatePreviousBundle
 } from "./persist-visual-baseline-index.mjs";
 
@@ -114,4 +115,31 @@ test("rejects an artifact index with the wrong run, branch, producer or bytes di
 
   provenance.index_sha256="0".repeat(64);
   assert.throws(()=>validatePreviousBundle({index:correct,provenance,run,artifact,indexBytes:correctBytes}),/content SHA-256/);
+});
+
+
+test("skips cancelled prior producers so the last known-good baseline can be inherited",()=>{
+  const decision=selectPriorBaselineProducer([
+    {name:"finalize-review",id:152022886269,conclusion:"cancelled"}
+  ]);
+  assert.equal(decision.eligible,false);
+  assert.equal(decision.reason,"producer-not-successful");
+  assert.equal(decision.producer.id,152022886269);
+});
+
+test("accepts only one successful prior baseline producer",()=>{
+  const decision=selectPriorBaselineProducer([
+    {name:"skills-probes",id:1,conclusion:"success"},
+    {name:"finalize-review",id:152015816752,conclusion:"success"}
+  ]);
+  assert.equal(decision.eligible,true);
+  assert.equal(decision.producer.id,152015816752);
+});
+
+test("blocks an ambiguous or missing prior baseline producer",()=>{
+  assert.throws(()=>selectPriorBaselineProducer([]),/exactly one/);
+  assert.throws(()=>selectPriorBaselineProducer([
+    {name:"finalize-review",id:1,conclusion:"success"},
+    {name:"finalize-review",id:2,conclusion:"success"}
+  ]),/exactly one/);
 });

@@ -15,7 +15,7 @@ class SelectAuditScopeTests(unittest.TestCase):
 
     def test_admin_and_student_database_contract_changes_run_security_and_app(self):
         selected = scope_for_paths(["supabase/migrations/20261214_example.sql"])
-        self.assertEqual(selected, {"security-contracts", "app-quality"})
+        self.assertEqual(selected, {"database-contracts", "app-quality"})
 
     def test_knowledge_graph_core_change_runs_kge_and_graph_explorer(self):
         selected = scope_for_paths(["tools/knowledge-graph/core/query.mjs"])
@@ -40,7 +40,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             ".github/scripts/test_approval_gate.py",
         ):
             with self.subTest(path=path):
-                self.assertEqual(scope_for_paths([path]), {"security-contracts"})
+                self.assertEqual(scope_for_paths([path]), {"security-static"})
 
 
     def test_task_skill_router_and_tests_run_in_skills_integrity(self):
@@ -132,7 +132,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(
                     scope_for_paths([path]),
-                    {"security-contracts", "skills-integrity", "app-quality", "skills-probes"},
+                    {"security-static", "skills-integrity", "app-quality", "skills-probes"},
                 )
 
     def test_playwright_browser_verifier_selects_all_browser_consumers_and_prerequisite(self):
@@ -149,7 +149,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(
                     scope_for_paths([path]),
-                    {"security-contracts", "skills-integrity", "app-quality", "skills-probes"},
+                    {"security-static", "skills-integrity", "app-quality", "skills-probes"},
                 )
 
     def test_pipeline_or_provenance_change_expands_to_all_units(self):
@@ -183,6 +183,9 @@ class SelectAuditScopeTests(unittest.TestCase):
 
     def test_manual_diagnostic_suite_keeps_prerequisites(self):
         self.assertEqual(scope_for_dispatch("skills-probes"), {"skills-integrity", "app-quality", "skills-probes"})
+        self.assertEqual(scope_for_dispatch("security-static"), {"security-static"})
+        self.assertEqual(scope_for_dispatch("database-contracts"), {"database-contracts"})
+        self.assertEqual(scope_for_dispatch("security-contracts"), {"security-static", "database-contracts"})
         self.assertEqual(scope_for_dispatch("full"), set(UNITS))
 
     def test_manual_unknown_suite_is_rejected(self):
@@ -194,6 +197,8 @@ class SelectAuditScopeTests(unittest.TestCase):
         self.assertEqual(outputs["suite"], "impact")
         self.assertEqual(outputs["run_app_quality"], "true")
         self.assertEqual(outputs["run_skills_probes"], "false")
+        self.assertEqual(outputs["run_security_static"], "false")
+        self.assertEqual(outputs["run_database_contracts"], "false")
 
 
     def test_layout_shift_audit_selects_skills_integrity_and_all_probe_prerequisites(self):
@@ -206,9 +211,20 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), expected)
 
-    def test_visual_registry_and_pipeline_changes_are_labelled_full(self):
+    def test_visual_registry_changes_select_only_visual_units(self):
+        self.assertEqual(
+            scope_for_paths([".github/quality/visual-surface-registry.json"]),
+            {"skills-integrity", "app-quality", "skills-probes"},
+        )
+        self.assertEqual(suite_for_paths([".github/quality/visual-surface-registry.json"]), "impact")
+        self.assertEqual(
+            scope_for_paths([".github/scripts/test-visual-surface-registry.mjs"]),
+            {"skills-integrity"},
+        )
+        self.assertEqual(suite_for_paths([".github/scripts/test-visual-surface-registry.mjs"]), "impact")
+
+    def test_pipeline_changes_are_labelled_full(self):
         for path in (
-            ".github/quality/visual-surface-registry.json",
             ".github/workflows/skills-audit.yml",
             ".github/scripts/test_select_audit_scope.py",
             ".github/scripts/collect-visual-coverage-evidence.mjs",

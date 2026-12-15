@@ -144,6 +144,7 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
   const auditIndex=readJson(sourceIndexPath);
   const identity=auditIndex.identity||{};
   const appJob=auditIndex.jobs?.["app-quality"];
+  const appBuildJob=auditIndex.jobs?.["app-build"];
   const skillJob=auditIndex.jobs?.["skills-integrity"];
   const probeJob=auditIndex.jobs?.["skills-probes"];
   const decisions=[];
@@ -155,14 +156,15 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
     missing_or_not_run:0,skipped_from_baseline:0
   };
   const appRoot=path.join(evidence,"units","app-quality","artifacts","job-evidence");
-  const distRoot=path.join(evidence,"units","app-quality","artifacts","tested-application-build");
+  const appBuildRoot=path.join(evidence,"units","app-build","artifacts","job-evidence");
+  const distRoot=path.join(evidence,"units","app-build","artifacts","tested-application-build");
   const bundleRoot=path.join(evidence,"units","skills-integrity","artifacts","skills-installation-bundle");
   const coveragePath=path.join(appRoot,"visual-coverage","visual-coverage-evidence.json");
   const appProvenancePath=path.join(appRoot,"artifact-provenance.json");
   const distProvenancePath=path.join(distRoot,"artifact-provenance.json");
   const visualReviewPath=path.join(evidence,"units","skills-probes","artifacts","job-evidence","visual-review","summary.json");
   if(!appJob||appJob.conclusion!=="success"||appJob.evidence_validation?.status!=="verified"||
-     appJob.role_artifact_validation?.status!=="verified"||
+     !appBuildJob||appBuildJob.conclusion!=="success"||appBuildJob.evidence_validation?.status!=="verified"||appBuildJob.role_artifact_validation?.status!=="verified"||
      !fs.existsSync(coveragePath)||!fs.existsSync(appProvenancePath)||!fs.existsSync(distProvenancePath)||
      !fs.existsSync(visualReviewPath)){
     const all=[...registry.visual_scenarios,...registry.state_coverage];
@@ -179,7 +181,7 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
   const skillManifest=readJson(path.join(bundleRoot,"manifest.json"));
   assert(skillJob?.conclusion==="success"&&skillJob.evidence_validation?.status==="verified"&&skillJob.role_artifact_validation?.status==="verified","Pinned Skill bundle must be verified.");
   const results=readJson(path.join(appRoot,"test-results","results.json"));
-  const telemetry=fs.readFileSync(path.join(appRoot,"resource-telemetry.jsonl"),"utf8").split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
+  const telemetry=[appRoot,appBuildRoot].flatMap(jobRoot=>{const file=path.join(jobRoot,"resource-telemetry.jsonl");return fs.existsSync(file)?fs.readFileSync(file,"utf8").split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):[];});
   let runtime=null;
   let runtimeBlocker=null;
   try{runtime=buildRuntime(results,telemetry);}
@@ -197,22 +199,28 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
   const distContentSha=sha256(distInventory);
   const artifactIndex=auditIndex.artifacts||[];
   const evidenceArtifact=appJob.evidence_artifact;
-  const distArtifact=appJob.role_artifact;
+  const distArtifact=appBuildJob.role_artifact;
   const evidenceExpiry=artifactExpiry(artifactIndex,evidenceArtifact);
   const distExpiry=artifactExpiry(artifactIndex,distArtifact);
-  const producer={
+  const appProducer={
     repository:appProvenance.repository,sha256:appProvenance.commit_sha,
     run_id:appProvenance.run_id,run_number:appProvenance.run_number,
     run_attempt:appProvenance.run_attempt,job_name:"app-quality",job_id:appProvenance.job_id
   };
+  const buildProvenance=readJson(path.join(appBuildRoot,"artifact-provenance.json"));
+  const buildProducer={
+    repository:buildProvenance.repository,sha256:buildProvenance.commit_sha,
+    run_id:buildProvenance.run_id,run_number:buildProvenance.run_number,
+    run_attempt:buildProvenance.run_attempt,job_name:"app-build",job_id:buildProvenance.job_id
+  };
   const artifacts={
     app_quality:{
       id:evidenceArtifact.id,name:evidenceArtifact.name,digest:evidenceArtifact.digest,
-      expires_at:evidenceExpiry,producer
+      expires_at:evidenceExpiry,producer:appProducer
     },
     tested_dist:{
       id:distArtifact.id,name:distArtifact.name,digest:distArtifact.digest,
-      content_sha256:distContentSha,expires_at:distExpiry,producer
+      content_sha256:distContentSha,expires_at:distExpiry,producer:buildProducer
     }
   };
   const branch=String(identity.ref||"");
@@ -230,10 +238,11 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
     audit_index_sha256:fileDigest(sourceIndexPath),visual_coverage_sha256:fileDigest(coveragePath),
     app_quality_provenance_sha256:fileDigest(appProvenancePath),
     tested_dist_provenance_sha256:fileDigest(distProvenancePath),
+    app_build_provenance_sha256:fileDigest(path.join(appBuildRoot,"artifact-provenance.json")),
     visual_review_sha256:fileDigest(visualReviewPath),
     skill_manifest_sha256:fileDigest(path.join(bundleRoot,"manifest.json")),
     app_quality_artifact:{id:evidenceArtifact.id,name:evidenceArtifact.name,digest:evidenceArtifact.digest,expires_at:evidenceExpiry},
-    tested_dist_artifact:{id:distArtifact.id,name:distArtifact.name,digest:distArtifact.digest,content_sha256:distContentSha,expires_at:distExpiry},
+    tested_dist_artifact:{id:distArtifact.id,name:distArtifact.name,digest:distArtifact.digest,content_sha256:distContentSha,expires_at:distExpiry,producer:buildProducer},
     skills_probe_artifact:probeJob.evidence_artifact||null
   };
   if(runtimeBlocker){
@@ -248,7 +257,7 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
       notes:[
         "No baseline was created because Playwright did not record the actual Chromium version and pinned browser revision.",
         "This is a fail-closed verification blocker, not evidence that browser tests failed.",
-        "The exact App Quality and tested-dist artifact provenance was verified and retained."
+        "The exact App Quality execution evidence and app-build dist provenance were verified and retained."
       ]
     };
   }
@@ -347,7 +356,7 @@ export function buildBaselineIndex({evidenceRoot,registry,repositoryRoot=process
     };
     const entry=createBaselineEntry({
       scenario:evidenceScenario,validity,provenance:{
-        ...producer,branch,workflow
+        ...appProducer,branch,workflow
       },artifacts,openFindingIds:[]
     });
     entry.audit_context={

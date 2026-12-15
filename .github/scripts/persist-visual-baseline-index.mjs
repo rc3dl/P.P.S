@@ -33,6 +33,17 @@ export function mergeBaselineEntries(previous,current){
  result.sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id)||Date.parse(a.recorded_at)-Date.parse(b.recorded_at));
  return result;
 }
+export function selectPriorBaselineProducer(jobs){
+ const matches=jobs.filter(job=>job.name==="finalize-review");
+ assert(matches.length===1,"Expected exactly one prior finalize-review job.");
+ const producer=matches[0];
+ const id=Number(producer.id);
+ if(producer.conclusion!=="success"||!Number.isSafeInteger(id)||id<=0){
+  return {eligible:false,reason:"producer-not-successful",producer};
+ }
+ return {eligible:true,producer};
+}
+
 export function validatePreviousBundle({index,provenance,run,artifact,indexBytes}){
  assert(index&&index.schema===1&&Array.isArray(index.entries),"Previous baseline index schema/entries are invalid.");
  assert(provenance&&provenance.schema===1,"Previous baseline artifact provenance schema is invalid.");
@@ -93,8 +104,17 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
   const artifact=active[0];
   if(artifact.workflow_run?.id!==run.id)throw new Error("Previous visual baseline artifact is bound to a different workflow run.");
   const jobs=await apiList(api+"/repos/"+repo+"/actions/runs/"+run.id+"/attempts/"+run.run_attempt+"/jobs","jobs",token);
-  const producer=jobs.filter(job=>job.name==="finalize-review");
-  if(producer.length!==1||producer[0].conclusion!=="success"||producer[0].id<=0)throw new Error("Previous visual baseline producer job did not complete successfully.");
+  const producerDecision=selectPriorBaselineProducer(jobs);
+  if(!producerDecision.eligible){
+   console.warn("VISUAL_BASELINE_HISTORY_SKIPPED "+JSON.stringify({
+    run_id:run.id,run_number:run.run_number,artifact_id:artifact.id,
+    producer_job_id:producerDecision.producer.id,
+    producer_conclusion:producerDecision.producer.conclusion,
+    reason:producerDecision.reason
+   }));
+   continue;
+  }
+  const producer=producerDecision.producer;
   const url=api+"/repos/"+repo+"/actions/artifacts/"+artifact.id+"/zip";
   const response=await fetch(url,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":API_VERSION,"User-Agent":"pps-visual-baseline-memory"},signal:AbortSignal.timeout(120000)});
   if(!response.ok)throw new Error("Previous baseline download failed with HTTP "+response.status+".");
@@ -117,7 +137,7 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
     workflow_ref:repo+"/"+WORKFLOW_FILE+"@refs/heads/"+branch
    };
    validatePreviousBundle({index,provenance,run:runInfo,artifact,indexBytes});
-   return {index,artifact,producer:producer[0],run,zip_digest:actual};
+   return {index,artifact,producer,run,zip_digest:actual};
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
  }
  return null;

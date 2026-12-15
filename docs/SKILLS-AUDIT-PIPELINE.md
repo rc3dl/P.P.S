@@ -20,8 +20,10 @@ La arquitectura vigente es modular y sustituye el diseño anterior de un único 
 flowchart TD
   SC[security-contracts] --> CV[candidate-validation]
   SI[skills-integrity] --> SP[skills-probes]
-  AQ[app-quality] --> SP
+  AB[app-build] --> AQ[app-quality]
+  AB --> SP[skills-probes]
   SI --> CV
+  AB --> CV
   AQ --> CV
   SP --> CV
   KG[kge-core] --> CV
@@ -37,11 +39,12 @@ flowchart TD
 
 - `security-contracts`: ejecuta contratos de seguridad/procedencia, validadores estáticos y pruebas SQL contra un servicio PostgreSQL efímero: aplica las migraciones de voto, ejecuta los contratos SQL y comprueba el comportamiento del trigger y del RPC. No conecta ni escribe en el Supabase remoto.
 - `skills-integrity`: instala las diez Skills desde identidades y SHA fijados en `RUNNER_TEMP/pps-skills`, valida el contenido original e inventarios, y publica `pps-skills-bundle-<run_number>-attempt-<attempt>`.
-- `app-quality`: conserva `npm install` (el repositorio no tiene `package-lock.json` raíz), Node.js 22, Chromium, `npm run build` y `npm run test:e2e`. Publica el directorio `dist` exacto que superó el build/E2E como `pps-app-dist-<run_number>-attempt-<attempt>`.
-- `skills-probes`: depende únicamente de `skills-integrity` y `app-quality`. Descarga y verifica ambos artefactos exactos, conserva Python Playwright 1.65.2, comprueba que Node/Python resuelven el mismo Chromium, exporta `CHROME_PATH`, ejecuta el flujo original de `webapp-testing` y las probes visuales.
+- `app-build`: prepara Node.js 22, ejecuta `npm run test:unit` y `npm run build`, y publica una sola vez el `dist` inmutable con procedencia exacta como `pps-app-dist-<run_number>-attempt-<attempt>`. No instala Chromium.
+- `app-quality`: restaura Chromium, descarga y verifica el artefacto de `app-build` y ejecuta `npm run test:e2e` contra ese `dist`; publica sus resultados E2E y la cobertura visual, no una segunda copia del build.
+- `skills-probes`: depende de `skills-integrity` y `app-build`, no de `app-quality`. Descarga el mismo artefacto `app-build` que App Quality, lo verifica por ID/digest/procedencia, conserva Python Playwright 1.65.2 y ejecuta sus probes en paralelo con E2E.
 - `kge-core`: ejecuta la suite completa `npm run kge:test`, crea el snapshot con SHA/run/attempt y publica `pps-knowledge-graph-<run_id>-<attempt>`.
 - `graph-explorer`: independiente de `kge-core`; valida sintaxis E2E, prueba servidor local y Execution Engine, construye Graph Explorer y ejecuta su Playwright dedicado. Conserva capturas, trazas e informes.
-- `candidate-validation`: solo corre cuando los seis jobs obligatorios han terminado con éxito, en `main`, y para una ejecución completa `full` de tipo `push` o `workflow_dispatch`. Descarga el `dist` de `app-quality`; no reconstruye la aplicación. El manifiesto schema 2 liga el productor candidato y `source_app_build` al productor seleccionado de `app-quality`: repositorio, SHA, run ID, job ID/nombre, `run_attempt`, ID/nombre/digest del artefacto `app-dist`. El índice vuelve a comparar esos campos con el artefacto de rol verificado; el intento de App Quality puede diferir del de Candidate Validation, pero no puede sustituirse independientemente. Después sube el ZIP y vuelve a descargarlo para verificarlo.
+- `candidate-validation`: solo corre cuando los seis jobs obligatorios han terminado con éxito, en `main`, y para una ejecución completa `full` de tipo `push` o `workflow_dispatch`. Descarga el `dist` de `app-build`; no reconstruye la aplicación. El manifiesto schema 2 liga el productor candidato y `source_app_build` al productor seleccionado de `app-build`: repositorio, SHA, run ID, job ID/nombre, `run_attempt`, ID/nombre/digest del artefacto `app-dist`. El índice vuelve a comparar esos campos con el artefacto de rol verificado; el intento de App Quality puede diferir del de Candidate Validation, pero no puede sustituirse independientemente. Después sube el ZIP y vuelve a descargarlo para verificarlo.
 - `finalize-review`: declara dependencia de todas las unidades y usa `if: always()`. Consolida evidencia incluso si un job falla, se cancela, queda omitido o no tiene artefacto; no transforma un resultado ausente en éxito. Como el finalizador no puede consultar su propio estado terminal antes de terminar, su fila dentro del paquete refleja el estado observado durante la recolección; la conclusión terminal del propio job se confirma en la página/API del workflow run. Los demás jobs se registran con su resultado terminal observado.
 
 ### Selector de suites
@@ -49,7 +52,7 @@ flowchart TD
 `workflow_dispatch` ofrece `full`, `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer`.
 
 - `full` ejecuta las seis unidades obligatorias y habilita `candidate-validation` solo si todas pasan.
-- `skills-probes` incluye automáticamente sus prerrequisitos `skills-integrity` y `app-quality`.
+- `skills-probes` incluye automáticamente sus unidades lógicas necesarias `skills-integrity` y `app-quality`; ambas consumen el artefacto preparado por el job de soporte `app-build`.
 - Las demás suites ejecutan la unidad seleccionada. No se ejecutan unidades no requeridas y el finalizador las registra como omitidas/no disponibles.
 - Toda suite parcial es diagnóstica. No puede crear candidato, producir una aprobación ni satisfacer el Deploy gate.
 - `push` sobre `main` ejecuta `full`. Los `push` en ramas de trabajo y los `pull_request` a `main` calculan el alcance por impacto; según los archivos modificados pueden activar desde una unidad hasta las seis. Esas ejecuciones son diagnósticas y no producen candidatos. `workflow_dispatch` permite elegir `full` o una unidad; `candidate-validation` solo puede ejecutarse en `main` con `full` y un evento permitido.

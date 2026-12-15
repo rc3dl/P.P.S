@@ -250,7 +250,7 @@ class CandidateArchiveTests(unittest.TestCase):
     def test_candidate_archive_rejects_wrong_producer_job_id(self):
         source={
             "repository":"rc3dl/P.P.S","commit_sha":self.sha,"run_id":self.run_id,
-            "job_id":77,"job_name":"app-quality","run_attempt":1,
+            "job_id":77,"job_name":"app-build","run_attempt":1,
             "artifact_id":88,"artifact_name":"pps-app-dist-54-attempt-1",
             "artifact_digest":"sha256:"+"e"*64
         }

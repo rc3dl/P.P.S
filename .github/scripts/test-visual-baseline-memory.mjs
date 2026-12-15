@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   appendBaselineEntry,buildValidityFingerprint,createBaselineEntry,createBaselineIndex,
-  evaluateBaselineReuse,planBaselineReuse
+  evaluateBaselineReuse,planBaselineReuse,validateBaselineEntry
 } from "./visual-baseline-memory.mjs";
 
 const hash=letter=>letter.repeat(64);
@@ -26,10 +26,11 @@ const validity={
   skills:[{id:"emil-design-eng",source_sha256:hash("4")}]
 };
 const producer={repository:"rc3dl/P.P.S",sha256:sourceSha,run_id:754,run_number:754,run_attempt:1,job_name:"app-quality",job_id:12345};
+const buildProducer={...producer,job_name:"app-build",job_id:12346};
 const provenance={...producer,branch:"feat/full-skill-utilization",workflow:"P.P.S Skills and Quality Audit"};
 const artifacts={
   app_quality:{id:9001,name:"pps-evidence-app-quality-754-attempt-1",digest:"sha256:"+hash("5"),expires_at:"2027-03-14T17:00:00Z",producer},
-  tested_dist:{id:9002,name:"pps-app-dist-754-attempt-1",digest:"sha256:"+hash("7"),content_sha256:"sha256:"+distSha,expires_at:"2027-03-14T17:00:00Z",producer}
+  tested_dist:{id:9002,name:"pps-app-dist-754-attempt-1",digest:"sha256:"+hash("7"),content_sha256:"sha256:"+distSha,expires_at:"2027-03-14T17:00:00Z",producer:buildProducer}
 };
 const create=overrides=>createBaselineEntry({scenario:{...scenario,...overrides},validity,provenance,artifacts,recordedAt:"2026-12-14T17:00:00Z"});
 const availability={app_quality:true,tested_dist:true};
@@ -38,10 +39,16 @@ test("accepts exact 40-character Git commit identity separately from content SHA
  const valid={...producer,sha256:"a".repeat(40)};
  const entry=createBaselineEntry({scenario,validity,provenance:{...provenance,sha256:"a".repeat(40)},artifacts:{
   app_quality:{...artifacts.app_quality,producer:{...producer,sha256:"a".repeat(40)}},
-  tested_dist:{...artifacts.tested_dist,producer:{...producer,sha256:"a".repeat(40)}}
+  tested_dist:{...artifacts.tested_dist,producer:{...buildProducer,sha256:"a".repeat(40)}}
  },recordedAt:"2026-12-14T17:00:00Z"});
  assert.equal(entry.identity.source_sha256,"a".repeat(40));
  assert.throws(()=>createBaselineEntry({scenario,validity,provenance:{...provenance,sha256:"abc"},artifacts}),/full Git commit SHA/);
+});
+test("accepts legacy baselines whose tested dist was produced by app-quality",()=>{
+ const legacyArtifacts={...artifacts,tested_dist:{...artifacts.tested_dist,producer}};
+ const entry=createBaselineEntry({scenario,validity,provenance,artifacts:legacyArtifacts,recordedAt:"2026-12-14T17:00:00Z"});
+ assert.equal(entry.evidence.tested_dist_artifact.producer.job_name,"app-quality");
+ assert.equal(validateBaselineEntry(entry),true);
 });
 test("fingerprint is deterministic for object-key order and dependency ordering",()=>{
  const first=buildValidityFingerprint({scenario,validity});
