@@ -59,28 +59,43 @@ function validEntry(runId,appArtifactId,distContentLetter="c"){
       expires_at:expires,producer
     }
   };
-  return createBaselineEntry({
+  const entry=createBaselineEntry({
     scenario,validity,provenance:{
       ...producer,branch:"refs/heads/feat/full-skill-utilization",
       workflow:"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/feat/full-skill-utilization"
     },artifacts,recordedAt:"2026-12-14T18:22:00Z"
   });
+  entry.audit_context={complete_audit:true};
+  return entry;
 }
 
-test("merges append-only baseline history without duplicating the exact same producer evidence",()=>{
+test("keeps only the newest accepted baseline per scenario",()=>{
   const first=validEntry(1,10);
   const second=validEntry(2,20);
-  const merged=mergeBaselineEntries([first],[first,second]);
+  const other=validEntry(3,30);
+  other.scenario_id="results.owner.default";
+  const merged=mergeBaselineEntries([first,other],[first,second]);
   assert.equal(merged.length,2);
-  assert.deepEqual(merged.map(item=>item.identity.run_id),[1,2]);
+  assert.deepEqual(merged.map(item=>item.identity.run_id),[2,3]);
 });
 
-test("does not collapse different fingerprints from the same scenario",()=>{
-  const first=validEntry(3,30,"c");
-  const second=validEntry(4,40,"d");
-  assert.notEqual(first.fingerprint,second.fingerprint);
-  const merged=mergeBaselineEntries([first],[second]);
-  assert.equal(merged.length,2);
+test("diagnostic or incomplete run cannot replace the previous baseline",()=>{
+  const previous=validEntry(3,30,"c");
+  const diagnostic=validEntry(4,40,"d");
+  diagnostic.audit_context={complete_audit:false};
+  const merged=mergeBaselineEntries([previous],[diagnostic]);
+  assert.equal(merged.length,1);
+  assert.equal(merged[0].identity.run_id,3);
+});
+
+test("complete clean run replaces the old fingerprint instead of appending history",()=>{
+  const previous=validEntry(3,30,"c");
+  const current=validEntry(4,40,"d");
+  current.audit_context={complete_audit:true};
+  assert.notEqual(previous.fingerprint,current.fingerprint);
+  const merged=mergeBaselineEntries([previous],[current]);
+  assert.equal(merged.length,1);
+  assert.equal(merged[0].identity.run_id,4);
 });
 
 test("rejects an artifact index with the wrong run, branch, producer or bytes digest",()=>{

@@ -228,8 +228,10 @@ export function createBaselineIndex(entries=[],generatedAt=new Date().toISOStrin
 export function appendBaselineEntry(index,entry){
   assert(index?.schema===BASELINE_MEMORY_SCHEMA&&Array.isArray(index.entries),"Invalid baseline index.");
   validateBaselineEntry(entry);
-  if(index.entries.some(item=>entryKey(item)===entryKey(entry)))return {index,appended:false};
-  return {index:createBaselineIndex([...index.entries,entry]),appended:true};
+  if(index.entries.some(item=>entryKey(item)===entryKey(entry)))return {index,appended:false,replaced:0};
+  const retained=index.entries.filter(item=>item.scenario_id!==entry.scenario_id);
+  const replaced=index.entries.length-retained.length;
+  return {index:createBaselineIndex([...retained,entry]),appended:true,replaced};
 }
 export function planBaselineReuse({registry,index,currentByScenario,forceFull=false,now=Date.now(),artifactAvailability={}}){
   assert(Array.isArray(registry?.visual_scenarios)&&Array.isArray(registry?.state_coverage),"Visual registry is incomplete.");

@@ -23,15 +23,18 @@ function entryKey(entry){
 }
 export function mergeBaselineEntries(previous,current){
  assert(Array.isArray(previous)&&Array.isArray(current),"Baseline entry sets must be arrays.");
- const result=[],seen=new Set();
- for(const entry of [...previous,...current]){
+ const latest=new Map();
+ const keepNewest=entry=>{
   validateBaselineEntry(entry);
-  const key=entryKey(entry);
-  if(seen.has(key))continue;
-  seen.add(key);result.push(entry);
+  const old=latest.get(entry.scenario_id);
+  if(!old||(Date.parse(entry.recorded_at)||0)>=(Date.parse(old.recorded_at)||0))latest.set(entry.scenario_id,entry);
+ };
+ for(const entry of previous)keepNewest(entry);
+ for(const entry of current){
+  if(entry.audit_context?.complete_audit!==true)continue;
+  keepNewest(entry);
  }
- result.sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id)||Date.parse(a.recorded_at)-Date.parse(b.recorded_at));
- return result;
+ return [...latest.values()].sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id));
 }
 export function selectPriorBaselineProducer(jobs){
  const matches=jobs.filter(job=>job.name==="finalize-review");
@@ -126,7 +129,11 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),"pps-baseline-previous-"));
   try{
    const zip=path.join(temp,"previous.zip");fs.writeFileSync(zip,bytes);
-   const members=execFileSync("unzip",["-Z1",zip],{encoding:"utf8",maxBuffer:1024*1024}).trim().split(/\r?\n/).filter(Boolean);
+   const members=execFileSync("unzip",["-Z1",zip],{encoding:"utf8",maxBuffer:16*1024*1024}).trim().split(/\r?\n/).filter(item=>item&&!item.endsWith("/"));
+   const indexBytes=execFileSync("unzip",["-p",zip,"visual-baseline-index.json"],{encoding:"buffer",maxBuffer:32*1024*1024});
+   const provenanceBytes=execFileSync("unzip",["-p",zip,"baseline-artifact-provenance.json"],{encoding:"buffer",maxBuffer:1024*1024});
+   const index=JSON.parse(indexBytes.toString("utf8"));
+   const provenance=JSON.parse(provenanceBytes.toString("utf8"));
    const expected=["baseline-artifact-provenance.json","visual-baseline-index.json"].sort();
    if(index.schema===2){
     for(const entry of index.entries){
@@ -138,14 +145,9 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
      if(item.before_path)expected.push(item.before_path);
      if(item.after_path)expected.push(item.after_path);
     }
-    if(members.includes("visual-comparison-manifest.json"))expected.push("visual-comparison-manifest.json");
-    if(members.includes("COMPARISON-REVIEW.md"))expected.push("COMPARISON-REVIEW.md");
+    expected.push("visual-comparison-manifest.json","COMPARISON-REVIEW.md");
    }
    assert(stable(members.slice().sort())===stable(expected.sort()),"Previous baseline ZIP contains unexpected or missing files.");
-   const indexBytes=execFileSync("unzip",["-p",zip,"visual-baseline-index.json"],{encoding:"buffer",maxBuffer:16*1024*1024});
-   const provenanceBytes=execFileSync("unzip",["-p",zip,"baseline-artifact-provenance.json"],{encoding:"buffer",maxBuffer:1024*1024});
-   const index=JSON.parse(indexBytes.toString("utf8"));
-   const provenance=JSON.parse(provenanceBytes.toString("utf8"));
    const runInfo={
     id:run.id,run_number:run.run_number,run_attempt:run.run_attempt,head_sha:run.head_sha,
     repository:repo,branch:sourceBranch,ref:"refs/heads/"+sourceBranch,path:run.path,
