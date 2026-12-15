@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {loadFlowDExecution,resolveReviewEvidenceRoot,preserveCanonicalCandidateEvidence} from "./generate-modular-review-packet.mjs";
+import {createHash} from "node:crypto";
+const requireHash=value=>createHash("sha256").update(value).digest("hex");
+import {loadFlowDExecution,resolveReviewEvidenceRoot,preserveCanonicalCandidateEvidence,refreshReviewPacketManifest} from "./generate-modular-review-packet.mjs";
 
 test("finalizer resolves the explicitly declared raw-evidence path from repository working directory",()=>{
  const repositoryRoot=process.cwd();
@@ -131,5 +133,43 @@ test("finalizer records absent candidate proofs without blocking diagnostic-only
   const result=preserveCanonicalCandidateEvidence(path.join(root,"raw-evidence"),path.join(root,"final-review"),false);
   assert.equal(result.status,"missing");
   assert.deepEqual(result.missing,["candidate-verification.json","pages-artifact-manifest.txt"]);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test("final manifest refresh rebinds packet edits and all files added after initial packet generation",()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-review-manifest-refresh-"));
+ try{
+  const packet="Final review packet after visual-memory reference was appended.\\n";
+  fs.writeFileSync(path.join(root,"GPT6-REVIEW-PACKET.md"),packet);
+  const candidateDir=path.join(root,"evidence","artifacts","skills-audit");
+  const visualDir=path.join(root,"visual-baseline-memory");
+  fs.mkdirSync(candidateDir,{recursive:true});
+  fs.mkdirSync(visualDir,{recursive:true});
+  fs.writeFileSync(path.join(candidateDir,"candidate-verification.json"),"{\\"status\\":\\"verified\\"}\\n");
+  fs.writeFileSync(path.join(candidateDir,"pages-artifact-manifest.txt"),"MANIFEST_SHA256="+"a".repeat(64)+"\\n");
+  for(const name of ["COMPARISON-REVIEW.md","baseline-artifact-provenance.json","visual-baseline-index.json","visual-comparison-manifest.json"]){
+   fs.writeFileSync(path.join(visualDir,name),"visual metadata: "+name+"\\n");
+  }
+  fs.writeFileSync(path.join(root,"gpt6-review-manifest.json"),JSON.stringify({
+   schema:2,repository:"rc3dl/P.P.S",commit_sha:"1".repeat(40),
+   packet_sha256:"stale",files:[{path:"old.txt",bytes:1,sha256:"stale"}],
+   candidate_eligible:true,candidate_evidence_status:"copied"
+  }));
+  const manifest=refreshReviewPacketManifest(root);
+  assert.equal(manifest.packet_sha256,requireHash(packet));
+  const paths=manifest.files.map(x=>x.path);
+  assert.ok(paths.includes("GPT6-REVIEW-PACKET.md"));
+  assert.ok(paths.includes("evidence/artifacts/skills-audit/candidate-verification.json"));
+  assert.ok(paths.includes("evidence/artifacts/skills-audit/pages-artifact-manifest.txt"));
+  for(const name of ["COMPARISON-REVIEW.md","baseline-artifact-provenance.json","visual-baseline-index.json","visual-comparison-manifest.json"]){
+   assert.ok(paths.includes("visual-baseline-memory/"+name));
+  }
+  for(const item of manifest.files){
+   const bytes=fs.readFileSync(path.join(root,item.path));
+   assert.equal(item.bytes,bytes.length);
+   assert.equal(item.sha256,requireHash(bytes));
+  }
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root,"gpt6-review-manifest.json"),"utf8")).packet_sha256,requireHash(packet));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
