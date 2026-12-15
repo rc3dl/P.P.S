@@ -133,3 +133,31 @@ El core no depende de convenciones P.P.S.; adapters/pps.mjs y namespace pps:* s�
 - .env.example, index.html, package.json, package-lock.json, vite.config.js y playwright.config.js: configuración del producto/stack actual.
 
 El destino debe tener sus propios modelos, pruebas, configuración y datos. No copies ninguna de estas rutas como si describieran el nuevo proyecto.
+
+## Guía de ejecución por herramienta
+
+- install-skills.mjs: `node .github/scripts/install-skills.mjs <manifest> <RUNNER_TEMP/pps-skills> <inventory.json>`. El directorio RUNNER_TEMP debe existir. El script limpia el destino y solo admite pps-skills bajo RUNNER_TEMP; nunca apuntar a carpetas de usuario o rutas existentes con datos.
+- verify-skills.mjs: no recibe flags; lee manifest.json y artifacts/skills-audit/skills-install.json y escribe artifacts/skills-audit/skills-verification.json.
+- plan-task-skills.mjs: `node .github/scripts/plan-task-skills.mjs --task-file <file> --skills-root <root> --out <plan.json>`; escribe JSON y Markdown. Selecciona y ordena, pero no ejecuta Skills.
+- prepare-gpt6-skills-context.py: requiere bundle con manifest, install, verification y provenance; emite context.json y GPT6-SKILLS-CONTEXT.md.
+- skill-static-probes.mjs: ejecuta solo contracts declarados por el manifiesto y scripts que estén en required_paths.
+- skill-probes.mjs y skill-flow-d.mjs: validan compatibilidad/criterios visuales de P.P.S. Flow D executor depende del frontend, mock de Supabase, preview y tests propios.
+- select_audit_scope.py: selección conservadora de siete unidades requeridas según suite o archivos tocados; skills-probes activa prerequisitos.
+- resolve_resource_plan.py: produce plan lógico; no marca tests como aprobados ni crea evidencia.
+- collect-modular-evidence.py: necesita token/API de Actions y variables de identidad del run; lo invoca el finalizer, no es un script local sin contexto.
+- generate-modular-review-packet.mjs: consolida evidence index, contexto de Skills, Flow D y simulation; no convierte un artefacto ausente en aprobación.
+- build-visual-baseline-index.mjs / persist-visual-baseline-index.mjs: requieren evidencia de App Quality, app-build y Skills Probes con procedencia exacta.
+- KGE CLI: node tools/knowledge-graph/cli.mjs build/query/plan/execute/diff/impact/serve. El adaptador por defecto es P.P.S; para un repositorio genérico se usa --adapter generic. El ExecutionEngine solo admite handlers de lectura registrados.
+
+## Inventario de scripts de auditoría omitidos en la clasificación inicial
+
+- build-audit-unit-index.mjs: construye índice de unidades y estados modulares.
+- prepare-job-evidence.py: prepara metadatos/paquete de evidencia de job.
+- verify_candidate_archive.py y verify_uploaded_candidate.py: verifican el archivo candidato y la carga exacta.
+- wait_for_kge_snapshot.py: espera el snapshot KGE y valida que esté disponible.
+- test_wait_for_kge_snapshot.py: pruebas de ese contrato.
+
+
+## Script del árbol complementario
+
+- kge-audit-queries.mjs: construye o ejecuta consultas de auditoría sobre el snapshot KGE y produce evidencia asociada.

@@ -32,10 +32,8 @@ Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) 
 
 ## Punto de entrada para agentes de IA
 
-Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer [AGENTS.md](AGENTS.md), identificar el ámbito del encargo y seguir la guía correspondiente.
+Para el trabajo habitual dentro de P.P.S., cualquier IA debe comenzar por [AGENTS.md](AGENTS.md), seguir [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) y consultar [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Esa es la ruta normal para desarrollar, optimizar, auditar, probar y documentar este repositorio.
 
-- **Producto web P.P.S.:** documentación de producto y desarrollo en docs/.
-- **Sistema interno de ingeniería asistida por IA:** [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md), contrastado con la implementación actual. Es una especificación de origen de P.P.S., no una plantilla universal.
-- **Extracción y réplica portable del sistema:** [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y el [índice de replicación](docs/system-replication/README.md). Explican qué trasladar, qué adaptar y cómo instalar el sistema en otro repositorio sin copiar la aplicación web.
+### Exportación futura del sistema (inactiva)
 
-Los archivos [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) remiten a esta separación. Ninguna IA debe iniciar una réplica externa sin solicitud expresa del propietario.
+La guía [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y la carpeta [docs/system-replication/](docs/system-replication/) están preparadas para una futura petición del propietario de exportar o adaptar el sistema de ingeniería asistida por IA a otro proyecto. **No forman parte del flujo normal, no se cargan al inicio de una tarea y no alteran el pipeline habitual de P.P.S.** Solo se activan ante una solicitud explícita de exportar, empaquetar o replicar ese sistema. Al activarse, la IA debe preguntar primero: «¿Qué quieres conseguir con la exportación de este sistema?».

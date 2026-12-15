@@ -17,7 +17,7 @@ Este SHA identifica la fuente inspeccionada antes de aplicar el conjunto de actu
 
 - .github/skills/manifest.json: schema 2, 28 entradas de Skills en este snapshot.
 - .github/skills/task-routing.json: schema 2, cuatro recetas de composición identificadas A, B, C y D.
-- El manifiesto es la fuente de verdad para IDs, fuentes, pins, recursos obligatorios, modos y compatibilidad. El número 28 no debe codificarse en herramientas ni documentación del destino.
+- Distribución de modos observada: 23 instruction-only, 4 executable-toolkit y 1 instruction-and-reference-data. El manifiesto es la fuente de verdad; el número 28 y esta distribución son datos de snapshot, no constantes.
 - Los archivos originales de cada Skill se descargan desde el upstream fijado y se conservan byte por byte. La presencia en el manifiesto o bundle no demuestra que el agente haya leído o aplicado la Skill.
 
 ## Workflows reales
@@ -28,14 +28,14 @@ Este SHA identifica la fuente inspeccionada antes de aplicar el conjunto de actu
 | .github/workflows/audit-workflow-lint.yml | Workflow separado con actionlint |
 | .github/workflows/deploy.yml | Preflight y publicación del producto P.P.S.; no es parte automática del paquete portable |
 
-Los 11 jobs físicos del pipeline principal son: audit-scope, security-static, database-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation y finalize-review.
+Los 11 jobs físicos del pipeline principal son: audit-scope, security-static, database-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation y finalize-review. La auditoría de aceptación agrupa siete dominios requeridos: security-static, database-contracts, skills-integrity, app-quality, skills-probes, kge-core y graph-explorer; app-build es un productor de apoyo.
 
-El catálogo .github/ci/resource-catalog.json incluye alias lógicos heredados, por ejemplo security-contracts, que se descompone en security-static y database-contracts. Para conocer qué ejecuta realmente GitHub, lee el YAML del workflow; para conocer las dependencias lógicas y los recursos, inspecciona también el catálogo y el selector.
+El catálogo .github/ci/resource-catalog.json incluye alias lógicos heredados, por ejemplo security-contracts, que se descompone en security-static y database-contracts. No lo cuentes como un job físico. Para conocer qué ejecuta realmente GitHub, lee el YAML del workflow; para conocer las dependencias lógicas y los recursos, inspecciona también el catálogo y el selector.
 
 ## Componentes mayores observados
 
 - .github/actions/: tres composite actions para dependencias Node, navegador Playwright y carga de evidencia.
-- .github/scripts/: herramientas de instalación/routing de Skills, Flow D, auditoría modular, planificación de recursos, procedencia, artifacts, memoria visual, layout, probes y pruebas de esos contratos.
+- .github/scripts/: 83 archivos de instalación/routing de Skills, Flow D, auditoría modular, planificación de recursos, procedencia, artifacts, memoria visual, layout, probes y pruebas. El catálogo clasifica sus responsabilidades.
 - .github/quality/: registro visual y revisión de colaboración de Skills; el registro visual es P.P.S.-específico.
 - tools/knowledge-graph/: motor KGE, descubrimiento, CLI, adapters, schema, pruebas y Graph Explorer local.
 - docs/knowledge-graph/: documentación técnica del KGE.
@@ -53,3 +53,11 @@ La conclusión success de un run no equivale automáticamente a candidato public
 ## Advertencias de vigencia
 
 Los documentos con nombres de ramas anteriores, números de run antiguos, baseline IDs o cantidades fijas son evidencia histórica. No se deben modificar retrospectivamente para hacerlos parecer actuales. El siguiente snapshot debe registrar el SHA exacto y diferenciar observación de inferencia.
+
+## Límite de portabilidad detectado en Flow D
+
+La receta D del router es una composición de Skills con pasos, condiciones y gates. El ejecutor .github/scripts/skill-flow-d.mjs, sin embargo, está específicamente conectado a P.P.S: importa tests/e2e/helpers/mock-supabase.js, exige dist/index.html, usa rutas de src/, archivos Playwright específicos y la URL de preview /P.P.S/. No debe copiarse como núcleo portable; el destino necesita un runner propio y sus pruebas/fixtures reales.
+
+## Seguridad operativa del instalador
+
+install-skills.mjs limpia y recrea el destino. skill-installer-safety.mjs restringe la ruta a RUNNER_TEMP/pps-skills y evita el solapamiento con el workspace. Esta condición es intencional: la instalación solo debe usar un directorio temporal dedicado, nunca un directorio de usuario o de datos existentes.

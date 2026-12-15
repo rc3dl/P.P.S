@@ -88,3 +88,19 @@ No es equivalente si:
 - existen contradicciones entre entrypoints.
 
 El informe final debe separar lo que quedó funcional, lo que se adaptó, lo que fue no aplicable, lo bloqueado y lo pendiente.
+
+## Separación e interacción del modo de exportación
+
+- [ ] Las guías están marcadas como inactivas y fuera del flujo normal del repositorio original.
+- [ ] Ningún bootstrap diario añade la exportación como Skill, workflow o tarea periódica.
+- [ ] La réplica solo se activa por petición explícita del propietario.
+- [ ] La primera interacción de la IA es una única pregunta abierta sobre el resultado deseado; no un cuestionario técnico.
+- [ ] El agente inspecciona por sí mismo el destino y solo solicita el dato que realmente falte para continuar.
+- [ ] No se copian los baselines o artifacts del producto fuente como evidencia del destino.
+- [ ] El executor Flow D específico del proyecto fuente se sustituye por un runner adaptado al destino.
+
+## Verificación del inventario fuente
+
+- [ ] El catálogo cubre los 83 archivos del directorio .github/scripts/ del snapshot exacto.
+- [ ] El catálogo incluye las tres composite actions y los tres workflows y distingue audit, lint y deploy.
+- [ ] Las cifras de Skills, jobs y recursos se derivan de manifiestos/árbol actuales, no se fijan como constantes.

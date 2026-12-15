@@ -6,11 +6,11 @@
 
 Esta infraestructura separa tres responsabilidades:
 
-1. GitHub Actions instala las Skills oficiales fijadas por SHA, instala Chromium, compila y ejecuta validadores deterministas y pruebas de navegador.
-2. GPT-6 recupera el artefacto de evidencia desde GitHub, interpreta las instrucciones originales de las Skills, inspecciona el código del SHA auditado y emite su dictamen.
-3. La publicación está implementada como un flujo manual de dos fases en `deploy.yml`: `preflight` comprueba la auditoría completa de `main`, el paquete de revisión y el candidato exactos, además de Pages y el Environment; después `publish` espera la revisión humana del Environment `github-pages`, vuelve a verificar el mismo candidato y lo publica sin reconstruir. No se ejecuta automáticamente en `push` y no se ha realizado un despliegue en esta tanda.
+1. GitHub Actions instala y verifica las Skills originales fijadas por SHA, prepara runtimes y navegadores, ejecuta pruebas/probes deterministas, compila y publica artifacts con procedencia.
+2. El agente de IA recupera el paquete de revisión, lee las Skills seleccionadas, inspecciona código/capturas/findings del SHA evaluado y emite una valoración semántica. La CI no invoca a ChatGPT ni lee esta conversación.
+3. La publicación del sitio P.P.S. está separada en `deploy.yml`: un preflight read-only valida auditoría full, candidato exacto, Pages y Environment; solo después el job publish revalida el mismo artifact y espera el control humano del Environment `github-pages`. No es parte del pipeline de auditoría y nunca se debe exportar por defecto a otro proyecto.
 
-El runner no invoca a ChatGPT ni tiene acceso a esta conversación. No se utiliza Codex, Claude Code, otro agente ni una API de modelo externa.
+El sistema no depende de que GitHub Actions invoque un modelo. La acción de interpretar Skill instructions y resolver hallazgos pertenece al agente de IA que recibe el paquete de revisión; los gates humanos siguen siendo independientes.
 
 ## Workflow de auditoría
 
@@ -20,18 +20,30 @@ La arquitectura vigente es modular y sustituye el diseño anterior de un único 
 
 ```mermaid
 flowchart TD
-  SC[security-contracts] --> CV[candidate-validation]
-  SI[skills-integrity] --> SP[skills-probes]
-  AB[app-build] --> AQ[app-quality]
-  AB --> SP[skills-probes]
+  AS[audit-scope] --> SS[security-static]
+  AS --> DB[database-contracts]
+  AS --> SI[skills-integrity]
+  AS --> AB[app-build - supporting producer]
+  AS --> AQ[app-quality]
+  AS --> SP[skills-probes]
+  AS --> KG[kge-core]
+  AS --> GE[graph-explorer]
+  AB --> AQ
+  SI --> SP
+  AB --> SP
+  SS --> CV[candidate-validation]
+  DB --> CV
   SI --> CV
   AB --> CV
   AQ --> CV
   SP --> CV
-  KG[kge-core] --> CV
-  GE[graph-explorer] --> CV
-  SC --> FR[finalize-review]
+  KG --> CV
+  GE --> CV
+  AS --> FR[finalize-review]
+  SS --> FR
+  DB --> FR
   SI --> FR
+  AB --> FR
   AQ --> FR
   SP --> FR
   KG --> FR
@@ -39,25 +51,27 @@ flowchart TD
   CV --> FR
 ```
 
-- `security-contracts`: ejecuta contratos de seguridad/procedencia, validadores estáticos y pruebas SQL contra un servicio PostgreSQL efímero: aplica las migraciones de voto, ejecuta los contratos SQL y comprueba el comportamiento del trigger y del RPC. No conecta ni escribe en el Supabase remoto.
-- `skills-integrity`: instala las diez Skills desde identidades y SHA fijados en `RUNNER_TEMP/pps-skills`, valida el contenido original e inventarios, y publica `pps-skills-bundle-<run_number>-attempt-<attempt>`.
-- `app-build`: prepara Node.js 22, ejecuta `npm run test:unit` y `npm run build`, y publica una sola vez el `dist` inmutable con procedencia exacta como `pps-app-dist-<run_number>-attempt-<attempt>`. No instala Chromium.
-- `app-quality`: restaura Chromium, descarga y verifica el artefacto de `app-build` y ejecuta `npm run test:e2e` contra ese `dist`; publica sus resultados E2E y la cobertura visual, no una segunda copia del build.
-- `skills-probes`: depende de `skills-integrity` y `app-build`, no de `app-quality`. Descarga el mismo artefacto `app-build` que App Quality, lo verifica por ID/digest/procedencia, conserva Python Playwright 1.65.2 y ejecuta sus probes en paralelo con E2E.
-- `kge-core`: ejecuta la suite completa `npm run kge:test`, crea el snapshot con SHA/run/attempt y publica `pps-knowledge-graph-<run_id>-<attempt>`.
-- `graph-explorer`: independiente de `kge-core`; valida sintaxis E2E, prueba servidor local y Execution Engine, construye Graph Explorer y ejecuta su Playwright dedicado. Conserva capturas, trazas e informes.
-- `candidate-validation`: solo corre cuando los seis jobs obligatorios han terminado con éxito, en `main`, y para una ejecución completa `full` de tipo `push` o `workflow_dispatch`. Descarga el `dist` de `app-build`; no reconstruye la aplicación. El manifiesto schema 2 liga el productor candidato y `source_app_build` al productor seleccionado de `app-build`: repositorio, SHA, run ID, job ID/nombre, `run_attempt`, ID/nombre/digest del artefacto `app-dist`. El índice vuelve a comparar esos campos con el artefacto de rol verificado; el intento de App Quality puede diferir del de Candidate Validation, pero no puede sustituirse independientemente. Después sube el ZIP y vuelve a descargarlo para verificarlo.
-- `finalize-review`: declara dependencia de todas las unidades y usa `if: always()`. Consolida evidencia incluso si un job falla, se cancela, queda omitido o no tiene artefacto; no transforma un resultado ausente en éxito. Como el finalizador no puede consultar su propio estado terminal antes de terminar, su fila dentro del paquete refleja el estado observado durante la recolección; la conclusión terminal del propio job se confirma en la página/API del workflow run. Los demás jobs se registran con su resultado terminal observado.
+- `audit-scope`: identifica suite y archivos cambiados; ejecuta el selector conservador y el resolvedor del catálogo de recursos antes de iniciar dominios.
+- `security-static`: ejecuta pruebas de seguridad estática, integridad, selector, contracts de procedencia y verificación de artifacts/candidato. No requiere un servicio PostgreSQL.
+- `database-contracts`: levanta PostgreSQL 16 efímero, aplica fixtures/migraciones seleccionadas y ejecuta contratos SQL. No escribe en Supabase remoto.
+- `skills-integrity`: instala las Skills declaradas por el manifiesto en `RUNNER_TEMP/pps-skills`, prueba el router/probes estáticos, verifica originales/inventarios y publica el bundle ligado al SHA/run/attempt.
+- `app-build`: job productor de apoyo; prepara Node, ejecuta tests unitarios/build y publica un `dist` inmutable con procedencia exacta. No es un octavo dominio de aceptación.
+- `app-quality`: descarga/verifica el dist de app-build, restaura Chromium, ejecuta E2E y recoge evidencia de escenarios visuales registrados.
+- `skills-probes`: consume el bundle verificado y el mismo dist de app-build; ejecuta probes de Skills, compatibilidad, CLS y Flow D contra el preview de P.P.S.
+- `kge-core`: ejecuta tests KGE, construye snapshot actual y snapshot previo para diff/impacto, y publica paquete de grafo con SHA/run/attempt.
+- `graph-explorer`: valida servidor local, Execution Engine, build del viewer y pruebas Playwright dedicadas.
+- `candidate-validation`: requiere suite `full`, `main`, evento permitido y éxito de los siete dominios requeridos más el productor app-build. Descarga el dist exacto, valida manifiesto/procedencia/archivo y vuelve a verificar el ZIP. Su conclusión no sustituye la revisión humana ni demuestra por sí sola que el candidato haya sido aprobado para publicación.
+- `finalize-review`: corre con `if: always()`; recoge jobs y artifacts de todos los attempts del mismo run, distingue ejecución real de carried-forward y construye el review packet. No transforma job ausente, omitido, cancelado ni artifact inválido en éxito.
 
 ### Selector de suites
 
-`workflow_dispatch` ofrece `full`, `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer`.
+`workflow_dispatch` ofrece `full`, `security-contracts` (alias diagnóstico), `security-static`, `database-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer`.
 
-- `full` ejecuta las seis unidades obligatorias y habilita `candidate-validation` solo si todas pasan.
+- `full` requiere siete dominios lógicos: `security-static`, `database-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer`. `app-build` es productor obligatorio de apoyo; `audit-scope` y `finalize-review` son coordinación/evidencia. Solo si los dominios y prerequisitos pasan, y la ejecución cumple suite `full` en `main` y evento permitido, se habilita `candidate-validation`.
 - `skills-probes` incluye automáticamente sus unidades lógicas necesarias `skills-integrity` y `app-quality`; ambas consumen el artefacto preparado por el job de soporte `app-build`.
-- Las demás suites ejecutan la unidad seleccionada. No se ejecutan unidades no requeridas y el finalizador las registra como omitidas/no disponibles.
+- Las demás suites ejecutan las unidades seleccionadas y sus dependencias. El alias lógico `security-contracts` expande a `security-static` + `database-contracts`; no existe un job físico con ese nombre. No se ejecutan unidades no requeridas y el finalizador las registra como omitidas/no disponibles.
 - Toda suite parcial es diagnóstica. No puede crear candidato, producir una aprobación ni satisfacer el Deploy gate.
-- `push` sobre `main` ejecuta `full`. Los `push` en ramas de trabajo y los `pull_request` a `main` calculan el alcance por impacto; según los archivos modificados pueden activar desde una unidad hasta las seis. Esas ejecuciones son diagnósticas y no producen candidatos. `workflow_dispatch` permite elegir `full` o una unidad; `candidate-validation` solo puede ejecutarse en `main` con `full` y un evento permitido.
+- `push` sobre `main` ejecuta `full`. Los `push` en ramas de trabajo y los `pull_request` a `main` calculan el alcance por impacto; según los archivos modificados pueden activar desde una unidad hasta los siete dominios requeridos. Esas ejecuciones son diagnósticas y no producen candidatos. `workflow_dispatch` permite elegir `full` o una unidad; `candidate-validation` solo puede ejecutarse en `main` con `full` y un evento permitido.
 - Una falla en KGE, Graph Explorer o una unidad independiente no detiene las pruebas de las demás. Sí bloquea el candidato final.
 
 ### Contrato de evidencias y reejecución selectiva
@@ -68,7 +82,7 @@ Los artefactos de rol conservan sus nombres específicos: Skills, `dist` probado
 
 GitHub puede repetir en la respuesta de un intento filas de jobs no seleccionados que conservan `started_at` y `completed_at` del intento anterior, incluso si cambia el ID observado. El recolector consulta `run_started_at` de cada intento y marca como ejecución efectiva solo una fila cuyo inicio o finalización cae dentro de ese intento. Si ambos tiempos preceden al inicio, la fila se registra como `carried-forward` y no sustituye al productor real. Si faltan tiempos para clasificarla, se falla cerrado. El índice registra `attempt_metadata`, `carried_forward_jobs` y el historial de ejecuciones efectivas. Los artefactos conservados se verifican contra el job ID y `run_attempt` originales de su procedencia, no contra el ID de una fila copiada. Todos los artefactos deben compartir repositorio, SHA y run ID; los intentos productores pueden diferir. Si un job se ejecuta de nuevo y falla, ese fallo más reciente reemplaza el éxito anterior. Un job realmente omitido, cancelado, ausente o sin artefacto no se interpreta como aprobado. No se combinan evidencias de runs diferentes.
 
-El finalizador produce `audit-evidence-index.json`, `collection-summary.json`, el expediente `GPT6-REVIEW-PACKET.md` y `gpt6-review-manifest.json`. El índice schema 2 registra jobs, pasos, conclusiones, intentos, artefactos y digests, productores de artefactos de rol, candidato y elegibilidad. El gate exige ese índice, los seis jobs y los artefactos requeridos, el paquete GPT-6 del último intento del finalizador y el candidato exacto. Un paquete histórico o artefacto de nombre similar no basta.
+El finalizador produce `audit-evidence-index.json`, `collection-summary.json`, el expediente `GPT6-REVIEW-PACKET.md` y `gpt6-review-manifest.json`. El índice schema 2 registra jobs, pasos, conclusiones, intentos, artefactos y digests, productores de artefactos de rol, candidato y elegibilidad. El gate exige ese índice, los siete dominios requeridos y los artefactos requeridos, el paquete GPT-6 del último intento del finalizador y el candidato exacto. Un paquete histórico o artefacto de nombre similar no basta.
 
 ### Reproducibilidad y límites
 
@@ -76,14 +90,16 @@ Se conservan Node.js 22, Python 3.12, Playwright 1.65.2, las acciones fijadas po
 
 ## Skills y forma de uso
 
-El inventario de origen es `.github/skills/manifest.json`. Los commits no se resuelven dinámicamente en tiempo de ejecución: cada repositorio está fijado por SHA.
+El inventario de origen es `.github/skills/manifest.json` y contiene 28 entradas en la revisión más reciente inspeccionada. El número no se debe fijar en código: deriva de la versión del manifiesto. Los commits upstream no se resuelven dinámicamente: cada fuente está fijada por SHA.
 
 Los nombres `taste` y `react-best-practices` solicitados originalmente son etiquetas descriptivas; los nombres oficiales que declara el frontmatter son `design-taste-frontend` y `vercel-react-best-practices`. No se reescriben los `SKILL.md`.
 
 Las Skills que contienen únicamente instrucciones se entregan a GPT-6 para lectura y revisión; no se afirman como ejecutadas por el runner. Las herramientas ejecutables que sí se invocan quedan registradas individualmente en `skill-probes.json`, con comando, tiempos, exit code, stdout, stderr y estado.
 
 
-## Compatibilidad observada en el proyecto P.P.S.
+## Compatibilidad observada en el proyecto P.P.S. — registro histórico (runs #83/#86)
+
+Los resultados y conteos que siguen describen ejecuciones históricas; no son el estado operativo actual ni deben trasladarse como evidencia al proyecto destino.
 
 Las ejecuciones #83 y #86 completaron la cadena de auditoría. La #83 verificó el descargador seguro y el candidato con manifiesto; la #86 repitió la auditoría después de estabilizar el adaptador de layout. En #86: SHA `28c32f3cddf6d8f4c17bbe40a7c740b244b62926`, run ID `48976192939`, 10/10 Skills, build, Chromium, 6/6 Playwright, fixture Python, 25 pruebas del gate, 9 del manifiesto y 9 del archivo candidato. El ZIP candidato #86 se descargó por separado y se verificó: digest `sha256:103d0922299d8d3df05968b77b7e48cd39ac7c506aab941a77fe8fbc605a507d`, manifiesto `9a7e3cd70d8f1b1e0460ecac0827004279e9c6a6163e8ddb02f2314afa817012`, cinco archivos, incluido `.nojekyll`, todos con hash y tamaño coincidentes.
 
@@ -296,8 +312,8 @@ Esta sección describe el código actual. Los runs históricos #94, #105 y #106 
 
 El workflow vigente contiene ocho jobs independientes, no existe un job monolítico `audit`:
 
-- Las seis unidades obligatorias `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer` conservan sus suites completas. Las cuatro primeras necesidades independientes se ejecutan en paralelo; `skills-probes` depende de Skills y del build probado.
-- `candidate-validation` solo se habilita en una auditoría `full` elegible de `main`, después del éxito de las seis unidades. Consume el `dist` verificado de `app-quality`, no reconstruye la app, y vuelve a descargar y verificar el ZIP final.
+- Los siete dominios requeridos `security-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core` y `graph-explorer` conservan sus suites completas. Las cuatro primeras necesidades independientes se ejecutan en paralelo; `skills-probes` depende de Skills y del build probado.
+- `candidate-validation` solo se habilita en una auditoría `full` elegible de `main`, después del éxito de los siete dominios requeridos. Consume el `dist` verificado de `app-quality`, no reconstruye la app, y vuelve a descargar y verificar el ZIP final.
 - `finalize-review` depende de todas las unidades y ejecuta `if: always()`. Recoge resultados y artefactos de cada intento, incluso con fallos, cancelaciones u omisiones, y genera el índice de evidencia, el resumen y el paquete GPT-6.
 - La elegibilidad requiere tanto una auditoría completa con todas las evidencias verificadas como una simulación completa del gate aprobada. `complete_audit` no significa por sí solo `candidate_eligible`.
 

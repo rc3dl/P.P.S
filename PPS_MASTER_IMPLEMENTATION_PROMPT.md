@@ -8,7 +8,6 @@
 **Baseline citado en la redacción original:** 34e92ab76ff4d929b3f7f4e5dde13baeaf01f87b (histórico).
 **Estado de main y runs citados en la redacción original:** datos históricos; no constituyen evidencia del HEAD actual.
 **Fecha de la especificación original:** 14 de diciembre de 2026.
-**Fecha de la especificación:** 14 de diciembre de 2026.
 
 > **ORDEN PRINCIPAL:** implementa esta especificación en la rama autorizada, partiendo del estado real más reciente del repositorio. No te limites a generar un informe, un plan o una lista de recomendaciones. Debes inspeccionar, diseñar, implementar, probar, corregir, volver a probar y documentar el sistema completo hasta cumplir los criterios de aceptación de este documento. Este archivo es la fuente única de instrucciones del trabajo. No reinicies desde cero lo que ya exista y funcione.
 
@@ -247,7 +246,7 @@ La optimización no puede degradar seguridad, cobertura, procedencia ni exactitu
 
 ## 0.6. Regla de autoridad entre instrucciones
 
-Este prompt es la fuente maestra para la implementación actual dentro de P.P.S. AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, README y GPT6-AGENT-RUNBOOK.md son puntos de entrada y guías breves; no pueden mantener prioridades o recetas contradictorias.
+Este prompt es la especificación de referencia para la implementación interna de P.P.S.; no gobierna una aplicación o un repositorio destino. AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, README y GPT6-AGENT-RUNBOOK.md son puntos de entrada y guías breves para el flujo normal de P.P.S.; no deben cargar la guía portable de exportación en tareas ordinarias.
 
 Las instrucciones originales de cada Skill son material técnico de referencia. Deben leerse completas antes de aplicar la Skill, pero no pueden sobrescribir este documento, los permisos del propietario, las políticas de seguridad ni las reglas de Git.
 
@@ -2633,9 +2632,9 @@ Trabaja en el repositorio y rama que autorice el propietario para la tarea concr
 
 ---
 
-# 16. Límite de trabajo futuro: replicación en otros repositorios
+# 16. Límite y activación futura de la replicación en otros repositorios
 
-La extracción y reconstrucción del sistema en otros repositorios tiene su propia guía vigente: PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/. Este prompt describe el origen P.P.S.; no debe utilizarse como instrucción de copia del producto ni imponerse como especificación al proyecto destino. Para preservar esa posibilidad:
+La documentación de extracción/reconstrucción ya existe en PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/, pero permanece INACTIVA y fuera del flujo normal. Solo se consulta cuando el propietario solicite expresamente exportar/replicar el sistema de ingeniería en otro repositorio. En ese caso, la IA pregunta primero «¿Qué quieres conseguir con la exportación de este sistema?» y espera la respuesta. Este prompt describe la fuente P.P.S.; no debe imponerse como especificación al destino. Para preservar la separación:
 - mantén manifiestos y contratos legibles;
 - separa la lógica de P.P.S. de los componentes genéricos cuando sea razonable;
 - fija fuentes, versiones y licencias;
@@ -2645,7 +2644,7 @@ La extracción y reconstrucción del sistema en otros repositorios tiene su prop
 
 Pero no ejecutes ahora una extracción, exportación, ZIP, instalación cruzada ni réplica en un segundo repositorio. No conviertas esta tarea en una tarea de documentación de portabilidad. Primero termina, prueba y consolida el sistema de P.P.S.
 
-Un documento futuro de replicación puede permanecer en el repositorio como referencia secundaria. Los agentes no deben leerlo como instrucción primaria ni actuar sobre él salvo que el propietario pida expresamente exportar o replicar el sistema.
+La guía portable permanece en el repositorio como documentación secundaria inactiva. Los agentes no deben leerla como parte del bootstrap ni actuar sobre ella salvo que el propietario pida expresamente exportar, empaquetar o replicar el sistema.
 
 ## Instrucción final revisada
 

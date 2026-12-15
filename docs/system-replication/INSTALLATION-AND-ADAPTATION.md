@@ -1,15 +1,16 @@
 # Instalación y adaptación en un repositorio destino
 
-Este procedimiento se ejecuta solo cuando el propietario autorice expresamente la réplica y señale el repositorio destino.
+Este procedimiento solo comienza después de que el propietario active expresamente la exportación. Antes de iniciar el preflight, sigue [OWNER-ACTIVATION.md](OWNER-ACTIVATION.md) y pregunta una sola vez: **«¿Qué quieres conseguir con la exportación de este sistema?»**. Espera la respuesta y no la sustituyas por un cuestionario técnico.
 
 ## Fase 0 — Preflight sin escritura
 
-1. Confirma URL/nombre del destino, permisos, rama de trabajo autorizada, HEAD y working tree.
-2. Lee sus instrucciones actuales: README, AGENTS, package/build/test manifests, workflows, documentación, configuración de agentes y tests.
-3. Determina lenguaje, framework, gestor de dependencias, CI, proveedor de hosting, base de datos, runtime, herramientas disponibles y comandos reales.
-4. Detecta equivalentes existentes. No agregues un segundo router, test runner, linter, pipeline o registro visual si uno existente ya cumple la función.
-5. Crea un mapa fuente → equivalente destino, con clases portable/adaptable/específico/sensible/histórico y evidencia de cada decisión.
-6. Define qué no se instalará y por qué.
+1. Confirma el destino si no aparece ya en la petición/contexto; pregunta únicamente por el dato que falte y sea indispensable.
+2. Comprueba URL/nombre del destino, permisos, rama de trabajo autorizada, HEAD y working tree.
+3. Lee sus instrucciones actuales: README, AGENTS, package/build/test manifests, workflows, documentación, configuración de agentes y tests.
+4. Determina lenguaje, framework, gestor de dependencias, CI, proveedor de hosting, base de datos, runtime, herramientas disponibles y comandos reales.
+5. Detecta equivalentes existentes. No agregues un segundo router, test runner, linter, pipeline o registro visual si uno existente ya cumple la función.
+6. Crea un mapa fuente → equivalente destino, con clases portable/adaptable/específico/sensible/histórico y evidencia de cada decisión.
+7. Define qué no se instalará y por qué.
 
 ## Fase 1 — Preparar el bootstrap del destino
 
@@ -60,21 +61,15 @@ No agregues el adapter pps ni sus identificadores pps:* como comportamiento por 
 
 ## Fase 5 — Pruebas y calidad propias del producto
 
-Descubre superficies reales del destino:
-- páginas, rutas o comandos;
-- roles y estados de autenticación, cuando existan;
-- formularios, diálogos, tablas, procesos y errores;
-- escenarios vacío, mínimo, grande, límites y fallos;
-- viewports y entornos relevantes;
-- requisitos de accesibilidad, rendimiento y movimiento.
+Descubre superficies reales del destino: páginas/rutas/comandos, roles/estados, formularios/procesos, límites, errores, viewports, accesibilidad y rendimiento.
 
-Construye fixtures sintéticos y contratos propios. Si el producto no es una aplicación visual, no instales una auditoría de UI ficticia: adapta el concepto a la calidad que sí corresponda (API, CLI, servicio, datos, seguridad, batch o librería).
+Construye fixtures sintéticos y contratos propios. Si el producto no es una aplicación visual, no instales una auditoría UI ficticia: adapta la calidad a API, CLI, servicio, datos, seguridad, batch o librería.
 
 ## Fase 6 — CI y recursos
 
 Reconstruye el workflow según el proveedor real. Para GitHub Actions, adapta composite actions, permisos mínimos, cache, servicios, concurrency, path filters, artifacts y triggers. Para otro CI, traduce el modelo, no el YAML.
 
-Define unidades lógicas separadas de jobs físicos; declara dependencias entre jobs y recursos; evita preparar dos veces el mismo recurso si se puede compartir de manera segura; mide antes de fusionar o dividir jobs.
+Define unidades lógicas separadas de jobs físicos; declara dependencias entre jobs y recursos; evita preparación duplicada si puede compartirse sin comprometer aislamiento; mide antes de fusionar o dividir jobs.
 
 Mantén auditorías parciales como diagnóstico. La validación completa debe requerir todos los dominios obligatorios. Un job omitido nunca es un aprobado. El deploy debe estar separado y sujeto a sus propios gates.
 
@@ -82,26 +77,17 @@ Mantén auditorías parciales como diagnóstico. La validación completa debe re
 
 Todo artifact relevante debe asociarse con repositorio, SHA/commit, run, attempt, job productor, artifact ID/nombre, digest, rol y fecha. Rechaza artifacts de otro commit o productor cuando el contrato exige identidad exacta.
 
-Construye un reporte de aplicación de Skills que separe instalado, leído, aplicado y ejecutado. Crea memoria de baseline solo a partir de evidencia limpia, completa, persistida y con fingerprint válido.
+Construye un reporte de aplicación de Skills que separe instalado, leído, aplicado y ejecutado. Crea memoria de baseline solo desde evidencia limpia, completa, persistida y con fingerprint válido.
 
 No migres baselines de P.P.S. como si fueran estado inicial del destino.
 
 ## Fase 8 — Documentar y entregar
 
-Actualiza:
-- mapa de arquitectura del destino;
-- catálogo de archivos;
-- matriz de capacidades y brechas;
-- diagrama de dependencias real;
-- comandos de validación;
-- limitaciones y decisiones no aplicables;
-- guía para el siguiente agente.
-
-Registra SHA inicial/final, archivos, pruebas, jobs omitidos, artifacts verificados y gate humano si aplica.
+Actualiza arquitectura, catálogo de archivos, matriz de capacidades/brechas, dependencias reales, comandos de validación, límites y guía para el siguiente agente. Registra SHA inicial/final, archivos, pruebas, jobs omitidos, artifacts verificados y gate humano si aplica.
 
 ## Orden de instalación recomendado
 
-Instala primero el gobierno y bootstrap; luego Skills y routing; después herramientas y validadores; luego tests y CI; finalmente memoria, KGE y documentación. No habilites el despliegue como parte automática de la réplica.
+Instala primero gobierno y bootstrap; luego Skills y routing; después herramientas y validadores; luego tests y CI; finalmente memoria, KGE y documentación. No habilites el despliegue como parte automática de la réplica.
 
 ## No hacer
 
@@ -109,6 +95,7 @@ Instala primero el gobierno y bootstrap; luego Skills y routing; después herram
 - No copiar el package-lock de la aplicación.
 - No llevar secretos o datos reales.
 - No instalar todas las Skills sin seleccionar y verificar.
-- No copiar workflows sin entender sus triggers, permisos, servicios, rutas y efectos.
-- No asumir que un destino React necesita exactamente la misma auditoría visual ni que un destino no visual necesita Playwright.
+- No copiar workflows sin entender triggers, permisos, servicios, rutas y efectos.
+- No asumir que un destino React necesita exactamente la misma auditoría visual ni que uno no visual necesita Playwright.
+- No copiar el Flow D executor, ya que es P.P.S.-específico.
 - No declarar paridad por número de archivos o líneas copiadas.

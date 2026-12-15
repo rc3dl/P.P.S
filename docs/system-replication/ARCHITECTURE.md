@@ -1,5 +1,7 @@
 # Arquitectura del sistema portable
 
+**Estado: inactivo.** Este documento no es parte del bootstrap ni del flujo de trabajo habitual de P.P.S. Solo se consulta tras petición expresa de exportación del propietario y después de realizar la pregunta inicial definida en OWNER-ACTIVATION.md.
+
 ## Vista por capas
 
 ### 1. Propietario y alcance

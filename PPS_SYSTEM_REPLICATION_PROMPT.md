@@ -7,6 +7,8 @@
 
 ---
 
+> **Estado de esta capacidad: INACTIVA.** Esta guía no forma parte del flujo diario de P.P.S., no debe leerse en tareas ordinarias ni añadirse a planes de Skills o workflows habituales. Solo se consulta ante una petición expresa del propietario para exportar, empaquetar, transferir, instalar o reproducir el sistema de ingeniería en otro repositorio. En ese momento, sigue docs/system-replication/OWNER-ACTIVATION.md y formula primero una sola pregunta abierta: «¿Qué quieres conseguir con la exportación de este sistema?». Espera la respuesta antes de iniciar la extracción.
+
 > **Autoridad y vigencia:** esta es la guía canónica para extraer e instalar el sistema portable. Lee primero docs/system-replication/README.md y sus documentos enlazados. Las listas de Skills, jobs, ramas, comandos y herramientas que aparecen en el cuerpo pueden describir revisiones anteriores; siempre contrástalas con el manifiesto, router, workflows, catálogo y árbol reales del SHA fuente. El snapshot documentado contiene 28 entradas de Skills, cuatro recetas de composición A–D y 11 jobs físicos en skills-audit.yml. No codifiques esas cantidades en un destino nuevo. Los cuatro flujos A–D no son GitHub Actions. La guía portable solo se ejecuta tras petición expresa del propietario.
 
 # 0. MISIÓN
@@ -1497,21 +1499,22 @@ Declara qué no pudo probarse por falta de herramientas, permisos, credenciales,
 
 # 13. INSTRUCCIÓN PARA UNA IA QUE RECIBE EL ZIP O LA EXPORTACIÓN
 
-Cuando el propietario extraiga el repositorio P.P.S. y te entregue el ZIP o sus archivos:
+Cuando el propietario haya activado explícitamente la exportación y extraiga el repositorio P.P.S. o te entregue el ZIP/archivos:
 
-1. No comiences a modificar el proyecto de destino a ciegas.
-2. Localiza primero este prompt y `PPS_MASTER_IMPLEMENTATION_PROMPT.md`, si están incluidos.
-3. Inspecciona la estructura completa de la extracción.
-4. Busca explícitamente archivos ocultos y carpetas `.github`.
-5. Construye el inventario y detecta archivos ausentes.
-6. Lee los documentos fuente y contrasta sus afirmaciones con scripts, manifests, workflows y pruebas reales.
-7. Construye el paquete canónico de transferencia.
-8. Analiza el repositorio de destino sin asumir que es igual a P.P.S.
-9. Presenta un mapa de equivalencias dentro del propio reporte de trabajo.
-10. Implementa el núcleo portable y los adaptadores pertinentes.
-11. Comprueba que un agente nuevo puede entrar y seguir las instrucciones.
-12. Ejecuta las pruebas, corrige y repite.
-13. Entrega la matriz de paridad y las limitaciones.
+1. Verifica que ya respondió a la pregunta inicial «¿Qué quieres conseguir con la exportación de este sistema?». Si no, formula esa única pregunta y espera. No confundas esta guía con el bootstrap normal.
+2. No comiences a modificar el proyecto de destino a ciegas.
+3. Localiza este prompt y el índice docs/system-replication/README.md.
+4. Inspecciona la estructura completa de la extracción.
+5. Busca explícitamente archivos ocultos y carpetas `.github`.
+6. Construye el inventario y detecta archivos ausentes.
+7. Lee los documentos fuente y contrasta sus afirmaciones con scripts, manifests, workflows y pruebas reales.
+8. Construye el paquete canónico de transferencia.
+9. Analiza el repositorio de destino sin asumir que es igual a P.P.S.
+10. Presenta un mapa de equivalencias dentro del propio reporte de trabajo.
+11. Implementa el núcleo portable y los adaptadores pertinentes dentro del alcance autorizado.
+12. Comprueba que un agente nuevo puede entrar y seguir las instrucciones.
+13. Ejecuta las pruebas, corrige y repite.
+14. Entrega la matriz de paridad y las limitaciones.
 
 Si solo recibes el ZIP y no hay repositorio destino, completa la extracción, el blueprint, los contratos y las instrucciones de reconstrucción. No inventes un destino ni afirmes que ya existe una implementación.
 
@@ -1531,7 +1534,7 @@ Usa el siguiente texto como instrucción inicial cuando se entregue el repositor
 >
 > No te detengas en un análisis o una lista de recomendaciones cuando tengas acceso y autorización para implementar. Construye por fases, prueba cada subsistema, corrige los fallos y vuelve a validar. No declares paridad por haber copiado archivos. Demuestra la equivalencia funcional con pruebas y artefactos.
 >
-> Conserva la rama principal, evita pull requests, no hagas merge y no despliegues. No copies secretos ni datos personales. Registra el SHA, los cambios, las pruebas, los jobs omitidos y las limitaciones.
+> Sigue la rama y el alcance autorizados por el propietario del repositorio destino; no impongas una rama fija de P.P.S. No hagas merge, pull request ni despliegue salvo autorización específica. No copies secretos ni datos personales. Registra SHA, cambios, pruebas, jobs omitidos y limitaciones.
 >
 > Al finalizar, un agente nuevo debe poder entrar al repositorio destino, leer su punto de entrada, comprender el sistema y continuar el trabajo sin depender de esta conversación ni del repositorio fuente original.
 
@@ -1593,11 +1596,11 @@ Este documento y `PPS_MASTER_IMPLEMENTATION_PROMPT.md` tienen propósitos distin
 
 | Documento | Pregunta que responde | Uso principal |
 |---|---|---|
-| `PPS_MASTER_IMPLEMENTATION_PROMPT.md` | ¿Cómo debe otra IA completar y mejorar el sistema dentro de P.P.S.? | Evolución del repositorio fuente |
-| `PPS_SYSTEM_REPLICATION_PROMPT.md` | ¿Cómo extraer el sistema de P.P.S. y reconstruirlo en otro repositorio? | Exportación, transferencia y réplica |
+| `PPS_MASTER_IMPLEMENTATION_PROMPT.md` | ¿Cómo se construyó y mantiene el sistema dentro del origen P.P.S.? | Fuente técnica específica de P.P.S.; no es una plantilla para otro producto |
+| `PPS_SYSTEM_REPLICATION_PROMPT.md` | ¿Cómo extraer capacidades de ingeniería y adaptarlas en otro repositorio? | Solo exportación/transferencia futura, tras activación expresa del propietario |
 
-Para mejorar P.P.S., utiliza el documento maestro de implementación.
+Para el trabajo normal de P.P.S., utiliza AGENTS.md, el prompt interno de implementación y el runbook. Esta guía portable permanece fuera de ese flujo.
 
-Para extraer y replicar su sistema en otro proyecto, utiliza este documento y consulta el maestro como evidencia y especificación complementaria.
+Solo cuando el propietario solicite expresamente la exportación, utiliza este documento y los archivos de docs/system-replication/. PPS_MASTER_IMPLEMENTATION_PROMPT.md aporta contexto de origen y no se convierte en instrucciones maestras del destino.
 
-Si ambos documentos parecen contradecirse, conserva la diferencia de alcance: uno gobierna la evolución de la fuente y el otro gobierna la portabilidad y adaptación del sistema. Nunca uses la replicación como excusa para alterar el producto de origen.
+Si ambos parecen contradecirse, conserva la diferencia de alcance y usa el estado real de la fuente y los permisos del propietario. Nunca uses la replicación como excusa para alterar el producto de origen.

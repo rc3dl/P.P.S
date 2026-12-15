@@ -11,7 +11,9 @@ La palabra «portable» no significa copiar todo sin cambios. Significa conserva
 | task-routing.json | Adaptable | Mantener motor y estructura; sustituir triggers, dominios, Skills y recetas no aplicables |
 | Fuentes originales de Skills | Portable bajo sus licencias | Descargar desde upstream fijado y preservar bytes; respetar licencia, atribución y términos |
 | Instalador/integridad de Skills | Núcleo portable con adaptación | Conservar safety checks; revisar runtime, rutas, red y almacenamiento del destino |
-| plan-task-skills y Flow D | Núcleo portable con adaptación | Conservar orquestación; adaptar rutas, salida y contrato de reporte |
+| plan-task-skills.mjs | Núcleo portable con adaptación | Conservar validación, triggers, dependencias y salidas; adaptar datos de runtime y fallback |
+| Recetas A–D del router | Adaptables | Reutilizar composición como referencia; cambiar Skills, secuencias y gates según objetivo/stack |
+| .github/scripts/skill-flow-d.mjs | P.P.S.-específico | No copiar como executor. Exige dist de la SPA P.P.S., mockSupabase, URL /P.P.S/, rutas src/ y tests Playwright del producto. Crear un runner equivalente del destino |
 | .github/actions composite | Adaptador CI | Reutilizar si el destino usa GitHub Actions y las interfaces coinciden |
 | skills-audit.yml | Plantilla adaptable | No copiar como pipeline definitivo; reconstruir triggers, permisos, jobs, servicios y comandos |
 | audit-workflow-lint.yml | Adaptador CI | Reutilizar o sustituir por linter equivalente según proveedor y workflows del destino |
@@ -35,12 +37,7 @@ La palabra «portable» no significa copiar todo sin cambios. Significa conserva
 
 ## Exclusiones obligatorias
 
-No exportes:
-- secretos, tokens, contraseñas, cookies, claves privadas ni valores reales de entornos;
-- datos de alumnos, usuarios, participantes, votos, invitaciones o registros privados;
-- artifacts de ejecución que contengan datos sensibles o referencias que requieran permisos no disponibles;
-- paquetes generados, builds, cachés, node_modules, perfiles locales o resultados temporales como si fueran código fuente;
-- estados de aprobación o baselines de P.P.S. como si validaran el destino.
+No exportes secretos, tokens, contraseñas, cookies, claves privadas, valores reales de entorno, datos de alumnos/usuarios/votos/invitaciones, artifacts sensibles, builds, cachés, node_modules, perfiles locales ni resultados temporales como código fuente. No presentes approvals o baselines P.P.S. como evidencia del destino.
 
 ## Categorías para decidir cualquier archivo no listado
 
