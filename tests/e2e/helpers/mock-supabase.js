@@ -63,6 +63,14 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
     audit:[],staffPermissionOverrides:{},...fixtures
   };
+  const effectiveCurrentPermissions=()=>{
+    if(role==="owner")return defaultPermissionsForRole("owner");
+    if(["admin","coowner"].includes(role)){
+      const overrides=data.staffPermissionOverrides?.[userId];
+      if(Array.isArray(overrides))return overrides;
+    }
+    return defaultPermissionsForRole(role);
+  };
   await page.route("**/storage/v1/object/**",async route=>{
     const request=route.request();
     const url=new URL(request.url());
@@ -179,7 +187,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         return;
       }
       if(name==="owner_list_staff_roles"){
-        if(role!=="owner"&&!new Set(defaultPermissionsForRole(role)).has("roles:manage")){
+        if(!new Set(effectiveCurrentPermissions()).has("roles:manage")){
           await fail("Insufficient permissions to list administrative roles.");return;
         }
         result=(data.roles||[])
@@ -231,7 +239,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         return;
       }
       if(name==="get_my_permissions"){
-        result=defaultPermissionsForRole(role);
+        result=effectiveCurrentPermissions();
         await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
         return;
       }
