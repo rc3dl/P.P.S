@@ -93,7 +93,7 @@ async function main(){
  const evidenceRoot=path.resolve(readOption("--evidence-root","artifacts/raw-evidence"));
  const token=process.env.GITHUB_TOKEN,repo=process.env.GITHUB_REPOSITORY;
  const currentRunId=Number(process.env.GITHUB_RUN_ID);
- const api=(process.env.GITHUB_API_URL||"https://api.github.com").replace(/\\/+$/,"");
+ const api=(process.env.GITHUB_API_URL||"https://api.github.com").replace(/\/+$/,"");
  assert(token&&repo&&currentRunId>0,"GitHub authentication or current run identity is missing.");
  const index=JSON.parse(fs.readFileSync(indexPath,"utf8"));
  for(const entry of index.entries||[])validateBaselineEntry(entry);
