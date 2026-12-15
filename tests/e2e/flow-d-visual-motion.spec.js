@@ -203,6 +203,7 @@ test("Flow D enforces the 180ms and 2px public-card motion budget", async ({ pag
 
   const card = page.locator(".public-hub-card").first();
   await expect(card).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
   const cardMotion = await card.evaluate((element) => {
     const style = getComputedStyle(element);
     const durations = style.transitionDuration.split(",").map((value) => {
