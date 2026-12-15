@@ -1,6 +1,6 @@
 # 003 — Remove continuous decorative loops from operational UI
 
-- **Status**: IMPLEMENTED — awaiting #341 validation
+- **Status**: IMPLEMENTED IN CODE — latest revision pending CI; independent Flow D semantic review remains required
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: MEDIUM
 - **Category**: Motion budget / performance
@@ -12,7 +12,7 @@ Access cards, repeated category artwork and inner pages used continuous decorati
 ## Target
 
 - Replace the auth-card pseudo stripe with a static 5px gold border.
-- Remove goldFlow, heroGoldBreathe, adminEntryBreathe, hub-art loops and inner-page float.
+- Remove goldFlow, heroGoldBreathe, adminEntryBreathe, hub-art loops and inner-page float, including the decorative Votaciones hero ring.
 - Remove persistent will-change from the two access cards.
 - Keep hover/press feedback with 2px maximum lift and 180ms transitions.
 - Preserve hero entrance and category-change feedback.
@@ -23,4 +23,4 @@ Do not remove functional state feedback, focus rings, modal transitions or form 
 
 ## Verification
 
-Review the diff with review-animations; inspect home, admin access and category artwork at 320/768/1440px; verify reduced motion.
+Review the diff with review-animations; inspect home, admin access and category artwork at 320/768/1440px; verify reduced motion. The Votaciones hero ring must remain static at normal motion preference and is asserted by the public-hero E2E test.

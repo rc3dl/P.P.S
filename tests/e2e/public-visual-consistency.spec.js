@@ -6,6 +6,7 @@ const VISUAL_REGISTRY=JSON.parse(readFileSync(new URL("../../.github/quality/vis
 
 test("Votaciones and Resultados share the public hero and active navigation system",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{});
+ await page.emulateMedia({reducedMotion:"no-preference"});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
 
  for(const viewport of [...VISUAL_REGISTRY.reference_viewports,...VISUAL_REGISTRY.stress_viewports]){
@@ -14,6 +15,9 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
   const votingHero=page.locator(".pps-public-page-hero.pps-voting-page-hero");
   await expect(votingHero).toBeVisible({timeout:15000});
+  const decorativeRing=votingHero.locator(".pps-public-hero-art-ring");
+  await expect(decorativeRing).toBeVisible();
+  expect(await decorativeRing.evaluate(node=>getComputedStyle(node).animationName)).toBe("none");
   const votingNav=page.getByRole("navigation",{name:"Navegación principal"});
   await expect(votingNav.getByRole("button",{name:"Votaciones"})).toHaveAttribute("aria-current","page");
   const votingStyle=await votingHero.evaluate(element=>{
