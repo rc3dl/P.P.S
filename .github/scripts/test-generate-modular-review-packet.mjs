@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {loadFlowDExecution,resolveReviewEvidenceRoot} from "./generate-modular-review-packet.mjs";
+import {loadFlowDExecution,resolveReviewEvidenceRoot,preserveCanonicalCandidateEvidence} from "./generate-modular-review-packet.mjs";
 
 test("finalizer resolves the explicitly declared raw-evidence path from repository working directory",()=>{
  const repositoryRoot=process.cwd();
@@ -82,5 +82,54 @@ test("Flow D review loader rejects a missing stage, screenshot or unbound screen
   assert.equal(loaded.status,"invalid");
   assert.ok(loaded.errors.some(error=>error.includes("twelve stages")));
   assert.ok(loaded.errors.some(error=>error.includes("screenshot")));
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test("finalizer copies canonical candidate verification files into the exact review-packet paths",()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-candidate-packet-"));
+ try{
+  const evidenceRoot=path.join(root,"raw-evidence");
+  const outputRoot=path.join(root,"final-review");
+  const source=path.join(evidenceRoot,"artifacts","skills-audit");
+  fs.mkdirSync(source,{recursive:true});
+  const expected={
+   "candidate-verification.json":JSON.stringify({status:"verified",commit_sha:"1".repeat(40)}),
+   "pages-artifact-manifest.txt":"MANIFEST_SHA256="+"a".repeat(64)+"\\n",
+  };
+  for(const [name,value] of Object.entries(expected))fs.writeFileSync(path.join(source,name),value);
+  const result=preserveCanonicalCandidateEvidence(evidenceRoot,outputRoot,true);
+  assert.equal(result.status,"copied");
+  assert.equal(result.files.length,2);
+  for(const [name,value] of Object.entries(expected)){
+   const copied=path.join(outputRoot,"evidence","artifacts","skills-audit",name);
+   assert.equal(fs.readFileSync(copied,"utf8"),value);
+   assert.ok(result.files.some(file=>file.path.endsWith(name)&&file.sha256.length===64));
+  }
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test("finalizer fails closed when an eligible candidate lacks either canonical proof file",()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-candidate-packet-"));
+ try{
+  const evidenceRoot=path.join(root,"raw-evidence");
+  const outputRoot=path.join(root,"final-review");
+  const source=path.join(evidenceRoot,"artifacts","skills-audit");
+  fs.mkdirSync(source,{recursive:true});
+  fs.writeFileSync(path.join(source,"candidate-verification.json"),"{}");
+  assert.throws(
+   ()=>preserveCanonicalCandidateEvidence(evidenceRoot,outputRoot,true),
+   /missing canonical review evidence: pages-artifact-manifest\\.txt/
+  );
+  assert.equal(fs.existsSync(path.join(outputRoot,"evidence")),false);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test("finalizer records absent candidate proofs without blocking diagnostic-only review packets",()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"pps-candidate-packet-"));
+ try{
+  const result=preserveCanonicalCandidateEvidence(path.join(root,"raw-evidence"),path.join(root,"final-review"),false);
+  assert.equal(result.status,"missing");
+  assert.deepEqual(result.missing,["candidate-verification.json","pages-artifact-manifest.txt"]);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
