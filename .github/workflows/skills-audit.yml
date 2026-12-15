@@ -1179,6 +1179,7 @@ jobs:
           EOF
           rm -rf artifacts/final-review/visual-baseline-memory/screenshots \
                  artifacts/final-review/visual-baseline-memory/comparisons
+          node --input-type=module -e 'import { refreshReviewPacketManifest } from "./.github/scripts/generate-modular-review-packet.mjs"; refreshReviewPacketManifest("artifacts/final-review");'
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
