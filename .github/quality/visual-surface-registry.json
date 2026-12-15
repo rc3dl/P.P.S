@@ -2281,14 +2281,14 @@
       ]
     },
     {
-      "id": "admin.proposal.owner-approval",
+      "id": "admin.proposal.owner-activation",
       "route_id": "admin",
       "role": "owner",
       "module": "proposals",
-      "state": "approve-and-open",
+      "state": "legacy-pending-to-open-without-review",
       "fixture_id": "existing-fixture",
       "test_file": "tests/e2e/product-workflows.spec.js",
-      "test_name": "Owner can review and open a proposal after approval",
+      "test_name": "Owner can activate a legacy pending proposal and open the voting without a review gate",
       "status": "NOT_RUN",
       "evidence_kind": "functional",
       "viewport_ids": [],
