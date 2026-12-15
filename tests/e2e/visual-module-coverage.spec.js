@@ -402,29 +402,36 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   });
 
   test("Mobile Native gates hover to fine pointers and declares touch/safe-area behavior",async({browser})=>{
-    const sourceCss=readFileSync(new URL("../../src/styles.css",import.meta.url),"utf8");
-    const parsed=postcss.parse(sourceCss);
+    const globalCss=readFileSync(new URL("../../src/styles.css",import.meta.url),"utf8");
+    const adminCss=readFileSync(new URL("../../src/admin/AdminDashboard.css",import.meta.url),"utf8");
     const unguarded=[];
-    const scan=(nodes,capability={fine:false,coarse:false})=>{
+    const hoverRuleCounts={};
+    const scan=(nodes,source,capability={fine:false,coarse:false})=>{
       for(const node of nodes){
         if(node.type==="atrule"){
           const fine=node.name==="media"&&/hover\s*:\s*hover/i.test(node.params)&&/pointer\s*:\s*fine/i.test(node.params);
           const coarse=node.name==="media"&&(/hover\s*:\s*none/i.test(node.params)||/pointer\s*:\s*coarse/i.test(node.params));
-          if(node.nodes)scan(node.nodes,{fine:capability.fine||fine,coarse:capability.coarse||coarse});
+          if(node.nodes)scan(node.nodes,source,{fine:capability.fine||fine,coarse:capability.coarse||coarse});
         }else if(node.type==="rule"&&/:hover\b/i.test(node.selector)){
-          if(!capability.fine&&!capability.coarse)unguarded.push(node.selector);
-          if(node.nodes)scan(node.nodes,capability);
+          hoverRuleCounts[source]=(hoverRuleCounts[source]||0)+1;
+          if(!capability.fine&&!capability.coarse)unguarded.push(source+": "+node.selector);
+          if(node.nodes)scan(node.nodes,source,capability);
         }
       }
     };
-    scan(parsed.nodes);
-    expect(unguarded,"all hover-only declarations must be scoped to fine pointers or an explicit touch reset").toEqual([]);
+    scan(postcss.parse(globalCss).nodes,"src/styles.css");
+    scan(postcss.parse(adminCss).nodes,"src/admin/AdminDashboard.css");
+    expect(hoverRuleCounts["src/styles.css"]).toBeGreaterThan(0);
+    expect(hoverRuleCounts["src/admin/AdminDashboard.css"]).toBeGreaterThan(20);
+    expect(unguarded,"all application hover-only declarations must be scoped to fine pointers or an explicit touch reset").toEqual([]);
+
     const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
     const viewport=html.match(/<meta\s+name=["']viewport["']\s+content=["']([^"']+)["']/i)?.[1]||"";
     expect(viewport).toContain("viewport-fit=cover");
     expect(viewport).toContain("interactive-widget=resizes-content");
-    expect(sourceCss).toContain("touch-action: manipulation");
-    expect(sourceCss).toContain("env(safe-area-inset-top");
+    expect(globalCss).toContain("touch-action: manipulation");
+    expect(globalCss).toContain("env(safe-area-inset-top");
+
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const mock=await mockSupabase(page,{});
     await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
@@ -441,11 +448,31 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     expect(touchTextControls.every(size=>size==="16px"),"touch text controls should not trigger iOS focus zoom").toBe(true);
     const studentAccessCopy=page.locator(".canyon-card-description").first();
     expect(await studentAccessCopy.evaluate(element=>element.textContent)).toContain("tu\u00A0correo.");
+
     await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
     const adminEmailInput=page.locator(".admin-gateway-auth input[type=email]").first();
     await expect(adminEmailInput).toBeVisible({timeout:10000});
     expect(await adminEmailInput.evaluate(node=>getComputedStyle(node).fontSize)).toBe("16px");
+
+    const ownerPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const ownerMock=await mockSupabase(ownerPage,{role:"owner",userId:OWNER});
+    await seedSupabaseSession(ownerPage,{userId:OWNER,email:"owner-mobile-hover@example.test"});
+    await ownerPage.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+    await expect(ownerPage.locator(".pps-admin-shell")).toBeVisible({timeout:15000});
+    const unselectedNav=ownerPage.locator(".pps-admin-nav button").filter({hasText:"Participantes"}).first();
+    const beforeHover=await unselectedNav.evaluate(node=>{
+      const style=getComputedStyle(node);
+      return {background:style.backgroundColor,color:style.color,transform:style.transform};
+    });
+    await unselectedNav.hover();
+    const afterHover=await unselectedNav.evaluate(node=>{
+      const style=getComputedStyle(node);
+      return {background:style.backgroundColor,color:style.color,transform:style.transform};
+    });
+    expect(afterHover,"admin navigation must not acquire a sticky hover appearance on touch").toEqual(beforeHover);
     expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+    expect(ownerMock.requests.every(request=>request.intercepted)).toBe(true);
+    await ownerPage.close();
     await page.close();
   });
 
