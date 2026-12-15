@@ -1,11 +1,9 @@
-# P.P.S — Instrucciones de GitHub Copilot
+# P.P.S — Instrucciones para GitHub Copilot
 
-Antes de analizar o cambiar cualquier archivo, lee [AGENTS.md](../AGENTS.md) y el documento maestro [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../PPS_MASTER_IMPLEMENTATION_PROMPT.md) completos.
+1. Lee [AGENTS.md](../AGENTS.md).
+2. Clasifica el encargo: aplicación P.P.S., sistema interno de ingeniería, extracción/réplica portable o documentación. No mezcles el producto web con el sistema que permite desarrollarlo mediante IA.
+3. Para la ingeniería específica de P.P.S., consulta [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../PPS_MASTER_IMPLEMENTATION_PROMPT.md) como referencia técnica de origen y contrasta sus datos históricos con el estado real.
+4. Para exportar, instalar o reconstruir el sistema en otro proyecto, sigue [PPS_SYSTEM_REPLICATION_PROMPT.md](../PPS_SYSTEM_REPLICATION_PROMPT.md) y el índice [docs/system-replication/README.md](../docs/system-replication/README.md).
+5. Usa [.github/skills/GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md) para routing, lectura/aplicación de Skills y procedencia de evidencia.
 
-El prompt maestro gobierna el trabajo actual dentro de P.P.S.: ampliación e integridad de Skills, cuatro workflows, router, auditoría visual integral, memoria de diseño/verificación, pruebas, GitHub Actions, recursos, procedencia y Knowledge Graph.
-
-Sigue también [GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md). Verifica rama, HEAD y working tree; conserva pruebas y evidencias válidas; no confundas jobs omitidos con aprobados.
-
-PPS_SYSTEM_REPLICATION_PROMPT.md es únicamente una referencia futura. No extraigas, empaquetes ni repliques el sistema en otro repositorio durante la tarea actual.
-
-No modifiques main, no hagas merge, no crees PR, no despliegues ni escribas en Supabase remoto sin autorización independiente y explícita.
+La rama autorizada se determina por la instrucción explícita del propietario y la comprobación del estado real; no uses nombres de rama copiados de prompts antiguos como regla permanente. No repliques en otro repositorio sin autorización. No alteres Supabase remoto, GitHub Pages, secretos o producción salvo permiso específico.

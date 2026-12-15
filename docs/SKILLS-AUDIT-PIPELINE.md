@@ -1,3 +1,5 @@
+> **Nota de vigencia del pipeline:** este documento es específico de P.P.S. y conserva secciones históricas de iteraciones anteriores. Para los jobs físicos vigentes, prevalece .github/workflows/skills-audit.yml; para dependencias y alias, prevalece .github/ci/resource-catalog.json. En el snapshot documentado, el workflow principal tiene 11 jobs: audit-scope, security-static, database-contracts, skills-integrity, app-build, app-quality, skills-probes, kge-core, graph-explorer, candidate-validation y finalize-review. El lint está en audit-workflow-lint.yml y el despliegue en deploy.yml. El alias lógico security-contracts que todavía aparece en algunos registros no es un job físico actual.
+
 # P.P.S · Skills, auditoría y aprobación GPT-6
 
 ## Alcance

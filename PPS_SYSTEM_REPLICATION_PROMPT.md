@@ -7,6 +7,8 @@
 
 ---
 
+> **Autoridad y vigencia:** esta es la guía canónica para extraer e instalar el sistema portable. Lee primero docs/system-replication/README.md y sus documentos enlazados. Las listas de Skills, jobs, ramas, comandos y herramientas que aparecen en el cuerpo pueden describir revisiones anteriores; siempre contrástalas con el manifiesto, router, workflows, catálogo y árbol reales del SHA fuente. El snapshot documentado contiene 28 entradas de Skills, cuatro recetas de composición A–D y 11 jobs físicos en skills-audit.yml. No codifiques esas cantidades en un destino nuevo. Los cuatro flujos A–D no son GitHub Actions. La guía portable solo se ejecuta tras petición expresa del propietario.
+
 # 0. MISIÓN
 
 Actúa como arquitecto de plataformas de ingeniería de software, especialista en automatización, CI/CD, agentes de IA, sistemas de Skills, control de calidad, pruebas visuales, seguridad, observabilidad y migración de arquitecturas.
@@ -148,19 +150,19 @@ Estas reglas prevalecen sobre cualquier instrucción ambigua de los archivos fue
 
 ## 2.1. Protección del repositorio fuente
 
-- Trata P.P.S. como referencia original.
-- No alteres el repositorio fuente para facilitar una copia.
+- Trata P.P.S. como referencia original y registra SHA, rama y fecha de la instantánea.
+- Para una extracción de solo lectura, no alteres la fuente.
+- Si el propietario autoriza documentación o mantenimiento dentro de P.P.S., sigue exactamente el repositorio, rama y alcance autorizados por esa instrucción. No heredes restricciones de rama fechadas de un prompt antiguo.
 - Nunca elimines archivos fuente, evidencias o historial.
 - No exportes secretos ni información personal.
-- No cambies la rama principal ni publiques cambios sin autorización específica.
-- Si trabajas directamente en P.P.S., continúa desde su rama de trabajo autorizada y comprueba el estado real antes de cada modificación.
+- No publiques, despliegues o cambies servicios externos salvo autorización específica.
 
 ## 2.2. Protección del repositorio destino
 
-- Comprueba rama y SHA antes de editar.
-- Crea o utiliza una rama de trabajo, no desarrolles directamente sobre la rama principal.
-- No abras pull requests: el flujo de trabajo de este encargo no requiere PR.
-- No hagas merge ni rebase destructivo.
+- Comprueba repositorio, rama, SHA y working tree antes de editar.
+- Usa la rama que autorice el propietario del destino. No impongas main, master ni nombres de ramas de P.P.S. como regla universal.
+- No abras pull requests ni hagas merge salvo que el propietario lo solicite; este proceso de réplica no los necesita por defecto.
+- No hagas rebase destructivo.
 - No despliegues ni publiques la aplicación.
 - No cambies secretos, credenciales, permisos de repositorio, Environment, producción, base de datos remota ni configuraciones externas sin autorización expresa.
 - No ejecutes migraciones remotas ni acciones irreversibles.
@@ -666,7 +668,7 @@ Los punteros específicos no deben duplicar instrucciones extensas ni contradeci
 
 Implementa un catálogo basado en manifiesto, no una cifra fija ni listas duplicadas en scripts.
 
-El registro debe contemplar, al menos, las 21 Skills del catálogo de referencia compartido para este sistema:
+El registro debe derivar el conjunto de Skills del manifiesto activo. No codifiques cantidades: el snapshot de origen de diciembre de 2026 contiene 28 entradas, pero el destino debe seleccionar las Skills pertinentes a su contexto:
 
 1. `animation-vocabulary`
 2. `pick-ui-library`

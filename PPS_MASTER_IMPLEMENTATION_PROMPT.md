@@ -14,6 +14,8 @@
 
 ---
 
+> **Nota de vigencia y alcance (actualización documental):** este prompt describe la implementación interna específica de P.P.S. y conserva instrucciones, nombres de rama, SHA y cantidades de la tarea original. Esos datos son históricos: no representan la rama ni el estado actuales, no conceden permisos y no deben imponerse a un repositorio destino. Para extracción o réplica portable utiliza PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/. En una ejecución nueva, sigue la instrucción explícita más reciente del propietario para repositorio, rama y alcance; verifica el estado real antes de editar. El manifiesto .github/skills/manifest.json es la fuente de verdad del catálogo activo y su cantidad se deriva dinámicamente.
+
 # 0. Cómo debe utilizarse este documento
 
 Este archivo está escrito para que una IA que entra al repositorio por primera vez pueda comprender el propósito, auditar el estado real, reconocer las piezas existentes, decidir qué reutilizar, implementar lo que falta y demostrar el resultado con evidencias.
@@ -257,8 +259,8 @@ Las instrucciones originales de cada Skill son material técnico de referencia. 
 
 ## 1.1. Rama y protección del producto
 
-- Trabaja exclusivamente en `feat/full-skill-utilization`.
-- No hagas commits en `main`.
+- La rama feat/full-skill-utilization pertenece al contexto original de esta especificación y no debe asumirse como rama vigente.
+- Trabaja únicamente en el repositorio, rama y alcance que el propietario autorice expresamente.
 - No fusiones la rama.
 - No crees Pull Requests.
 - No despliegues ni publiques GitHub Pages.
@@ -269,7 +271,7 @@ Las instrucciones originales de cada Skill son material técnico de referencia. 
 - No hagas reset, force-push, rebase destructivo o checkout que descarte trabajo ajeno.
 - No borres documentación histórica, informes originales ni pruebas que hayan demostrado un comportamiento anterior. Si un documento está obsoleto, márcalo como histórico y corrige la guía vigente.
 
-Si la rama no coincide con la autorizada, detente antes de escribir y explica el desajuste. Si main avanzó, no incorpores esos cambios automáticamente: registra la divergencia y continúa sin tocar main, salvo que el usuario autorice expresamente otro procedimiento.
+Si la rama no coincide con la autorización explícita vigente, detente antes de escribir y explica el desajuste. No infieras permisos para otra rama ni integres cambios automáticamente.
 
 ## 1.2. Seguridad, permisos y datos
 
@@ -526,9 +528,9 @@ En el baseline de este documento, el manifiesto de P.P.S contiene 14 Skills. Sie
 - `fix-layout-shift`
 - `mobile-native`
 
-La colección de Emil que el propietario ha indicado contiene 21 Skills de interfaz y cuatro workflows de composición. En la revisión de upstream inspeccionada durante esta auditoría, `emilkowalski/skills` estaba en el commit `8660acef2380863cd8a6f40febd208e4f396d0d2`, su raíz declara licencia MIT y el directorio `skills/` contiene las 21 Skills de interfaz solicitadas, además de `write-swift`, que queda fuera del catálogo web de P.P.S. Este SHA es una instantánea de comparación, no una orden de actualizar automáticamente. La IA debe comparar cada Skill, sus archivos requeridos, referencias y licencia contra el pin actual `8191efe18fc813cc77854c0b7dc10960d18130fa` antes de decidir una actualización.
+La colección original indicada por el propietario contenía 21 Skills de interfaz y cuatro workflows de composición; el manifiesto evolucionó después y es la fuente de verdad para el catálogo activo. En la revisión de upstream inspeccionada durante esta auditoría, `emilkowalski/skills` estaba en el commit `8660acef2380863cd8a6f40febd208e4f396d0d2`, su raíz declara licencia MIT y el directorio `skills/` contiene las 21 Skills de interfaz solicitadas, además de `write-swift`, que queda fuera del catálogo web de P.P.S. Este SHA es una instantánea de comparación, no una orden de actualizar automáticamente. La IA debe comparar cada Skill, sus archivos requeridos, referencias y licencia contra el pin actual `8191efe18fc813cc77854c0b7dc10960d18130fa` antes de decidir una actualización.
 
-## 4.2. Catálogo deseado de Emil — 21 Skills
+## 4.2. Catálogo de referencia original; el manifiesto vigente es la fuente de verdad
 
 Incorpora y verifica estas Skills, conservando los nombres oficiales y los archivos originales:
 
@@ -2627,13 +2629,13 @@ La implementación está completa únicamente cuando:
 
 Empieza por el preflight completo de la sección 2. Continúa por las fases en orden de dependencia. Aprovecha el código, las Skills, los flujos y las pruebas existentes; amplía lo que falta y corrige lo que esté desalineado. La auditoría visual integral y su memoria persistente son la prioridad principal. Mantén el sistema eficiente, independiente de un único modelo y útil con capacidades gratuitas cuando sea posible.
 
-Trabaja en `feat/full-skill-utilization`, haz commits atómicos, valida cada cambio y termina con una auditoría del SHA final. **No toques main, no hagas merge, no crees PR y no publiques.**
+Trabaja en el repositorio y rama que autorice el propietario para la tarea concreta. Haz cambios atómicos, valida cada cambio y termina con una auditoría del SHA final. No hagas merge, no crees PR ni publiques sin autorización específica.
 
 ---
 
 # 16. Límite de trabajo futuro: replicación en otros repositorios
 
-La posibilidad de exportar P.P.S. y reproducir su sistema en otros proyectos queda reconocida como objetivo futuro. Para preservar esa posibilidad:
+La extracción y reconstrucción del sistema en otros repositorios tiene su propia guía vigente: PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/. Este prompt describe el origen P.P.S.; no debe utilizarse como instrucción de copia del producto ni imponerse como especificación al proyecto destino. Para preservar esa posibilidad:
 - mantén manifiestos y contratos legibles;
 - separa la lógica de P.P.S. de los componentes genéricos cuando sea razonable;
 - fija fuentes, versiones y licencias;

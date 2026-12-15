@@ -30,12 +30,12 @@ Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos rep
 
 Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
 
-## Punto de entrada obligatorio para agentes de IA
+## Punto de entrada para agentes de IA
 
-Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer [AGENTS.md](AGENTS.md) y seguir sus instrucciones.
+Cualquier IA que vaya a analizar, modificar, probar o documentar este repositorio debe comenzar por leer [AGENTS.md](AGENTS.md), identificar el ámbito del encargo y seguir la guía correspondiente.
 
-**La única especificación maestra de la tarea actual es [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md).** Ahí se explica cómo completar el sistema de Skills y workflows, su coordinación, la auditoría visual completa, la memoria de evidencias, la CI, las pruebas, el Knowledge Graph, las reglas de seguridad y los criterios de aceptación.
+- **Producto web P.P.S.:** documentación de producto y desarrollo en docs/.
+- **Sistema interno de ingeniería asistida por IA:** [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md), contrastado con la implementación actual. Es una especificación de origen de P.P.S., no una plantilla universal.
+- **Extracción y réplica portable del sistema:** [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y el [índice de replicación](docs/system-replication/README.md). Explican qué trasladar, qué adaptar y cómo instalar el sistema en otro repositorio sin copiar la aplicación web.
 
-Los archivos [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) redirigen al mismo documento y proporcionan instrucciones específicas de cada entorno.
-
-PPS_SYSTEM_REPLICATION_PROMPT.md queda como referencia para una futura solicitud explícita de exportar el sistema a otro repositorio. No forma parte del trabajo actual.
+Los archivos [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) remiten a esta separación. Ninguna IA debe iniciar una réplica externa sin solicitud expresa del propietario.

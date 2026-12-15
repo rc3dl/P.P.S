@@ -1,11 +1,11 @@
 # P.P.S — Punto de entrada para Claude
 
-**Lee [AGENTS.md](AGENTS.md) y después [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) completos antes de realizar cualquier tarea.**
+Lee primero [AGENTS.md](AGENTS.md). Después identifica el ámbito del encargo:
 
-El prompt maestro es la única especificación vigente para mejorar P.P.S. Define la auditoría del sistema, Skills, routing, cuatro workflows, P.P.S. Complete Visual Audit, memoria, CI, pruebas, recursos y Knowledge Graph.
+- **Producto web P.P.S.:** sigue las guías específicas de producto en docs/.
+- **Sistema interno de ingeniería:** usa [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) como referencia técnica de origen, pero verifica las instrucciones y el código actuales. Sus ramas, SHA y restricciones fechadas son contexto histórico, no permisos vigentes.
+- **Extracción o réplica portable:** usa [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y el [índice de replicación](docs/system-replication/README.md). Es la guía para convertir el sistema de ingeniería en una instalación adaptable a otro repositorio; no es una guía para copiar la aplicación escolar.
 
-Después sigue [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Comprueba rama, HEAD, cambios sin commit y evidencias actuales antes de editar. Reutiliza trabajo y pruebas válidas; no empieces de cero.
+Consulta también [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Resuelve repositorio, rama y HEAD en cada tarea; sigue la autorización explícita del propietario en lugar de heredar nombres de rama de documentos antiguos.
 
-La tarea actual ocurre dentro de P.P.S. El archivo PPS_SYSTEM_REPLICATION_PROMPT.md es solo una referencia para una futura solicitud explícita de exportar o reproducir el sistema en otro repositorio. No ejecutes ahora tareas de exportación o réplica externa.
-
-Mantén el trabajo autorizado en feat/full-skill-utilization. No modifiques main, no hagas merge, no crees PR y no despliegues.
+No inicies una réplica externa sin solicitud expresa. No modifiques producto, Supabase, Pages ni servicios externos cuando el encargo esté limitado a documentación o infraestructura interna.
