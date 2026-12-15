@@ -4265,9 +4265,9 @@ html:focus-within{scroll-behavior:auto!important}
   gap:17px;padding:24px 20px;border-radius:22px;
   border:1px solid rgba(35,63,150,.13);
   box-shadow:0 16px 42px rgba(22,41,111,.07);
-  transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s,border-color .28s;
+  transition:transform 180ms cubic-bezier(.23,1,.32,1),box-shadow 180ms ease,border-color 180ms ease;
 }@media (hover: hover) and (pointer: fine) {
-.public-hub-card:hover{transform:translateY(-7px);box-shadow:0 26px 54px rgba(22,41,111,.13)}}
+.public-hub-card:hover{transform:translateY(-2px);box-shadow:0 26px 54px rgba(22,41,111,.13)}}
 .public-hub-art{width:84px;height:90px;border-radius:20px}
 .public-hub-copy{gap:9px}
 .public-hub-copy small{color:#8B722E;font-size:9px;letter-spacing:.16em}
@@ -4496,7 +4496,7 @@ html:focus-within{scroll-behavior:auto!important}
 @keyframes pps-welcome-orbit{to{transform:rotate(360deg)}}
 
 /* Original vector details stay in motion, but the artwork itself remains simple. */
-.pps-category-art{transition:transform .35s cubic-bezier(.2,.75,.25,1),filter .35s}@media (hover: hover) and (pointer: fine) {
+.pps-category-art{transition:transform 180ms cubic-bezier(.23,1,.32,1),filter 180ms ease}@media (hover: hover) and (pointer: fine) {
 .pps-category-jump button:hover .pps-category-art,
 .public-hub-card:hover .public-hub-art{filter:drop-shadow(0 9px 9px rgba(31,51,125,.13))}}
 /* Public-page hero artwork remains static; the landing hero owns the ambient motion scene. */
