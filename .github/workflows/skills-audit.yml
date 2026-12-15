@@ -1126,6 +1126,28 @@ jobs:
           retention-days: 30
           compression-level: 1
           if-no-files-found: error
+      - name: Keep GPT-6 packet lean and reference the separate visual memory artifact
+        if: always() && steps.upload_visual_baseline_memory.outcome == 'success'
+        env:
+          VISUAL_MEMORY_ARTIFACT_ID: ${{ steps.upload_visual_baseline_memory.outputs.artifact-id }}
+          VISUAL_MEMORY_ARTIFACT_DIGEST: ${{ steps.upload_visual_baseline_memory.outputs.artifact-digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> artifacts/final-review/GPT6-REVIEW-PACKET.md <<EOF
+
+          ## Visual memory artifact
+
+          Full-size baseline screenshots and changed before/after comparisons are stored separately to avoid duplicating hundreds of images in this review packet.
+
+          - Artifact: pps-visual-baseline-memory
+          - Artifact ID: ${VISUAL_MEMORY_ARTIFACT_ID}
+          - Archive digest: ${VISUAL_MEMORY_ARTIFACT_DIGEST}
+
+          Download this same-run artifact to inspect the images referenced by visual-baseline-index.json and COMPARISON-REVIEW.md.
+          EOF
+          rm -rf artifacts/final-review/visual-baseline-memory/screenshots \
+                 artifacts/final-review/visual-baseline-memory/comparisons
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
