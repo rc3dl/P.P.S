@@ -4934,9 +4934,7 @@ html:focus-within{scroll-behavior:auto!important}
    individual, slow motion in normal mode; remove every moving layer on request. */
 @media(prefers-reduced-motion:reduce){
   .public-hub-card,
-  .public-hub-card::after,
-  .public-hub-card:hover,
-  .public-hub-card:hover::after{
+  .public-hub-card::after{
     animation:none!important;
     transition:none!important;
     transform:none!important;
@@ -4952,6 +4950,17 @@ html:focus-within{scroll-behavior:auto!important}
   .pps-category-art *{
     animation:none!important;
     transition:none!important;
+  }
+}
+
+/* Keep the reduced-motion hover reset exclusive to real hover-capable pointers.
+   Touch input uses the separate :active feedback instead of sticky :hover. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .public-hub-card:hover,
+  .public-hub-card:hover::after{
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
   }
 }
 
