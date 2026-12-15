@@ -209,6 +209,31 @@ export function resolveReviewEvidenceRoot(requestedEvidenceRoot,outputRoot){
  return path.resolve(requestedEvidenceRoot||path.join(outputRoot,"evidence"));
 }
 
+export function preserveCanonicalCandidateEvidence(evidenceRoot,outputRoot,candidateEligible=false){
+ const requiredFiles=["candidate-verification.json","pages-artifact-manifest.txt"];
+ const sourceDirectory=path.join(path.resolve(evidenceRoot),"artifacts","skills-audit");
+ const targetDirectory=path.join(path.resolve(outputRoot),"evidence","artifacts","skills-audit");
+ const present=requiredFiles.filter(name=>fs.existsSync(path.join(sourceDirectory,name))&&fs.statSync(path.join(sourceDirectory,name)).isFile());
+ const missing=requiredFiles.filter(name=>!present.includes(name));
+ if(candidateEligible&&missing.length){
+  throw new Error("Eligible candidate is missing canonical review evidence: "+missing.join(", "));
+ }
+ if(missing.length){
+  return {status:present.length?"incomplete":"missing",files:[],missing};
+ }
+ fs.mkdirSync(targetDirectory,{recursive:true});
+ for(const name of requiredFiles)fs.copyFileSync(path.join(sourceDirectory,name),path.join(targetDirectory,name));
+ return {
+  status:"copied",
+  files:requiredFiles.map(name=>({
+   path:path.posix.join("evidence","artifacts","skills-audit",name),
+   bytes:fs.statSync(path.join(targetDirectory,name)).size,
+   sha256:fileSha256(path.join(targetDirectory,name))
+  })),
+  missing:[]
+ };
+}
+
 export function loadFlowDExecution(evidenceRoot, identity){
  const relativePath=path.join("units","skills-probes","artifacts","job-evidence","flow-d","flow-d-execution.json");
  const absolutePath=path.join(path.resolve(evidenceRoot),relativePath);
@@ -331,6 +356,12 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
  writeJson(path.join(evidenceRoot,"artifacts","skills-audit","audit-evidence-index.json"),index);
  writeJson(summaryPath,summary);
 
+ // Preserve the exact canonical candidate proof inside the review ZIP.
+ // deploy.yml validates these files against this run, candidate artifact and manifest.
+ const candidateEvidence=preserveCanonicalCandidateEvidence(
+  evidenceRoot,outputRoot,index.candidate_eligible===true
+ );
+
  const packetPath=path.join(outputRoot,"GPT6-REVIEW-PACKET.md");
  const identity=index.identity||{
   repository,commit_sha:sha,run_id:runId,run_number:runNumber,latest_run_attempt:attempt,
@@ -365,6 +396,8 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
   flow_d_complete:flowD.complete,
   flow_d_evidence_sha256:flowD.file_sha256,
   flow_d_pending_stages:safeList(flowD.report?.stages).filter(stage=>stage.status==="agent-review-required"||stage.status==="ci-probed-agent-critique-required"||String(stage.status||"").includes("awaiting")).map(stage=>stage.step_id),
+  candidate_evidence_status:candidateEvidence.status,
+  candidate_evidence_files:candidateEvidence.files,
   producer_attempts:Object.fromEntries(Object.entries(index.jobs||{}).map(([name,job])=>[name,{
    job_id:job.job_id??null,run_attempt:job.run_attempt??null,conclusion:job.conclusion??"missing"
   }]))
