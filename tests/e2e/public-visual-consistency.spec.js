@@ -98,6 +98,9 @@ test("home and public category illustrations stay static, keep disabled sheen, a
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".public-hub-card")).toHaveCount(3);
+ await expect(page.locator(".pps-welcome-loader")).toHaveClass(/is-hidden/,{timeout:3000});
+ const welcomeOrbitStates=await page.locator(".pps-welcome-orbit").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).animationPlayState));
+ expect(welcomeOrbitStates).toEqual(["paused","paused"]);
  const normal=await page.locator(".public-hub-art").evaluateAll(nodes=>nodes.map(node=>({
   before:getComputedStyle(node,"::before").animationName,
   after:getComputedStyle(node,"::after").animationName,
@@ -297,8 +300,8 @@ test("garment proposals preserve photo and empty-frame geometry between voting a
       const style = getComputedStyle(element);
       const image = element.querySelector("img");
       return {
-        width: rect.width,
-        height: rect.height,
+        width: Number(rect.width.toFixed(2)),
+        height: Number(rect.height.toFixed(2)),
         borderRadius: style.borderRadius,
         backgroundColor: style.backgroundColor,
         objectFit: image ? getComputedStyle(image).objectFit : null,

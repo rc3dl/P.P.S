@@ -4472,6 +4472,7 @@ html:focus-within{scroll-behavior:auto!important}
   transition:opacity .42s ease,visibility .42s ease;
 }
 .pps-welcome-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.pps-welcome-loader.is-hidden .pps-welcome-orbit{animation-play-state:paused}
 .pps-welcome-emblem-wrap{
   position:relative;z-index:2;display:grid;place-items:center;
   width:clamp(80px,10vw,92px);aspect-ratio:1;margin-bottom:15px;

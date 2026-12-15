@@ -491,6 +491,36 @@ test("Owner can manage delegated Admin and Co-owner permissions independently",a
 });
 
 
+test("Owner can see the complete Admin and Co-owner roster",async({page})=>{
+ const adminId="00000000-0000-4000-8000-000000000909";
+ const coownerId="00000000-0000-4000-8000-000000000910";
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{roles:[
+   {user_id:ownerId,role:"owner",email:"owner@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+   {user_id:adminId,role:"admin",email:"owner-roster-admin@example.test",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z"},
+   {user_id:coownerId,role:"coowner",email:"owner-roster-coowner@example.test",assigned_by:ownerId,created_at:"2026-01-03T00:00:00Z"}
+  ]}
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ const teamButton=nav.getByRole("button",{name:"Administradores"});
+ await expect(teamButton).toBeVisible();
+ await teamButton.click();
+ const adminRow=page.locator(".pps-team-row").filter({hasText:"owner-roster-admin@example.test"});
+ const coownerRow=page.locator(".pps-team-row").filter({hasText:"owner-roster-coowner@example.test"});
+ await expect(adminRow).toBeVisible({timeout:10000});
+ await expect(coownerRow).toBeVisible({timeout:10000});
+ await expect(adminRow.locator('select[aria-label="Cambiar rol de owner-roster-admin@example.test"]')).toHaveValue("admin");
+ await expect(coownerRow.locator('select[aria-label="Cambiar rol de owner-roster-coowner@example.test"]')).toHaveValue("coowner");
+ await expect(page.locator(".pps-notice.is-error")).toHaveCount(0);
+ expect(mock.rpcCalls.some(call=>call.name==="owner_list_staff_roles")).toBe(true);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+
 test("Owner receives a visible notice when the staff-role roster RPC fails",async({page})=>{
  const adminId="00000000-0000-4000-8000-000000000906";
  const mock=await mockSupabase(page,{
@@ -626,6 +656,8 @@ test("restoring an authenticated Owner session does not flash the public login g
     await expect(page.locator(".admin-auth-pending")).toBeVisible({timeout:5000});
     await expect(page.locator(".admin-auth-pending")).toHaveAttribute("aria-busy","true");
     await expect(page.locator(".admin-auth-pending-controls")).toBeVisible();
+    await expect(page.locator(".admin-auth-pending-controls")).toHaveAttribute("aria-hidden","true");
+    await expect(page.locator(".admin-auth-pending-controls button, .admin-auth-pending-controls input, .admin-auth-pending-controls select")).toHaveCount(0);
     await expect(page.locator(".admin-gateway-auth")).toHaveCount(0);
     await expect(page.locator(".pps-admin-shell")).toHaveCount(0);
   }finally{
