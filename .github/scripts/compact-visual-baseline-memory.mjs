@@ -24,7 +24,6 @@ function slug(value){
 function latestByScenario(entries){
  const map=new Map();
  for(const entry of entries||[]){
-  validateBaselineEntry(entry);
   const old=map.get(entry.scenario_id);
   if(!old||(Date.parse(entry.recorded_at)||0)>=(Date.parse(old.recorded_at)||0))map.set(entry.scenario_id,entry);
  }
@@ -97,6 +96,7 @@ async function main(){
  const api=(process.env.GITHUB_API_URL||"https://api.github.com").replace(/\\/+$/,"");
  assert(token&&repo&&currentRunId>0,"GitHub authentication or current run identity is missing.");
  const index=JSON.parse(fs.readFileSync(indexPath,"utf8"));
+ for(const entry of index.entries||[])validateBaselineEntry(entry);
  const provenancePath=path.join(outDir,"baseline-artifact-provenance.json");
  const provenance=JSON.parse(fs.readFileSync(provenancePath,"utf8"));
  assert(index&&Array.isArray(index.entries)&&provenance?.schema===1,"Current baseline index or provenance is invalid.");
@@ -112,6 +112,7 @@ async function main(){
    previousIndex=JSON.parse(execFileSync("unzip",["-p",previousZipPath,"visual-baseline-index.json"],{encoding:"utf8",maxBuffer:32*1024*1024}));
   }
   const previousEntries=previousIndex?.entries||[];
+  for(const entry of previousEntries)validateBaselineEntry(entry);
   const previousByScenario=latestByScenario(previousEntries);
   const appRoot=path.join(evidenceRoot,"units","app-quality","artifacts","job-evidence");
   const coveragePath=path.join(appRoot,"visual-coverage","visual-coverage-evidence.json");
