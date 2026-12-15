@@ -117,8 +117,7 @@ test("Flow D retargets card artwork transitions when interrupted around 30% and 
     const timing = active?.effect?.getComputedTiming();
     const duration = Number(timing?.duration);
     const elapsed = Number(active?.currentTime);
-    // getComputedTiming().progress includes the easing curve. These checkpoints
-    // describe elapsed transition time, so measure currentTime / duration.
+    // getComputedTiming().progress includes easing; measure elapsed time directly.
     return {
       running: Boolean(active),
       progress: Number.isFinite(elapsed) && Number.isFinite(duration) && duration > 0
@@ -128,15 +127,46 @@ test("Flow D retargets card artwork transitions when interrupted around 30% and 
       filter: getComputedStyle(element).filter,
     };
   });
+  const captureTransitionAt = (threshold) => artwork.evaluate((element, target) => new Promise((resolve) => {
+    const sample = () => {
+      const active = element.getAnimations().find((animation) =>
+        animation.constructor.name === "CSSTransition" &&
+        animation.transitionProperty === "filter" &&
+        animation.playState === "running"
+      );
+      if (!active) {
+        requestAnimationFrame(sample);
+        return;
+      }
+      const timing = active.effect?.getComputedTiming();
+      const duration = Number(timing?.duration);
+      const elapsed = Number(active.currentTime);
+      const progress = Number.isFinite(elapsed) && Number.isFinite(duration) && duration > 0
+        ? elapsed / duration
+        : null;
+      if (progress !== null && progress >= target) {
+        // Freeze at the observed frame so the test runner cannot overshoot the
+        // intended checkpoint while crossing the browser/Playwright boundary.
+        active.pause();
+        resolve({
+          wasRunning: true,
+          playState: active.playState,
+          progress,
+          easedProgress: timing?.progress ?? null,
+          filter: getComputedStyle(element).filter,
+        });
+        return;
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }), threshold);
 
   await card.hover();
-  await expect.poll(async () => (await transition()).progress ?? -1, {
-    timeout: 3000,
-    intervals: [16, 32, 64],
-  }).toBeGreaterThanOrEqual(0.3);
-  const atThirtyPercent = await transition();
+  const atThirtyPercent = await captureTransitionAt(0.3);
   expect(atThirtyPercent.progress).toBeLessThan(0.55);
-  expect(atThirtyPercent.running).toBe(true);
+  expect(atThirtyPercent.wasRunning).toBe(true);
+  expect(atThirtyPercent.playState).toBe("paused");
 
   await page.mouse.move(1, 1);
   await expect.poll(async () => (await transition()).running, {
@@ -146,13 +176,10 @@ test("Flow D retargets card artwork transitions when interrupted around 30% and 
   expect((await transition()).filter).not.toBe("");
 
   await card.hover();
-  await expect.poll(async () => (await transition()).progress ?? -1, {
-    timeout: 3000,
-    intervals: [16, 32, 64],
-  }).toBeGreaterThanOrEqual(0.7);
-  const atSeventyPercent = await transition();
+  const atSeventyPercent = await captureTransitionAt(0.7);
   expect(atSeventyPercent.progress).toBeLessThanOrEqual(0.95);
-  expect(atSeventyPercent.running).toBe(true);
+  expect(atSeventyPercent.wasRunning).toBe(true);
+  expect(atSeventyPercent.playState).toBe("paused");
 
   await page.mouse.move(1, 1);
   await expect.poll(async () => (await transition()).running, {
