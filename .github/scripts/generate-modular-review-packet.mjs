@@ -13,6 +13,35 @@ function writeJson(file,value){
 function md(value){return String(value??"").replace(/\|/g,"\\|").replace(/\r?\n/g," ");}
 function safeList(value){return Array.isArray(value)?value:[];}
 
+export function refreshReviewPacketManifest(outputRoot){
+ const root=path.resolve(outputRoot);
+ const manifestPath=path.join(root,"gpt6-review-manifest.json");
+ const packetPath=path.join(root,"GPT6-REVIEW-PACKET.md");
+ const manifest=readJson(manifestPath);
+ if(!manifest||manifest.schema!==2)throw new Error("A schema-2 GPT-6 review manifest is required before refreshing its inventory.");
+ if(!fs.isFile?.(packetPath) && !fs.existsSync(packetPath))throw new Error("GPT-6 review packet is missing.");
+ const inventory=[];
+ function walk(directory,relative=""){
+  for(const entry of fs.readdirSync(directory,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+   const absolute=path.join(directory,entry.name);
+   const name=relative?relative+"/"+entry.name:entry.name;
+   const info=fs.lstatSync(absolute);
+   if(info.isSymbolicLink())throw new Error("Symlink in final review packet: "+name);
+   if(info.isDirectory())walk(absolute,name);
+   else if(info.isFile()&&name!=="gpt6-review-manifest.json"){
+    inventory.push({path:name,bytes:info.size,sha256:fileSha256(absolute)});
+   }else{
+    throw new Error("Non-regular file in final review packet: "+name);
+   }
+  }
+ }
+ walk(root);
+ manifest.packet_sha256=fileSha256(packetPath);
+ manifest.files=inventory;
+ writeJson(manifestPath,manifest);
+ return manifest;
+}
+
 function markdown(index,summary,identity,runUrl,collectionError,skillsContext,flowD){
  const lines=[];
  const add=value=>lines.push(value);
