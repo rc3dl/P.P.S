@@ -49,8 +49,12 @@ test("La bienvenida respeta prefers-reduced-motion y se cierra sin espera larga"
   await mockSupabase(page);
   await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
   const loader=page.locator(".pps-welcome-loader");
-  await expect(loader).toHaveClass(/is-visible/);
+  await expect.poll(()=>page.evaluate(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  // Reduced motion skips the transient entrance state by design.
   await expect(loader).toHaveClass(/is-hidden/,{timeout:1800});
+  await expect(loader).toHaveAttribute("aria-hidden","true");
   await expect(loader).not.toBeVisible();
+  await page.waitForTimeout(100);
+  await expect(loader).toHaveClass(/is-hidden/);
   await page.close();
 });

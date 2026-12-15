@@ -265,7 +265,7 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
   collectionError=(result.stderr||result.stdout||"Evidence collector exited without a result").trim();
   if(!fs.existsSync(path.join(evidenceRoot,"audit-evidence-index.json"))){
    const missingJobs={};
-   for(const name of ["security-contracts","skills-integrity","app-quality","skills-probes","kge-core","graph-explorer","candidate-validation"]){
+   for(const name of ["security-static","database-contracts","skills-integrity","app-build","app-quality","skills-probes","kge-core","graph-explorer","candidate-validation"]){
     missingJobs[name]={job_name:name,job_id:null,run_attempt:null,status:"unavailable",conclusion:"missing",steps:[],
       evidence_artifact:null,evidence_validation:{status:"missing",errors:["collector could not retrieve GitHub job-attempt records"]}};
    }

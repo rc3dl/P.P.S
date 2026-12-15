@@ -339,12 +339,15 @@ class ModularApprovalGateTests(unittest.TestCase):
 
     def test_attempt_job_lookup_queries_each_attempt_endpoint(self):
         pages=[
-            {"jobs":[{"id":10,"name":"security-contracts","conclusion":"success"}]},
+            {"jobs":[
+                {"id":10,"name":"security-static","conclusion":"success"},
+                {"id":11,"name":"database-contracts","conclusion":"success"},
+            ]},
             {"jobs":[{"id":20,"name":"kge-core","conclusion":"success"}]},
         ]
         with patch.object(gate,"api_get",side_effect=pages) as request:
             result=gate.fetch_attempt_job_records("token","rc3dl/P.P.S",123,2)
-        self.assertEqual([(item["id"],item["run_attempt"]) for item in result],[(10,1),(20,2)])
+        self.assertEqual([(item["id"],item["run_attempt"]) for item in result],[(10,1),(11,1),(20,2)])
         self.assertIn("/attempts/1/jobs",request.call_args_list[0].args[0])
         self.assertIn("/attempts/2/jobs",request.call_args_list[1].args[0])
 

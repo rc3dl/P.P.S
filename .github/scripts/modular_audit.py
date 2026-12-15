@@ -10,13 +10,19 @@ from datetime import datetime, timezone
 from typing import Any
 
 REQUIRED_UNITS = (
-    "security-contracts",
+    "security-static",
+    "database-contracts",
     "skills-integrity",
     "app-quality",
     "skills-probes",
     "kge-core",
     "graph-explorer",
 )
+# The workflow has two physical producers. Keep the historical suite name as
+# a diagnostic selector only; never pretend it is a GitHub Actions job.
+DIAGNOSTIC_ALIASES = {
+    "security-contracts": frozenset({"security-static", "database-contracts"}),
+}
 SUPPORTING_JOBS = ("app-build",)
 ALL_UNITS = REQUIRED_UNITS + SUPPORTING_JOBS + ("candidate-validation",)
 ARTIFACT_PREFIX = "pps-evidence-"
@@ -87,7 +93,7 @@ def selected_suite(event: str, requested: str | None) -> str:
         suite = requested or "impact"
     else:
         suite = requested or "full"
-    if suite not in ("full", "impact") + REQUIRED_UNITS:
+    if suite not in ("full", "impact") + REQUIRED_UNITS + tuple(DIAGNOSTIC_ALIASES):
         raise ValueError("Unsupported audit suite: " + str(suite))
     return suite
 
@@ -103,6 +109,8 @@ def requested_jobs(suite: str, selected_units: list[str] | tuple[str, ...] | set
         if "skills-probes" in selected:
             selected.update({"skills-integrity", "app-quality"})
         return selected
+    if suite in DIAGNOSTIC_ALIASES:
+        return set(DIAGNOSTIC_ALIASES[suite])
     if suite == "skills-probes":
         return {"skills-integrity", "app-quality", "skills-probes"}
     if suite in REQUIRED_UNITS:

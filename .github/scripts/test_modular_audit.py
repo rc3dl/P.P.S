@@ -30,10 +30,20 @@ class ModularAuditContractTests(unittest.TestCase):
         self.assertEqual(selected["skills-integrity"]["conclusion"],"success")
         self.assertEqual(selected["graph-explorer"]["conclusion"],"failure")
 
-    def test_security_failure_remains_blocking(self):
-        records=[self.job(name,1,"failure" if name=="security-contracts" else "success") for name in REQUIRED_UNITS]
-        selected=select_latest_job_records(records)
-        self.assertEqual(selected["security-contracts"]["conclusion"],"failure")
+    def test_each_physical_security_producer_failure_remains_blocking(self):
+        for failed_job in ("security-static", "database-contracts"):
+            with self.subTest(failed_job=failed_job):
+                records=[self.job(name,1,"failure" if name==failed_job else "success") for name in REQUIRED_UNITS]
+                selected=select_latest_job_records(records)
+                self.assertEqual(selected[failed_job]["conclusion"],"failure")
+
+    def test_historical_security_contracts_name_is_only_a_diagnostic_alias(self):
+        self.assertTrue(is_diagnostic_suite("security-contracts"))
+        self.assertEqual(
+            requested_jobs("security-contracts"),
+            {"security-static", "database-contracts"},
+        )
+        self.assertNotIn("security-contracts", REQUIRED_UNITS)
 
     def test_selective_rerun_uses_newest_record_and_keeps_untouched_jobs(self):
         first=[self.job(name,1,"success") for name in REQUIRED_UNITS]
@@ -71,8 +81,8 @@ class ModularAuditContractTests(unittest.TestCase):
                 "attempt_started_at":attempt_two_started,
             })
         selected=select_latest_job_records(records)
-        self.assertEqual(selected["security-contracts"]["id"],1001)
-        self.assertEqual(selected["security-contracts"]["run_attempt"],1)
+        self.assertEqual(selected["security-static"]["id"],1001)
+        self.assertEqual(selected["security-static"]["run_attempt"],1)
         self.assertEqual(selected["skills-integrity"]["id"],1002)
         self.assertEqual(selected["kge-core"]["run_attempt"],1)
         self.assertEqual(selected["graph-explorer"]["run_attempt"],1)
@@ -121,7 +131,7 @@ class ModularAuditContractTests(unittest.TestCase):
 
     def test_ambiguous_attempt_record_without_timestamps_fails_closed(self):
         ambiguous = {
-            "name":"security-contracts","id":901,"run_attempt":2,
+            "name":"security-static","id":901,"run_attempt":2,
             "status":"completed","conclusion":"success",
             "started_at":None,"completed_at":None,
             "attempt_started_at":"2026-12-12T19:44:32Z",

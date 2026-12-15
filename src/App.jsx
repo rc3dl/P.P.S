@@ -854,8 +854,10 @@ function Home({
         <Brand compact />
         <nav className="canyon-top-nav" aria-label="Navegación principal">
           <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
-          <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>
-            Explorar votaciones <Icon name="arrow" size={15} />
+          <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")} aria-label="Explorar votaciones">
+            <span className="canyon-nav-label-full">Explorar votaciones</span>
+            <span className="canyon-nav-label-short" aria-hidden="true">Votar</span>
+            <Icon name="arrow" size={15} />
           </button>
           <button className="canyon-admin-link" type="button" aria-label="Administración" onClick={() => onNavigate("admin")}><span className="canyon-admin-label-full">Administración</span><span className="canyon-admin-label-short">Admin</span></button>
         </nav>
@@ -864,8 +866,8 @@ function Home({
       <div className="canyon-layout">
         <div className="canyon-left">
           <div className="canyon-pitch">
-            <span className="canyon-eyebrow rv" style={{ "--d": 80 }}>PEDRO PABLO SÁNCHEZ · PROMOCIÓN 2027</span>
             <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
+            <p className="canyon-origin-note">Pedro Pablo Sánchez · Promoción 2027</p>
             <p className="rv" style={{ "--d": 220 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
             <div className="canyon-quote">
               <span className="canyon-quote-mark">27</span>
@@ -886,9 +888,8 @@ function Home({
             <>
               {studentStep === 1 ? (
                 <>
-                  <span className="canyon-card-kicker">ACCESO DE ESTUDIANTES</span>
                   <h2>Accede para<br /><span>participar.</span></h2>
-                  <p className="canyon-card-description">Entra con Google o recibe un código en tu correo.</p>
+                  <p className="canyon-card-description">Como estudiante, entra con Google o recibe un código en tu correo.</p>
                   <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
                     <GoogleMark /> Acceder con Google
                   </button>

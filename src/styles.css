@@ -5077,3 +5077,52 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
     transition:none!important;
   }
 }
+
+
+/* Legibility pass — preserve the P.P.S visual language while keeping functional
+   labels readable and the reduced-width navigation usable. */
+.canyon-origin-note{
+  margin:12px 0 0;
+  color:rgba(255,255,255,.86);
+  font:500 12px/1.45 var(--pps-font-body);
+  letter-spacing:.01em;
+}
+.student-step-indicator>span{font-size:11px}
+.student-step-indicator small{
+  color:#5D6780;
+  font-size:11px;
+  letter-spacing:.06em;
+}
+.canyon-card-kicker{font-size:11px}
+.canyon-card-description{font-size:12px}
+.canyon-form-status{font-size:12px;line-height:1.55}
+.canyon-terms{font-size:10px;line-height:1.5}
+.canyon-email-submit{padding-inline:10px}
+.canyon-top-nav button,.canyon-admin-link{font-size:11px}
+.canyon-nav-label-short{display:none}
+.canyon-eyebrow{font-size:11px;letter-spacing:.06em}
+.public-hub-heading>span,.public-hub-kicker{font-size:11px;letter-spacing:.1em}
+.public-hub-copy small{font-size:11px;letter-spacing:.08em}
+.public-hub-copy>span{font-size:12px}
+.brand-copy small,.site-footer .brand-copy small{font-size:10px;letter-spacing:.08em}
+.pps-home-signoff .footer-bottom span{font-size:10px;letter-spacing:.04em}
+.pps-home-signoff .footer-bottom nav button{font-size:11px}
+.canyon-topbar .brand-mark{box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.canyon-pitch h1,.canyon-pitch h1>span{text-shadow:none}
+.canyon-quote{box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.canyon-auth-card{box-shadow:0 24px 64px rgba(0,0,0,.18)}
+@media(max-width:420px){
+  .canyon-top-nav{gap:3px}
+  .canyon-top-nav button,.canyon-admin-link{font-size:11px;padding-inline:5px}
+  .canyon-nav-label-full{display:none}
+  .canyon-nav-label-short{display:inline}
+  .canyon-top-nav .canyon-primary-link{padding-inline:7px;gap:5px}
+  .canyon-top-nav .canyon-primary-link svg{display:block;width:13px;height:13px}
+  .canyon-origin-note{font-size:11px}
+  .public-hub-copy small{font-size:11px}
+}
+@media(max-width:370px){
+  .canyon-top-nav{gap:2px}
+  .canyon-top-nav button,.canyon-admin-link{font-size:11px;padding-inline:4px}
+  .canyon-top-nav .canyon-primary-link{font-size:11px;padding-inline:6px}
+}

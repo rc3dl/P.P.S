@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const needs=JSON.parse(process.env.PPS_NEEDS_JSON||"{}");
 const suite=process.env.PPS_SUITE||"full";
-const required=["security-contracts","skills-integrity","app-quality","skills-probes","kge-core","graph-explorer"];
+const required=["security-static","database-contracts","skills-integrity","app-quality","skills-probes","kge-core","graph-explorer"];
 const identity={
  repository:process.env.GITHUB_REPOSITORY,commit_sha:process.env.GITHUB_SHA,
  run_id:Number(process.env.GITHUB_RUN_ID),run_number:Number(process.env.GITHUB_RUN_NUMBER),

@@ -3009,7 +3009,8 @@
       "registration_status": "registered",
       "source_files": [
         "src/App.jsx",
-        "src/styles.css"
+        "src/styles.css",
+        "tests/e2e/welcome.spec.js"
       ],
       "skill_ids": [
         "webapp-testing",
