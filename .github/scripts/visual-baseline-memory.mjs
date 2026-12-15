@@ -200,9 +200,15 @@ export function evaluateBaselineReuse(entry,current,{forceFull=false,now=Date.no
   if(entry.state!=="PASSED_CLEAN")return {state:entry.state,reusable:false,reason:"prior-baseline-not-clean"};
   const findings=[...openFindingIds,...(current?.open_finding_ids||[])];
   if(findings.length)return {state:"REVIEW_REQUIRED",reusable:false,reason:"open-findings:"+findings.join(",")};
-  const app=artifactFresh(entry.evidence.app_quality_artifact,artifactAvailability.app_quality===true,now);
-  const dist=artifactFresh(entry.evidence.tested_dist_artifact,artifactAvailability.tested_dist===true,now);
-  if(!app.fresh||!dist.fresh)return {state:"EXPIRED",reusable:false,reason:!app.fresh?app.reason:dist.reason};
+  if(entry.evidence.kind==="visual"){
+    const images=entry.evidence.screenshots||[];
+    const packaged=images.length>0&&images.every(file=>typeof file.memory_path==="string"&&file.memory_path.startsWith("screenshots/"));
+    if(!packaged)return {state:"EXPIRED",reusable:false,reason:"baseline-images-not-packaged"};
+    if(artifactAvailability.baseline_memory!==true)return {state:"EXPIRED",reusable:false,reason:"baseline-memory-artifact-unavailable"};
+  }else{
+    const dist=artifactFresh(entry.evidence.tested_dist_artifact,artifactAvailability.tested_dist===true,now);
+    if(!dist.fresh)return {state:"EXPIRED",reusable:false,reason:dist.reason};
+  }
   if(!current?.scenario||!current?.validity)return {state:"BLOCKED",reusable:false,reason:"current-validity-inputs-missing"};
   let fingerprint;
   try{fingerprint=buildValidityFingerprint({scenario:current.scenario,validity:current.validity}).fingerprint;}
@@ -238,7 +244,7 @@ export function planBaselineReuse({registry,index,currentByScenario,forceFull=fa
     });
     const candidate=matches[0]||history[0]||null;
     const availability=candidate?{
-      app_quality:artifactAvailability[candidate.evidence.app_quality_artifact.id]===true,
+      baseline_memory:artifactAvailability.baseline_memory===true,
       tested_dist:artifactAvailability[candidate.evidence.tested_dist_artifact.id]===true
     }:{};
     const result=evaluateBaselineReuse(candidate,current,{forceFull,now,artifactAvailability:availability});
