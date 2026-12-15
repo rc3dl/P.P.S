@@ -3685,11 +3685,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   outline-offset:4px;
 }@media (hover: hover) and (pointer: fine) {
 .public-hub-card:hover{transform:translateY(-2px)}}
-.public-hub-art-nombre i,.public-hub-art-nombre b,.public-hub-art-nombre em{
-  animation:none!important;
-  transform:none!important;
-}
-
 @media(hover:none){
   .public-hub-card:hover{transform:none;box-shadow:0 12px 30px rgba(20,38,100,.045)}
 }
@@ -4642,12 +4637,6 @@ html:focus-within{scroll-behavior:auto!important}
 .public-hub-card:after{display:none!important}@media (hover: hover) and (pointer: fine) {
 .public-hub-card:hover{transform:translateY(-2px)}}@media (hover: hover) and (pointer: fine) {
 .public-hub-card:hover .public-hub-art{transform:none}}
-.public-hub-art-libre strong{
-  display:block;
-  font-size:30px;
-  line-height:.9;
-}
-
 @media(min-width:700px) and (max-width:900px){
   .public-hub-section{padding-inline:5vw}
   .public-hub-shell{width:100%;max-width:1260px}

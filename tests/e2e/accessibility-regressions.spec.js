@@ -369,13 +369,18 @@ test("Free-ideas artwork stays inside its card on narrow screens", async ({ page
     await page.setViewportSize(viewport);
     await page.goto("#inicio", { waitUntil: "domcontentloaded" });
     await waitForWelcome(page);
-    const artwork = page.locator(".public-hub-card-libre .public-hub-art-libre strong");
+    const artwork = page.locator(".public-hub-card-libre .public-hub-art .pps-category-art");
     const metrics = await artwork.evaluate(node => {
-      const star = node.getBoundingClientRect();
+      const art = node.getBoundingClientRect();
       const card = node.closest(".public-hub-card").getBoundingClientRect();
-      return { starTop: star.top, starBottom: star.bottom, cardTop: card.top, cardBottom: card.bottom };
+      return {
+        artTop: art.top, artBottom: art.bottom, artLeft: art.left, artRight: art.right,
+        cardTop: card.top, cardBottom: card.bottom, cardLeft: card.left, cardRight: card.right,
+      };
     });
-    expect(metrics.starTop).toBeGreaterThanOrEqual(metrics.cardTop);
-    expect(metrics.starBottom).toBeLessThanOrEqual(metrics.cardBottom);
+    expect(metrics.artTop).toBeGreaterThanOrEqual(metrics.cardTop);
+    expect(metrics.artBottom).toBeLessThanOrEqual(metrics.cardBottom);
+    expect(metrics.artLeft).toBeGreaterThanOrEqual(metrics.cardLeft);
+    expect(metrics.artRight).toBeLessThanOrEqual(metrics.cardRight);
   }
 });
