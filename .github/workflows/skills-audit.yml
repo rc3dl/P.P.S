@@ -31,7 +31,7 @@ env:
 # Workflow-contract or provenance-gate changes require a full six-domain audit; ordinary app changes are selected by impact.
 # app-build is a supporting producer (not a seventh audit domain): it publishes one immutable, provenance-bound dist.
 # Visual memory keeps one latest clean baseline per scenario; changed captures are retained only as one-run before/after evidence.
-# Older same-branch visual artifacts are pruned only after the replacement memory and current GPT-6 review packet are verified.
+# Only replaceable latest-only visual-memory packages may be pruned; original app-quality reports, Skills evidence, and review packets remain available as audit history.
 # app-quality E2E and skills-probes independently verify that same artifact and run as sibling consumers.
 # Visual baseline memory deliberately joins app-quality execution evidence with app-build dist provenance.
 # Resource telemetry records each preparation against its logical consumer and exact workflow definition.

@@ -5,16 +5,12 @@ import crypto from "node:crypto";
 
 const API_VERSION="2022-11-28";
 const WORKFLOW_FILE=".github/workflows/skills-audit.yml";
-const VISUAL_PREFIXES=[
- "pps-evidence-app-quality-",
- "pps-evidence-skills-probes-",
- "pps-skills-evidence-",
- "pps-gpt6-review-packet-"
-];
+// Keep source reports and review packets as immutable historical evidence.
+// Only the replaceable latest-only screenshot memory is eligible for retention cleanup.
 function assert(condition,message){if(!condition)throw new Error(message);}
 function digest(bytes){return crypto.createHash("sha256").update(bytes).digest("hex");}
 export function shouldPruneVisualArtifact(name){
- return name==="pps-visual-baseline-memory"||VISUAL_PREFIXES.some(prefix=>String(name||"").startsWith(prefix));
+ return name==="pps-visual-baseline-memory";
 }
 export function canPruneHistory({currentBranch,artifactBranch,verifiedMemory,verifiedReview}){
  return Boolean(currentBranch&&artifactBranch===currentBranch&&verifiedMemory===true&&verifiedReview===true);
