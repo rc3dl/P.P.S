@@ -195,6 +195,47 @@ test("Flow D keeps home category artwork static at rest and uses a static gold a
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
 
+test("Flow D enforces the 180ms and 2px public-card motion budget", async ({ page }) => {
+  const mock = await mockSupabase(page, {});
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pps-welcome-loader")).toBeHidden({ timeout: 10000 });
+
+  const card = page.locator(".public-hub-card").first();
+  await expect(card).toBeVisible();
+  const cardMotion = await card.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const durations = style.transitionDuration.split(",").map((value) => {
+      const duration = Number.parseFloat(value);
+      return value.trim().endsWith("ms") ? duration : duration * 1000;
+    });
+    return { durations, top: element.getBoundingClientRect().top };
+  });
+  expect(cardMotion.durations).toEqual([180, 180, 180]);
+
+  await card.hover();
+  const readLift = () => card.evaluate((element) => element.getBoundingClientRect().top);
+  await expect.poll(async () => cardMotion.top - await readLift(), {
+    timeout: 1500,
+    intervals: [16, 32, 64],
+  }).toBeGreaterThanOrEqual(1.7);
+  const lift = cardMotion.top - await readLift();
+  expect(lift).toBeLessThanOrEqual(2.3);
+  await page.mouse.move(1, 1);
+
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+  const categoryArt = page.locator(".pps-category-art").first();
+  await expect(categoryArt).toBeVisible();
+  const categoryDurations = await categoryArt.evaluate((element) =>
+    getComputedStyle(element).transitionDuration.split(",").map((value) => {
+      const duration = Number.parseFloat(value);
+      return value.trim().endsWith("ms") ? duration : duration * 1000;
+    })
+  );
+  expect(categoryDurations).toEqual([180, 180]);
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
+});
+
 test("Flow D keeps the high-frequency voting illustrations static when motion is reduced", async ({ page }) => {
   const mock = await mockSupabase(page, {});
   await page.emulateMedia({ reducedMotion: "reduce" });
