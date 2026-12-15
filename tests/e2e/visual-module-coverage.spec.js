@@ -251,8 +251,8 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test("Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
-      {id:"participants",title:"Directorio escolar",heading:"Participantes"},
-      {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
+      {id:"participants",title:"Directorio y operaciones escolares",heading:"Participantes"},
+      {id:"proposals",title:"Ideas y ciclo de votación",heading:"Propuestas"},
     ];
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
@@ -268,9 +268,9 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await assertAdminTabletLayout(page,viewport);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
-      await expect(nav.locator('button[title="Invitaciones del equipo"]')).toHaveCount(0);
-      await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
-      await expect(nav.locator('button[title="Historial de cambios"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Invitaciones y roles del equipo"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Recuento, revisión y exportaciones"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Historial y exportación de cambios"]')).toHaveCount(0);
       for(const module of modules){
         if(module.id!=="overview"){
           await nav.locator('button[title="'+module.title+'"]').click();
@@ -288,9 +288,9 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   test("Co-owner: every permitted module at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",title:"Estado general y actividad",heading:"Resumen general"},
-      {id:"participants",title:"Directorio escolar",heading:"Participantes"},
-      {id:"proposals",title:"Ideas para votar",heading:"Propuestas"},
-      {id:"team",title:"Invitaciones del equipo",heading:"Administradores"},
+      {id:"participants",title:"Directorio y operaciones escolares",heading:"Participantes"},
+      {id:"proposals",title:"Ideas y ciclo de votación",heading:"Propuestas"},
+      {id:"team",title:"Invitaciones y roles del equipo",heading:"Administradores"},
     ];
     const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
@@ -307,8 +307,8 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await assertAdminTabletLayout(page,viewport);
       const nav=page.locator('nav[aria-label="Navegación administrativa"]:visible');
       await expect(nav).toBeVisible();
-      await expect(nav.locator('button[title="Control y recuentos"]')).toHaveCount(0);
-      await expect(nav.locator('button[title="Historial de cambios"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Recuento, revisión y exportaciones"]')).toHaveCount(0);
+      await expect(nav.locator('button[title="Historial y exportación de cambios"]')).toHaveCount(0);
       for(const module of modules){
         if(module.id!=="overview"){
           await nav.locator('button[title="'+module.title+'"]').click();
