@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {mkdirSync,readFileSync} from "node:fs";
+import postcss from "postcss";
 import {join} from "node:path";
 import {mockSupabase,seedSupabaseSession} from "./helpers/mock-supabase.js";
 
@@ -392,6 +393,45 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       expect(errors.slice(errorsAtStart),"student module browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
     }
+    await page.close();
+  });
+
+  test("Mobile Native gates hover to fine pointers and declares touch/safe-area behavior",async({browser})=>{
+    const sourceCss=readFileSync(new URL("../../src/styles.css",import.meta.url),"utf8");
+    const parsed=postcss.parse(sourceCss);
+    const unguarded=[];
+    const scan=(nodes,capability={fine:false,coarse:false})=>{
+      for(const node of nodes){
+        if(node.type==="atrule"){
+          const fine=node.name==="media"&&/hover\s*:\s*hover/i.test(node.params)&&/pointer\s*:\s*fine/i.test(node.params);
+          const coarse=node.name==="media"&&(/hover\s*:\s*none/i.test(node.params)||/pointer\s*:\s*coarse/i.test(node.params));
+          if(node.nodes)scan(node.nodes,{fine:capability.fine||fine,coarse:capability.coarse||coarse});
+        }else if(node.type==="rule"&&/:hover\b/i.test(node.selector)){
+          if(!capability.fine&&!capability.coarse)unguarded.push(node.selector);
+          if(node.nodes)scan(node.nodes,capability);
+        }
+      }
+    };
+    scan(parsed.nodes);
+    expect(unguarded,"all hover-only declarations must be scoped to fine pointers or an explicit touch reset").toEqual([]);
+    const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
+    const viewport=html.match(/<meta\s+name=["']viewport["']\s+content=["']([^"']+)["']/i)?.[1]||"";
+    expect(viewport).toContain("viewport-fit=cover");
+    expect(viewport).toContain("interactive-widget=resizes-content");
+    expect(sourceCss).toContain("touch-action: manipulation");
+    expect(sourceCss).toContain("env(safe-area-inset-top");
+    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const mock=await mockSupabase(page,{});
+    await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
+    const capabilities=await page.evaluate(()=>({
+      hover:matchMedia("(hover: hover)").matches,
+      finePointer:matchMedia("(pointer: fine)").matches,
+      coarsePointer:matchMedia("(pointer: coarse)").matches
+    }));
+    expect(capabilities.finePointer).toBe(false);
+    expect(capabilities.coarsePointer).toBe(true);
+    expect(capabilities.hover).toBe(false);
+    expect(mock.requests.every(request=>request.intercepted)).toBe(true);
     await page.close();
   });
 
