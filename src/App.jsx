@@ -150,7 +150,6 @@ function AnimatedBackdrop() {
       phase: index * 1.7,
       speed: 0.5 + (index % 4) * 0.12,
     }));
-    const tiltTargets = [scene.querySelector(".canyon-auth-card"), scene.querySelector(".admin-access-entry")].filter(Boolean);
     let width = 0;
     let height = 0;
     let animationId = 0;
@@ -300,14 +299,8 @@ function AnimatedBackdrop() {
       pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
       pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
       pointer.targetEnergy = 1;
-      tiltTargets.forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        const strength = 1.8;
-        element.style.setProperty("--tilt-x", `${Math.max(-2, Math.min(2, -y * strength))}deg`);
-        element.style.setProperty("--tilt-y", `${Math.max(-2.8, Math.min(2.8, x * strength))}deg`);
-      });
+      // The canvas lighting follows the pointer; card geometry stays stable.
+
     };
 
     const downPointer = (event) => {
@@ -322,10 +315,6 @@ function AnimatedBackdrop() {
 
     const resetPointer = () => {
       pointer.targetEnergy = 0;
-      tiltTargets.forEach((element) => {
-        element.style.setProperty("--tilt-x", "0deg");
-        element.style.setProperty("--tilt-y", "0deg");
-      });
     };
 
     const animate = (time) => {

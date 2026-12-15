@@ -487,7 +487,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .canyon-google{margin-top:23px;border:1px solid rgba(15,26,74,.14);background:#fff;color:#0F1A4A}@media (hover: hover) and (pointer: fine) {
 .canyon-google:hover:not(:disabled){background:#F3F5FF;border-color:rgba(58,82,232,.4);transform:translateY(-2px)}}
-.canyon-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#596584;font:600 9px var(--pps-font-mono);letter-spacing:.1em;white-space:nowrap}
+.canyon-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#596584;font:600 11px var(--pps-font-mono);letter-spacing:.06em;white-space:nowrap}
 .canyon-divider:before,.canyon-divider:after{content:"";height:1px;flex:1;background:rgba(15,26,74,.12)}
 .canyon-auth-card label{display:block;margin:0 0 7px;color:#0F1A4A;font:600 12px var(--pps-font-body)}
 .canyon-auth-card input{width:100%;height:48px;padding:0 14px;border:1px solid rgba(15,26,74,.16);border-radius:11px;background:#fff;color:#0F1A4A;font:400 14px var(--pps-font-body);outline:0}
@@ -629,7 +629,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   mix-blend-mode:screen;
 }
 .canyon-hero .hero-canvas{z-index:-1}
-.canyon-layout{perspective:1500px}
+/* The home layout has no 3D transforms; avoid an unused perspective context. */
 .canyon-left{min-height:590px}
 .canyon-pitch h1 span{
   color:#FFE24C;
@@ -1004,7 +1004,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .canyon-quote{gap:11px;margin-top:17px}
   .canyon-quote-mark{width:38px;height:38px;font-size:11px}
   .canyon-quote p{font-size:12px}
-  .canyon-quote small{font-size:9px}
+  .canyon-quote small{font-size:12px}
   .canyon-footerline{padding-top:12px;font-size:6px;letter-spacing:.04em}
   .canyon-auth-card{padding:23px 19px 20px;border-radius:19px}
   .canyon-auth-card h2{font-size:clamp(24px,6.5vw,29px)}
@@ -1323,32 +1323,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 .canyon-auth-card .student-preview-confirmation{background:rgba(255,232,143,.18)}
 
-/* The top light is a quiet signal: one continuous sweep, then a deliberate pause. */
-
-.canyon-auth-card:after{
-  content:"";
-  position:absolute;
-  z-index:2;
-  top:0;
-  left:0;
-  right:auto;
-  width:18%;
-  height:3px;
-  border:0;
-  border-radius:0 4px 4px 0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.96) 22%,#FFF6BC 48%,#F0C72F 72%,rgba(255,255,255,.72));
-  box-shadow:0 0 8px rgba(241,202,50,.58),0 0 18px rgba(241,202,50,.24);
-  transform:translateX(-115%);
-  opacity:0;
-  animation:accessSignalPass 10s cubic-bezier(.45,0,.55,1) infinite;
-  pointer-events:none;
-}
-@keyframes accessSignalPass{
-  0%,10%{transform:translateX(-115%);opacity:0}
-  16%{opacity:.68}
-  58%{transform:translateX(555%);opacity:.5}
-  68%,100%{transform:translateX(555%);opacity:0}
-}
 
 /* Administration redesign: editorial heading, focused access card and clear role hierarchy. */
 .admin-page{
@@ -2510,7 +2484,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   background:linear-gradient(145deg,#3754B1,#172E83);
   clip-path:polygon(27% 3%,43% 0,50% 13%,57% 0,73% 3%,100% 23%,83% 43%,72% 34%,72% 100%,28% 100%,28% 34%,17% 43%,0 23%);
   filter:drop-shadow(0 7px 7px rgba(24,43,115,.2));
-  animation:hub-shirt-float 4.5s ease-in-out infinite;
 }
 .public-hub-art-prenda i{position:absolute;z-index:2;top:22px;width:13px;height:18px;border:1px solid rgba(255,255,255,.55);border-top:0;border-radius:0 0 8px 8px}
 .public-hub-art-prenda b{position:absolute;z-index:3;bottom:12px;left:15px;width:7px;height:7px;border-radius:50%;background:#F2D15D;box-shadow:34px -2px 0 #F2D15D}
@@ -2521,21 +2494,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   border-radius:8px;background:#fff;color:#213C98;font:800 22px var(--pps-font-display);font-style:normal;
   box-shadow:0 7px 14px rgba(48,53,103,.12);
 }
-.public-hub-art-nombre i{left:8px;top:11px;transform:rotate(-10deg);animation:hub-letter-one 4.8s ease-in-out infinite}
-.public-hub-art-nombre b{left:31px;top:25px;z-index:2;transform:rotate(8deg);animation:hub-letter-two 4.8s ease-in-out infinite}
+.public-hub-art-nombre i{left:8px;top:11px}
+.public-hub-art-nombre b{left:31px;top:25px;z-index:2}
 .public-hub-art-nombre em{right:3px;top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
 .public-hub-art-libre{overflow:visible;border:0;background:transparent}
 .public-hub-art-libre:before,.public-hub-art-libre:after{
   content:"";position:absolute;width:55px;height:55px;border:1px solid rgba(45,71,171,.32);border-radius:50%;
-  animation:hub-orbit 8s linear infinite;
+  
 }
-.public-hub-art-libre:after{width:36px;height:68px;transform:rotate(57deg);animation-duration:6s}
+.public-hub-art-libre:after{width:36px;height:68px;transform:rotate(57deg)}
 .public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em{
   position:absolute;width:10px;height:10px;border-radius:50%;background:#E7C34D;box-shadow:0 0 0 5px rgba(231,195,77,.13)
 }
 .public-hub-art-libre i{top:6px;left:35px}.public-hub-art-libre b{right:8px;bottom:17px;width:7px;height:7px;background:#3656B5}
 .public-hub-art-libre em{left:10px;bottom:20px;width:6px;height:6px;background:#3656B5}
-.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display);animation:hub-star-pulse 3.2s ease-in-out infinite}
+.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display)}
 .public-hub-copy{gap:7px}
 .public-hub-copy small{font-size:7px;letter-spacing:.13em}
 .public-hub-copy strong{font-size:20px;letter-spacing:-.025em}
@@ -2544,11 +2517,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-hub-results{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px;padding:14px 0 0;border-top:1px solid rgba(26,47,135,.1);color:#52617D;font:400 10px var(--pps-font-body)}
 .public-hub-results button{display:inline-flex;align-items:center;gap:8px;padding:5px 0;border:0;background:transparent;color:#26449F;font:700 10px var(--pps-font-body);cursor:pointer}@media (hover: hover) and (pointer: fine) {
 .public-hub-results button:hover{color:#9B7B18}}
-@keyframes hub-shirt-float{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes hub-letter-one{0%,100%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(-2px,-4px) rotate(-5deg)}}
-@keyframes hub-letter-two{0%,100%{transform:translate(0,0) rotate(8deg)}50%{transform:translate(2px,-3px) rotate(13deg)}}
-@keyframes hub-orbit{to{transform:rotate(360deg)}}
-@keyframes hub-star-pulse{0%,100%{transform:scale(.94) rotate(-5deg)}50%{transform:scale(1.1) rotate(7deg)}}
+
+
+
+
 
 .public-category-stack{display:grid;gap:42px}
 .public-category-section{min-width:0;scroll-margin-top:26px}
@@ -3644,7 +3616,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .canyon-topbar .brand{gap:8px;min-height:42px}
   .canyon-topbar .brand-mark{width:34px;height:34px;font-size:19px}
   .canyon-topbar .brand-copy strong{font-size:16px}
-  .canyon-topbar .brand-copy small{font-size:7px}
+  .canyon-topbar .brand-copy small{font-size:11px}
   .canyon-top-nav{
     grid-column:1/-1;
     grid-row:2;
@@ -3659,7 +3631,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .canyon-top-nav .canyon-primary-link{padding-inline:10px}
   .canyon-layout{gap:10px}
   .canyon-pitch{padding:9px 0 5px}
-  .canyon-eyebrow{font-size:7px;letter-spacing:.1em}
+  .canyon-eyebrow{font-size:10px;letter-spacing:.08em}
   .canyon-eyebrow:before{width:15px}
   .canyon-pitch h1{
     max-width:12ch;
@@ -3674,21 +3646,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .student-step-indicator{margin:-1px 0 11px}
   .student-step-indicator>span{width:22px;height:22px}
   .student-step-indicator>i{width:25px}
-  .canyon-card-kicker{margin-bottom:7px;font-size:8px}
+  .canyon-card-kicker{margin-bottom:7px;font-size:11px}
   .canyon-auth-card h2{font-size:22px;line-height:1.08}
   .canyon-card-description{margin-top:6px;font-size:11px;line-height:1.4}
   .canyon-google,.canyon-email-submit{min-height:42px;margin-top:12px;font-size:11px}
-  .canyon-divider{margin:10px 0;font-size:7px}
-  .canyon-auth-card label{margin-bottom:5px;font-size:10px}
+  .canyon-divider{margin:10px 0;font-size:11px;letter-spacing:.06em}
+  .canyon-auth-card label{margin-bottom:5px;font-size:11px}
   .canyon-auth-card input{height:42px;font-size:12px}
-  .canyon-terms{margin-top:9px;font-size:8px;line-height:1.35}
+  .canyon-terms{margin-top:9px;font-size:11px;line-height:1.4}
   .auth-feedback{margin-top:8px;font-size:11px}
   .canyon-pitch .rv{animation-duration:420ms}
 }
 @media(max-width:370px){
   .canyon-hero{padding:9px 4% 15px;gap:9px}
   .canyon-topbar .brand-copy small{letter-spacing:.08em}
-  .canyon-top-nav button,.canyon-admin-link{min-height:37px;padding-inline:6px;font-size:9px}
+  .canyon-top-nav button,.canyon-admin-link{min-height:44px;padding-inline:6px;font-size:11px}
   .canyon-top-nav{gap:2px}
   .canyon-pitch{padding:5px 0 3px}
   .canyon-pitch h1{font-size:34px}
@@ -3924,7 +3896,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .app-shell{overflow-x:clip;overflow-y:visible}
 .canyon-topbar .brand-copy{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .canyon-topbar .brand-copy strong{flex:none;font-size:18px}
-.canyon-topbar .brand-copy small{flex:none;font-size:7px;letter-spacing:.12em}
+.canyon-topbar .brand-copy small{flex:none;font-size:11px;letter-spacing:.08em}
 .brand-mark i{top:-6px!important;right:-7px!important;bottom:auto!important}
 
 /* The email OTP action shares the primary action token with the landing CTA. */
@@ -3954,7 +3926,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(max-width:600px){
   .canyon-admin-label-full{display:none}
   .canyon-admin-label-short{display:inline}
-  .canyon-top-nav .canyon-admin-link{font-size:9px;padding-inline:3px;min-width:0}
+  .canyon-top-nav .canyon-admin-link{font-size:11px;padding-inline:4px;min-width:0}
 }
 
 /* Use the same fill and outline token for the two primary actions. */
@@ -3981,8 +3953,8 @@ html:focus-within{scroll-behavior:auto!important}
   content:"PROMOCIÓN 2027";
   flex:none;
   color:rgba(239,244,255,.72);
-  font:500 7px/1 var(--pps-font-mono);
-  letter-spacing:.12em;
+  font:500 11px/1 var(--pps-font-mono);
+  letter-spacing:.06em;
 }
 
 
@@ -4246,7 +4218,7 @@ html:focus-within{scroll-behavior:auto!important}
 }
 .canyon-quote p{margin:0;color:#F6F5E9;font-size:13px;line-height:1.55}
 .canyon-quote p strong{color:#FFE77A}
-.canyon-quote p small{display:block;margin-top:5px;color:rgba(239,243,255,.7);font-size:10px}
+.canyon-quote p small{display:block;margin-top:5px;color:rgba(239,243,255,.7);font-size:12px}
 .canyon-footerline{padding-top:17px}
 .canyon-footerline span{font-size:9px;letter-spacing:.2em}
 .canyon-auth-card{
@@ -4280,7 +4252,12 @@ html:focus-within{scroll-behavior:auto!important}
 .public-hub-shell{width:min(1260px,100%)}
 .public-hub-heading{max-width:760px;margin-bottom:30px}
 .public-hub-heading>span{font-size:10px;letter-spacing:.2em}
-.public-hub-heading h2{font-size:clamp(31px,3.9vw,46px);line-height:1.02;letter-spacing:-.06em}
+.public-hub-heading h2{
+  font-size:clamp(28px,3.6vw,42px);
+  line-height:1.06;
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
 .public-hub-heading>p{max-width:58ch;margin-top:12px;font-size:14px;line-height:1.7}
 .public-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .public-hub-card{
@@ -4298,7 +4275,7 @@ html:focus-within{scroll-behavior:auto!important}
 .public-hub-copy>span{font-size:12px;line-height:1.6}
 .public-hub-arrow{width:30px;height:30px;border-radius:50%;background:rgba(35,63,150,.075)}
 .public-hub-results{
-  margin-top:32px;padding:20px 0 0;border-top:1px solid rgba(35,63,150,.13);
+  margin-top:32px;padding:20px 0 0;border-top:0;
   color:#53617E;font-size:12px;
 }
 .public-hub-results button{font-size:12px}
@@ -4619,10 +4596,10 @@ html:focus-within{scroll-behavior:auto!important}
   .canyon-quote,.canyon-footerline{display:none}
   .canyon-auth-card{padding:16px 15px;border-radius:18px}
   .canyon-auth-card h2{font-size:24px;line-height:1.06}
-  .canyon-card-kicker{margin-bottom:7px;font-size:8px}
+  .canyon-card-kicker{margin-bottom:7px;font-size:11px}
   .canyon-card-description{margin-top:7px;font-size:11px;line-height:1.45}
   .canyon-google{margin-top:12px}
-  .canyon-divider{margin:11px 0;font-size:8px}
+  .canyon-divider{margin:11px 0;font-size:11px;letter-spacing:.06em}
   .canyon-auth-card form{gap:7px}
   .canyon-auth-card label{margin-bottom:5px;font-size:11px}
   .canyon-auth-card input{min-height:44px;padding:10px 12px}
@@ -4698,10 +4675,7 @@ html:focus-within{scroll-behavior:auto!important}
   font-size:30px;
   line-height:.9;
 }
-@keyframes hub-star-pulse{
-  0%,100%{transform:translateY(-3px) scale(.96)}
-  50%{transform:translateY(-3px) scale(1.04)}
-}
+
 @media(min-width:700px) and (max-width:900px){
   .public-hub-section{padding-inline:5vw}
   .public-hub-shell{width:100%;max-width:1260px}
@@ -4885,8 +4859,8 @@ html:focus-within{scroll-behavior:auto!important}
 }
 
 
-/* Final motion policy for the three home category illustrations. Keep their
-   individual, slow motion in normal mode; remove every moving layer on request. */
+/* Final motion policy: one restrained home-category loop remains in normal mode;
+   reduced motion removes every moving layer. */
 @media(prefers-reduced-motion:reduce){
   .public-hub-card,
   .public-hub-card::after{
@@ -5095,8 +5069,8 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 }
 .canyon-card-kicker{font-size:11px}
 .canyon-card-description{font-size:12px}
-.canyon-form-status{font-size:12px;line-height:1.55}
-.canyon-terms{font-size:10px;line-height:1.5}
+.canyon-form-status{font-size:12px;line-height:1.55;text-wrap:pretty}
+.canyon-terms{font-size:12px;line-height:1.5}
 .canyon-email-submit{padding-inline:10px}
 .canyon-top-nav button,.canyon-admin-link{font-size:11px}
 .canyon-nav-label-short{display:none}
@@ -5104,8 +5078,8 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 .public-hub-heading>span,.public-hub-kicker{font-size:11px;letter-spacing:.1em}
 .public-hub-copy small{font-size:11px;letter-spacing:.08em}
 .public-hub-copy>span{font-size:12px}
-.brand-copy small,.site-footer .brand-copy small{font-size:10px;letter-spacing:.08em}
-.pps-home-signoff .footer-bottom span{font-size:10px;letter-spacing:.04em}
+.brand-copy small,.site-footer .brand-copy small{font-size:11px;letter-spacing:.06em}
+.pps-home-signoff .footer-bottom span{font-size:11px;letter-spacing:.035em}
 .pps-home-signoff .footer-bottom nav button{font-size:11px}
 .canyon-topbar .brand-mark{box-shadow:0 4px 14px rgba(0,0,0,.14)}
 .canyon-pitch h1,.canyon-pitch h1>span{text-shadow:none}
@@ -5126,3 +5100,8 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
   .canyon-top-nav button,.canyon-admin-link{font-size:11px;padding-inline:4px}
   .canyon-top-nav .canyon-primary-link{font-size:11px;padding-inline:6px}
 }
+
+
+/* Animation budget plan 003: one authored hero scene; operational access and
+   category artwork remain static at rest, with stateful feedback on interaction. */
+.canyon-auth-card{border-top:5px solid var(--pps-gold)}

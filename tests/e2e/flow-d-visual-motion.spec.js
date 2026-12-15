@@ -12,6 +12,7 @@ test("Flow D verifies responsive hero hierarchy and the hero-to-hub boundary", a
     { name: "desktop-1440", width: 1440, height: 900 },
     { name: "tablet-768", width: 768, height: 1024 },
     { name: "mobile-390", width: 390, height: 844 },
+    { name: "mobile-narrow-320", width: 320, height: 740 },
   ];
 
   for (const viewport of viewports) {
@@ -37,12 +38,27 @@ test("Flow D verifies responsive hero hierarchy and the hero-to-hub boundary", a
       const hub = rect(".public-hub-section");
       const hubHeading = rect(".public-hub-heading h2");
       const cta = document.querySelector(".canyon-auth-card .canyon-email-submit");
+      const fontSize = (selector) => {
+        const element = document.querySelector(selector);
+        return element ? Number.parseFloat(getComputedStyle(element).fontSize) : null;
+      };
       return {
         hero, access, heading, hub, hubHeading,
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: document.documentElement.clientWidth,
         ctaBackground: cta ? getComputedStyle(cta).backgroundColor : "",
         ctaColor: cta ? getComputedStyle(cta).color : "",
+        textSizes: {
+          admin: fontSize(".canyon-topbar .canyon-admin-link"),
+          brandWordmark: fontSize(".canyon-topbar .brand-copy strong"),
+          brandDescriptor: Number.parseFloat(getComputedStyle(document.querySelector(".canyon-topbar .brand-copy"), "::after").fontSize),
+          formLabel: fontSize(".canyon-auth-card label"),
+          formDivider: fontSize(".canyon-divider"),
+          terms: fontSize(".canyon-auth-card .canyon-terms"),
+          quoteSmall: fontSize(".canyon-quote p small"),
+          footerBrandDescriptor: fontSize(".pps-home-signoff .brand-copy small"),
+          footerMicrocopy: fontSize(".pps-home-signoff .footer-bottom span"),
+        },
       };
     });
 
@@ -51,6 +67,11 @@ test("Flow D verifies responsive hero hierarchy and the hero-to-hub boundary", a
     expect(layout.heading).not.toBeNull();
     expect(layout.hub).not.toBeNull();
     expect(layout.hubHeading).not.toBeNull();
+    for (const [label, fontSize] of Object.entries(layout.textSizes)) {
+      expect(fontSize, viewport.name + " " + label + " must remain readable").toBeGreaterThanOrEqual(11);
+    }
+    expect(layout.textSizes.terms, viewport.name + " terms must meet the 12px body-text floor").toBeGreaterThanOrEqual(12);
+    expect(layout.textSizes.quoteSmall, viewport.name + " quote context must meet the 12px body-text floor").toBeGreaterThanOrEqual(12);
     expect(layout.documentWidth, viewport.name + " must not introduce horizontal page overflow").toBeLessThanOrEqual(layout.viewportWidth + 1);
     expect(layout.hub.top, viewport.name + " public hub must start after the hero").toBeGreaterThanOrEqual(layout.hero.bottom - 1);
     expect(layout.hubHeading.top - layout.hero.bottom, viewport.name + " needs a deliberate visual pause between the hero and the next section").toBeGreaterThanOrEqual(20);
@@ -73,7 +94,7 @@ test("Flow D verifies responsive hero hierarchy and the hero-to-hub boundary", a
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
 
-test("Flow D confirms card artwork transitions can be retargeted mid-flight", async ({ page }) => {
+test("Flow D retargets card artwork transitions when interrupted around 30% and 70%", async ({ page }) => {
   const mock = await mockSupabase(page, {});
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
@@ -82,58 +103,95 @@ test("Flow D confirms card artwork transitions can be retargeted mid-flight", as
   const card = page.locator(".public-hub-card").first();
   const artwork = card.locator(".public-hub-art");
   await expect(card).toBeVisible();
+  await page.addStyleTag({
+    content: ".public-hub-card .public-hub-art { transition-duration: 3000ms !important; }",
+  });
 
-  const configured = await artwork.evaluate((element) => {
-    const style = getComputedStyle(element);
-    const descendants = [element, ...element.querySelectorAll("*")];
-    const animationNames = descendants.map((node) => getComputedStyle(node).animationName);
-    animationNames.push(getComputedStyle(element, "::before").animationName, getComputedStyle(element, "::after").animationName);
+  const initialFilter = await artwork.evaluate((element) => getComputedStyle(element).filter);
+  const transition = () => artwork.evaluate((element) => {
+    const active = element.getAnimations().find((animation) =>
+      animation.constructor.name === "CSSTransition" &&
+      animation.transitionProperty === "filter" &&
+      animation.playState === "running"
+    );
     return {
-      animationName: style.animationName,
-      properties: style.transitionProperty.split(",").map((value) => value.trim()),
-      durations: style.transitionDuration.split(",").map((value) => Number.parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000)),
-      animationNames,
+      running: Boolean(active),
+      progress: active?.effect?.getComputedTiming().progress ?? null,
+      filter: getComputedStyle(element).filter,
     };
   });
-  expect(configured.properties).toContain("filter");
-  expect(configured.durations.some((duration) => duration <= 200 && duration > 0)).toBe(true);
-  expect(configured.animationName).toBe("none");
-  expect(configured.animationNames).toContain("hub-shirt-float");
 
-  // Lengthen only this test's transition window so pointer retargeting is observable
-  // under CI scheduling variance; production remains at its measured 180ms.
-  await page.addStyleTag({ content: ".public-hub-card .public-hub-art { transition-duration: 900ms !important; }" });
   await card.hover();
-  await page.waitForTimeout(45);
-  const firstFlight = await artwork.evaluate((element) => ({
-    transitionRunning: element.getAnimations().some((animation) =>
-      animation.constructor.name === "CSSTransition" &&
-      animation.playState === "running" &&
-      animation.transitionProperty === "filter"
-    ),
-  }));
-  expect(firstFlight.transitionRunning, "hover must use a real CSS transition, not a restarted keyframe").toBe(true);
+  await expect.poll(async () => (await transition()).progress ?? -1, {
+    timeout: 3000,
+    intervals: [16, 32, 64],
+  }).toBeGreaterThanOrEqual(0.3);
+  const atThirtyPercent = await transition();
+  expect(atThirtyPercent.progress).toBeLessThan(0.55);
+  expect(atThirtyPercent.running).toBe(true);
 
   await page.mouse.move(1, 1);
-  await page.waitForTimeout(35);
-  await card.hover();
-  await page.waitForTimeout(35);
-  const retargeted = await artwork.evaluate((element) => ({
-    filter: getComputedStyle(element).filter,
-    transitions: element.getAnimations().filter((animation) =>
-      animation.constructor.name === "CSSTransition" && animation.playState === "running"
-    ).length,
-  }));
-  expect(retargeted.transitions, "a second state change must retarget from the current rendered value").toBeGreaterThan(0);
-  expect(retargeted.filter).not.toBe("");
+  await expect.poll(async () => (await transition()).running, {
+    timeout: 1500,
+    intervals: [16, 32, 64],
+  }).toBe(true);
+  expect((await transition()).filter).not.toBe("");
 
-  await page.waitForTimeout(1000);
-  const settled = await artwork.evaluate((element) => ({
-    transitions: element.getAnimations().filter((animation) =>
-      animation.constructor.name === "CSSTransition" && animation.playState === "running"
-    ).length,
-  }));
-  expect(settled.transitions).toBe(0);
+  await card.hover();
+  await expect.poll(async () => (await transition()).progress ?? -1, {
+    timeout: 3000,
+    intervals: [16, 32, 64],
+  }).toBeGreaterThanOrEqual(0.7);
+  const atSeventyPercent = await transition();
+  expect(atSeventyPercent.progress).toBeLessThanOrEqual(0.95);
+  expect(atSeventyPercent.running).toBe(true);
+
+  await page.mouse.move(1, 1);
+  await expect.poll(async () => (await transition()).running, {
+    timeout: 1500,
+    intervals: [16, 32, 64],
+  }).toBe(true);
+  expect((await transition()).filter).not.toBe("");
+
+  await page.waitForTimeout(3050);
+  expect((await transition()).running).toBe(false);
+  expect(await artwork.evaluate((element) => getComputedStyle(element).filter)).toBe(initialFilter);
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
+});
+
+test("Flow D keeps home category artwork static at rest and uses a static gold access-card accent", async ({ page }) => {
+  const mock = await mockSupabase(page, {});
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pps-welcome-loader")).toBeHidden({ timeout: 10000 });
+
+  const motion = await page.locator(".public-hub-art").evaluateAll((cards) => {
+    const animations = [];
+    for (const card of cards) {
+      const targets = [card, ...card.querySelectorAll("*")];
+      for (const target of targets) {
+        for (const pseudo of [null, "::before", "::after"]) {
+          const style = getComputedStyle(target, pseudo);
+          if (style.animationName !== "none") {
+            animations.push({
+              name: style.animationName,
+              pseudo,
+              target: target.tagName,
+            });
+          }
+        }
+      }
+    }
+    return { cardCount: cards.length, animations };
+  });
+  const accent = await page.locator(".canyon-auth-card").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { width: style.borderTopWidth, color: style.borderTopColor };
+  });
+
+  expect(motion.cardCount).toBe(3);
+  expect(motion.animations).toEqual([]);
+  expect(accent).toEqual({ width: "5px", color: "rgb(231, 190, 67)" });
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
 

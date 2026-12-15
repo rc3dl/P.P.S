@@ -4,15 +4,19 @@ Esta guía define el ciclo habitual para trabajar en P.P.S sin lanzar más valid
 
 ## 1. Preparar el entorno
 
-Usa Node.js 22 (la versión validada en CI) y, desde la raíz del repositorio, instala las dependencias:
+Usa Node.js 22 (la versión validada en CI) y, desde la raíz del repositorio, instala las dependencias de forma reproducible:
 
 ```bash
-npm install
+npm ci --no-audit --no-fund
 ```
 
-En Windows PowerShell también puedes ejecutar los comandos con `npm.cmd`, por ejemplo `npm.cmd install`.
+En Windows PowerShell también puedes ejecutar el comando con `npm.cmd`:
 
-El repositorio todavía no tiene un `package-lock.json` raíz. Por eso se conserva `npm install`; no se debe cambiar a `npm ci` hasta incorporar y revisar un lockfile versionado.
+```powershell
+npm.cmd ci --no-audit --no-fund
+```
+
+El repositorio mantiene un `package-lock.json` raíz versionado. `npm ci` instala exactamente el árbol bloqueado y falla si el manifiesto y el lockfile no coinciden; no lo sustituyas por `npm install` durante las verificaciones reproducibles.
 
 ## 2. Comprobación rápida durante el trabajo
 
@@ -66,9 +70,10 @@ Una auditoría completa debe terminar en un mismo SHA y sus evidencias deben cor
 
 ## 5. Reglas de seguridad y publicación
 
-- Trabaja en una rama de mejora y abre un PR hacia `main`; no uses `main` como rama de experimentación.
+- Trabaja únicamente en la rama autorizada para la tarea; no uses `main` como rama de experimentación.
+- No crees Pull Requests, no hagas merge, no cambies Pages ni despliegues salvo autorización explícita para esa operación concreta.
 - No desactives pruebas para hacer pasar la auditoría. Corrige el defecto o demuestra que la prueba está modelando mal el comportamiento.
-- No ejecutes migraciones Supabase desde CI ni desde el agente durante esta etapa. Las migraciones nuevas deben revisarse y aplicarse por separado al proyecto autorizado.
+- No ejecutes migraciones Supabase contra el proyecto remoto ni modifiques Auth, RLS o datos reales. Usa los contratos y fixtures sobre PostgreSQL efímero.
 - No publiques ni ejecutes el workflow de Deploy sin aprobación explícita para el SHA y el artefacto candidatos exactos.
 - Una compilación correcta no equivale a una validación visual, y un workflow exitoso no sustituye la revisión semántica de capturas e informes.
 

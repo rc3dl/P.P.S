@@ -89,7 +89,7 @@ test("category empty states reuse the matching detailed artwork",async({page})=>
 });
 
 
-test("home and public category illustrations keep distinct motion, disabled sheen, and fully respect reduced motion",async({page},testInfo)=>{
+test("home and public category illustrations stay static, keep disabled sheen, and fully respect reduced motion",async({page},testInfo)=>{
  const mock=await mockSupabase(page);
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
@@ -99,9 +99,12 @@ test("home and public category illustrations keep distinct motion, disabled shee
   after:getComputedStyle(node,"::after").animationName,
   children:[...node.querySelectorAll("*")].map(child=>getComputedStyle(child).animationName)
  })));
- expect(normal[0].before).toBe("hub-shirt-float");
- expect(normal[2].before).toBe("hub-orbit");
- expect(normal[0].before).not.toBe(normal[2].before);
+ const activeAnimations=normal.flatMap((art,index)=>[
+  {index,layer:"before",name:art.before},
+  {index,layer:"after",name:art.after},
+  ...art.children.map((name,childIndex)=>({index,layer:"child-"+childIndex,name}))
+ ]).filter(item=>item.name!=="none");
+ expect(activeAnimations).toEqual([]);
 
  const cards=page.locator(".public-hub-card");
  const readSheen=card=>card.evaluate(node=>{
