@@ -95,7 +95,7 @@
       "logical_result": true
     },
     "skills-integrity": {
-      "description": "Install and verify fourteen pinned upstream Skills, then execute static deterministic probes and ten model-directed instruction contracts while app-quality runs in parallel; publish the integrity-bound bundle.",
+      "description": "Install and verify all pinned upstream Skills declared by .github/skills/manifest.json, then execute static deterministic probes and model-directed instruction contracts while app-quality runs in parallel; publish the integrity-bound bundle.",
       "dependencies": [],
       "resources": [
         "linux-runner",
@@ -521,7 +521,8 @@
         "manifest_path": ".github/skills/manifest.json",
         "skills_count": 14,
         "observed_tree_bytes": 43539833,
-        "observed_files": 1907
+        "observed_files": 1907,
+        "skills_count_note": "Historical observed count from source run 582; the active count must always be derived from .github/skills/manifest.json."
       },
       "dependencies": [
         "node22-runtime"
