@@ -187,6 +187,16 @@ class SelectAuditScopeTests(unittest.TestCase):
         self.assertEqual(scope_for_dispatch("security-contracts"), {"security-static", "database-contracts"})
         self.assertEqual(scope_for_dispatch("full"), set(UNITS))
 
+    def test_full_dispatch_emits_every_domain_as_an_explicit_gate(self):
+        selected = scope_for_dispatch("full")
+        self.assertEqual(selected, set(UNITS))
+        outputs = outputs_for_scope(selected, "full")
+        self.assertEqual(outputs["suite"], "full")
+        for unit in UNITS:
+            key = "run_" + unit.replace("-", "_")
+            with self.subTest(unit=unit):
+                self.assertEqual(outputs[key], "true")
+
     def test_manual_unknown_suite_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported audit suite"):
             scope_for_dispatch("random")
