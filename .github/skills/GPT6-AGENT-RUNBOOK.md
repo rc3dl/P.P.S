@@ -115,6 +115,33 @@ El prompt maestro define el alcance completo y la política de memoria visual. C
 - reutiliza baselines solo cuando sus fingerprints y dependencias sigan válidos;
 - una auditoría explícitamente integral fuerza la revisión completa.
 
+## 7.1. Cadena coordinada de revisión visual y acabado
+
+Para un workflow de pulido integral, sigue la secuencia declarada en `.github/skills/task-routing.json`. No trates las Skills como evaluadores intercambiables ni como una lista de nombres.
+
+1. **Impeccable — primera crítica visual.** Lee el Skill completo y los playbooks de critique/rubric aplicables. Carga el contexto una sola vez si su launcher está disponible. Inspecciona capturas nuevas del build exacto y el código correspondiente. Conserva las observaciones antes de consultar los resultados de Design Taste para reducir el anclaje. Ejecuta su detector original cuando corresponda. Si no hay navegador con inspección/inyección o no existen dos contextos independientes para Assessment A/B, registra la limitación como `DEGRADED`; nunca simules un segundo agente ni conviertas el detector estático en una crítica de imágenes.
+2. **Design Taste — consistencia y heurísticas originales.** Ejecuta los probes originales compatibles contra el mismo `dist`. Conserva `report.json`, capturas y recursos originales sin modificarlos. Clasifica cada hallazgo en un reporte derivado. Las reglas de estructura específicas de otro framework o plantilla deben marcarse `NOT_APPLICABLE` solo con evidencia del DOM/código; utiliza los contratos nativos de P.P.S. para las comprobaciones equivalentes.
+3. **Web Design Guidelines — accesibilidad y estándares.** Lee `references/command.md` completo antes de revisar código. Comprueba labels, roles, teclado, foco, contraste, movimiento reducido, estados hover, contenido largo y dimensiones de imágenes; utiliza la sintaxis y arquitectura real de P.P.S., no impongas una plantilla externa.
+4. **Break UI — resistencia de datos y estados.** Usa fixtures sintéticos y válidos por esquema para cero, uno, muchos, contenido largo, estados vacíos, loading, error y permisos. Relaciona cada caso con la prueba y las capturas.
+5. **Fix Layout Shift — estabilidad.** Ejecuta el test de cold load y slow network. Corrige solo cambios de layout reproducibles y conserva la medición anterior y posterior.
+6. **Mobile Native — experiencia táctil.** Inspecciona los ocho viewports de referencia y el viewport de estrés; declara qué se emula y qué requiere iOS/Android físico.
+7. **Improve Animations — auditoría de solo lectura.** Lee `AUDIT.md` y `PLAN-TEMPLATE.md`. Recorre categorías y superficies de movimiento, documenta clearance o hallazgos por archivo/línea y no edites el producto en este paso.
+8. **Find Animation Opportunities — propuestas de solo lectura.** Aplica la compuerta frecuencia/propósito/velocidad/función. Es correcto concluir que una interacción no necesita animación. No implementes propuestas.
+9. **Animation Performance e Interrupt UI.** Mide el build exacto, separa el coste del Canvas de long tasks globales y prueba cancelación, reversión y cambios rápidos de estado. No infieras GPU, batería o comportamiento físico a partir de Chromium emulado.
+10. **Review Animations — gate.** Lee `STANDARDS.md`, revisa movimiento habilitado y reducido, e interrupciones. Emite explícitamente `APPROVE`, `BLOCK` o `NOT_APPLICABLE` con las capturas y valores revisados. CI verde no sustituye este gate.
+11. **Emil Design Engineering — revisión final de craft e interacción.** Aplica las pautas de jerarquía, spacing, feedback táctil/hover, consistencia y restraint al mismo build y a los findings consolidados. No conviertas preferencias subjetivas en reglas globales ni cambies el producto sin hallazgo y prueba.
+
+### Contrato de evidencia de la cadena
+
+Para cada paso registra: Skill ID y SHA de origen; recursos realmente leídos y SHA-256; modo; condición; comando exacto y exit code si tiene herramienta; capturas/crops y SHA-256; archivos/líneas; findings y clasificación; cambios concretos; test de regresión; estado de reinspección. Distingue siempre:
+
+- `read-and-applied`: lectura completa y contribución material demostrable;
+- `read-not-applicable`: lectura completa y motivo de inaplicabilidad;
+- `blocked`: recurso, permiso o herramienta faltante;
+- `not-selected`: exclusión justificada por alcance.
+
+Los resultados de un runner prueban únicamente lo que ejecutaron sus comandos. Un probe de Impeccable sobre archivos fuente no demuestra que se inspeccionaran capturas. La creación de screenshots no demuestra que un modelo las haya visto. La selección de Emil no demuestra una revisión final. Cuando una capacidad visual o un agente independiente no esté disponible, registra ese límite en el reporte y conserva la revisión en estado pendiente.
+
 ## 8. Cierre
 
 Antes de terminar:

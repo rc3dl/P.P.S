@@ -43,9 +43,9 @@ test("manifest and routing cover every Skill exactly once",()=>{
 test("the four workflows preserve their exact nominal recipe order",()=>{
  const expected={
   A:["prototype","animate","break-ui","review-animations","learn-taste"],
-  B:["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"],
+  B:["improve-animations","find-animation-opportunities","remove-animations","animate","animation-performance"],
   C:["pick-ui-library","gestures","mobile-native","animation-performance"],
-  D:["break-ui","fix-layout-shift","mobile-native","review-animations","emil-design-eng"]
+  D:["impeccable","design-taste-frontend","web-design-guidelines","break-ui","fix-layout-shift","mobile-native","improve-animations","find-animation-opportunities","animation-performance","interrupt-ui","review-animations","emil-design-eng"]
  };
  for(const workflow of routing.workflows){
   assert.deepEqual(workflow.sequence.map(s=>s.skill_id),expected[workflow.id]);
@@ -68,10 +68,10 @@ test("new interface selects the Build Something New recipe without auto-promotio
 test("existing app motion audit selects the Fix an Existing App recipe",()=>{
  const p=plan("Audit existing animations and improve the animations in this app");
  assert.deepEqual(p.selected_workflow_ids,["B"]);
- assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
- assert.equal(p.workflow_steps[1].mode,"read-only");
- assert.equal(p.workflow_steps[2].mode,"proposal");
- assert.ok(p.workflow_steps[0].conflicts.includes("B.animate"));
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["improve-animations","find-animation-opportunities","remove-animations","animate","animation-performance"]);
+ assert.equal(p.workflow_steps[0].mode,"read-only");
+ assert.equal(p.workflow_steps[1].mode,"proposal");
+ assert.ok(p.workflow_steps.find(s=>s.skill_id==="remove-animations").conflicts.includes("B.animate"));
 });
 test("mobile web task selects Build for Mobile without selecting Expo",()=>{
  const p=plan("Build for mobile: adapt this mobile web interface");
@@ -82,23 +82,28 @@ test("mobile web task selects Build for Mobile without selecting Expo",()=>{
 test("product polish selects the full ordered product recipe",()=>{
  const p=plan("Polish existing app: complete visual audit of all pages and states");
  assert.deepEqual(p.selected_workflow_ids,["D"]);
- assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["break-ui","fix-layout-shift","mobile-native","review-animations","emil-design-eng"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["impeccable","design-taste-frontend","web-design-guidelines","break-ui","fix-layout-shift","mobile-native","improve-animations","find-animation-opportunities","animation-performance","interrupt-ui","review-animations","emil-design-eng"]);
 });
 test("overlapping motion and product workflows deduplicate repeated execution steps",()=>{
  const p=plan("Polish existing app and audit existing animations");
- assert.deepEqual(p.selected_workflow_ids,["B","D"]);
+ assert.deepEqual(p.selected_workflow_ids,["D","B"]);
  const ids=p.execution_steps.map(s=>s.skill_id);
  assert.equal(new Set(ids).size,ids.length);
  assert.equal(ids.filter(id=>id==="review-animations").length,1);
  assert.equal(ids.filter(id=>id==="mobile-native").length,1);
  const index=new Map(ids.map((id,i)=>[id,i]));
- assert.ok(index.get("remove-animations")<index.get("improve-animations"));
- assert.ok(index.get("improve-animations")<index.get("find-animation-opportunities"));
- assert.ok(index.get("find-animation-opportunities")<index.get("animate"));
- assert.ok(index.get("animate")<index.get("animation-performance"));
+ assert.ok(index.get("impeccable")<index.get("design-taste-frontend"));
+ assert.ok(index.get("design-taste-frontend")<index.get("web-design-guidelines"));
+ assert.ok(index.get("web-design-guidelines")<index.get("break-ui"));
  assert.ok(index.get("break-ui")<index.get("fix-layout-shift"));
  assert.ok(index.get("fix-layout-shift")<index.get("mobile-native"));
- assert.ok(index.get("mobile-native")<index.get("review-animations"));
+ assert.ok(index.get("mobile-native")<index.get("improve-animations"));
+ assert.ok(index.get("improve-animations")<index.get("find-animation-opportunities"));
+ assert.ok(index.get("find-animation-opportunities")<index.get("remove-animations"));
+ assert.ok(index.get("remove-animations")<index.get("animate"));
+ assert.ok(index.get("animate")<index.get("animation-performance"));
+ assert.ok(index.get("animation-performance")<index.get("interrupt-ui"));
+ assert.ok(index.get("interrupt-ui")<index.get("review-animations"));
  assert.ok(index.get("review-animations")<index.get("emil-design-eng"));
  for(const step of p.execution_steps) for(const dependency of step.depends_on_skill_ids) assert.ok(index.get(dependency)<index.get(step.skill_id));
 });
@@ -162,14 +167,14 @@ test("Unicode normalization handles NFC and NFD Spanish text",()=>{
 test("Spanish plural motion request selects the existing-app motion recipe",()=>{
  const p=plan("Mejora las animaciones del hero");
  assert.deepEqual(p.selected_workflow_ids,["B"]);
- assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["improve-animations","find-animation-opportunities","remove-animations","animate","animation-performance"]);
 });
 test("slow mobile animations retain both motion and mobile expertise without rebuilding the mobile stack",()=>{
  const p=plan("Las animaciones se sienten lentas en el celular");
  assert.deepEqual(p.selected_workflow_ids,["B"]);
  assert.ok(p.skills.some(s=>s.id==="mobile-native"));
  assert.ok(p.skills.some(s=>s.id==="animation-performance"));
- assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["remove-animations","improve-animations","find-animation-opportunities","animate","animation-performance"]);
+ assert.deepEqual(p.workflow_steps.map(s=>s.skill_id),["improve-animations","find-animation-opportunities","remove-animations","animate","animation-performance"]);
 });
 test("natural Spanish small-screen layout correction selects the mobile recipe",()=>{
  const p=plan("Corrige el diseño en pantallas pequeñas");
@@ -200,4 +205,44 @@ test("visual Spanish requests select design review rather than an unrelated full
 test("reduced motion phrasing selects the subtractive motion Skill",()=>{
  const p=plan("Comprueba el movimiento con reducción de movimiento");
  assert.ok(p.skills.some(s=>s.id==="remove-animations"));
+});
+test("Spanish conjugations, plurals and elongated typo classify intent, object and platform",()=>{
+ const p=plan("Inspecciona visualmente y optmizaaaar todos los módulos de la interfaz en pantallas móviles");
+ assert.deepEqual(p.selected_workflow_ids,["D"]);
+ assert.ok(p.skills.some(s=>s.id==="impeccable"));
+ assert.ok(p.skills.some(s=>s.id==="design-taste-frontend"));
+ assert.ok(p.skills.some(s=>s.id==="emil-design-eng"));
+ assert.ok(p.task_classification.intents.includes("audit"));
+ assert.ok(p.task_classification.intents.includes("optimize"));
+ assert.ok(p.task_classification.objects.includes("module"));
+ assert.ok(p.task_classification.objects.includes("interface"));
+ assert.deepEqual(p.task_classification.platforms,["web","mobile"]);
+ assert.equal(p.task_classification.language,"es");
+ assert.equal(p.task_classification.scope,"complete");
+});
+test("Spanish interaction synonyms select Emil Design Engineering",()=>{
+ const p=plan("Evaluar interacciones y microinteracciones del panel");
+ assert.ok(p.skills.some(s=>s.id==="emil-design-eng"));
+ assert.ok(p.task_classification.intents.includes("audit"));
+ assert.ok(p.task_classification.objects.includes("admin-panel"));
+ assert.ok(p.task_classification.objects.includes("interaction"));
+});
+test("Spanish plural motion review composes the full product audit and motion recipe",()=>{
+ const p=plan("Auditoria visual integral y revisar animaciones y canvas en los celulares");
+ assert.deepEqual(p.selected_workflow_ids,["D","B"]);
+ const ids=p.execution_steps.map(s=>s.skill_id);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const id of ["impeccable","design-taste-frontend","web-design-guidelines","break-ui","fix-layout-shift","mobile-native","improve-animations","find-animation-opportunities","remove-animations","animate","animation-performance","interrupt-ui","review-animations","emil-design-eng"])
+  assert.ok(ids.includes(id),"Missing composed Skill "+id);
+});
+test("Spanish permissions and authentication synonyms retain fail-closed security",()=>{
+ const result=run("Inspecciona los permisos y la autenticación de acceso");
+ assert.equal(result.status,1);
+ const p=JSON.parse(fs.readFileSync(path.join(temp,"plan.json"),"utf8"));
+ assert.equal(p.status,"blocked");
+});
+test("ambiguous Spanish requests remain in needs-review without loading the catalogue",()=>{
+ const p=plan("Ayúdame con esto");
+ assert.equal(p.status,"needs-review");
+ assert.deepEqual(p.selected_workflow_ids,[]);
 });

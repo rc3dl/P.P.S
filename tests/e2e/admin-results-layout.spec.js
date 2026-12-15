@@ -120,6 +120,9 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
   const formattedMany = await page.evaluate(value => new Intl.NumberFormat("es-PA").format(value), 1284);
   await expect(manyCard.locator(".pps-result-card-head > strong")).toContainText(formattedMany);
   await expect(manyCard.locator(".pps-result-card-head h3")).toBeVisible();
+  await expect(zeroCard.locator(".pps-result-bar > div b")).toHaveText("0%");
+  await expect(oneCard.locator(".pps-result-bar > div b")).toHaveText("0%");
+  await expect(manyCard.locator(".pps-result-bar > div b")).toHaveText("100%");
 
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { normalizeSkillText } from "./skill-text-normalization.mjs";
+import { normalizeSkillText, skillTriggerMatches, canonicalWordsContain } from "./skill-text-normalization.mjs";
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf("--" + name);
@@ -53,21 +53,66 @@ function inspectResource(base, relative) {
   return { path: relative, exists: true, type: "directory", file_count: entries.length, sha256: digest(inventory) };
 }
 function triggerMatches(normalizedTask, words, trigger) {
-  const value = normalizeSkillText(trigger);
-  return value.includes(" ") ? normalizedTask.includes(value) : words.has(value);
+  return skillTriggerMatches(normalizedTask,words,trigger);
 }
-function classifyTypes(text) {
+function classifyTypes(words) {
   const rules = [
-    ["security",["security","seguridad","auth","rls"]],
-    ["animation",["animation","animacion","motion","movimiento"]],
-    ["mobile",["mobile","movil","responsive","telefono"]],
-    ["audit",["audit","auditoria","review","revisar"]],
-    ["fix",["fix","repair","correct","corregir","reparar"]],
-    ["create",["create","build","crear","construir"]],
+    ["security",["security","seguridad","auth","rls","permisos","autenticacion","acceso"]],
+    ["animation",["animation","animacion","motion","movimiento","canvas"]],
+    ["mobile",["mobile","movil","responsive","telefono","celular","ios","android"]],
+    ["audit",["audit","auditoria","review","revisar","inspeccionar","revision","evaluar"]],
+    ["fix",["fix","repair","correct","corregir","reparar","arreglar","ajustar"]],
+    ["optimize",["optimize","optimizar","performance","rendimiento"]],
+    ["polish",["polish","pulir","refinar","acabado"]],
+    ["visual",["visual","diseno","interfaz","layout"]],
+    ["create",["create","build","crear","construir","implementar"]],
+    ["testing",["test","testing","prueba","probar","verificar","validar"]],
     ["documentation",["documentation","documentacion","docs"]]
   ];
-  const words = new Set(text.split(/[^a-z0-9]+/).filter(Boolean));
-  return rules.filter(([name,terms])=>terms.some(term=>words.has(term))).map(([name])=>name);
+  return rules.filter(([,terms])=>canonicalWordsContain(words,...terms)).map(([name])=>name);
+}
+function classifyTaskSignals(taskText,words,runtimeFacts) {
+  const intentRules=[
+    ["security",["security","seguridad","rls","auth","autenticacion","permisos","acceso"]],
+    ["audit",["audit","auditoria","review","revisar","inspeccionar","revision","examinar","evaluar","evaluacion"]],
+    ["fix",["fix","corregir","reparar","arreglar","ajustar","solucionar"]],
+    ["optimize",["optimize","optimizar","performance","rendimiento","acelerar"]],
+    ["polish",["polish","pulir","refinar","acabado","perfeccionar"]],
+    ["create",["create","crear","build","construir","implementar","desarrollar"]],
+    ["test",["test","testing","probar","verificar","comprobar","validar"]],
+    ["document",["documentation","documentacion","documentar","docs"]]
+  ];
+  const objectRules=[
+    ["application",["application","aplicacion","app","website","web"]],
+    ["admin-panel",["admin","administracion","administrativo","panel","dashboard"]],
+    ["interface",["visual","diseno","interfaz","ui","ux","frontend"]],
+    ["module",["module","modulo","seccion","area"]],
+    ["page",["page","pagina","pantalla","screen"]],
+    ["cards",["card","tarjeta","tarjetas"]],
+    ["buttons",["button","boton"]],
+    ["navigation",["navigation","navegacion","menu"]],
+    ["interaction",["interaction","interaccion","microinteraccion"]],
+    ["motion",["animation","motion","canvas","transicion"]],
+    ["results",["results","resultado","votos","votaciones"]],
+    ["tests",["test","testing","prueba","playwright"]],
+    ["data",["database","datos","supabase","postgres"]]
+  ];
+  const intents=intentRules.filter(([,terms])=>canonicalWordsContain(words,...terms)).map(([name])=>name);
+  const objects=objectRules.filter(([,terms])=>canonicalWordsContain(words,...terms)).map(([name])=>name);
+  const platforms=[];
+  if(runtimeFacts.isWebProject)platforms.push("web");
+  if(canonicalWordsContain(words,"mobile","movil","celular","telefono","responsive"))platforms.push("mobile");
+  if(canonicalWordsContain(words,"ios"))platforms.push("ios");
+  if(canonicalWordsContain(words,"android"))platforms.push("android");
+  if(canonicalWordsContain(words,"desktop","escritorio"))platforms.push("desktop");
+  const spanish=/[áéíóúñ]/i.test(taskText)||canonicalWordsContain(words,"las","los","una","unos","del","para","con","que","pantalla","interfaz","modulo","mejorar","revisar","auditar","inspeccionar");
+  const english=canonicalWordsContain(words,"the","with","for","please","from","into","review","audit","optimize","build");
+  const scope=canonicalWordsContain(words,"all","todo","complete","integral","entire","global")?"complete":"focused";
+  return {
+    language:spanish&&english?"mixed":spanish?"es":english?"en":"undetermined",
+    intents,objects,platforms:[...new Set(platforms)],scope,
+    primary_intent:intents[0]||"needs-review"
+  };
 }
 function dependsOn(step, targetId, byId, seen = new Set()) {
   if (seen.has(step.step_id)) return false;
@@ -142,7 +187,7 @@ const selectedRoutes = forceAll
   : routing.skills.map(route=>({route,matches:(route.triggers || []).filter(trigger=>triggerMatches(normalized,words,trigger))})).filter(item=>item.matches.length);
 const selectedSkillIds = new Set(selectedRoutes.map(item=>item.route.id));
 for (const item of selectedWorkflows) for (const step of item.workflow.sequence) selectedSkillIds.add(step.skill_id);
-const securitySensitive = ["security","seguridad","rls","authorization","autorizacion"].some(term=>words.has(normalizeSkillText(term)));
+const securitySensitive = canonicalWordsContain(words,"security","seguridad","rls","authorization","autorizacion","permission","permisos","autenticacion","access","acceso");
 const fallbackUsed = !forceAll && selectedWorkflows.length === 0 && selectedRoutes.length === 0;
 let status = "ready";
 if (fallbackUsed) status = securitySensitive ? "blocked" : "needs-review";
@@ -152,6 +197,7 @@ const dependencies = {...(packageJson.dependencies || {}),...(packageJson.devDep
 const isExpoProject = Boolean(dependencies.expo || dependencies["react-native"]);
 const hasSonner = Boolean(dependencies.sonner);
 const runtimeFacts = {isExpoProject,hasSonner,isWebProject:Boolean(dependencies.react && dependencies.vite)};
+const taskClassification=classifyTaskSignals(taskText,words,runtimeFacts);
 const skillPlans = [...selectedSkillIds].map(id=>{
   const spec=specs.get(id);
   let applicability="applicable";
@@ -222,7 +268,7 @@ while(ready.length){
   }
 }
 if(executionSteps.length!==executionBySkill.size) fail("Combined workflow dependencies contain a cycle.");
-const types=classifyTypes(normalized);
+const types=classifyTypes(words);
 const repository=process.env.GITHUB_REPOSITORY||"rc3dl/P.P.S";
 const branch=arg("branch",process.env.GITHUB_REF_NAME||"unknown");
 const startingHead=arg("head",process.env.GITHUB_SHA||"unknown");
@@ -230,7 +276,7 @@ const taskId=digest([repository,branch,startingHead,taskText].join("\0")).slice(
 const selectedWorkflowIds=selectedWorkflows.map(item=>item.workflow.id);
 const result={
   schema:2,task_id:taskId,task:taskText,task_sha256:digest(taskText),generated_at:new Date().toISOString(),
-  repository,branch,starting_head:startingHead,task_types:types,confidence:fallbackUsed?"low":selectedWorkflows.length===1?"high":"medium",
+  repository,branch,starting_head:startingHead,task_types:types,task_classification:taskClassification,confidence:fallbackUsed?"low":selectedWorkflows.length===1?"high":"medium",
   routing:{method:"normalized deterministic triggers plus workflow recipes and mandatory semantic review",fallback_used:fallbackUsed,fallback_policy:routing.fallback,force_all:forceAll,runtime_facts:runtimeFacts,semantic_review_required:true},
   status,selected_workflow_ids:selectedWorkflowIds,
   workflows:selectedWorkflows.map(item=>({id:item.workflow.id,name:item.workflow.name,intent:item.workflow.intent,matched_triggers:item.matches,sequence:item.workflow.sequence.map(step=>step.step_id)})),
