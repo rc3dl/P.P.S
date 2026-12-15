@@ -193,6 +193,9 @@ def suite_for_paths(paths: Iterable[str]) -> str:
         ".github/scripts/select_audit_scope.py",
         ".github/scripts/test_select_audit_scope.py",
         ".github/scripts/resolve_resource_plan.py",
+        # Flow D coordinates every visual, interaction and motion Skill; changing its executor or contract tests invalidates full-audit evidence.
+        ".github/scripts/skill-flow-d.mjs",
+        ".github/scripts/test-skill-flow-d.mjs",
         ".github/ci/resource-catalog.json",
     }
     if not changed or any(path.startswith((".github/workflows/", ".github/actions/")) for path in changed):

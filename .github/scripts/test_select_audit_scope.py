@@ -232,6 +232,15 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(suite_for_paths([path]), "full")
 
+    def test_flow_d_executor_and_contract_tests_force_full_suite(self):
+        for path in (
+            ".github/scripts/skill-flow-d.mjs",
+            ".github/scripts/test-skill-flow-d.mjs",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope_for_paths([path]), set(UNITS))
+                self.assertEqual(suite_for_paths([path]), "full")
+
     def test_ordinary_app_changes_remain_impact_suite(self):
         self.assertEqual(suite_for_paths(["src/App.jsx"]), "impact")
         self.assertEqual(suite_for_paths(["docs/README-notes.md"]), "impact")
