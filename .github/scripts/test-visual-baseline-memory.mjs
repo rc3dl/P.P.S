@@ -148,7 +148,7 @@ test("reuse planning reports per-scenario state and full mode invalidates every 
  const registry={visual_scenarios:[{id:scenario.id}],state_coverage:[{id:"home.student.profile"}]};
  const currentByScenario={[scenario.id]:{scenario,validity}};
  const index=createBaselineIndex([entry]);
- const avail={[9001]:true,[9002]:true};
+ const avail={baseline_memory:true,[9001]:true,[9002]:true};
  const normal=planBaselineReuse({registry,index,currentByScenario,now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:avail});
  assert.deepEqual(normal.scenarios.map(x=>x.state),["REUSED_VALID","NOT_RUN"]);
  const full=planBaselineReuse({registry,index,currentByScenario,forceFull:true,now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:avail});

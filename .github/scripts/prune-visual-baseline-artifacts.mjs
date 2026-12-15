@@ -61,7 +61,7 @@ async function readCurrentMemory({repo,runId,runNumber,branch,artifacts,token,ap
   const provenance=JSON.parse(provenanceBytes.toString("utf8"));
   assert(digest(indexBytes)===provenance.index_sha256,"Current visual-memory index digest mismatch.");
   assert(provenance.repository===repo&&Number(provenance.run_id)===runId&&Number(provenance.run_number)===runNumber,"Current visual-memory provenance does not match this run.");
-  assert(provenance.ref==="refs/heads/"+branch&&provenance.branch==="refs/heads/"+branch,"Current visual-memory provenance branch mismatch.");
+  assert(provenance.ref==="refs/heads/"+branch&&provenance.branch===branch,"Current visual-memory provenance branch mismatch.");
   assert(index.baseline_policy?.mode==="latest-clean-baseline-per-scenario","Latest-only baseline policy is absent.");
   for(const entry of index.entries||[])for(const screenshot of entry.evidence?.screenshots||[]){
    assert(screenshot.memory_path&&members.includes(screenshot.memory_path),"A retained screenshot is missing from the current archive.");
@@ -80,7 +80,6 @@ async function main(){
  const api=(process.env.GITHUB_API_URL||"https://api.github.com").replace(/\/+$/,"");
  const currentArtifacts=await apiList(api+"/repos/"+repo+"/actions/runs/"+runId+"/artifacts","artifacts",token);
  const currentMemory=await readCurrentMemory({repo,runId,runNumber,branch,artifacts:currentArtifacts,token,api});
- assert(digest(Buffer.from(JSON.stringify(localProvenance,null,2)+"\n"))===localProvenance.index_sha256?false:true,"Unreachable provenance sanity guard.");
  assert(currentMemory.provenance.index_sha256===localProvenance.index_sha256,"Uploaded memory differs from the finalizer's local provenance.");
  const packetPrefix="pps-gpt6-review-packet-"+runNumber;
  const currentPacket=currentArtifacts.find(item=>item.name===packetPrefix||item.name.startsWith(packetPrefix+"-attempt-"));

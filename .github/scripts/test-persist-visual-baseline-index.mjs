@@ -12,14 +12,14 @@ import {
 } from "./persist-visual-baseline-index.mjs";
 
 function hash(letter){return letter.repeat(64);}
-function validEntry(runId,appArtifactId,distContentLetter="c"){
+function validEntry(runId,appArtifactId,distContentLetter="c",scenarioId="home.guest.default"){
   const sourceSha=hash("a");
   const distContentSha=hash(distContentLetter);
   const screenshotBytes=Buffer.from("synthetic lossless screenshot bytes");
   const screenshotSha=crypto.createHash("sha256").update(screenshotBytes).digest("hex");
   const viewport={id:"mobile-390",width:390,height:844,dpr:1};
   const scenario={
-    id:"home.guest.default",route_id:"home",role:"guest",module:"home",
+    id:scenarioId,route_id:"home",role:"guest",module:"home",
     state:"public-read-only",fixture_id:"default",
     test_file:"tests/e2e/visual-module-coverage.spec.js",
     test_name:"Home guest viewport remains clean",
@@ -72,8 +72,7 @@ function validEntry(runId,appArtifactId,distContentLetter="c"){
 test("keeps only the newest accepted baseline per scenario",()=>{
   const first=validEntry(1,10);
   const second=validEntry(2,20);
-  const other=validEntry(3,30);
-  other.scenario_id="results.owner.default";
+  const other=validEntry(3,30,"c","results.owner.default");
   const merged=mergeBaselineEntries([first,other],[first,second]);
   assert.equal(merged.length,2);
   assert.deepEqual(merged.map(item=>item.identity.run_id),[2,3]);
