@@ -1,13 +1,13 @@
-# P.P.S. — PROMPT MAESTRO DE IMPLEMENTACIÓN INTEGRAL
+# P.P.S. — PROMPT DE IMPLEMENTACIÓN DEL SISTEMA INTERNO (REFERENCIA DE ORIGEN)
 ## Sistema de construcción asistida por IA, biblioteca de Skills, auditoría visual completa y memoria persistente de calidad
 
 **Tipo de documento:** instrucción maestra ejecutable para agentes de IA que implementen el sistema.  
 **Repositorio:** `rc3dl/P.P.S`  
-**Rama autorizada de trabajo:** `feat/full-skill-utilization`  
-**Rama protegida por esta instrucción:** `main` — no modificar, no integrar y no desplegar.  
-**Baseline de referencia de esta redacción:** commit `34e92ab76ff4d929b3f7f4e5dde13baeaf01f87b`.  
-**Estado conocido de main en esa revisión:** `513ceb9d6f7cf3b2a7f9187f5de1dc402ab97cf8`.  
-**Auditoría conocida de ese SHA:** GitHub Actions #675, run ID `49228050498`, conclusión `success`; workflow lint #345, run ID `49228050619`, conclusión `success`.  
+**Rama mencionada en la tarea original:** feat/full-skill-utilization (referencia histórica; no es una restricción vigente).
+**Protección de main en la tarea original:** restricción histórica de aquella ejecución, no una regla universal ni un permiso actual.
+**Baseline citado en la redacción original:** 34e92ab76ff4d929b3f7f4e5dde13baeaf01f87b (histórico).
+**Estado de main y runs citados en la redacción original:** datos históricos; no constituyen evidencia del HEAD actual.
+**Fecha de la especificación original:** 14 de diciembre de 2026.
 **Fecha de la especificación:** 14 de diciembre de 2026.
 
 > **ORDEN PRINCIPAL:** implementa esta especificación en la rama autorizada, partiendo del estado real más reciente del repositorio. No te limites a generar un informe, un plan o una lista de recomendaciones. Debes inspeccionar, diseñar, implementar, probar, corregir, volver a probar y documentar el sistema completo hasta cumplir los criterios de aceptación de este documento. Este archivo es la fuente única de instrucciones del trabajo. No reinicies desde cero lo que ya exista y funcione.
@@ -2229,7 +2229,7 @@ Usa este orden, con dependencias explícitas. No intentes hacer todo en una modi
 1. Recuperar HEAD, rama, working tree, main y artifacts actuales.
 2. Recuperar el estado exacto del run #690 y fallos E2E; corregir el test harness sin alterar el producto para tapar el error.
 3. Reejecutar E2E y conseguir una base reproducible.
-4. Verificar el catálogo original de las 21 Skills en upstream, pinned SHA, license, required paths y diferencias respecto al repositorio.
+4. Verificar el catálogo activo de Skills desde manifest.json, sus upstream pins, licencias, required_paths y diferencias respecto al repositorio.
 5. Ampliar manifiesto, installer, verifier, static probes, instruction contracts, routing y todos los conteos dinámicos.
 6. Implementar las cuatro recetas declarativas con el orden exacto del apartado 4.3.
 7. Implementar test de router/workflows, conflictos, precondiciones y gates.
@@ -2275,7 +2275,7 @@ Implementa este trabajo por fases. Cada fase debe tener alcance, dependencias, e
 
 ## Fase 1 — Catálogo completo de Skills
 
-- Comprueba fuente y revisión upstream exacta de las 21 Skills.
+- Comprueba fuente y revisión upstream exacta de cada Skill activa en manifest.json; no fijes un conteo.
 - Compara contenido con el SHA actualmente fijado.
 - Selecciona una revisión exacta (no flotante).
 - Lee los manifiestos y todos los recursos requeridos.
@@ -2420,7 +2420,7 @@ La tarea no está completa hasta cumplir todos los criterios aplicables:
 
 ## 11.1. Skills
 
-- [ ] Catálogo de 21 Skills de Emil incorporado o cada exclusión justificada.
+- [ ] Catálogo activo derivado de manifest.json incorporado y cada inclusión/exclusión justificada.
 - [ ] Skills adicionales de P.P.S. conservadas según aplicabilidad.
 - [ ] Cada fuente fijada por SHA completo.
 - [ ] Licencias y avisos conservados.

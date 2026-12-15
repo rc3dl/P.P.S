@@ -1,7 +1,7 @@
-# P.P.S. — PROMPT MAESTRO DE EXTRACCIÓN Y REPLICACIÓN DEL SISTEMA
+# P.P.S. — GUÍA MAESTRA PORTABLE DE EXTRACCIÓN Y RECONSTRUCCIÓN DEL SISTEMA
 
-**Documento complementario a `PPS_MASTER_IMPLEMENTATION_PROMPT.md`**  
-**Propósito:** convertir P.P.S. en una fuente de conocimiento técnico portable y reconstruir su sistema de ingeniería en otro repositorio.  
+**Autoridad:** guía portable para exportar el sistema de ingeniería y adaptarlo a otros repositorios. No depende del prompt maestro específico de implementación P.P.S.
+**Propósito:** convertir el sistema de ingeniería asistida por IA en un modelo técnico portable e instalar una versión equivalente adaptada en un repositorio destino.
 **Idioma de trabajo:** español, salvo nombres técnicos, identificadores, código y convenciones propias de las herramientas.  
 **Regla principal:** no confundas replicar el sistema de desarrollo de P.P.S. con copiar únicamente su aplicación web.
 
