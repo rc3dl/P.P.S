@@ -146,8 +146,8 @@ test("final manifest refresh rebinds packet edits and all files added after init
   const visualDir=path.join(root,"visual-baseline-memory");
   fs.mkdirSync(candidateDir,{recursive:true});
   fs.mkdirSync(visualDir,{recursive:true});
-  fs.writeFileSync(path.join(candidateDir,"candidate-verification.json"),"{\\"status\\":\\"verified\\"}\\n");
-  fs.writeFileSync(path.join(candidateDir,"pages-artifact-manifest.txt"),"MANIFEST_SHA256="+"a".repeat(64)+"\\n");
+  fs.writeFileSync(path.join(candidateDir,"candidate-verification.json"),JSON.stringify({status:"verified"})+"\n");
+  fs.writeFileSync(path.join(candidateDir,"pages-artifact-manifest.txt"),"MANIFEST_SHA256="+"a".repeat(64)+"\n");
   for(const name of ["COMPARISON-REVIEW.md","baseline-artifact-provenance.json","visual-baseline-index.json","visual-comparison-manifest.json"]){
    fs.writeFileSync(path.join(visualDir,name),"visual metadata: "+name+"\\n");
   }
