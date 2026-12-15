@@ -201,3 +201,56 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
   expect(mock.rpcCalls.some(call => call.name === "admin_vote_dashboard_summary")).toBe(true);
   expect(mock.requests.every(request => request.intercepted)).toBe(true);
 });
+
+test("Owner proposal category selector reuses the canonical visible artwork", async ({ page }) => {
+  const mock=await mockSupabase(page,{
+    role:"owner",
+    userId:OWNER,
+    fixtures:{
+      roles:[{user_id:OWNER,role:"owner",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"}],
+      proposals:PROPOSALS,
+      options:[],
+      participants:[],
+      votes:[],
+      invites:[],
+      audit:[],
+    },
+  });
+  await seedSupabaseSession(page,{userId:OWNER,email:"owner-category-artwork@example.test"});
+  await page.goto("#admin",{waitUntil:"domcontentloaded"});
+  await expect(page.locator(".pps-admin-shell")).toBeVisible();
+  const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+  await nav.getByRole("button",{name:/Propuestas/}).click();
+  await expect(page.getByRole("heading",{name:"Crear una propuesta"})).toBeVisible();
+
+  const categories=["prenda","nombre","libre"];
+  const artworks=page.locator(".pps-category-choice .pps-category-art");
+  await expect(artworks).toHaveCount(3);
+  for(const category of categories){
+    const artwork=page.locator(".pps-category-choice .pps-category-art-"+category);
+    await expect(artwork).toBeVisible();
+    await expect(artwork.locator("svg")).toBeVisible();
+    await expect(artwork.locator(".pps-category-art-index")).toHaveText("27");
+    const geometry=await artwork.locator("svg").evaluate(svg=>{
+      const rect=svg.getBoundingClientRect();
+      return {
+        width:rect.width,
+        height:rect.height,
+        marks:svg.querySelectorAll("path,rect,circle,ellipse,text").length,
+        visibleFill:[...svg.querySelectorAll("path,rect,circle,ellipse")].some(node=>{
+          const style=getComputedStyle(node);
+          return style.display!=="none"&&style.visibility!=="hidden"&&style.fill!=="none";
+        }),
+      };
+    });
+    expect(geometry.width,"category art width: "+category).toBeGreaterThan(0);
+    expect(geometry.height,"category art height: "+category).toBeGreaterThan(0);
+    expect(geometry.marks,"category art geometry: "+category).toBeGreaterThan(0);
+    expect(geometry.visibleFill,"category art must have visible painted geometry: "+category).toBe(true);
+  }
+
+  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
+  const publicArtwork=page.locator(".pps-category-jump .pps-category-art-prenda");
+  await expect(publicArtwork.locator("svg .pps-art-piece")).toBeVisible();
+  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});

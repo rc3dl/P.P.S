@@ -5,6 +5,7 @@ import { csvCell } from "../lib/csv.js";
 import { can, canEditParticipant } from "../lib/permissions.js";
 import OwnerPermissionsPanel from "./OwnerPermissionsPanel.jsx";
 import "./OwnerPermissionsPanel.css";
+import { CategoryArtwork } from "../pages/public-shared.jsx";
 import { buildVoteDashboardSummary, loadVoteDashboardSummary, fetchPagedRows } from "../lib/vote-data.js";
 import "./AdminDashboard.css";
 
@@ -168,12 +169,6 @@ function parseParticipantCsv(source) {
     seenEmails.add(row.email);
   }
   return valid;
-}
-
-function CategoryArt({ category }) {
-  if (category === "prenda") return <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>;
-  if (category === "nombre") return <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>;
-  return <span className="public-hub-art public-hub-art-libre" aria-hidden="true"><i/><b/><em/><strong>✳</strong></span>;
 }
 
 function StatCard({ label, value, note, icon, accent }) {
@@ -1530,13 +1525,13 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <form className="pps-proposal-form" onSubmit={addProposal}>
           <div className="pps-category-choice" role="group" aria-label="Categoría de la propuesta">
             <button type="button" aria-pressed={proposalDraft.category === "prenda"} className={proposalDraft.category === "prenda" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "prenda", imageFile: null, imagePreview: "" })}>
-              <CategoryArt category="prenda"/><span>01 · VESTUARIO</span><strong>Prenda</strong><small>Diseños y vestuario</small>
+              <CategoryArtwork category="prenda"/><span>01 · VESTUARIO</span><strong>Prenda</strong><small>Diseños y vestuario</small>
             </button>
             <button type="button" aria-pressed={proposalDraft.category === "nombre"} className={proposalDraft.category === "nombre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "nombre", imageFile: null, imagePreview: "" })}>
-              <CategoryArt category="nombre"/><span>02 · IDENTIDAD</span><strong>Nombre</strong><small>Identidad y conceptos</small>
+              <CategoryArtwork category="nombre"/><span>02 · IDENTIDAD</span><strong>Nombre</strong><small>Identidad y conceptos</small>
             </button>
             <button type="button" aria-pressed={proposalDraft.category === "libre"} className={proposalDraft.category === "libre" ? "is-selected" : ""} onClick={() => setProposalDraft({ ...proposalDraft, category: "libre", imageFile: null, imagePreview: "" })}>
-              <CategoryArt category="libre"/><span>03 · IDEAS</span><strong>Libre</strong><small>Otras ideas</small>
+              <CategoryArtwork category="libre"/><span>03 · IDEAS</span><strong>Libre</strong><small>Otras ideas</small>
             </button>
           </div>
 
