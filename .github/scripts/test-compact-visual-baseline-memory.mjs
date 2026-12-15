@@ -1,8 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildComparisonManifest,normalizeCurrentScreenshotPath} from "./compact-visual-baseline-memory.mjs";
+import {buildComparisonManifest,normalizeCurrentScreenshotPath,shouldRetainComparisonPair} from "./compact-visual-baseline-memory.mjs";
 
 const hash=letter=>letter.repeat(64);
+
+test("retains before/after images only while a changed scenario is review-pending",()=>{
+ assert.equal(shouldRetainComparisonPair({changed:true,decision:"review-pending"}),true);
+ assert.equal(shouldRetainComparisonPair({changed:true,decision:"baseline-promoted"}),false);
+ assert.equal(shouldRetainComparisonPair({changed:true,decision:"clean-candidate"}),false);
+ assert.equal(shouldRetainComparisonPair({changed:false,decision:"review-pending"}),false);
+});
 function entry(id,runId,recordedAt,viewport="mobile-390",sha=hash("a")){
  return {
   scenario_id:id,recorded_at:recordedAt,identity:{run_id:runId},

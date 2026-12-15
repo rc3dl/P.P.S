@@ -29,6 +29,9 @@ function latestByScenario(entries){
  }
  return map;
 }
+export function shouldRetainComparisonPair({changed,decision}={}) {
+ return changed===true&&decision==="review-pending";
+}
 export function buildComparisonManifest({previousEntries,currentScenarios,currentRunId,completeAudit}){
  const previous=latestByScenario(previousEntries);
  const current=new Map((currentScenarios||[]).map(item=>[item.id,item]));
@@ -193,7 +196,7 @@ async function main(){
      decision:promoted?"baseline-promoted":"review-pending",
      changed,previous_sha256:beforeSha,current_sha256:afterSha
     };
-    if(changed){
+    if(shouldRetainComparisonPair({changed,decision:item.decision})){
      const stem="comparisons/"+slug(current.id)+"/"+slug(file.viewport_id);
      item.before_path=writeImage(outDir,stem+".before.png",beforeBytes);
      item.after_path=writeImage(outDir,stem+".after.png",afterBytes);
@@ -202,6 +205,9 @@ async function main(){
    }
   }
   comparisonManifest.sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id)||a.viewport_id.localeCompare(b.viewport_id));
+  const changed=comparisonManifest.filter(item=>item.changed);
+  const retainedComparisons=changed.filter(item=>item.before_path&&item.after_path);
+  const promotedChanges=changed.filter(item=>item.decision==="baseline-promoted");
   index.schema=2;
   index.entries=cleanedEntries.sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id));
   index.summary={
@@ -209,7 +215,9 @@ async function main(){
    historical_entries:0,
    retained_scenarios:cleanedEntries.length,
    retained_screenshots:storedScreenshotCount,
-   comparison_pairs_changed:comparisonManifest.filter(item=>item.changed).length,
+   comparison_pairs_changed:changed.length,
+   comparison_pairs_retained:retainedComparisons.length,
+   comparison_pairs_promoted_without_pair:promotedChanges.length,
    comparison_pairs_identical:comparisonManifest.filter(item=>!item.changed).length,
    previous_scenarios_without_recoverable_images:omittedPreviousScenarios
   };
@@ -222,14 +230,14 @@ async function main(){
   };
   index.notes=[...(index.notes||[]),
    "Only the newest reusable baseline is retained per scenario.",
-   "When current screenshots differ from the previous baseline, one-run before/after pairs are attached for GPT-6 review.",
-   "Scenarios that are not clean keep their previous baseline; the current capture is exposed only in the comparison packet."
+   "Before/after images are retained only while a changed scenario is review-pending.",
+   "A clean promoted scenario replaces its old baseline; superseded before/after images are not retained.",
+   "Scenarios that are not clean keep their previous baseline and expose one current before/after comparison for review."
   ];
   const indexBytes=Buffer.from(JSON.stringify(index,null,2)+"\n");
   fs.writeFileSync(indexPath,indexBytes);
   const comparisonJson=Buffer.from(JSON.stringify({schema:1,repository:repo,run_id:currentRunId,records:comparisonManifest},null,2)+"\n");
   fs.writeFileSync(path.join(outDir,"visual-comparison-manifest.json"),comparisonJson);
-  const changed=comparisonManifest.filter(item=>item.changed);
   const lines=[
    "# Visual baseline comparison",
    "",
@@ -241,15 +249,17 @@ async function main(){
    "",
    "- Retained baseline scenarios: "+cleanedEntries.length,
    "- Retained baseline screenshots: "+storedScreenshotCount,
-   "- Changed before/after pairs: "+changed.length,
+   "- Changed screenshot observations: "+changed.length,
+   "- Retained before/after pairs awaiting review: "+retainedComparisons.length,
+   "- Promoted changes without duplicate pairs: "+promotedChanges.length,
    "- Byte-identical pairs: "+comparisonManifest.filter(item=>!item.changed).length,
    "- Unresolved scenarios keep their previous baseline: yes",
    "",
    "## Changed pairs",
    ""
   ];
-  if(!changed.length)lines.push("No byte-different before/after pairs were generated.");
-  for(const item of changed){
+  if(!retainedComparisons.length)lines.push("No unresolved changed before/after pairs require retention.");
+  for(const item of retainedComparisons){
    lines.push("### "+item.scenario_id+" — "+item.viewport_id);
    lines.push("");
    lines.push("- Decision: "+item.decision);
@@ -260,12 +270,14 @@ async function main(){
   fs.writeFileSync(path.join(outDir,"COMPARISON-REVIEW.md"),lines.join("\n")+"\n");
   provenance.index_sha256=digest(indexBytes);
   provenance.baseline_screenshot_count=storedScreenshotCount;
-  provenance.comparison_pair_count=changed.length;
+  provenance.comparison_pair_count=retainedComparisons.length;
+  provenance.comparison_change_count=changed.length;
   provenance.baseline_policy=index.baseline_policy;
   fs.writeFileSync(provenancePath,JSON.stringify(provenance,null,2)+"\n");
   console.log("VISUAL_BASELINE_COMPACTION "+JSON.stringify({
    retained_scenarios:cleanedEntries.length,retained_screenshots:storedScreenshotCount,
-   changed_pairs:changed.length,identical_pairs:comparisonManifest.length-changed.length,
+   changed_pairs:changed.length,retained_comparison_pairs:retainedComparisons.length,
+   promoted_without_pairs:promotedChanges.length,identical_pairs:comparisonManifest.length-changed.length,
    omitted_previous_scenarios:omittedPreviousScenarios,
    previous_artifact_id:inherited?.artifact_id||null,previous_branch:inherited?.branch||null
   }));
