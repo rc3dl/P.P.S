@@ -35,7 +35,7 @@ Los helpers y ejemplos Python de upstream se consideraron no aplicables a esta e
 |---|---|---|---|
 | Tres workers eran más lentos que el benchmark válido de cuatro workers. | #836: job App Quality success, 146,879 ms, 63/63; la cancelación global ocurrió en downstream. | `playwright.config.js`: CI vuelve a cuatro workers. No se cambió `fullyParallel`, retries ni timeout. | #840: 135,849 ms; 63/63; sin retries ni errores. |
 | Espera fija de 120 ms después de red/fuentes listas. | `tests/e2e/visual-module-coverage.spec.js`; comparación #838/#839. | Dos `requestAnimationFrame`, conservando `networkidle`, `document.fonts.ready` y espera del loader oculto. | #839 mejoró frente a #838; #840 validó la combinación final. |
-| Dos casos E2E tenían una segunda invocación enfocada. | Los mismos casos ya eran parte de `npm run test:e2e`. | Se retiró solo la repetición aislada, no los tests ni sus aserciones. | Volumen 1,284 y motion/reduced-motion siguen aprobados dentro de los 63 tests. |
+| Dos casos E2E tenían una segunda invocación enfocada. | Los mismos casos ya eran parte de `npm run test:e2e`; las invocaciones aisladas también emitían telemetría de proceso por separado. | Se retiró la repetición aislada, no los tests ni sus aserciones. | El JSON de Playwright conserva volumen 1,284 (14,377 ms) y motion/reduced-motion (5,399 ms), ambos passed y retry 0. Se reconoce que ya no hay fila independiente de `measure_resource.py` ni directorio focused específico; el tiempo por test no sustituye RSS/CPU/escaneo aislado. |
 
 ## Evidencia ejecutable
 
