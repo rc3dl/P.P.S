@@ -85,15 +85,18 @@ test("Flow D confirms card artwork transitions can be retargeted mid-flight", as
 
   const configured = await artwork.evaluate((element) => {
     const style = getComputedStyle(element);
+    const descendants = [element, ...element.querySelectorAll("*")];
+    const animationNames = descendants.map((node) => getComputedStyle(node).animationName);
+    animationNames.push(getComputedStyle(element, "::before").animationName, getComputedStyle(element, "::after").animationName);
     return {
       properties: style.transitionProperty.split(",").map((value) => value.trim()),
       durations: style.transitionDuration.split(",").map((value) => Number.parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000)),
-      animationName: style.animationName,
+      animationNames,
     };
   });
   expect(configured.properties).toContain("filter");
   expect(configured.durations.some((duration) => duration <= 200 && duration > 0)).toBe(true);
-  expect(configured.animationName).toBe("none");
+  expect(configured.animationNames.every((name) => name === "none"), "default-motion voting artwork must not contain ambient animation loops").toBe(true);
 
   await card.hover();
   await page.waitForTimeout(45);
@@ -130,11 +133,11 @@ test("Flow D confirms card artwork transitions can be retargeted mid-flight", as
 });
 
 test("Flow D keeps the high-frequency voting illustrations static when motion is reduced", async ({ page }) => {
+  const mock = await mockSupabase(page, {});
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".pps-welcome-loader")).toBeHidden({ timeout: 10000 });
-  const mock = await mockSupabase(page, {});
   const artwork = page.locator(".public-hub-art").first();
   const style = await artwork.evaluate((element) => {
     const descendants = [element, ...element.querySelectorAll("*")];
