@@ -28,8 +28,10 @@ export function refreshReviewPacketManifest(outputRoot){
    const info=fs.lstatSync(absolute);
    if(info.isSymbolicLink())throw new Error("Symlink in final review packet: "+name);
    if(info.isDirectory())walk(absolute,name);
-   else if(info.isFile()&&name!=="gpt6-review-manifest.json"){
-    inventory.push({path:name,bytes:info.size,sha256:fileSha256(absolute)});
+   else if(info.isFile()){
+    if(name!=="gpt6-review-manifest.json"){
+     inventory.push({path:name,bytes:info.size,sha256:fileSha256(absolute)});
+    }
    }else{
     throw new Error("Non-regular file in final review packet: "+name);
    }
