@@ -97,3 +97,44 @@ El `total_measurement_duration_ms` cubre los escaneos superficiales previos/post
 - `actions/setup-node`, `setup-python`, cache restore, inicialización PostgreSQL, uploads y downloads se registrarán a partir de GitHub Jobs/Artifacts API y duración de steps. Cuando la API solo exponga el tiempo agregado de una acción compuesta, se conservará ese agregado y no se inventará un reparto interno.
 - `npm install` seguirá repitiéndose por runner hasta una fase posterior de agrupación compatible. Cache hit no comparte `node_modules`.
 - No se fusionan jobs ni se alteran las condiciones de aprobación durante esta fase.
+
+## 6. Optimización E2E de App Quality — 14 de diciembre de 2026
+
+Esta sección añade una línea de medición para `feat/full-skill-utilization`. Las secciones 1–5 anteriores son históricas y se conservan sin reescritura.
+
+| Run | SHA corto | Workers CI | Estabilización | E2E (ms) | Tests | Escenarios visuales | Evidencia |
+|---|---|---:|---|---:|---:|---:|---:|
+| #838 | `a4c04c7` | 3 | espera fija de 120 ms | 188,258 | 63/63 | 68/68 | 343 archivos |
+| #839 | `d232d63` | 3 | dos `requestAnimationFrame` | 172,971 | 63/63 | 68/68 | 343 archivos |
+| #836 | `ace3f83` | 4 | espera fija de 120 ms | 146,879 | 63/63 | 68/68 | 343 archivos |
+| #840 | `ce9aabb` | 4 | dos `requestAnimationFrame` | 135,849 | 63/63 | 68/68 | 343 archivos |
+
+Los valores son `command_duration_ms` del comando E2E, no la duración del job ni del workflow completo. Son mediciones observadas en runs distintos de GitHub Actions, no un benchmark estadístico controlado.
+
+- #838: [run](https://github.com/rc3dl/P.P.P/actions/runs/49421672609), App Quality success.
+- #839: [run](https://github.com/rc3dl/P.P.S/actions/runs/49423026045), App Quality y finalizer success.
+- #836: [run](https://github.com/rc3dl/P.P.S/actions/runs/49419591324). El workflow global fue cancelado después por una nueva ejecución, pero App Quality terminó success y produjo su evidencia; no se cuenta como auditoría integral.
+- #840: [run](https://github.com/rc3dl/P.P.S/actions/runs/49423961584), workflow completado success; App Quality y finalizer success. Es la evidencia del HEAD `ce9aabbfa7dd0acd242a18256c0a5f8d47ab63b3`.
+
+La combinación #840 reduce el comando E2E en 52,409 ms (27.85 %) frente a #838. Con la misma estabilización por frames, pasar de tres workers (#839) a cuatro (#840) reduce 37,122 ms (21.46 %). La espera por frames aporta 15,287 ms (8.12 %) con tres workers y 11,030 ms (7.51 %) con cuatro.
+
+### Integridad de cobertura y artefactos
+
+- Los cuatro runs ejecutaron los mismos 63 tests E2E; no se cambió `testMatch`, `fullyParallel`, `retries`, timeouts ni proyectos.
+- La cobertura visual siguió declarando 68/68 escenarios limpios.
+- Se descargaron y compararon los ZIP de evidencia de #836, #839 y #840. Cada uno contiene 343 rutas y las listas coinciden exactamente. Cada ZIP incluye 335 PNG, 5 JSON, 1 HTML, 1 JSONL y 1 Markdown. No faltan capturas, reportes ni archivos entre #839 y #840.
+- Las dos ejecuciones E2E enfocadas retiradas se duplicaban con `npm run test:e2e`. Los casos de volumen de 1,284 participantes y motion/reduced-motion siguen ejecutándose dentro de la suite general; sus resultados y duraciones por test permanecen en los reportes. Solo se quitó la segunda invocación aislada.
+- `settle()` conserva `networkidle`, `document.fonts.ready` y la espera de que el loader de bienvenida quede oculto. Solo sustituye el retardo fijo de 120 ms por dos frames de renderizado.
+- Cuatro workers aumentan los procesos de navegador simultáneos. #840 no mostró fallos, retries, timeouts ni OOM, pero la memoria máxima/RSS no se midió; no se afirma una reducción de memoria.
+
+### Recursos conservados deliberadamente
+
+No se retiraron reportes HTML/JSON, capturas full-page, traces/vídeos ante fallos, checks de accesibilidad, tests de volumen, matriz de roles/viewports, contrato de cobertura ni procedencia. Se conservaron las esperas temporales de 100/180/500/1,400 ms porque participan en estabilización Break UI, primer paint de deep links y ventanas de observación CLS.
+
+Se mantuvo `compression-level: 6`: los artefactos tienen 335 PNG y el ZIP observado aporta aproximadamente 2.1 % de reducción frente al tamaño expandido. No se ha probado en runners comparables que desactivar la compresión mejore el tiempo neto de CI o transferencia. También se conserva `pps-skills-evidence-*`, requerido por `.github/scripts/approval_gate.py`; no es seguro quitarlo como supuesto duplicado.
+
+### Alcance y límites
+
+#840 fue una ejecución `impact`, no una auditoría `full`. `security-contracts`, `skills-integrity`, `skills-probes`, `kge-core` y `graph-explorer` fueron omitidos por el selector; `candidate-validation` también quedó omitido por las condiciones de la rama. Los jobs omitidos no se declaran aprobados.
+
+El ahorro demostrado es de duración del comando E2E. Aún no hay medición de RSS/peak memory por worker ni varias muestras repetidas por configuración. Las siguientes optimizaciones deben medir CPU/memoria y tiempo total por etapa antes de cambiar concurrencia, capturas o política de artefactos.
