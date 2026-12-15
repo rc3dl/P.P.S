@@ -19,7 +19,7 @@ export function refreshReviewPacketManifest(outputRoot){
  const packetPath=path.join(root,"GPT6-REVIEW-PACKET.md");
  const manifest=readJson(manifestPath);
  if(!manifest||manifest.schema!==2)throw new Error("A schema-2 GPT-6 review manifest is required before refreshing its inventory.");
- if(!fs.isFile?.(packetPath) && !fs.existsSync(packetPath))throw new Error("GPT-6 review packet is missing.");
+ if(!fs.existsSync(packetPath)||!fs.statSync(packetPath).isFile())throw new Error("GPT-6 review packet is missing.");
  const inventory=[];
  function walk(directory,relative=""){
   for(const entry of fs.readdirSync(directory,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
