@@ -49,7 +49,7 @@ function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n", "utf8");
 }
-export function classifyCommandExit(exitCode, error = null, accepted = [0, 2]) {
+export function classifyCommandExit(exitCode, error = null, accepted = [0]) {
   if (error) return "execution-error";
   if (exitCode === 0) return "executed";
   if (exitCode === 2 && accepted.includes(2)) return "executed-with-findings";
