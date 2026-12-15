@@ -786,9 +786,9 @@
         "postgres_client_install_ms": 8285,
         "sql_contracts_ms": 313
       },
-      "expected_effect": "Static-only changes can avoid the PostgreSQL service after physical separation.",
-      "parallelism": "Run the two lanes independently in parallel after a later physical split.",
-      "risk": "Current security-contracts still starts PostgreSQL and installs the client for static-only selection; Phase 2 reports this overfetch but does not split the job."
+      "expected_effect": "Static-only selections run security-static without the PostgreSQL service; SQL validation stays isolated in database-contracts.",
+      "parallelism": "The selector maps security-contracts to security-static and database-contracts; physical jobs execute independently in parallel.",
+      "risk": "Historical telemetry below records the pre-split runner cost. It is not a current static-only overfetch; verify the selector and resource plan tests when changing this mapping."
     },
     {
       "id": "node-dependencies-and-download-cache",
