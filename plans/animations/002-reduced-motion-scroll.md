@@ -1,6 +1,6 @@
 # 002 — Respect reduced motion in programmatic scrolling
 
-- **Status**: IMPLEMENTED — awaiting #341 validation
+- **Status**: IMPLEMENTED — reduced-motion scroll E2E verification added in this commit; #934 validation pending
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: MEDIUM
 - **Category**: Accessibility / scrolling

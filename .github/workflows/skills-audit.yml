@@ -592,6 +592,37 @@ jobs:
             --metadata "producer_job_id=$PRODUCER_JOB_ID" \
             --metadata "producer_attempt=$PRODUCER_ATTEMPT" \
             -- python .github/scripts/download_verified_job_artifact.py --artifact-id "$ARTIFACT_ID" --artifact-name "$ARTIFACT_NAME" --artifact-digest "$ARTIFACT_DIGEST" --job-id "$PRODUCER_JOB_ID" --job-name skills-integrity --attempt "$PRODUCER_ATTEMPT" --suite "$PPS_SUITE" --role skills-installation-bundle --out artifacts/verified-skills
+      - name: Generate exact Flow D task-to-Skills plan
+        shell: bash
+        run: |
+          mkdir -p artifacts/skills-audit
+          node .github/scripts/plan-task-skills.mjs \
+            --task "Complete visual audit of the existing P.P.S product; audit all pages and polish the current interface without redesigning clean surfaces." \
+            --branch "$GITHUB_REF_NAME" \
+            --head "$GITHUB_SHA" \
+            --skills-root "$SKILLS_ROOT" \
+            --out artifacts/skills-audit/flow-d-task-plan.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const plan = JSON.parse(fs.readFileSync("artifacts/skills-audit/flow-d-task-plan.json", "utf8"));
+            if (plan.status !== "ready" || !plan.selected_workflow_ids.includes("D")) {
+              console.error(JSON.stringify({
+                status: plan.status,
+                selected_workflow_ids: plan.selected_workflow_ids,
+                resource_failures: plan.resource_failures,
+              }, null, 2));
+              process.exit(1);
+            }
+            console.log(JSON.stringify({
+              task_id: plan.task_id,
+              status: plan.status,
+              selected_workflow_ids: plan.selected_workflow_ids,
+              selected_skill_count: plan.selected_skill_count,
+              manifest_skill_count: plan.manifest_skill_count,
+            }, null, 2));
+          '
+          sha256sum artifacts/skills-audit/flow-d-task-plan.json > artifacts/skills-audit/flow-d-task-plan.json.sha256
+
       - name: Download and verify the exact app-quality dist
         env:
           GITHUB_TOKEN: ${{ github.token }}

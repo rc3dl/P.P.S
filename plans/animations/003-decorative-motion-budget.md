@@ -1,6 +1,6 @@
 # 003 — Remove continuous decorative loops from operational UI
 
-- **Status**: IMPLEMENTED IN CODE — CI passed in #911; independent Flow D semantic review remains required
+- **Status**: IMPLEMENTED IN CODE — CI passed in #933; the static 5px gold border is an intentional replacement specified by this plan. Independent Flow D semantic review remains required.
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: MEDIUM
 - **Category**: Motion budget / performance

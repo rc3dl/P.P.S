@@ -1,6 +1,6 @@
 # 001 — Keep published results visible on first paint
 
-- **Status**: IMPLEMENTED — awaiting #341 validation
+- **Status**: IMPLEMENTED — first-paint E2E verification added in this commit; #934 validation pending
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: HIGH
 - **Category**: Scroll reveal / content visibility

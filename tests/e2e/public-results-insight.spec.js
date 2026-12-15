@@ -173,3 +173,56 @@ test("Public published-results tie insight stays readable with multiple proposal
     "/rest/v1/vote_tallies",
   ].includes(request.path))).toBe(true);
 });
+
+
+test("published results stay visible on first paint before scrolling at mobile and desktop widths", async ({ page }) => {
+  const mock = await mockSupabase(page, { fixtures: { proposals, options, tallies } });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("#resultados", { waitUntil: "domcontentloaded" });
+
+  const cards = page.locator(".pps-results-active-category .public-proposal-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toBeVisible();
+
+  const viewports = [
+    { id: "320", width: 320, height: 720 },
+    { id: "390", width: 390, height: 844 },
+    { id: "768", width: 768, height: 1024 },
+    { id: "1024", width: 1024, height: 900 },
+    { id: "1440", width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const inspectCards = async () => cards.evaluateAll((nodes) => nodes.map((node) => {
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        opacity: style.opacity,
+        visibility: style.visibility,
+        display: style.display,
+        width: rect.width,
+        height: rect.height,
+      };
+    }));
+
+    const beforeFonts = await inspectCards();
+    expect(beforeFonts.length, viewport.id + " cards exist before scroll").toBe(3);
+    expect(beforeFonts.every((card) =>
+      card.opacity === "1" && card.visibility === "visible" &&
+      card.display !== "none" && card.width > 0 && card.height > 0
+    ), viewport.id + " published cards are not hidden behind a scroll reveal").toBe(true);
+    expect(await page.evaluate(() => window.scrollY), viewport.id + " remains at the top").toBe(0);
+
+    await page.evaluate(() => document.fonts.ready);
+    const afterFonts = await inspectCards();
+    expect(afterFonts.every((card) =>
+      card.opacity === "1" && card.visibility === "visible" &&
+      card.display !== "none" && card.width > 0 && card.height > 0
+    ), viewport.id + " cards remain visible after font readiness").toBe(true);
+    expect(await page.evaluate(() => window.scrollY), viewport.id + " does not require a scroll to reveal results").toBe(0);
+  }
+
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
+});
