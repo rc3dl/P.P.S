@@ -49,7 +49,7 @@ Los workflows no son prompts ni invocan automáticamente un modelo. Comprueba pe
 - skill-integrity.mjs y verify-skills.mjs: validación de integridad del bundle/originales.
 - plan-task-skills.mjs: resolución contextual de Skills para una tarea.
 - prepare-gpt6-skills-context.py: prepara el contexto legible y verificable para el agente.
-- skill-flow-d.mjs: orquesta las etapas y contratos del Flow D.
+- skill-flow-d.mjs: ejecutor de Flow D específico de P.P.S.; valida su contrato de 12 etapas, captura la SPA en viewports de P.P.S., usa mockSupabase y ejecuta sus pruebas Playwright propias. No es un executor portable.
 - skill-probes.mjs, skill-static-probes.mjs, static-skill-probe-contract.mjs: probes y contratos deterministas de compatibilidad.
 - skill-text-normalization.mjs: normalización de texto auxiliar para matching.
 - verify-playwright-browser.mjs y chromium-runtime-identity.mjs: identidad y verificación del runtime del navegador.
