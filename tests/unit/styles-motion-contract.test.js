@@ -22,3 +22,13 @@ test("application stylesheets avoid high-risk animation shortcuts", () => {
   assert.doesNotMatch(css, /\bscale\(\s*0(?:\.0+)?\s*\)/i);
   assert.doesNotMatch(css, /\bease-in\b(?!-out)/i);
 });
+
+test("application stylesheets do not ship orphaned landing-template keyframes", () => {
+  const orphaned = ["rise", "fadeIn", "orbitDrift", "ringTurn", "cardShimmer", "softFloat", "backgroundPan"];
+  for (const name of orphaned) {
+    const keyframe = new RegExp(`@keyframes\\s+${name}\\b`);
+    const reference = new RegExp(`animation(?:-name)?\\s*:[^;{}]*\\b${name}\\b`);
+    assert.doesNotMatch(css, keyframe, `Orphaned keyframe ${name} should not remain.`);
+    assert.doesNotMatch(css, reference, `Orphaned animation reference ${name} should not remain.`);
+  }
+});
