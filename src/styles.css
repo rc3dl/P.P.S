@@ -18,8 +18,6 @@ html{scroll-padding-top:86px}
 ::selection{background:#F4E11B;color:#061B52}
 .site-header{position:sticky;top:0;backdrop-filter:saturate(150%) blur(14px);background:rgba(251,250,246,.94);box-shadow:0 8px 24px rgba(20,45,34,.035);transition:box-shadow .25s}
 .site-header:has(.main-nav.is-open){box-shadow:0 14px 28px rgba(20,45,34,.1)}
-.page-transition{animation:pageEnter .42s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pageEnter{from{opacity:.72;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .hero{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 76% 47%,rgba(54,99,75,.44),transparent 43%),linear-gradient(118deg,#06245F 0%,#0035AD 58%,#0B42B5 100%)}
 /* The hero overlay is defined once in the final composition below; no tiled grid texture. */
 .hero:after{content:"P.P.S. / 2027";position:absolute;right:5.9%;top:34px;color:rgba(231,220,186,.19);font:10px var(--pps-font-mono);letter-spacing:.22em;writing-mode:vertical-rl;pointer-events:none}
@@ -77,9 +75,7 @@ html{scroll-padding-top:86px}
   html{scroll-padding-top:70px}
   .site-header{z-index:15}
   .main-nav{z-index:16}
-  .main-nav.is-open{animation:menuReveal .22s ease-out both}
-  @keyframes menuReveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
-  .mobile-admin-link,.mobile-login-link{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:14px 0;color:#1749C7;font-size:12px}
+    .mobile-admin-link,.mobile-login-link{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:14px 0;color:#1749C7;font-size:12px}
   .mobile-admin-link{border-top:1px solid var(--line);margin-top:5px;padding-top:17px}
   .mobile-login-link{color:var(--pps-blue);font-weight:700}
   .hero:after{top:20px;right:5%;font-size:8px}
@@ -292,8 +288,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .setup-note svg{color:#3A52E8}
 .modal-close{width:36px;height:36px;border-radius:11px;background:#F0F2FF;color:#606B95;transition:background .2s,color .2s,transform .2s}@media (hover: hover) and (pointer: fine) {
 .modal-close:hover{background:#DDE4FF;color:#1A2A8A;transform:rotate(90deg)}}
-.page-transition{animation:pageEnter .48s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pageEnter{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes backdropIn{from{opacity:0}to{opacity:1}}
 .feature-card,.admin-modules article{will-change:transform}
 .feature-card:nth-child(1){animation-delay:.08s}
@@ -3547,14 +3541,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .canyon-topbar .brand:focus-visible{
   outline:3px solid #FFE36C;
   outline-offset:5px;
-}
-.canyon-pitch .rv{
-  animation:pps-canyon-enter 520ms cubic-bezier(.22,.8,.25,1) both;
-  animation-delay:calc(var(--d,0) * 1ms);
-}
-@keyframes pps-canyon-enter{
-  from{opacity:0;transform:translateY(12px)}
-  to{opacity:1;transform:translateY(0)}
 }
 /* Owner role emphasis uses a complete border, not a decorative edge stripe. */
 .admin-role-card.is-owner{border-width:1px;border-style:solid}
