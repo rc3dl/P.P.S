@@ -13,7 +13,7 @@ function writeJson(file,value){
 function md(value){return String(value??"").replace(/\|/g,"\\|").replace(/\r?\n/g," ");}
 function safeList(value){return Array.isArray(value)?value:[];}
 
-function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
+function markdown(index,summary,identity,runUrl,collectionError,skillsContext,flowD){
  const lines=[];
  const add=value=>lines.push(value);
  add("# P.P.S — GPT-6 Modular Engineering Audit");
@@ -142,7 +142,37 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  add("");
  add("The attached Skills are original, pinned upstream files. Use them as model procedures or executable toolkits according to their declared mode; do not treat CI installation as proof that GPT-6 has applied them.");
  add("");
- add("## 9. GPT-6 review checklist");
+ add("## 9. Flow D — visual, interaction and motion review");
+ add("");
+ add("- Execution report: `" + md(flowD.relative_path) + "`");
+ add("- Evidence file SHA-256: `" + md(flowD.file_sha256 || "missing") + "`");
+ add("- Flow D status: **" + md(flowD.status) + "**");
+ add("- Commit binding: **" + (flowD.identity_matches ? "verified" : "BLOCKED") + "**");
+ if(flowD.report){
+  add("- Tested source commit: `" + md(flowD.report.commit_sha || "missing") + "`");
+  add("- Tested production build tree SHA-256: `" + md(flowD.report.tested_dist?.tree_sha256 || "missing") + "`");
+  add("- Fresh viewport screenshots: **" + md(safeList(flowD.report.screenshots).length) + "**");
+  add("- Twelve-stage contract: **" + md(safeList(flowD.report.stages).length) + "/12**");
+  add("");
+  add("| Stage | Skill | CI evidence status | Evidence |");
+  add("|---|---|---|---|");
+  for(const stage of safeList(flowD.report.stages)){
+   add("| " + md(stage.step_id) + " | " + md(stage.skill_id) + " | " + md(stage.status) + " | " + md(safeList(stage.evidence).join(", ") || "none") + " |");
+  }
+  if(flowD.report.complete!==true){
+   add("");
+   add("**Semantic approval is still pending.** A passing deterministic probe is not proof that an instruction-only Skill performed its review.");
+  }
+  for(const limitation of safeList(flowD.report.limitations))add("- Limitation: " + md(limitation));
+  for(const error of safeList(flowD.errors))add("- **BLOCKER:** " + md(error));
+ }else{
+  add("- **BLOCKER:** Flow D execution evidence is missing or could not be parsed.");
+  for(const error of safeList(flowD.errors))add("- " + md(error));
+ }
+ add("");
+ add("The GPT-6 reviewer must inspect every fresh screenshot and every source-bound finding; preserve original Design Taste output; distinguish executable probes from instruction-only Skills; and record explicit approval, rejection, or pending status for Impeccable, Web Design Guidelines, Improve Animations, Find Animation Opportunities, Interrupt UI, Review Animations and Emil Design Engineering. Never convert `agent-review-required` into a pass.");
+ add("");
+ add("## 10. GPT-6 review checklist");
  add("");
  add("- [ ] Inspect source at the exact SHA above, not moving main.");
  const skillCount = JSON.parse(fs.readFileSync(".github/skills/manifest.json", "utf8")).skills.length;
@@ -158,14 +188,14 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
  add("- [ ] Confirm the candidate ZIP and schema-2 manifest are tied to the exact app-build artifact and candidate-validation producer.");
  add("- [ ] Review failures, skipped jobs, cancellations, missing jobs and any unavailable/expired evidence explicitly.");
  add("");
- add("## 10. Collection errors and limits");
+ add("## 11. Collection errors and limits");
  add("");
  if(collectionError)add("- Evidence API collection did not complete: "+md(collectionError));
  else add("- Evidence API collection completed; each job/artifact status is recorded above.");
  for(const error of safeList(index.collection_errors))add("- Collection error: "+md(error));
  for(const error of safeList(index.limitations))add("- "+md(error));
  add("");
- add("## 11. Summary");
+ add("## 12. Summary");
  add("");
  add("Machine-readable summary follows:");
  add("");
@@ -177,6 +207,46 @@ function markdown(index,summary,identity,runUrl,collectionError,skillsContext){
 
 export function resolveReviewEvidenceRoot(requestedEvidenceRoot,outputRoot){
  return path.resolve(requestedEvidenceRoot||path.join(outputRoot,"evidence"));
+}
+
+export function loadFlowDExecution(evidenceRoot, identity){
+ const relativePath=path.join("units","skills-probes","artifacts","job-evidence","flow-d","flow-d-execution.json");
+ const absolutePath=path.join(path.resolve(evidenceRoot),relativePath);
+ if(!fs.existsSync(absolutePath)){
+  return {relative_path:relativePath,status:"missing",identity_matches:false,complete:false,file_sha256:null,report:null,errors:["No Flow D execution report was found in the verified skills-probes job evidence."]};
+ }
+ let report;
+ try{report=JSON.parse(fs.readFileSync(absolutePath,"utf8"));}
+ catch(error){
+  return {relative_path:relativePath,status:"invalid",identity_matches:false,complete:false,file_sha256:fileSha256(absolutePath),report:null,errors:["Flow D report is not valid JSON: "+error.message]};
+ }
+ const errors=[];
+ if(report?.schema!==1)errors.push("Flow D report schema 1 is required.");
+ if(report?.workflow_id!=="D")errors.push("Flow D report workflow identity must be D.");
+ if(report?.repository!==identity?.repository)errors.push("Flow D report repository does not match the audited repository.");
+ if(report?.commit_sha!==identity?.commit_sha)errors.push("Flow D report commit does not match the exact audited SHA.");
+ const expected=[
+  "D.impeccable","D.design-taste-frontend","D.web-design-guidelines","D.break-ui",
+  "D.fix-layout-shift","D.mobile-native","D.improve-animations","D.find-animation-opportunities",
+  "D.animation-performance","D.interrupt-ui","D.review-animations","D.emil-design-eng",
+ ];
+ const actual=safeList(report?.stages).map(stage=>stage.step_id);
+ if(JSON.stringify(actual)!==JSON.stringify(expected))errors.push("Flow D report does not contain the approved twelve stages in order.");
+ if(!/^[a-f0-9]{64}$/i.test(String(report?.tested_dist?.tree_sha256||"")))errors.push("Flow D report is not bound to a production dist tree SHA-256.");
+ if(safeList(report?.screenshots).length!==3)errors.push("Flow D must include fresh desktop, tablet and mobile screenshots.");
+ for(const capture of safeList(report?.screenshots)){
+  if(!/^[a-f0-9]{64}$/i.test(String(capture?.sha256||"")))errors.push("A Flow D screenshot is missing a valid SHA-256: "+String(capture?.viewport||"unknown"));
+ }
+ const identityMatches=errors.length===0;
+ return {
+  relative_path:relativePath,
+  file_sha256:fileSha256(absolutePath),
+  status:identityMatches?(report.status||"unknown"):"invalid",
+  identity_matches:identityMatches,
+  complete:report.complete===true,
+  errors,
+  report,
+ };
 }
 
 export async function generateModularReviewPacket({evidenceRoot:requestedEvidenceRoot,outputRoot,repository,sha,runId,runNumber,attempt,event,ref,runUrl}){
@@ -219,6 +289,7 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
  const index=readJson(indexPath,{schema:0,complete_audit:false,candidate_eligible:false,jobs:{},artifacts:[]});
  const summary=readJson(summaryPath,{complete_audit:false,candidate_eligible:false,failed_jobs:[],invalid_evidence:[]});
  const skillsContext=readJson(path.join(outputRoot,"skills-context","context.json"),{schema:1,status:"missing",expected_skill_count:0,verified_skill_count:0,skills:[],errors:["GPT-6 Skills context was not attached to this review packet."]});
+ const flowD=loadFlowDExecution(evidenceRoot,index.identity||{repository,commit_sha:sha});
 
  // Run the full positive/negative approval-gate simulation only after every
  // required job and the real candidate have independently verified.
@@ -265,7 +336,7 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
   repository,commit_sha:sha,run_id:runId,run_number:runNumber,latest_run_attempt:attempt,
   event,ref,suite,diagnostic_only:suite!=="full"
  };
- fs.writeFileSync(packetPath,markdown(index,summary,identity,runUrl,collectionError,skillsContext),"utf8");
+ fs.writeFileSync(packetPath,markdown(index,summary,identity,runUrl,collectionError,skillsContext,flowD),"utf8");
  const inventory=[];
  function walk(dir,relative=""){
   if(!fs.existsSync(dir))return;
@@ -289,6 +360,11 @@ export async function generateModularReviewPacket({evidenceRoot:requestedEvidenc
   skills_context_status:skillsContext.status,
   skills_context_verified_count:skillsContext.verified_skill_count??0,
   skills_context_expected_count:skillsContext.expected_skill_count??0,
+  flow_d_status:flowD.status,
+  flow_d_identity_matches:flowD.identity_matches,
+  flow_d_complete:flowD.complete,
+  flow_d_evidence_sha256:flowD.file_sha256,
+  flow_d_pending_stages:safeList(flowD.report?.stages).filter(stage=>stage.status==="agent-review-required"||stage.status==="ci-probed-agent-critique-required"||String(stage.status||"").includes("awaiting")).map(stage=>stage.step_id),
   producer_attempts:Object.fromEntries(Object.entries(index.jobs||{}).map(([name,job])=>[name,{
    job_id:job.job_id??null,run_attempt:job.run_attempt??null,conclusion:job.conclusion??"missing"
   }]))

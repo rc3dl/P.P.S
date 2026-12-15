@@ -242,6 +242,11 @@ class SelectAuditScopeTests(unittest.TestCase):
                 self.assertEqual(suite_for_paths([path]), "full")
                 self.assertEqual(scope_for_paths([path, "src/styles.css"]), set(UNITS))
 
+    def test_gpt6_review_packet_flow_d_contract_changes_force_full_suite(self):
+        path = ".github/scripts/test-generate-modular-review-packet.mjs"
+        self.assertEqual(scope_for_paths([path]), set(UNITS))
+        self.assertEqual(suite_for_paths([path]), "full")
+
     def test_ordinary_app_changes_remain_impact_suite(self):
         self.assertEqual(suite_for_paths(["src/App.jsx"]), "impact")
         self.assertEqual(suite_for_paths(["docs/README-notes.md"]), "impact")
