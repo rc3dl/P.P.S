@@ -5,7 +5,7 @@
 | Plan | Focus | Status | Verification |
 |---|---|---|---|
 | [001 — Results first paint](001-results-first-paint.md) | Keep published result cards visible before scrolling | Implemented and verified | #934 passed |
-| [002 — Reduced-motion scrolling](002-reduced-motion-scroll.md) | Use auto for both programmatic scroll APIs when reduced motion is active | Implemented and verified by the existing role-module test; redundant guest-flow test removed | #934 passed |
+| [002 — Reduced-motion scrolling](002-reduced-motion-scroll.md) | Use auto for both programmatic scroll APIs when reduced motion is active | Implemented and verified by the existing visual-module-coverage test; redundant guest-flow test removed | #934 passed |
 | [003 — Decorative motion budget](003-decorative-motion-budget.md) | Remove continuous decorative loops from operational UI | Implemented; CI passed in #933 | #933 |
 
 ## Dependency and execution order

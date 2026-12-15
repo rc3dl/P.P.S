@@ -3,82 +3,104 @@
 Actualización: 15/12/2026  
 Repositorio: https://github.com/rc3dl/P.P.S  
 Rama: main  
-Último SHA integralmente auditado: adccecbe80a55c70717f7b94348d9ecdca6c4d33  
-Run de referencia: #933 — https://github.com/rc3dl/P.P.S/actions/runs/49495219015
+Última auditoría integral exitosa: #935  
+SHA auditado: af34c31d7d9499e7cef31cc96492fd792e822c56  
+Run: https://github.com/rc3dl/P.P.S/actions/runs/49500263789
 
-## Última auditoría integral comprobada
+## Auditoría integral #935
 
 - Workflow: P.P.S Skills and Quality Audit.
-- Run #933, ID 49495219015, intento 1, evento push.
-- SHA evaluado: adccecbe80a55c70717f7b94348d9ecdca6c4d33.
-- Resultado global: success, 11/11 jobs.
+- Run #935, ID 49500263789, intento 1.
+- Resultado: success, 11/11 jobs.
 - complete_audit=true, candidate_eligible=true, diagnostic_only=false.
-- App Quality: 73/73 pruebas E2E y 24/24 unitarias aprobadas; 68 escenarios visuales ejecutados.
-- La memoria visual conserva 65 baselines limpios, 261 capturas y 3 decisiones REVIEW_REQUIRED. No describirlo como 68/68 baselines limpios.
-- Candidate Validation verificó el ZIP y sus pruebas positivas/adversariales. Elegible no significa aprobado por el propietario ni publicado.
-- No se ejecutó Deploy ni se creó deployment.
+- App Quality: 74/74 E2E y 24/24 unitarias aprobadas.
+- 68 escenarios visuales ejecutados; 65 baselines limpios y 3 REVIEW_REQUIRED.
+- Skills Probes y planificador original aprobados; Candidate Validation y finalizador aprobados.
+- Simulador del gate: 8/8 casos negativos superados.
+- No se ejecutó Deploy, no se creó deployment y no se publicó Pages.
 
-## Identidad del candidato de Pages
+## Candidato Pages verificado
 
-| Elemento | Identidad verificada |
+| Elemento | Identidad |
 |---|---|
-| Artefacto candidato | pps-pages-candidate-933 |
-| Artifact ID | 16857533785 |
-| Digest ZIP GitHub | sha256:169850c31c99334963b06da9867545611f954b5b1ee406b0ca593fc8d83bfe32 |
-| Productor | candidate-validation, job ID 152374718693, intento 1 |
-| SHA productor | adccecbe80a55c70717f7b94348d9ecdca6c4d33 |
-| Build de origen | pps-app-dist-933-attempt-1, ID 16857756211 |
-| Digest del build | sha256:6273681048616b173e82c86a1bdbda2c5c491de2b1e2c30e2dc48dbf3f706763 |
+| Artefacto | pps-pages-candidate-935 |
+| Artifact ID | 16860620534 |
+| Digest | sha256:dd3f7f64644d51f20485bf62970537f6a1addb41a837ed4a9a44815a39dc4e83 |
+| Build de origen | pps-app-dist-935-attempt-1 |
+| Build Artifact ID | 16859737888 |
+| Build digest | sha256:24454fcfcba7da3132bd3e58ce0948d81dfff055cfc36d7503360ef085a56989 |
+| Candidate Validation job | 152391915896 — success |
 
-## Paquetes de revisión y memoria visual
+Elegibilidad técnica no significa aprobación humana ni publicación. El candidato queda sin desplegar.
 
-- Paquete GPT-6: pps-gpt6-review-packet-933, ID 16857867244, digest sha256:665d40393dda2c91dc48035c8104a5d799f5ce935a5d23ebeddeaeba923721a7.
-- Memoria visual: pps-visual-baseline-memory, ID 16858181142, digest sha256:cd2281d3a25f1c5a9d673b5aa342a4f2e149292d24a7236b522a5ebcfa9b03ea.
-- App Quality evidence: ID 16857138008; Skills probes: ID 16857129499; Candidate Validation evidence: ID 16857299204.
-- Los artifacts de esta ejecución reportaron expiración el 14/01/2027. Comprobar disponibilidad antes de depender de ellos.
+## Paquetes de evidencia #935
+
+- GPT-6 review packet: pps-gpt6-review-packet-935, ID 16859852280, digest sha256:bae4bd8b501587ffb5a422796397335dffc93decf3352e7361274e1e03dcd0d5.
+- Memoria visual: pps-visual-baseline-memory, ID 16860270954, digest sha256:8f9ffb6cd7b221b21b1d0d6e6d07021246e92270df028855693f9f2d6efb30b8.
+- App Quality evidence: ID 16858918972, digest sha256:9f3ca4e4e950feef60382fbcf3061e6f20ce4fb6a54e3eba568824d2608e35c0.
+- Skills Probes evidence: ID 16860027966, digest sha256:7da42960c1242259ea4da275b6ddc836c443031459d160af91b22d78866342f2.
+- Aggregate Skills evidence: ID 16860091797, digest sha256:c70f2ae34529c0fa761fdc6c3e13dbffd93f32489f69a23828aeb28bd4eaafcc.
+- Candidate Validation evidence: ID 16859214931, digest sha256:76bcf5d712d077c777a67a8bd737ca2dc371c6929010ad873c0d342c9eed2ee6.
+- Finalizer evidence: ID 16861040307, digest sha256:97b417bc2dc1d9277f406b1cd6670d19988029d01dae60aa929f77aaf515bf90.
+- Los artifacts reportaron expiración el 14/01/2027; comprobar disponibilidad antes de depender de ellos.
+
+## Plan de Skills Flow D ligado al SHA
+
+- Informe: docs/quality/FLOW-D-AGENT-REVIEW-935.md.
+- Task ID: 245eacdf1da94064cb9b.
+- Task SHA-256: a47575ded0b5c62fdd8d545f6b6631d991129697498341cd41c3974a6fb260a9.
+- Plan JSON SHA-256: 3e9940aeb6e38ae2baeeaa1aab1c5bccb47139c211d26c03a73ab9e5397d2054.
+- Starting HEAD: af34c31d7d9499e7cef31cc96492fd792e822c56.
+- Estado ready; workflow D; 13/28 Skills seleccionadas; 12 pasos; semantic_review_required=true; fallback_used=false.
+- El plan está en el artifact Skills Probes y tiene checksum. Es planificación verificable, no aprobación semántica.
+
+## Memoria visual
+
+- 68 escenarios: 65 baselines limpios, 3 REVIEW_REQUIRED, 0 bloqueados, 0 faltantes/no ejecutados.
+- 261 capturas retenidas.
+- 101 observaciones de screenshot cambiadas promovidas en escenarios limpios; 160 pares idénticos; no se retuvieron pares before/after duplicados.
+- Los tres REVIEW_REQUIRED son home.guest.default, home.student.profile y home.student.profile-editor, por los hallazgos pendientes de Design Taste. No describir el resultado como 68/68 limpio.
+- La revisión manual adjudicó los cinco hallazgos visibles de copy-length, effect-kind, hero-fill, button-styles y heading-scale; no justifica cambios de UI. Se mantienen REVIEW_REQUIRED porque el checker no ejecutó todos sus recorridos (scroll-linked, hover-spill, loop-pause, hidden-visual y otros).
 
 ## Revisión Flow D
 
-- Registro: docs/quality/FLOW-D-AGENT-REVIEW-933.md.
-- Los 12 probes de Flow D quedaron registrados por CI; la revisión semántica no está completa.
-- La revisión actual es degradada: un solo contexto GPT-6, sin dos evaluaciones independientes de Impeccable ni segundo revisor Emil.
-- La inspección visual confirmó que no debe imponerse 100vh ni una estructura genérica .wrap; la franja dorada de 5px se conserva porque el plan 003 la especifica.
-- CLS: 13 escenarios de carga en frío; máximo 0.076504, ninguno superior a 0.1. Faltan rutas, estados autenticados y flujos post-interacción.
-- Canvas: callbacks dentro del presupuesto observado, cero draws animados fuera de viewport y cero draws animados bajo movimiento reducido. La prueba física en teléfonos sigue pendiente.
+La revisión sigue semánticamente parcial/degradada, aunque la auditoría de CI está completa:
+
+- Impeccable: contexto y detectores de source/desktop/mobile ejecutados. Los tres detectaron la misma advertencia del borde superior dorado de 5px en .canyon-auth-card. Se conserva por decisión documentada del plan 003. No hubo dos subagentes independientes ni Assessment A independiente.
+- Design Taste: 27 hallazgos crudos (17 FAIL, 10 WARN); varios son reglas de plantilla no aplicables a esta aplicación scrollable. Copy-lint pasó; layout-check no aplicaba por el contrato .wrap ausente. Tres escenarios home siguen REVIEW_REQUIRED.
+- Break UI: 7/7 pruebas del bloque worst-case/motion aprobadas en nueve viewports; faltan estados empty/one/huge, zoom 200%, dark/RTL y toggle dev-only.
+- CLS: 13 escenarios de carga en frío, slow 4G, CPU 4x y caché desactivada; máximo 0.0765, ninguno >0.1. Faltan rutas completas, scroll, tabs e interacciones.
+- Mobile Native: metadatos viewport, safe areas, touch-action, tap highlight, inputs de 16px y hover para fine pointer comprobados. Falta prueba en dispositivos físicos.
+- Canvas con CPU 4x: API p95 1.0/1.5/1.8ms; callback RAF p95 1.7/3.0/4.4ms y máximo 2.1/3.7/7.0ms (390/768/1440). Intervalo RAF p95 33.4/100/166.8ms. Long tasks 1/53ms, 59/91ms y 33/200ms, sin atribución al Canvas; cero Long Animation Frames. Cero draws animados fuera de viewport; reduced motion tuvo cero draws animados y un redraw estático en desktop. Mantenerlo.
+- Review Animations y Emil Design Eng no tienen filmstrips/revisión independiente suficiente para emitir aprobación final.
 
 ## Estado funcional representado por el código
 
-- Registro estudiantil directo, con identidad dividida en cuatro campos y grupo institucional A–Y incluyendo Ñ; no existe aprobación manual de cuentas.
+- Registro estudiantil directo, identidad dividida en cuatro campos y grupo institucional A–Y incluyendo Ñ; no existe aprobación manual de cuentas.
 - La papeleta Student queda pendiente al insertarse; el comentario es opcional y privado. El acceso de revisión se controla mediante permisos efectivos.
 - El Owner dispone de un Centro de permisos para delegar capacidades por cuenta a Admin y Co-owner. Los permisos se aplican tanto en la interfaz como en Supabase.
-- El workflow de auditoría es modular; app-build es productor de apoyo y Candidate Validation solo se habilita en una auditoría completa elegible de main.
+- La modificación de accesibilidad en Resultados limita aria-live al encabezado de categoría, evitando anunciar la lista completa al cambiar de categoría.
 
-Para los detalles del producto y de autorización, consulta docs/ARQUITECTURA-Y-PERMISOS.md, docs/PRODUCTO-IMPLEMENTACION.md y docs/REGISTRO-Y-REVISION-DE-VOTOS.md.
+Para detalles de producto y autorización, consulta docs/ARQUITECTURA-Y-PERMISOS.md, docs/PRODUCTO-IMPLEMENTACION.md y docs/REGISTRO-Y-REVISION-DE-VOTOS.md.
 
 ## Límites y pendientes reales
 
-1. Revisión semántica Flow D: terminar lectura completa de las Skills y recursos marcados BLOCKED; conseguir revisión independiente; capturar filmstrips normal/reduced.
-2. Fix Layout Shift: ampliar de los 13 escenarios actuales a rutas de staff, estados autenticados y flujos post-interacción antes de aprobar la Skill.
-3. Prueba física: verificar Android/iOS reales, safe areas, teclado y rendimiento en dispositivos de gama baja.
-4. Backend: pruebas Auth/RLS/Storage y permisos con proyecto Supabase aislado. Esta tarea no consultó ni escribió en Supabase remoto.
-5. Protección de GitHub: la API de ramas devuelve main.protected=false y el endpoint de rulesets devuelve una lista vacía. No describir main como protegido.
-6. Pages y Environment: la integración disponible no permite confirmar la fuente de Pages ni los reviewers/bypass del Environment github-pages.
-7. Autenticación externa: Google OAuth, URLs de Auth, plantilla OTP/SMTP y Leaked Password Protection requieren comprobación directa en dashboards.
-8. Publicación: no ejecutar deploy.yml, no crear deployments y no publicar el candidato sin autorización humana explícita para el SHA y digest exactos.
+1. Completar lectura de recursos pendientes de Design Taste, Emil y los scripts originales; obtener una revisión independiente donde la Skill lo exige.
+2. Completar recorridos de Design Taste que no se ejecutaron y resolver las tres decisiones REVIEW_REQUIRED antes de marcarlas baseline-clean.
+3. Ampliar Fix Layout Shift a todas las rutas, estados autenticados, scroll, tabs y flujos post-interacción.
+4. Ampliar Break UI con empty/one/huge, zoom 200%, dark/RTL, traducciones, teclado y toggle dev-only si se justifica.
+5. Capturar filmstrips normal/reduced para Review Animations.
+6. Probar Android/iOS reales, safe areas, teclado y rendimiento en dispositivos de gama baja.
+7. Backend: pruebas Auth/RLS/Storage y permisos con proyecto Supabase aislado. Esta tarea no consultó ni escribió en Supabase remoto.
+8. Protección de GitHub: main.protected=false y rulesets vacío; no describir main como protegido.
+9. Pages y Environment: la integración disponible no confirma source de Pages ni reviewers/bypass del Environment github-pages.
+10. Autenticación externa: Google OAuth, URLs de Auth, OTP/SMTP y Leaked Password Protection requieren comprobación en dashboards.
+11. Publicación: no ejecutar deploy.yml, no crear deployments ni publicar el candidato sin autorización humana explícita para el SHA y digest exactos.
+
+## Intento anterior #934
+
+El run #934 falló únicamente por dos pruebas nuevas de invitado cuyo fixture no incluía status=open. Se retiró el test redundante; no se cambió la lógica de Votaciones. #935 volvió a ejecutar 74/74 E2E y 24/24 unitarias correctamente.
 
 ## Regla de vigencia
 
 Los SHA, runs, artifacts y conteos describen exclusivamente sus ejecuciones de origen. Para el estado operativo más reciente, usar este documento junto con el HEAD real de main, el workflow y sus artifacts; nunca reciclar un resultado anterior como evidencia del HEAD nuevo.
-
-
-## Intento de validación posterior #934 — no aprobado
-
-- SHA probado: 35870012552bd48133c2b1f328e3e72488f4b021.
-- Run: #934, ID 49498527250.
-- Resultado: failure; complete_audit=false y candidate_eligible=false.
-- App Quality: 74 E2E aprobadas y 2 fallidas. Ambas fallas proceden del test nuevo de invitado para scroll, cuyo fixture no incluía status=open. Votaciones filtró correctamente; no se confirmó un defecto de producto.
-- La nueva prueba de primera aparición de Resultados pasó en cinco anchos. La prueba ya existente de movimiento reducido pasó y verifica window.scrollTo y Element.scrollIntoView.
-- Unitarias: 24/24 aprobadas. Skills Probes: success. El planificador original generó el plan Flow D (task ID c32111886559c02866b6, 13 Skills, workflow D) y conservó su SHA-256 en el artifact de Skills.
-- Candidate Validation: skipped; no se generó candidato. No hubo deployment ni publicación.
-- El siguiente cambio elimina el test redundante de invitado y conserva las pruebas existentes que sí cubren ambas APIs. No se modifica la lógica de Votaciones.
-

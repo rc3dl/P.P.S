@@ -1,7 +1,7 @@
 # P.P.S — Memoria de baselines visuales
 
 **Estado actualizado:** 15/12/2026  
-**Ejecución de referencia:** auditoría #933 · run `49495219015` · SHA `adccecbe80a55c70717f7b94348d9ecdca6c4d33`.
+**Ejecución de referencia:** auditoría #935 · run `49500263789` · SHA `af34c31d7d9499e7cef31cc96492fd792e822c56`.
 
 ## Política vigente
 
@@ -38,23 +38,21 @@ Los escenarios `state_coverage` funcionales se documentan con evidencia DOM/func
 
 La ausencia de un test nunca se interpreta como éxito. Un test omitido no se convierte en `PASSED_CLEAN`; un retry requiere revisión y un fallo no se degrada a `NOT_RUN`.
 
-## Resultado real de #933
+## Resultado real de #935
 
 - Memoria: pps-visual-baseline-memory.
-- Artifact ID: 16858181142.
-- Digest ZIP: sha256:cd2281d3a25f1c5a9d673b5aa342a4f2e149292d24a7236b522a5ebcfa9b03ea.
+- Artifact ID: 16860270954.
+- Digest ZIP: sha256:8f9ffb6cd7b221b21b1d0d6e6d07021246e92270df028855693f9f2d6efb30b8.
 - Expiración reportada por GitHub: 14/01/2027.
 - Baselines limpios retenidos: 65 escenarios, 261 capturas.
 - Decisiones de escenario: 68; quedan 3 REVIEW_REQUIRED, 0 bloqueados y 0 no ejecutados.
-- Pares cambiados detectados: 97; pares antes/después retenidos: 0 porque los 97 se promovieron como baseline nuevo.
-- Pares idénticos: 164.
-- El paquete GPT-6 #933 referencia esta memoria por artifact ID y digest; no duplica las capturas.
-
-La memoria se verificó y la limpieza final del workflow terminó en éxito. La revisión semántica de Flow D permanece separada de la promoción automática de baselines.
+- Pares cambiados detectados: 101; pares idénticos: 160; pares before/after retenidos: 0 porque los 101 escenarios limpios se promovieron según la política de auditoría completa.
+- Los tres escenarios REVIEW_REQUIRED son home.guest.default, home.student.profile y home.student.profile-editor; todos se relacionan con hallazgos de Design Taste en el home.
+- La memoria se verificó y la limpieza final del workflow terminó en éxito. Los tres escenarios sin aprobación conservan su estado REVIEW_REQUIRED.
 
 ## Ubicación y relación con el paquete de revisión
 
-El artifact `pps-visual-baseline-memory` conserva las imágenes completas, el índice, la procedencia y el manifiesto de comparación. El paquete `pps-gpt6-review-packet-933` enlaza el artifact visual por ID y digest para no duplicar cientos de imágenes. Para revisar capturas, descarga el artifact visual del mismo run; no asumas que el paquete GPT-6 contiene los PNG completos.
+El artifact `pps-visual-baseline-memory` conserva las imágenes completas, el índice, la procedencia y el manifiesto de comparación. El paquete `pps-gpt6-review-packet-935` enlaza el artifact visual por ID y digest para no duplicar cientos de imágenes. Para revisar capturas, descarga el artifact visual del mismo run; no asumas que el paquete GPT-6 contiene los PNG completos.
 
 ## Límites
 
