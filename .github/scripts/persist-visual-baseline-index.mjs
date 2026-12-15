@@ -23,24 +23,15 @@ function entryKey(entry){
 }
 export function mergeBaselineEntries(previous,current){
  assert(Array.isArray(previous)&&Array.isArray(current),"Baseline entry sets must be arrays.");
- const latest=new Map();
- const put=(entry,{allowReplace})=>{
+ const result=[],seen=new Set();
+ for(const entry of [...previous,...current]){
   validateBaselineEntry(entry);
-  const existing=latest.get(entry.scenario_id);
-  if(!existing){latest.set(entry.scenario_id,entry);return;}
-  if(!allowReplace)return;
-  const previousTime=Date.parse(existing.recorded_at)||0;
-  const candidateTime=Date.parse(entry.recorded_at)||0;
-  if(candidateTime>=previousTime)latest.set(entry.scenario_id,entry);
- };
- // Collapse inherited records first. Only the newest valid baseline per scenario survives.
- for(const entry of previous)put(entry,{allowReplace:true});
- // A new run can replace the baseline only after a complete audit and a clean scenario pass.
- for(const entry of current){
-  if(entry.audit_context?.complete_audit!==true)continue;
-  put(entry,{allowReplace:true});
+  const key=entryKey(entry);
+  if(seen.has(key))continue;
+  seen.add(key);result.push(entry);
  }
- return [...latest.values()].sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id));
+ result.sort((a,b)=>a.scenario_id.localeCompare(b.scenario_id)||Date.parse(a.recorded_at)-Date.parse(b.recorded_at));
+ return result;
 }
 export function selectPriorBaselineProducer(jobs){
  const matches=jobs.filter(job=>job.name==="finalize-review");

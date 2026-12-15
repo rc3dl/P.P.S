@@ -59,43 +59,28 @@ function validEntry(runId,appArtifactId,distContentLetter="c"){
       expires_at:expires,producer
     }
   };
-  const entry=createBaselineEntry({
+  return createBaselineEntry({
     scenario,validity,provenance:{
       ...producer,branch:"refs/heads/feat/full-skill-utilization",
       workflow:"rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/feat/full-skill-utilization"
     },artifacts,recordedAt:"2026-12-14T18:22:00Z"
   });
-  entry.audit_context={complete_audit:true};
-  return entry;
 }
 
-test("merges only the newest baseline per scenario and preserves clean inherited scenarios",()=>{
+test("merges append-only baseline history without duplicating the exact same producer evidence",()=>{
   const first=validEntry(1,10);
   const second=validEntry(2,20);
-  const other=validEntry(3,30);
-  other.scenario_id="results.owner.default";
-  const merged=mergeBaselineEntries([first,other],[first,second]);
+  const merged=mergeBaselineEntries([first],[first,second]);
   assert.equal(merged.length,2);
-  assert.deepEqual(merged.map(item=>item.identity.run_id),[2,3]);
+  assert.deepEqual(merged.map(item=>item.identity.run_id),[1,2]);
 });
 
-test("a diagnostic or incomplete run cannot replace a previous visual baseline",()=>{
-  const previous=validEntry(3,30,"c");
-  const diagnostic=validEntry(4,40,"d");
-  diagnostic.audit_context={complete_audit:false};
-  const merged=mergeBaselineEntries([previous],[diagnostic]);
-  assert.equal(merged.length,1);
-  assert.equal(merged[0].identity.run_id,3);
-});
-
-test("a complete clean run replaces a different fingerprint instead of retaining history",()=>{
+test("does not collapse different fingerprints from the same scenario",()=>{
   const first=validEntry(3,30,"c");
   const second=validEntry(4,40,"d");
-  second.audit_context={complete_audit:true};
   assert.notEqual(first.fingerprint,second.fingerprint);
   const merged=mergeBaselineEntries([first],[second]);
-  assert.equal(merged.length,1);
-  assert.equal(merged[0].identity.run_id,4);
+  assert.equal(merged.length,2);
 });
 
 test("rejects an artifact index with the wrong run, branch, producer or bytes digest",()=>{
