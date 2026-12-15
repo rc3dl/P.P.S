@@ -32,8 +32,12 @@ const artifacts={
   app_quality:{id:9001,name:"pps-evidence-app-quality-754-attempt-1",digest:"sha256:"+hash("5"),expires_at:"2027-03-14T17:00:00Z",producer},
   tested_dist:{id:9002,name:"pps-app-dist-754-attempt-1",digest:"sha256:"+hash("7"),content_sha256:"sha256:"+distSha,expires_at:"2027-03-14T17:00:00Z",producer:buildProducer}
 };
-const create=overrides=>createBaselineEntry({scenario:{...scenario,...overrides},validity,provenance,artifacts,recordedAt:"2026-12-14T17:00:00Z"});
-const availability={app_quality:true,tested_dist:true};
+const create=overrides=>{
+ const entry=createBaselineEntry({scenario:{...scenario,...overrides},validity,provenance,artifacts,recordedAt:"2026-12-14T17:00:00Z"});
+ entry.evidence.screenshots=entry.evidence.screenshots.map(file=>({...file,memory_path:"screenshots/"+scenario.id+"/"+file.viewport_id+".png"}));
+ return entry;
+};
+const availability={baseline_memory:true,tested_dist:true};
 
 test("accepts exact 40-character Git commit identity separately from content SHA-256",()=>{
  const valid={...producer,sha256:"a".repeat(40)};
@@ -106,10 +110,13 @@ test("fixture, viewport, Skill, browser and exact build changes each invalidate 
 test("explicit full audits always force execution even when fingerprint is identical",()=>{
  assert.equal(evaluateBaselineReuse(create(),{scenario,validity},{forceFull:true,now:Date.parse("2026-12-15T00:00:00Z")}).state,"INVALIDATED");
 });
-test("expired or unavailable evidence and dist artifacts cannot be reused",()=>{
+test("visual reuse depends on the packaged baseline images, not the old App Quality or dist ZIPs",()=>{
  const entry=create();
- assert.equal(evaluateBaselineReuse(entry,{scenario,validity},{now:Date.parse("2027-03-14T17:00:00Z"),artifactAvailability:availability}).state,"EXPIRED");
- assert.equal(evaluateBaselineReuse(entry,{scenario,validity},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:{app_quality:false,tested_dist:true}}).state,"EXPIRED");
+ assert.equal(evaluateBaselineReuse(entry,{scenario,validity},{now:Date.parse("2027-03-14T17:00:00Z"),artifactAvailability:availability}).state,"REUSED_VALID");
+ assert.equal(evaluateBaselineReuse(entry,{scenario,validity},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:{baseline_memory:false}}).state,"EXPIRED");
+ const unbundled=create();
+ delete unbundled.evidence.screenshots[0].memory_path;
+ assert.equal(evaluateBaselineReuse(unbundled,{scenario,validity},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:availability}).state,"EXPIRED");
 });
 test("open findings require review instead of reusing a passing test",()=>{
  assert.equal(evaluateBaselineReuse(create(),{scenario,validity},{now:Date.parse("2026-12-15T00:00:00Z"),artifactAvailability:availability,openFindingIds:["DT-7"]}).state,"REVIEW_REQUIRED");
