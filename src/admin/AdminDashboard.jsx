@@ -203,7 +203,7 @@ function BarChart({ items, emptyText = "Todavía no hay datos suficientes para g
       {items.map((item) => (
         <div className="pps-bar-row" key={item.id}>
           <div className="pps-bar-label"><span title={item.label}>{item.label}</span><b>{moneylessNumber(item.value)}</b></div>
-          <div className="pps-bar-track"><i style={{ width: Math.max(item.value > 0 ? 3 : 0, (item.value / max) * 100) + "%" }}/></div>
+          <div className="pps-bar-track"><i style={{ width: "100%", transform: "scaleX(" + Math.max(item.value > 0 ? 3 : 0, (item.value / max) * 100) / 100 + ")" }}/></div>
         </div>
       ))}
     </div>
@@ -1345,7 +1345,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
             <p>{moneylessNumber(votedUsers)} de {moneylessNumber(participantActiveCount)} participantes activos tienen al menos un voto aprobado.</p>
           </div>
           <div className="pps-participation-meter" role="progressbar" aria-label="Participación de estudiantes únicos sobre el padrón activo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={participantActiveCount ? participationRate : 0}>
-            <span style={{ width: (participantActiveCount ? participationRate : 0) + "%" }}/>
+            <span style={{ width: "100%", transform: "scaleX(" + (participantActiveCount ? participationRate / 100 : 0) + ")" }}/>
           </div>
           <small>El porcentaje utiliza estudiantes únicos con votos aprobados; cada estudiante puede votar en varias propuestas.</small>
         </section>
