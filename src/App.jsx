@@ -704,7 +704,7 @@ function App() {
         <div className="pps-welcome-orbit pps-welcome-orbit-one" />
         <div className="pps-welcome-orbit pps-welcome-orbit-two" />
         <div className="pps-welcome-emblem-wrap">
-          <img src={`${import.meta.env.BASE_URL}insignia-promocion-2027.jpg`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
+          <img src={`${import.meta.env.BASE_URL}Insignia-promocion-2027.png`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
         </div>
         <span className="pps-welcome-kicker">ESCUELA SECUNDARIA</span>
         <strong>PEDRO PABLO SÁNCHEZ</strong>
