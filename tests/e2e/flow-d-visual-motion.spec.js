@@ -114,9 +114,17 @@ test("Flow D retargets card artwork transitions when interrupted around 30% and 
       animation.transitionProperty === "filter" &&
       animation.playState === "running"
     );
+    const timing = active?.effect?.getComputedTiming();
+    const duration = Number(timing?.duration);
+    const elapsed = Number(active?.currentTime);
+    // getComputedTiming().progress includes the easing curve. These checkpoints
+    // describe elapsed transition time, so measure currentTime / duration.
     return {
       running: Boolean(active),
-      progress: active?.effect?.getComputedTiming().progress ?? null,
+      progress: Number.isFinite(elapsed) && Number.isFinite(duration) && duration > 0
+        ? elapsed / duration
+        : null,
+      easedProgress: timing?.progress ?? null,
       filter: getComputedStyle(element).filter,
     };
   });
