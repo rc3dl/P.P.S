@@ -301,7 +301,7 @@ jobs:
       - name: Test cold-load Layout Shift metrics and CLS session windows
         run: node --test .github/scripts/test-pps-layout-shift-audit.mjs
       - name: Test visual registry, finding classification, baseline validity and persistence
-        run: node --test .github/scripts/test-visual-surface-registry.mjs .github/scripts/test-visual-baseline-memory.mjs .github/scripts/test-build-visual-baseline-index.mjs .github/scripts/test-persist-visual-baseline-index.mjs .github/scripts/test-generate-modular-review-packet.mjs
+        run: node --test .github/scripts/test-visual-surface-registry.mjs .github/scripts/test-visual-baseline-memory.mjs .github/scripts/test-build-visual-baseline-index.mjs .github/scripts/test-persist-visual-baseline-index.mjs .github/scripts/test-compact-visual-baseline-memory.mjs .github/scripts/test-prune-visual-baseline-artifacts.mjs .github/scripts/test-generate-modular-review-packet.mjs
       - name: Test language-aware visual finding classification
         run: node --test .github/scripts/test-visual-findings.mjs
       - name: Test dependency-aware audit selector
@@ -1028,7 +1028,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      actions: read
+      actions: write
     env:
       PPS_JOB_NAME: finalize-review
       PPS_SUITE: ${{ needs.audit-scope.outputs.suite || 'impact' }}
@@ -1101,23 +1101,28 @@ jobs:
         run: |
           set -euo pipefail
           node .github/scripts/build-visual-baseline-index.mjs --evidence-root artifacts/raw-evidence --registry .github/quality/visual-surface-registry.json --out artifacts/final-review/visual-baseline-memory/current-index.json
-      - name: Persist objective visual baseline history with immutable producer provenance
+      - name: Persist latest visual baseline and producer provenance
         id: persist_visual_baseline
         if: always() && steps.build_baseline_decisions.outcome == 'success'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node .github/scripts/persist-visual-baseline-index.mjs --index artifacts/final-review/visual-baseline-memory/current-index.json --out-dir artifacts/final-review/visual-baseline-memory
-      - name: Upload versioned visual baseline memory and producer provenance
+      - name: Package latest screenshots and before-after comparisons
+        id: compact_visual_baseline
         if: always() && steps.persist_visual_baseline.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/compact-visual-baseline-memory.mjs --index artifacts/final-review/visual-baseline-memory/visual-baseline-index.json --out-dir artifacts/final-review/visual-baseline-memory --evidence-root artifacts/raw-evidence
+      - name: Upload latest-only visual memory package
+        id: upload_visual_baseline_memory
+        if: always() && steps.compact_visual_baseline.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pps-visual-baseline-memory
-          path: |
-            artifacts/final-review/visual-baseline-memory/visual-baseline-index.json
-            artifacts/final-review/visual-baseline-memory/baseline-artifact-provenance.json
+          path: artifacts/final-review/visual-baseline-memory/
           include-hidden-files: true
           retention-days: 30
-          compression-level: 6
+          compression-level: 1
           if-no-files-found: error
       - name: Upload aggregate evidence for approval-gate compatibility
         if: always()
@@ -1139,6 +1144,11 @@ jobs:
           retention-days: 30
           compression-level: 1
           if-no-files-found: error
+      - name: Prune superseded visual artifacts after the current memory and review are published
+        if: always() && steps.upload_visual_baseline_memory.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/prune-visual-baseline-artifacts.mjs --provenance artifacts/final-review/visual-baseline-memory/baseline-artifact-provenance.json
       - name: Upload finalizer resource and evidence telemetry
         if: always()
         uses: ./.github/actions/upload-job-evidence
