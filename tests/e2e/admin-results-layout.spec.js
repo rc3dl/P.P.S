@@ -127,6 +127,15 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.evaluate(() => document.fonts.ready);
+    if (viewport.width <= 760) {
+      const mobileNavLabelSizes = await nav.locator(".pps-admin-nav-copy strong").evaluateAll(nodes =>
+        nodes.map(node => Number.parseFloat(getComputedStyle(node).fontSize))
+      );
+      expect(mobileNavLabelSizes.length, viewport.name + " administrative destinations remain visible").toBeGreaterThan(0);
+      for (const size of mobileNavLabelSizes) {
+        expect(size, viewport.name + " administrative navigation labels remain at least 10px").toBeGreaterThanOrEqual(10);
+      }
+    }
     const metrics = await cards.evaluateAll(nodes => nodes.map(card => {
       const rect = node => {
         const value = node.getBoundingClientRect();
