@@ -111,7 +111,7 @@ Esta sección añade una línea de medición para `feat/full-skill-utilization`.
 
 Los valores son `command_duration_ms` del comando E2E, no la duración del job ni del workflow completo. Son mediciones observadas en runs distintos de GitHub Actions, no un benchmark estadístico controlado.
 
-- #838: [run](https://github.com/rc3dl/P.P.P/actions/runs/49421672609), App Quality success.
+- #838: [run](https://github.com/rc3dl/P.P.S/actions/runs/49421672609), App Quality success.
 - #839: [run](https://github.com/rc3dl/P.P.S/actions/runs/49423026045), App Quality y finalizer success.
 - #836: [run](https://github.com/rc3dl/P.P.S/actions/runs/49419591324). El workflow global fue cancelado después por una nueva ejecución, pero App Quality terminó success y produjo su evidencia; no se cuenta como auditoría integral.
 - #840: [run](https://github.com/rc3dl/P.P.S/actions/runs/49423961584), workflow completado success; App Quality y finalizer success. Es la evidencia del HEAD `ce9aabbfa7dd0acd242a18256c0a5f8d47ab63b3`.
