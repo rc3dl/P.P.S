@@ -1,5 +1,7 @@
 # P.P.S — Runbook habitual de agentes de IA
 
+> **Snapshot vigente (15/12/2026):** la referencia operativa es `main`, HEAD `b3f78c21e18847e82d08fd8e2deb00aa6c354694`. La auditoría full #906 terminó success en sus 11 jobs, con `complete_audit=true` y `candidate_eligible=true`; App Quality informó 68/68 escenarios visuales limpios. `package-lock.json` existe y la acción compartida usa `npm ci`. El catálogo tiene 28 Skills (23 instruction-only, 4 executable-toolkit y 1 instruction-and-reference-data), derivados de `.github/skills/manifest.json`. Para candidato, artifacts y pendientes externos, prevalece `docs/gestion/ESTADO-TRABAJO.md`. Este snapshot no significa aprobación humana ni deployment.
+
 > Este runbook pertenece al flujo normal de trabajo dentro del repositorio P.P.S. La documentación de exportación portable está separada e inactiva; no la cargues salvo orden expresa del propietario.
 
 ## 1. Bootstrap normal
@@ -35,7 +37,7 @@ Fuentes autoritativas:
 - .github/skills/task-routing.json: triggers, dominios, fallback y secuencias A–D.
 - Archivos originales upstream: el campo name de SKILL.md es autoridad; conservar bytes y pins originales.
 
-No codifiques el número de Skills: deriva el conjunto del manifiesto de la revisión exacta. En el snapshot documentado el manifiesto contiene 28 Skills (23 instruction-only, 4 executable-toolkit y 1 instruction-and-reference-data); esa distribución puede cambiar.
+No codifiques el número de Skills: deriva el conjunto del manifiesto de la revisión exacta. En el manifiesto de main consultado el 15/12/2026 hay 28 Skills: 23 instruction-only, 4 executable-toolkit y 1 instruction-and-reference-data. El número y la distribución deben derivarse del manifiesto de cada SHA; no los codifiques en herramientas ni tests.
 
 Genera el plan de la tarea mediante plan-task-skills.mjs y verifica semánticamente Skills seleccionadas, omitidas, dependencias, conflictos, recursos requeridos y compatibilidad. Lee SKILL.md y todos los recursos obligatorios antes de afirmar que una Skill se aplicó. Ejecuta herramientas originales solo si su modo, runtime, permisos y uso lo permiten.
 

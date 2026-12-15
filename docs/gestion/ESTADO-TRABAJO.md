@@ -1,66 +1,62 @@
 # P.P.S — Estado de trabajo
 
-**Actualización:** 13/12/2026
-**Repositorio:** rc3dl/P.P.S
-**Rama:** main
-**SHA de código auditado:** 85925c9d03966da360f3797dc4bfad9e36e59394
-**Auditoría:** #469 · run 49160099726 · intento 1 · resultado success
-**Supabase autorizado:** PPS · arkojjyaqufiztrycksl · https://arkojjyaqufiztrycksl.supabase.co
+**Actualización:** 15/12/2026  
+**Repositorio:** [rc3dl/P.P.S](https://github.com/rc3dl/P.P.S)  
+**Rama:** `main`  
+**HEAD de referencia:** `b3f78c21e18847e82d08fd8e2deb00aa6c354694`
 
-## Instrucción y límites vigentes
+## Última auditoría integral comprobada
 
-Se conserva el prompt maestro V3; este estado no lo sustituye. Continuar en main, sin ramas ni PR, no reiniciar tareas completadas, no debilitar pruebas ni inventar identidades. No desplegar. Toda aprobación de publicación debe corresponder al SHA y artefacto exactos.
+- Workflow: **P.P.S Skills and Quality Audit**.
+- Run: [#906](https://github.com/rc3dl/P.P.S/actions/runs/49471277527) · ID `49471277527` · intento 1 · evento `push`.
+- SHA evaluado: `b3f78c21e18847e82d08fd8e2deb00aa6c354694`.
+- Resultado global: `success`.
+- `complete_audit=true`, `candidate_eligible=true`, `diagnostic_only=false`.
+- Los once jobs físicos terminaron en `success`: `audit-scope`, `security-static`, `database-contracts`, `skills-integrity`, `app-build`, `app-quality`, `skills-probes`, `kge-core`, `graph-explorer`, `candidate-validation` y `finalize-review`.
+- App Quality registró cobertura visual `PASSED_CLEAN`: **68/68 escenarios**.
+- El workflow de sintaxis [#387](https://github.com/rc3dl/P.P.S/actions/runs/49471277537), sobre el mismo SHA, terminó en `success`.
 
-## Cierre de la auditoría modular
+## Identidad del candidato de Pages
 
-- La ejecución #263 (run 49019176189), SHA 5831b1214d38cbc5e9ca69135a2eb383501fa487, terminó con complete_audit=true y candidate_eligible=true en el intento 2.
-- Su índice de evidencia registra ocho unidades: cuatro ejecutadas de nuevo en el intento 2 (app-quality, skills-probes, candidate-validation y finalize-review) y cuatro conservadas válidamente del intento 1 (security-contracts, skills-integrity, kge-core y graph-explorer). No se presentaron como ocho reejecuciones.
-- Candidato histórico #263: artefacto 16636246898, digest sha256:4ea2bdf75c2ba1d8c0f8266b786c04e650cd984beff64e6fed125c23d9eea02a. No es candidato actual.
+| Elemento | Identidad verificada |
+|---|---|
+| Artefacto candidato | `pps-pages-candidate-906` |
+| Artifact ID | `16847412534` |
+| Digest ZIP GitHub | `sha256:055af828f6e05e6b64560a6c0ba6cc86efa38cd9a5e118952bd44b513861f92c` |
+| Productor | `candidate-validation`, job ID `152294543913`, intento 1 |
+| SHA productor | `b3f78c21e18847e82d08fd8e2deb00aa6c354694` |
+| Build de origen | `pps-app-dist-906-attempt-1`, ID `16847845277` |
+| Digest del build | `sha256:f4a4b875ef9741570ae5cc2a82c8ac96561b93612a23e5255ac5247856fdeb59` |
 
-## Correcciones y auditoría más reciente
+Candidate Validation descargó y verificó de forma independiente el ZIP candidato y ejecutó la simulación positiva y adversarial de su contrato. **Elegible no significa aprobado por el propietario ni publicado.** No se ejecutó Deploy ni se creó un deployment en esta tarea.
 
-- #454 detectó dos fallos E2E: mock de update_own_student_profile y selector amplio para cerrar propuestas. Se corrigieron en d17a77bf578fa5243e7b173b8096b090750e7a60 y afc3a44cd0c9acfbfb59c03469d1d96785b38d4a.
-- #458 validó esas correcciones: 44 E2E pasaron, 0 fallaron.
-- Se eliminó la aprobación paralela por comentario en Issue #1. GitHub Environment queda como único mecanismo de aprobación humana para publicar. deploy.yml ya no solicita issues:read ni llama approval_gate.py.
-- deployment_preflight.py ahora obtiene la identidad del candidato del paquete de revisión, exige el artefacto y digest exactos, valida el SHA/run/attempt del informe productor y reconoce nombres de paquete con sufijo de reintento. Añadidas pruebas positivas y negativas de procedencia.
-- #469 validó el código resultante: ocho trabajos completados y verdes; 44 E2E pasaron, 0 fallaron, 0 omitidos; candidate-validation y finalize-review pasaron; complete_audit=true y candidate_eligible=true.
+## Paquetes de revisión y memoria visual
 
-### Identidad exacta del candidato #469
+- Paquete GPT-6: `pps-gpt6-review-packet-906`, ID `16846789843`, digest `sha256:ed32070647ad9c9475bad9824dea0bc9d6ebe07f40a862ec1e09d1aa609d34ae`.
+- Memoria visual: `pps-visual-baseline-memory`, ID `16847094511`, digest `sha256:625aad380ce0d23cd1f388b5b341d5ebfb19be72d438111f005d32d29fe9c129`.
+- La memoria de #906 conserva 65 escenarios y 261 capturas. La compactación detectó 120 pares de escenarios cambiados, pero los 120 fueron promovidos como baselines sin conservar pares de comparación; 141 pares fueron idénticos.
+- Tras verificar la memoria nueva y el paquete de revisión, la limpieza de #906 eliminó 705 artifacts visuales antiguos y conservó 1.350 artifacts no visuales. Estos números describen esa ejecución, no una política de borrado general para otros artifacts.
 
-- SHA: 85925c9d03966da360f3797dc4bfad9e36e59394
-- Workflow run: 49160099726 · #469 · intento 1
-- Artefacto: pps-pages-candidate-469 · ID 16695917211
-- Digest: sha256:11d1400248fe2dc909e1974e75c428fff186c77e67cff36f7886484edacbb4ac
-- Manifest SHA-256: 61d703a7250106795be56ee6dc4e634a74f9740c05b39bfef12952f1b4c39c47
-- App build: ID 16695632727 · digest sha256:f41f213f32d80876d2c3cad096ec29522fb9ada562e87afaa6e2ff958dd57d5b
-- Review packet: ID 16696006027 · digest sha256:d21208b7e52405fedeafd522af19b99dbcef0a920559a9b142a37f550b2f34e0
+Los artifacts de esta ejecución indicaban expiración el 14/01/2027. La disponibilidad debe comprobarse de nuevo antes de depender de ellos.
 
-El commit documental de esta actualización cambia el HEAD y, por tanto, invalida la vigencia del candidato #469 como candidato de HEAD. La siguiente auditoría completa (#470) debe validar el SHA resultante y producir el candidato que se someterá a aprobación.
+## Estado funcional representado por el código
 
-## Revisión de Skills y visual
+- Registro estudiantil directo, con identidad dividida en cuatro campos y grupo institucional A–Y incluyendo Ñ; no existe aprobación manual de cuentas.
+- La papeleta Student queda pendiente al insertarse; el comentario es opcional y privado. El acceso de revisión se controla mediante permisos efectivos.
+- El Owner dispone de un Centro de permisos para delegar capacidades por cuenta a Admin y Co-owner. Los permisos se aplican tanto en la interfaz como en Supabase.
+- El workflow de auditoría es modular; `app-build` es productor de apoyo y Candidate Validation solo se habilita en una auditoría completa elegible de `main`.
 
-- Skills integrity verificó el bundle de diez Skills fijadas.
-- webapp-testing pasó desktop 1440/1024, tablet 768 y móvil 390/320; page_errors=[]; teclado/skip link y reduced-motion pasaron.
-- ui-ux-pro-max completó data validation, búsqueda exploratoria de sistema de diseño, UX guidelines y React stack guidelines.
-- design-taste-frontend produjo hallazgos heurísticos de composición y una incompatibilidad estructural en layout-check (espera .wrap y sections[]; P.P.S usa una SPA React con .app-shell/.inner-page/.public-category). layout-adapter no detectó overflow horizontal. Se revisaron las capturas: no se justifican cambios de diseño que contradigan la identidad aprobada.
-- impeccable señaló un acento lateral y un patrón de cuadrícula como advertencias/advisory; se mantienen por su función y contexto visual, no se trataron como fallos funcionales.
+Para los detalles del producto y de autorización, consulta [Arquitectura y permisos](../ARQUITECTURA-Y-PERMISOS.md), [Producto e implementación](../PRODUCTO-IMPLEMENTACION.md) y [Registro y revisión de votos](../REGISTRO-Y-REVISION-DE-VOTOS.md).
 
-## Supabase: verificación de solo lectura
+## Límites y pendientes reales
 
-- Se confirmó el proyecto PPS exacto arkojjyaqufiztrycksl, estado ACTIVE_HEALTHY, PostgreSQL 17.12.
-- Ledger remoto: 22 migraciones. Repositorio: 10 archivos SQL; los diez aparecen en el ledger remoto y doce entradas remotas antiguas no tienen fuente SQL local. No fabricar ni reconstruir migraciones ausentes.
-- Migraciones relevantes presentes en ambos lados y aplicadas: revoke_excess_public_table_privileges, require_student_role_for_voting, admin_participant_directory_rpc y participant_directory_invoker_security.
-- Consulta read-only: private.can_cast_vote exige la condición Student; EXECUTE para anon=false y authenticated=true. registration_requests mantiene RLS sin políticas y sin grants a anon/authenticated; el linter INFO es esperado por el bloqueo intencional de la tabla.
-- No hay ramas Preview. No se creó ninguna.
-- Security Advisor: una advertencia de leaked password protection desactivada (requiere plan superior); una nota INFO de RLS sin políticas en registration_requests (intencional); once índices sin uso informativos. No eliminar índices sin evidencia de uso y plan de impacto.
-- OAuth Site URL / redirect allowlist todavía requiere comprobación manual en Dashboard.
-- Esta reactivación no ejecutó DDL, DML, migraciones ni cambios de configuración en Supabase.
+1. **Revisión humana:** inspeccionar el paquete GPT-6 y el candidato #906. La elegibilidad automática no sustituye esta revisión.
+2. **Protección de GitHub:** la API de ramas devuelve `main.protected=false` y el endpoint de rulesets devuelve una lista vacía. No se debe describir `main` como protegido.
+3. **Pages y Environment:** la integración disponible no permite confirmar la fuente de Pages ni los reviewers/bypass del Environment `github-pages`. El workflow está preparado para comprobarlos, pero su configuración externa sigue sin verificarse.
+4. **Supabase remoto:** esta actualización documental no consultó el ledger ni ejecutó SQL contra el proyecto remoto. El repositorio contiene 14 archivos de migración; eso no demuestra que los 14 estén aplicados en producción.
+5. **Autenticación externa:** Google OAuth, URLs de Auth, plantilla OTP/SMTP y Leaked Password Protection requieren comprobación directa en los dashboards; no se marcarán como configurados basándose solo en el código.
+6. **Publicación:** no ejecutar `deploy.yml`, no crear deployments y no publicar el candidato sin autorización humana explícita para el SHA y digest exactos.
 
-## Pendientes y salvaguardas
+## Regla de vigencia
 
-- Tres cuentas Student continúan sin participante y no tienen datos verificables de nombre/grupo; no crear perfiles por inferencia.
-- Un grupo histórico '12' sigue ambiguo; conservarlo hasta obtener fuente institucional.
-- La protección contra contraseñas filtradas depende de actualizar el plan.
-- Verificar manualmente OAuth Site URL y Redirect URLs.
-- Revisar el resultado completo de #470 y su paquete visual; solo entonces presentar el candidato exacto al propietario.
-- No desplegar, no crear deployments, no modificar votos/participantes y no aplicar migraciones.
+Los SHA, runs, artifacts y conteos de documentos históricos siguen describiendo exclusivamente sus ejecuciones de origen. Para el estado operativo más reciente, usar este documento junto con el HEAD real de `main`, el workflow y sus artifacts; nunca reciclar un resultado anterior como evidencia del HEAD nuevo.

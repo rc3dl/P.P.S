@@ -21,4 +21,4 @@ Ejecuta la consulta y confirma que actualizó exactamente una fila. Si actualiza
 
 **No ejecutes el SQL con un correo que no controles.** El rol propietario concede control total sobre la plataforma.
 
-Una vez asignado, inicia sesión de nuevo para que la aplicación lea el nuevo rol. El propietario podrá insertar invitaciones en `public.admin_invites` para designar copropietarios y la cuenta Admin institucional autorizada. El alta de estudiantes es directa y no requiere aprobar solicitudes; la revisión de votos permanece reservada a Owner.
+Una vez asignado, inicia sesión de nuevo para que la aplicación lea el nuevo rol. El propietario podrá insertar invitaciones en `public.admin_invites` para designar copropietarios y la cuenta Admin institucional autorizada. El alta de estudiantes es directa y no requiere aprobar solicitudes; la revisión de votos pertenece por defecto a Owner, quien puede delegar el permiso `voting:review` a una cuenta Admin o Co-owner desde el Centro de permisos. La delegación no cambia el rol ni elimina las comprobaciones del backend.

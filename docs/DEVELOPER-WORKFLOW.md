@@ -1,91 +1,89 @@
-# P.P.S — flujo de trabajo para desarrolladores
+# P.P.S — Flujo de trabajo para desarrolladores y agentes
 
-Esta guía define el ciclo habitual para trabajar en P.P.S sin lanzar más validaciones de las necesarias ni rebajar los controles que protegen los datos y la publicación.
+Esta guía describe el ciclo vigente para preparar, modificar, probar y documentar el repositorio. La instrucción explícita más reciente del propietario determina la rama de destino y el alcance; no se heredan órdenes de rama de documentos históricos.
 
-## 1. Preparar el entorno
+## 1. Entorno local
 
-Usa Node.js 22 (la versión validada en CI) y, desde la raíz del repositorio, instala las dependencias de forma reproducible:
-
-```bash
-npm ci --no-audit --no-fund
-```
-
-En Windows PowerShell también puedes ejecutar el comando con `npm.cmd`:
-
-```powershell
-npm.cmd ci --no-audit --no-fund
-```
-
-El repositorio mantiene un `package-lock.json` raíz versionado. `npm ci` instala exactamente el árbol bloqueado y falla si el manifiesto y el lockfile no coinciden; no lo sustituyas por `npm install` durante las verificaciones reproducibles.
-
-## 2. Comprobación rápida durante el trabajo
-
-Antes de subir cambios de lógica o interfaz, ejecuta:
+- Node.js: `>=22.12.0` (CI usa Node 22).
+- El repositorio versiona `package-lock.json`; instala la resolución comprometida con:
 
 ```bash
-npm run verify:quick
+npm ci
 ```
 
-Este comando ejecuta todas las pruebas unitarias y construye la aplicación. Es el ciclo corto recomendado para cambios pequeños.
+En Windows PowerShell puede usarse `npm.cmd ci`.
 
-Cuando se modifique navegación, autenticación, permisos, flujos de estudiantes, pantallas públicas o módulos administrativos:
+La acción compartida `.github/actions/setup-node-deps` prepara Node 22, restaura la caché de paquetes npm y ejecuta `npm ci --no-audit --no-fund`. La caché comparte descargas, no el directorio `node_modules` entre runners aislados.
 
-```bash
-npm run verify:app
-```
+## 2. Comandos disponibles
 
-Incluye la comprobación rápida y la suite E2E de Chromium. Para cambios del motor de grafos o del Explorador:
+| Comando | Qué comprueba |
+|---|---|
+| `npm run test:unit` | Pruebas unitarias Node de `tests/unit/*.test.js` |
+| `npm run build` | Build de Vite |
+| `npm run verify:quick` | Pruebas unitarias + build |
+| `npm run test:e2e` | Suite Playwright Chromium de `tests/e2e/` |
+| `npm run verify:app` | `verify:quick` + E2E |
+| `npm run kge:test` | Pruebas del Knowledge Graph Engine |
+| `npm run kge:viewer:build` | Build del viewer local KGE |
+| `npm run verify:kge` | Pruebas KGE + build del viewer |
+| `npm run verify:all` | Verificación de aplicación + verificación KGE |
 
-```bash
-npm run verify:kge
-```
+Para cambios de interfaz, navegación, permisos o flujos del producto usa al menos `npm run verify:app`. Para cambios exclusivos de KGE usa `npm run verify:kge`. Las pruebas locales no sustituyen la revisión de evidencias de GitHub Actions.
 
-Para una revisión local más amplia antes de cerrar un bloque:
+## 3. Auditoría de GitHub Actions
 
-```bash
-npm run verify:all
-```
+Workflow principal: `.github/workflows/skills-audit.yml`.
 
-La comprobación local no sustituye la suite de Skills, los contratos de procedencia, las pruebas del gate ni la revisión de evidencias generadas por GitHub Actions.
+Tiene once jobs físicos:
+1. Coordinación: `audit-scope`.
+2. Dominios: `security-static`, `database-contracts`, `skills-integrity`, `app-quality`, `skills-probes`, `kge-core`, `graph-explorer`.
+3. Productor de apoyo: `app-build` (genera un único dist inmutable y ligado a la procedencia exacta).
+4. Candidato: `candidate-validation`.
+5. Cierre y consolidación: `finalize-review`.
 
-## 3. Cómo decide CI qué ejecutar
+El alias de selección `security-contracts` se expande a dos jobs físicos: `security-static` y `database-contracts`. El catálogo de recursos también puede expresar unidades lógicas de soporte, como pruebas unitarias, sin convertirlas en un job físico independiente.
 
-Los pushes a ramas de trabajo y los PR usan el selector de impacto. El selector compara los archivos modificados y añade los prerrequisitos de cada unidad:
+### Selección de alcance
 
-- Aplicación, estilos y recursos públicos: calidad de la aplicación y las sondas visuales que dependen de ella.
-- Migraciones y contratos Supabase: contratos de seguridad y calidad de la aplicación.
-- KGE: motor y/o Explorador según los archivos que hayan cambiado.
-- Skills: integridad y sondas correspondientes.
-- Workflows, acciones, procedencia, artefactos y contratos de evidencia: las seis unidades obligatorias.
+- Push a `main`: auditoría `full`.
+- Push a otras ramas y PR hacia `main`: selector conservador de impacto y ejecución diagnóstica.
+- `workflow_dispatch`: permite seleccionar `full` o una unidad diagnóstica con sus dependencias.
 
-Una ruta desconocida o un diff vacío activa el alcance completo. No se excluyen archivos por intuición.
+Las rutas desconocidas o un diff vacío amplían el alcance de forma conservadora. Una ejecución `impact` no produce candidato publicable. Candidate Validation requiere `full`, `main`, un evento permitido y éxito de todos los dominios y productores obligatorios.
 
-Los cambios normales de una rama no necesitan ejecutar manualmente una auditoría completa en cada commit. Conviene agrupar un bloque coherente, usar las comprobaciones locales adecuadas y dejar que CI haga la selección por impacto.
+El workflow independiente `.github/workflows/audit-workflow-lint.yml` ejecuta Actionlint cuando cambian workflows o composite actions.
 
-## 4. Cierre integral
+## 4. Evidencia y criterios de aceptación
 
-La auditoría completa de los seis módulos es obligatoria cuando se valida el flujo de CI, cuando el trabajo está listo para revisión final y en el gate de `main`. Las ejecuciones parciales son diagnósticas: no producen un candidato publicable.
+Una conclusión debe vincularse al repositorio, SHA, run, attempt, job productor, artifact ID, nombre y digest exactos. Distingue:
+- job ejecutado de verdad;
+- evidencia conservada (`carried-forward`) de un intento anterior;
+- job omitido por alcance;
+- artifact descargado y validado;
+- candidato técnicamente elegible;
+- revisión humana y aprobación de publicación.
 
-Una auditoría completa debe terminar en un mismo SHA y sus evidencias deben corresponder exactamente a ese SHA, run, intento, job, artifact ID y digest. No se deben mezclar resultados de commits anteriores.
+Un hash acredita integridad del contenido, no autoría ni aprobación. `complete_audit=true` y `candidate_eligible=true` tampoco significan que el sitio se haya publicado.
 
-## 5. Reglas de seguridad y publicación
+## 5. Rama y límites de operación
 
-- Trabaja únicamente en la rama autorizada para la tarea; no uses `main` como rama de experimentación.
-- No crees Pull Requests, no hagas merge, no cambies Pages ni despliegues salvo autorización explícita para esa operación concreta.
-- No desactives pruebas para hacer pasar la auditoría. Corrige el defecto o demuestra que la prueba está modelando mal el comportamiento.
-- No ejecutes migraciones Supabase contra el proyecto remoto ni modifiques Auth, RLS o datos reales. Usa los contratos y fixtures sobre PostgreSQL efímero.
-- No publiques ni ejecutes el workflow de Deploy sin aprobación explícita para el SHA y el artefacto candidatos exactos.
-- Una compilación correcta no equivale a una validación visual, y un workflow exitoso no sustituye la revisión semántica de capturas e informes.
+Trabaja en la rama que el propietario haya indicado expresamente. **Para la misión documental actual, la rama de destino es `main`**. No crees ramas ni PR si la orden vigente pide trabajar directamente en `main`. No cambies de rama basándote en nombres antiguos de prompts, snapshots o informes.
 
-## 6. Diagnóstico cuando algo falla
+No hagas merge, rebase destructivo, force-push ni eliminación de ramas. No despliegues, no cambies Settings de GitHub Pages/Environment, no escribas en Supabase remoto ni apliques migraciones sin autorización específica para esa operación.
 
-Empieza por el primer job fallido y su SHA exacto. Separa estos casos:
+## 6. Producto y Supabase
 
-1. Defecto de la aplicación.
-2. Defecto de la prueba o de su simulador.
-3. Defecto del selector de impacto.
-4. Defecto del propio pipeline, la procedencia o la recolección de evidencias.
+La CI ejecuta contratos SQL sobre PostgreSQL efímero. Eso prueba el contrato versionado, no demuestra que el proyecto Supabase remoto tenga aplicada una migración. La presencia de un archivo SQL en `supabase/migrations/` tampoco prueba que el ledger remoto lo registre.
 
-Cuando falle una prueba E2E, inspecciona su captura, contexto y trace. No aumentes timeouts ni marques la prueba como flaky sin encontrar una causa. Tras la corrección, ejecuta primero la prueba afectada; después, la suite del dominio y finalmente la auditoría completa que corresponda.
+Antes de tocar Supabase:
+1. confirma el proyecto y ref exactos;
+2. compara el estado remoto con los archivos de migración;
+3. distingue lectura, DDL, DML y cambios de Auth/Storage;
+4. no ejecutes migraciones ni reparaciones del ledger sin autorización específica.
 
-El objetivo es que cada ciclo sea más corto para el trabajo cotidiano y más riguroso para la validación final.
+Nunca inventes perfiles, nombres, correos, grupos o votos para resolver discrepancias.
+
+## 7. Cierre documental
+
+Documenta en el mismo bloque de trabajo: cambio realizado, motivo, archivos afectados, SHA, pruebas que pasaron, pruebas no ejecutadas, hallazgos abiertos y siguiente paso. No marques como validado lo que solo existe en el código o en un fixture.

@@ -1,62 +1,55 @@
 # Configuración pendiente — P.P.S.
 
-## Verificado como aplicado
+**Actualización documental:** 15/12/2026.  
+**Repositorio:** `rc3dl/P.P.S` · **Rama:** `main` · **HEAD:** `b3f78c21e18847e82d08fd8e2deb00aa6c354694`.
 
-- [x] Proyecto Supabase `PPS` identificado en la cuenta **Escuelas**, ref `arkojjyaqufiztrycksl`, estado `ACTIVE_HEALTHY`.
-- [x] URL de proyecto y clave publishable del cliente coinciden con el proyecto P.P.S.
-- [x] Esquema de roles, participantes, propuestas, opciones, votos, recuentos, invitaciones y auditoría.
-- [x] RPC de registro directo de estudiantes, edición de perfil, edición administrativa de participantes y ciclo de propuestas.
-- [x] RLS y funciones internas con comprobaciones de rol.
-- [x] Registro estudiantil sin aprobación manual; la revisión se aplica a los votos.
-- [x] Build de GitHub Pages configurado para la base `/P.P.S/`.
+## Hechos verificados en el repositorio
 
-## Configuración manual de autenticación
+- Proyecto de aplicación configurado para Supabase P.P.S: ref `arkojjyaqufiztrycksl`.
+- La rama `main` contiene 14 fuentes SQL bajo `supabase/migrations/`.
+- El cliente web usa URL de proyecto y clave publishable; no deben colocarse secretos `service_role`, Client Secret ni credenciales SMTP en `VITE_*`.
+- El build de Pages utiliza el prefijo de sitio `/P.P.S/`.
+- El workflow `.github/workflows/deploy.yml` es manual (`workflow_dispatch`), ejecuta un preflight de solo lectura y separa el job de publicación, que vuelve a validar el candidato detrás del Environment `github-pages`.
+- Auditoría #906: `complete_audit=true`, `candidate_eligible=true`; candidato #906 disponible y no publicado.
 
-- [ ] En Google Cloud, crear/confirmar cliente OAuth de tipo Web.
-- [ ] Añadir como URI de redirección autorizada:
-  `https://arkojjyaqufiztrycksl.supabase.co/auth/v1/callback`
-- [ ] En Supabase → Authentication → Sign In / Providers → Google, activar Google y guardar Client ID + Client Secret.
-- [ ] En Supabase → Authentication → URL Configuration, establecer Site URL `https://rc3dl.github.io/P.P.S/` y Redirect URL `https://rc3dl.github.io/P.P.S/**`.
-- [ ] En Supabase → Authentication → Email Templates → Magic Link, utilizar `{{ .Token }}` para mostrar el código OTP.
-- [ ] Configurar SMTP propio para correo de producción.
-- [ ] Activar Leaked Password Protection en Supabase Auth. La revisión de seguridad del proyecto detectó esta protección deshabilitada.
+**Límite:** la presencia de 14 archivos locales no prueba que los 14 estén aplicados en el ledger de Supabase. Esta actualización no consultó el proyecto remoto ni ejecutó migraciones.
 
-## Cuentas y roles
+## Verificaciones de Supabase/Auth que siguen requiriendo dashboard
 
-- [ ] Iniciar sesión con la cuenta que será Owner y asignarle el rol mediante el procedimiento seguro de `INICIALIZAR-PROPIETARIO.md`.
-- [ ] Verificar la identidad/correo de la cuenta institucional `2027 PPS Prom` antes de invitarla como Admin.
-- [ ] No promover cuentas adicionales ni inventar correos. No se ha asignado aún la cuenta Admin institucional.
+Los siguientes puntos se deben volver a comprobar directamente en los servicios; los documentos previos contienen fotografías históricas y no deben usarse como prueba de estado actual:
 
-## Entorno de pruebas y migraciones
+- [ ] Google Cloud: cliente OAuth Web y URI de callback de Supabase correctos.
+- [ ] Supabase Auth: proveedor Google habilitado y Client ID/Secret correctos.
+- [ ] Supabase Auth: Site URL y Redirect URLs para `https://rc3dl.github.io/P.P.S/`.
+- [ ] Supabase Auth: plantilla Magic Link compatible con el código OTP que muestra la aplicación.
+- [ ] SMTP propio para correo de producción y límites de envío adecuados.
+- [ ] Leaked Password Protection habilitado y verificado.
+- [ ] Cuenta Owner asignada a la identidad institucional correcta.
+- [ ] Identidad/correo de la cuenta Admin institucional confirmados antes de invitarla.
 
-- [ ] Crear/autorizar una rama Preview aislada de P.P.S para probar RLS, RPC, Storage y migraciones.
-- [ ] La cotización disponible para esa rama es **US$0.01344 por hora más consumo adicional**. No crearla ni incurrir en el cargo hasta contar con consentimiento.
-- [ ] Conciliar el historial remoto de migraciones con los **siete** archivos SQL presentes en el repositorio. El ledger productivo contiene 18 entradas; seis migraciones locales comparten nombre con entradas remotas, pero sus prefijos de versión no coinciden, doce migraciones históricas no tienen su archivo fuente en el árbol actual y la migración local `20261212230000_require_student_role_for_voting.sql` todavía no aparece en el ledger remoto.
-- [ ] Recuperar y comparar las doce migraciones históricas desde un origen verificable, establecer el mapeo de versiones y preparar un procedimiento de reconciliación no destructivo. No ejecutar `supabase db push`, `migration repair`, reset ni cambios al ledger hasta completar esa revisión y obtener aprobación humana.
-- [ ] Crear/autorizar un entorno Preview aislado antes de ejecutar el contrato SQL de voto Student-only o cualquier migración nueva. La cuenta Escuelas no muestra ramas de desarrollo existentes.
+## Migraciones, RLS, Auth y Storage
 
-## Importante
+- [ ] Comparar el ledger remoto actual con las 14 fuentes SQL de `main`.
+- [ ] Identificar migraciones remotas históricas sin fuente local y equivalencias de versión sin adivinar ni reconstruir SQL.
+- [ ] Revisar que la migración `20261214183900_owner_staff_permission_center.sql` y sus contratos estén efectivamente aplicados en el entorno que se pretende usar.
+- [ ] Probar permisos delegados, RLS, RPC, imágenes y Storage con cuentas sintéticas en un entorno aislado.
+- [ ] Obtener autorización explícita antes de `supabase db push`, `migration repair`, reset, SQL DDL/DML o cambios Auth/Storage en producción.
 
-- La tabla histórica `registration_requests` no participa en el alta actual y está bloqueada para acceso por API. No solicitar aprobación administrativa de cuentas estudiantiles.
-- La revisión de votos sí corresponde a Owner y permanece separada del registro.
-- No guardar Client Secret de Google, credenciales SMTP ni claves Supabase secret/service_role en el repositorio ni en variables `VITE_*`. La clave publishable sí está diseñada para el cliente.
-- No ejecutar migraciones ni SQL de escritura contra producción sin autorización humana explícita para esa operación concreta.
+Los contratos `database-contracts` de GitHub Actions usan PostgreSQL efímero; no consultan ni actualizan el ledger de producción.
 
-- [ ] Validar en Preview la migración `20261212230000_require_student_role_for_voting.sql`, que exige rol `student` además de participante activo para emitir votos.
+## GitHub y publicación
 
+- [ ] Configurar/verificar protección o ruleset de `main`: en la consulta actual, `main.protected=false` y el endpoint de rulesets devolvió `[]`.
+- [ ] Revisar Settings → Pages y confirmar que la fuente sea GitHub Actions (no publicación desde una rama).
+- [ ] Revisar Settings → Environments → `github-pages`; confirmar required reviewers, bypass y ramas de despliegue.
+- [ ] Confirmar permisos globales de Actions y mantenerlos mínimos.
 
-### Evidencia de deriva de migraciones — inspección de solo lectura
+La integración usada para esta revisión no permite confirmar la configuración administrativa completa de Pages ni del Environment. `has_pages=true`, si aparece en los metadatos del repositorio, no prueba cuál es la fuente ni que haya una publicación activa.
 
-| Archivo local | Versión registrada en producción | Nombre registrado |
-|---|---:|---|
-| `20261212130000_student_registration_and_vote_review.sql` | `20261212214153` | `student_registration_and_vote_review` |
-| `20261212212500_profiles_and_proposal_review_workflow.sql` | `20261212214157` | `profiles_and_proposal_review_workflow` |
-| `20261212220000_harden_private_schema_execution.sql` | `20261212214238` | `harden_private_schema_execution` |
-| `20261212221000_limit_proposal_columns_and_writes.sql` | `20261212214609` | `limit_proposal_columns_and_writes` |
-| `20261212223000_proposal_review_note_privacy.sql` | `20261212214748` | `proposal_review_note_privacy` |
-| `20261212224000_staff_owned_proposal_image_cleanup.sql` | `20261212214953` | `staff_owned_proposal_image_cleanup` |
-| `20261212230000_require_student_role_for_voting.sql` | **No registrada** | Pendiente de Preview |
+## Salvaguardas permanentes
 
-Las doce entradas históricas sin archivo local son: `initial_auth_roles_voting_schema`, `tighten_public_auth_and_tallies`, `registration_requests_and_signup_trigger_fix`, `admin_invitation_claim_and_registration_review`, `rls_policy_and_foreign_key_index_tuning`, `final_rls_initplan_cleanup`, `single_owner_and_role_safe_invitations`, `move_privileged_rpc_implementations_to_private`, `preserve_existing_participant_records_on_approval`, `bootstrap_initial_owner_and_seed_coowner`, `restrict_bootstrap_config_to_database_owner` y `categorize_individual_proposals_and_store_images`.
-
-El proyecto consultado es `arkojjyaqufiztrycksl` (cuenta Escuelas), base PostgreSQL 17.12, estado saludable. No hay ramas Preview registradas. Esta evidencia no autoriza ninguna escritura en producción.
+- El registro estudiantil activo no requiere aprobación de cuenta; no reactivar el flujo legado `registration_requests`.
+- La revisión de votos es independiente del registro y los comentarios son privados.
+- No inventar nombres, correos, grupos, participantes ni votos para completar datos faltantes.
+- No compartir secretos ni almacenarlos en archivos versionados.
+- Ningún candidato se publica solo por ser elegible. La revisión humana y el gate del Environment son controles distintos.

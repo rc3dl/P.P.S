@@ -1,31 +1,44 @@
-# External GitHub protection visibility
+# Estado externo de GitHub — P.P.S.
 
-Inspection date: 2026-12-12. Repository: `rc3dl/P.P.S`.
+**Fecha de consulta:** 15/12/2026  
+**Repositorio:** `rc3dl/P.P.S`  
+**HEAD de `main`:** `b3f78c21e18847e82d08fd8e2deb00aa6c354694`.
 
-| Control | Observed result | Classification |
+## Resultados actuales
+
+| Control | Resultado observado | Estado |
 |---|---|---|
-| Default branch | `main` | VERIFICADO |
-| `main.protected` from branches API | `false` | VERIFICADO (no classic protection indicated by this field) |
-| Repository rulesets endpoint | Empty list | VERIFICADO (no repository rulesets returned to this integration) |
-| Classic `main` protection details | GET returned 403 `Resource not accessible by integration` | NO VERIFICABLE |
-| Pages metadata | Repository metadata says `has_pages: true`; source/config endpoint is not exposed | NO VERIFICABLE |
-| Pages build source | Not readable with this integration | NO VERIFICABLE |
-| Environment `github-pages` and required reviewers | Environment endpoint not exposed | NO VERIFICABLE |
-| Deployment branch policies / bypass actors | Not readable | NO VERIFICABLE |
-| Actions repository-wide permissions | Not readable through this integration | NO VERIFICABLE |
-| Audit workflow YAML token permissions | `contents: read`, `issues: read`, `actions: read` | VERIFICADO EN YAML, not an external repository setting |
-| Issue #1 comments | Zero at last inspection; no approval comment was written | VERIFICADO |
-| Deploy workflow | Manual trigger only; job unconditionally exits 1; no build/upload/pages action and `contents: read` only | VERIFICADO EN YAML |
+| Rama predeterminada | `main` | VERIFICADO |
+| API de ramas: `main.protected` | `false` | VERIFICADO: la rama no aparece protegida por el indicador clásico |
+| API de repository rulesets | `[]` | VERIFICADO: no se devolvieron rulesets del repositorio |
+| Detalle de branch protection clásico | No disponible para esta integración | NO VERIFICABLE |
+| Metadatos Pages | La existencia de metadatos `has_pages` no expone fuente/configuración | NO VERIFICABLE |
+| Fuente de Pages | No se pudo leer la configuración administrativa | NO VERIFICABLE |
+| Environment `github-pages`, reviewers y bypass | Endpoint administrativo no disponible | NO VERIFICABLE |
+| Políticas de ramas de deployment | No disponibles | NO VERIFICABLE |
+| Permisos globales de Actions | No disponibles | NO VERIFICABLE |
 
-`has_pages: true` is not evidence that Pages is enabled, disabled, or configured to a particular source. The Pages API configuration could not be retrieved. Do not infer a Pages source or deployment status from repository metadata.
+## Código versionado frente a configuración externa
 
-## Owner actions still required
+El YAML de `.github/workflows/deploy.yml` sí es verificable en el repositorio:
+- se activa solo mediante `workflow_dispatch`;
+- exige SHA, run de auditoría, artifact ID y digest explícitos;
+- separa un preflight de solo lectura del job `publish`;
+- el job de publicación usa el Environment `github-pages` y permisos de Pages limitados a ese job;
+- vuelve a verificar el mismo candidato después de la revisión del Environment.
 
-1. Repository Settings → Branches: inspect and configure the rule applying to `main`; require PR reviews, required checks tied to the current workflows, conversation resolution, no force-push and no deletion.
-2. Settings → Rules → Rulesets: create or verify a branch-targeting ruleset for `main`; review bypass actors and ensure the owner does not unintentionally bypass required checks.
-3. Settings → Environments: inspect the intended `github-pages` environment, add an independent reviewer if that is the approval model, and restrict deployment branches.
-4. Settings → Pages: inspect current source and keep publishing disabled throughout this mission. Do not select branch-based Pages publication.
-5. Settings → Actions → General: restrict default `GITHUB_TOKEN` permissions to read-only and grant only narrowly scoped job permissions.
-6. Re-check the Pages source and environment after any administrative change; no API result currently proves them.
+Esto describe el contrato en código, **no prueba que el Environment o los reviewers estén configurados en Settings**.
 
-No external protection was changed because the connected API did not expose the required administrative endpoints. The YAML safety interlock is not a substitute for GitHub rulesets or Environment reviewers.
+## Auditoría y candidato vigente
+
+La auditoría #906, run `49471277527`, SHA `b3f78c21e18847e82d08fd8e2deb00aa6c354694`, terminó `success` con `complete_audit=true` y `candidate_eligible=true`. El candidato `pps-pages-candidate-906` (ID `16847412534`, digest `sha256:055af828f6e05e6b64560a6c0ba6cc86efa38cd9a5e118952bd44b513861f92c`) está técnicamente verificado. No se ha ejecutado Deploy ni se afirma aprobación humana.
+
+## Acciones de administrador pendientes
+
+1. Aplicar una regla de protección/ruleset de `main`, con checks actuales y sin bypass accidental.
+2. Confirmar Settings → Pages → Source = GitHub Actions.
+3. Confirmar Environment `github-pages`, required reviewers y deployment branches.
+4. Revisar permisos de Actions y del token por job.
+5. Volver a consultar estas APIs después de cualquier cambio administrativo.
+
+No se modificaron Settings, Pages, Environment, deployments ni protección de ramas durante esta revisión. La elegibilidad del candidato no reemplaza estos controles.

@@ -37,3 +37,10 @@ Para el trabajo habitual dentro de P.P.S., cualquier IA debe comenzar por [AGENT
 ### Exportación futura del sistema (inactiva)
 
 La guía [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y la carpeta [docs/system-replication/](docs/system-replication/) están preparadas para una futura petición del propietario de exportar o adaptar el sistema de ingeniería asistida por IA a otro proyecto. **No forman parte del flujo normal, no se cargan al inicio de una tarea y no alteran el pipeline habitual de P.P.S.** Solo se activan ante una solicitud explícita de exportar, empaquetar o replicar ese sistema. Al activarse, la IA debe preguntar primero: «¿Qué quieres conseguir con la exportación de este sistema?».
+
+
+## Estado técnico actual
+
+- La referencia operativa más reciente está en [Estado de trabajo](docs/gestion/ESTADO-TRABAJO.md): auditoría #906, SHA `b3f78c21e18847e82d08fd8e2deb00aa6c354694`, 11 jobs en éxito y candidato técnicamente elegible aún no publicado.
+- Para instalar y validar, usa [Flujo de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md); el repositorio versiona `package-lock.json` y usa `npm ci`.
+- Las capacidades administrativas y el Centro de permisos se describen en [Arquitectura y permisos](docs/ARQUITECTURA-Y-PERMISOS.md).

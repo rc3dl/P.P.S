@@ -9,6 +9,26 @@
 **Estado de main y runs citados en la redacción original:** datos históricos; no constituyen evidencia del HEAD actual.
 **Fecha de la especificación original:** 14 de diciembre de 2026.
 
+## Estado operativo vigente — 15 de diciembre de 2026
+
+> Este suplemento prevalece sobre ramas, SHA, ejecuciones y permisos descritos como restricciones actuales en el cuerpo histórico del prompt. Conserva el contexto de origen, pero no reutilices referencias antiguas como autoridad para una tarea nueva.
+
+- Repositorio: `rc3dl/P.P.S`.
+- Rama indicada para esta misión: `main`.
+- HEAD auditado: `b3f78c21e18847e82d08fd8e2deb00aa6c354694`.
+- Auditoría full más reciente verificada: [#906](https://github.com/rc3dl/P.P.S/actions/runs/49471277527), run `49471277527`, intento 1, resultado `success`.
+- `complete_audit=true`, `candidate_eligible=true`; los once jobs físicos terminaron en éxito y App Quality registró 68/68 escenarios visuales `PASSED_CLEAN`.
+- Candidato `pps-pages-candidate-906`, artifact ID `16847412534`, digest `sha256:055af828f6e05e6b64560a6c0ba6cc86efa38cd9a5e118952bd44b513861f92c`. Elegible no significa aprobado por el propietario ni desplegado.
+- El workflow actual tiene siete jobs de dominio, `app-build` como productor de apoyo, `audit-scope`, `candidate-validation` y `finalize-review`. La lista física exacta está en `.github/workflows/skills-audit.yml`.
+- `package-lock.json` está versionado; la acción compartida instala con `npm ci`; Node requiere `>=22.12.0`.
+- Admin y Co-owner usan permisos delegables por cuenta, controlados desde el Centro exclusivo del Owner. Véase `docs/ARQUITECTURA-Y-PERMISOS.md`.
+- La rama `main` devuelve `protected=false` y el endpoint de rulesets no devolvió reglas. Pages/Environment no se pudieron verificar administrativamente.
+- La CI valida contratos SQL con PostgreSQL efímero; no prueba el ledger remoto de Supabase. Esta actualización no ejecutó SQL remoto ni publicó el sitio.
+
+Para decisiones actuales, leer primero `AGENTS.md`, `docs/gestion/ESTADO-TRABAJO.md`, `.github/skills/GPT6-AGENT-RUNBOOK.md` y `docs/DEVELOPER-WORKFLOW.md`. Las instrucciones del propietario en la tarea actual determinan la rama. La exportación portable continúa separada e inactiva salvo petición explícita.
+
+---
+
 > **ORDEN PRINCIPAL:** implementa esta especificación en la rama autorizada, partiendo del estado real más reciente del repositorio. No te limites a generar un informe, un plan o una lista de recomendaciones. Debes inspeccionar, diseñar, implementar, probar, corregir, volver a probar y documentar el sistema completo hasta cumplir los criterios de aceptación de este documento. Este archivo es la fuente única de instrucciones del trabajo. No reinicies desde cero lo que ya exista y funcione.
 
 ---

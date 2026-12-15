@@ -50,13 +50,13 @@ La migración `20261213161552_require_student_role_for_voting.sql` añade una co
 
 ## 4. Revisión administrativa
 
-El módulo de revisión de votos está disponible para Owner, porque el permiso existente para controlar votaciones y resultados corresponde a ese rol. Co-owner y Admin no reciben nuevos permisos ni acceso a votos individuales.
+El módulo de revisión requiere la capacidad efectiva `voting:review`. Por defecto solo Owner la posee; el Owner puede delegarla individualmente a una cuenta Admin o Co-owner desde el Centro de permisos. Leer, revisar, anular y exportar votos son capacidades distintas.
 
 El Owner puede filtrar votos pendientes, aprobados, rechazados o todos, leer el comentario privado y aprobar/rechazar un voto pendiente mediante `public.review_vote`.
 
-La función vuelve a comprobar el rol Owner en la base de datos, verifica que la decisión sea `approved` o `rejected` y solo permite resolver votos todavía pendientes. Se guardan `reviewed_at` y `reviewed_by`.
+La función vuelve a comprobar `private.has_permission('voting:review')` en Supabase, verifica que la decisión sea `approved` o `rejected` y solo permite resolver votos todavía pendientes. Se guardan `reviewed_at` y `reviewed_by`.
 
-Los comentarios no se publican en el sitio ni se incluyen en los resultados públicos. Solo se muestran en la vista administrativa protegida y en la exportación completa de votos del Owner.
+Los comentarios no se publican en el sitio ni se incluyen en los resultados públicos. Solo se muestran en la vista administrativa a cuentas autorizadas y en la exportación completa a quienes tengan `voting:export`.
 
 ## 5. Recuento y publicación
 
@@ -85,3 +85,8 @@ El nuevo CSV usa columnas separadas para los cuatro campos de identidad, correo 
 La estructura, privilegios, políticas RLS, triggers, funciones, conteos existentes y avisos de Supabase se revisaron después de la migración. En la revisión inicial de este flujo se registraron 2 participantes históricos sin segundo nombre y segundo apellido, y 0 votos; esos conteos son una fotografía histórica, no una consulta actual. No se modificaron datos históricos durante la reactivación del 13 de diciembre.
 
 La compilación y el despliegue del frontend se validan mediante GitHub Actions. Una prueba real de emisión/aprobación de votos requiere cuentas autenticadas y propuestas activas de prueba; no se deben crear votos reales en producción solo para simular el flujo.
+
+
+## 9. Delegación actual de la revisión
+
+La migración `20261214183900_owner_staff_permission_center.sql` reemplaza el guard de rol fijo de la revisión de votos por una comprobación de capacidad. El permiso `voting:review` está desactivado por defecto para Admin y Co-owner; el Owner puede concederlo explícitamente. La API vuelve a validar el permiso en la base de datos, por lo que modificar la navegación del frontend no concede acceso. La concesión de `voting:review` no implica automáticamente `voting:read`, `voting:delete` ni `voting:export`; cada capacidad se administra de forma independiente.

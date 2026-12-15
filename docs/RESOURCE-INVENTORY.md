@@ -1,3 +1,5 @@
+> **Nota de vigencia (15/12/2026):** los inventarios, tiempos y tamaños detallados en este documento corresponden a runs históricos que se identifican dentro de cada sección. No representan el costo ni la topología actual del workflow. Para el estado físico actual consultar `.github/workflows/skills-audit.yml`, `.github/ci/resource-catalog.json` y `docs/gestion/ESTADO-TRABAJO.md`. El lockfile `package-lock.json` está versionado y la instalación de CI usa `npm ci`.
+
 # P.P.S — inventario instrumentado de recursos
 
 ## Identidad y alcance

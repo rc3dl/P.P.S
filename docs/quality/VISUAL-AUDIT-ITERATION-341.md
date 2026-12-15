@@ -1,3 +1,5 @@
+> **Registro histórico:** esta iteración describe la auditoría #340/#341 y el SHA que se indica en sus secciones. No sustituye la evidencia del HEAD actual de `main`. El estado vigente de cobertura visual es #906 (15/12/2026): 68/68 escenarios `PASSED_CLEAN`; consulte `docs/gestion/ESTADO-TRABAJO.md` y `docs/quality/VISUAL-BASELINE-MEMORY.md`.
+
 # P.P.S. — Auditoría visual y continuidad de Skills
 
 **Fecha:** 12/12/2026 (Panamá)  

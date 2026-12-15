@@ -1,3 +1,5 @@
+> **Registro histórico:** este documento describe exclusivamente la revisión del candidato #362 y el estado administrativo observado en esa fecha. No representa la candidatura vigente de `main`. La referencia actual es #906 (15/12/2026), detallada en `docs/gestion/ESTADO-TRABAJO.md`; el candidato #906 es distinto y sigue sin aprobación humana ni deployment.
+
 # P.P.S — Revisión GPT-6 de preparación para GitHub Pages
 
 **Estado:** revisión técnica del candidato #362 completada; primer deployment no autorizado.  

@@ -1,3 +1,5 @@
+> **Estado actual (15/12/2026):** el planificador y el catálogo describen unidades lógicas y recursos; el workflow físico ejecuta 11 jobs, con `security-static` y `database-contracts` separados y `app-build` como productor de dist compartido. La auditoría #906 en `main` pasó todos los jobs. Los valores #582/#800 y las propuestas de agrupación de esta guía son antecedentes de medición/diseño y no deben suponerse implementados o vigentes sin contrastar `.github/ci/resource-catalog.json` y `.github/workflows/skills-audit.yml`. El lockfile está versionado y la acción compartida ejecuta `npm ci`.
+
 # P.P.S — catálogo de recursos y planificador
 
 ## Propósito y alcance

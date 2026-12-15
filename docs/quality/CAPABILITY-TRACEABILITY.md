@@ -1,3 +1,5 @@
+> **Actualización de vigencia — 15/12/2026:** esta matriz contiene filas históricas de capacidad y pruebas; para los controles de staff actuales, véase también `src/lib/permissions.js`, `src/admin/OwnerPermissionsPanel.jsx` y `supabase/migrations/20261214183900_owner_staff_permission_center.sql`. La auditoría #906 del HEAD `b3f78c21e18847e82d08fd8e2deb00aa6c354694` terminó en éxito; App Quality informa 68/68 escenarios visuales limpios. Los bloques posteriores que empiezan con una fecha/SHA antiguos conservan su valor histórico y no describen automáticamente el HEAD actual.
+
 # P.P.S capability and test traceability
 
 This is a source-derived inventory. It separates source-observed capabilities from flows that are actually covered by browser tests. Rendering a component is not proof that its backend contract, permission policy or transaction succeeds.
@@ -15,10 +17,12 @@ This is a source-derived inventory. It separates source-observed capabilities fr
 | Admin overview and reporting | `src/admin/AdminDashboard.jsx` | Source inventory only | Dashboard data aggregation and exports need seeded test project. |
 | Participant management | `AdminDashboard`: create, CSV import, edit and delete | Source inventory only | Create/update/delete, CSV validation, duplicate rows and authorization matrix are not E2E-tested. |
 | Proposal administration | `AdminDashboard`: create/edit/delete, open/close/reopen, publish/unpublish, image upload | Source inventory only | Storage errors, cleanup on partial failure, permission denial and lifecycle transitions need isolated storage/database. |
-| Vote review | `AdminDashboard.reviewVote` / `review_vote` RPC; vote delete | Source inventory only | Approve/reject, double review, audit row, private comment exposure and role boundaries need isolated fixtures. |
-| Team and invitation management | `admin_invites`, `user_roles`, `claim_admin_invite` | Role-conditioned source paths inspected | Owner/co-owner/admin permission matrix, invitation claim/revoke and role changes need an isolated test environment. |
+| Vote review | `AdminDashboard.reviewVote` / `review_vote` RPC; `voting:review` permission | Synthetic E2E coverage of surrounding product flows; backend authorization is checked by Supabase | Verify delegated read/review/delete/export separately with isolated RLS fixtures; these are distinct capabilities. |
+| Team, invitations and permission center | `admin_invites`, `user_roles`, `owner_list_staff_permissions`, `owner_set_staff_permissions`, `owner_reset_staff_permissions` | Owner can manage staff permissions in E2E; full permission/RLS matrix still needs isolated backend fixtures | Test every delegated permission against Supabase RLS/RPC, invitation claim/revoke and immutable Owner invariants in an isolated environment. |
 | Admin audit log | `admin_audit_log` | Source inventory only | Assert each permitted mutation produces one appropriate log entry; check private payload boundaries. |
 | Engineering publication gate | GitHub Environment + `.github/scripts/deployment_preflight.py`, manifest/archive/download helpers | 16 preflight tests, exact candidate provenance, audit attempt binding, reviewer/admin-bypass/main-only and duplicate-deployment contracts | Environment settings are rechecked by preflight; no deployment was triggered. |
+
+| Owner permission center | `src/admin/OwnerPermissionsPanel.jsx`, `src/lib/permissions.js` and owner staff-permission RPCs | Owner permission panel interaction and basic delegated-role flow covered by E2E | Full adversarial permission matrix, cross-account denial, dangerous grants and revocation propagation require isolated Supabase integration fixtures. |
 
 ## Test layers currently configured
 
