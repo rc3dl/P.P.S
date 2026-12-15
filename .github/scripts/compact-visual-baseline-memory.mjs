@@ -73,6 +73,12 @@ function extractMember(zipPath,members,member){
  assert(members.has(safe),"Required screenshot is absent from archive: "+safe);
  return Buffer.from(execFileSync("unzip",["-p",zipPath,safe],{encoding:"buffer",maxBuffer:80*1024*1024}));
 }
+export function normalizeCurrentScreenshotPath(filePath){
+ const relative=safeRelative(filePath,"Current screenshot path");
+ return relative.startsWith("test-results/")
+  ? relative
+  : safeRelative("test-results/visual-module-coverage/"+relative,"Current screenshot path");
+}
 function verifyScreenshot(bytes,file,label){
  assert(bytes.length===Number(file.bytes),label+" byte count does not match its evidence.");
  assert(digest(bytes)===String(file.sha256).replace(/^sha256:/,""),label+" SHA-256 does not match its evidence.");
@@ -137,7 +143,7 @@ async function main(){
    return verifyScreenshot(extractMember(cached.path,cached.members,rel),file,"Prior App Quality "+rel);
   }
   function currentScreenshot(file){
-   const rel=safeRelative(file.path,"Current App Quality screenshot path");
+   const rel=normalizeCurrentScreenshotPath(file.path);
    const source=path.resolve(appRoot,...rel.split("/"));
    assert(source.startsWith(path.resolve(appRoot)+path.sep),"Current screenshot escapes App Quality evidence root.");
    assert(fs.existsSync(source),"Current screenshot is missing: "+rel);

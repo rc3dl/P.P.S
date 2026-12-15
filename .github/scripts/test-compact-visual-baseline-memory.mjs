@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildComparisonManifest} from "./compact-visual-baseline-memory.mjs";
+import {buildComparisonManifest,normalizeCurrentScreenshotPath} from "./compact-visual-baseline-memory.mjs";
 
 const hash=letter=>letter.repeat(64);
 function entry(id,runId,recordedAt,viewport="mobile-390",sha=hash("a")){
@@ -36,4 +36,10 @@ test("a failed or diagnostic scenario remains review-pending",()=>{
  ]}}];
  const result=buildComparisonManifest({previousEntries:previous,currentScenarios:current,currentRunId:11,completeAudit:false});
  assert.equal(result[0].decision,"review-pending");
+});
+
+test("normalizes collector-relative screenshot paths to the raw-evidence app-quality root",()=>{
+ assert.equal(normalizeCurrentScreenshotPath("home.guest.default-mobile-390.png"),"test-results/visual-module-coverage/home.guest.default-mobile-390.png");
+ assert.equal(normalizeCurrentScreenshotPath("test-results/visual-module-coverage/home.guest.default-mobile-390.png"),"test-results/visual-module-coverage/home.guest.default-mobile-390.png");
+ assert.throws(()=>normalizeCurrentScreenshotPath("../../escape.png"),/unsafe|relative/i);
 });
