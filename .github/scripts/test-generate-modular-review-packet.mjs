@@ -119,7 +119,7 @@ test("finalizer fails closed when an eligible candidate lacks either canonical p
   fs.writeFileSync(path.join(source,"candidate-verification.json"),"{}");
   assert.throws(
    ()=>preserveCanonicalCandidateEvidence(evidenceRoot,outputRoot,true),
-   /missing canonical review evidence: pages-artifact-manifest\\.txt/
+   /missing canonical review evidence: pages-artifact-manifest/
   );
   assert.equal(fs.existsSync(path.join(outputRoot,"evidence")),false);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
