@@ -178,6 +178,24 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
         return;
       }
+      if(name==="owner_list_staff_roles"){
+        if(role!=="owner"&&!new Set(defaultPermissionsForRole(role)).has("roles:manage")){
+          await fail("Insufficient permissions to list administrative roles.");return;
+        }
+        result=(data.roles||[])
+          .filter(member=>["admin","coowner"].includes(member.role))
+          .map(member=>({
+            user_id:member.user_id,
+            claimed_by:member.claimed_by||member.user_id,
+            email:member.email||member.role+"-"+String(member.user_id).slice(-4)+"@example.test",
+            role:member.role,
+            assigned_by:member.assigned_by,
+            created_at:member.created_at,
+            claimed_at:member.claimed_at||member.created_at
+          }));
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
       if(name==="owner_list_staff_permissions"){
         if(role!=="owner"){await fail("Only Owner can manage staff permissions.");return;}
         result=(data.roles||[])
