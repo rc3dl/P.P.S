@@ -11,7 +11,7 @@ test("La insignia de Promoción aparece una vez durante la bienvenida y no regre
   await page.goto(BASE_URL+"#inicio",{waitUntil:"domcontentloaded"});
 
   const loader=page.locator(".pps-welcome-loader");
-  const emblem=loader.locator('img[src$="insignia-promocion-2027.jpg"]');
+  const emblem=loader.locator('img[src$="Insignia-promocion-2027.png"]');
   await expect(loader).toHaveClass(/is-visible/);
   await expect(emblem).toHaveCount(1);
   await expect.poll(()=>emblem.evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
@@ -34,8 +34,8 @@ test("La insignia de Promoción aparece una vez durante la bienvenida y no regre
   }
 
   const usage=await page.evaluate(()=>({
-    emblemImages:document.querySelectorAll('img[src$="insignia-promocion-2027.jpg"]').length,
-    headerImages:document.querySelectorAll('header img[src$="insignia-promocion-2027.jpg"]').length,
+    emblemImages:document.querySelectorAll('img[src$="Insignia-promocion-2027.png"]').length,
+    headerImages:document.querySelectorAll('header img[src$="Insignia-promocion-2027.png"]').length,
     faviconLinks:[...document.querySelectorAll('link[rel~="icon"]')].some(link=>link.href.includes("insignia-promocion-2027"))
   }));
   expect(usage).toEqual({emblemImages:1,headerImages:0,faviconLinks:false});

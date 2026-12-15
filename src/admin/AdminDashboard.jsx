@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
 import { csvCell } from "../lib/csv.js";
 import { can, canEditParticipant } from "../lib/permissions.js";
+import OwnerPermissionsPanel from "./OwnerPermissionsPanel.jsx";
+import "./OwnerPermissionsPanel.css";
 import { buildVoteDashboardSummary, loadVoteDashboardSummary, fetchPagedRows } from "../lib/vote-data.js";
 import "./AdminDashboard.css";
 
@@ -13,12 +15,13 @@ const ROLE_LABELS = {
   student: "Estudiante",
 };
 const NAV_ITEMS = [
-  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["participants:read"] },
-  { id: "participants", label: "Participantes", description: "Directorio escolar", icon: "users", capabilities: ["participants:read"] },
-  { id: "proposals", label: "Propuestas", description: "Ideas para votar", icon: "layers", capabilities: ["proposals:create"] },
-  { id: "results", label: "Votaciones y resultados", description: "Control y recuentos", icon: "chart", capabilities: ["results:manage"] },
-  { id: "team", label: "Administradores", description: "Invitaciones del equipo", icon: "shield", capabilities: ["invites:manage", "invites:create:admin"] },
-  { id: "audit", label: "Actividad", description: "Historial de cambios", icon: "history", capabilities: ["audit:read"] },
+  { id: "overview", label: "Resumen", description: "Estado general y actividad", icon: "grid", capabilities: ["dashboard:read"] },
+  { id: "participants", label: "Participantes", description: "Directorio y operaciones escolares", icon: "users", capabilities: ["participants:read", "participants:create", "participants:import", "participants:update:operational", "participants:update:any", "participants:activate", "participants:delete", "participants:export"] },
+  { id: "proposals", label: "Propuestas", description: "Ideas y ciclo de votación", icon: "layers", capabilities: ["proposals:read:own", "proposals:read:any", "proposals:create", "proposals:update:own", "proposals:update:any", "proposals:edit:live", "proposals:activate", "proposals:open", "proposals:close", "proposals:publish", "proposals:delete:any", "proposals:export", "proposals:images:upload", "proposals:images:delete:own", "proposals:images:delete:any"] },
+  { id: "results", label: "Votaciones y resultados", description: "Recuento, revisión y exportaciones", icon: "chart", capabilities: ["results:read", "results:manage", "results:export", "voting:read", "voting:review", "voting:delete", "voting:export"] },
+  { id: "team", label: "Administradores", description: "Invitaciones y roles del equipo", icon: "shield", capabilities: ["invites:read", "invites:create:admin", "invites:create:coowner", "invites:cancel", "invites:manage", "roles:manage"] },
+  { id: "permissions", label: "Permisos del equipo", description: "Control exclusivo del Owner", icon: "shield", capabilities: ["permissions:manage"] },
+  { id: "audit", label: "Actividad", description: "Historial y exportación de cambios", icon: "history", capabilities: ["audit:read", "audit:export"] },
 ];
 
 function AdminNavArtwork({ name }) {
@@ -245,12 +248,25 @@ function DonutChart({ items, total }) {
   );
 }
 
-export default function AdminDashboard({ authUser, authRole, onSignOut, onNavigate }) {
-  const isOwner = can(authRole, "proposals:review");
+export default function AdminDashboard({ authUser, authRole, authPermissions = [], onSignOut, onNavigate }) {
+  const isOwner = authRole === "owner";
   const isCoowner = authRole === "coowner";
-  const canInvite = can(authRole, "invites:manage") || can(authRole, "invites:create:admin");
+  const hasPermission = (permission) => can(authRole, permission, authPermissions);
+  const canInvite = hasPermission("invites:create:admin") || hasPermission("invites:create:coowner");
+  const canReadInvites = hasPermission("invites:read") || hasPermission("invites:manage") || hasPermission("invites:cancel") || hasPermission("roles:manage");
+  const canReadResults = hasPermission("results:read") || hasPermission("results:manage");
+  const canAccessResults = canReadResults || hasPermission("results:export");
+  const canReadAudit = hasPermission("audit:read") || hasPermission("audit:export");
+  const canViewVotes = hasPermission("voting:read") || hasPermission("voting:review") || hasPermission("voting:delete");
+  const canReadDirectory = hasPermission("participants:read") || hasPermission("participants:update:operational") || hasPermission("participants:update:any") || hasPermission("participants:activate") || hasPermission("participants:delete");
   const roleLabel = ROLE_LABELS[authRole] || "Equipo";
-  const [activeTab, setActiveTab] = useState("overview");
+  const visibleNavItems = NAV_ITEMS.filter((item) => item.capabilities.some((capability) => hasPermission(capability)));
+  const [activeTab, setActiveTab] = useState(() => visibleNavItems[0]?.id || "restricted");
+  useEffect(() => {
+    if (!visibleNavItems.some((item) => item.id === activeTab)) {
+      setActiveTab(visibleNavItems[0]?.id || "restricted");
+    }
+  }, [activeTab, authRole, authPermissions]);
   const [data, setData] = useState({
     participants: [], relatedParticipants: [], proposals: [], options: [], votes: [],
     publishedTallies: [], invites: [], roles: [], audit: [],
@@ -296,7 +312,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
-  const [inviteDraft, setInviteDraft] = useState({ email: "", role: "admin" });
+  const [inviteDraft, setInviteDraft] = useState(() => ({ email: "", role: hasPermission("invites:create:admin") ? "admin" : "coowner" }));
   const modalRestoreFocus = useRef(null);
   const modalOpen = Boolean(participantEditor || proposalEditor || pendingImportRows);
 
@@ -348,9 +364,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     { title: "Bienvenido a P.P.S.", text: "Co-owner es un rol delegado. Puedes apoyar la gestión de participantes y propuestas; las decisiones finales siguen perteneciendo a Owner.", tab: "overview" },
     { title: "Gestiona participantes", text: "Busca por nombre o correo, filtra por grupo y corrige nombres, apellidos, grado y grupo. La lista mantiene el orden Grupo → Nombre.", tab: "participants" },
     { title: "Prepara propuestas", text: "Crea una propuesta, completa su información y añade una imagen si corresponde. Guardar crea un borrador privado, no lo publica.", tab: "proposals" },
-    { title: "Revisa antes de enviar", text: "Usa Vista previa para comprobar la ficha. Después selecciona Enviar a revisión para remitirla al Owner.", tab: "proposals" },
-    { title: "Sigue el estado", text: "Podrás ver si el borrador fue enviado, devuelto para cambios, aprobado o rechazado. Enviar a revisión no hace que los estudiantes la vean.", tab: "proposals" },
-    { title: "Qué requiere al Owner", text: "Solo Owner puede aprobar o rechazar propuestas, abrir o publicar votaciones, revisar votos y gestionar roles privilegiados. Deja la propuesta en el estado correcto y solicita esa intervención.", tab: "proposals" },
+    { title: "Habilita tus propuestas", text: "Usa Vista previa para comprobar la ficha. Guarda el borrador y, cuando esté completo, habilítalo. No necesita aprobación del Owner.", tab: "proposals" },
+    { title: "Prepara la votación", text: "La propuesta habilitada queda lista para que una cuenta con permiso de apertura inicie la votación. Solo será visible para estudiantes cuando la votación se abra.", tab: "proposals" },
+    { title: "Permisos delegados", text: "Las acciones de apertura, cierre, revisión de votos, exportación y gestión del equipo dependen de los permisos que Owner haya activado para tu cuenta.", tab: "proposals" },
   ];
   const closeTutorial = (completed = false) => {
     try { window.localStorage.setItem(tutorialKey, completed ? "completed" : "dismissed"); } catch { /* storage may be disabled */ }
@@ -375,6 +391,13 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const loadParticipantsPage = async ({ silent = false } = {}) => {
     const requestId = ++participantRequestId.current;
+    if (!canReadDirectory) {
+      setData((previous) => ({ ...previous, participants: [] }));
+      setParticipantTotalCount(0); setParticipantActiveCount(0); setParticipantInactiveCount(0);
+      setParticipantActiveUserIds([]); setParticipantGroupCounts([]);
+      setParticipantLoading(false); setParticipantError("");
+      return;
+    }
     if (!silent) setParticipantLoading(true);
     setParticipantError("");
     try {
@@ -416,7 +439,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   useEffect(() => {
     void loadParticipantsPage();
-  }, [authRole, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
+  }, [authRole, authPermissions, search, participantAcademicYearFilter, participantGroupFilter, participantFilter, participantSort, participantSortAscending, participantPage, participantPageSize]);
   const refreshAll = async (silent = false) => {
     const requestId = ++refreshRequestId.current;
     if (!silent) setLoading(true);
@@ -452,43 +475,31 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       let auditRows = [];
 
       let voteSummaryNext = buildVoteDashboardSummary({});
-      if (isOwner) {
+      if (canAccessResults || canReadInvites || canReadAudit || hasPermission("roles:manage")) {
         const [summaryResult, invitesResult, rolesResult, auditResult] = await Promise.all([
-          loadVoteDashboardSummary(supabase)
-            .then((value) => ({ data: value, error: null }))
-            .catch((error) => ({ data: null, error })),
-          supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }),
-          supabase.from("user_roles").select("user_id, role, assigned_by, created_at"),
-          supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80),
+          canAccessResults ? loadVoteDashboardSummary(supabase).then((value) => ({ data: value, error: null })).catch((error) => ({ data: null, error })) : Promise.resolve({ data: null, error: null }),
+          canReadInvites ? supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+          hasPermission("roles:manage") ? supabase.rpc("owner_list_staff_roles") : Promise.resolve({ data: [], error: null }),
+          canReadAudit ? supabase.from("admin_audit_log").select("id, actor_id, action, table_name, record_id, record_data, created_at").order("created_at", { ascending: false }).limit(80) : Promise.resolve({ data: [], error: null }),
         ]);
         if (summaryResult.error) errors.push(summaryResult.error);
-        else {
+        else if (summaryResult.data) {
           voteSummaryNext = summaryResult.data;
-          tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({
-            proposal_id: row.proposal_id,
-            vote_count: row.vote_count,
-          }));
+          tallyRows = voteSummaryNext.approvedByProposal.map((row) => ({ proposal_id: row.proposal_id, vote_count: row.vote_count }));
         }
-        inviteRows = invitesResult.data || [];
-        roleRows = rolesResult.data || [];
-        auditRows = auditResult.data || [];
+        inviteRows = invitesResult.data || []; roleRows = rolesResult.data || []; auditRows = auditResult.data || [];
         errors.push(invitesResult.error, rolesResult.error, auditResult.error);
-      } else {
-        if (isCoowner) {
-          const invitesResult = await supabase.from("admin_invites").select("id, email, role, created_by, created_at, claimed_by, claimed_at").order("created_at", { ascending: false });
-          inviteRows = invitesResult.data || [];
-          errors.push(invitesResult.error);
-        }
+      }
+      if (!canAccessResults) {
         const publicIds = (proposalsResult.data || []).filter((proposal) => proposal.results_published).map((proposal) => proposal.id);
         if (publicIds.length) {
           const talliesResult = await supabase.from("vote_tallies").select("proposal_id, option_id, vote_count, updated_at").in("proposal_id", publicIds);
-          tallyRows = talliesResult.data || [];
-          errors.push(talliesResult.error);
+          tallyRows = talliesResult.data || []; errors.push(talliesResult.error);
         }
       }
 
       let relatedParticipantRows = [];
-      if (isOwner) {
+      if (canViewVotes || canReadAudit) {
         const relatedUserIds = [...new Set([...voteRows.map((row) => row.user_id), ...auditRows.map((row) => row.actor_id)].filter(Boolean))];
         const participantBatches = [];
         for (let offset = 0; offset < relatedUserIds.length; offset += 100) {
@@ -510,7 +521,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (silent) setReviewRefreshKey((key) => key + 1);
       setData((previous) => {
         const participantMap = new Map();
-        if (isOwner) {
+        if (canViewVotes || canReadAudit) {
           for (const participant of previous.relatedParticipants) {
             if (participant.user_id) participantMap.set(participant.user_id, participant);
           }
@@ -523,7 +534,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           relatedParticipants: [...participantMap.values()],
           proposals: proposalsResult.data || [],
           options: optionsResult.data || [],
-          votes: isOwner ? previous.votes : voteRows,
+          votes: canViewVotes ? previous.votes : [],
           publishedTallies: tallyRows,
           invites: inviteRows,
           roles: roleRows,
@@ -547,8 +558,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     setReviewLoading(true);
     setReviewPageCount(0);
     setData((previous) => ({ ...previous, votes: [] }));
-    if (!isOwner) {
+    if (!canViewVotes) {
       setReviewLoading(false);
+      setData((previous) => ({ ...previous, votes: [] }));
       return;
     }
 
@@ -604,11 +616,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   useEffect(() => {
     refreshAll();
-  }, [authRole]);
+  }, [authRole, authPermissions]);
 
   useEffect(() => {
     void loadVoteReviewPage();
-  }, [authRole, voteFilter, reviewPage, reviewRefreshKey]);
+  }, [authRole, authPermissions, voteFilter, reviewPage, reviewRefreshKey]);
 
   const openProposals = useMemo(() => data.proposals.filter((row) => row.status === "open" && !proposalHasExpired(row)), [data.proposals]);
   const expiredOpenProposals = useMemo(() => data.proposals.filter((row) => proposalHasExpired(row)), [data.proposals]);
@@ -633,14 +645,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     return counts;
   }, [metrics]);
   const proposalVoteStats = useMemo(() => data.proposals
-    .filter((proposal) => isOwner || proposal.results_published)
+    .filter((proposal) => canReadResults || proposal.results_published)
     .map((proposal) => ({
       id: proposal.id,
       label: proposal.title,
       value: metricCountByProposal.get(proposal.id) || 0,
     }))
     .sort((a, b) => b.value - a.value)
-    .slice(0, 6), [data.proposals, metricCountByProposal, isOwner]);
+    .slice(0, 6), [data.proposals, metricCountByProposal, authRole, authPermissions]);
   const groupStats = participantGroupCounts;
   const activeParticipantUserIdSet = useMemo(() => new Set(participantActiveUserIds), [participantActiveUserIds]);
   const approvedUserIdSet = useMemo(() => new Set(voteSummary.approvedUserIds), [voteSummary.approvedUserIds]);
@@ -685,9 +697,29 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     (proposalCategoryFilter === "all" || (row.category || "libre") === proposalCategoryFilter)
   );
   const roleByUser = useMemo(() => new Map(data.roles.map((row) => [row.user_id, row])), [data.roles]);
-  const invitedAdminCount = data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin")).length;
+  const managedTeamRows = useMemo(() => {
+    const inviteUserIds = new Set(data.invites.map((row) => row.claimed_by).filter(Boolean));
+    const rosterOnly = data.roles
+      .filter((row) => !inviteUserIds.has(row.user_id))
+      .map((row) => ({
+        id: "staff-" + row.user_id,
+        email: row.email,
+        role: row.role,
+        claimed_by: row.user_id,
+        claimed_at: row.claimed_at || row.created_at,
+        created_at: row.created_at,
+        roster_only: true,
+      }));
+    return [...data.invites, ...rosterOnly];
+  }, [data.invites, data.roles]);
+  const invitedAdminCount = new Set([
+    ...data.invites.filter((row) => row.role === "admin" && (!row.claimed_by || roleByUser.get(row.claimed_by)?.role === "admin"))
+      .map((row) => row.claimed_by || row.email.toLowerCase()),
+    ...data.roles.filter((row) => row.role === "admin").map((row) => row.user_id),
+  ]).size;
 
   const exportParticipants = async () => {
+    if (!hasPermission("participants:export")) return;
     setBusy(true);
     try {
       const rows = [];
@@ -728,7 +760,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       setBusy(false);
     }
   };
-  const exportProposals = () => downloadCsv("pps-propuestas.csv",
+  const exportProposals = () => { if (!hasPermission("proposals:export")) return; downloadCsv("pps-propuestas.csv",
     ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
     data.proposals.map((proposal) => [
       proposal.category || "libre",
@@ -740,9 +772,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       dateLabel(proposal.starts_at, true),
       dateLabel(proposal.ends_at, true),
       proposal.results_published ? "Sí" : "No",
-    ]));
+    ])); }
   const exportVotes = async () => {
-    if (!isOwner || busy) return;
+    if (!hasPermission("voting:export") || busy) return;
     setBusy(true);
     try {
       const countResult = await supabase.from("votes").select("id", { count: "exact", head: true });
@@ -806,7 +838,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
   };
   const exportResults = () => {
-    if (!isOwner) return;
+    if (!hasPermission("results:export")) return;
     const rows = data.proposals.map((proposal) => {
       const total = approvedCountByProposal.get(proposal.id) || 0;
       return [
@@ -823,6 +855,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const addParticipant = async (event) => {
     event.preventDefault();
+    if (!hasPermission("participants:create")) return;
     const names = [participantDraft.first_name, participantDraft.second_name, participantDraft.last_name, participantDraft.second_last_name];
     if (names.some((value) => !value.trim()) ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(participantDraft.email.trim()) ||
@@ -853,6 +886,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const importParticipants = async (event) => {
+    if (!hasPermission("participants:import")) return;
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -866,10 +900,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       const existingEmails = new Set();
       const requestedEmails = parsed.map((row) => row.email);
       for (let offset = 0; offset < requestedEmails.length; offset += 100) {
-        const { data: matches, error: lookupError } = await supabase.from("participants")
-          .select("email").in("email", requestedEmails.slice(offset, offset + 100));
+        const { data: matches, error: lookupError } = await supabase.rpc("find_existing_participant_emails", {
+          p_emails: requestedEmails.slice(offset, offset + 100),
+        });
         if (lookupError) throw lookupError;
-        for (const row of matches || []) existingEmails.add(String(row.email || "").trim().toLowerCase());
+        for (const email of matches || []) existingEmails.add(String(email || "").trim().toLowerCase());
       }
       const existing = parsed.find((row) => existingEmails.has(row.email));
       if (existing) throw new Error("El correo " + existing.email + " ya existe en el directorio. Corrige el CSV; no se sobrescribió ningún registro.");
@@ -881,7 +916,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const confirmImportParticipants = async () => {
-    if (!pendingImportRows?.length || busy) return;
+    if (!hasPermission("participants:import") || !pendingImportRows?.length || busy) return;
     const rows = pendingImportRows.map((row) => ({
       ...row, is_active: true, user_id: null, created_by: authUser.id,
     }));
@@ -907,7 +942,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const saveParticipant = async (event) => {
     event.preventDefault();
-    if (!canEditParticipant(authRole, "group_name") || !participantEditor) return;
+    if ((!canEditParticipant(authRole, "group_name", authPermissions) && !hasPermission("participants:activate")) || !participantEditor) return;
     const group = normaliseGroup(participantEditor.group_name);
     const academicYear = normaliseAcademicYear(participantEditor.academic_year);
     if (!participantEditor.first_name.trim() || !participantEditor.last_name.trim() || !group || !academicYear) {
@@ -923,7 +958,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       p_second_last_name: (participantEditor.second_last_name || "").trim(),
       p_academic_year: academicYear,
       p_group_name: group,
-      p_is_active: isOwner ? Boolean(participantEditor.is_active) : null,
+      p_is_active: hasPermission("participants:activate") ? Boolean(participantEditor.is_active) : null,
     });
     setBusy(false);
     if (error) notify("error", error.message);
@@ -934,7 +969,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
   };
   const deleteParticipant = async (row) => {
-    if (!isOwner || !window.confirm("¿Eliminar a " + participantFullName(row) + "? Esta acción no se puede deshacer.")) return;
+    if (!hasPermission("participants:delete") || !window.confirm("¿Eliminar a " + participantFullName(row) + "? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     const { error } = await supabase.from("participants").delete().eq("id", row.id);
     setBusy(false);
@@ -943,6 +978,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const selectProposalImage = (event, setter) => {
+    if (!hasPermission("proposals:images:upload")) return;
     const file = event.target.files?.[0];
     if (!file) return;
     const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -987,6 +1023,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const addProposal = async (event) => {
     event.preventDefault();
+    if (!hasPermission("proposals:create")) return;
     if (!proposalDraft.title.trim()) {
       notify("error", "Escribe el nombre o título de la propuesta.");
       return;
@@ -1014,7 +1051,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (error || !inserted) throw error || new Error("No se pudo guardar el borrador.");
       setProposalDraft({ category: "prenda", title: "", description: "", starts_at: "", ends_at: "", imageFile: null, imagePreview: "" });
       setProposalPreviewOpen(false);
-      notify("success", "Borrador guardado. Todavía no está publicado ni visible para los estudiantes. Puedes enviarlo a revisión cuando esté listo.");
+      notify("success", "Borrador guardado. Todavía no está publicado ni visible para los estudiantes. Puedes habilitarlo cuando esté listo; Owner decidirá cuándo abrir la votación.");
     } catch (error) {
       if (uploadedImage?.path) await supabase.storage.from("proposal-images").remove([uploadedImage.path]);
       notify("error", error?.message || "No se pudo crear la propuesta.");
@@ -1037,8 +1074,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const updateProposal = async (event) => {
     event.preventDefault();
-    if (!proposalEditor ||
-        !(isOwner || data.proposals.some((row) => row.id === proposalEditor.id && row.created_by === authUser.id))) return;
+    const existingProposal = proposalEditor && data.proposals.find((row) => row.id === proposalEditor.id);
+    if (!proposalEditor || !(hasPermission("proposals:update:any") || (hasPermission("proposals:update:own") && existingProposal?.created_by === authUser.id))) return;
+    if (existingProposal && ["open", "closed"].includes(existingProposal.status) && !hasPermission("proposals:edit:live")) return;
     if (!proposalEditor.title.trim()) {
       notify("error", "El título de la propuesta no puede quedar vacío.");
       return;
@@ -1051,10 +1089,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     let uploadedImage = null;
     let proposalUpdated = false;
     try {
-      const proposalOwnerId = proposalEditor.created_by || authUser.id;
       const previousImagePath = proposalImageStoragePath(proposalEditor.image_url);
       if (proposalEditor.category === "prenda" && proposalEditor.imageFile) {
-        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, proposalOwnerId);
+        if (!hasPermission("proposals:images:upload")) throw new Error("No tienes permiso para subir imágenes.");
+        uploadedImage = await uploadProposalImage(proposalEditor.imageFile, authUser.id);
       }
       const patch = {
         title: proposalEditor.title.trim(),
@@ -1076,10 +1114,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       if (error) throw error;
       proposalUpdated = true;
 
-      const previousImageBelongsToProposal = previousImagePath.startsWith(`proposals/${proposalOwnerId}/`);
+      const previousImageBelongsToOwnFolder = previousImagePath.startsWith("proposals/" + authUser.id + "/");
+      const canDeletePreviousImage = hasPermission("proposals:images:delete:any") || (previousImageBelongsToOwnFolder && hasPermission("proposals:images:delete:own"));
       const imageWasReplacedOrRemoved = proposalEditor.image_url && patch.image_url !== proposalEditor.image_url;
       let cleanupError = null;
-      if (previousImageBelongsToProposal && imageWasReplacedOrRemoved) {
+      if (canDeletePreviousImage && imageWasReplacedOrRemoved) {
         try {
           const { error: removeError } = await supabase.storage.from("proposal-images").remove([previousImagePath]);
           cleanupError = removeError;
@@ -1113,71 +1152,38 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const setProposalStatus = async (proposal, status) => {
-    if (!isOwner) return;
-    if (status === "open" && proposal.status !== "approved" && proposal.status !== "closed") {
-      notify("error", "Solo se puede abrir una propuesta aprobada por Owner.");
-      return;
-    }
+    if (status === "open" && !hasPermission("proposals:open")) return;
+    if (status === "closed" && !hasPermission("proposals:close")) return;
     if (status === "open") {
       const optionCount = data.options.filter((option) => option.proposal_id === proposal.id).length;
       if (optionCount < 1) { notify("error", "Esta propuesta todavía no tiene habilitado su registro de voto."); return; }
+      if (proposal.starts_at && new Date(proposal.starts_at) > new Date()) { notify("error", "La fecha de apertura todavía no ha llegado."); return; }
       if (proposal.ends_at && new Date(proposal.ends_at) <= new Date()) { notify("error", "La fecha de cierre ya pasó. Ajusta las fechas antes de abrirla."); return; }
       if (!window.confirm("¿Abrir la votación «" + proposal.title + "»? Los participantes elegibles podrán votar.")) return;
-    }
-    if (status === "closed" && !window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
+    } else if (status === "closed") {
+      if (proposal.status !== "open") return;
+      if (!window.confirm("¿Cerrar la votación «" + proposal.title + "»? No se admitirán más votos.")) return;
+    } else return;
     setBusy(true);
-    const { error } = await supabase.rpc("set_proposal_status", {
-      p_proposal_id: proposal.id,
-      p_status: status,
-    });
+    const { error } = await supabase.rpc("set_proposal_status", { p_proposal_id: proposal.id, p_status: status });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { notify("success", status === "open" ? "Votación abierta. La propuesta ya está visible para los estudiantes." : "Votación cerrada."); refreshAll(true); }
+    else { notify("success", status === "open" ? "Votación abierta." : "Votación cerrada."); refreshAll(true); }
   };
-  const submitProposalForReview = async (proposal) => {
-    if (!(isOwner || proposal.created_by === authUser.id) ||
-        !["draft", "changes_requested"].includes(proposal.status)) return;
-    if (!window.confirm("Enviar «" + proposal.title + "» al Owner para revisión? Todavía no será visible para los estudiantes.")) return;
+  const activateProposal = async (proposal) => {
+    if (!hasPermission("proposals:activate") ||
+        !(proposal.created_by === authUser.id || hasPermission("proposals:update:any")) ||
+        !["draft", "changes_requested", "rejected", "pending_review"].includes(proposal.status)) return;
+    if (!window.confirm("¿Habilitar «" + proposal.title + "»? No necesita aprobación del Owner; Owner decidirá cuándo abrir la votación.")) return;
     setBusy(true);
-    const { error } = await supabase.rpc("submit_proposal_for_review", { p_proposal_id: proposal.id });
+    const { error } = await supabase.rpc("activate_proposal", { p_proposal_id: proposal.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else {
-      notify("success", "Propuesta enviada a revisión. El Owner debe aprobarla antes de abrirla.");
-      refreshAll(true);
-    }
-  };
-
-  const reviewProposal = async (proposal, decision) => {
-    if (!isOwner || proposal.status !== "pending_review") return;
-    let note = "";
-    if (decision !== "approved") {
-      note = window.prompt(decision === "rejected" ? "Indica el motivo del rechazo:" : "Indica qué debe corregirse:") || "";
-      if (!note.trim()) {
-        notify("error", "Añade un motivo para que el autor sepa qué debe corregir.");
-        return;
-      }
-    }
-    const labels = { approved: "aprobar", rejected: "rechazar", changes_requested: "devolver para cambios" };
-    if (!window.confirm("¿" + labels[decision] + " «" + proposal.title + "»?")) return;
-    setBusy(true);
-    const { error } = await supabase.rpc("review_proposal", {
-      p_proposal_id: proposal.id,
-      p_decision: decision,
-      p_note: note.trim() || null,
-    });
-    setBusy(false);
-    if (error) notify("error", error.message);
-    else {
-      notify("success", decision === "approved" ? "Propuesta aprobada. Owner puede abrirla cuando esté lista." :
-        decision === "rejected" ? "Propuesta rechazada. El motivo quedó registrado." :
-        "Propuesta devuelta para cambios. El autor puede editarla y enviarla de nuevo.");
-      refreshAll(true);
-    }
+    else { notify("success", "Propuesta habilitada sin aprobación del Owner."); refreshAll(true); }
   };
 
   const togglePublished = async (proposal) => {
-    if (!isOwner) return;
+    if (!hasPermission("proposals:publish")) return;
     if (!proposal.results_published && proposal.status !== "closed") {
       notify("error", "Cierra la votación antes de publicar sus resultados.");
       return;
@@ -1185,31 +1191,55 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const next = !proposal.results_published;
     if (!window.confirm(next ? "¿Publicar oficialmente los resultados de «" + proposal.title + "»?" : "¿Ocultar los resultados públicos de «" + proposal.title + "»?")) return;
     setBusy(true);
-    const { error } = await supabase.from("voting_proposals").update({ results_published: next }).eq("id", proposal.id);
+    const { error } = await supabase.rpc("set_proposal_results_published", { p_proposal_id: proposal.id, p_published: next });
     setBusy(false);
     if (error) notify("error", error.message);
     else { notify("success", next ? "Resultados publicados." : "Resultados retirados de la consulta pública."); refreshAll(true); }
   };
-  const deleteProposal = async (proposal) => {
-    if (!isOwner || proposal.status !== "draft") return;
-    const voteCountResult = await supabase.from("votes")
-      .select("id", { count: "exact", head: true })
-      .eq("proposal_id", proposal.id);
-    if (voteCountResult.error || !Number.isSafeInteger(Number(voteCountResult.count))) {
-      notify("error", "No se pudo verificar si la propuesta tiene votos. No se eliminó.");
+  const deleteProposalImage = async (proposal) => {
+    const canDeleteOwn = proposal.created_by === authUser.id && hasPermission("proposals:images:delete:own");
+    if ((!canDeleteOwn && !hasPermission("proposals:images:delete:any")) || !proposal.image_url) return;
+    if (!window.confirm("¿Retirar la imagen de «" + proposal.title + "»? La propuesta y sus votos se conservarán.")) return;
+    setBusy(true);
+    const { data: oldImageUrl, error } = await supabase.rpc("delete_proposal_image", { p_proposal_id: proposal.id });
+    if (error) {
+      setBusy(false);
+      notify("error", error.message || "No se pudo retirar la imagen.");
       return;
     }
-    if (Number(voteCountResult.count) > 0) { notify("error", "No se puede eliminar una propuesta que ya tiene votos registrados."); return; }
-    if (!window.confirm("¿Eliminar definitivamente el borrador «" + proposal.title + "»?")) return;
-    setBusy(true);
-    const { error } = await supabase.from("voting_proposals").delete().eq("id", proposal.id);
+    const path = proposalImageStoragePath(oldImageUrl || proposal.image_url);
+    if (path) {
+      const { error: removeError } = await supabase.storage.from("proposal-images").remove([path]);
+      if (removeError) notify("error", "La referencia se retiró, pero quedó un archivo sin borrar: " + removeError.message);
+    }
     setBusy(false);
-    if (error) notify("error", error.message);
-    else { notify("success", "Borrador eliminado."); refreshAll(true); }
+    notify("success", "Imagen retirada. La propuesta y sus votos se conservaron.");
+    refreshAll(true);
+  };
+
+  const deleteProposal = async (proposal) => {
+    if (!hasPermission("proposals:delete:any")) return;
+    if (!window.confirm("¿Eliminar definitivamente la propuesta «" + proposal.title + "»? Supabase solo permitirá continuar si no existe ningún voto registrado.")) return;
+    setBusy(true);
+    const { data: deleted, error } = await supabase.rpc("delete_proposal_without_votes", { p_proposal_id: proposal.id });
+    if (error) {
+      setBusy(false);
+      notify("error", error.message || "No se pudo eliminar la propuesta.");
+      return;
+    }
+    const imagePath = proposalImageStoragePath(deleted?.image_url || proposal.image_url);
+    if (imagePath && (hasPermission("proposals:images:delete:any") ||
+        (imagePath.startsWith("proposals/" + authUser.id + "/") && hasPermission("proposals:images:delete:own")))) {
+      const { error: imageError } = await supabase.storage.from("proposal-images").remove([imagePath]);
+      if (imageError) notify("error", "La propuesta se eliminó, pero no se pudo retirar su imagen: " + imageError.message);
+    }
+    setBusy(false);
+    notify("success", "Propuesta eliminada. Supabase confirmó que no tenía votos.");
+    refreshAll(true);
   };
 
   const reviewVote = async (vote, decision) => {
-    if (!isOwner || vote.status !== "pending" || !["approved", "rejected"].includes(decision)) return;
+    if (!hasPermission("voting:review") || vote.status !== "pending" || !["approved", "rejected"].includes(decision)) return;
     setBusy(true);
     const { error } = await supabase.rpc("review_vote", {
       p_vote_id: vote.id,
@@ -1227,10 +1257,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const addInvite = async (event) => {
     event.preventDefault();
+    if ((inviteDraft.role === "admin" && !hasPermission("invites:create:admin")) || (inviteDraft.role === "coowner" && !hasPermission("invites:create:coowner"))) return;
     const email = inviteDraft.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { notify("error", "Introduce un correo electrónico válido."); return; }
     if (email === (authUser.email || "").toLowerCase()) { notify("error", "No puedes crear una invitación para tu propia cuenta."); return; }
-    if (!isOwner && inviteDraft.role !== "admin") { notify("error", "El co-owner solo puede invitar al Admin institucional."); return; }
+
     if (inviteDraft.role === "admin" && invitedAdminCount > 0) {
       notify("error", "P.P.S. solo admite una cuenta Admin institucional. La cuenta designada es 2027 PPS Prom.");
       return;
@@ -1240,10 +1271,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const { error } = await supabase.from("admin_invites").insert({ email, role: inviteDraft.role, created_by: authUser.id });
     setBusy(false);
     if (error) notify("error", error.message);
-    else { setInviteDraft({ email: "", role: "admin" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
+    else { setInviteDraft({ email: "", role: hasPermission("invites:create:admin") ? "admin" : "coowner" }); notify("success", "Invitación creada. La persona recibirá acceso al iniciar sesión con ese correo."); refreshAll(true); }
   };
   const changeMemberRole = async (invite, nextRole) => {
-    if (!isOwner || !invite.claimed_by) return;
+    if (!hasPermission("roles:manage") || !invite.claimed_by || nextRole === "owner" || roleByUser.get(invite.claimed_by)?.role === "owner") return;
     const currentRole = roleByUser.get(invite.claimed_by);
     if (nextRole === "admin" && currentRole !== "admin" && invitedAdminCount > 0) {
       notify("error", "La plaza Admin institucional ya está ocupada o tiene una invitación pendiente.");
@@ -1251,25 +1282,30 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     }
     if (!window.confirm("¿Cambiar el acceso de " + invite.email + " a " + (ROLE_LABELS[nextRole] || nextRole) + "?")) return;
     setBusy(true);
-    if (nextRole === "student") {
-      const { error: roleError } = await supabase.from("user_roles").update({ role: "student", assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
-      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
-      const { error: inviteError } = await supabase.from("admin_invites").delete().eq("id", invite.id);
-      setBusy(false);
-      if (inviteError) notify("error", inviteError.message);
-      else notify("success", "Acceso administrativo retirado.");
-    } else {
-      const { error: roleError } = await supabase.from("user_roles").update({ role: nextRole, assigned_by: authUser.id }).eq("user_id", invite.claimed_by);
-      if (roleError) { setBusy(false); notify("error", roleError.message); return; }
-      const { error: inviteError } = await supabase.from("admin_invites").update({ role: nextRole }).eq("id", invite.id);
-      setBusy(false);
-      if (inviteError) notify("error", inviteError.message);
-      else notify("success", "Permiso actualizado.");
-    }
+    const { error } = await supabase.rpc("owner_set_staff_role", { p_user_id: invite.claimed_by, p_next_role: nextRole });
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else notify("success", nextRole === "student" ? "Acceso administrativo retirado." : "Rol actualizado.");
     refreshAll(true);
   };
+  const updateInviteEmail = async (invite) => {
+    if (!hasPermission("invites:manage") || invite.claimed_at) return;
+    const nextEmail = (window.prompt("Nuevo correo para la invitación pendiente:", invite.email) || "").trim().toLowerCase();
+    if (!nextEmail || nextEmail === invite.email.toLowerCase()) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) { notify("error", "Introduce un correo electrónico válido."); return; }
+    if (nextEmail === (authUser.email || "").toLowerCase() || data.invites.some((row) => row.id !== invite.id && row.email.toLowerCase() === nextEmail)) {
+      notify("error", "Ese correo ya pertenece a esta sesión o tiene otra invitación.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("admin_invites").update({ email: nextEmail }).eq("id", invite.id).is("claimed_at", null);
+    setBusy(false);
+    if (error) notify("error", error.message);
+    else { notify("success", "Correo de invitación actualizado."); refreshAll(true); }
+  };
+
   const deleteInvite = async (invite) => {
-    if (!isOwner || invite.claimed_at) return;
+    if (!hasPermission("invites:cancel") || invite.claimed_at) return;
     if (!window.confirm("¿Cancelar la invitación de " + invite.email + "?")) return;
     setBusy(true);
     const { error } = await supabase.from("admin_invites").delete().eq("id", invite.id);
@@ -1279,7 +1315,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const deleteVote = async (vote) => {
-    if (!isOwner || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
+    if (!hasPermission("voting:delete") || !window.confirm("¿Anular este voto? El cambio quedará registrado en la auditoría.")) return;
     setBusy(true);
     const { error } = await supabase.from("votes").delete().eq("id", vote.id);
     setBusy(false);
@@ -1288,6 +1324,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   };
 
   const changeTab = (tab) => {
+    if (!visibleNavItems.some((item) => item.id === tab)) return;
     setActiveTab(tab);
     setNotice(null);
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -1300,7 +1337,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const renderOverview = () => (
     <>
-      {isOwner ? (
+      {canReadResults ? (
         <section className="pps-participation-hero" aria-labelledby="pps-participation-title">
           <div className="pps-participation-copy">
             <span className="pps-overline">PARTICIPACIÓN DEL PADRÓN ACTIVO</span>
@@ -1320,7 +1357,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
       )}
       <div className="pps-stat-grid pps-stat-grid-secondary">
         <StatCard label="Participantes activos" value={moneylessNumber(participantActiveCount)} note={moneylessNumber(participantInactiveCount) + " inactivos"} icon="users"/>
-        {isOwner
+        {canReadResults
           ? <StatCard label="Votos pendientes" value={moneylessNumber(voteSummary.pendingCount)} note="Revisión administrativa" icon="vote" accent={voteSummary.pendingCount ? "gold" : ""}/>
           : <StatCard label="Resultados publicados" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para consulta" icon="chart"/>}
         <StatCard label="Votaciones activas" value={moneylessNumber(openProposals.length)} note={moneylessNumber(closedProposals.length) + " cerradas · " + moneylessNumber(expiredOpenProposals.length) + " vencidas por cerrar"} icon="vote"/>
@@ -1328,7 +1365,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
       <div className="pps-dashboard-grid">
         <section className="pps-panel pps-chart-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>{isOwner ? "Comparación basada en votos aprobados." : "Comparación limitada a resultados publicados."}</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">PARTICIPACIÓN</span><h2>Votos por propuesta</h2><p>{canReadResults ? "Comparación basada en votos aprobados." : "Comparación limitada a resultados publicados."}</p></div><span className="pps-panel-mark"><Glyph name="chart"/></span></div>
           <BarChart items={proposalVoteStats} emptyText="Los gráficos aparecerán cuando se registren votos."/>
         </section>
         <section className="pps-panel pps-chart-panel">
@@ -1336,7 +1373,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <DonutChart items={groupStats} total={participantActiveCount}/>
         </section>
         <section className="pps-panel pps-chart-panel pps-wide-panel">
-          <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{isOwner ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
+          <div className="pps-panel-heading"><div><span className="pps-overline">VOTOS POR PROPUESTA</span><h2>Detalle de participación</h2><p>{canReadResults ? "Análisis interno de cada propuesta, incluso antes de publicar resultados." : "Detalle limitado a resultados que ya son públicos."}</p></div>
             <select value={selectedProposal?.id || ""} onChange={(event) => setSelectedChartProposal(event.target.value)}>
               <option value="">Selecciona una propuesta</option>
               {data.proposals.map((proposal) => <option key={proposal.id} value={proposal.id}>{proposal.title}</option>)}
@@ -1344,7 +1381,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           </div>
           {selectedProposal ? <BarChart items={selectedProposalChart} emptyText="Esta propuesta todavía no tiene votos registrados."/> : <div className="pps-chart-empty">No hay propuestas disponibles.</div>}
         </section>
-        {isOwner && <section className="pps-panel pps-chart-panel pps-wide-panel">
+        {canReadResults && <section className="pps-panel pps-chart-panel pps-wide-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ACTIVIDAD RECIENTE</span><h2>Votos por día · últimos 7 días</h2><p>Ritmo de participación registrado en la base de datos.</p></div><span className="pps-panel-mark"><Glyph name="calendar"/></span></div>
           <TrendChart items={weeklyVoteStats}/>
         </section>}
@@ -1354,7 +1391,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO RÁPIDO</span><h2>Gestión de la promoción</h2><p>Continúa directamente en el módulo que necesitas.</p></div></div>
         <div className="pps-quick-actions">
           <button type="button" onClick={() => changeTab("participants")}><Glyph name="users"/> Participantes <Glyph name="arrow" size={14}/></button>
-          {isOwner && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos y resultados <Glyph name="arrow" size={14}/></button>}
+          {canViewVotes && <button type="button" onClick={() => changeTab("results")}><Glyph name="vote"/> Revisar votos y resultados <Glyph name="arrow" size={14}/></button>}
           <button type="button" onClick={() => changeTab("proposals")}><Glyph name="layers"/> Crear propuesta <Glyph name="arrow" size={14}/></button>
           {canInvite && <button type="button" onClick={() => changeTab("team")}><Glyph name="shield"/> Administradores <Glyph name="arrow" size={14}/></button>}
         </div>
@@ -1364,7 +1401,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
 
   const renderParticipants = () => (
     <>
-      <details className="pps-panel pps-form-disclosure">
+      {hasPermission("participants:create") && <details className="pps-panel pps-form-disclosure">
         <summary>
           <span><small className="pps-overline">NUEVO REGISTRO</small><strong>Añadir participante</strong><small>Incorpora un estudiante a la lista autorizada de la promoción.</small></span>
           <i><Glyph name="plus" size={18}/></i>
@@ -1379,13 +1416,20 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           <label>Grupo<select required value={participantDraft.group_name} onChange={(event) => setParticipantDraft({ ...participantDraft, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Añadir participante</button></div>
         </form>
-      </details>
+      </details>}
 
-      <section className="pps-panel">
+      {!canReadDirectory && (hasPermission("participants:import") || hasPermission("participants:export")) && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">OPERACIONES DEL DIRECTORIO</span><h2>Importación y exportación</h2><p>Esta cuenta solo tiene habilitadas las operaciones que aparecen aquí.</p></div></div>
+        <div className="pps-toolbar-actions">
+          {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+          {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
+        </div>
+      </section>}
+      {canReadDirectory && <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(participantTotalCount)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
           <div className="pps-toolbar-actions">
-            <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>
-            <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>
+            {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+            {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
           </div>
         </div>
         <div className="pps-table-tools pps-participant-directory-tools">
@@ -1440,7 +1484,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
   <th>Cuenta</th>
   <th aria-sort={participantSort === "status" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("status"); setParticipantSortAscending(participantSort === "status" ? !participantSortAscending : true); setParticipantPage(1); }}>Estado</button></th>
   <th aria-sort={participantSort === "created_at" ? (participantSortAscending ? "ascending" : "descending") : "none"}><button type="button" className="pps-sort-button" onClick={() => { setParticipantSort("created_at"); setParticipantSortAscending(participantSort === "created_at" ? !participantSortAscending : true); setParticipantPage(1); }}>Fecha de alta</button></th>
-  {canEditParticipant(authRole, "group_name") && <th>Acciones</th>}
+  {(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) && <th>Acciones</th>}
 </tr></thead>
             <tbody>
               {searchedParticipants.map((row) => (
@@ -1451,11 +1495,11 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   <td><span className={row.user_id ? "pps-inline-state is-linked" : "pps-inline-state"}>{row.user_id ? "Vinculada" : "Sin vincular"}</span></td>
                   <td><span className={row.is_active ? "pps-status is-active" : "pps-status is-muted"}><i/>{row.is_active ? "Activo" : "Inactivo"}</span></td>
                   <td><time dateTime={row.created_at}>{dateLabel(row.created_at)}</time></td>
-                  {canEditParticipant(authRole, "group_name") && <td><div className="pps-row-actions"><button type="button" title="Editar participante" aria-label={`Editar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>{isOwner && <button type="button" title="Eliminar participante" aria-label={`Eliminar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
+                  {(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) && <td><div className="pps-row-actions">{(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate")) && <button type="button" title="Editar participante" aria-label={`Editar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => openParticipantEditor(row)}><Glyph name="edit" size={15}/></button>}{hasPermission("participants:delete") && <button type="button" title="Eliminar participante" aria-label={`Eliminar ${[row.first_name,row.second_name,row.last_name,row.second_last_name].filter(Boolean).join(" ")}`} onClick={() => deleteParticipant(row)}><Glyph name="trash" size={15}/></button>}</div></td>}
                 </tr>
               ))}
-              {participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><div className="pps-directory-empty">Cargando participantes…</div></td></tr>}
-              {!participantLoading && !searchedParticipants.length && <tr><td colSpan={canEditParticipant(authRole, "group_name") ? 7 : 6}><EmptyPanel icon="users" title={participantError ? "No se pudo cargar el directorio" : "No hay participantes"} text={participantError || "Ajusta la búsqueda o añade el primer registro."}/></td></tr>}
+              {participantLoading && !searchedParticipants.length && <tr><td colSpan={(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) ? 7 : 6}><div className="pps-directory-empty">Cargando participantes…</div></td></tr>}
+              {!participantLoading && !searchedParticipants.length && <tr><td colSpan={(canEditParticipant(authRole, "group_name", authPermissions) || hasPermission("participants:activate") || hasPermission("participants:delete")) ? 7 : 6}><EmptyPanel icon="users" title={participantError ? "No se pudo cargar el directorio" : "No hay participantes"} text={participantError || "Ajusta la búsqueda o añade el primer registro."}/></td></tr>}
             </tbody>
           </table>
         </div>
@@ -1466,20 +1510,20 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             <span>Página {participantPage} de {Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}</span>
             <button type="button" className="pps-secondary-button" onClick={() => setParticipantPage((page) => page + 1)} disabled={participantLoading || participantPage >= Math.max(1, Math.ceil(participantTotalCount / participantPageSize))}>Siguiente</button>
           </div>
-          <span className="pps-directory-help">{isOwner ? "Puedes corregir perfiles y gestionar el estado de cada registro." : "Puedes corregir datos personales, grado y grupo dentro de tus permisos."}</span>
+          <span className="pps-directory-help">{"Puedes ejecutar las acciones del directorio que Owner haya habilitado para tu cuenta."}</span>
         </div>
-      </section>
+      </section>}
     </>
   );
 
   const renderProposals = () => (
     <>
-      <section className="pps-panel">
+      {hasPermission("proposals:create") && <section className="pps-panel">
         <div className="pps-panel-heading">
           <div>
             <span className="pps-overline">NUEVA PROPUESTA</span>
-            <h2>Crear una propuesta en borrador</h2>
-            <p>Guardar conserva tu trabajo. La propuesta solo llegará a estudiantes cuando Owner la apruebe y abra.</p>
+            <h2>Crear una propuesta</h2>
+            <p>Guarda un borrador y habilítalo cuando esté listo. No necesita aprobación del Owner; solo será visible cuando Owner abra la votación.</p>
           </div>
           <span className="pps-panel-mark"><Glyph name="layers"/></span>
         </div>
@@ -1506,7 +1550,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <textarea rows={3} maxLength={1200} value={proposalDraft.description} onChange={(event) => setProposalDraft({ ...proposalDraft, description: event.target.value })} placeholder={proposalDraft.category === "prenda" ? "Describe colores, estilo, material o detalles importantes." : proposalDraft.category === "nombre" ? "Cuenta el significado o la razón de esta sugerencia." : "Describe cómo funcionaría y por qué sería valiosa para la promoción."}/>
             </label>
 
-            {proposalDraft.category === "prenda" && (
+            {proposalDraft.category === "prenda" && hasPermission("proposals:images:upload") && (
               <div className="pps-image-field pps-span-two">
                 <div><strong>Imagen de referencia</strong><small>Opcional · JPG, PNG o WebP · máximo 5 MB</small></div>
                 <label className="pps-image-picker">
@@ -1521,7 +1565,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
             <label>Cierre previsto<input type="datetime-local" value={proposalDraft.ends_at} onChange={(event) => setProposalDraft({ ...proposalDraft, ends_at: event.target.value })}/></label>
           </div>
           <div className="pps-proposal-form-foot">
-            <p><Glyph name="info" size={14}/> Guardar crea un borrador privado. Subir una imagen no publica la propuesta.</p>
+            <p><Glyph name="info" size={14}/> Guardar crea un borrador privado. Habilitarla la deja lista para abrir; no requiere aprobación del Owner.</p>
             <button type="button" className="pps-secondary-button" onClick={() => setProposalPreviewOpen((value) => !value)} disabled={!proposalDraft.title.trim()}>{proposalPreviewOpen ? "Ocultar vista previa" : "Vista previa"}</button>
             <button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="plus" size={16}/> Guardar borrador</button>
           </div>
@@ -1531,17 +1575,17 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               {proposalDraft.imagePreview && <img src={proposalDraft.imagePreview} alt="Vista previa del material de propuesta"/>}
               <h3>{proposalDraft.title || "Título de la propuesta"}</h3>
               <p>{proposalDraft.description || "Aquí aparecerá la descripción de la propuesta."}</p>
-              <small>Estado al guardar: Borrador · Requiere revisión del Owner</small>
+              <small>Estado al guardar: Borrador · No requiere aprobación del Owner</small>
             </article>
           )}
         </form>
-      </section>
+      </section>}
 
       <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap">
-          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>{isOwner ? "Revisa los borradores enviados, decide y abre las propuestas aprobadas." : "Gestiona tus borradores y envíalos al Owner para revisión. No se publican automáticamente."}</p></div>
+          <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>"Consulta y gestiona las propuestas según los permisos habilitados para tu cuenta. No existe un paso obligatorio de aprobación del Owner."</p></div>
           <div className="pps-toolbar-actions pps-proposal-filter-actions">
-            <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>
+            {hasPermission("proposals:export") && <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>}
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
               <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
             </select>
@@ -1562,8 +1606,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                 <div className="pps-proposal-row-main">
                   <div className="pps-proposal-row-heading">
                     <span className={"pps-status " + (proposalHasExpired(proposal) ? "is-muted" : proposal.status === "open" ? "is-active" : proposal.status === "closed" || proposal.status === "rejected" ? "is-muted" : proposal.status === "pending_review" ? "is-pending" : proposal.status === "approved" ? "is-active" : "is-draft")}><i/>{proposalHasExpired(proposal) ? "Vencida · pendiente de cierre" : ({
-                      draft: "Borrador", pending_review: "En revisión", changes_requested: "Devuelta para cambios",
-                      approved: "Aprobada", rejected: "Rechazada", open: "Abierta / Publicada", closed: "Cerrada",
+                      draft: "Borrador", pending_review: "Lista para habilitar (estado anterior)", changes_requested: "Necesita ajustes (estado anterior)",
+                      approved: "Habilitada (estado anterior)", rejected: "Rechazada (estado anterior)", open: "Abierta / Publicada", closed: "Cerrada",
                     })[proposal.status] || "Estado desconocido"}</span>
                     <span className={`pps-category-badge is-${proposal.category || "libre"}`}>{categoryLabel}</span>
                     {proposal.results_published && <span className="pps-published-tag">RESULTADOS PÚBLICOS</span>}
@@ -1573,8 +1617,8 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   {proposal.description && <p>{proposal.description}</p>}
                   {proposal.review_note && <p className="pps-proposal-review-note"><strong>Nota de revisión:</strong> {proposal.review_note}</p>}
                   {proposal.status === "draft" && <p className="pps-proposal-status-help">Borrador privado. Todavía no está publicado ni visible para estudiantes.</p>}
-                  {proposal.status === "pending_review" && <p className="pps-proposal-status-help">En revisión del Owner. Enviar no publica la propuesta.</p>}
-                  {proposal.status === "approved" && <p className="pps-proposal-status-help">Aprobada por Owner; falta abrir la votación para hacerla visible.</p>}
+                  {proposal.status === "pending_review" && <p className="pps-proposal-status-help">Estado heredado del flujo anterior. Ya no se requiere aprobación del Owner para habilitar esta propuesta.</p>}
+                  {proposal.status === "approved" && <p className="pps-proposal-status-help">Estado heredado. La propuesta está habilitada; la votación se hace visible cuando se abre.</p>}
                   {proposalHasExpired(proposal) && <p className="pps-proposal-status-help">El plazo de votación terminó. No se admiten nuevos votos; Owner debe cerrar el proceso para finalizar su estado.</p>}
                   <div className="pps-proposal-meta">
                     <span><Glyph name="vote" size={13}/>{moneylessNumber(proposalVotes)} votos en esta propuesta</span>
@@ -1582,23 +1626,21 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   </div>
                 </div>
                 <div className="pps-proposal-actions">
-                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
+                  {(hasPermission("proposals:update:any") || (hasPermission("proposals:update:own") && proposal.created_by === authUser.id)) &&
+                    (!["open", "closed"].includes(proposal.status) || hasPermission("proposals:edit:live")) && (
                     <button type="button" className="pps-secondary-button" onClick={() => editProposal(proposal)}><Glyph name="edit" size={14}/> Editar</button>
                   )}
-                  {(isOwner || proposal.created_by === authUser.id) && ["draft", "changes_requested"].includes(proposal.status) && (
-                    <button type="button" className="pps-primary-button" onClick={() => submitProposalForReview(proposal)} disabled={busy}>Enviar a revisión</button>
+                  {hasPermission("proposals:activate") &&
+                    (proposal.created_by === authUser.id || hasPermission("proposals:update:any")) &&
+                    ["draft", "changes_requested", "rejected", "pending_review"].includes(proposal.status) && (
+                    <button type="button" className="pps-primary-button" onClick={() => activateProposal(proposal)} disabled={busy}>Habilitar propuesta</button>
                   )}
-                  {isOwner && proposal.status === "pending_review" && <>
-                    <button type="button" className="pps-primary-button" onClick={() => reviewProposal(proposal, "approved")} disabled={busy}>Aprobar</button>
-                    <button type="button" className="pps-secondary-button" onClick={() => reviewProposal(proposal, "changes_requested")} disabled={busy}>Devolver</button>
-                    <button type="button" className="pps-danger-light" onClick={() => reviewProposal(proposal, "rejected")} disabled={busy}>Rechazar</button>
-                  </>}
-                  {isOwner && proposal.status === "approved" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Aprobar y abrir</button>}
-                  {isOwner && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
-                  {isOwner && proposal.status === "closed" && !proposal.results_published && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>Reabrir votación</button>}
-                  {isOwner && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
-                  {isOwner && proposal.status === "draft" && proposalVotes === 0 && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
-                  {!isOwner && !["draft", "changes_requested"].includes(proposal.status) && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> {proposal.status === "pending_review" ? "Esperando al Owner" : "Solo consulta"}</span>}
+                  {hasPermission("proposals:open") && proposal.status !== "open" && <button type="button" className="pps-primary-button" onClick={() => setProposalStatus(proposal, "open")} disabled={busy}>{proposal.status === "closed" ? "Reabrir votación" : "Abrir votación"}</button>}
+                  {hasPermission("proposals:close") && proposal.status === "open" && <button type="button" className="pps-secondary-button" onClick={() => setProposalStatus(proposal, "closed")} disabled={busy}>Cerrar votación</button>}
+                  {hasPermission("proposals:publish") && proposal.status === "closed" && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)} disabled={busy}>{proposal.results_published ? "Ocultar resultados" : "Publicar resultados"}</button>}
+                  {(hasPermission("proposals:images:delete:any") || (hasPermission("proposals:images:delete:own") && proposal.created_by === authUser.id)) && proposal.image_url && <button type="button" className="pps-secondary-button" onClick={() => deleteProposalImage(proposal)} disabled={busy}>Retirar imagen</button>}
+                  {hasPermission("proposals:delete:any") && <button type="button" className="pps-danger-light" onClick={() => deleteProposal(proposal)} disabled={busy}><Glyph name="trash" size={14}/> Eliminar</button>}
+                  {!hasPermission("proposals:read:any") && proposal.created_by !== authUser.id && !proposal.results_published && <span className="pps-readonly-note"><Glyph name="lock" size={14}/> Solo consulta</span>}
                 </div>
               </article>
             );
@@ -1618,14 +1660,14 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     const reviewedCount = voteSummary.reviewedCount;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>Revisión de votos</h2><p>Revisa los comentarios y decide qué votos se incorporan al recuento oficial.</p></div><div><button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button><button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button></div></div>
-        <div className="pps-stat-grid pps-results-stats">
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>{hasPermission("voting:review") ? "Revisión de votos" : "Votos y resultados"}</h2><p>Las operaciones aparecen de acuerdo con los permisos asignados a esta cuenta.</p></div><div>{hasPermission("voting:export") && <button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button>}{hasPermission("results:export") && <button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button>}</div></div>
+        {canReadResults && <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
           <StatCard label="Propuestas cerradas" value={moneylessNumber(closedProposals.length)} note="Procesos finalizados" icon="lock"/>
           <StatCard label="Resultados públicos" value={moneylessNumber(data.proposals.filter((proposal) => proposal.results_published).length)} note="Disponibles para la comunidad" icon="eye"/>
-        </div>
-        <section className="pps-panel">
+        </div>}
+        {canReadResults && <section className="pps-panel">
           <div className="pps-panel-heading"><div><span className="pps-overline">ANÁLISIS OFICIAL</span><h2>Distribución por propuesta</h2><p>Los gráficos y porcentajes utilizan exclusivamente votos aprobados.</p></div></div>
           {topProposals.length ? topProposals.map(({ proposal, count }) => {
             const categoryTotal = topProposals
@@ -1643,13 +1685,15 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                   <div><span>Porcentaje de votos aprobados en su categoría</span><b>{percentage}%</b></div>
                   <i><span style={{ width: percentage + "%" }}/></i>
                 </div>
-                {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span><button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button></div>}
+                {proposal.status === "closed" && <div className="pps-result-publish-row"><span>{proposal.results_published ? "Los resultados están publicados para todos." : "Los resultados siguen privados."}</span>{hasPermission("proposals:publish") && <button type="button" className={proposal.results_published ? "pps-secondary-button" : "pps-primary-button"} onClick={() => togglePublished(proposal)}>{proposal.results_published ? "Retirar publicación" : "Publicar resultados"}</button>}</div>}
               </div>
             );
           }) : <EmptyPanel icon="chart" title="No hay propuestas todavía" text="Cuando se creen propuestas, podrás supervisar sus resultados aquí."/>}
-        </section>
+        </section>}
 
-        <section className="pps-panel pps-vote-review-panel">
+        {!canReadResults && hasPermission("results:export") && <section className="pps-panel"><h2>Exportación de resultados</h2><p>Esta cuenta puede descargar el informe interno, pero no tiene habilitada la consulta visual de las métricas.</p></section>}
+
+        {canViewVotes && <section className="pps-panel pps-vote-review-panel">
           <div className="pps-panel-heading pps-panel-heading-wrap">
             <div><span className="pps-overline">REVISIÓN ADMINISTRATIVA</span><h2>Votos recibidos <small>{moneylessNumber(voteSummary.totalCount)}</small></h2><p>{moneylessNumber(voteSummary.pendingCount)} pendientes · {moneylessNumber(reviewedCount)} revisados. Los comentarios son privados y solo visibles aquí.</p></div>
             <div className="pps-toolbar-actions">
@@ -1676,10 +1720,10 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                       <td><span className={`pps-status ${stateClass}`}><i/>{stateLabel}</span>{vote.reviewed_at && <small className="pps-vote-reviewed-at">Revisado {dateLabel(vote.reviewed_at, true)}</small>}</td>
                       <td>
                         <div className="pps-vote-review-actions">
-                          {vote.status === "pending" ? <>
+                          {vote.status === "pending" && hasPermission("voting:review") ? <>
                             <button type="button" className="pps-primary-button" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "approved")}><Glyph name="check" size={14}/> Aprobar</button>
                             <button type="button" className="pps-danger-light" disabled={busy || reviewLoading} onClick={() => reviewVote(vote, "rejected")}>Rechazar</button>
-                          </> : <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy || reviewLoading} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button>}
+                          </> : hasPermission("voting:delete") ? <button className="pps-icon-button" type="button" title="Anular voto" disabled={busy || reviewLoading} onClick={() => deleteVote(vote)}><Glyph name="trash" size={15}/></button> : <span className="pps-readonly-note">Solo consulta</span>}
                         </div>
                       </td>
                     </tr>
@@ -1696,30 +1740,33 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <button type="button" className="pps-secondary-button" disabled={(reviewPage + 1) * 100 >= reviewPageCount || loading || busy || reviewLoading} onClick={() => setReviewPage((page) => page + 1)}>Siguiente</button>
             </div>
           </div>}
-        </section>
+        </section>}
       </>
     );
   };
 
   const renderTeam = () => (
     <>
-      <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Admin institucional</h2><p>La única cuenta Admin corresponde a 2027 PPS Prom. Usa el correo verificado de esa cuenta; Owner conserva las decisiones finales.</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
+      {canInvite && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">ACCESO ADMINISTRATIVO</span><h2>Invitar al equipo</h2><p>Cada invitación concede el rol elegido; los permisos operativos se pueden ajustar después desde el panel Owner.</p></div><span className="pps-panel-mark"><Glyph name="shield"/></span></div>
         <form className="pps-form-grid pps-invite-form" onSubmit={addInvite}>
           <label className="pps-span-two">Correo de la persona<input required type="email" value={inviteDraft.email} onChange={(event) => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="Correo institucional verificado"/></label>
-          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="admin">Admin institucional · 2027 PPS Prom</option>{isOwner && <option value="coowner">Co-owner</option>}</select></label>
+          <label>Acceso<select value={inviteDraft.role} onChange={(event) => setInviteDraft({ ...inviteDraft, role: event.target.value })}>
+            {hasPermission("invites:create:admin") && <option value="admin">Admin institucional · 2027 PPS Prom</option>}
+            {hasPermission("invites:create:coowner") && <option value="coowner">Co-owner</option>}
+          </select></label>
           <div className="pps-form-actions"><button className="pps-primary-button" type="submit" disabled={busy}><Glyph name="mail" size={15}/> Crear invitación</button></div>
         </form>
-      </section>
-      <section className="pps-panel">
-        <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(data.invites.length)}</small></h2><p>Las invitaciones se activan cuando la persona inicia sesión con el mismo correo.</p></div></div>
+      </section>}
+      {(canReadInvites || hasPermission("roles:manage")) && <section className="pps-panel">
+        <div className="pps-panel-heading"><div><span className="pps-overline">EQUIPO DE GESTIÓN</span><h2>Invitaciones y accesos <small>{moneylessNumber(managedTeamRows.length)}</small></h2><p>El rol define el tipo de cuenta; los permisos específicos se controlan por separado.</p></div></div>
         <div className="pps-team-list">
           <article className="pps-team-row">
             <div className="pps-team-avatar"><Glyph name="shield" size={18}/></div>
-            <div className="pps-team-info"><strong>{authUser.email}</strong><span>{isOwner ? "Propietario actual" : "Co-owner actual"}</span><small>Sesión administrativa activa</small></div>
+            <div className="pps-team-info"><strong>{authUser.email}</strong><span>{ROLE_LABELS[authRole] || "Cuenta administrativa"}</span><small>Sesión administrativa activa</small></div>
             <div className="pps-team-actions"><span className="pps-status is-active"><i/>En línea</span></div>
           </article>
-          {data.invites.map((invite) => {
+          {managedTeamRows.map((invite) => {
             const member = invite.claimed_by ? roleByUser.get(invite.claimed_by) : null;
             const currentRole = member?.role || invite.role;
             return <article className="pps-team-row" key={invite.id}>
@@ -1727,14 +1774,15 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
               <div className="pps-team-info"><strong>{invite.email}</strong><span>{ROLE_LABELS[currentRole] || currentRole}</span><small>{invite.claimed_at ? "Acceso activado · " + dateLabel(invite.claimed_at, true) : "Invitación pendiente · " + dateLabel(invite.created_at, true)}</small></div>
               <div className="pps-team-actions">
                 <span className={invite.claimed_at ? "pps-status is-active" : "pps-status is-pending"}><i/>{invite.claimed_at ? "Activo" : "Pendiente"}</span>
-                {isOwner && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Admin institucional · 2027 PPS Prom</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
-                {isOwner && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
+                {hasPermission("roles:manage") && invite.claimed_by && <select aria-label={"Cambiar rol de " + invite.email} value={currentRole} onChange={(event) => changeMemberRole(invite, event.target.value)}><option value="admin">Admin institucional · 2027 PPS Prom</option><option value="coowner">Co-owner</option><option value="student">Retirar acceso</option></select>}
+                {hasPermission("invites:manage") && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Editar correo de invitación" onClick={() => updateInviteEmail(invite)}><Glyph name="edit" size={15}/></button>}
+                {hasPermission("invites:cancel") && !invite.claimed_at && <button className="pps-icon-button" type="button" title="Cancelar invitación" onClick={() => deleteInvite(invite)}><Glyph name="trash" size={15}/></button>}
               </div>
             </article>;
           })}
-          {!data.invites.length && <EmptyPanel icon="shield" title="No hay invitaciones" text="El equipo administrativo aparecerá aquí cuando se envíen invitaciones."/>}
+          {!managedTeamRows.length && <EmptyPanel icon="shield" title="No hay invitaciones ni cuentas de equipo" text="Los accesos administrativos aparecerán aquí cuando se creen."/>}
         </div>
-      </section>
+      </section>}
     </>
   );
 
@@ -1742,9 +1790,9 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     <section className="pps-panel">
       <div className="pps-panel-heading pps-audit-heading">
         <div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Historial de acciones realizadas en los registros de la promoción.</p></div>
-        <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>
+        {hasPermission("audit:export") && <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>}
       </div>
-      <div className="pps-audit-list">
+      {hasPermission("audit:read") && <div className="pps-audit-list">
         {data.audit.map((row) => {
           const actor = participantByUserId.get(row.actor_id);
           const actorRole = roleByUser.get(row.actor_id)?.role;
@@ -1770,7 +1818,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
           );
         })}
         {!data.audit.length && <EmptyPanel icon="history" title="Todavía no hay actividad" text="Las acciones administrativas aparecerán aquí con su fecha y registro afectado."/>}
-      </div>
+      </div>}
     </section>
   );
 
@@ -1779,6 +1827,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     participants: ["REGISTRO ESCOLAR", "Participantes", "Directorio e importación de estudiantes."],
     proposals: ["CONTENIDO DE VOTACIÓN", "Propuestas", "Prepara las propuestas y administra su ciclo de publicación."],
     results: ["SUPERVISIÓN ELECTORAL", "Votaciones y resultados", "Control de aperturas, cierres, recuentos y publicación oficial."],
+    permissions: ["CONTROL DEL OWNER", "Permisos del equipo", "Activa o desactiva cada permiso del Admin y Co-owner."],
     team: ["CUENTAS Y PERMISOS", "Administradores", "Gestiona invitaciones y accesos autorizados."],
     audit: ["CONTROL INTERNO", "Registro de actividad", "Trazabilidad de los cambios realizados en la plataforma."],
   };
@@ -1788,10 +1837,12 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
     if (activeTab === "overview") return renderOverview();
     if (activeTab === "participants") return renderParticipants();
     if (activeTab === "proposals") return renderProposals();
-    if (activeTab === "results" && isOwner) return renderResults();
-    if (activeTab === "team" && canInvite) return renderTeam();
-    if (activeTab === "audit" && isOwner) return renderAudit();
-    return renderOverview();
+    if (activeTab === "results" && (canAccessResults || canViewVotes || hasPermission("voting:export"))) return renderResults();
+    if (activeTab === "team" && (canReadInvites || canInvite)) return renderTeam();
+    if (activeTab === "permissions" && isOwner) return <OwnerPermissionsPanel/>;
+    if (activeTab === "audit" && canReadAudit) return renderAudit();
+    if (activeTab === "restricted") return <section className="pps-panel"><h2>Sin módulos habilitados</h2><p>Owner todavía no ha activado permisos para esta cuenta.</p></section>;
+    return <section className="pps-panel"><h2>Acceso no disponible</h2><p>El módulo no está habilitado para esta cuenta.</p></section>;
   };
 
   return (
@@ -1800,7 +1851,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
-          {NAV_ITEMS.filter((item) => item.capabilities.some((capability) => can(authRole, capability))).map((item) => (
+          {visibleNavItems.map((item) => (
             <button key={item.id} type="button" className={activeTab === item.id ? "is-active" : ""}
               aria-current={activeTab === item.id ? "page" : undefined}
               title={item.description}
@@ -1891,7 +1942,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
         <label>Correo vinculado<input type="email" value={participantEditor.email || ""} readOnly aria-readonly="true"/></label>
         <label>Grado / año<select required value={participantEditor.academic_year || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, academic_year: event.target.value })}>{participantEditor.academic_year && participantEditor.academic_year !== "12°" && <option value={participantEditor.academic_year}>Valor histórico: {participantEditor.academic_year}</option>}<option value="12°">12°</option></select></label>
         <label>Grupo<select required value={participantEditor.group_name || ""} onChange={(event) => setParticipantEditor({ ...participantEditor, group_name: event.target.value })}><option value="">Selecciona un grupo</option>{STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}</select></label>
-        {isOwner && <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>}
+        {hasPermission("participants:activate") && <label className="pps-toggle-field"><input type="checkbox" checked={participantEditor.is_active} onChange={(event) => setParticipantEditor({ ...participantEditor, is_active: event.target.checked })}/> Participante activo y habilitado</label>}
         <div className="pps-modal-actions"><button type="button" className="pps-secondary-button" onClick={() => setParticipantEditor(null)}>Cancelar</button><button type="submit" className="pps-primary-button" disabled={busy}>Guardar cambios</button></div>
       </form></section></div>}
 
@@ -1904,7 +1955,7 @@ export default function AdminDashboard({ authUser, authRole, onSignOut, onNaviga
                 <label>Categoría<select value={proposalEditor.category} onChange={(event) => setProposalEditor({ ...proposalEditor, category: event.target.value, imageFile: null, imagePreview: event.target.value === "prenda" ? proposalEditor.image_url || "" : "" })}><option value="prenda">Prenda</option><option value="nombre">Nombre</option><option value="libre">Libre</option></select></label>
                 <label className="pps-span-two">Título<input required value={proposalEditor.title} onChange={(event) => setProposalEditor({ ...proposalEditor, title: event.target.value })}/></label>
                 <label className="pps-span-two">Descripción<textarea rows={3} value={proposalEditor.description} onChange={(event) => setProposalEditor({ ...proposalEditor, description: event.target.value })}/></label>
-                {proposalEditor.category === "prenda" && (
+                {proposalEditor.category === "prenda" && hasPermission("proposals:images:upload") && (
                   <div className="pps-image-field pps-span-two">
                     <div><strong>Imagen de referencia</strong><small>JPG, PNG o WebP · máximo 5 MB</small></div>
                     <label className="pps-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectProposalImage(event, setProposalEditor)}/><span><Glyph name="image" size={19}/><strong>{proposalEditor.imageFile ? "Cambiar imagen" : "Actualizar imagen"}</strong><small>Selecciona una imagen</small></span></label>

@@ -403,6 +403,7 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState(() => routeFromHash().selectedCategory);
   const [authUser, setAuthUser] = useState(null);
   const [authRole, setAuthRole] = useState(null);
+  const [authPermissions, setAuthPermissions] = useState([]);
   const [participant, setParticipant] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -449,25 +450,30 @@ function App() {
     if (requestGeneration !== accountRefreshGeneration.current) return;
 
     try {
-      const [roleResult, participantResult] = await Promise.all([
+      const [roleResult, participantResult, permissionResult] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
         supabase.from("participants")
           .select("id, first_name, second_name, last_name, second_last_name, group_name, is_active")
           .eq("user_id", user.id).maybeSingle(),
+        supabase.rpc("get_my_permissions"),
       ]);
       if (requestGeneration !== accountRefreshGeneration.current) return;
       if (roleResult.error || participantResult.error) {
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         setAuthError("No se pudo verificar el estado y los permisos de esta cuenta.");
         return;
       }
       setAuthRole(roleResult.data?.role ?? null);
       setParticipant(participantResult.data ?? null);
-      setAuthError("");
+      // Fail closed: if the permission service is unavailable, staff receive no delegated capabilities.
+      setAuthPermissions(Array.isArray(permissionResult.data) ? permissionResult.data : []);
+      setAuthError(permissionResult.error ? "No se pudo cargar la matriz de permisos de esta cuenta. Las funciones administrativas permanecerán bloqueadas." : "");
     } catch {
       if (requestGeneration !== accountRefreshGeneration.current) return;
       setAuthRole(null);
+      setAuthPermissions([]);
       setParticipant(null);
       setAuthError("No se pudo consultar el estado de tu cuenta. Inténtalo nuevamente.");
     }
@@ -490,6 +496,7 @@ function App() {
         accountRefreshGeneration.current += 1;
         inviteClaimPromises.current.clear();
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         if (active && generation === readinessGeneration) setAuthReady(true);
         return;
@@ -517,6 +524,7 @@ function App() {
         inviteClaimPromises.current.clear();
         setAuthUser(null);
         setAuthRole(null);
+        setAuthPermissions([]);
         setParticipant(null);
         setAuthReady(true);
         return;
@@ -648,7 +656,7 @@ function App() {
   };
 
   const updateOwnStudentProfile = async (details) => {
-    if (!supabase || !authUser || !can(authRole, "profile:update:own") || !participant?.is_active) {
+    if (!supabase || !authUser || !can(authRole, "profile:update:own", authPermissions) || !participant?.is_active) {
       return { error: new Error("No tienes permiso para editar este perfil.") };
     }
     const payload = {
@@ -714,6 +722,7 @@ function App() {
             configured={isSupabaseConfigured}
             authUser={authUser}
             authRole={authRole}
+            authPermissions={authPermissions}
             authReady={authReady}
           />
         )}
@@ -723,7 +732,7 @@ function App() {
         <div className="pps-welcome-orbit pps-welcome-orbit-one" />
         <div className="pps-welcome-orbit pps-welcome-orbit-two" />
         <div className="pps-welcome-emblem-wrap">
-          <img src={`${import.meta.env.BASE_URL}insignia-promocion-2027.jpg`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
+          <img src={`${import.meta.env.BASE_URL}Insignia-promocion-2027.png`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
         </div>
         <span className="pps-welcome-kicker">ESCUELA SECUNDARIA</span>
         <strong>PEDRO PABLO SÁNCHEZ</strong>
@@ -1103,7 +1112,7 @@ function HomeFooter({ onNavigate }) {
 
 function AdminPage({
   onNavigate, onGoogleLogin, onSendOtp, onVerifyOtp, onSignOut, onClearAuthError,
-  authError, configured, authUser, authRole, authReady
+  authError, configured, authUser, authRole, authPermissions = [], authReady
 }) {
   const authorized = ["owner", "coowner", "admin"].includes(authRole);
   const [email, setEmail] = useState("");
@@ -1161,7 +1170,7 @@ function AdminPage({
   if (authorized) {
     return (
       <Suspense fallback={<div className="admin-dashboard-loading" role="status" aria-live="polite">Cargando el panel administrativo…</div>}>
-        <AdminDashboard authUser={authUser} authRole={authRole} onSignOut={onSignOut} onNavigate={onNavigate}/>
+        <AdminDashboard authUser={authUser} authRole={authRole} authPermissions={authPermissions} onSignOut={onSignOut} onNavigate={onNavigate}/>
       </Suspense>
     );
   }

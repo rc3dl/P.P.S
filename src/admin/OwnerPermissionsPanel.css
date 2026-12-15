@@ -1,0 +1,52 @@
+.pps-permission-center{display:grid;gap:14px}
+.pps-permission-intro .pps-panel-heading{margin-bottom:12px}
+.pps-permission-safety{display:grid;gap:4px;padding:13px 15px;border:1px solid #E8DDBB;border-radius:9px;background:#FCF9F0}
+.pps-permission-safety strong{color:#6E5520;font-size:10px}
+.pps-permission-safety span{color:#89784F;font-size:9px;line-height:1.6}
+.pps-permission-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pps-permission-member{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #E5E9F2;border-radius:10px;background:#fff;text-align:left;cursor:pointer}
+.pps-permission-member.is-selected{border-color:#536DB8;background:#F5F7FD;box-shadow:0 0 0 2px rgba(64,86,158,.08)}
+.pps-permission-member-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#EEF2FC;color:#354D9C;font-size:13px;font-weight:800}
+.pps-permission-member-copy{display:grid;gap:4px;min-width:0;flex:1}
+.pps-permission-member-copy strong{overflow:hidden;color:#283763;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.pps-permission-member-copy small{color:#8993AA;font-size:8px}
+.pps-permission-member-count{flex:none;color:#66749A;font:600 9px 'DM Mono',monospace}
+.pps-permission-empty{display:grid;gap:5px;padding:22px;border:1px dashed #DDE3EF;border-radius:10px;text-align:center}
+.pps-permission-empty strong{color:#425178;font-size:11px}
+.pps-permission-empty span{color:#929BB0;font-size:9px}
+.pps-permission-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.pps-permission-toolbar h2{margin:6px 0;color:#223362;font-size:17px}
+.pps-permission-toolbar p{margin:0;color:#8892A8;font-size:9px}
+.pps-permission-bulk-actions{display:flex;gap:7px;flex-wrap:wrap}
+.pps-permission-group .pps-panel-heading{margin-bottom:13px}
+.pps-permission-list{display:grid;gap:0}
+.pps-permission-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 2px;border-top:1px solid #EDF0F5;cursor:pointer}
+.pps-permission-copy{display:grid;gap:4px;min-width:0}
+.pps-permission-copy strong{color:#354267;font-size:10px}
+.pps-permission-copy small{color:#929BB0;font-size:8px;line-height:1.55}
+.pps-permission-copy em{color:#A17438;font-size:8px;font-style:normal;font-weight:650}
+.pps-permission-state{display:flex;align-items:center;gap:9px;flex:none}
+.pps-permission-state>small{color:#9AA3B5;font:600 7px 'DM Mono',monospace;letter-spacing:.07em}
+.pps-permission-state input{appearance:none;position:relative;width:39px;height:22px;margin:0;border:1px solid #D7DDEA;border-radius:99px;background:#E8ECF3;cursor:pointer;transition:background .18s,border-color .18s}
+.pps-permission-state input:before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .18s}
+.pps-permission-state input:checked{border-color:#405AA9;background:#405AA9}
+.pps-permission-state input:checked:before{transform:translateX(17px)}
+.pps-permission-state input:focus-visible{outline:3px solid rgba(64,90,169,.2);outline-offset:2px}
+.pps-permission-state input:disabled{cursor:wait;opacity:.55}
+.pps-permission-notice{padding:11px 13px;border:1px solid #CFE5D8;border-radius:9px;background:#F3FAF6;color:#316B51;font-size:9px}
+.pps-permission-notice.is-error{border-color:#EBD2D2;background:#FFF7F7;color:#984D4D}
+.pps-permission-footnote{margin:0 2px;color:#929BB0;font-size:8px;line-height:1.6}
+@media(max-width:760px){
+  .pps-permission-member-grid{grid-template-columns:1fr}
+  .pps-permission-toolbar{align-items:stretch;flex-direction:column}
+  .pps-permission-bulk-actions>*{flex:1}
+}
+@media(max-width:440px){
+  .pps-permission-row{align-items:flex-start;gap:10px}
+  .pps-permission-state{padding-top:2px;gap:5px}
+  .pps-permission-state>small{font-size:6px}
+  .pps-permission-copy small{max-width:230px}
+}
+
+.pps-permission-row.is-dangerous .pps-permission-copy strong{color:#8C4B4B}
+.pps-permission-row.is-sensitive .pps-permission-copy strong{color:#80652E}

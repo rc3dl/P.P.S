@@ -1,3 +1,5 @@
+import { defaultPermissionsForRole, STAFF_PERMISSION_KEYS } from "../../../src/lib/permissions.js";
+
 const publishedProposals=[
   {id:"00000000-0000-4000-8000-000000000011",title:"Fixture · Prenda A",description:"Resultado sintético A.",category:"prenda",image_url:null,created_at:"2026-01-03T00:00:00Z"},
   {id:"00000000-0000-4000-8000-000000000012",title:"Fixture · Prenda B",description:"Resultado sintético B.",category:"prenda",image_url:null,created_at:"2026-01-02T00:00:00Z"},
@@ -59,7 +61,7 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
   const data={
     participants:[],proposals:openProposals,options,votes:[],tallies,
     invites:[],roles:role?[{user_id:userId,role,assigned_by:userId,created_at:"2026-01-01T00:00:00Z"}]:[],
-    audit:[],...fixtures
+    audit:[],staffPermissionOverrides:{},...fixtures
   };
   await page.route("**/storage/v1/object/**",async route=>{
     const request=route.request();
@@ -135,18 +137,22 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       rpcCalls.push({name,body});
       const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
       let result=null;
+      if(name==="find_existing_participant_emails"){
+        const requested=new Set((Array.isArray(body.p_emails)?body.p_emails:[]).map(value=>String(value||"").trim().toLowerCase()));
+        result=[...new Set((data.participants||[])
+          .map(row=>String(row.email||"").trim().toLowerCase())
+          .filter(email=>email&&requested.has(email)))];
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
       if(name==="admin_vote_dashboard_summary"){
-        if(role!=="owner"){
-          await fail("Insufficient permissions to read the vote dashboard summary.");
-          return;
+        const permissions=new Set(defaultPermissionsForRole(role));
+        if(role!=="owner"&&!["results:read","results:manage","results:export"].some(key=>permissions.has(key))){
+          await fail("Insufficient permissions to read the vote dashboard summary.");return;
         }
-        const voteRows=Array.isArray(data.votes)?data.votes:[];
-        const approvedRows=voteRows.filter(row=>row.status==="approved");
+        const votes=data.votes||[];
         const approvedByProposal=new Map();
-        for(const row of Array.isArray(data.tallies)?data.tallies:[]){
-          if(!row?.proposal_id)continue;
-          approvedByProposal.set(row.proposal_id,(approvedByProposal.get(row.proposal_id)||0)+Math.max(0,Number(row.vote_count)||0));
-        }
+        const approvedRows=votes.filter(row=>row.status==="approved");
         const weekStart=Date.now()-6*24*60*60*1000;
         const daily=new Map();
         const dayInPanama=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Panama",year:"numeric",month:"2-digit",day:"2-digit"}).format(value);
@@ -156,16 +162,62 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
           const day=dayInPanama(date);
           daily.set(day,(daily.get(day)||0)+1);
         }
+
+        for(const tally of data.tallies||[]){
+          approvedByProposal.set(tally.proposal_id,(approvedByProposal.get(tally.proposal_id)||0)+Number(tally.vote_count||0));
+        }
         result={
-          total_count:voteRows.length,
-          pending_count:voteRows.filter(row=>row.status==="pending").length,
+          total_count:votes.length,
+          pending_count:votes.filter(row=>row.status==="pending").length,
           approved_count:[...approvedByProposal.values()].reduce((sum,count)=>sum+count,0),
-          rejected_count:voteRows.filter(row=>row.status==="rejected").length,
-          approved_user_ids:[...new Set(approvedRows.map(row=>row.user_id).filter(Boolean))].sort(),
+          rejected_count:votes.filter(row=>row.status==="rejected").length,
+          approved_user_ids:[...new Set(votes.filter(row=>row.status==="approved"&&row.user_id).map(row=>row.user_id))].sort(),
           weekly_approved:[...daily].sort(([a],[b])=>a.localeCompare(b)).map(([day,count])=>({day,count})),
-          approved_by_proposal:[...approvedByProposal].sort(([a],[b])=>a.localeCompare(b)).map(([proposal_id,vote_count])=>({proposal_id,vote_count})),
+          approved_by_proposal:[...approvedByProposal.entries()].map(([proposal_id,vote_count])=>({proposal_id,vote_count}))
         };
-      }else if(name==="admin_list_participants"){
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="owner_list_staff_permissions"){
+        if(role!=="owner"){await fail("Only Owner can manage staff permissions.");return;}
+        result=(data.roles||[])
+          .filter(member=>["admin","coowner"].includes(member.role))
+          .flatMap(member=>{
+            const enabled=new Set(data.staffPermissionOverrides[member.user_id]??defaultPermissionsForRole(member.role));
+            return STAFF_PERMISSION_KEYS.map(permission_key=>({
+              user_id:member.user_id,
+              email:member.email||member.role+"-"+String(member.user_id).slice(-4)+"@example.test",
+              role:member.role,
+              permission_key,
+              enabled:enabled.has(permission_key)
+            }));
+          });
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="owner_set_staff_permissions"){
+        if(role!=="owner"){await fail("Only Owner can change staff permissions.");return;}
+        const target=(data.roles||[]).find(member=>member.user_id===body.p_user_id&&["admin","coowner"].includes(member.role));
+        const next=Array.isArray(body.p_enabled_permissions)?body.p_enabled_permissions:[];
+        if(!target||next.some(key=>!STAFF_PERMISSION_KEYS.includes(key))){await fail("Invalid staff permission target or capability.",400);return;}
+        data.staffPermissionOverrides[target.user_id]=[...new Set(next)];
+        await route.fulfill({status:200,contentType:"application/json",body:"null"});
+        return;
+      }
+      if(name==="owner_reset_staff_permissions"){
+        if(role!=="owner"){await fail("Only Owner can reset staff permissions.");return;}
+        const target=(data.roles||[]).find(member=>member.user_id===body.p_user_id&&["admin","coowner"].includes(member.role));
+        if(!target){await fail("Invalid staff permission target.",400);return;}
+        delete data.staffPermissionOverrides[target.user_id];
+        await route.fulfill({status:200,contentType:"application/json",body:"null"});
+        return;
+      }
+      if(name==="get_my_permissions"){
+        result=defaultPermissionsForRole(role);
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+        return;
+      }
+      if(name==="admin_list_participants"){
         if(!["owner","coowner","admin"].includes(role)){
           await fail("Insufficient permissions to list institutional participants.");return;
         }
@@ -285,6 +337,17 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         };
         data.proposals.push(result);
         data.options.push({id:"00000000-0000-4000-8000-000000000802",proposal_id:id,label:body.p_option_label,description:"",sort_order:0,created_by:userId});
+      }else if(name==="activate_proposal"){
+        if(!["owner","coowner","admin"].includes(role)||!defaultPermissionsForRole(role).includes("proposals:activate")){
+          await fail("Insufficient permissions to activate proposals.");return;
+        }
+        result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id);
+        if(!result||["open","closed"].includes(result.status)||
+           (role!=="owner"&&result.created_by!==userId)||
+           !(data.options||[]).some(option=>option.proposal_id===body.p_proposal_id)){
+          await fail("Proposal cannot be activated.",409);return;
+        }
+        Object.assign(result,{status:"approved",submitted_at:result.submitted_at||"2026-01-05T12:00:00Z",reviewed_at:null,reviewed_by:null,review_note:null});
       }else if(name==="update_proposal_draft"){
         result=(data.proposals||[]).find(row=>row.id===body.p_proposal_id);
         if(!result||(!["owner"].includes(role)&&result.created_by!==userId)) { await fail("not allowed"); return; }

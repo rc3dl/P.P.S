@@ -6,6 +6,7 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+from urllib.error import HTTPError
 
 from github_artifact_download import download_artifact_to
 from modular_audit import candidate_artifact_name
@@ -14,9 +15,26 @@ from verify_candidate_archive import verify_archive
 MAX_PAGES=1000
 
 
-def download(url, token, target):
-    """Compatibility wrapper retained for the existing signed-redirect security tests."""
-    download_artifact_to(url, token, target, timeout=180)
+def download(url, token, target, attempts=8, delay=2):
+    """Download the exact candidate, tolerating brief GitHub artifact-store propagation delays.
+
+    The Actions artifact can become visible in the run's artifact listing just before
+    its ZIP archive is available from the download endpoint. Retry only HTTP 404,
+    which is the observed transient response for that condition. All other errors
+    fail immediately, and the archive is still verified after download.
+    """
+    if attempts < 1:
+        raise ValueError("download attempts must be at least one")
+    for attempt in range(attempts):
+        try:
+            download_artifact_to(url, token, target, timeout=180)
+            return
+        except HTTPError as error:
+            if error.code != 404 or attempt + 1 >= attempts:
+                raise
+            error.close()
+            time.sleep(delay)
+    raise SystemExit("BLOCKED: candidate artifact remained unavailable after bounded retries")
 
 
 def github_json(url, token):
@@ -92,7 +110,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="pps-candidate-verify-") as temp:
         archive=Path(temp)/"candidate.zip"
         extracted=Path(temp)/"extracted"
-        download_artifact_to(artifact["archive_download_url"],token,archive,timeout=180)
+        download(artifact["archive_download_url"],token,archive)
         verify_archive(
             archive,digest,sha,run_id,run_attempt,manifest_sha,extracted,
             producer_job_id=producer_job_id,producer_job_name="candidate-validation",

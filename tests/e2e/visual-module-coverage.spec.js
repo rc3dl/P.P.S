@@ -206,23 +206,29 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   });
 
 
-  test("Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
+  test("Owner: all seven administrative modules at eight required reference viewports",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
-      {id:"participants",label:"Participantes",title:"Directorio escolar",heading:"Participantes"},
-      {id:"proposals",label:"Propuestas",title:"Ideas para votar",heading:"Propuestas"},
-      {id:"results",label:"Votaciones y resultados",title:"Control y recuentos",heading:"Votaciones y resultados"},
-      {id:"team",label:"Administradores",title:"Invitaciones del equipo",heading:"Administradores"},
-      {id:"audit",label:"Actividad",title:"Historial de cambios",heading:"Registro de actividad"},
+      {id:"participants",label:"Participantes",title:"Directorio y operaciones escolares",heading:"Participantes"},
+      {id:"proposals",label:"Propuestas",title:"Ideas y ciclo de votación",heading:"Propuestas"},
+      {id:"results",label:"Votaciones y resultados",title:"Recuento, revisión y exportaciones",heading:"Votaciones y resultados"},
+      {id:"team",label:"Administradores",title:"Invitaciones y roles del equipo",heading:"Administradores"},
+      {id:"permissions",label:"Permisos",title:"Control exclusivo del Owner",heading:"Permisos del equipo"},
+      {id:"audit",label:"Actividad",title:"Historial y exportación de cambios",heading:"Registro de actividad"},
     ];
-    const page=await browser.newPage({viewport:{width:VIEWPORTS[0].width,height:VIEWPORTS[0].height}});
-    const errors=[];page.on("pageerror",error=>errors.push(error.message));
-    const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:FIXTURES});
-    await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
-    for(const [viewportIndex,viewport] of VIEWPORTS.entries()){
-      const errorsAtStart=errors.length;
-      const requestsAtStart=mock.requests.length;
-      await loadAtViewport(page,viewport,"#admin",viewportIndex===0);
+    for(const viewport of VIEWPORTS){
+      const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      const mock=await mockSupabase(page,{role:"owner",userId:OWNER,fixtures:{
+        ...FIXTURES,
+        roles:[
+          {user_id:OWNER,role:"owner",email:"owner-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"},
+          {user_id:ADMIN,role:"admin",email:"admin-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"},
+          {user_id:COOWNER,role:"coowner",email:"coowner-visual@example.test",assigned_by:OWNER,created_at:"2026-01-01T00:00:00Z"}
+        ]
+      }});
+      await seedSupabaseSession(page,{userId:OWNER,email:"owner-visual@example.test"});
+      await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".pps-admin-shell")).toBeVisible();
       await expect(page.getByRole("heading",{name:"Resumen general",level:1})).toBeVisible({timeout:15000});
       await settle(page);
@@ -237,10 +243,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
         }
         await capture(page,"admin-"+module.id,viewport);
       }
-      expect(errors.slice(errorsAtStart),"owner module browser errors at "+viewport.name).toEqual([]);
-      expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
+      expect(errors,"owner module browser errors at "+viewport.name).toEqual([]);
+      expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+      await page.close();
     }
-    await page.close();
   });
 
   test("Admin: every permitted administrative module at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
