@@ -105,8 +105,13 @@ function classifyTaskSignals(taskText,words,runtimeFacts) {
   if(canonicalWordsContain(words,"ios"))platforms.push("ios");
   if(canonicalWordsContain(words,"android"))platforms.push("android");
   if(canonicalWordsContain(words,"desktop","escritorio"))platforms.push("desktop");
-  const spanish=/[áéíóúñ]/i.test(taskText)||canonicalWordsContain(words,"las","los","una","unos","del","para","con","que","pantalla","interfaz","modulo","mejorar","revisar","auditar","inspeccionar");
-  const english=canonicalWordsContain(words,"the","with","for","please","from","into","review","audit","optimize","build");
+  // Classify language from the original surface vocabulary, not routing aliases:
+  // Spanish verbs may map to "audit"/"optimize" for skill selection but remain Spanish.
+  const spanishMarkers=new Set(["las","los","una","unos","del","para","con","que","pantalla","pantallas","interfaz","modulo","modulos","mejorar","mejora","revisar","revisa","revisan","auditar","audita","auditoria","inspeccionar","inspecciona","todos","todas","todo","toda","celular","celulares","movil","moviles","boton","botones","tabla","tablas","agrega","corrige"]);
+  const englishMarkers=new Set(["the","with","for","please","from","into","review","audit","optimize","optimization","build","create","fix","test","testing"]);
+  const hasSurfaceMarker=markers=>[...words].some(word=>markers.has(word));
+  const spanish=/[áéíóúñ]/i.test(taskText)||hasSurfaceMarker(spanishMarkers);
+  const english=hasSurfaceMarker(englishMarkers);
   const scope=canonicalWordsContain(words,"all","todo","complete","integral","entire","global")?"complete":"focused";
   return {
     language:spanish&&english?"mixed":spanish?"es":english?"en":"undetermined",
@@ -180,8 +185,9 @@ for (const workflow of routing.workflows) {
 const normalized = normalizeSkillText(taskText);
 const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
 const selectedWorkflows = forceAll
-  ? routing.workflows.map(workflow=>({workflow,matches:[]}))
+  ? routing.workflows.filter(workflow=>workflow.full_audit_entrypoint===true).map(workflow=>({workflow,matches:[]}))
   : routing.workflows.map(workflow=>({workflow,matches:(workflow.triggers || []).filter(trigger=>triggerMatches(normalized,words,trigger))})).filter(item=>item.matches.length);
+if(forceAll && selectedWorkflows.length!==1) fail("Full-catalog selection requires exactly one declared full-audit entrypoint.");
 const selectedRoutes = forceAll
   ? routing.skills.map(route=>({route,matches:[]}))
   : routing.skills.map(route=>({route,matches:(route.triggers || []).filter(trigger=>triggerMatches(normalized,words,trigger))})).filter(item=>item.matches.length);
@@ -190,7 +196,11 @@ for (const item of selectedWorkflows) for (const step of item.workflow.sequence)
 const securitySensitive = canonicalWordsContain(words,"security","seguridad","rls","authorization","autorizacion","permission","permisos","autenticacion","access","acceso");
 const fallbackUsed = !forceAll && selectedWorkflows.length === 0 && selectedRoutes.length === 0;
 let status = "ready";
-if (fallbackUsed) status = securitySensitive ? "blocked" : "needs-review";
+const hasSecuritySpecificRoute=selectedRoutes.some(item=>
+  /security|auth|rls/i.test(item.route.id+" "+(item.route.domains||[]).join(" "))
+);
+if (securitySensitive && !hasSecuritySpecificRoute && !forceAll) status="blocked";
+else if (fallbackUsed) status = securitySensitive ? "blocked" : "needs-review";
 const packageJsonPath = path.resolve("package.json");
 const packageJson = fs.existsSync(packageJsonPath) ? JSON.parse(fs.readFileSync(packageJsonPath,"utf8")) : {};
 const dependencies = {...(packageJson.dependencies || {}),...(packageJson.devDependencies || {})};

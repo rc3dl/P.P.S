@@ -85,7 +85,9 @@ export function canonicalSkillWords(words) {
 
 export function skillTriggerMatches(normalizedTask, words, trigger) {
   const value=normalizeSkillText(trigger);
-  if(normalizedTask.includes(value)) return true;
+  // Multi-word phrases can match contiguously; one-word triggers must match
+  // complete normalized tokens so "build" cannot satisfy the short trigger "ui".
+  if(value.includes(" ")&&normalizedTask.includes(value)) return true;
   const tokens=value.split(/[^a-z0-9]+/u).filter(token=>token&&!STOPWORDS.has(token));
   if(!tokens.length) return false;
   const canonicalWords=canonicalSkillWords(words);

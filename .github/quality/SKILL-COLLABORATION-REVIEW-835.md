@@ -124,3 +124,23 @@ El cambio de routing/planificación propuesto para esta revisión declara un flu
 ## Seguridad y operación
 
 No se modificó \`main\`, no se creó PR, no se desplegó, no se cambió Pages y no se realizaron escrituras en Supabase remoto. Todos los fixtures de la auditoría son sintéticos.
+
+
+## Reconciliación de la primera validación del nuevo router (#844)
+
+La primera validación integral de la orquestación nueva fue [run #844](https://github.com/rc3dl/P.P.S/actions/runs/49425675929), SHA `270b939ca48deedc357d42a0d2cd4734c561e797`. Fue una auditoría `full`, no una prueba parcial. Pasaron `audit-scope`, `security-contracts`, `app-quality`, `kge-core` y `graph-explorer`; `skills-integrity` falló en el test del router, por lo que `skills-probes` quedó omitido por su dependencia. `candidate-validation` se omitió correctamente en feature branch.
+
+El test de routing tuvo 8 fallos de 30. Se aislaron cuatro causas concretas:
+1. `skillTriggerMatches` usaba `includes()` también para triggers de una sola palabra. Eso permitía falsos positivos por subcadenas: `build` coincidía con `ui`, `exportar` con `expo`.
+2. La clasificación de idioma usaba familias semánticas para decidir el idioma. Los verbos españoles `inspecciona` y `optmizaaaar`, al normalizarse a conceptos de auditoría/optimización, hacían que una frase completamente española se etiquetara como `mixed`.
+3. El fallback de seguridad solo se bloqueaba cuando no había ninguna Skill seleccionada. La palabra inglesa `review` podía seleccionar Impeccable por la relación conceptual con `critique`, evitando el bloqueo aunque no existiera una Skill específica de seguridad/RLS/autorización.
+4. `--all` intentaba ejecutar simultáneamente las cuatro recetas alternativas. La receta de creación A coloca `animate` antes de Break UI, mientras que el workflow de motion B y la auditoría integral D requieren el orden opuesto; su unión producía un ciclo real de dependencias.
+
+Correcciones aplicadas después de #844:
+- Los triggers de una sola palabra ahora requieren un token completo. Las frases de varias palabras conservan coincidencia contigua y el matching normalizado.
+- Idioma se detecta a partir de acentos y vocabulario superficial original; las familias de sinónimos se usan para intención/routing, no para convertir una frase española a inglés.
+- Una petición sensible a seguridad queda bloqueada salvo que la selección incluya una Skill con dominio/ID explícito de seguridad, Auth o RLS. Una Skill genérica de crítica visual ya no levanta el bloqueo.
+- `--all` selecciona las 28 Skills, pero usa exclusivamente la receta declarada `D` (`full_audit_entrypoint: true`) como secuencia de auditoría completa. Las recetas A/B/C siguen disponibles como alternativas contextuales, pero no se ejecutan todas como si fueran fases de una misma tarea.
+- Se retiró el trigger inglés ambiguo `visual audit` de la receta D. Una revisión de un panel concreto permanece como una selección contextual de Impeccable/Design Taste, mientras que expresiones explícitas de auditoría integral seleccionan D.
+
+La siguiente ejecución debe ser nuevamente `full`, porque cambia el contrato del router y el archivo de calidad bajo `.github/quality/`. No se marcará esta corrección como aprobada hasta que los 30 tests del router, App Quality, Skills Probes, seguridad, KGE, Graph Explorer y el finalizador pasen en el nuevo SHA.

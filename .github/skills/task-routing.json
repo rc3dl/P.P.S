@@ -742,7 +742,6 @@
         "polish existing app",
         "full product audit",
         "complete visual audit",
-        "visual audit",
         "audit all pages",
         "auditoria visual integral",
         "auditoria visual completa",
@@ -1214,7 +1213,8 @@
           "human_review_required": "Owner for unresolved subjective design decisions.",
           "return_to": "D.emil-design-eng"
         }
-      ]
+      ],
+      "full_audit_entrypoint": true
     },
     {
       "id": "C",

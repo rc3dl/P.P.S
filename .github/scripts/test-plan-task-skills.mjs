@@ -145,7 +145,9 @@ test("full catalogue selection is explicit and derives its count from the manife
  const p=plan("Complete engineering audit",["--all"]);
  assert.equal(p.selected_skill_count,manifest.skills.length);
  assert.equal(p.manifest_skill_count,manifest.skills.length);
- assert.equal(p.workflows.length,routing.workflows.length);
+ assert.deepEqual(p.selected_workflow_ids,["D"]);
+ assert.equal(p.workflows.length,1);
+ assert.equal(routing.workflows.find(w=>w.id==="D").full_audit_entrypoint,true);
  assert.equal(p.routing.force_all,true);
 });
 test("task identity is stable for the same task and repository state",()=>{
