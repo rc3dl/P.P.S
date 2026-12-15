@@ -457,3 +457,52 @@ test("CSV import refuses an email that already exists", async ({ page }) => {
   await expect(page.getByText(/ya existe en el directorio/i)).toBeVisible();
   expect(mock.requests.some(request => request.method === "POST" && request.path === "/rest/v1/participants")).toBe(false);
 });
+
+
+test("student vote stamps use distinct symbols for approved, pending and rejected votes", async ({ page }, testInfo) => {
+  const statuses = ["approved", "pending", "rejected"];
+  const proposals = statuses.map((status, index) => ({
+    ...votingProposal,
+    id: `00000000-0000-4000-8000-00000000073${index + 3}`,
+    title: `Fixture · voto ${status}`,
+    category: "prenda",
+  }));
+  const options = proposals.map((proposal, index) => ({
+    ...votingOption,
+    id: `00000000-0000-4000-8000-00000000075${index + 3}`,
+    proposal_id: proposal.id,
+  }));
+  const votes = statuses.map((status, index) => ({
+    id: `00000000-0000-4000-8000-00000000076${index + 3}`,
+    proposal_id: proposals[index].id,
+    option_id: options[index].id,
+    user_id: studentId,
+    status,
+    comment: null,
+    created_at: "2026-01-06T12:00:00Z",
+  }));
+  const mock = await mockSupabase(page, {
+    role: "student",
+    userId: studentId,
+    fixtures: { participants: [{ ...participant }], proposals, options, votes },
+  });
+  await seedSupabaseSession(page, { userId: studentId, email: participant.email });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("#votaciones/prenda", { waitUntil: "domcontentloaded" });
+
+  const symbols = [];
+  for (const status of statuses) {
+    const card = page.locator(".public-proposal-card").filter({ hasText: `Fixture · voto ${status}` });
+    await expect(card).toBeVisible();
+    await expect(card.locator(".public-vote-state")).toContainText(
+      status === "approved" ? "Voto aprobado" :
+        status === "rejected" ? "Voto rechazado" : "Voto pendiente de revisión"
+    );
+    const stamp = card.locator(".pps-vote-stamp");
+    await expect(stamp).toHaveAttribute("data-status", status);
+    symbols.push(await stamp.locator("svg").innerHTML());
+  }
+  expect(new Set(symbols).size, "each vote state needs its own semantic glyph").toBe(3);
+  await page.screenshot({ path: testInfo.outputPath("vote-status-stamps-mobile-390.png"), fullPage: true });
+  expect(mock.requests.every(request => request.intercepted)).toBe(true);
+});

@@ -232,3 +232,52 @@ test("cold voting navigation keeps category geometry mounted while proposal data
   expect(mock.publicProposalSuccessRequests).toBe(1);
   expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+test("garment proposals keep the same image frame in voting and published results", async ({ page }, testInfo) => {
+  const title = "Fixture · propuesta de vestuario sin imagen";
+  const description = "La misma propuesta sintética conserva su presentación entre etapas.";
+  const openId = "00000000-0000-4000-8000-000000000731";
+  const publishedId = "00000000-0000-4000-8000-000000000732";
+  const openOptionId = "00000000-0000-4000-8000-000000000741";
+  const publishedOptionId = "00000000-0000-4000-8000-000000000742";
+  const openProposal = {
+    id: openId, title, description, category: "prenda", image_url: null,
+    status: "open", starts_at: null, ends_at: null, results_published: false,
+    created_by: "00000000-0000-4000-8000-000000000901",
+    created_at: "2026-01-04T12:00:00Z", updated_at: "2026-01-04T12:00:00Z",
+  };
+  const publishedProposal = { ...openProposal, id: publishedId, status: "closed", results_published: true };
+  const options = [
+    { id: openOptionId, proposal_id: openId, label: "Opción abierta", description: "", sort_order: 0 },
+    { id: publishedOptionId, proposal_id: publishedId, label: "Opción publicada", description: "", sort_order: 0 },
+  ];
+  const mock = await mockSupabase(page, {
+    fixtures: {
+      proposals: [openProposal, publishedProposal],
+      options,
+      tallies: [{ proposal_id: publishedId, option_id: publishedOptionId, vote_count: 9 }],
+    },
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("#votaciones/prenda", { waitUntil: "domcontentloaded" });
+  const votingCard = page.locator(".public-proposal-card").filter({ hasText: title });
+  await expect(votingCard).toBeVisible();
+  const votingFrame = votingCard.locator(".public-proposal-image");
+  await expect(votingFrame.locator(".public-proposal-image-empty")).toBeVisible();
+  const votingHeight = await votingFrame.evaluate(element => element.getBoundingClientRect().height);
+  await page.screenshot({ path: testInfo.outputPath("garment-voting-no-image-mobile-390.png"), fullPage: true });
+
+  await page.goto("#resultados/prenda", { waitUntil: "domcontentloaded" });
+  const resultsCard = page.locator(".public-proposal-card").filter({ hasText: title });
+  await expect(resultsCard).toBeVisible();
+  const resultsFrame = resultsCard.locator(".public-proposal-image");
+  await expect(resultsFrame.locator(".public-proposal-image-empty")).toBeVisible();
+  const resultsHeight = await resultsFrame.evaluate(element => element.getBoundingClientRect().height);
+  await page.screenshot({ path: testInfo.outputPath("garment-results-no-image-mobile-390.png"), fullPage: true });
+
+  expect(resultsHeight, "published card must preserve the voting image-frame height").toBe(votingHeight);
+  expect(await votingFrame.locator(".public-proposal-image-empty").getAttribute("aria-label"))
+    .toBe(await resultsFrame.locator(".public-proposal-image-empty").getAttribute("aria-label"));
+  expect(mock.requests.every(request => request.intercepted)).toBe(true);
+});

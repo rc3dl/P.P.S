@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase.js";
 import { buildPublishedResults } from "../lib/voting-utils.js";
 import {
   EmptyState, PROPOSAL_CATEGORIES, PublicPageNav,
-  CategoryArtwork, CategoryEmpty, CategoryJumpNav,
+  CategoryArtwork, CategoryEmpty, CategoryJumpNav, ProposalImage,
 } from "./public-shared.jsx";
 
 function ResultsPage({ onNavigate, selectedCategory }) {
@@ -171,7 +171,7 @@ function ResultsPage({ onNavigate, selectedCategory }) {
                 const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
                 return (
                   <article className={`public-proposal-card public-proposal-${currentCategory.id}`} key={proposal.id}>
-                    {currentCategory.id === "prenda" && proposal.image_url && <div className="public-proposal-image"><img src={proposal.image_url} alt={`Imagen de ${proposal.title}`} loading="lazy"/></div>}
+                    {currentCategory.id === "prenda" && <ProposalImage imageUrl={proposal.image_url} title={proposal.title}/>}
                     <div className="public-proposal-content">
                       <div className="public-proposal-topline"><span className="public-proposal-label">{currentCategory.eyebrow}</span><span className="public-status is-published"><i/> Publicado</span></div>
                       <h2>{proposal.title}</h2>

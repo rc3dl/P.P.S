@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import {
   Icon, EmptyState, formatPublicDate, PROPOSAL_CATEGORIES,
-  PublicPageNav, CategoryArtwork, CategoryEmpty, CategoryJumpNav, PublicVoteStamp,
+  PublicPageNav, CategoryArtwork, CategoryEmpty, CategoryJumpNav, PublicVoteStamp, ProposalImage,
 } from "./public-shared.jsx";
 
 function VotingCategoryHeading({ category, count, loading = false }) {
@@ -247,11 +247,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
                     return (
                       <article className={`public-proposal-card public-proposal-${category.id}`} key={proposal.id}>
                         {category.id === "prenda" && (
-                          <div className="public-proposal-image">
-                            {proposal.image_url
-                              ? <img src={proposal.image_url} alt={`Imagen de la propuesta ${proposal.title}`} loading="lazy" />
-                              : <div className="public-proposal-image-empty"><span>P.P.S.</span><small>PROPUESTA DE VESTUARIO</small></div>}
-                          </div>
+                          <ProposalImage imageUrl={proposal.image_url} title={proposal.title}/>
                         )}
                         <div className="public-proposal-content">
                           <div className="public-proposal-topline">
@@ -273,7 +269,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
 
                           {existingVote ? (
                             <div className={`public-vote-state pps-vote-status-${existingVote.status || "pending"}`} role="status">
-                              <PublicVoteStamp/>
+                              <PublicVoteStamp status={existingVote.status || "pending"}/>
                               <span>
                                 <strong>{existingVote.status === "approved" ? "Voto aprobado" : existingVote.status === "rejected" ? "Voto rechazado" : "Voto pendiente de revisión"}</strong>
                                 <small>{existingVote.status === "approved"

@@ -122,6 +122,23 @@ export function CategoryArtwork({ category }) {
   );
 }
 
+export function ProposalImage({ imageUrl, title }) {
+  return (
+    <div className="public-proposal-image">
+      {imageUrl
+        ? <img src={imageUrl} alt={`Imagen de la propuesta ${title}`} loading="lazy" />
+        : <div
+            className="public-proposal-image-empty"
+            role="img"
+            aria-label={`La propuesta ${title} no tiene una imagen disponible.`}
+          >
+            <span>P.P.S.</span>
+            <small>PROPUESTA DE VESTUARIO</small>
+          </div>}
+    </div>
+  );
+}
+
 export function CategoryEmpty({ category, isResults = false }) {
   const copy = {
     prenda: {
@@ -178,10 +195,22 @@ export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones
   );
 }
 
-export function PublicVoteStamp() {
+export function PublicVoteStamp({ status = "pending" }) {
+  const stampStatus = ["approved", "pending", "rejected"].includes(status) ? status : "pending";
   return (
-    <span className="pps-vote-stamp" aria-hidden="true">
-      <svg viewBox="0 0 36 36"><path d="M8 18.5 14.6 25 28 11.5"/></svg>
+    <span className="pps-vote-stamp" data-status={stampStatus} aria-hidden="true">
+      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
+        {stampStatus === "approved" ? (
+          <path d="M8 18.5 14.6 25 28 11.5" />
+        ) : stampStatus === "rejected" ? (
+          <path d="M11 11 25 25M25 11 11 25" />
+        ) : (
+          <>
+            <circle cx="18" cy="18" r="10" />
+            <path d="M18 12v6l4 2" />
+          </>
+        )}
+      </svg>
       <small>P.P.S.</small>
       <b>27</b>
     </span>

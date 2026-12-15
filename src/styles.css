@@ -2479,36 +2479,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   background:linear-gradient(145deg,#F2F5FF,#E6EBFB);overflow:hidden;isolation:isolate;
 }@media (hover: hover) and (pointer: fine) {
 .public-hub-card:hover .public-hub-art{transform:translateY(-2px) rotate(-2deg)}}
-.public-hub-art-prenda:before{
-  content:"";position:absolute;width:53px;height:62px;z-index:1;
-  background:linear-gradient(145deg,#3754B1,#172E83);
-  clip-path:polygon(27% 3%,43% 0,50% 13%,57% 0,73% 3%,100% 23%,83% 43%,72% 34%,72% 100%,28% 100%,28% 34%,17% 43%,0 23%);
-  filter:drop-shadow(0 7px 7px rgba(24,43,115,.2));
-}
-.public-hub-art-prenda i{position:absolute;z-index:2;top:22px;width:13px;height:18px;border:1px solid rgba(255,255,255,.55);border-top:0;border-radius:0 0 8px 8px}
-.public-hub-art-prenda b{position:absolute;z-index:3;bottom:12px;left:15px;width:7px;height:7px;border-radius:50%;background:#F2D15D;box-shadow:34px -2px 0 #F2D15D}
-.public-hub-art-prenda em{position:absolute;right:6px;top:7px;width:9px;height:9px;border-radius:50%;background:#EBCB57;box-shadow:0 0 0 5px rgba(235,203,87,.17)}
-.public-hub-art-nombre{display:block;background:linear-gradient(145deg,#FFF5C9,#F8E7A4)}
-.public-hub-art-nombre i,.public-hub-art-nombre b,.public-hub-art-nombre em{
-  position:absolute;display:grid;place-items:center;width:34px;height:42px;border:1px solid rgba(31,48,111,.12);
-  border-radius:8px;background:#fff;color:#213C98;font:800 22px var(--pps-font-display);font-style:normal;
-  box-shadow:0 7px 14px rgba(48,53,103,.12);
-}
-.public-hub-art-nombre i{left:8px;top:11px}
-.public-hub-art-nombre b{left:31px;top:25px;z-index:2}
-.public-hub-art-nombre em{right:3px;top:5px;width:22px;height:27px;background:#233F9F;color:#F8E8A5;font-size:10px}
-.public-hub-art-libre{overflow:visible;border:0;background:transparent}
-.public-hub-art-libre:before,.public-hub-art-libre:after{
-  content:"";position:absolute;width:55px;height:55px;border:1px solid rgba(45,71,171,.32);border-radius:50%;
-  
-}
-.public-hub-art-libre:after{width:36px;height:68px;transform:rotate(57deg)}
-.public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em{
-  position:absolute;width:10px;height:10px;border-radius:50%;background:#E7C34D;box-shadow:0 0 0 5px rgba(231,195,77,.13)
-}
-.public-hub-art-libre i{top:6px;left:35px}.public-hub-art-libre b{right:8px;bottom:17px;width:7px;height:7px;background:#3656B5}
-.public-hub-art-libre em{left:10px;bottom:20px;width:6px;height:6px;background:#3656B5}
-.public-hub-art-libre strong{position:relative;z-index:2;color:#1E3B9F;font:700 33px var(--pps-font-display)}
+.public-hub-art .pps-category-art{width:68px;height:68px}
 .public-hub-copy{gap:7px}
 .public-hub-copy small{font-size:7px;letter-spacing:.13em}
 .public-hub-copy strong{font-size:20px;letter-spacing:-.025em}
@@ -2572,7 +2543,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-proposal-card .public-action-button{align-self:flex-start}
 .public-results-category .public-proposal-content{padding:22px}
 .public-results-category .public-proposal-card .public-result-total{margin-top:auto}
-.public-results-category .public-proposal-image{height:190px}
 .public-results-category .public-proposal-libre .public-result-total,
 .public-results-category .public-proposal-nombre .public-result-total{margin-top:20px}
 .public-results-category .public-result-option{margin-top:2px}
@@ -2593,6 +2563,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 @media(max-width:560px){
   .public-hub-card{min-height:126px;padding:14px 13px;grid-template-columns:62px minmax(0,1fr) 24px;gap:10px}
   .public-hub-art{width:60px;height:66px;transform:scale(.92)}
+  .public-hub-art .pps-category-art{width:54px;height:54px}
   .public-hub-copy strong{font-size:17px}
   .public-hub-results{align-items:flex-start;flex-direction:column;gap:7px}
   .public-category-stack{gap:31px}
@@ -2603,8 +2574,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .public-proposal-content{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){
-  .public-hub-art-prenda:before,.public-hub-art-nombre i,.public-hub-art-nombre b,
-  .public-hub-art-libre:before,.public-hub-art-libre:after,.public-hub-art-libre strong{animation:none!important}
+  .public-hub-art,.public-hub-art .pps-category-art,.public-hub-art .pps-category-art *{
+    animation:none!important;transition:none!important
+  }
   .public-proposal-card{transition:none}
 }
 

@@ -5,6 +5,7 @@ const ResultsPage = lazy(() => import("./pages/ResultsPage.jsx"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
+import { CategoryArtwork } from "./pages/public-shared.jsx";
 
 export { ROLE_PERMISSIONS };
 
@@ -1037,7 +1038,7 @@ function Home({
         </div>
         <div className="public-hub-grid">
           <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "prenda")}>
-            <span className="public-hub-art public-hub-art-prenda" aria-hidden="true"><i/><b/><em/></span>
+            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="prenda"/></span>
             <span className="public-hub-copy">
               <small>01 · VESTUARIO</small>
               <strong>Prendas</strong>
@@ -1046,7 +1047,7 @@ function Home({
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
           <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones", "nombre")}>
-            <span className="public-hub-art public-hub-art-nombre" aria-hidden="true"><i>P</i><b>P</b><em>27</em></span>
+            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="nombre"/></span>
             <span className="public-hub-copy">
               <small>02 · IDENTIDAD</small>
               <strong>Nombres</strong>
@@ -1055,7 +1056,7 @@ function Home({
             <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
           </button>
           <button className="public-hub-card public-hub-card-libre" type="button" onClick={() => onNavigate("votaciones", "libre")}>
-            <span className="public-hub-art public-hub-art-libre" aria-hidden="true"><i/><b/><em/><strong>✳</strong></span>
+            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="libre"/></span>
             <span className="public-hub-copy">
               <small>03 · IMAGINACIÓN</small>
               <strong>Ideas libres</strong>
