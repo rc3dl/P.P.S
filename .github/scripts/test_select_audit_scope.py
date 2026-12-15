@@ -240,6 +240,7 @@ class SelectAuditScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope_for_paths([path]), set(UNITS))
                 self.assertEqual(suite_for_paths([path]), "full")
+                self.assertEqual(scope_for_paths([path, "src/styles.css"]), set(UNITS))
 
     def test_ordinary_app_changes_remain_impact_suite(self):
         self.assertEqual(suite_for_paths(["src/App.jsx"]), "impact")

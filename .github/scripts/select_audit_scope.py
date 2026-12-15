@@ -66,6 +66,8 @@ def scope_for_paths(paths: Iterable[str]) -> set[str]:
                 ".github/scripts/test_measure_resource.py",
                 ".github/scripts/test_resolve_resource_plan.py",
                 ".github/scripts/test_select_audit_scope.py",
+                ".github/scripts/skill-flow-d.mjs",
+                ".github/scripts/test-skill-flow-d.mjs",
                 ".github/ci/resource-catalog.json",
                 "docs/SKILLS-AUDIT-PIPELINE.md",
                 "docs/quality/CAPABILITY-TRACEABILITY.md",
