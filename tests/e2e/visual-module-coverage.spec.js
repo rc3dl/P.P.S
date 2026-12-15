@@ -436,6 +436,14 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     expect(capabilities.finePointer).toBe(false);
     expect(capabilities.coarsePointer).toBe(true);
     expect(capabilities.hover).toBe(false);
+    const touchTextControls=await page.locator('#root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), #root textarea, #root select').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).fontSize));
+    expect(touchTextControls.length).toBeGreaterThan(0);
+    expect(touchTextControls.every(size=>size==="16px"),"touch text controls should not trigger iOS focus zoom").toBe(true);
+    await expect(page.locator(".canyon-card-description").first()).toContainText("tu\\u00A0correo.");
+    await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
+    const adminEmailInput=page.locator(".admin-gateway-auth input[type=email]").first();
+    await expect(adminEmailInput).toBeVisible({timeout:10000});
+    expect(await adminEmailInput.evaluate(node=>getComputedStyle(node).fontSize)).toBe("16px");
     expect(mock.requests.every(request=>request.intercepted)).toBe(true);
     await page.close();
   });

@@ -879,7 +879,7 @@ function Home({
               {studentStep === 1 ? (
                 <>
                   <h2>Accede para<br /><span>participar.</span></h2>
-                  <p className="canyon-card-description">Como estudiante, entra con Google o recibe un código en tu correo.</p>
+                  <p className="canyon-card-description">Como estudiante, entra con Google o recibe un código en tu correo.</p>
                   <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
                     <GoogleMark /> Acceder con Google
                   </button>
