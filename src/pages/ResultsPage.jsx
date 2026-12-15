@@ -145,9 +145,8 @@ function ResultsPage({ onNavigate, selectedCategory }) {
           key={currentCategory.id}
           data-testid="results-active-category"
           aria-labelledby="pps-results-category-title"
-          aria-live="polite"
         >
-          <div className="public-category-heading">
+          <div className="public-category-heading" aria-live="polite" aria-atomic="true">
             <div className="pps-category-heading-main">
               <CategoryArtwork category={currentCategory.id}/>
               <div>

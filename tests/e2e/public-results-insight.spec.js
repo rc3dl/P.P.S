@@ -94,6 +94,9 @@ test("Public published-results tie insight stays readable with multiple proposal
     const cards = active.locator(".public-proposal-card");
     await expect(active).toBeVisible();
     await expect(active).toHaveAttribute("data-category", "prenda");
+    await expect(active).not.toHaveAttribute("aria-live");
+    await expect(active.locator(".public-category-heading")).toHaveAttribute("aria-live", "polite");
+    await expect(active.locator(".public-category-heading")).toHaveAttribute("aria-atomic", "true");
     await expect(insight).toBeVisible();
     await expect(insight).toContainText("Empate en el mayor recuento publicado");
     await expect(insight).toContainText(proposals[0].title);
@@ -147,6 +150,16 @@ test("Public published-results tie insight stays readable with multiple proposal
       animations: "disabled",
     });
   }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("navigation", { name: "Saltar a una categoría" })
+    .getByRole("button", { name: /Nombres/ }).click();
+  const changedCategory = page.locator(".pps-results-active-category");
+  await expect(changedCategory).toHaveAttribute("data-category", "nombre");
+  await expect(changedCategory.locator(".public-category-heading")).toContainText("Nombres");
+  await expect(changedCategory).not.toHaveAttribute("aria-live");
+  await expect(changedCategory.locator(".public-category-heading")).toHaveAttribute("aria-live", "polite");
+  await expect(changedCategory.locator(".public-category-heading")).toHaveAttribute("aria-atomic", "true");
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
