@@ -18,7 +18,7 @@ No presentes un cuestionario, lista de requisitos ni decisiones técnicas. No pr
 
 1. Interpreta el resultado deseado sin ampliar el alcance por cuenta propia.
 2. Revisa el contexto de la conversación y el repositorio para identificar el destino si ya está indicado.
-3. Si el destino no está identificado y es indispensable para escribir, haz una pregunta directa adicional únicamente sobre ese dato. No repitas información ya proporcionada.
+3. No hagas una segunda ronda de preguntas rutinarias. Si aún no hay repositorio destino identificado, completa la extracción/blueprint de la fuente y deja la instalación en destino pendiente; registra ese único bloqueo para que el propietario pueda indicar el destino en su siguiente instrucción.
 4. Inspecciona el destino en modo de lectura antes de modificarlo.
 5. Prepara una propuesta de equivalencias que explique qué capacidades se transferirán, cuáles se adaptarán y cuáles no aplican.
 6. Implementa solo el alcance que el propietario pidió y para el que existan permisos.
@@ -29,7 +29,7 @@ No presentes un cuestionario, lista de requisitos ni decisiones técnicas. No pr
 
 La IA debe resolver por su cuenta la inspección técnica, inventario, análisis de dependencias, clasificación de portabilidad, adaptación de rutas, CI, validadores y pruebas. No debe devolver al propietario decisiones rutinarias que se pueden deducir del repositorio o de su objetivo.
 
-La decisión del propietario es el **resultado deseado**. El diseño técnico y la secuencia de implementación son responsabilidad de la IA, dentro de los límites autorizados.
+La decisión del propietario es el **resultado deseado**. El diseño técnico, la inspección del destino y la secuencia de implementación son responsabilidad de la IA, dentro de los límites autorizados. La pregunta inicial no debe convertirse en un cuestionario técnico ni en una cadena de solicitudes de confirmación.
 
 ## Protección del flujo normal
 

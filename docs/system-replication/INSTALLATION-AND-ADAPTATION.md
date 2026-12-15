@@ -4,8 +4,8 @@ Este procedimiento solo comienza después de que el propietario active expresame
 
 ## Fase 0 — Preflight sin escritura
 
-1. Confirma el destino si no aparece ya en la petición/contexto; pregunta únicamente por el dato que falte y sea indispensable.
-2. Comprueba URL/nombre del destino, permisos, rama de trabajo autorizada, HEAD y working tree.
+1. Identifica el destino a partir de la petición y el contexto ya disponible. No abras un cuestionario de requisitos. Si no hay destino identificable, continúa la extracción y blueprint de la fuente, registra «destino no indicado» y deja la instalación externa pendiente; no solicites detalles técnicos adicionales.
+2. Cuando el destino esté identificado, comprueba URL/nombre, permisos, rama de trabajo autorizada, HEAD y working tree.
 3. Lee sus instrucciones actuales: README, AGENTS, package/build/test manifests, workflows, documentación, configuración de agentes y tests.
 4. Determina lenguaje, framework, gestor de dependencias, CI, proveedor de hosting, base de datos, runtime, herramientas disponibles y comandos reales.
 5. Detecta equivalentes existentes. No agregues un segundo router, test runner, linter, pipeline o registro visual si uno existente ya cumple la función.
