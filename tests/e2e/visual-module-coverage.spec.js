@@ -173,6 +173,10 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await expect(page.locator(".canyon-auth-card")).toBeVisible();
       await expect(page.getByRole("heading",{name:/Accede para participar/})).toBeVisible();
       await expect(page.getByLabel("Correo electrónico")).toBeVisible();
+      if(viewport.width<=600){
+        const fontSize=await page.getByLabel("Correo electrónico").evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
+        expect(fontSize,"public student email field must be at least 16px at "+viewport.width+"px").toBeGreaterThanOrEqual(16);
+      }
       await settle(page);
       await capture(page,"home-guest-student-access",viewport);
       await page.goto(BASE_URL+"#votaciones",{waitUntil:"domcontentloaded"});
@@ -188,6 +192,11 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await page.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
       await expect(page.locator(".admin-gateway")).toBeVisible({timeout:15000});
       await expect(page.getByRole("heading",{name:/Acceso administrativo/})).toBeVisible();
+      if(viewport.width<=600){
+        const adminEmail=page.locator("#gateway-email");
+        const fontSize=await adminEmail.evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
+        expect(fontSize,"admin email field must be at least 16px at "+viewport.width+"px").toBeGreaterThanOrEqual(16);
+      }
       await capture(page,"guest-admin-gateway",viewport);
       expect(errors.slice(errorsAtStart),"guest route browser errors at "+viewport.name).toEqual([]);
       expect(mock.requests.slice(requestsAtStart).every(request=>request.intercepted)).toBe(true);
@@ -333,6 +342,13 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
       await capture(page,"student-profile",viewport);
       await page.getByRole("button",{name:"Editar mi perfil"}).click();
       await expect(page.locator(".student-profile-editor")).toBeVisible();
+      if(viewport.width<=600){
+        const sizes=await page.locator(".student-profile-editor").locator("input, textarea, select").evaluateAll(nodes=>
+          nodes.filter(node=>node.getClientRects().length).map(node=>parseFloat(getComputedStyle(node).fontSize))
+        );
+        expect(sizes.length,"profile editor exposes editable controls at "+viewport.width+"px").toBeGreaterThan(0);
+        expect(sizes.every(size=>size>=16),"profile editor fields must be at least 16px at "+viewport.width+"px: "+JSON.stringify(sizes)).toBe(true);
+      }
       await settle(page);
       await capture(page,"student-profile-editor",viewport);
 
