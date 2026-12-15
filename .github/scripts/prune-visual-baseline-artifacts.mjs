@@ -15,6 +15,21 @@ export function shouldPruneVisualArtifact(name){
 export function canPruneHistory({currentBranch,artifactBranch,verifiedMemory,verifiedReview}){
  return Boolean(currentBranch&&artifactBranch===currentBranch&&verifiedMemory===true&&verifiedReview===true);
 }
+export function findCurrentReviewPacket(artifacts,{runId,runNumber}){
+ const prefix="pps-gpt6-review-packet-"+runNumber;
+ return artifacts.find(item=>
+  (item.name===prefix||item.name.startsWith(prefix+"-attempt-"))&&
+  item.expired!==true&&item.workflow_run?.id===runId
+ )||null;
+}
+export async function waitForCurrentReviewPacket({listArtifacts,runId,runNumber,attempts=8,delayMs=1500,sleep=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))}){
+ for(let attempt=1;attempt<=attempts;attempt++){
+  const packet=findCurrentReviewPacket(await listArtifacts(),{runId,runNumber});
+  if(packet)return packet;
+  if(attempt<attempts)await sleep(delayMs);
+ }
+ return null;
+}
 async function request(url,token,method="GET"){
  return fetch(url,{method,headers:{
   Accept:"application/vnd.github+json",Authorization:"Bearer "+token,
@@ -77,9 +92,11 @@ async function main(){
  const currentArtifacts=await apiList(api+"/repos/"+repo+"/actions/runs/"+runId+"/artifacts","artifacts",token);
  const currentMemory=await readCurrentMemory({repo,runId,runNumber,branch,artifacts:currentArtifacts,token,api});
  assert(currentMemory.provenance.index_sha256===localProvenance.index_sha256,"Uploaded memory differs from the finalizer's local provenance.");
- const packetPrefix="pps-gpt6-review-packet-"+runNumber;
- const currentPacket=currentArtifacts.find(item=>item.name===packetPrefix||item.name.startsWith(packetPrefix+"-attempt-"));
- assert(currentPacket&&!currentPacket.expired&&currentPacket.workflow_run?.id===runId,"Current GPT-6 review packet is not uploaded; refusing cleanup.");
+ const currentPacket=await waitForCurrentReviewPacket({
+  listArtifacts:()=>apiList(api+"/repos/"+repo+"/actions/runs/"+runId+"/artifacts","artifacts",token),
+  runId,runNumber,attempts:8,delayMs:1500
+ });
+ assert(currentPacket,"Current GPT-6 review packet is not uploaded after bounded retries; refusing cleanup.");
  const eligible=canPruneHistory({
   currentBranch:branch,
   artifactBranch:currentMemory.provenance.branch?.replace(/^refs\/heads\//,""),
