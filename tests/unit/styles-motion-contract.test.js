@@ -35,9 +35,12 @@ test("application stylesheets do not ship orphaned landing-template keyframes", 
 
 
 test("application stylesheets do not retain empty motion override rules", () => {
-  const selectors = [".art-orbit", ".orbit-two", ".access-card-mark"];
-  for (const selector of selectors) {
-    const escaped = selector.replace(".", "\\\\.");
-    assert.doesNotMatch(css, new RegExp(`${escaped}\\\\s*\\\\{\\\\s*\\\\}`), `Empty override ${selector} should not remain.`);
+  const emptyOverrides = [
+    /\.art-orbit\s*\{\s*\}/,
+    /\.orbit-two\s*\{\s*\}/,
+    /\.access-card-mark\s*\{\s*\}/,
+  ];
+  for (const rule of emptyOverrides) {
+    assert.doesNotMatch(css, rule, "Empty legacy motion overrides should not remain.");
   }
 });
