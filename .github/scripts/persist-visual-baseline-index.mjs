@@ -45,7 +45,7 @@ export function selectPriorBaselineProducer(jobs){
 }
 
 export function validatePreviousBundle({index,provenance,run,artifact,indexBytes}){
- assert(index&&index.schema===1&&Array.isArray(index.entries),"Previous baseline index schema/entries are invalid.");
+ assert(index&&(index.schema===1||index.schema===2)&&Array.isArray(index.entries),"Previous baseline index schema/entries are invalid.");
  assert(provenance&&provenance.schema===1,"Previous baseline artifact provenance schema is invalid.");
  assert(provenance.repository===run.repository,"Previous baseline repository mismatch.");
  assert(provenance.ref===run.ref&&provenance.branch===run.branch,"Previous baseline branch/ref mismatch.");
@@ -90,9 +90,11 @@ async function currentProducerJob(repo,runId,attempt,token,api){
  return matches[0];
 }
 async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workflowRef,token,api){
- const runs=await apiList(api+"/repos/"+repo+"/actions/runs?branch="+encodeURIComponent(branch)+"&status=completed","workflow_runs",token);
+ const searchBranches=branch==="main"?["main"]:[branch,"main"];
+ for(const sourceBranch of searchBranches){
+ const runs=await apiList(api+"/repos/"+repo+"/actions/runs?branch="+encodeURIComponent(sourceBranch)+"&status=completed","workflow_runs",token);
  const candidates=runs.filter(run=>
-  run.id!==Number(currentRunId)&&run.path===WORKFLOW_FILE&&run.head_branch===branch&&
+  run.id!==Number(currentRunId)&&run.path===WORKFLOW_FILE&&run.head_branch===sourceBranch&&
   run.head_repository?.full_name===repo&&run.head_sha&&run.status==="completed"
  ).sort((a,b)=>Number(b.run_number)-Number(a.run_number));
  for(const run of candidates){
@@ -126,19 +128,33 @@ async function priorArtifact(repo,branch,ref,currentRunId,currentRunNumber,workf
    const zip=path.join(temp,"previous.zip");fs.writeFileSync(zip,bytes);
    const members=execFileSync("unzip",["-Z1",zip],{encoding:"utf8",maxBuffer:1024*1024}).trim().split(/\r?\n/).filter(Boolean);
    const expected=["baseline-artifact-provenance.json","visual-baseline-index.json"].sort();
-   assert(stable(members.slice().sort())===stable(expected),"Previous baseline ZIP contains unexpected or missing files.");
+   if(index.schema===2){
+    for(const entry of index.entries){
+     for(const screenshot of entry.evidence?.screenshots||[]){
+      if(screenshot.memory_path)expected.push(screenshot.memory_path);
+     }
+    }
+    for(const item of index.comparison_manifest||[]){
+     if(item.before_path)expected.push(item.before_path);
+     if(item.after_path)expected.push(item.after_path);
+    }
+    if(members.includes("visual-comparison-manifest.json"))expected.push("visual-comparison-manifest.json");
+    if(members.includes("COMPARISON-REVIEW.md"))expected.push("COMPARISON-REVIEW.md");
+   }
+   assert(stable(members.slice().sort())===stable(expected.sort()),"Previous baseline ZIP contains unexpected or missing files.");
    const indexBytes=execFileSync("unzip",["-p",zip,"visual-baseline-index.json"],{encoding:"buffer",maxBuffer:16*1024*1024});
    const provenanceBytes=execFileSync("unzip",["-p",zip,"baseline-artifact-provenance.json"],{encoding:"buffer",maxBuffer:1024*1024});
    const index=JSON.parse(indexBytes.toString("utf8"));
    const provenance=JSON.parse(provenanceBytes.toString("utf8"));
    const runInfo={
     id:run.id,run_number:run.run_number,run_attempt:run.run_attempt,head_sha:run.head_sha,
-    repository:repo,branch,ref:"refs/heads/"+branch,path:run.path,
-    workflow_ref:repo+"/"+WORKFLOW_FILE+"@refs/heads/"+branch
+    repository:repo,branch:sourceBranch,ref:"refs/heads/"+sourceBranch,path:run.path,
+    workflow_ref:repo+"/"+WORKFLOW_FILE+"@refs/heads/"+sourceBranch
    };
    validatePreviousBundle({index,provenance,run:runInfo,artifact,indexBytes});
-   return {index,artifact,producer,run,zip_digest:actual};
+   return {index,artifact,producer,run,branch:sourceBranch,zip_digest:actual};
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
+ }
  }
  return null;
 }
@@ -166,7 +182,7 @@ async function main(){
  const producer=await currentProducerJob(repo,runId,attempt,token,api);
  const workflowBlob=execFileSync("git",["rev-parse","HEAD:"+WORKFLOW_FILE],{encoding:"utf8"}).trim();
  const inherited=prior?{
-  repository:repo,branch,run_id:prior.run.id,run_number:prior.run.run_number,
+  repository:repo,branch:prior.branch,run_id:prior.run.id,run_number:prior.run.run_number,
   source_sha256:prior.run.head_sha,artifact_id:prior.artifact.id,artifact_name:prior.artifact.name,
   artifact_digest:prior.artifact.digest,expires_at:prior.artifact.expires_at,
   producer_job_id:prior.producer.id,producer_job_name:prior.producer.name
