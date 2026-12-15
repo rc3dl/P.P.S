@@ -80,7 +80,8 @@ Los hashes siguientes son los SHA-256 de los SKILL.md originales fijados en el b
 
 | Skill | SHA-256 de SKILL.md | Estado de esta revisión |
 |---|---|---|
-| impeccable | a11f791e6224801ce30ccc89ddb29f988634bd5fa91b46b61538a40397893343 | BLOCKED / degraded: doble evaluación independiente no disponible; decisión del borde contrastada con plan 003. |
+| frontend-design | d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3 | READ-AND-APPLIED: se preservó el mundo visual existente; no se pidió una superficie nueva ni un rediseño. |
+| impeccable | a11f791e6224801ce30ccc89ddb29f988634bd5fa91b46b61538a40397893343 | BLOCKED / degraded: SKILL y referencias de crítica leídas; no hay dos subagentes aislados ni CLI local, por lo que no existe Assessment A independiente ni aprobación doble. La decisión del borde se contrastó con plan 003. |
 | design-taste-frontend | 0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206 | BLOCKED: toolkit ejecutado por CI y cuatro hallazgos revisados; lectura semántica completa del Skill pendiente. |
 | web-design-guidelines | 360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070 | READ-AND-APPLIED en el alcance inspeccionado; revisión completa con lector de pantalla/dispositivo físico pendiente. |
 | break-ui | 350dec2a6b65dfa36d247e2d7091cb8a9fd121254b0a9a6f11f54c04f3de0683 | BLOCKED: probe CI aprobado; lectura y adjudicación semántica completa pendiente. |
@@ -102,3 +103,21 @@ Los hashes siguientes son los SHA-256 de los SKILL.md originales fijados en el b
 5. Probar en dispositivos físicos cuando haya un dispositivo disponible.
 
 Conclusión: #933 está aprobado por CI y su candidato es elegible técnicamente. Flow D no está aprobado semánticamente; no autoriza publicación ni deployment.
+
+
+## Addendum — plan y validación #934
+
+El planificador original se ejecutó dentro de skills-probes sobre el SHA exacto de #934:
+
+- Task ID: c32111886559c02866b6
+- Task SHA-256: a47575ded0b5c62fdd8d545f6b6631d991129697498341cd41c3974a6fb260a9
+- Branch / starting HEAD: main / 35870012552bd48133c2b1f328e3e72488f4b021
+- Estado: ready; workflow seleccionado: D; 13/28 Skills seleccionadas; 12 pasos; semantic_review_required=true; fallback_used=false.
+- Plan JSON SHA-256: b89d82685fa5200affa89c82c40a3e2b0e06129872b3a148f39337e7606e2e1c
+- Artifact: pps-evidence-skills-probes-934-attempt-1, ID 16859970226, digest sha256:363a2a32255138bfd1acc8b850f2641a9303d01672e80698a8cccaf0c96d7cf1.
+
+El intento #934 no fue una auditoría completa: complete_audit=false y candidate_eligible=false. App Quality tuvo 74 pruebas E2E aprobadas y 2 fallidas, ambas en el test de invitado añadido para scroll; el fixture no incluía status=open y Votaciones filtró correctamente. La prueba de primera aparición de Resultados pasó en cinco viewports. La prueba preexistente de movimiento reducido pasó y verifica ambas APIs. Las 24 pruebas unitarias pasaron. Skills Probes y el planificador pasaron. Candidate Validation quedó skipped; no se generó candidato ni deployment.
+
+El test redundante de invitado se elimina en el siguiente commit. No se modifica el filtro de la aplicación. Los planes 001 y 002 quedan verificados por las pruebas existentes/aprobadas de #934.
+
+Questions skipped: no se requiere una decisión visual del propietario para retirar el test redundante; la aprobación semántica independiente y la prueba física siguen pendientes.

@@ -69,3 +69,16 @@ Para los detalles del producto y de autorización, consulta docs/ARQUITECTURA-Y-
 ## Regla de vigencia
 
 Los SHA, runs, artifacts y conteos describen exclusivamente sus ejecuciones de origen. Para el estado operativo más reciente, usar este documento junto con el HEAD real de main, el workflow y sus artifacts; nunca reciclar un resultado anterior como evidencia del HEAD nuevo.
+
+
+## Intento de validación posterior #934 — no aprobado
+
+- SHA probado: 35870012552bd48133c2b1f328e3e72488f4b021.
+- Run: #934, ID 49498527250.
+- Resultado: failure; complete_audit=false y candidate_eligible=false.
+- App Quality: 74 E2E aprobadas y 2 fallidas. Ambas fallas proceden del test nuevo de invitado para scroll, cuyo fixture no incluía status=open. Votaciones filtró correctamente; no se confirmó un defecto de producto.
+- La nueva prueba de primera aparición de Resultados pasó en cinco anchos. La prueba ya existente de movimiento reducido pasó y verifica window.scrollTo y Element.scrollIntoView.
+- Unitarias: 24/24 aprobadas. Skills Probes: success. El planificador original generó el plan Flow D (task ID c32111886559c02866b6, 13 Skills, workflow D) y conservó su SHA-256 en el artifact de Skills.
+- Candidate Validation: skipped; no se generó candidato. No hubo deployment ni publicación.
+- El siguiente cambio elimina el test redundante de invitado y conserva las pruebas existentes que sí cubren ambas APIs. No se modifica la lógica de Votaciones.
+

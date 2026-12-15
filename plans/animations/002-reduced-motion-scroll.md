@@ -1,6 +1,6 @@
 # 002 — Respect reduced motion in programmatic scrolling
 
-- **Status**: IMPLEMENTED — reduced-motion scroll E2E verification added in this commit; #934 validation pending
+- **Status**: IMPLEMENTED — reduced-motion verification passed in #934 through the existing visual-module-coverage.spec.js test at line 443; it captures both window.scrollTo and Element.scrollIntoView and asserts auto behavior.
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: MEDIUM
 - **Category**: Accessibility / scrolling
