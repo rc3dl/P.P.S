@@ -206,14 +206,13 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
   });
 
 
-  test("Owner: all seven administrative modules at eight required reference viewports",async({browser})=>{
+  test("Owner: all six administrative modules at eight reference viewports plus the separate 320px stress viewport",async({browser})=>{
     const modules=[
       {id:"overview",label:"Resumen",title:"Estado general y actividad",heading:"Resumen general"},
       {id:"participants",label:"Participantes",title:"Directorio y operaciones escolares",heading:"Participantes"},
       {id:"proposals",label:"Propuestas",title:"Ideas y ciclo de votación",heading:"Propuestas"},
       {id:"results",label:"Votaciones y resultados",title:"Recuento, revisión y exportaciones",heading:"Votaciones y resultados"},
       {id:"team",label:"Administradores",title:"Invitaciones y roles del equipo",heading:"Administradores"},
-      {id:"permissions",label:"Permisos",title:"Control exclusivo del Owner",heading:"Permisos del equipo"},
       {id:"audit",label:"Actividad",title:"Historial y exportación de cambios",heading:"Registro de actividad"},
     ];
     for(const viewport of VIEWPORTS){

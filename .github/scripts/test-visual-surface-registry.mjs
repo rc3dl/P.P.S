@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { ROLE_PERMISSIONS } from "../../src/lib/permissions.js";
 
 const registry=JSON.parse(fs.readFileSync(".github/quality/visual-surface-registry.json","utf8"));
 const app=fs.readFileSync("src/App.jsx","utf8");
@@ -10,13 +11,8 @@ const permissions=fs.readFileSync("src/lib/permissions.js","utf8");
 const manifest=JSON.parse(fs.readFileSync(".github/skills/manifest.json","utf8"));
 const roles=registry.roles.map(x=>x.id),routeIds=registry.routes.map(x=>x.id);
 function strings(source){return [...source.matchAll(/"([^"]+)"/g)].map(x=>x[1]);}
-function permissionMap(){
- const block=permissions.match(/export const ROLE_PERMISSIONS = Object\.freeze\(\{([\s\S]*?)\n\}\);/);
- assert.ok(block);
- const out={};
- for(const m of block[1].matchAll(/^\s{2}([a-z]+): Object\.freeze\(\[([\s\S]*?)\]\),?$/gm)) out[m[1]]=strings(m[2]);
- return out;
-}
+function permissionMap(){ return ROLE_PERMISSIONS; }
+
 test("exactly eight reference viewports and the 320px stress viewport are distinct",()=>{
  const expected=[[360,640],[390,844],[430,932],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
  assert.deepEqual(registry.reference_viewports.map(v=>[v.width,v.height]),expected);

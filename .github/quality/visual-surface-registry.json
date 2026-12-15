@@ -455,6 +455,13 @@
       ]
     },
     {
+      "id": "permissions",
+      "label": "Permisos del equipo",
+      "capabilities": [
+        "permissions:manage"
+      ]
+    },
+    {
       "id": "audit",
       "label": "Actividad",
       "capabilities": [
@@ -471,6 +478,7 @@
       "proposals",
       "results",
       "team",
+      "permissions",
       "audit"
     ],
     "admin": [
