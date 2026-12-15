@@ -675,6 +675,12 @@ jobs:
             --metadata network=slow-4g \
             --metadata cpu_throttling=4x \
             -- node .github/scripts/pps-layout-shift-audit.mjs
+      - name: Execute Flow D skills against the exact tested build
+        env:
+          PPS_PREVIEW_URL: http://127.0.0.1:4173/P.P.S/
+          PPS_REUSE_PREVIEW: "true"
+          SKILLS_ROOT: ${{ github.workspace }}/artifacts/verified-skills/skills
+        run: node .github/scripts/skill-flow-d.mjs
       - name: Preserve specialized Skill reports
         if: always()
         shell: bash

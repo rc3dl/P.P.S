@@ -27,7 +27,7 @@ const ppsRuntime = Object.freeze({
 });
 
 const basePath = process.env.GITHUB_ACTIONS === "true" ? "/P.P.S/" : "/";
-const baseURL = "http://127.0.0.1:4173" + basePath;
+const baseURL = process.env.PPS_PREVIEW_URL || ("http://127.0.0.1:4173" + basePath);
 
 export default defineConfig({
   metadata: { ppsRuntime },
@@ -63,7 +63,7 @@ export default defineConfig({
   webServer: {
     command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI || process.env.PPS_REUSE_PREVIEW === "true",
     timeout: 30_000,
   },
 });

@@ -2637,56 +2637,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 }
 
 
-/* P.P.S. illustration motion: restored from the original vector-art implementation. */
-.public-hub-art{transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .42s}
+/* P.P.S. vector illustrations stay still on a frequently used voting surface. */
+.public-hub-art{
+  transition:transform 180ms cubic-bezier(.23,1,.32,1),filter 180ms ease;
+}
 .public-hub-card:focus-visible{outline:3px solid #213F96;outline-offset:4px}
 .public-hub-card:active{transform:translateY(-1px) scale(.995)}
 .public-hub-card:focus-visible .public-hub-art{filter:drop-shadow(0 7px 9px rgba(29,55,145,.13))}
-.public-hub-art-prenda b{animation:hub-shirt-details 4.5s ease-in-out infinite}
-.public-hub-art-prenda em{animation:hub-shirt-spark 4.5s ease-in-out infinite}
-.public-hub-art-nombre em{animation:hub-badge-settle 5.2s ease-in-out infinite}
-.public-hub-art-libre i{animation:hub-point-orbit-one 8s ease-in-out infinite}
-.public-hub-art-libre b{animation:hub-point-orbit-two 7.2s ease-in-out infinite}
-.public-hub-art-libre em{animation:hub-point-orbit-three 9s ease-in-out infinite}
-@keyframes hub-shirt-details{
-  0%,100%{transform:translateY(0);opacity:1}
-  50%{transform:translateY(-2px);opacity:.82}
-}
-@keyframes hub-shirt-spark{
-  0%,100%{transform:scale(1);box-shadow:0 0 0 5px rgba(235,203,87,.17)}
-  50%{transform:scale(1.13);box-shadow:0 0 0 7px rgba(235,203,87,.08)}
-}
-@keyframes hub-badge-settle{
-  0%,100%{transform:rotate(0) translateY(0)}
-  50%{transform:rotate(2deg) translateY(-2px)}
-}
-@keyframes hub-point-orbit-one{
-  0%,100%{transform:translate(0,0)}
-  25%{transform:translate(7px,5px)}
-  50%{transform:translate(2px,12px)}
-  75%{transform:translate(-5px,5px)}
-}
-@keyframes hub-point-orbit-two{
-  0%,100%{transform:translate(0,0)}
-  25%{transform:translate(-6px,-5px)}
-  50%{transform:translate(-9px,-12px)}
-  75%{transform:translate(-3px,-5px)}
-}
-@keyframes hub-point-orbit-three{
-  0%,100%{transform:translate(0,0)}
-  25%{transform:translate(5px,-7px)}
-  50%{transform:translate(10px,-2px)}
-  75%{transform:translate(4px,5px)}
-}
-@media(max-width:560px){@media (hover: hover) and (pointer: fine) {
-  .public-hub-card:hover .public-hub-art{transform:translateY(-2px) rotate(-2deg) scale(.92)}}
-}
 @media(prefers-reduced-motion:reduce){
-  .public-hub-art-prenda b,.public-hub-art-prenda em,.public-hub-art-nombre em,
-  .public-hub-art-libre i,.public-hub-art-libre b,.public-hub-art-libre em{animation:none!important}
   .public-hub-art{transition:none!important}
 }
-
 
 /* Public section navigation and category-led editorial hierarchy. */
 .public-page-nav{
@@ -4562,12 +4522,7 @@ html:focus-within{scroll-behavior:auto!important}
 .pps-category-art{transition:transform .35s cubic-bezier(.2,.75,.25,1),filter .35s}@media (hover: hover) and (pointer: fine) {
 .pps-category-jump button:hover .pps-category-art,
 .public-hub-card:hover .public-hub-art{filter:drop-shadow(0 9px 9px rgba(31,51,125,.13))}}
-.pps-public-page-hero-art .pps-art-piece{transform-origin:50% 50%;animation:pps-art-float 5.2s ease-in-out infinite}
-.pps-public-page-hero-art .pps-art-letter{transform-origin:50% 50%;animation:pps-art-letter 5.8s ease-in-out infinite}
-.pps-public-page-hero-art .pps-art-orbit{transform-origin:50% 50%;animation:hub-orbit 18s linear infinite}
-.pps-public-page-hero-art .pps-art-orbit-secondary{transform-origin:50% 50%;animation:hub-orbit 23s linear infinite reverse}
-@keyframes pps-art-float{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
-@keyframes pps-art-letter{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-3px)}}
+/* Public-page hero artwork remains static; the landing hero owns the ambient motion scene. */
 @media(max-width:1000px){
   .canyon-layout{grid-template-columns:minmax(0,1fr) minmax(330px,410px);gap:28px}
   .public-hub-card{grid-template-columns:72px minmax(0,1fr) 22px;gap:12px;padding:20px 15px}
@@ -5099,5 +5054,26 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 @media (max-width: 600px) {
   .canyon-hero .admin-access-entry {
     top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+}
+
+
+/* Fast press feedback; frequent navigation never waits for decorative motion. */
+.canyon-google:active:not(:disabled),
+.canyon-email-submit:active:not(:disabled),
+.canyon-top-nav button:active:not(:disabled),
+.canyon-admin-link:active:not(:disabled),
+.public-hub-results button:active:not(:disabled){
+  transform:scale(.97);
+  transition-duration:140ms;
+}
+@media(prefers-reduced-motion:reduce){
+  .canyon-google:active:not(:disabled),
+  .canyon-email-submit:active:not(:disabled),
+  .canyon-top-nav button:active:not(:disabled),
+  .canyon-admin-link:active:not(:disabled),
+  .public-hub-results button:active:not(:disabled){
+    transform:none;
+    transition:none!important;
   }
 }
