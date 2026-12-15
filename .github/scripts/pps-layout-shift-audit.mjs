@@ -42,7 +42,7 @@ import {summarizeLayoutShiftEntries} from "./pps-layout-shift-metrics.mjs";
 
 async function waitForStableSurface(page,scenario){
   if(scenario.id==="guest-home") await page.locator(".canyon-hero").waitFor({state:"visible",timeout:30000});
-  if(scenario.id==="guest-voting"||scenario.id==="student-voting") await page.locator(".pps-voting-page-hero").waitFor({state:"visible",timeout:30000});
+  if(scenario.id.startsWith("guest-voting")||scenario.id==="student-voting") await page.locator(".pps-voting-page-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id==="guest-results") await page.locator(".pps-results-hero").waitFor({state:"visible",timeout:30000});
   if(scenario.id.startsWith("guest-admin-gateway")) await page.locator(".admin-access").waitFor({state:"visible",timeout:30000});
   if(scenario.id.startsWith("owner-overview")){

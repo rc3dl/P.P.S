@@ -2,6 +2,7 @@
 export const layoutShiftScenarios=[
   {id:"guest-home",role:"guest",hash:"#inicio",viewports:[390,1440]},
   {id:"guest-voting",role:"guest",hash:"#votaciones/prenda",viewports:[390,1440]},
+  {id:"guest-voting-welcome-seen",role:"guest",hash:"#votaciones/prenda",viewports:[390],welcomeSeen:true},
   {id:"guest-results",role:"guest",hash:"#resultados/prenda",viewports:[390,1440]},
   {id:"guest-admin-gateway",role:"guest",hash:"#admin",viewports:[390]},
   {id:"student-voting",role:"student",hash:"#votaciones/prenda",viewports:[390]},

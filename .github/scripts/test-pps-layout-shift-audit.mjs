@@ -65,6 +65,15 @@ test("uses maximum session CLS, not page-lifetime total",()=>{
 });
 
 
+test("Layout Shift audit measures guest voting after the welcome screen has already been seen", async () => {
+ const {layoutShiftScenarios}=await import("./pps-layout-shift-scenarios.mjs");
+ const returning=layoutShiftScenarios.filter(item=>item.hash==="#votaciones/prenda"&&item.welcomeSeen);
+ assert.deepEqual(returning.map(({role,viewports})=>({role,viewports})),[{role:"guest",viewports:[390]}]);
+ assert.equal(returning[0].id,"guest-voting-welcome-seen");
+ assert.equal(new Set(layoutShiftScenarios.map(item=>item.id)).size,layoutShiftScenarios.length);
+});
+
+
 test("Layout Shift audit repeats admin routes after the welcome screen has already been seen", async () => {
  const {layoutShiftScenarios}=await import("./pps-layout-shift-scenarios.mjs");
  const firstVisit=layoutShiftScenarios.filter(item=>item.hash==="#admin"&&!item.welcomeSeen);

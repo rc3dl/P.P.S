@@ -48,7 +48,7 @@ function idsFrom(url){
   const match=(url.searchParams.get("proposal_id")||"").match(/^in\.\((.*)\)$/);
   return match?new Set(match[1].split(",").map(value=>value.replace(/^"|"$/g,""))):null;
 }
-export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0,roleLookupDelayMs=0,roleLookupGate=null}={}){
+export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-8000-000000000901",fixtures={},duplicateVoteConflict=false,publicProposalFailureGate=null,publicProposalFailureDelayMs=0,publicProposalSuccessDelayMs=0,roleLookupDelayMs=0,roleLookupGate=null,rpcFailures={}}={}){
   const requests=[];
   const rpcCalls=[];
   const storageUploads=[];
@@ -144,6 +144,11 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
       const body=request.postDataJSON()||{};
       rpcCalls.push({name,body});
       const fail=(message,status=403)=>route.fulfill({status,contentType:"application/json",body:JSON.stringify({message})});
+      const forcedFailure=rpcFailures?.[name];
+      if(forcedFailure){
+        await fail(forcedFailure.message||("Synthetic RPC failure: "+name),forcedFailure.status||500);
+        return;
+      }
       let result=null;
       if(name==="find_existing_participant_emails"){
         const requested=new Set((Array.isArray(body.p_emails)?body.p_emails:[]).map(value=>String(value||"").trim().toLowerCase()));

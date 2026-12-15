@@ -233,51 +233,120 @@ test("cold voting navigation keeps category geometry mounted while proposal data
   expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
-test("garment proposals keep the same image frame in voting and published results", async ({ page }, testInfo) => {
-  const title = "Fixture · propuesta de vestuario sin imagen";
-  const description = "La misma propuesta sintética conserva su presentación entre etapas.";
-  const openId = "00000000-0000-4000-8000-000000000731";
-  const publishedId = "00000000-0000-4000-8000-000000000732";
-  const openOptionId = "00000000-0000-4000-8000-000000000741";
-  const publishedOptionId = "00000000-0000-4000-8000-000000000742";
-  const openProposal = {
-    id: openId, title, description, category: "prenda", image_url: null,
-    status: "open", starts_at: null, ends_at: null, results_published: false,
-    created_by: "00000000-0000-4000-8000-000000000901",
-    created_at: "2026-01-04T12:00:00Z", updated_at: "2026-01-04T12:00:00Z",
-  };
-  const publishedProposal = { ...openProposal, id: publishedId, status: "closed", results_published: true };
-  const options = [
-    { id: openOptionId, proposal_id: openId, label: "Opción abierta", description: "", sort_order: 0 },
-    { id: publishedOptionId, proposal_id: publishedId, label: "Opción publicada", description: "", sort_order: 0 },
+test("garment proposals preserve photo and empty-frame geometry between voting and published results", async ({ page }, testInfo) => {
+  const owner = "00000000-0000-4000-8000-000000000901";
+  const imageUrl = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#F4E11B"/><path d="M28 20h104v60H28z" fill="#1A2A8A"/></svg>'
+  );
+  const proposals = [
+    {
+      id: "00000000-0000-4000-8000-000000000731",
+      title: "Propuesta ilustrada de vestuario",
+      description: "La fotografía debe mantenerse entre etapas.",
+      category: "prenda", image_url: imageUrl, status: "open",
+      starts_at: null, ends_at: null, results_published: false,
+      created_by: owner, created_at: "2026-12-14T12:00:00Z", updated_at: "2026-12-14T12:00:00Z",
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000732",
+      title: "Propuesta de vestuario sin imagen",
+      description: "El estado vacío debe conservar su marco.",
+      category: "prenda", image_url: null, status: "open",
+      starts_at: null, ends_at: null, results_published: false,
+      created_by: owner, created_at: "2026-12-14T12:01:00Z", updated_at: "2026-12-14T12:01:00Z",
+    },
   ];
+  const options = proposals.map((proposal, index) => ({
+    id: "00000000-0000-4000-8000-00000000074" + (index + 1),
+    proposal_id: proposal.id,
+    label: "Opción " + (index + 1),
+    description: "",
+    sort_order: 0,
+  }));
   const mock = await mockSupabase(page, {
     fixtures: {
-      proposals: [openProposal, publishedProposal],
+      proposals,
       options,
-      tallies: [{ proposal_id: publishedId, option_id: publishedOptionId, vote_count: 9 }],
+      tallies: options.map((option, index) => ({
+        proposal_id: option.proposal_id,
+        option_id: option.id,
+        vote_count: index === 0 ? 9 : 4,
+      })),
     },
   });
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("#votaciones/prenda", { waitUntil: "domcontentloaded" });
-  const votingCard = page.locator(".public-proposal-card").filter({ hasText: title });
-  await expect(votingCard).toBeVisible();
-  const votingFrame = votingCard.locator(".public-proposal-image");
-  await expect(votingFrame.locator(".public-proposal-image-empty")).toBeVisible();
-  const votingHeight = await votingFrame.evaluate(element => element.getBoundingClientRect().height);
-  await page.screenshot({ path: testInfo.outputPath("garment-voting-no-image-mobile-390.png"), fullPage: true });
+  const viewports = [
+    { name: "mobile-320", width: 320, height: 640 },
+    { name: "mobile-390", width: 390, height: 844 },
+    { name: "tablet-768", width: 768, height: 1024 },
+    { name: "desktop-1440", width: 1440, height: 900 },
+  ];
+  const readFrame = async (title, hasImage) => {
+    const card = page.locator(".public-proposal-card").filter({ hasText: title });
+    await expect(card).toBeVisible();
+    const frame = card.locator(".public-proposal-image");
+    if (hasImage) {
+      const image = frame.locator("img");
+      await expect(image).toHaveAttribute("src", imageUrl);
+      await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+    } else {
+      await expect(frame.locator(".public-proposal-image-empty")).toBeVisible();
+    }
+    return frame.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const image = element.querySelector("img");
+      return {
+        width: rect.width,
+        height: rect.height,
+        borderRadius: style.borderRadius,
+        backgroundColor: style.backgroundColor,
+        objectFit: image ? getComputedStyle(image).objectFit : null,
+        objectPosition: image ? getComputedStyle(image).objectPosition : null,
+        placeholderLabel: element.querySelector(".public-proposal-image-empty")?.getAttribute("aria-label") || null,
+      };
+    });
+  };
 
-  await page.goto("#resultados/prenda", { waitUntil: "domcontentloaded" });
-  const resultsCard = page.locator(".public-proposal-card").filter({ hasText: title });
-  await expect(resultsCard).toBeVisible();
-  const resultsFrame = resultsCard.locator(".public-proposal-image");
-  await expect(resultsFrame.locator(".public-proposal-image-empty")).toBeVisible();
-  const resultsHeight = await resultsFrame.evaluate(element => element.getBoundingClientRect().height);
-  await page.screenshot({ path: testInfo.outputPath("garment-results-no-image-mobile-390.png"), fullPage: true });
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    mock.data.proposals = proposals;
+    await page.goto("#votaciones/prenda", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".public-proposal-card")).toHaveCount(2);
+    await page.evaluate(() => document.fonts.ready);
+    const votingImage = await readFrame(proposals[0].title, true);
+    const votingEmpty = await readFrame(proposals[1].title, false);
 
-  expect(resultsHeight, "published card must preserve the voting image-frame height").toBe(votingHeight);
-  expect(await votingFrame.locator(".public-proposal-image-empty").getAttribute("aria-label"))
-    .toBe(await resultsFrame.locator(".public-proposal-image-empty").getAttribute("aria-label"));
+    if (viewport.width === 390 || viewport.width === 1440) {
+      await page.screenshot({
+        path: testInfo.outputPath("voting-prenda-continuity-" + viewport.width + ".png"),
+        fullPage: true,
+      });
+    }
+
+    mock.data.proposals = proposals.map(proposal => ({
+      ...proposal,
+      status: "closed",
+      results_published: true,
+    }));
+    await page.goto("#resultados/prenda", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".public-proposal-card")).toHaveCount(2);
+    await page.evaluate(() => document.fonts.ready);
+    const resultsImage = await readFrame(proposals[0].title, true);
+    const resultsEmpty = await readFrame(proposals[1].title, false);
+
+    expect(resultsImage).toEqual(votingImage);
+    expect(resultsEmpty).toEqual(votingEmpty);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(viewport.width + 1);
+
+    if (viewport.width === 390 || viewport.width === 1440) {
+      await page.screenshot({
+        path: testInfo.outputPath("results-prenda-continuity-" + viewport.width + ".png"),
+        fullPage: true,
+      });
+    }
+  }
+
   expect(mock.requests.every(request => request.intercepted)).toBe(true);
 });

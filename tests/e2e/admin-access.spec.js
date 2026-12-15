@@ -469,6 +469,8 @@ test("Owner can manage delegated Admin and Co-owner permissions independently",a
  await nav.getByRole("button",{name:"Permisos del equipo"}).click();
  await expect(page.getByRole("heading",{name:"Centro de permisos"})).toBeVisible();
  await expect(page.getByText("Protección permanente de Owner")).toBeVisible();
+ await expect.poll(()=>mock.rpcCalls.some(call=>call.name==="owner_list_staff_roles")).toBe(true);
+ await expect(page.locator(".pps-notice.is-error")).toHaveCount(0);
  const coowner=page.locator(".pps-permission-member").filter({hasText:"coowner-permissions@example.test"});
  await expect(coowner).toBeVisible();
  await coowner.click();
@@ -485,6 +487,25 @@ test("Owner can manage delegated Admin and Co-owner permissions independently",a
  await expect(page.getByRole("heading",{name:"admin-permissions@example.test"})).toBeVisible();
  await expect(page.getByRole("checkbox",{name:"Ver el panel general activo"})).toBeChecked();
  expect(mock.data.staffPermissionOverrides[adminId]).toBeUndefined();
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+
+test("Owner receives a visible notice when the staff-role roster RPC fails",async({page})=>{
+ const adminId="00000000-0000-4000-8000-000000000906";
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{roles:[
+   {user_id:ownerId,role:"owner",email:"owner@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+   {user_id:adminId,role:"admin",email:"roster-admin@example.test",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z"}
+  ]},
+  rpcFailures:{owner_list_staff_roles:{status:500,message:"Synthetic staff roster failure."}}
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+ await expect(page.locator(".pps-notice.is-error")).toContainText("Synthetic staff roster failure.",{timeout:15000});
+ expect(mock.rpcCalls.some(call=>call.name==="owner_list_staff_roles")).toBe(true);
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
