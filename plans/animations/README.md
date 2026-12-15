@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [001 — Results first paint](001-results-first-paint.md) | Keep published result cards visible before scrolling | Implemented and verified | #934 passed |
 | [002 — Reduced-motion scrolling](002-reduced-motion-scroll.md) | Use auto for both programmatic scroll APIs when reduced motion is active | Implemented and verified by the existing visual-module-coverage test; redundant guest-flow test removed | #934 passed |
-| [003 — Decorative motion budget](003-decorative-motion-budget.md) | Remove continuous decorative loops from operational UI | Implemented; CI passed in #933; orphaned template-keyframe cleanup included in #937 | #937 pending |
+| [003 — Decorative motion budget](003-decorative-motion-budget.md) | Remove continuous decorative loops from operational UI | Implemented; follow-up keyframe cleanup and regression checks passed in #937; independent Flow D semantic review remains pending | #937 success; semantic review pending |
 
 ## Dependency and execution order
 

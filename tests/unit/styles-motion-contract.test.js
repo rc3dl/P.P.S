@@ -32,3 +32,12 @@ test("application stylesheets do not ship orphaned landing-template keyframes", 
     assert.doesNotMatch(css, reference, `Orphaned animation reference ${name} should not remain.`);
   }
 });
+
+
+test("application stylesheets do not retain empty motion override rules", () => {
+  const selectors = [".art-orbit", ".orbit-two", ".access-card-mark"];
+  for (const selector of selectors) {
+    const escaped = selector.replace(".", "\\\\.");
+    assert.doesNotMatch(css, new RegExp(`${escaped}\\\\s*\\\\{\\\\s*\\\\}`), `Empty override ${selector} should not remain.`);
+  }
+});

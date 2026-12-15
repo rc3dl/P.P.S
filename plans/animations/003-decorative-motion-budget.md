@@ -1,6 +1,6 @@
 # 003 — Remove continuous decorative loops from operational UI
 
-- **Status**: IMPLEMENTED IN CODE — CI passed in #933; the static 5px gold border is an intentional replacement specified by this plan. Follow-up orphaned-keyframe cleanup is included in #937. Independent Flow D semantic review remains required.
+- **Status**: IMPLEMENTED IN CODE — CI passed in #933 and the follow-up regression checks passed in #937. The static 5px gold border is intentional and specified by this plan. Flow D semantic review remains pending.
 - **Commit at plan authoring**: 1e0d7b6
 - **Severity**: MEDIUM
 - **Category**: Motion budget / performance
@@ -28,7 +28,7 @@ Review the diff with review-animations; inspect home, admin access and category 
 
 ## Follow-up — orphaned landing-template keyframes
 
-A source audit compared the stylesheet's animation names with the current JSX surface. The legacy selectors .hero-copy, .hero-art, .art-orbit, .placeholder-ring, .results-preview, .participate-band and .access-card-mark are not present in the current markup. The old rise/fadeIn declarations on login elements were superseded by cardArrive/backdropIn.
+An audit compared animation declarations with the current JSX surface. `.hero-copy`, `.hero-art` and `.art-orbit` are still used by public-page components, so their base layout and artwork declarations were preserved. `.placeholder-ring`, `.results-preview`, `.participate-band` and `.access-card-mark` are not rendered by the current route components. The obsolete `rise`/`fadeIn` declarations on login elements were superseded by `cardArrive`/`backdropIn`.
 
-The #937 cleanup removes only unused keyframes and dead references: rise, fadeIn, orbitDrift, ringTurn, cardShimmer, softFloat and backgroundPan. Current P.P.S motion (revealRise, cardArrive, backdropIn, menuReveal and pps-* transitions) remains unchanged. The styles-motion-contract unit test asserts that these orphaned names do not return. No new animation is introduced and no visible behavior is intentionally changed.
+The #937 cleanup removes only unused keyframes and dead references: rise, fadeIn, orbitDrift, ringTurn, cardShimmer, softFloat and backgroundPan. Three empty no-op overrides (`.art-orbit{}`, `.orbit-two{}` and `.access-card-mark{}`) were also left behind by the earlier pass; this follow-up removes them and adds a regression assertion. Current P.P.S motion (revealRise, cardArrive, backdropIn, menuReveal and pps-* transitions) and active artwork geometry remain unchanged. No new animation is introduced and no visible behavior is intentionally changed.
 

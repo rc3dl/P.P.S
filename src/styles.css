@@ -25,8 +25,6 @@ html{scroll-padding-top:86px}
 .hero-copy h1{max-width:680px;text-wrap:balance}
 .hero-art{isolation:isolate}
 .hero-art:after{content:"";position:absolute;inset:13% 17%;border-radius:50%;background:radial-gradient(circle,rgba(215,194,139,.09),transparent 68%);z-index:-1;filter:blur(8px)}
-.art-orbit{}
-.orbit-two{}
 .art-stamp{transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s}@media (hover: hover) and (pointer: fine) {
 .hero-art:hover .art-stamp{transform:translateY(-5px) scale(1.025);box-shadow:0 26px 90px rgba(6,27,20,.48)}}
 
@@ -408,7 +406,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .admin-modules article:nth-child(2){animation-delay:.2s}
 .admin-modules article:nth-child(3){animation-delay:.28s}
 .admin-modules article:nth-child(4){animation-delay:.36s}
-.access-card-mark{}
 .access-steps>div{animation:revealRise .6s cubic-bezier(.2,.7,.2,1) both}
 .access-steps>div:nth-child(1){animation-delay:.42s}
 .access-steps>div:nth-child(2){animation-delay:.52s}
