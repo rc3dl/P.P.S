@@ -45,10 +45,10 @@ El catálogo .github/ci/resource-catalog.json incluye alias lógicos heredados, 
 ## Evidencia de Actions consultada para el HEAD
 
 Para el SHA de origen se observaron:
-- P.P.S Skills and Quality Audit #870, run ID 49448701259, en main, conclusión success.
+- P.P.S Skills and Quality Audit #870, run ID 49448701259, en main, conclusión success. El finalizer registró `CANDIDATE_ELIGIBLE=false`; no se declaró candidato publicable.
 - P.P.S workflow syntax diagnostics #378, run ID 49448701267, en main, conclusión success.
 
-La conclusión success de un run no equivale automáticamente a candidato publicable, aprobación humana ni despliegue. Para cualquier afirmación de aceptación hay que abrir el paquete de revisión y verificar los jobs requeridos, la elegibilidad del candidato y la identidad del artifact.
+Este ejemplo demuestra que workflow success y candidato elegible son estados diferentes. Para cualquier afirmación de aceptación hay que abrir el paquete de revisión y verificar los siete dominios requeridos, el productor de build, los attempts, artifacts, digest y el campo de elegibilidad.
 
 ## Advertencias de vigencia
 

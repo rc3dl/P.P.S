@@ -1,6 +1,6 @@
 # Guía operativa — cómo se usa y cómo funciona el sistema fuente
 
-Esta guía solo se carga después de activar la capacidad de exportación según OWNER-ACTIVATION.md. Describe el comportamiento real del snapshot P.P.S.; los comandos son ejemplos de la fuente, no una receta que se copie sin adaptar al destino.
+**Estado: INACTIVO.** Esta guía solo se carga después de activar la capacidad de exportación según OWNER-ACTIVATION.md. Describe el comportamiento real del snapshot P.P.S.; los comandos son ejemplos de la fuente, no una receta que se copie sin adaptar al destino.
 
 ## 1. Orden de operación del agente
 
@@ -36,7 +36,20 @@ La IA no se ejecuta dentro de GitHub Actions. CI y modelo colaboran mediante art
 
 No uses README, un reporte histórico o un alias como única fuente para decidir qué se ejecuta.
 
-## 3. Instalar y verificar Skills en la fuente
+## 3. Los cuatro flujos de composición
+
+El router declara cuatro recetas ordenadas. No son workflows de GitHub Actions ni se ejecutan automáticamente como un único comando; el planificador elige una o varias según los triggers y el agente valida semánticamente cada selección.
+
+| ID | Nombre | Propósito | Pasos |
+|---|---|---|---:|
+| A | Build Something New | Crear una superficie nueva y comparar/probar su dirección | 5 |
+| B | Fix an Existing App | Auditar movimiento existente, proponer/corregir y medir | 5 |
+| C | Build for Mobile | Elegir capacidades, implementar gestos y validar mobile/performance | 4 |
+| D | Polish Your Product | Auditoría y refinamiento visual/de interacción de todo el producto | 12 |
+
+Las secuencias exactas, dependencias, conflictos, precondiciones, inputs/outputs, pruebas y gates humanos están en `.github/skills/task-routing.json`. Lee ese archivo al preparar cada plan; no dupliques su contenido como una segunda fuente de verdad. El Flow D runner actual es específico de P.P.S.; no es una implementación genérica de las doce etapas.
+
+## 4. Instalar y verificar Skills en la fuente
 
 Requisitos del instalador: Node.js, Git, tar y acceso a los repositorios upstream fijados. El instalador acepta tres argumentos posicionales:
 
@@ -71,7 +84,7 @@ El instalador:
 
 El verificador exige SKILL.md, comprueba el name del frontmatter, required_paths, repositorio/commit/ruta y compara el inventario SHA-256. Su reporte es artifacts/skills-audit/skills-verification.json. Que la instalación pase no significa que el agente haya leído o aplicado las Skills.
 
-## 4. Crear un plan de tarea
+## 5. Crear un plan de tarea
 
 ```bash
 node .github/scripts/plan-task-skills.mjs \
@@ -91,7 +104,7 @@ El resultado crea JSON y Markdown, liga la tarea a repository/branch/starting HE
 
 El router es determinista y conservador, no un sustituto del juicio del modelo. Debe hacerse revisión semántica: añadir una Skill relevante que el matching no encontró o justificar por qué una selección no aplica. Si no hay coincidencia, fallback es needs-review; una tarea sensible de seguridad sin ruta específica puede quedar bloqueada. El planificador no ejecuta Skills ni aprueba cambios.
 
-## 5. Crear el contexto verificable para el revisor IA
+## 6. Crear el contexto verificable para el revisor IA
 
 ```bash
 python .github/scripts/prepare-gpt6-skills-context.py \
@@ -101,7 +114,7 @@ python .github/scripts/prepare-gpt6-skills-context.py \
 
 El bundle requiere manifest.json, skills-install.json, skills-verification.json y artifact-provenance.json. El preparador compara IDs y conteos dinámicamente, comprueba estado instalado-and-integrity-verified y valida identidad de repositorio, SHA, run, attempt, productor y rol. Produce context.json y GPT6-SKILLS-CONTEXT.md. Solo status=verified permite utilizarlo como contexto verificado; missing/invalid son bloqueos, no éxitos parciales.
 
-## 6. Aplicar Skills de forma honesta
+## 7. Aplicar Skills de forma honesta
 
 Por cada Skill elegida:
 1. Lee íntegramente SKILL.md y todos los required_paths.
@@ -113,7 +126,7 @@ Por cada Skill elegida:
 
 Los estados read-and-applied, read-not-applicable, blocked y not-selected deben usarse con su significado exacto. No marques como aplicada una Skill porque se haya descargado o porque su probe esté verde.
 
-## 7. Qué hacen los probes y Flow D
+## 8. Qué hacen los probes y Flow D
 
 - skill-static-probes.mjs ejecuta únicamente probes declarados en static_probe_contracts; exige que la herramienta pertenezca a required_paths y limita comandos a python3/sh, concurrencia y salida según política.
 - skill-probes.mjs ejecuta probes de compatibilidad y evaluación visual/técnica de las Skills disponibles contra el build local.
@@ -122,7 +135,7 @@ Los estados read-and-applied, read-not-applicable, blocked y not-selected deben 
 
 **Límite importante:** el ejecutor skill-flow-d.mjs es específico de P.P.S. Usa mockSupabase, URL /P.P.S/, archivos src/ y tests/e2e de este producto. No es el motor genérico de flujos. En un destino se reutiliza la receta/contrato como referencia, pero se escribe un executor nuevo con los tests y fixtures propios del destino.
 
-## 8. Cómo funciona la auditoría modular
+## 9. Cómo funciona la auditoría modular
 
 En skills-audit.yml:
 - audit-scope selecciona suites por evento/archivos cambiados y genera selection.json y resource-plan.json.
@@ -135,7 +148,7 @@ El workflow principal tiene 11 jobs físicos. «security-contracts» persiste co
 
 El catálogo de recursos es una capa independiente: representa recursos físicos, versiones, cierre de dependencias, productores/consumidores y procedencia. Un plan puede validar el contrato, pero no marca por sí mismo unidades ni recursos como PASSED.
 
-## 9. Evidencia, attempts y revisión final
+## 10. Evidencia, attempts y revisión final
 
 collect-modular-evidence.py:
 - consulta todas las ejecuciones (attempts) de un mismo workflow run;
@@ -147,13 +160,13 @@ collect-modular-evidence.py:
 
 generate-modular-review-packet.mjs genera GPT6-REVIEW-PACKET.md e índices/manifiestos con los resultados. Un job omitido no equivale a PASSED. Evidencia de otro SHA/run no se puede mezclar. Un hash SHA-256 no es una firma ni una aprobación humana. Solo el dictamen final que verifique candidate_eligible y los gates humanos pertinentes puede hablar de candidato apto; deploy sigue siendo un proceso manual separado.
 
-## 10. Memoria visual
+## 11. Memoria visual
 
 La cobertura se registra desde la matriz route × role × module × state × fixture × viewport. collect-visual-coverage-evidence.mjs liga los escenarios con los resultados reales y capturas. PASSED_CLEAN requiere un solo intento exitoso, sin retries y capturas exactas completas. Un test skipped es BLOCKED; un test que pasa tras retry es REVIEW_REQUIRED.
 
 visual-baseline-memory.mjs calcula fingerprints; build-visual-baseline-index.mjs valida evidencia de app-quality, app-build y skills-probes; persist-visual-baseline-index.mjs conserva solo entradas validadas con procedencia. Los estados incluyen NOT_RUN, RUNNING, PASSED_CLEAN, FAILED, REVIEW_REQUIRED, REUSED_VALID, INVALIDATED, EXPIRED y BLOCKED. No se traslada un baseline del origen al destino.
 
-## 11. Knowledge Graph Engine
+## 12. Knowledge Graph Engine
 
 KGE soporta dos adaptadores principales: P.P.S. y genérico. En la CLI actual, el adaptador por defecto es P.P.S.; para un repositorio genérico se declara explícitamente `--adapter generic`.
 
@@ -181,7 +194,7 @@ Consultas disponibles:
 
 El ExecutionEngine acepta máximo 100 pasos declarativos, valida inputs/IDs/dependencias y ata el plan al digest del grafo. Solo expone handlers registrados de lectura. Nunca ejecuta shell, código descubierto, package scripts ni acciones de escritura. Graph Explorer es opcional, loopback-only y no debe exponerse en red pública.
 
-## 12. Qué no debe ejecutarse en una réplica base
+## 13. Qué no debe ejecutarse en una réplica base
 
 No copies ni ejecutes automáticamente:
 - deploy.yml, approval_gate.py o deployment_preflight.py, porque corresponden al sitio Pages y su gate;
