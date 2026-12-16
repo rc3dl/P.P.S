@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 const VotingPage = lazy(() => import("./pages/VotingPage.jsx"));
 const ResultsPage = lazy(() => import("./pages/ResultsPage.jsx"));
@@ -241,8 +241,12 @@ function App() {
   const [participant, setParticipant] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
+  const routeShellRef = useRef(null);
+  const routeAnimationRef = useRef(null);
+  const lastAnimatedPage = useRef(page);
   const accountRefreshGeneration = useRef(0);
   const inviteClaimPromises = useRef(new Map());
+
   const [showWelcome, setShowWelcome] = useState(() => {
     try { return window.sessionStorage.getItem("pps-welcome-seen-v1") !== "1"; }
     catch { return true; }
@@ -405,26 +409,76 @@ function App() {
 
   useEffect(() => {
     const syncPage = () => {
+      const rawPage = window.location.hash.replace(/^#/, "").split("/")[0];
+      // In-page anchors are not application routes.
+      if (rawPage && !validPages.has(rawPage)) return;
       const nextRoute = routeFromHash();
       setPage(nextRoute.page);
       setSelectedCategory(nextRoute.selectedCategory);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
   }, []);
 
+  useLayoutEffect(() => {
+    if (lastAnimatedPage.current === page) return;
+    lastAnimatedPage.current = page;
+
+    const shell = routeShellRef.current;
+    if (!shell || typeof shell.animate !== "function") return;
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    const hasPresentation = routeAnimationRef.current !== null;
+    const presentation = window.getComputedStyle(shell);
+    const fromOpacity = hasPresentation ? presentation.opacity : "0.94";
+    const fromTransform = hasPresentation
+      ? presentation.transform
+      : "translate3d(0, 5px, 0) scale(.998)";
+
+    // Read the live presentation value before cancelling. A second navigation
+    // retargets from what is actually on screen instead of restarting from zero.
+    routeAnimationRef.current?.cancel();
+
+    const easing = window.getComputedStyle(document.documentElement)
+      .getPropertyValue("--pps-ease-out").trim() || "cubic-bezier(.23, 1, .32, 1)";
+    const keyframes = reduceMotion
+      ? [{ opacity: fromOpacity }, { opacity: 1 }]
+      : [
+          { opacity: fromOpacity, transform: fromTransform },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ];
+
+    const animation = shell.animate(keyframes, {
+      duration: reduceMotion ? 140 : 220,
+      easing: reduceMotion ? "ease-out" : easing,
+      fill: "both",
+    });
+    routeAnimationRef.current = animation;
+    animation.addEventListener("finish", () => {
+      if (routeAnimationRef.current !== animation) return;
+      animation.cancel();
+      routeAnimationRef.current = null;
+    }, { once: true });
+  }, [page]);
+
+  useEffect(() => () => {
+    routeAnimationRef.current?.cancel();
+    routeAnimationRef.current = null;
+  }, []);
+
   const navigate = (target, category = "") => {
     if (!validPages.has(target)) return;
-    const nextCategory = ["votaciones", "resultados"].includes(target) && ["prenda", "nombre", "libre"].includes(category) ? category : "";
+    const nextCategory = ["votaciones", "resultados"].includes(target) &&
+      ["prenda", "nombre", "libre"].includes(category) ? category : "";
     const nextHash = nextCategory ? `${target}/${nextCategory}` : target;
-    if (window.location.hash.slice(1) === nextHash) {
-      setPage(target);
-      setSelectedCategory(nextCategory);
-    } else {
-      window.location.hash = nextHash;
-    }
-    window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+
+    // Commit the route immediately; animation never delays the functional change.
+    setPage(target);
+    setSelectedCategory(nextCategory);
+    if (window.location.hash.slice(1) !== nextHash) window.location.hash = nextHash;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
 
   const openStudentLogin = () => {
@@ -517,7 +571,8 @@ function App() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
-      <main id="main-content" key={page} className="page-transition" tabIndex={-1}>
+      <div ref={routeShellRef} className="pps-route-shell">
+        <main id="main-content" tabIndex={-1}>
         {page === "inicio" && (
           <Home
             onNavigate={navigate}
@@ -560,8 +615,9 @@ function App() {
             authReady={authReady}
           />
         )}
-      </main>
-      {page === "inicio" && <HomeFooter onNavigate={navigate} />}
+        </main>
+        {page === "inicio" && <HomeFooter onNavigate={navigate} />}
+      </div>
       <div className={`pps-welcome-loader ${showWelcome ? "is-visible" : "is-hidden"}`} aria-hidden={!showWelcome} role="group" aria-label="Bienvenida a la Promoción 2027">
         <div className="pps-welcome-orbit pps-welcome-orbit-one" />
         <div className="pps-welcome-orbit pps-welcome-orbit-two" />

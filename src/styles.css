@@ -110,7 +110,6 @@ html{scroll-padding-top:86px}
 @media(prefers-reduced-motion:reduce){
   .art-orbit,.placeholder-ring:after{animation:none!important}@media (hover: hover) and (pointer: fine) {
   .hero-art:hover .art-stamp,.feature-card:hover,.admin-modules article:hover{transform:none}}
-  .page-transition{animation:none}
 }
 
 
@@ -3647,14 +3646,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
     radial-gradient(ellipse at 82% 78%,rgba(30,108,219,.28),transparent 38%),
     linear-gradient(125deg,#101F70 0%,#203FA7 54%,#10215F 100%);
 }
-.page-transition{
-  animation:pps-page-enter 220ms var(--pps-ease-out) both!important;
-  filter:none!important;
-}
-@keyframes pps-page-enter{
-  from{opacity:.94;transform:translateY(6px)}
-  to{opacity:1;transform:translateY(0)}
-}
 .canyon-pitch .rv{
   filter:none!important;
   animation:pps-canyon-enter 260ms var(--pps-ease-out) both!important;
@@ -3687,7 +3678,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
   .canyon-top-nav button,.canyon-admin-link{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){
-  .page-transition,.canyon-pitch .rv,.canyon-auth-card{
+  .canyon-pitch .rv,.canyon-auth-card{
     animation:none!important;opacity:1!important;transform:none!important;filter:none!important;
   }
 }
@@ -4099,7 +4090,7 @@ html:focus-within{scroll-behavior:auto!important}
   --pps-copy:#455273;
 }
 .app-shell{background:var(--pps-paper-warm)}
-.page-transition{min-height:100vh}
+.pps-route-shell{min-height:100vh}
 .canyon-hero{
   min-height:min(940px,100svh);
   padding:clamp(18px,2.8vw,38px) clamp(20px,5.3vw,86px) 34px;
@@ -5043,18 +5034,18 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 
 
 /* Shared P.P.S. motion grammar — visual transitions never delay functional state. */
-.page-transition{animation-duration:var(--pps-motion-content)!important;animation-timing-function:var(--pps-ease-out)!important}
+/* Route transitions use the Web Animations API and retarget from their live presentation values. */
 /* Keep the hero mounted; animate only the category-dependent content. */
-.public-category-section{animation:pps-category-fade var(--pps-motion-content) var(--pps-ease-out) both}
+.public-category-section{animation:pps-category-fade var(--pps-motion-state) var(--pps-ease-out) both}
 .pps-public-page-hero.pps-category-context-prenda .pps-public-page-hero-copy,
 .pps-public-page-hero.pps-category-context-nombre .pps-public-page-hero-copy,
 .pps-public-page-hero.pps-category-context-libre .pps-public-page-hero-copy,
 .pps-voting-page-hero.pps-category-context-prenda .pps-public-page-hero-art,
 .pps-voting-page-hero.pps-category-context-nombre .pps-public-page-hero-art,
 .pps-voting-page-hero.pps-category-context-libre .pps-public-page-hero-art{
-  animation:pps-category-arrive var(--pps-motion-content) var(--pps-ease-out) both;
+  animation:pps-category-arrive var(--pps-motion-state) var(--pps-ease-out) both;
 }
-@keyframes pps-category-arrive{from{opacity:.94;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pps-category-arrive{from{opacity:.97;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pps-category-fade{from{opacity:.96}to{opacity:1}}
 .public-hub-card{transition:transform var(--pps-motion-hover) var(--pps-ease-out),border-color var(--pps-motion-hover) ease,box-shadow var(--pps-motion-hover) var(--pps-ease-out)}
 @media (hover: hover) and (pointer: fine){.public-hub-card:hover{transform:translateY(-2px)}}
