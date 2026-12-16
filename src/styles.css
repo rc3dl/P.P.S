@@ -5043,11 +5043,7 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 
 /* Animation budget plan 003: one authored hero scene; operational access and
    category artwork remain static at rest, with stateful feedback on interaction. */
-.canyon-auth-card{
-  border-top:1px solid rgba(231,190,67,.55);
-  background-image:linear-gradient(var(--pps-gold),var(--pps-gold));
-  background-repeat:no-repeat;background-size:100% 4px;background-position:top
-}
+.canyon-auth-card{border-top:1px solid rgba(231,190,67,.55)}
 
 /* Touch keyboards: prevent iOS Safari from zooming when a form control receives focus. */
 @media (pointer: coarse) {

@@ -521,6 +521,63 @@ test("Owner can see the complete Admin and Co-owner roster",async({page})=>{
 });
 
 
+test("Owner roster RPC matches SQL ordering, projection and claimed fields",async({page})=>{
+ const adminZ="00000000-0000-4000-8000-000000000920";
+ const adminA="00000000-0000-4000-8000-000000000921";
+ const coowner="00000000-0000-4000-8000-000000000922";
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{roles:[
+   {user_id:ownerId,role:"owner",email:"owner@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+   {user_id:adminZ,role:"admin",email:"z-admin@example.test",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z",claimed_by:"wrong-user",claimed_at:"2026-02-01T00:00:00Z"},
+   {user_id:adminA,role:"admin",email:"a-admin@example.test",assigned_by:ownerId,created_at:"2026-01-03T00:00:00Z",claimed_by:"wrong-user",claimed_at:"2026-02-02T00:00:00Z"},
+   {user_id:coowner,role:"coowner",email:"team-coowner@example.test",assigned_by:ownerId,created_at:"2026-01-04T00:00:00Z"},
+   {user_id:"00000000-0000-4000-8000-000000000923",role:"student",email:"student@example.test",created_at:"2026-01-05T00:00:00Z"}
+  ]}
+ });
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".pps-admin-shell")).toBeVisible({timeout:15000});
+ const callsBefore=mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles").length;
+ const response=await page.evaluate(async()=>{
+  const result=await fetch("/rest/v1/rpc/owner_list_staff_roles",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  return {status:result.status,body:await result.json()};
+ });
+ expect(response.status).toBe(200);
+ expect(response.body).toEqual([
+  {user_id:adminA,claimed_by:adminA,email:"a-admin@example.test",role:"admin",assigned_by:ownerId,created_at:"2026-01-03T00:00:00Z",claimed_at:"2026-01-03T00:00:00Z"},
+  {user_id:adminZ,claimed_by:adminZ,email:"z-admin@example.test",role:"admin",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z",claimed_at:"2026-01-02T00:00:00Z"},
+  {user_id:coowner,claimed_by:coowner,email:"team-coowner@example.test",role:"coowner",assigned_by:ownerId,created_at:"2026-01-04T00:00:00Z",claimed_at:"2026-01-04T00:00:00Z"}
+ ]);
+ expect(mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles")).toHaveLength(callsBefore+1);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+
+test("Co-owner without delegated roles:manage is denied the staff roster RPC",async({page})=>{
+ const coownerId="00000000-0000-4000-8000-000000000924";
+ const mock=await mockSupabase(page,{
+  role:"coowner",userId:coownerId,
+  fixtures:{roles:[
+   {user_id:coownerId,role:"coowner",email:"coowner@example.test",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"},
+   {user_id:"00000000-0000-4000-8000-000000000925",role:"admin",email:"admin@example.test",assigned_by:ownerId,created_at:"2026-01-02T00:00:00Z"}
+  ]}
+ });
+ await seedSupabaseSession(page,{userId:coownerId,email:"coowner@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.locator(".pps-admin-shell")).toBeVisible({timeout:15000});
+ const callsBefore=mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles").length;
+ const response=await page.evaluate(async()=>{
+  const result=await fetch("/rest/v1/rpc/owner_list_staff_roles",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  return {status:result.status,body:await result.json()};
+ });
+ expect(response.status).toBe(403);
+ expect(response.body.message).toBe("Insufficient permissions to list administrative roles.");
+ expect(mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles")).toHaveLength(callsBefore+1);
+ expect(mock.requests.every(request=>request.intercepted).toBe(true));
+});
+
+
 test("Owner receives a visible notice when the staff-role roster RPC fails",async({page})=>{
  const adminId="00000000-0000-4000-8000-000000000906";
  const mock=await mockSupabase(page,{

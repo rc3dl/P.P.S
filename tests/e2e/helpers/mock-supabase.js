@@ -197,14 +197,16 @@ export async function mockSupabase(page,{role=null,userId="00000000-0000-4000-80
         }
         result=(data.roles||[])
           .filter(member=>["admin","coowner"].includes(member.role))
+          .sort((left,right)=>left.role.localeCompare(right.role)||
+            (left.email==null?1:right.email==null?-1:String(left.email).localeCompare(String(right.email))))
           .map(member=>({
             user_id:member.user_id,
-            claimed_by:member.claimed_by||member.user_id,
-            email:member.email||member.role+"-"+String(member.user_id).slice(-4)+"@example.test",
+            claimed_by:member.user_id,
+            email:member.email??null,
             role:member.role,
-            assigned_by:member.assigned_by,
-            created_at:member.created_at,
-            claimed_at:member.claimed_at||member.created_at
+            assigned_by:member.assigned_by??null,
+            created_at:member.created_at??null,
+            claimed_at:member.created_at??null
           }));
         await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
         return;

@@ -224,8 +224,6 @@ test("Flow D keeps home artwork static and clips the gold access-card accent to 
     return {
       borderWidth: style.borderTopWidth,
       borderColor: style.borderTopColor,
-      image: style.backgroundImage,
-      size: style.backgroundSize,
       radius: style.borderTopLeftRadius,
     };
   };
@@ -236,15 +234,13 @@ test("Flow D keeps home artwork static and clips the gold access-card accent to 
   expect(desktopAccent).toEqual({
     borderWidth: "1px",
     borderColor: "rgba(231, 190, 67, 0.55)",
-    image: "linear-gradient(rgb(231, 190, 67), rgb(231, 190, 67))",
-    size: "100% 4px",
     radius: "24px",
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileAccent = await page.locator(".canyon-auth-card").evaluate(readAccent);
   expect(mobileAccent.borderWidth).toBe("1px");
-  expect(mobileAccent.size).toBe("100% 4px");
+  expect(mobileAccent.borderColor).toBe("rgba(231, 190, 67, 0.55)");
   expect(mobileAccent.radius).toBe("18px");
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
