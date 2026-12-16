@@ -5,7 +5,7 @@ const ResultsPage = lazy(() => import("./pages/ResultsPage.jsx"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
-import { CategoryArtwork } from "./pages/public-shared.jsx";
+import { CategoryArtwork, Icon } from "./pages/public-shared.jsx";
 
 export { ROLE_PERMISSIONS };
 
@@ -77,7 +77,6 @@ function Brand({ compact = false }) {
           <path d="m11.5 12-3-2m24 2 3-2" stroke="#F4E11B" strokeWidth="1.7" strokeLinecap="round"/>
           <path d="m22 6 1.2 2.3 2.5.4-1.8 1.8.4 2.5-2.3-1.2-2.3 1.2.4-2.5-1.8-1.8 2.5-.4L22 6Z" fill="#F4E11B"/>
         </svg>
-        <i aria-hidden="true"></i>
       </span>
       <span className="brand-copy">
         <strong>P.P.S.</strong>
@@ -860,7 +859,7 @@ function Home({
             <p className="canyon-origin-note">Pedro Pablo Sánchez · Promoción 2027</p>
             <p className="rv" style={{ "--d": 220 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
             <div className="canyon-quote">
-              <span className="canyon-quote-mark">27</span>
+              <span className="canyon-quote-mark" aria-hidden="true"><Icon name="users" size={19}/></span>
               <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
             </div>
           </div>

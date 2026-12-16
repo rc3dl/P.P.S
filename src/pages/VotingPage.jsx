@@ -204,7 +204,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   return (
     <section className="inner-page section-wrap public-list-page">
       <PublicPageNav active="votaciones" onNavigate={onNavigate}/>
-      <header className="pps-public-page-hero pps-voting-page-hero">
+      <header key={activeCategory} className="pps-public-page-hero pps-voting-page-hero">
         <div className="pps-public-page-hero-copy">
           <span className="pps-public-eyebrow">PROMOCIÓN 2027 · PARTICIPACIÓN</span>
           <span className="pps-public-step">{activeCategoryInfo.eyebrow}</span>
@@ -217,8 +217,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
         <div className="pps-public-page-hero-art">
           <CategoryArtwork category={activeCategory}/>
           <span className="pps-public-hero-art-ring" />
-          <strong>27</strong>
-          <small>P.P.S. · PROMOCIÓN</small>
+          <strong aria-hidden="true">27</strong>
         </div>
       </header>
       <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} loading={loading}/>

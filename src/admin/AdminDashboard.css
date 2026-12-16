@@ -51,7 +51,6 @@
   font-size:21px;font-weight:800;letter-spacing:-.08em;
   box-shadow:0 7px 18px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.13);
 }
-.pps-admin-monogram span{position:absolute;right:4px;bottom:4px;font:500 7px 'DM Mono',monospace;letter-spacing:0}
 .pps-admin-brand>div{display:grid;gap:3px}
 .pps-admin-brand strong{font-size:19px;letter-spacing:.08em;font-weight:800}
 .pps-admin-brand small{font:500 8px 'DM Mono',monospace;letter-spacing:.12em;color:#C3CDEB}
@@ -1775,3 +1774,10 @@
     max-width:none;
   }
 }
+
+
+/* Admin navigation and form controls share the P.P.S. interaction timing. */
+.pps-admin-nav button{transition:background var(--pps-motion-state) var(--pps-ease-out),border-color var(--pps-motion-state) ease,color var(--pps-motion-state) ease,transform var(--pps-motion-state) var(--pps-ease-out)}
+.pps-category-choice button,.pps-primary-button,.pps-secondary-button,.pps-danger-light{transition:background var(--pps-motion-hover) ease,border-color var(--pps-motion-hover) ease,color var(--pps-motion-hover) ease,transform var(--pps-motion-hover) var(--pps-ease-out),box-shadow var(--pps-motion-hover) var(--pps-ease-out)}
+.pps-admin-module-view{display:contents}
+.pps-admin-module-view>*{animation:pps-category-arrive var(--pps-motion-state) var(--pps-ease-out) both}

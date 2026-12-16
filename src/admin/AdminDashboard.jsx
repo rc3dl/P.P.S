@@ -1843,7 +1843,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
   return (
     <div className="pps-admin-shell">
       <aside className="pps-admin-sidebar">
-        <div className="pps-admin-brand"><span className="pps-admin-monogram">P<span>27</span></span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
+        <div className="pps-admin-brand"><span className="pps-admin-monogram" aria-hidden="true">P</span><div><strong>P.P.S.</strong><small>PROMOCIÓN 2027</small></div></div>
         <div className="pps-sidebar-caption">PLATAFORMA DE GESTIÓN</div>
         <nav className="pps-admin-nav" aria-label="Navegación administrativa">
           {visibleNavItems.map((item) => (
@@ -1872,7 +1872,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-admin-content">
           <div className="pps-page-heading"><div><span className="pps-overline">{info[0]}</span><h1>{info[1]}</h1><p>{info[2]}</p></div><div className="pps-heading-date"><Glyph name="calendar" size={15}/>{dateLabel(new Date().toISOString())}</div></div>
           {notice && <div className={"pps-notice is-" + notice.kind} role="status"><span>{notice.kind === "error" ? "Revisa esta acción" : "Operación registrada"}</span><p>{notice.message}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)}><Glyph name="close" size={15}/></button></div>}
-          {renderCurrent()}
+          <div className="pps-admin-module-view" key={activeTab}>{renderCurrent()}</div>
         </div>
         <footer className="pps-admin-footer"><span>P.P.S. · PROMOCIÓN 2027</span><span>Los permisos se validan desde Supabase · {roleLabel}</span></footer>
       </div>

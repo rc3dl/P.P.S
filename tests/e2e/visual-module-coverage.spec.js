@@ -459,6 +459,14 @@ test.describe("P.P.S complete role-module visual coverage",()=>{
     await seedSupabaseSession(ownerPage,{userId:OWNER,email:"owner-mobile-hover@example.test"});
     await ownerPage.goto(BASE_URL+"#admin",{waitUntil:"domcontentloaded"});
     await expect(ownerPage.locator(".pps-admin-shell")).toBeVisible({timeout:15000});
+    await expect(ownerPage.locator(".pps-admin-monogram")).toHaveText("P");
+    await expect(ownerPage.locator(".pps-admin-monogram span")).toHaveCount(0);
+    const proposalsNav=ownerPage.locator(".pps-admin-nav button").filter({hasText:"Propuestas"}).first();
+    await proposalsNav.click();
+    await expect(ownerPage.locator(".pps-page-heading h1")).toHaveText("Propuestas");
+    const adminModule=ownerPage.locator(".pps-admin-module-view > *").first();
+    await expect(adminModule).toBeVisible();
+    expect(await adminModule.evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
     const unselectedNav=ownerPage.locator(".pps-admin-nav button").filter({hasText:"Participantes"}).first();
     const beforeHover=await unselectedNav.evaluate(node=>{
       const style=getComputedStyle(node);

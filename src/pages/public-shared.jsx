@@ -101,7 +101,7 @@ export function CategoryArtwork({ category }) {
             </g>
             <g transform="rotate(8 59 52)">
               <rect className="pps-art-card-back" x="48" y="28" width="36" height="48" rx="4"/>
-              <text className="pps-art-number" x="55" y="61">27</text>
+              <text className="pps-art-monogram" x="66" y="61" textAnchor="middle">N</text>
             </g>
             <path className="pps-art-spark" d="m75 14 2.5 6.5L84 23l-6.5 2.5L75 32l-2.5-6.5L66 23l6.5-2.5L75 14Z"/>
           </>
@@ -117,7 +117,6 @@ export function CategoryArtwork({ category }) {
           </>
         )}
       </svg>
-      <span className="pps-category-art-index">27</span>
     </span>
   );
 }
@@ -211,8 +210,7 @@ export function PublicVoteStamp({ status = "pending" }) {
           </>
         )}
       </svg>
-      <small>P.P.S.</small>
-      <b>27</b>
+      <small>VOTO</small>
     </span>
   );
 }

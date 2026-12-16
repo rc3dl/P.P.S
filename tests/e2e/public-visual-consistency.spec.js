@@ -353,3 +353,57 @@ test("garment proposals preserve photo and empty-frame geometry between voting a
 
   expect(mock.requests.every(request => request.intercepted)).toBe(true);
 });
+
+
+test("category artwork avoids repeated promotion badges and category changes stay coordinated",async({page},testInfo)=>{
+ const mock=await mockSupabase(page,{});
+ const settle=async locator=>locator.evaluate(async node=>Promise.all(node.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
+ for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+  await page.setViewportSize(viewport);
+  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
+  await expect(page.locator(".public-hub-card")).toHaveCount(3);
+  await expect(page.locator(".brand-mark i")).toHaveCount(0);
+  await expect(page.locator(".pps-category-art-index")).toHaveCount(0);
+  await expect(page.locator(".pps-category-art-nombre .pps-art-monogram").first()).toHaveText("N");
+  await expect(page.locator(".pps-category-art-nombre .pps-art-number")).toHaveCount(0);
+  await expect(page.locator(".canyon-quote-mark svg")).toBeVisible();
+  expect(await page.locator(".canyon-quote-mark").innerText()).toBe("");
+  await expect(page.locator(".pps-welcome-loader")).toHaveClass(/is-hidden/,{timeout:2500});
+  await page.screenshot({path:testInfo.outputPath("home-category-identity-"+viewport.width+".png"),fullPage:true});
+  await page.goto("#votaciones/prenda",{waitUntil:"domcontentloaded"});
+  const votingHero=page.locator(".pps-public-page-hero.pps-voting-page-hero");
+  await expect(votingHero).toBeVisible();await settle(votingHero);
+  const numberStyle=await votingHero.locator(".pps-public-page-hero-art>strong").evaluate(node=>{const style=getComputedStyle(node);return {border:style.borderTopWidth,background:style.backgroundColor,fontSize:parseFloat(style.fontSize)}});
+  expect(numberStyle.border).toBe("0px");expect(numberStyle.background).toBe("rgba(0, 0, 0, 0)");expect(numberStyle.fontSize).toBeGreaterThan(45);
+  const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
+  await expect(categoryNav).toBeVisible();
+  await categoryNav.getByRole("button",{name:/Nombres/}).click();
+  await categoryNav.getByRole("button",{name:/Ideas libres/}).click();
+  await expect(page).toHaveURL(/#votaciones\/libre$/);
+  await expect(votingHero.locator("h1")).toContainText("ideas libres");
+  await expect(categoryNav.locator('button[aria-pressed="true"]')).toContainText("Ideas libres");
+  await settle(votingHero);await settle(page.locator("#category-libre"));
+  expect(await votingHero.evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  expect(await page.locator("#category-libre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  await page.screenshot({path:testInfo.outputPath("voting-category-libre-"+viewport.width+".png"),fullPage:true});
+  await page.goto("#resultados/prenda",{waitUntil:"domcontentloaded"});
+  const resultsHero=page.locator(".pps-public-page-hero.pps-results-hero");
+  await expect(resultsHero).toBeVisible();await settle(resultsHero);
+  await expect(resultsHero.locator(".pps-results-hero-number>strong")).toHaveText("27");
+  const resultsNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
+  await expect(resultsNav).toBeVisible();
+  await resultsNav.getByRole("button",{name:/Ideas libres/}).click();
+  await resultsNav.getByRole("button",{name:/Nombres/}).click();
+  await expect(page).toHaveURL(/#resultados\/nombre$/);
+  await expect(resultsHero.locator(".pps-public-step")).toContainText("IDENTIDAD");
+  await settle(resultsHero);await settle(page.locator("#results-category-nombre"));
+  expect(await resultsHero.evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  expect(await page.locator("#results-category-nombre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  await page.screenshot({path:testInfo.outputPath("results-category-nombre-"+viewport.width+".png"),fullPage:true});
+ }
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.getByRole("navigation",{name:"Saltar a una categoría"}).getByRole("button",{name:/Ideas libres/}).click();
+ const reducedDuration=await page.locator(".pps-public-page-hero.pps-results-hero").evaluate(node=>parseFloat(getComputedStyle(node).animationDuration)*1000);
+ expect(reducedDuration).toBeLessThanOrEqual(.1);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
