@@ -7,7 +7,7 @@ function arg(name){const i=process.argv.indexOf(name);return i>=0?process.argv[i
 function sha(file){return createHash("sha256").update(fs.readFileSync(file)).digest("hex");}
 const root=path.resolve(arg("--root")||"");
 const provenance=JSON.parse(fs.readFileSync(path.join(root,"artifact-provenance.json"),"utf8"));
-const expected=JSON.parse(process.env.PPS_EXPECTED_PROVENANCE||"{}");
+const expected=JSON.parse(process.env.SYSTEM_EXPECTED_PROVENANCE||"{}");
 const identityErrors=validateProvenanceIdentity(provenance,expected);
 if(identityErrors.length)throw new Error(identityErrors.join("; "));
 const listed=new Map();

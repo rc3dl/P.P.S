@@ -14,7 +14,7 @@ SCRIPT = Path(__file__).with_name("measure_resource.py")
 class MeasureResourceTests(unittest.TestCase):
     def make_git_repo(self, root: Path) -> dict[str, str]:
         (root / ".github/workflows").mkdir(parents=True)
-        (root / ".github/workflows/skills-audit.yml").write_text("name: test\n", encoding="utf-8")
+        (root / ".github/workflows/system-validation.yml").write_text("name: test\n", encoding="utf-8")
         (root / "package.json").write_text('{"name":"fixture"}\n', encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         subprocess.run(["git", "config", "user.email", "ci@example.test"], cwd=root, check=True)
@@ -24,17 +24,17 @@ class MeasureResourceTests(unittest.TestCase):
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
         env = dict(os.environ)
         env.update({
-            "GITHUB_REPOSITORY": "rc3dl/P.P.S",
+            "GITHUB_REPOSITORY": "example/engineering-system",
             "GITHUB_SHA": sha,
             "GITHUB_RUN_ID": "999",
             "GITHUB_RUN_NUMBER": "999",
             "GITHUB_RUN_ATTEMPT": "1",
-            "GITHUB_WORKFLOW": "P.P.S Skills and Quality Audit",
-            "GITHUB_WORKFLOW_REF": "rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/fixture",
+            "GITHUB_WORKFLOW": "AI Engineering System Validation",
+            "GITHUB_WORKFLOW_REF": "example/engineering-system/.github/workflows/system-validation.yml@refs/heads/fixture",
             "GITHUB_EVENT_NAME": "push",
             "GITHUB_REF": "refs/heads/fixture",
-            "PPS_WORKFLOW_FILE": ".github/workflows/skills-audit.yml",
-            "PPS_SUITE": "impact",
+            "SYSTEM_WORKFLOW_FILE": ".github/workflows/system-validation.yml",
+            "SYSTEM_SUITE": "impact",
             "RUNNER_OS": "Linux",
             "RUNNER_ARCH": "X64",
             "RUNNER_TEMP": str(root / "runner-temp"),
@@ -116,7 +116,7 @@ class MeasureResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             env = self.make_git_repo(root)
-            env["PPS_WORKFLOW_FILE"] = ".github/workflows/audit-workflow-lint.yml"
+            env["SYSTEM_WORKFLOW_FILE"] = ".github/workflows/audit-workflow-lint.yml"
             output = root / "events.jsonl"
             marker = root / "ran.txt"
             result = self.invoke(root, env, output, f"from pathlib import Path; Path({str(marker)!r}).write_text('yes')")
@@ -129,12 +129,12 @@ class MeasureResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             env = self.make_git_repo(root)
-            del env["PPS_WORKFLOW_FILE"]
+            del env["SYSTEM_WORKFLOW_FILE"]
             output = root / "events.jsonl"
             result = self.invoke(root, env, output, "pass")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(output.exists())
-            self.assertIn("PPS_WORKFLOW_FILE is required", result.stderr)
+            self.assertIn("SYSTEM_WORKFLOW_FILE is required", result.stderr)
 
 
 if __name__ == "__main__":

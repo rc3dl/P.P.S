@@ -83,7 +83,7 @@ async function githubGet(url, token, label) {
       Accept: "application/vnd.github+json",
       Authorization: "Bearer " + token,
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "pps-job-provenance",
+      "User-Agent": "engineering-system-job-provenance",
     },
     signal: AbortSignal.timeout(30000),
   });
@@ -116,17 +116,17 @@ async function apiArtifacts(repo, run, token, api) {
 }
 
 function workflowIdentity(root) {
-  const workflowFile = String(process.env.PPS_WORKFLOW_FILE || "").trim().replaceAll("\\", "/");
+  const workflowFile = String(process.env.SYSTEM_WORKFLOW_FILE || "").trim().replaceAll("\\", "/");
   const workflowRef = String(process.env.GITHUB_WORKFLOW_REF || "").trim();
   const repository = String(process.env.GITHUB_REPOSITORY || "").trim();
   const sourceSha = String(process.env.GITHUB_SHA || "").trim();
   if (!workflowFile || !workflowRef || !repository || !sourceSha) {
-    throw new Error("PPS_WORKFLOW_FILE, GITHUB_WORKFLOW_REF, GITHUB_REPOSITORY and GITHUB_SHA are required");
+    throw new Error("SYSTEM_WORKFLOW_FILE, GITHUB_WORKFLOW_REF, GITHUB_REPOSITORY and GITHUB_SHA are required");
   }
   const prefix = repository + "/";
   const refPath = workflowRef.split("@", 1)[0];
   if (!workflowFile.startsWith(".github/workflows/") || !refPath.startsWith(prefix) || refPath.slice(prefix.length) !== workflowFile) {
-    throw new Error("PPS_WORKFLOW_FILE does not match GITHUB_WORKFLOW_REF");
+    throw new Error("SYSTEM_WORKFLOW_FILE does not match GITHUB_WORKFLOW_REF");
   }
   const repositoryRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
   const target = path.resolve(repositoryRoot, workflowFile);
@@ -144,11 +144,11 @@ function workflowIdentity(root) {
   };
 }
 
-const jobKey = process.env.PPS_JOB_NAME || process.env.GITHUB_JOB;
+const jobKey = process.env.SYSTEM_JOB_NAME || process.env.GITHUB_JOB;
 const root = path.resolve(option("--root"));
 const role = option("--role");
 const artifactName = option("--artifact-name");
-const suite = process.env.PPS_SUITE || "full";
+const suite = process.env.SYSTEM_SUITE || "full";
 if (!root || !role || !artifactName || !jobKey) {
   throw new Error("Usage: write-job-provenance.mjs --root DIR --role ROLE --artifact-name NAME");
 }
@@ -196,7 +196,7 @@ const record = createProvenanceRecord({
     event: process.env.GITHUB_EVENT_NAME || null,
     ref: process.env.GITHUB_REF || null,
     suite,
-    diagnostic_only: suite !== "full" || process.env.GITHUB_REF !== "refs/heads/main",
+    diagnostic_only: suite !== "full",
     job_id: Number(job.id),
     job_name: jobKey,
     artifact_role: role,

@@ -6,10 +6,10 @@ from datetime import datetime,timezone
 from pathlib import Path
 
 job=os.environ["GITHUB_JOB"]
-root=Path(os.environ.get("PPS_JOB_EVIDENCE_ROOT","artifacts/job-evidence"))
+root=Path(os.environ.get("SYSTEM_JOB_EVIDENCE_ROOT","artifacts/job-evidence"))
 root.mkdir(parents=True,exist_ok=True)
 try:
-    steps=json.loads(os.environ.get("PPS_STEP_OUTCOMES","{}"))
+    steps=json.loads(os.environ.get("SYSTEM_STEP_OUTCOMES","{}"))
 except json.JSONDecodeError as error:
     raise SystemExit("BLOCKED: job step outcomes are not valid JSON: "+str(error))
 outcomes=[]
@@ -29,8 +29,8 @@ result={
     "run_number":int(os.environ["GITHUB_RUN_NUMBER"]),
     "run_attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),
     "job_name":job,
-    "suite":os.environ.get("PPS_SUITE","full"),
-    "diagnostic_only":os.environ.get("PPS_SUITE","full")!="full",
+    "suite":os.environ.get("SYSTEM_SUITE","full"),
+    "diagnostic_only":os.environ.get("SYSTEM_SUITE","full")!="full",
     "generated_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
     "steps":outcomes,
     "failed_steps":[item["id"] for item in outcomes if item["outcome"]=="failure" or item["conclusion"]=="failure"],

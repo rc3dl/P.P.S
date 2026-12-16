@@ -18,23 +18,23 @@ runs:
       if: always()
       shell: bash
       env:
-        PPS_JOB_NAME: ${{ inputs.job-name }}
-        PPS_STEP_OUTCOMES: ${{ inputs.step-outcomes }}
-        PPS_SUITE: ${{ inputs.suite }}
+        SYSTEM_JOB_NAME: ${{ inputs.job-name }}
+        SYSTEM_STEP_OUTCOMES: ${{ inputs.step-outcomes }}
+        SYSTEM_SUITE: ${{ inputs.suite }}
       run: |
         set -euo pipefail
-        PPS_JOB_EVIDENCE_ROOT="artifacts/job-evidence/$PPS_JOB_NAME" python3 .github/scripts/prepare-job-evidence.py
+        SYSTEM_JOB_EVIDENCE_ROOT="artifacts/job-evidence/$SYSTEM_JOB_NAME" python3 .github/scripts/prepare-job-evidence.py
     - name: Bind evidence to exact GitHub job ID and attempt
       if: always()
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        PPS_JOB_NAME: ${{ inputs.job-name }}
-        PPS_SUITE: ${{ inputs.suite }}
+        SYSTEM_JOB_NAME: ${{ inputs.job-name }}
+        SYSTEM_SUITE: ${{ inputs.suite }}
       run: |
         set -euo pipefail
         node .github/scripts/write-job-provenance.mjs \
-          --root "artifacts/job-evidence/$PPS_JOB_NAME" \
+          --root "artifacts/job-evidence/$SYSTEM_JOB_NAME" \
           --role job-evidence \
           --artifact-name "${{ inputs.artifact-name }}"
     - name: Upload immutable per-job evidence

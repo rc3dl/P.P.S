@@ -110,25 +110,25 @@ def parse_pairs(values: list[str], option: str) -> dict[str, str]:
 
 
 def workflow_identity(root: Path, env: dict[str, str]) -> dict[str, Any]:
-    workflow_file = env.get("PPS_WORKFLOW_FILE", "").strip().replace("\\", "/")
+    workflow_file = env.get("SYSTEM_WORKFLOW_FILE", "").strip().replace("\\", "/")
     workflow_ref = env.get("GITHUB_WORKFLOW_REF", "").strip()
     repository = env.get("GITHUB_REPOSITORY", "").strip()
     source_sha = env.get("GITHUB_SHA", "").strip()
     if not workflow_file:
-        raise ValueError("PPS_WORKFLOW_FILE is required; workflow identity must not be inferred from the display name")
+        raise ValueError("SYSTEM_WORKFLOW_FILE is required; workflow identity must not be inferred from the display name")
     if not repository or not source_sha or not workflow_ref:
         raise ValueError("GITHUB_REPOSITORY, GITHUB_SHA and GITHUB_WORKFLOW_REF are required")
     if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
         raise ValueError("GITHUB_SHA must be an exact 40-character commit SHA")
     if not workflow_file.startswith(".github/workflows/") or ".." in Path(workflow_file).parts:
-        raise ValueError("PPS_WORKFLOW_FILE must be a safe path under .github/workflows/")
+        raise ValueError("SYSTEM_WORKFLOW_FILE must be a safe path under .github/workflows/")
     prefix = repository + "/"
     before_ref = workflow_ref.split("@", 1)[0]
     if not before_ref.startswith(prefix) or before_ref[len(prefix):] != workflow_file:
-        raise ValueError("PPS_WORKFLOW_FILE does not match GITHUB_WORKFLOW_REF")
+        raise ValueError("SYSTEM_WORKFLOW_FILE does not match GITHUB_WORKFLOW_REF")
     target = root / workflow_file
     if not target.is_file() or target.is_symlink():
-        raise ValueError("PPS_WORKFLOW_FILE is missing, not regular, or a symlink")
+        raise ValueError("SYSTEM_WORKFLOW_FILE is missing, not regular, or a symlink")
     head = probe(["git", "rev-parse", "HEAD"], timeout=10)
     if head != source_sha:
         raise ValueError("checked-out Git HEAD does not match GITHUB_SHA")
@@ -153,14 +153,14 @@ def base_context(root: Path, env: dict[str, str], job_name: str) -> tuple[dict[s
         "run_id": env.get("GITHUB_RUN_ID"),
         "run_attempt": env.get("GITHUB_RUN_ATTEMPT"),
         "job_name": job_name,
-        "workflow_file": env.get("PPS_WORKFLOW_FILE"),
+        "workflow_file": env.get("SYSTEM_WORKFLOW_FILE"),
         "workflow_ref": env.get("GITHUB_WORKFLOW_REF"),
     }
     key = hashlib.sha256(json.dumps(cache_identity, sort_keys=True).encode("utf-8")).hexdigest()
     runner_temp = Path(env.get("RUNNER_TEMP") or tempfile.gettempdir())
     runner_temp.mkdir(parents=True, exist_ok=True)
     safe_job = re.sub(r"[^A-Za-z0-9_.-]", "_", job_name)
-    cache_file = runner_temp / f"pps-resource-context-{safe_job}-{key[:16]}.json"
+    cache_file = runner_temp / f"system-resource-context-{safe_job}-{key[:16]}.json"
     if cache_file.is_file() and not cache_file.is_symlink():
         try:
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
@@ -244,7 +244,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resource", required=True)
     parser.add_argument("--operation", required=True)
-    parser.add_argument("--job-name", default=os.environ.get("PPS_JOB_NAME") or os.environ.get("GITHUB_JOB") or "unknown")
+    parser.add_argument("--job-name", default=os.environ.get("SYSTEM_JOB_NAME") or os.environ.get("GITHUB_JOB") or "unknown")
     parser.add_argument("--observe", action="append", default=[], metavar="NAME=PATH")
     parser.add_argument("--metadata", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--output", help="Override JSONL output (tests only).")
@@ -315,7 +315,7 @@ def main() -> int:
 
     total_measurement_duration_ms = round((time.monotonic() - measurement_started) * 1000)
     instrumentation_overhead_ms = max(0, total_measurement_duration_ms - command_duration_ms)
-    audit_mode = env.get("PPS_SUITE") or "unknown"
+    audit_mode = env.get("SYSTEM_SUITE") or "unknown"
     identity = context["identity"]
     event: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,

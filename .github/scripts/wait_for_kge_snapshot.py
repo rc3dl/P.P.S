@@ -20,7 +20,7 @@ def api_get_json(url: str, token: str) -> dict[str, Any]:
             "Accept": "application/vnd.github+json",
             "Authorization": "Bearer " + token,
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "pps-kge-snapshot-handoff",
+            "User-Agent": "engineering-system-kge-snapshot-handoff",
         },
     )
     with urllib.request.urlopen(request, timeout=30) as response:
@@ -90,7 +90,7 @@ def resolve_snapshot_dependency(
     api_base = api_base.rstrip("/")
     jobs_url = f"{api_base}/repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"
     artifacts_url = f"{api_base}/repos/{repository}/actions/runs/{run_id}/artifacts?per_page=100"
-    expected_name = f"pps-knowledge-graph-{run_id}-{run_attempt}"
+    expected_name = f"engineering-system-knowledge-graph-{run_id}-{run_attempt}"
     deadline = monotonic() + timeout_seconds
 
     producer: dict[str, Any] | None = None

@@ -48,12 +48,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test_file in .github/scripts/test_*.py; do
-            [ -f "$test_file" ] || continue
-            echo "::group::$test_file"
-            python "$test_file"
-            echo "::endgroup::"
-          done
+          python .github/scripts/test_measure_resource.py
+          python .github/scripts/test_prepare_gpt6_skills_context.py
+          python .github/scripts/test_wait_for_kge_snapshot.py
 
       - name: Check Python and JavaScript syntax
         shell: bash

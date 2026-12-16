@@ -37,7 +37,7 @@ runs:
         key: ${{ steps.identity.outputs.cache_key }}
     - name: Record browser cache outcome
       shell: bash
-      run: echo "PPS_PLAYWRIGHT_CACHE_HIT=${{ steps.browser_cache.outputs.cache-hit || 'false' }}" >> "$GITHUB_ENV"
+      run: echo "SYSTEM_PLAYWRIGHT_CACHE_HIT=${{ steps.browser_cache.outputs.cache-hit || 'false' }}" >> "$GITHUB_ENV"
     - name: Install Chromium on exact cache miss
       if: steps.browser_cache.outputs.cache-hit != 'true'
       shell: bash
@@ -46,7 +46,7 @@ runs:
         python .github/scripts/measure_resource.py \
           --resource chromium-node \
           --operation install-browser-binaries \
-          --job-name "$PPS_JOB_NAME" \
+          --job-name "$SYSTEM_JOB_NAME" \
           --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
           --metadata playwright_cache_hit=false \
           -- npx playwright install chromium
@@ -63,10 +63,10 @@ runs:
         python .github/scripts/measure_resource.py \
           --resource playwright-system-dependencies \
           --operation install-os-dependencies-after-preflight-failure \
-          --job-name "$PPS_JOB_NAME" \
+          --job-name "$SYSTEM_JOB_NAME" \
           --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
           --metadata browser=chromium \
-          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
+          --metadata "browser_cache_hit=${SYSTEM_PLAYWRIGHT_CACHE_HIT:-false}" \
           --metadata browser_preflight=failed \
           -- npx playwright install-deps chromium
     - name: Verify Chromium after dependency preflight
@@ -85,9 +85,9 @@ runs:
         python .github/scripts/measure_resource.py \
           --resource chromium-node \
           --operation repair-invalid-browser-cache \
-          --job-name "$PPS_JOB_NAME" \
+          --job-name "$SYSTEM_JOB_NAME" \
           --observe "playwright-browser-cache=$HOME/.cache/ms-playwright" \
-          --metadata "browser_cache_hit=${PPS_PLAYWRIGHT_CACHE_HIT:-false}" \
+          --metadata "browser_cache_hit=${SYSTEM_PLAYWRIGHT_CACHE_HIT:-false}" \
           -- npx playwright install chromium
     - name: Verify repaired Chromium executable
       if: steps.verify.outcome != 'success'

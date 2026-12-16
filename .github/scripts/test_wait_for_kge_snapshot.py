@@ -7,7 +7,7 @@ from wait_for_kge_snapshot import resolve_snapshot_dependency, select_exact_arti
 class WaitForKgeSnapshotTests(unittest.TestCase):
     def test_waits_for_exact_successful_producer_and_artifact(self):
         run_id = 12345
-        expected_name = f"pps-knowledge-graph-{run_id}-2"
+        expected_name = f"engineering-system-knowledge-graph-{run_id}-2"
         job_responses = [
             {"jobs": [{"id": 77, "name": "kge-core", "status": "in_progress", "conclusion": None}]},
             {"jobs": [{"id": 77, "name": "kge-core", "status": "completed", "conclusion": "success"}]},
@@ -36,7 +36,7 @@ class WaitForKgeSnapshotTests(unittest.TestCase):
 
         result = resolve_snapshot_dependency(
             api_base="https://api.github.com",
-            repository="rc3dl/P.P.S",
+            repository="example/engineering-system",
             run_id=run_id,
             run_attempt=2,
             token="test-token",
@@ -57,7 +57,7 @@ class WaitForKgeSnapshotTests(unittest.TestCase):
     def test_failed_kge_job_returns_fallback_without_looking_for_an_artifact(self):
         result = resolve_snapshot_dependency(
             api_base="https://api.github.com",
-            repository="rc3dl/P.P.S",
+            repository="example/engineering-system",
             run_id=12345,
             run_attempt=1,
             token="test-token",
@@ -80,11 +80,11 @@ class WaitForKgeSnapshotTests(unittest.TestCase):
             select_exact_artifact(
                 {"artifacts": [{
                     "id": 88,
-                    "name": "pps-knowledge-graph-12345-1",
+                    "name": "engineering-system-knowledge-graph-12345-1",
                     "digest": "sha256:" + "a" * 64,
                     "workflow_run": {"id": 999},
                 }]},
-                expected_name="pps-knowledge-graph-12345-1",
+                expected_name="engineering-system-knowledge-graph-12345-1",
                 run_id=12345,
             )
 
@@ -93,11 +93,11 @@ class WaitForKgeSnapshotTests(unittest.TestCase):
             select_exact_artifact(
                 {"artifacts": [{
                     "id": 88,
-                    "name": "pps-knowledge-graph-12345-1",
+                    "name": "engineering-system-knowledge-graph-12345-1",
                     "digest": "invalid",
                     "workflow_run": {"id": 12345},
                 }]},
-                expected_name="pps-knowledge-graph-12345-1",
+                expected_name="engineering-system-knowledge-graph-12345-1",
                 run_id=12345,
             )
 

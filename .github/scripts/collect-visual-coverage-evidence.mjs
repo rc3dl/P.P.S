@@ -117,7 +117,7 @@ export function collectCoverage({registry,results,resultsPresent=true,screenshot
   notes:[
    "A source-file/test-name reference is registration only; this report is based on the actual Playwright JSON test instances.",
    "PASSED_CLEAN requires one successful attempt, zero retries, and all exact full-page screenshots for the scenario's eight reference and one stress viewport.",
-   "State scenarios are functional DOM evidence, not visual screenshots, human visual inspection, motion review, physical-device checks, or live Supabase verification.",
+   "State scenarios are functional DOM evidence, not visual screenshots, human visual inspection, motion review, physical-device checks, or live backend verification.",
    "The artifact ID and digest of this report's enclosing job-evidence artifact are attached later in the persistent baseline index after GitHub reports the completed artifact identity."
   ]
  };
@@ -126,7 +126,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
 const registryPath=path.resolve(arg("registry",".github/quality/visual-surface-registry.json"));
 const resultPath=path.resolve(arg("results","test-results/results.json"));
 const screenshotRoot=path.resolve(arg("screenshots","test-results/visual-module-coverage"));
-const outDir=path.resolve(arg("out","artifacts/job-evidence/app-quality/visual-coverage"));
+const outDir=path.resolve(arg("out","artifacts/job-evidence/visual-quality/visual-coverage"));
 const registryBytes=fs.readFileSync(registryPath);
 const registry=JSON.parse(registryBytes.toString("utf8"));
 const resultsPresent=fs.existsSync(resultPath);
@@ -138,15 +138,15 @@ const report=collectCoverage({
  runId:process.env.GITHUB_RUN_ID||arg("run-id"),
  runNumber:process.env.GITHUB_RUN_NUMBER||arg("run-number"),
  runAttempt:process.env.GITHUB_RUN_ATTEMPT||arg("run-attempt"),
- jobName:process.env.GITHUB_JOB||arg("job-name","app-quality"),
- jobId:process.env.PPS_JOB_ID||arg("job-id"),
+ jobName:process.env.GITHUB_JOB||arg("job-name","visual-quality"),
+ jobId:process.env.SYSTEM_JOB_ID||arg("job-id"),
  workflow:process.env.GITHUB_WORKFLOW_REF||arg("workflow","unknown"),
  artifactName:arg("artifact-name")
 });
 fs.mkdirSync(outDir,{recursive:true});
 fs.writeFileSync(path.join(outDir,"visual-coverage-evidence.json"),JSON.stringify(report,null,2)+"\n");
 const md=[
- "# P.P.S visual coverage execution evidence","",
+ "# Visual coverage execution evidence","",
  "**Completion:** "+report.completion_status,
  "**Identity:** "+report.identity.repository+" @ "+report.identity.sha,
  "**Run:** "+report.identity.run_number+" attempt "+report.identity.run_attempt+" ("+report.identity.run_id+")",
@@ -163,7 +163,7 @@ const md=[
  ...report.notes.map(n=>"- "+n),""
 ].join("\n");
 fs.writeFileSync(path.join(outDir,"visual-coverage-evidence.md"),md);
-console.log("P.P.S visual coverage: "+report.completion_status+"; "+report.summary.passed_clean+"/"+report.summary.total_scenario_count+" scenarios clean.");
+console.log("Visual coverage: "+report.completion_status+"; "+report.summary.passed_clean+"/"+report.summary.total_scenario_count+" scenarios clean.");
 if(process.argv.includes("--strict")&&report.completion_status!=="PASSED_CLEAN")process.exitCode=1;
 
 }

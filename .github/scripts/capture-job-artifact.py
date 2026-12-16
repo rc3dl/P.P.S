@@ -15,7 +15,7 @@ def api_get(url,token):
         "Accept":"application/vnd.github+json",
         "Authorization":"Bearer "+token,
         "X-GitHub-Api-Version":API_VERSION,
-        "User-Agent":"pps-modular-artifact-capture",
+        "User-Agent":"engineering-system-artifact-capture",
     })
     with urllib.request.urlopen(request,timeout=45) as response:
         return json.loads(response.read().decode("utf-8"))
@@ -47,7 +47,7 @@ def main():
     run_id=int(os.environ["GITHUB_RUN_ID"])
     run_number=int(os.environ["GITHUB_RUN_NUMBER"])
     attempt=int(os.environ["GITHUB_RUN_ATTEMPT"])
-    job_name=os.environ.get("PPS_JOB_NAME") or os.environ["GITHUB_JOB"]
+    job_name=os.environ.get("SYSTEM_JOB_NAME") or os.environ["GITHUB_JOB"]
     token=os.environ["GITHUB_TOKEN"]
     api=(os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
     jobs=api_list(f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs",token,"jobs")

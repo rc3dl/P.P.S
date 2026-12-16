@@ -1,4 +1,4 @@
-name: "Set up P.P.S Node.js dependencies"
+name: "Set up engineering-system Node.js dependencies"
 description: "Prepare Node.js 22 and install the committed dependency graph reproducibly with npm ci."
 
 runs:
@@ -24,7 +24,7 @@ runs:
         python .github/scripts/measure_resource.py \
           --resource node-dependencies \
           --operation npm-ci \
-          --job-name "${PPS_JOB_NAME:-unknown}" \
+          --job-name "${SYSTEM_JOB_NAME:-unknown}" \
           --observe "npm-cache=$HOME/.npm" \
           --observe "node-modules=node_modules" \
           --metadata "npm_cache_hit=${{ steps.npm_cache.outputs.cache-hit || 'false' }}" \
