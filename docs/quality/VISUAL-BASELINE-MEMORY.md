@@ -61,3 +61,21 @@ El artifact `pps-visual-baseline-memory` conserva las imágenes completas, el í
 - La revisión visual semántica sigue siendo distinta de los resultados heurísticos de Skills.
 - La prueba física en dispositivos iOS/Android no queda cubierta por un runner Chromium emulado.
 - El estado #906 se aplica al SHA auditado. Un commit posterior necesita su propia evidencia.
+
+
+---
+
+## Ejecución #963 — evidencia nueva ligada al SHA 34c6986
+
+**Run:** 49697713364 · **fecha:** 16/12/2026 · **rama:** main · **SHA:** 34c6986fedea4c996c21fbdd5778e051126d58db.
+
+- Auditoría full: 11/11 jobs success; App Quality y Skills Probes consumieron el dist exacto del SHA.
+- App Quality: artifact 16953619776, digest sha256:1cd37b1c8997994518586f267d5da35ce20cbd07883e5cdad3902983b78dcf10; 78 E2E, 0 retries/flaky, 0 skipped.
+- Cobertura visual automatizada: 68/68 PASSED_CLEAN (32 visual + 36 state), con ocho viewports de referencia y estrés 320px. Este estado cubre solo los escenarios del registry.
+- Índice de baseline #963: 65 entradas y 261 capturas; 3 decisiones REVIEW_REQUIRED, 0 bloqueadas y 0 sin ejecutar. Artifact 16955155205, digest sha256:ec2dd7f2a2c36d70bcab5f674484c38a6d9b6ae8033ba2f0115ac48a9a4ad73f.
+- El manifiesto de comparación registra 0 pares; no se recuperó baseline histórico comparable para formar before/after. Las imágenes son un snapshot del SHA, no evidencia comparativa.
+- Flow D sigue agent-review-required; no hubo segunda crítica aislada ni prueba física iOS/Android. No elevarlo a aprobación humana.
+- Candidato pps-pages-candidate-963: artifact 16954940346, digest sha256:0169d51da6fc5d8b2f65ab48f084394e2434551792137ddb9bd940e418711e09, verificación independiente success. No desplegado.
+- Reporte de Skills, hallazgos y limitaciones: .github/skills/SKILL-APPLICATION-REPORT.2026-12-16.md.
+
+Esta ejecución no reescribe el histórico #935 ni convierte una cobertura E2E limpia en aprobación semántica de todo el producto.

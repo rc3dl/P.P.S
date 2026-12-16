@@ -86,3 +86,17 @@ PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/ no forman parte de e
 ## 11. Reporte de cierre
 
 Indica repositorio, rama, SHA inicial/final, archivos modificados, Skills seleccionadas/leídas/aplicadas, comandos y resultados, pruebas ejecutadas/no ejecutadas, jobs omitidos, artifacts verificados, bloqueos y conclusión limitada por evidencia real.
+
+## 12. Estado de trabajo P.P.S — 16/12/2026 · auditoría #963
+
+- Última auditoría full confirmada: run 49697713364 (#963), SHA 34c6986fedea4c996c21fbdd5778e051126d58db, main, conclusión success, 11/11 jobs success.
+- App Quality: 78 E2E, 0 flaky, 0 skipped; cobertura visual 68/68 PASSED_CLEAN (32 visual + 36 state, ocho viewports de referencia y 320px stress).
+- Candidate Validation: pps-pages-candidate-963, artifact 16954940346, digest sha256:0169d51da6fc5d8b2f65ab48f084394e2434551792137ddb9bd940e418711e09, verificado. No desplegado.
+- Skills bundle #963: artifact 16953027328, digest sha256:cab27b5c9a43208b39a7bea607dfe71128d49902b8c079607f4d7073b990b3b8; pins sin actualización.
+- Flow D sigue agent-review-required; CI verde no es aprobación humana. Falta segunda crítica Impeccable/Emil independiente, veredicto semántico y pruebas físicas.
+- Design Taste: 27 raw findings (17 FAIL, 10 WARN), clasificados en .github/skills/SKILL-APPLICATION-REPORT.2026-12-16.md; cuatro siguen needs-human-review.
+- Layout Shift: 14 cold-navigation cases, CLS máximo 0.031777, 0 review-required. No cubre todas las interacciones post-carga.
+- Canvas: API p95 1.2/2.2/2.3ms y callback rAF p95 2.1/3.3/4.7ms en Chromium emulado; no es prueba física GPU/batería.
+- Mock owner_list_staff_roles coincide con contrato SQL/fixtures; no hubo cambio de RPC, Supabase ni permisos.
+- Memoria visual #963: 65 entradas y 261 capturas; el comparador no recuperó pares históricos. No llamar a esto before/after.
+- Implementación de esta iteración: cohesión del artwork/categorías, jerarquía del 27, tokens/motion, transición estable por categoría y pruebas. No declara terminado el rediseño integral de todas las pantallas.

@@ -104,3 +104,18 @@ El run #934 falló únicamente por dos pruebas nuevas de invitado cuyo fixture n
 ## Regla de vigencia
 
 Los SHA, runs, artifacts y conteos describen exclusivamente sus ejecuciones de origen. Para el estado operativo más reciente, usar este documento junto con el HEAD real de main, el workflow y sus artifacts; nunca reciclar un resultado anterior como evidencia del HEAD nuevo.
+
+
+---
+
+## Actualización de campaña visual y motion — 16/12/2026
+
+- Repositorio rc3dl/P.P.S, rama main.
+- SHA de implementación auditado: 34c6986fedea4c996c21fbdd5778e051126d58db.
+- SHA inicial: 6aad76fd4bce7747d959b3b37476a10f61ba64fe.
+- Commits de la iteración: 65782ad (identidad y movimiento), 05f3183 (Icon duplicado), 28f3c89 (hero estable, hit target y timing), bb17e88 (aserción CSS string) y 34c6986 (geometría estable durante carga).
+- Run #963: 49697713364, 11/11 success, 78 E2E, 68/68 visual, 0 flaky.
+- Candidato pps-pages-candidate-963 / artifact 16954940346, digest sha256:0169d51da6fc5d8b2f65ab48f084394e2434551792137ddb9bd940e418711e09; validado pero no desplegado.
+- Pendientes: Flow D agent-review-required, cuatro findings de Design Taste para juicio humano y pruebas iOS/Android físicas. No se declara misión integral terminada.
+- Sin cambios en backend, contratos, roles, datos, Supabase remoto, GitHub Pages ni settings.
+- Informe: .github/skills/SKILL-APPLICATION-REPORT.2026-12-16.md.
