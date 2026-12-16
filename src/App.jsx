@@ -161,12 +161,14 @@ function HeroMotionScene() {
       const bounds = hero.getBoundingClientRect();
       pointerX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
       pointerY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+      hero.classList.add("is-pointer-active");
       queuePointerPaint();
     };
 
     const resetPointer = () => {
       pointerX = 0;
       pointerY = 0;
+      hero.classList.remove("is-pointer-active");
       queuePointerPaint();
     };
 
@@ -208,6 +210,7 @@ function HeroMotionScene() {
       hero.removeEventListener("pointermove", handlePointerMove);
       hero.removeEventListener("pointerleave", resetPointer);
       hero.removeEventListener("pointerdown", handlePointerDown);
+      hero.classList.remove("is-pointer-active");
       motionPreference?.removeEventListener?.("change", handleMotionPreference);
       motionPreference?.removeListener?.(handleMotionPreference);
       ripple?.getAnimations().forEach((animation) => animation.cancel());

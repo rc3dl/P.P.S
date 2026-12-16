@@ -47,8 +47,13 @@
     rgba(75, 124, 255, .035) 54%,
     transparent 72%
   );
-  transition: transform 520ms var(--pps-ease-out);
+  transition: transform 260ms var(--pps-ease-out);
   will-change: transform;
+}
+
+.canyon-hero.is-pointer-active .hero-motion-glow,
+.canyon-hero.is-pointer-active .hero-motion-field {
+  transition: none;
 }
 
 .hero-motion-field {
@@ -60,7 +65,7 @@
   translate: -50% -50%;
   transform: translate3d(0, 0, 0);
   opacity: .48;
-  transition: transform 680ms var(--pps-ease-out);
+  transition: transform 260ms var(--pps-ease-out);
   will-change: transform;
 }
 
