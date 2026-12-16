@@ -1,6 +1,6 @@
 # Data model
 
-Schema version 1 uses project namespaced IDs in the form `<project>:<type>:<key>`, for example `pps:skill:animate`, `pps:workflow:.github/workflows/skills-audit.yml` and `pps:script:.github/scripts/approval_gate.py`.
+Schema version 1 uses project-namespaced IDs in the form `<project>:<type>:<key>`, for example `engineering-system:skill:example`, `engineering-system:workflow:.github/workflows/system-validation.yml` and `engineering-system:script:.github/scripts/plan-task-skills.mjs`.
 
 Every node contains ID, type, name, description, project, path where applicable, status, dimension, schema version, provenance and metadata. Dimensions are structural, functional, operational and evidence.
 

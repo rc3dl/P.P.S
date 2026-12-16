@@ -8,7 +8,6 @@ import { diffGraphs } from "./core/diff.mjs";
 import { analyzeImpact } from "./core/impact.mjs";
 import { evolutionSignals } from "./core/evolution.mjs";
 import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation,directConnections,testsFor,artifactsProducedBy,evidenceForRelation } from "./core/query.mjs";
-import { ppsAdapter } from "./adapters/pps.mjs";
 import { ExecutionEngine } from "./core/execution.mjs";
 import { createGenericRepositoryAdapter } from "./adapters/generic.mjs";
 
@@ -26,10 +25,10 @@ function parseArgs(values){
 async function readJson(file){return JSON.parse(await fs.readFile(file,"utf8"));}
 function print(value){process.stdout.write(JSON.stringify(value,null,2)+"\n");}
 async function build(options){
-  const root=path.resolve(options.root||ROOT),project=String(options.project||"pps");
+  const root=path.resolve(options.root||ROOT),project=String(options.project||"engineering-system");
   const output=path.resolve(options.out||"artifacts/knowledge-graph");
   const previous=options.previous?await readJson(path.resolve(options.previous)):null;
-  const adapter=options.adapter==="generic"?createGenericRepositoryAdapter({project,repository:options.repository||""}):ppsAdapter;
+  const adapter=createGenericRepositoryAdapter({project,repository:options.repository||""});
   const {graph,validation}=await buildGraph({
     project,repository:options.repository||process.env.GITHUB_REPOSITORY||"",
     sha:options.sha||process.env.GITHUB_SHA||"",runId:options["run-id"]||process.env.GITHUB_RUN_ID||null,
@@ -46,8 +45,7 @@ async function build(options){
   const unvalidated=nodesWithoutValidation(graph),unimplemented=capabilitiesWithoutImplementation(graph);
   const evolution=evolutionSignals(graph,validation);
   const dimensions={structural:0,functional:0,operational:0,evidence:0};
-  const byType={};
-  let capabilityCount=0;
+  const byType={};let capabilityCount=0;
   for(const node of graph.nodes){
     if(Object.hasOwn(dimensions,node.dimension))dimensions[node.dimension]+=1;
     byType[node.type]=(byType[node.type]||0)+1;
@@ -55,15 +53,13 @@ async function build(options){
   }
   const inventory={
     nodeCount:graph.nodes.length,edgeCount:graph.edges.length,sourceCount:graph.sources.length,
-    dimensions,
-    byType:Object.fromEntries(Object.entries(byType).sort(([a],[b])=>a.localeCompare(b))),
+    dimensions,byType:Object.fromEntries(Object.entries(byType).sort(([a],[b])=>a.localeCompare(b))),
     skippedSources:graph.findings.filter(x=>x.code==="source-excluded").length
   };
   const summary=await writeGraphPackage(graph,output,{
     validation,diff,impact,inventory,
     capabilities:{total:capabilityCount,items:graph.nodes.filter(n=>n.type==="capability"),withoutImplementation:unimplemented.map(n=>n.id)},
-    coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)},
-    evolution
+    coverage:{nodesWithoutValidation:unvalidated.map(n=>n.id)},evolution
   });
   print({status:"built",output,summary,validation:{ok:validation.ok,warnings:validation.warnings.length,errors:validation.errors.length},digest:summary.digest,inventory});
 }
@@ -72,7 +68,7 @@ async function query(options){
   if(options.action==="deps")return print({node:getNode(graph,id),dependencies:dependencies(graph,id,{transitive:options.transitive===true})});
   if(options.action==="connections")return print({node:getNode(graph,id),connections:directConnections(graph,id,{direction:options.direction||"both"})});
   if(options.action==="tests")return print({node:getNode(graph,id),validatingTests:testsFor(graph,id)});
-  if(options.action==="artifacts")return print({workflow:getNode(graph,id),artifacts:artifactsProducedBy(graph,id)});
+  if(options.action==="artifacts")return print({node:getNode(graph,id),artifacts:artifactsProducedBy(graph,id)});
   if(options.action==="evidence")return print({relation:options.relation,evidence:evidenceForRelation(graph,options.relation)});
   if(options.action==="path")return print({path:shortestPath(graph,id,options.to),from:id,to:options.to});
   if(options.action==="unvalidated")return print(nodesWithoutValidation(graph));
@@ -94,13 +90,11 @@ async function executePlan(options){
   const plan=await readJson(path.resolve(options.plan));
   const result=await new ExecutionEngine(graph).execute(plan);
   if(options.out)await fs.writeFile(path.resolve(options.out),JSON.stringify(result,null,2)+"\n","utf8");
-  print(result);
-  if(!result.summary.ok)process.exitCode=1;
+  print(result);if(!result.summary.ok)process.exitCode=1;
 }
 async function impact(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
-  const changed=String(options.changed||"").split(",").filter(Boolean);
-  print(analyzeImpact(graph,changed));
+  print(analyzeImpact(graph,String(options.changed||"").split(",").filter(Boolean)));
 }
 async function diff(options){
   const before=await readJson(path.resolve(options.before)),after=await readJson(path.resolve(options.after));
@@ -122,6 +116,6 @@ try{
   else if(command==="impact")await impact(args);
   else if(command==="diff")await diff(args);
   else if(command==="serve")await serve(args);
-  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project pps --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | plan --graph PATH --request requests.json [--out plan.json] | execute --graph PATH --plan plan.json [--out result.json] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\\n");
+  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project engineering-system --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | plan --graph PATH --request requests.json [--out plan.json] | execute --graph PATH --plan plan.json [--out result.json] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
   else throw new Error("Unknown command: "+command);
 }catch(error){process.stderr.write("KGE ERROR: "+String(error.stack||error)+"\n");process.exitCode=1;}

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "description": "Contextual deterministic routing for P.P.S. Skills and the four ordered Emil workflows. The manifest is the source of truth for active Skills; no-match tasks go to semantic review rather than selecting the full catalogue.",
+  "description": "Contextual deterministic routing for reusable engineering Skills and the four ordered Emil workflows. The manifest is the source of truth for active Skills; no-match tasks go to semantic review rather than selecting the full catalogue.",
   "fallback": "needs-review",
   "skills": [
     {

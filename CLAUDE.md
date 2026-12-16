@@ -1,7 +1,7 @@
-# P.P.S — Punto de entrada para Claude
+# AI Engineering System — entrada para Claude
 
-Para el trabajo habitual, lee [AGENTS.md](AGENTS.md), después [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Comprueba rama, HEAD, working tree y evidencia actuales antes de editar. Las ramas y SHA citados en documentos antiguos son contexto histórico, no permisos vigentes.
+Lee [AGENTS.md](AGENTS.md), [README.md](README.md), [docs/SYSTEM-OVERVIEW.md](docs/SYSTEM-OVERVIEW.md) y [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md).
 
-La guía de extracción/reconstrucción [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) está **inactiva y fuera del flujo normal**. No la leas ni la apliques en tareas ordinarias de P.P.S. Solo se activa cuando el propietario pide expresamente exportar o reproducir el sistema de ingeniería en otro repositorio; al activarse, pregunta primero y una sola vez: «¿Qué quieres conseguir con la exportación de este sistema?».
+Antes de escribir, confirma rama, HEAD, árbol de trabajo y alcance autorizado. Usa el manifiesto y el router reales para seleccionar Skills; lee íntegramente las fuentes fijadas y registra su aplicación con evidencia.
 
-Respeta el alcance del propietario. No cambies Supabase remoto, GitHub Pages, secretos, entornos ni despliegues sin permiso específico.
+Este repositorio contiene exclusivamente la infraestructura de ingeniería asistida por IA. No añadas la aplicación web, votaciones, datos escolares, migraciones Supabase ni despliegue de Pages. No hagas PR, merge, force-push ni operaciones externas sin autorización específica del propietario.

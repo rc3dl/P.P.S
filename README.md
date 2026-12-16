@@ -1,46 +1,54 @@
-# P.P.S. · Promoción 2027
+# AI Engineering System
 
-**Una promoción se construye entre todos.**
+**Sistema modular de ingeniería asistida por IA.**
 
-P.P.S. es el espacio digital de participación estudiantil de la comunidad del **Pedro Pablo Sánchez**, en La Chorrera, Panamá. Nace para que los estudiantes puedan compartir sus ideas, participar en las decisiones de la promoción y ser parte de lo que estamos construyendo juntos.
+Esta rama contiene únicamente el sistema de ingeniería reutilizable que se desarrolló dentro del repositorio P.P.S. La aplicación escolar fue retirada de esta rama: aquí no se mantienen pantallas, votaciones, usuarios, base de datos del producto ni publicación de la web.
 
-Aquí la voz de cada estudiante cuenta. La web reúne las propuestas y votaciones de la Promoción 2027 para que las decisiones importantes no se queden en conversaciones aisladas: todos pueden conocer las opciones, participar y seguir los resultados.
+## Qué incluye
 
-## ¿Qué puedes hacer en P.P.S.?
+- Bootstrap y reglas de trabajo para agentes de IA.
+- Catálogo de Skills originales fijadas por commit, verificación de integridad y routing contextual.
+- Recetas de composición A–D para construir, corregir, adaptar a móvil y refinar productos.
+- Herramientas de planificación, probes estáticos, contratos y reportes de aplicación de Skills.
+- Automatización de validación con GitHub Actions.
+- Auditoría modular, planificación de recursos y captura de evidencia.
+- Contratos de procedencia de jobs y artifacts.
+- Memoria verificable de calidad visual y revisión de hallazgos.
+- Knowledge Graph Engine (KGE) genérico para inventario, relaciones, cambios, dependencias e impacto.
+- Graph Explorer local, aislado de servicios públicos.
 
-- **Participar en las votaciones:** expresar tu elección en las propuestas disponibles para la promoción.
-- **Elegir nuestras prendas:** conocer y votar por las opciones que representarán a la generación.
-- **Proponer nombres e ideas:** aportar a las decisiones y actividades que darán identidad a la Promoción 2027.
-- **Consultar los resultados:** seguir cómo avanzan las decisiones y conocer los resultados que se publiquen.
-- **Compartir tu opinión:** acompañar tu voto con un comentario cuando quieras explicar tu elección.
+## Inicio de un agente
 
-## Un espacio hecho para nuestra promoción
+1. Lee [AGENTS.md](AGENTS.md).
+2. Revisa [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md).
+3. Comprueba rama, HEAD, estado de trabajo y permisos efectivos.
+4. Selecciona las Skills pertinentes desde [.github/skills/manifest.json](.github/skills/manifest.json) y [.github/skills/task-routing.json](.github/skills/task-routing.json).
+5. Ejecuta únicamente las comprobaciones necesarias y registra evidencias ligadas al SHA.
 
-P.P.S. no es solamente una página para votar. Es un punto de encuentro para organizar ideas, escuchar distintas opiniones y darle forma a una experiencia que compartimos como generación.
+## Comprobación local
 
-Cada propuesta, cada elección y cada aporte ayudan a construir algo que nos represente. La promoción no la define una sola persona: la hacemos entre todos, con nuestras diferencias, nuestra energía y nuestra identidad como estudiantes del P.P.S.
+Requisitos: Node.js 22.12 o superior, npm y Python 3.12 o superior.
 
-**Nuestra generación. Nuestras ideas. Nuestra voz.**
+```bash
+npm ci
+node --test .github/scripts/test-*.mjs tools/knowledge-graph/tests/*.test.mjs
+npm run kge:test
+npm run kge:build
+npm run kge:viewer:build
+```
 
-## Visita la web
+El KGE usa el adaptador genérico para inspeccionar este árbol. Para abrir Graph Explorer después de generar el grafo: `npm run kge:viewer`. El explorador escucha en loopback (`127.0.0.1`) y no debe exponerse a una red pública.
 
-[https://rc3dl.github.io/P.P.S/](https://rc3dl.github.io/P.P.S/)
+## Arquitectura y operación
 
-## Desarrollo y verificación
+- [Visión general del sistema](docs/SYSTEM-OVERVIEW.md)
+- [Arquitectura KGE](docs/knowledge-graph/ARCHITECTURE.md)
+- [Seguridad KGE](docs/knowledge-graph/SECURITY.md)
+- [Guía de portabilidad y adaptación](PPS_SYSTEM_REPLICATION_PROMPT.md)
+- [Inventario y límites de la fuente original](docs/system-replication/README.md)
 
-Consulta la [guía de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md) para preparar el entorno, ejecutar comprobaciones rápidas, entender las auditorías por impacto y saber cuándo corresponde una auditoría integral.
+## Alcance y protección
 
-## Punto de entrada para agentes de IA
+Esta rama es independiente de `main`. No se realiza merge, publicación, despliegue ni modificación de servicios externos desde esta extracción. Los datos, secretos, credenciales, migraciones y configuración privada del producto no forman parte del sistema.
 
-Para el trabajo habitual dentro de P.P.S., cualquier IA debe comenzar por [AGENTS.md](AGENTS.md), seguir [PPS_MASTER_IMPLEMENTATION_PROMPT.md](PPS_MASTER_IMPLEMENTATION_PROMPT.md) y consultar [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md). Esa es la ruta normal para desarrollar, optimizar, auditar, probar y documentar este repositorio.
-
-### Exportación futura del sistema (inactiva)
-
-La guía [PPS_SYSTEM_REPLICATION_PROMPT.md](PPS_SYSTEM_REPLICATION_PROMPT.md) y la carpeta [docs/system-replication/](docs/system-replication/) están preparadas para una futura petición del propietario de exportar o adaptar el sistema de ingeniería asistida por IA a otro proyecto. **No forman parte del flujo normal, no se cargan al inicio de una tarea y no alteran el pipeline habitual de P.P.S.** Solo se activan ante una solicitud explícita de exportar, empaquetar o replicar ese sistema. Al activarse, la IA debe preguntar primero: «¿Qué quieres conseguir con la exportación de este sistema?».
-
-
-## Estado técnico actual
-
-- La referencia operativa más reciente está en [Estado de trabajo](docs/gestion/ESTADO-TRABAJO.md): auditoría #906, SHA `b3f78c21e18847e82d08fd8e2deb00aa6c354694`, 11 jobs en éxito y candidato técnicamente elegible aún no publicado.
-- Para instalar y validar, usa [Flujo de trabajo para desarrolladores](docs/DEVELOPER-WORKFLOW.md); el repositorio versiona `package-lock.json` y usa `npm ci`.
-- Las capacidades administrativas y el Centro de permisos se describen en [Arquitectura y permisos](docs/ARQUITECTURA-Y-PERMISOS.md).
+**La aplicación original permanece en `main`; esta rama es exclusivamente el sistema.**

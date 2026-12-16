@@ -151,7 +151,7 @@
         "Chrome, Edge or Chromium; CHROME_PATH set in CI.",
         "ffmpeg is optional."
       ],
-      "compatibility": "partially executable; original Node/Chromium checkers run against P.P.S; GPT-6 interprets findings",
+      "compatibility": "partially executable; original Node/Chromium checkers run against engineering system; GPT-6 interprets findings",
       "agent_specific": "Original hook frontmatter references Claude environment variables/hooks; those hooks are not installed or claimed to run in ChatGPT."
     },
     {
@@ -325,10 +325,10 @@
       ],
       "mode": "instruction-only",
       "dependencies": [
-        "Advisory router; verify all recommendations against the P.P.S. manifest and recipe contracts."
+        "Advisory router; verify all recommendations against the engineering system. manifest and recipe contracts."
       ],
       "compatibility": "Instruction-compatible; advisory only.",
-      "agent_specific": "Does not replace the deterministic P.P.S. router."
+      "agent_specific": "Does not replace the deterministic engineering system. router."
     },
     {
       "id": "choreograph",
@@ -394,7 +394,7 @@
         "Only for React Native/Expo projects; not applicable to React/Vite web."
       ],
       "compatibility": "Instruction-compatible; runtime-specific instructions only.",
-      "agent_specific": "Not applicable to the P.P.S. web frontend."
+      "agent_specific": "Not applicable to the engineering system. web frontend."
     },
     {
       "id": "ask-sonner",
@@ -590,7 +590,7 @@
         "student election voting platform school student government",
         "--design-system",
         "--project-name",
-        "P.P.S. Student Elections",
+        "engineering system. Student Elections",
         "--json",
         "--variance",
         "6",

@@ -1,11 +1,9 @@
-# P.P.S — Instrucciones para GitHub Copilot
+# Instrucciones para GitHub Copilot — AI Engineering System
 
-Para cualquier tarea normal del repositorio:
-1. Lee [AGENTS.md](../AGENTS.md).
-2. Lee [PPS_MASTER_IMPLEMENTATION_PROMPT.md](../PPS_MASTER_IMPLEMENTATION_PROMPT.md) y contrasta sus referencias históricas con el HEAD actual.
-3. Sigue [.github/skills/GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md) para routing, Skills, pruebas y evidencia.
-4. Comprueba rama, HEAD y working tree antes de modificar.
+1. Lee [AGENTS.md](../AGENTS.md), [README.md](../README.md) y [docs/SYSTEM-OVERVIEW.md](../docs/SYSTEM-OVERVIEW.md).
+2. Sigue [GPT6-AGENT-RUNBOOK.md](skills/GPT6-AGENT-RUNBOOK.md) para bootstrap, routing, Skills y evidencia.
+3. Comprueba rama, HEAD y working tree antes de modificar.
+4. Usa `.github/skills/manifest.json` y `.github/skills/task-routing.json` como fuentes autoritativas.
+5. No supongas que seleccionar o instalar una Skill demuestra su aplicación.
 
-**Exportación del sistema portable:** PPS_SYSTEM_REPLICATION_PROMPT.md y docs/system-replication/ están deliberadamente inactivos. No se incorporan a la lectura, planificación ni ejecución del flujo diario. Solo se abren ante una petición explícita del propietario para exportar/replicar el sistema de ingeniería en otro repositorio. Al activarse, la primera interacción será una sola pregunta abierta: «¿Qué quieres conseguir con la exportación de este sistema?».
-
-La rama autorizada se determina por la instrucción vigente del propietario, no por el nombre histórico que aparezca en prompts antiguos. No alteres servicios remotos, secretos ni producción sin autorización concreta.
+Este repositorio contiene solo el sistema de ingeniería. No reintroduzcas la aplicación P.P.S, votaciones, datos, migraciones de producto ni workflows de publicación del sitio. Respeta los permisos efectivos del propietario y no realices PR, merge, despliegues ni escrituras externas no autorizadas.

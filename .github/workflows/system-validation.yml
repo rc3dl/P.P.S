@@ -1,0 +1,76 @@
+name: AI Engineering System Validation
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engineering-system-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-system:
+    name: validate-system
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 20
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+
+      - name: Install the committed toolchain
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate Skills, routing, scripts and KGE tests
+        run: |
+          node --test .github/scripts/test-*.mjs tools/knowledge-graph/tests/*.test.mjs
+
+      - name: Run portable Python contract tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test_file in .github/scripts/test_*.py; do
+            [ -f "$test_file" ] || continue
+            echo "::group::$test_file"
+            python "$test_file"
+            echo "::endgroup::"
+          done
+
+      - name: Check Python and JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile .github/scripts/*.py
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find .github/scripts tools/knowledge-graph -type f -name '*.mjs' -print0)
+
+      - name: Validate system manifests
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('.github/skills/manifest.json','utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('.github/skills/task-routing.json','utf8'))"
+
+      - name: Build generic Knowledge Graph snapshot
+        run: npm run kge:build
+
+      - name: Build local Graph Explorer
+        run: npm run kge:viewer:build

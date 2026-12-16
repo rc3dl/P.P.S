@@ -1,10 +1,8 @@
 # Automation
 
-KGE is integrated into the existing Skills audit workflow as an independent step and artifact. It does not add another top-level audit workflow, does not change the Pages candidate or evidence artifact names, and does not change the approval gate schema.
+KGE runs as a dedicated validation step for the engineering system. It does not publish applications, modify databases or change external services.
 
-The KGE artifact is named `pps-knowledge-graph-<run-id>-<run-attempt>`. It includes a graph package manifest containing per-file SHA-256 values, plus repository, commit, run ID and attempt in the snapshot.
-
-The audit workflow receives only the existing read permissions. KGE does not request contents write, issues write, pages write or id-token write.
+The graph package contains per-file SHA-256 values and repository/commit/run/attempt metadata. The audit workflow receives read-only repository permissions. KGE does not request contents write, issues write, Pages write or id-token write.
 
 Local commands:
 
@@ -15,10 +13,10 @@ npm run kge:viewer:build
 npm run kge:viewer
 ```
 
-For reproducible standalone projects:
+For another repository:
 
 ```sh
-node tools/knowledge-graph/cli.mjs build --adapter generic --root ./fixture --project fixture --repository local/fixture --sha <full-commit-sha> --out ./out
+node tools/knowledge-graph/cli.mjs build --adapter generic --root ./project --project project --repository owner/repository --sha FULL_COMMIT_SHA --out ./out
 ```
 
-Full rebuild is canonical. No incremental rebuild optimisation is enabled before equivalence against a full rebuild is demonstrated. The Evolution Engine emits suggested work as `proposed`; these items are not validation results and do not authorize a gate or Deploy.
+Full rebuild is canonical. No incremental rebuild optimisation is enabled before equivalence against a full rebuild is demonstrated. Evolution Engine items are suggestions, not validation results or authorization.
