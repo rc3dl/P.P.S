@@ -6,6 +6,7 @@ const VISUAL_REGISTRY=JSON.parse(readFileSync(new URL("../../.github/quality/vis
 
 test("Votaciones and Resultados share the public hero and active navigation system",async({page},testInfo)=>{
  const mock=await mockSupabase(page,{});
+ const settlePageEntry=async()=>page.locator(".page-transition").evaluate(async node=>Promise.all(node.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
  await page.emulateMedia({reducedMotion:"no-preference"});
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
 
@@ -13,6 +14,8 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   const {width,height}=viewport;
   await page.setViewportSize({width,height});
   await page.goto("#votaciones",{waitUntil:"domcontentloaded"});
+  await settlePageEntry();
+  await page.evaluate(()=>document.fonts.ready);
   const votingHero=page.locator(".pps-public-page-hero.pps-voting-page-hero");
   await expect(votingHero).toBeVisible({timeout:15000});
   const decorativeRing=votingHero.locator(".pps-public-hero-art-ring");
@@ -35,6 +38,8 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   if(width===390||width===1440||width===1920) await page.screenshot({path:testInfo.outputPath("votaciones-"+width+".png"),fullPage:true});
 
   await page.goto("#resultados",{waitUntil:"domcontentloaded"});
+  await settlePageEntry();
+  await page.evaluate(()=>document.fonts.ready);
   const resultsHero=page.locator(".pps-public-page-hero.pps-results-hero");
   await expect(resultsHero).toBeVisible({timeout:15000});
   await expect(page.getByRole("heading",{name:/Resultados publicados/})).toBeVisible();
@@ -390,7 +395,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await settle(votingHero);await settle(page.locator("#category-libre"));
   expect(await votingHero.locator(".pps-public-page-hero-copy").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
   expect(await votingHero.locator(".pps-public-page-hero-art").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
-  expect(await page.locator("#category-libre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  expect(await page.locator("#category-libre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-fade");
   await page.screenshot({path:testInfo.outputPath("voting-category-libre-"+viewport.width+".png"),fullPage:true});
   await page.goto("#resultados/prenda",{waitUntil:"domcontentloaded"});
   const resultsHero=page.locator(".pps-public-page-hero.pps-results-hero");
@@ -406,7 +411,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await expect(resultsHero.locator(".pps-public-step")).toContainText("IDENTIDAD");
   await settle(resultsHero);await settle(page.locator("#results-category-nombre"));
   expect(await resultsHero.locator(".pps-public-page-hero-copy").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
-  expect(await page.locator("#results-category-nombre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-arrive");
+  expect(await page.locator("#results-category-nombre").evaluate(node=>getComputedStyle(node).animationName)).toBe("pps-category-fade");
   await page.screenshot({path:testInfo.outputPath("results-category-nombre-"+viewport.width+".png"),fullPage:true});
  }
  await page.emulateMedia({reducedMotion:"reduce"});
