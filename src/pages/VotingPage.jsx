@@ -204,7 +204,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   return (
     <section className="inner-page section-wrap public-list-page">
       <PublicPageNav active="votaciones" onNavigate={onNavigate}/>
-      <header key={activeCategory} className="pps-public-page-hero pps-voting-page-hero">
+      <header className={`pps-public-page-hero pps-voting-page-hero pps-category-context-${activeCategory}`}>
         <div className="pps-public-page-hero-copy">
           <span className="pps-public-eyebrow">PROMOCIÓN 2027 · PARTICIPACIÓN</span>
           <span className="pps-public-step">{activeCategoryInfo.eyebrow}</span>

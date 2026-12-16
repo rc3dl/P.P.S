@@ -111,7 +111,7 @@ function ResultsPage({ onNavigate, selectedCategory }) {
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
       <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-      <header key={activeCategory} className="pps-public-page-hero pps-results-hero" data-testid="results-hero">
+      <header className={`pps-public-page-hero pps-results-hero pps-category-context-${activeCategory}`} data-testid="results-hero">
         <div className="section-heading pps-public-page-hero-copy pps-results-hero-copy">
           <span className="pps-public-eyebrow">PROMOCIÓN 2027 · TRANSPARENCIA</span>
           <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>

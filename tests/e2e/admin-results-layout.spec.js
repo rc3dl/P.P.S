@@ -230,7 +230,9 @@ test("Owner proposal category selector reuses the canonical visible artwork", as
     const artwork=page.locator(".pps-category-choice .pps-category-art-"+category);
     await expect(artwork).toBeVisible();
     await expect(artwork.locator("svg")).toBeVisible();
-    await expect(artwork.locator(".pps-category-art-index")).toHaveText("27");
+    await expect(artwork.locator(".pps-category-art-index")).toHaveCount(0);
+    await expect(artwork.locator(".pps-art-number")).toHaveCount(0);
+    if(category==="nombre") await expect(artwork.locator(".pps-art-monogram")).toHaveText("N");
     const geometry=await artwork.locator("svg").evaluate(svg=>{
       const rect=svg.getBoundingClientRect();
       return {
