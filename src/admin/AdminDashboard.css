@@ -1810,3 +1810,31 @@
     opacity: .9;
   }
 }
+
+
+/* An active roster without usable group counts is not a zero-valued donut. */
+.pps-donut-empty.is-unavailable{
+  width:min(100%,320px);
+  height:auto;
+  min-height:136px;
+  margin:18px auto;
+  padding:18px 22px;
+  gap:6px;
+  border:1px dashed #D9E0EF;
+  border-radius:14px;
+  background:#FAFBFE;
+  color:#6E7891;
+}
+.pps-donut-empty.is-unavailable span{
+  color:#1E2F68;
+  font:800 28px/1 'Onest',sans-serif;
+}
+.pps-donut-empty.is-unavailable small{font-size:10px}
+.pps-donut-empty.is-unavailable p{
+  max-width:34ch;
+  margin:0;
+  color:#7B849B;
+  font-size:10px;
+  line-height:1.55;
+  text-align:center;
+}

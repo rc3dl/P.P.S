@@ -263,3 +263,46 @@ test("Owner proposal category selector reuses the canonical visible artwork", as
   await expect(publicArtwork.locator("svg .pps-art-piece")).toBeVisible();
   expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+
+test("Owner dashboard explains when active participants have no usable group distribution", async ({ page }) => {
+  const participantId = "00000000-0000-4000-8000-000000000961";
+  const studentUserId = "00000000-0000-4000-8000-000000000962";
+  const mock = await mockSupabase(page, {
+    role: "owner",
+    userId: OWNER,
+    fixtures: {
+      participants: [{
+        id: participantId,
+        user_id: studentUserId,
+        email: "student-without-group@example.test",
+        first_name: "Ana",
+        second_name: "María",
+        last_name: "Pérez",
+        second_last_name: "López",
+        academic_year: "12°",
+        group_name: null,
+        is_active: true,
+        created_at: "2026-12-15T12:00:00Z",
+      }],
+      roles: [{ user_id: OWNER, role: "owner", assigned_by: OWNER, created_at: "2026-01-01T00:00:00Z" }],
+      proposals: [],
+      options: [],
+      votes: [],
+      tallies: [],
+      invites: [],
+      audit: [],
+    },
+  });
+  await seedSupabaseSession(page, { userId: OWNER, email: "owner-group-distribution@example.test" });
+  await page.goto("#admin", { waitUntil: "domcontentloaded" });
+
+  const unavailable = page.locator(".pps-donut-empty.is-unavailable");
+  await expect(unavailable).toBeVisible({ timeout: 15000 });
+  await expect(unavailable.locator("span")).toHaveText("1");
+  await expect(unavailable.locator("small")).toHaveText("participante activo");
+  await expect(unavailable.locator("p")).toHaveText("No hay datos de grupo suficientes para mostrar una distribución.");
+  await expect(page.locator(".pps-donut")).toHaveCount(0);
+  expect(mock.rpcCalls.some((call) => call.name === "admin_list_participants")).toBe(true);
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
+});

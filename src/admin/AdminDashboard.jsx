@@ -229,6 +229,15 @@ function DonutChart({ items, total }) {
     return colors[index % colors.length] + " " + start + "% " + running + "%";
   }).join(", ");
   if (!total) return <div className="pps-donut-empty"><span>0</span><small>registros</small></div>;
+  if (!items.length || !items.some((item) => Number(item.value) > 0)) {
+    return (
+      <div className="pps-donut-empty is-unavailable" role="status">
+        <span>{moneylessNumber(total)}</span>
+        <small>{total === 1 ? "participante activo" : "participantes activos"}</small>
+        <p>No hay datos de grupo suficientes para mostrar una distribución.</p>
+      </div>
+    );
+  }
   return (
     <div className="pps-donut-layout">
       <div className="pps-donut" style={{ background: "conic-gradient(" + gradient + ")" }}>
