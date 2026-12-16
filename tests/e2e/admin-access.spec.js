@@ -670,3 +670,47 @@ test("restoring an authenticated Owner session does not flash the public login g
   expect(mock.roleLookupRequests).toBeGreaterThan(0);
   expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
+
+test("Owner administrative navigation keeps color feedback without positional motion when reduced",async({page})=>{
+ const mock=await mockSupabase(page,{
+  role:"owner",userId:ownerId,
+  fixtures:{
+   participants:[participant],proposals:[proposal,expiredProposal],
+   options:[
+    {id:"00000000-0000-4000-8000-000000000702",proposal_id:proposal.id,label:"Opción de fixture",description:null,sort_order:0},
+    {id:"00000000-0000-4000-8000-000000000712",proposal_id:expiredProposal.id,label:"Opción vencida",description:null,sort_order:0}
+   ],
+   votes:[],tallies:[],invites:[],
+   roles:[{user_id:ownerId,role:"owner",assigned_by:ownerId,created_at:"2026-01-01T00:00:00Z"}],audit:[]
+  }
+ });
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.setViewportSize({width:390,height:844});
+ await seedSupabaseSession(page,{userId:ownerId,email:"owner-reduced-motion@example.test"});
+ await page.goto("#admin",{waitUntil:"domcontentloaded"});
+ await expect(page.getByRole("heading",{name:"Resumen general"})).toBeVisible({timeout:15000});
+
+ const nav=page.getByRole("navigation",{name:"Navegación administrativa"});
+ const proposals=nav.getByRole("button",{name:"Propuestas"});
+ const artwork=proposals.locator(".pps-admin-nav-art");
+ const read=locator=>locator.evaluate(node=>{
+  const style=getComputedStyle(node);
+  return {
+   properties:style.transitionProperty.split(",").map(value=>value.trim()),
+   duration:style.transitionDuration,
+   transform:style.transform
+  };
+ });
+ const initial=await read(proposals);
+ expect(initial.properties).toEqual(expect.arrayContaining(["background-color","border-color","color","opacity"]));
+ expect(initial.duration).toBe("120ms");
+ expect(initial.transform).toBe("none");
+ const iconState=await read(artwork);
+ expect(iconState.properties).toContain("color");
+ expect(iconState.duration).toBe("120ms");
+ expect(iconState.transform).toBe("none");
+ await proposals.hover();
+ expect((await read(proposals)).transform).toBe("none");
+ expect((await read(artwork)).transform).toBe("none");
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});

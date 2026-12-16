@@ -5079,3 +5079,39 @@ button:active:not(:disabled), a[href]:active, [role="button"]:active {
 .button{transition:transform var(--pps-motion-state) var(--pps-ease-out),background-color var(--pps-motion-state) ease,border-color var(--pps-motion-state) ease,color var(--pps-motion-state) ease,box-shadow var(--pps-motion-state) var(--pps-ease-out)}
 button:active:not(:disabled),a[href]:active,[role="button"]:active,.button:active:not(:disabled){transition-duration:var(--pps-motion-press)}
 @media(prefers-reduced-motion:reduce){.pps-public-page-hero .pps-public-page-hero-copy,.pps-voting-page-hero .pps-public-page-hero-art,.public-category-section,.pps-admin-module-view>*{animation-name:pps-category-fade!important;animation-duration:.01ms!important;transform:none!important}}
+
+/* Reduced motion preserves brief state feedback but removes spatial movement.
+   Decorative category art remains static; interaction feedback stays legible. */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], input, select, textarea, [role="button"]),
+  .public-hub-card,
+  .public-hub-arrow,
+  .public-page-nav button,
+  .pps-category-jump button,
+  .pps-category-jump-arrow,
+  .button,
+  .canyon-top-nav button,
+  .canyon-admin-link,
+  .canyon-google,
+  .canyon-email-submit,
+  .public-hub-results button,
+  .pps-home-signoff .footer-bottom nav button {
+    transition-property: background-color, border-color, color, opacity, fill, stroke !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+    transform: none !important;
+  }
+
+  button:active:not(:disabled),
+  a[href]:active,
+  [role="button"]:active,
+  .public-hub-card:active {
+    opacity: .9;
+  }
+
+  .public-hub-card:hover,
+  .public-hub-arrow,
+  .pps-category-jump-arrow {
+    transform: none !important;
+  }
+}

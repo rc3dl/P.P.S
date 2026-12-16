@@ -1781,3 +1781,32 @@
 .pps-category-choice button,.pps-primary-button,.pps-secondary-button,.pps-danger-light{transition:background var(--pps-motion-hover) ease,border-color var(--pps-motion-hover) ease,color var(--pps-motion-hover) ease,transform var(--pps-motion-hover) var(--pps-ease-out),box-shadow var(--pps-motion-hover) var(--pps-ease-out)}
 .pps-admin-module-view{display:contents}
 .pps-admin-module-view>*{animation:pps-category-arrive var(--pps-motion-state) var(--pps-ease-out) both}
+
+/* Reduced-motion administration: keep short color/opacity confirmation, never
+   shift navigation, controls or icons in response to hover/press. */
+@media (prefers-reduced-motion: reduce) {
+  .pps-admin-shell button,
+  .pps-admin-shell a[href],
+  .pps-admin-shell input,
+  .pps-admin-shell select,
+  .pps-admin-shell textarea,
+  .pps-admin-shell [role="button"] {
+    transition-property: background-color, border-color, color, opacity, fill, stroke !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+    transform: none !important;
+  }
+
+  .pps-admin-shell .pps-admin-nav-art {
+    transition-property: color, opacity !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+    transform: none !important;
+  }
+
+  .pps-admin-shell button:active:not(:disabled),
+  .pps-admin-shell a[href]:active,
+  .pps-admin-shell [role="button"]:active {
+    opacity: .9;
+  }
+}

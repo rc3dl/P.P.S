@@ -295,3 +295,39 @@ test("Flow D keeps the high-frequency voting illustrations static when motion is
   expect(style.transitionDurations.every((value) => value.split(",").every((duration) => duration.trim() === "0s" || duration.trim() === "0ms"))).toBe(true);
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
+
+test("Flow D preserves non-spatial public feedback when motion is reduced", async ({ page }) => {
+  const mock = await mockSupabase(page, {});
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("#inicio", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".pps-welcome-loader")).toBeHidden({ timeout: 10000 });
+
+  const card = page.locator(".public-hub-card").first();
+  await expect(card).toBeVisible();
+  const readFeedback = (locator) => locator.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      properties: style.transitionProperty.split(",").map((item) => item.trim()),
+      duration: style.transitionDuration,
+      transform: style.transform,
+    };
+  });
+  const cardFeedback = await readFeedback(card);
+  expect(cardFeedback.properties).toEqual(expect.arrayContaining(["background-color", "border-color", "color", "opacity"]));
+  expect(cardFeedback.duration).toBe("120ms");
+  expect(cardFeedback.transform).toBe("none");
+  await card.hover();
+  expect((await readFeedback(card)).transform).toBe("none");
+
+  await page.goto("#votaciones", { waitUntil: "domcontentloaded" });
+  const navButton = page.locator(".public-page-nav button").filter({ hasText: "Votaciones" }).first();
+  await expect(navButton).toBeVisible();
+  const navFeedback = await readFeedback(navButton);
+  expect(navFeedback.properties).toContain("color");
+  expect(navFeedback.duration).toBe("120ms");
+  expect(navFeedback.transform).toBe("none");
+  await navButton.hover();
+  expect((await readFeedback(navButton)).transform).toBe("none");
+  expect(mock.requests.every((request) => request.intercepted)).toBe(true);
+});
