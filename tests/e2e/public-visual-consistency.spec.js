@@ -144,8 +144,25 @@ test("home and public category illustrations stay static, keep disabled sheen, a
   return [...elements,...pseudo].map(style=>({animation:style.animationName,durations:style.transitionDuration}));
  }));
  expect(reduced.every(item=>item.animation==="none"&&item.durations.split(",").every(value=>parseFloat(value)===0))).toBe(true);
- const cardTransitions=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).transitionDuration.split(",").every(value=>parseFloat(value)===0)));
- expect(cardTransitions.every(Boolean)).toBe(true);
+ const cardFeedback=await page.locator(".public-hub-card").evaluateAll(nodes=>nodes.map(node=>{
+  const style=getComputedStyle(node);
+  const durationsMs=style.transitionDuration.split(",").map(value=>{
+   const duration=parseFloat(value);
+   return value.trim().endsWith("ms")?duration:duration*1000;
+  });
+  return {
+   properties:style.transitionProperty.split(",").map(value=>value.trim()),
+   durationsMs,
+   transform:style.transform
+  };
+ }));
+ expect(cardFeedback.every(item=>
+  item.transform==="none" &&
+  item.properties.includes("background-color") &&
+  item.properties.includes("color") &&
+  item.durationsMs.length>0 &&
+  item.durationsMs.every(duration=>Math.abs(duration-120)<0.01)
+ )).toBe(true);
  const reducedSheens=await cards.evaluateAll(nodes=>nodes.map(node=>{
   const style=getComputedStyle(node,"::after");
   return {display:style.display,left:style.left,transform:style.transform,transitionDuration:style.transitionDuration};

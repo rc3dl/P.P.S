@@ -697,17 +697,22 @@ test("Owner administrative navigation keeps color feedback without positional mo
   const style=getComputedStyle(node);
   return {
    properties:style.transitionProperty.split(",").map(value=>value.trim()),
-   duration:style.transitionDuration,
+   durationsMs:style.transitionDuration.split(",").map(value=>{
+    const duration=Number.parseFloat(value);
+    return value.trim().endsWith("ms")?duration:duration*1000;
+   }),
    transform:style.transform
   };
  });
  const initial=await read(proposals);
  expect(initial.properties).toEqual(expect.arrayContaining(["background-color","border-color","color","opacity"]));
- expect(initial.duration).toBe("120ms");
+ expect(initial.durationsMs.length).toBeGreaterThan(0);
+ expect(initial.durationsMs.every(duration=>Math.abs(duration-120)<0.01)).toBe(true);
  expect(initial.transform).toBe("none");
  const iconState=await read(artwork);
  expect(iconState.properties).toContain("color");
- expect(iconState.duration).toBe("120ms");
+ expect(iconState.durationsMs.length).toBeGreaterThan(0);
+ expect(iconState.durationsMs.every(duration=>Math.abs(duration-120)<0.01)).toBe(true);
  expect(iconState.transform).toBe("none");
  await proposals.hover();
  expect((await read(proposals)).transform).toBe("none");

@@ -5109,9 +5109,4 @@ button:active:not(:disabled),a[href]:active,[role="button"]:active,.button:activ
     opacity: .9;
   }
 
-  .public-hub-card:hover,
-  .public-hub-arrow,
-  .pps-category-jump-arrow {
-    transform: none !important;
-  }
 }

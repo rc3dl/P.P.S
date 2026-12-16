@@ -309,13 +309,17 @@ test("Flow D preserves non-spatial public feedback when motion is reduced", asyn
     const style = getComputedStyle(element);
     return {
       properties: style.transitionProperty.split(",").map((item) => item.trim()),
-      duration: style.transitionDuration,
+      durationsMs: style.transitionDuration.split(",").map((value) => {
+        const duration = Number.parseFloat(value);
+        return value.trim().endsWith("ms") ? duration : duration * 1000;
+      }),
       transform: style.transform,
     };
   });
   const cardFeedback = await readFeedback(card);
   expect(cardFeedback.properties).toEqual(expect.arrayContaining(["background-color", "border-color", "color", "opacity"]));
-  expect(cardFeedback.duration).toBe("120ms");
+  expect(cardFeedback.durationsMs.length).toBeGreaterThan(0);
+  expect(cardFeedback.durationsMs.every((duration) => Math.abs(duration - 120) < 0.01)).toBe(true);
   expect(cardFeedback.transform).toBe("none");
   await card.hover();
   expect((await readFeedback(card)).transform).toBe("none");
@@ -325,7 +329,8 @@ test("Flow D preserves non-spatial public feedback when motion is reduced", asyn
   await expect(navButton).toBeVisible();
   const navFeedback = await readFeedback(navButton);
   expect(navFeedback.properties).toContain("color");
-  expect(navFeedback.duration).toBe("120ms");
+  expect(navFeedback.durationsMs.length).toBeGreaterThan(0);
+  expect(navFeedback.durationsMs.every((duration) => Math.abs(duration - 120) < 0.01)).toBe(true);
   expect(navFeedback.transform).toBe("none");
   await navButton.hover();
   expect((await readFeedback(navButton)).transform).toBe("none");
