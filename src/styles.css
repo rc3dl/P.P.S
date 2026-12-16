@@ -5391,3 +5391,12 @@ button:active:not(:disabled),a[href]:active,[role="button"]:active,.button:activ
     transform: none !important;
   }
 }
+
+
+/* Public Voting and Results must share the same neutral page canvas.
+   Remove the legacy inner-page blue banner and orbit left behind only on Voting. */
+.inner-page.section-wrap.public-list-page::before,
+.inner-page.section-wrap.public-list-page::after {
+  content: none !important;
+  display: none !important;
+}
