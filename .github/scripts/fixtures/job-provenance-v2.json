@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "repository": "rc3dl/P.P.S",
+  "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "workflow_file": ".github/workflows/skills-audit.yml",
+  "workflow_ref": "rc3dl/P.P.S/.github/workflows/skills-audit.yml@refs/heads/fix/smart-modular-audit-efficiency",
+  "workflow_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "workflow_blob_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "run_id": 7,
+  "run_number": 44,
+  "run_attempt": 2,
+  "event": "push",
+  "ref": "refs/heads/fix/smart-modular-audit-efficiency",
+  "suite": "full",
+  "diagnostic_only": true,
+  "job_id": 102,
+  "job_name": "kge-core",
+  "artifact_role": "job-evidence",
+  "artifact_name": "pps-evidence-kge-core-44-attempt-2",
+  "generated_at": "2026-12-13T18:00:00Z",
+  "files": [
+    {
+      "path": "report.json",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 10
+    }
+  ]
+}

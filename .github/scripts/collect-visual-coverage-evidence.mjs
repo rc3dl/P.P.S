@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import crypto from "node:crypto";
 
 function arg(name, fallback=null){
@@ -121,6 +122,7 @@ export function collectCoverage({registry,results,resultsPresent=true,screenshot
   ]
  };
 }
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
 const registryPath=path.resolve(arg("registry",".github/quality/visual-surface-registry.json"));
 const resultPath=path.resolve(arg("results","test-results/results.json"));
 const screenshotRoot=path.resolve(arg("screenshots","test-results/visual-module-coverage"));
@@ -163,3 +165,5 @@ const md=[
 fs.writeFileSync(path.join(outDir,"visual-coverage-evidence.md"),md);
 console.log("P.P.S visual coverage: "+report.completion_status+"; "+report.summary.passed_clean+"/"+report.summary.total_scenario_count+" scenarios clean.");
 if(process.argv.includes("--strict")&&report.completion_status!=="PASSED_CLEAN")process.exitCode=1;
+
+}
