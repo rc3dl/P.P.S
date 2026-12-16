@@ -574,7 +574,7 @@ test("Co-owner without delegated roles:manage is denied the staff roster RPC",as
  expect(response.status).toBe(403);
  expect(response.body.message).toBe("Insufficient permissions to list administrative roles.");
  expect(mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles")).toHaveLength(callsBefore+1);
- expect(mock.requests.every(request=>request.intercepted).toBe(true));
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
 
 

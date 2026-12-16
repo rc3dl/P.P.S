@@ -1056,7 +1056,7 @@
     padding-top:9px
   }
   .pps-vote-review-actions .pps-primary-button,
-  .pps-vote-review-actions .pps-danger-light{width:auto}
+  .pps-vote-review-actions .pps-danger-light{width:auto;min-height:44px;font-size:11px}
 }
 
 

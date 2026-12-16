@@ -181,6 +181,13 @@ test("Owner result distribution cards keep safe insets and non-overlapping geome
       expect(item.scrollWidth, viewport.name + " result card has no internal horizontal overflow").toBeLessThanOrEqual(item.clientWidth + 1);
       expect(item.fill.width, viewport.name + " progress fill stays within its track").toBeLessThanOrEqual(item.track.width + 1);
     }
+    if (viewport.width <= 560) {
+      const reviewActionHeights = await page.locator(".pps-vote-review-actions button").evaluateAll(nodes =>
+        nodes.map(node => node.getBoundingClientRect().height)
+      );
+      expect(reviewActionHeights.length, viewport.name + " exposes moderation actions").toBeGreaterThan(0);
+      expect(reviewActionHeights.every(height => height >= 44), viewport.name + " moderation actions keep 44px touch targets: " + JSON.stringify(reviewActionHeights)).toBe(true);
+    }
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(documentWidth, viewport.name + " document has no horizontal overflow").toBeLessThanOrEqual(viewport.width + 1);
     const screenshotName = "admin-owner-results-card-insets-" + viewport.name + ".png";
