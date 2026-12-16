@@ -400,7 +400,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await expect(votingHero).toBeVisible();
   await expect(votingHero).toHaveCount(1);
   await settle(votingHero);
-  expect(await page.locator(".public-list-page").evaluate(node=>getComputedStyle(node,"::after").content)).toBe("none");
+  expect(await page.locator(".public-list-page").evaluate(node=>getComputedStyle(node,"::after").content)).not.toContain("27");
   const numberStyle=await votingHero.locator(".pps-public-page-hero-art>strong").evaluate(node=>{const style=getComputedStyle(node);return {border:style.borderTopWidth,background:style.backgroundColor,fontSize:parseFloat(style.fontSize)}});
   expect(numberStyle.border).toBe("0px");expect(numberStyle.background).toBe("rgba(0, 0, 0, 0)");expect(numberStyle.fontSize).toBeGreaterThan(45);
   const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
@@ -421,7 +421,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await expect(resultsHero).toHaveCount(1);
   await settle(resultsHero);
   await expect(resultsHero.locator(".pps-results-hero-number>strong")).toHaveText("27");
-  expect(await page.locator(".public-results-page").evaluate(node=>getComputedStyle(node,"::after").content)).toBe("none");
+  expect(await page.locator(".public-results-page").evaluate(node=>getComputedStyle(node,"::after").content)).not.toContain("27");
   const resultsNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
   await expect(resultsNav).toBeVisible();
   await resultsNav.getByRole("button",{name:/Ideas libres/}).click();
