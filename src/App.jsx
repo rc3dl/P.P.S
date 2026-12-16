@@ -857,7 +857,7 @@ function Home({
           <div className="canyon-pitch">
             <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
             <p className="canyon-origin-note">Pedro Pablo Sánchez · Promoción 2027</p>
-            <p className="rv" style={{ "--d": 220 }}>Participa en las decisiones de nuestra promoción. Accede, conoce las propuestas y haz que tu voto cuente.</p>
+            <p className="rv" style={{ "--d": 220 }}>Explora las propuestas y participa en las decisiones de nuestra promoción.</p>
             <div className="canyon-quote">
               <span className="canyon-quote-mark" aria-hidden="true"><Icon name="users" size={19}/></span>
               <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
@@ -1033,7 +1033,7 @@ function Home({
             <span className="public-hub-kicker">P.P.S. · PROMOCIÓN 2027</span>
             <h2 id="public-hub-title">Explora las votaciones.</h2>
           </div>
-          <p>Accede a las votaciones abiertas y revisa los resultados que ya fueron publicados.</p>
+          <p>Consulta las votaciones abiertas y los resultados publicados.</p>
         </div>
         <div className="public-hub-grid">
           <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "prenda")}>

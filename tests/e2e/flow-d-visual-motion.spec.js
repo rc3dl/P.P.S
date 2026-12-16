@@ -194,7 +194,7 @@ test("Flow D retargets card artwork transitions when interrupted around 30% and 
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
 
-test("Flow D keeps home category artwork static at rest and uses a static gold access-card accent", async ({ page }) => {
+test("Flow D keeps home artwork static and clips the gold access-card accent to its rounded surface", async ({ page }) => {
   const mock = await mockSupabase(page, {});
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("#inicio", { waitUntil: "domcontentloaded" });
@@ -219,14 +219,33 @@ test("Flow D keeps home category artwork static at rest and uses a static gold a
     }
     return { cardCount: cards.length, animations };
   });
-  const accent = await page.locator(".canyon-auth-card").evaluate((element) => {
+  const readAccent = (element) => {
     const style = getComputedStyle(element);
-    return { width: style.borderTopWidth, color: style.borderTopColor };
-  });
+    return {
+      borderWidth: style.borderTopWidth,
+      borderColor: style.borderTopColor,
+      image: style.backgroundImage,
+      size: style.backgroundSize,
+      radius: style.borderTopLeftRadius,
+    };
+  };
+  const desktopAccent = await page.locator(".canyon-auth-card").evaluate(readAccent);
 
   expect(motion.cardCount).toBe(3);
   expect(motion.animations).toEqual([]);
-  expect(accent).toEqual({ width: "5px", color: "rgb(231, 190, 67)" });
+  expect(desktopAccent).toEqual({
+    borderWidth: "1px",
+    borderColor: "rgba(231, 190, 67, 0.55)",
+    image: "linear-gradient(rgb(231, 190, 67), rgb(231, 190, 67))",
+    size: "100% 4px",
+    radius: "24px",
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileAccent = await page.locator(".canyon-auth-card").evaluate(readAccent);
+  expect(mobileAccent.borderWidth).toBe("1px");
+  expect(mobileAccent.size).toBe("100% 4px");
+  expect(mobileAccent.radius).toBe("18px");
   expect(mock.requests.every((request) => request.intercepted)).toBe(true);
 });
 
