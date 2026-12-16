@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { buildPublishedResults } from "../lib/voting-utils.js";
 import {
-  EmptyState, PROPOSAL_CATEGORIES, PublicPageNav,
+  EmptyState, PROPOSAL_CATEGORIES, PublicPageNav, PublicPageHero,
   CategoryArtwork, CategoryEmpty, CategoryJumpNav, ProposalImage,
 } from "./public-shared.jsx";
 
@@ -111,20 +111,17 @@ function ResultsPage({ onNavigate, selectedCategory }) {
   return (
     <section className="inner-page section-wrap public-list-page public-results-page">
       <PublicPageNav active="resultados" onNavigate={onNavigate}/>
-      <header className={`pps-public-page-hero pps-results-hero pps-category-context-${activeCategory}`} data-testid="results-hero">
-        <div className="section-heading pps-public-page-hero-copy pps-results-hero-copy">
-          <span className="pps-public-eyebrow">PROMOCIÓN 2027 · TRANSPARENCIA</span>
-          <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>
-          <h1>Resultados<br /><em>publicados.</em></h1>
-          <p>Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría.</p>
-        </div>
-        <div className="pps-results-hero-number" aria-label="Promoción 2027">
-          <span className="pps-results-hero-number-kicker">PROMOCIÓN</span>
-          <strong>27</strong>
-          <span className="pps-results-hero-number-rule"><i/> P.P.S. <i/></span>
-          <span className="pps-results-hero-number-year">DOS MIL VEINTISIETE · LA CHORRERA</span>
-        </div>
-      </header>
+      <PublicPageHero
+        page="results"
+        activeCategory={activeCategory}
+        eyebrow="PROMOCIÓN 2027 · TRANSPARENCIA"
+        categoryEyebrow={currentCategory.eyebrow}
+        title="Resultados"
+        highlight="publicados."
+        description="Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría."
+        footerItems={["RESULTADOS OFICIALES", "CONSULTA POR CATEGORÍA"]}
+        testId="results-hero"
+      />
 
       {!loading && !loadError && (
         <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={(categoryId) => onNavigate("resultados", categoryId)} purpose="resultados"/>
