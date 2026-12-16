@@ -54,7 +54,7 @@ test("Votaciones and Resultados share the public hero and active navigation syst
   expect(resultsStyle.navTop).toBeCloseTo(votingStyle.navTop,2);
   expect(resultsStyle.navBottom).toBeCloseTo(votingStyle.navBottom,2);
   expect(resultsStyle.heroTop).toBeCloseTo(votingStyle.heroTop,2);
-  expect(resultsStyle.marginBottom).toBeCloseTo(votingStyle.marginBottom,2);
+  expect(resultsStyle.marginBottom).toBe(votingStyle.marginBottom);
   expect(resultsStyle.left).toBeGreaterThanOrEqual(-1);
   expect(resultsStyle.right).toBeLessThanOrEqual(width+1);
   expect(resultsStyle.radius).toBe(votingStyle.radius);
