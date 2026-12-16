@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import {
   Icon, EmptyState, formatPublicDate, PROPOSAL_CATEGORIES,
-  PublicPageNav, CategoryArtwork, CategoryEmpty, CategoryJumpNav, PublicVoteStamp, ProposalImage,
+  PublicPageNav, PublicPageHero, CategoryArtwork, CategoryEmpty, CategoryJumpNav, PublicVoteStamp, ProposalImage,
 } from "./public-shared.jsx";
 
 function VotingCategoryHeading({ category, count, loading = false }) {
@@ -204,22 +204,17 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   return (
     <section className="inner-page section-wrap public-list-page">
       <PublicPageNav active="votaciones" onNavigate={onNavigate}/>
-      <header className={`pps-public-page-hero pps-voting-page-hero pps-category-context-${activeCategory}`}>
-        <div className="pps-public-page-hero-copy">
-          <span className="pps-public-eyebrow">PROMOCIÓN 2027 · PARTICIPACIÓN</span>
-          <span className="pps-public-step">{activeCategoryInfo.eyebrow}</span>
-          <h1>Votaciones<br /><em>{activeCategoryInfo.label.toLowerCase()}.</em></h1>
-          <p>{activeCategoryInfo.description} Cada propuesta recibe un voto por estudiante; puedes apoyar distintas propuestas y añadir un comentario opcional.</p>
-          <div className="pps-public-hero-foot">
-            <span><i /> VOTO INDIVIDUAL</span><span>REVISIÓN ANTES DEL RECUENTO</span>
-          </div>
-        </div>
-        <div className="pps-public-page-hero-art">
-          <CategoryArtwork category={activeCategory}/>
-          <span className="pps-public-hero-art-ring" />
-          <strong aria-hidden="true">27</strong>
-        </div>
-      </header>
+      <PublicPageHero
+        page="voting"
+        activeCategory={activeCategory}
+        eyebrow="PROMOCIÓN 2027 · PARTICIPACIÓN"
+        categoryEyebrow={activeCategoryInfo.eyebrow}
+        title="Votaciones"
+        highlight={`${activeCategoryInfo.label.toLowerCase()}.`}
+        description={`${activeCategoryInfo.description} Cada propuesta recibe un voto por estudiante; puedes apoyar distintas propuestas y añadir un comentario opcional.`}
+        footerItems={["VOTO INDIVIDUAL", "REVISIÓN ANTES DEL RECUENTO"]}
+        testId="voting-hero"
+      />
       <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} loading={loading}/>
       <div className="public-category-stack" aria-busy={loading || undefined}>
         {PROPOSAL_CATEGORIES.filter((category) => category.id === activeCategory).map((category) => {

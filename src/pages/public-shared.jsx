@@ -121,6 +121,51 @@ export function CategoryArtwork({ category }) {
   );
 }
 
+export function PublicPageHero({
+  page,
+  activeCategory,
+  eyebrow,
+  categoryEyebrow,
+  title,
+  highlight,
+  description,
+  footerItems = [],
+  testId,
+}) {
+  const category = PROPOSAL_CATEGORIES.some((item) => item.id === activeCategory)
+    ? activeCategory
+    : PROPOSAL_CATEGORIES[0].id;
+
+  return (
+    <header
+      className={`pps-public-page-hero pps-public-page-hero--${page} pps-category-context-${category}`}
+      data-testid={testId}
+    >
+      <div className="pps-public-page-hero-copy">
+        <span className="pps-public-eyebrow">{eyebrow}</span>
+        <span className="pps-public-step">{categoryEyebrow}</span>
+        <h1>{title}<br /><em>{highlight}</em></h1>
+        <p>{description}</p>
+        {footerItems.length > 0 && (
+          <div className="pps-public-hero-foot">
+            {footerItems.map((item, index) => (
+              <span key={item}>
+                {index === 0 && <i aria-hidden="true" />}
+                {item}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="pps-public-page-hero-art" aria-hidden="true">
+        <CategoryArtwork category={category} />
+        <span className="pps-public-hero-art-ring" />
+        <strong>27</strong>
+      </div>
+    </header>
+  );
+}
+
 export function ProposalImage({ imageUrl, title }) {
   return (
     <div className="public-proposal-image">
