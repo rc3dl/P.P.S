@@ -5,7 +5,7 @@ const ResultsPage = lazy(() => import("./pages/ResultsPage.jsx"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
-import { CategoryArtwork, Icon } from "./pages/public-shared.jsx";
+import { CategoryArtwork } from "./pages/public-shared.jsx";
 
 export { ROLE_PERMISSIONS };
 
