@@ -538,6 +538,8 @@ test("Owner roster RPC matches SQL ordering, projection and claimed fields",asyn
  await seedSupabaseSession(page,{userId:ownerId,email:"owner@example.test"});
  await page.goto("#admin",{waitUntil:"domcontentloaded"});
  await expect(page.locator(".pps-admin-shell")).toBeVisible({timeout:15000});
+ await expect.poll(()=>mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles").length,{timeout:15000}).toBeGreaterThan(0);
+ await expect(page.locator(".pps-loading")).toHaveCount(0,{timeout:15000});
  const callsBefore=mock.rpcCalls.filter(call=>call.name==="owner_list_staff_roles").length;
  const response=await page.evaluate(async()=>{
   const result=await fetch("/rest/v1/rpc/owner_list_staff_roles",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
