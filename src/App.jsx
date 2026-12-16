@@ -128,264 +128,109 @@ function GoogleMark() {
   );
 }
 
-function AnimatedBackdrop() {
-  const canvasRef = useRef(null);
+function HeroMotionScene() {
+  const sceneRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d", { alpha: false });
-    const scene = canvas?.closest(".canyon-hero");
-    if (!canvas || !context || !scene) return undefined;
+    const scene = sceneRef.current;
+    const hero = scene?.closest(".canyon-hero");
+    if (!scene || !hero) return undefined;
 
+    const glow = scene.querySelector(".hero-motion-glow");
+    const field = scene.querySelector(".hero-motion-field");
+    const ripple = scene.querySelector(".hero-motion-ripple");
+    const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches ?? false;
     const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let reduceMotion = motionPreference?.matches ?? false;
-    let sceneVisible = true;
-    let pageVisible = document.visibilityState !== "hidden";
-    const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
-    const ripples = [];
-    const particles = Array.from({ length: window.innerWidth < 700 ? 14 : 24 }, (_, index) => ({
-      x: ((index * 67) % 101) / 101,
-      y: ((index * 37) % 97) / 97,
-      radius: 0.8 + (index % 5) * 0.48,
-      phase: index * 1.7,
-      speed: 0.5 + (index % 4) * 0.12,
-    }));
-    let width = 0;
-    let height = 0;
-    let animationId = 0;
-    let lastDraw = 0;
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
 
-    const resize = () => {
-      const bounds = scene.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.4);
-      width = Math.max(1, bounds.width);
-      height = Math.max(1, bounds.height);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw(0);
+    const paintPointer = () => {
+      frame = 0;
+      if (glow) glow.style.transform = `translate3d(${pointerX * 42}px, ${pointerY * 34}px, 0)`;
+      if (field) field.style.transform = `translate3d(${pointerX * -11}px, ${pointerY * -9}px, 0)`;
     };
 
-    const glow = (x, y, radius, inner, outer) => {
-      const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-      gradient.addColorStop(0, inner);
-      gradient.addColorStop(1, outer);
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
+    const queuePointerPaint = () => {
+      if (!frame) frame = window.requestAnimationFrame(paintPointer);
     };
 
-    const draw = (time) => {
-      const t = reduceMotion ? 0 : time * 0.00024;
-      pointer.x += (pointer.targetX - pointer.x) * (reduceMotion ? 1 : 0.075);
-      pointer.y += (pointer.targetY - pointer.y) * (reduceMotion ? 1 : 0.075);
-      pointer.energy += (pointer.targetEnergy - pointer.energy) * 0.08;
-      context.clearRect(0, 0, width, height);
-
-      const base = context.createLinearGradient(width * (0.05 + pointer.x * 0.12), 0, width, height);
-      base.addColorStop(0, "#101B66");
-      base.addColorStop(0.42, "#2445C8");
-      base.addColorStop(0.76, "#18349D");
-      base.addColorStop(1, "#101B66");
-      context.fillStyle = base;
-      context.fillRect(0, 0, width, height);
-
-      glow(width * (0.18 + Math.sin(t * 0.8) * 0.05), height * 0.24, width * 0.7, "rgba(67,111,255,.5)", "rgba(67,111,255,0)");
-      glow(width * (0.8 + Math.cos(t * 0.7) * 0.06), height * 0.8, width * 0.56, "rgba(33,150,255,.28)", "rgba(33,150,255,0)");
-      glow(pointer.x * width, pointer.y * height, Math.max(width, height) * (0.34 + pointer.energy * 0.18), `rgba(255,222,53,${0.15 + pointer.energy * 0.22})`, "rgba(255,222,53,0)");
-
-      context.save();
-      context.globalCompositeOperation = "screen";
-      context.globalAlpha = 0.2;
-      context.strokeStyle = "#FBEA75";
-      context.lineWidth = 1;
-      for (let layer = 0; layer < 4; layer += 1) {
-        context.beginPath();
-        const baseline = height * (0.14 + layer * 0.19);
-        for (let x = -24; x <= width + 24; x += 14) {
-          const influence = Math.exp(-Math.pow((x / width - pointer.x) * 2.2, 2)) * pointer.energy;
-          const y = baseline
-            + Math.sin(x * 0.0035 + t * (1.5 + layer * 0.12) + layer) * (22 + layer * 11)
-            + Math.cos(x * 0.007 - t * 1.2 + layer) * 12
-            + influence * Math.sin(x * 0.012 + t * 3 + layer) * 26;
-          if (x === -24) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        }
-        context.stroke();
-      }
-      context.restore();
-
-      context.save();
-      context.globalAlpha = 0.12;
-      context.strokeStyle = "#D9E4FF";
-      context.lineWidth = 1;
-      const spacing = 68;
-      const shiftX = (pointer.x - 0.5) * 16;
-      const shiftY = (pointer.y - 0.5) * 16;
-      for (let x = -spacing; x < width + spacing; x += spacing) {
-        context.beginPath();
-        context.moveTo(x + shiftX, 0);
-        context.lineTo(x - shiftX * 0.35, height);
-        context.stroke();
-      }
-      for (let y = -spacing; y < height + spacing; y += spacing) {
-        context.beginPath();
-        context.moveTo(0, y + shiftY);
-        context.lineTo(width, y - shiftY * 0.35);
-        context.stroke();
-      }
-      context.restore();
-
-      particles.forEach((particle, index) => {
-        const drift = reduceMotion ? 0 : Math.sin(t * particle.speed + particle.phase) * 0.012;
-        const x = (particle.x + drift + 1) % 1;
-        const y = (particle.y + (reduceMotion ? 0 : Math.cos(t * 1.15 + particle.phase) * 0.009) + 1) % 1;
-        const px = x * width;
-        const py = y * height;
-        const distance = Math.hypot(px - pointer.x * width, py - pointer.y * height);
-        const proximity = Math.max(0, 1 - distance / (Math.max(width, height) * 0.42));
-        const size = particle.radius + proximity * pointer.energy * 2.5;
-        context.beginPath();
-        context.arc(px, py, size, 0, Math.PI * 2);
-        context.fillStyle = index % 5 === 0
-          ? `rgba(255,232,105,${0.38 + proximity * 0.5})`
-          : `rgba(230,239,255,${0.38 + proximity * 0.3})`;
-        context.fill();
-        if (proximity > 0.72 && pointer.energy > 0.2) {
-          context.beginPath();
-          context.moveTo(px, py);
-          context.lineTo(pointer.x * width, pointer.y * height);
-          context.strokeStyle = `rgba(255,229,93,${proximity * pointer.energy * 0.16})`;
-          context.stroke();
-        }
-      });
-
-      for (let index = ripples.length - 1; index >= 0; index -= 1) {
-        const ripple = ripples[index];
-        ripple.radius += reduceMotion ? 0 : 3.1;
-        ripple.alpha *= 0.965;
-        context.beginPath();
-        context.arc(ripple.x * width, ripple.y * height, ripple.radius, 0, Math.PI * 2);
-        context.strokeStyle = `rgba(255,229,93,${ripple.alpha})`;
-        context.lineWidth = 1.5;
-        context.stroke();
-        if (ripple.alpha < 0.035) ripples.splice(index, 1);
-      }
-
-      if (pointer.energy > 0.03) {
-        const radius = 24 + pointer.energy * 26;
-        context.beginPath();
-        context.arc(pointer.x * width, pointer.y * height, radius, 0, Math.PI * 2);
-        context.strokeStyle = `rgba(255,239,139,${pointer.energy * 0.42})`;
-        context.lineWidth = 1;
-        context.stroke();
-        context.beginPath();
-        context.arc(pointer.x * width, pointer.y * height, 4 + pointer.energy * 3, 0, Math.PI * 2);
-        context.fillStyle = "rgba(255,242,171,.9)";
-        context.fill();
-      }
-
-      const edge = context.createLinearGradient(0, 0, 0, height);
-      edge.addColorStop(0, "rgba(3,12,55,.26)");
-      edge.addColorStop(0.5, "rgba(3,12,55,0)");
-      edge.addColorStop(1, "rgba(3,12,55,.34)");
-      context.fillStyle = edge;
-      context.fillRect(0, 0, width, height);
-    };
-
-    const movePointer = (event) => {
-      const bounds = scene.getBoundingClientRect();
-      // Pointer-follow lighting and card tilt are hover affordances, not touch gestures.
-      if (reduceMotion || event.pointerType === "touch") return;
-      pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
-      pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-      pointer.targetEnergy = 1;
-      // The canvas lighting follows the pointer; card geometry stays stable.
-
-    };
-
-    const downPointer = (event) => {
-      if (reduceMotion) return;
-      const bounds = scene.getBoundingClientRect();
-      const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
-      const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-      ripples.push({ x, y, radius: 8, alpha: 0.72 });
-      pointer.targetEnergy = 1;
-      if (ripples.length > 5) ripples.shift();
+    const handlePointerMove = (event) => {
+      if (!finePointer || reduceMotion || event.pointerType === "touch") return;
+      const bounds = hero.getBoundingClientRect();
+      pointerX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
+      pointerY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+      hero.classList.add("is-pointer-active");
+      queuePointerPaint();
     };
 
     const resetPointer = () => {
-      pointer.targetEnergy = 0;
+      pointerX = 0;
+      pointerY = 0;
+      hero.classList.remove("is-pointer-active");
+      queuePointerPaint();
     };
 
-    const animate = (time) => {
-      if (time - lastDraw > 50) {
-        draw(time);
-        lastDraw = time;
-      }
-      animationId = window.requestAnimationFrame(animate);
+    const handlePointerDown = (event) => {
+      if (reduceMotion || !ripple) return;
+      const bounds = hero.getBoundingClientRect();
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+      ripple.getAnimations().forEach((animation) => animation.cancel());
+      ripple.animate(
+        [
+          { opacity: 0.48, transform: "translate3d(-50%, -50%, 0) scale(.35)" },
+          { opacity: 0, transform: "translate3d(-50%, -50%, 0) scale(4.8)" },
+        ],
+        {
+          duration: 620,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          fill: "none",
+        },
+      );
     };
 
-    const stopAnimation = () => {
-      if (animationId) window.cancelAnimationFrame(animationId);
-      animationId = 0;
-      lastDraw = 0;
-    };
-    const syncAnimation = () => {
-      const shouldAnimate = !reduceMotion && sceneVisible && pageVisible;
-      if (shouldAnimate && !animationId) {
-        lastDraw = 0;
-        animationId = window.requestAnimationFrame(animate);
-      } else if (!shouldAnimate) {
-        stopAnimation();
-        pointer.targetEnergy = 0;
-        draw(0);
-      }
-    };
-    const handleMotionChange = (event) => {
+    const handleMotionPreference = (event) => {
       reduceMotion = event.matches;
-      if (reduceMotion) resetPointer();
-      syncAnimation();
+      if (reduceMotion) {
+        resetPointer();
+        ripple?.getAnimations().forEach((animation) => animation.cancel());
+      }
     };
-    const handleVisibilityChange = () => {
-      pageVisible = document.visibilityState !== "hidden";
-      syncAnimation();
-    };
-    const observer = "IntersectionObserver" in window
-      ? new IntersectionObserver((entries) => {
-          sceneVisible = Boolean(entries[0]?.isIntersecting);
-          syncAnimation();
-        }, { threshold: 0.01 })
-      : null;
 
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    observer?.observe(scene);
-    scene.addEventListener("pointermove", movePointer, { passive: true });
-    scene.addEventListener("pointerdown", downPointer, { passive: true });
-    scene.addEventListener("pointerup", resetPointer, { passive: true });
-    scene.addEventListener("pointerleave", resetPointer, { passive: true });
-    if (motionPreference?.addEventListener) motionPreference.addEventListener("change", handleMotionChange);
-    else motionPreference?.addListener?.(handleMotionChange);
-    syncAnimation();
+    hero.addEventListener("pointermove", handlePointerMove, { passive: true });
+    hero.addEventListener("pointerleave", resetPointer, { passive: true });
+    hero.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    if (motionPreference?.addEventListener) motionPreference.addEventListener("change", handleMotionPreference);
+    else motionPreference?.addListener?.(handleMotionPreference);
 
     return () => {
-      stopAnimation();
-      observer?.disconnect();
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      motionPreference?.removeEventListener?.("change", handleMotionChange);
-      motionPreference?.removeListener?.(handleMotionChange);
-      scene.removeEventListener("pointermove", movePointer);
-      scene.removeEventListener("pointerdown", downPointer);
-      scene.removeEventListener("pointerup", resetPointer);
-      scene.removeEventListener("pointerleave", resetPointer);
+      if (frame) window.cancelAnimationFrame(frame);
+      hero.removeEventListener("pointermove", handlePointerMove);
+      hero.removeEventListener("pointerleave", resetPointer);
+      hero.removeEventListener("pointerdown", handlePointerDown);
+      hero.classList.remove("is-pointer-active");
+      motionPreference?.removeEventListener?.("change", handleMotionPreference);
+      motionPreference?.removeListener?.(handleMotionPreference);
+      ripple?.getAnimations().forEach((animation) => animation.cancel());
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />;
+  return (
+    <div ref={sceneRef} className="hero-motion-scene" aria-hidden="true">
+      <div className="hero-motion-grid" />
+      <div className="hero-motion-glow" />
+      <div className="hero-motion-field">
+        <span className="hero-motion-orbit hero-motion-orbit--outer"><i /></span>
+        <span className="hero-motion-orbit hero-motion-orbit--inner"><i /></span>
+        <span className="hero-motion-orbit hero-motion-orbit--tilted"><i /></span>
+        <span className="hero-motion-year">27</span>
+      </div>
+      <span className="hero-motion-ripple" />
+    </div>
+  );
 }
-
 
 function App() {
   const [page, setPage] = useState(() => routeFromHash().page);
@@ -838,7 +683,7 @@ function Home({
   return (
     <>
     <section id="inicio" className="hero canyon-hero">
-      <AnimatedBackdrop />
+      <HeroMotionScene />
       <header className="canyon-topbar">
         <Brand compact />
         <nav className="canyon-top-nav" aria-label="Navegación principal">
