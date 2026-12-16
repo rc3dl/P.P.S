@@ -158,9 +158,9 @@ export function PublicPageHero({
         )}
       </div>
       <div className="pps-public-page-hero-art" aria-hidden="true">
-        <span className="pps-public-hero-art-label">PROMOCIÓN</span>
+        <CategoryArtwork category={category} />
+        <span className="pps-public-hero-art-label">P.P.S. · 2027</span>
         <strong>27</strong>
-        <span className="pps-public-hero-art-year">2027 · PANAMÁ</span>
       </div>
     </header>
   );
