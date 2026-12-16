@@ -3002,29 +3002,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,:focus-visible{outline:
 .public-list-page:before{
   background:linear-gradient(125deg,#111F70 0%,#263FC1 65%,#1A2A8A 100%)
 }
-.public-list-page:after{
-  content:"27";
-  position:absolute;
-  z-index:0;
-  top:clamp(120px,13vw,166px);
-  right:clamp(26px,8vw,112px);
-  color:rgba(255,239,131,.13);
-  font:800 clamp(82px,11vw,142px)/.78 var(--pps-font-display);
-  letter-spacing:-.12em;
-  pointer-events:none;
-  user-select:none
-}
+/* The category-page hero already carries the single canonical 27 mark. */
 .public-list-page>.public-page-nav,
 .public-list-page>.section-heading,
 .public-list-page>.pps-category-jump,
 .public-list-page>.public-category-stack,
 .public-list-page>.content-panel{position:relative;z-index:1}
-@media(max-width:760px){
-  .public-list-page:after{top:110px;right:6%;font-size:78px;opacity:.6}
-}
-@media(max-width:480px){
-  .public-list-page:after{top:128px;right:5%;font-size:64px;opacity:.45}
-}
 
 /* Empty categories use a restrained typographic mark rather than repeating the full illustration. */
 .pps-category-empty{
@@ -4535,9 +4518,13 @@ html:focus-within{scroll-behavior:auto!important}
 @media(max-width:760px){
   .canyon-left{min-height:0}
   .canyon-hero{padding-top:10px;padding-bottom:18px}
-  .canyon-pitch{margin:0;padding:12px 0 8px}
-  .canyon-pitch h1{margin-top:9px;font-size:clamp(34px,8.4vw,48px);line-height:.97}
-  .canyon-pitch>p{margin-top:8px;font-size:12px;line-height:1.45;max-width:56ch}
+  .canyon-pitch{width:100%;max-width:none;margin:0;padding:12px 0 8px;text-align:center}
+  .canyon-pitch h1{
+    max-width:none;margin:9px auto 0;text-align:center;
+    font-size:clamp(29px,7.8vw,34px);line-height:.98;text-wrap:balance
+  }
+  .canyon-pitch>p{margin:8px auto 0;font-size:12px;line-height:1.45;max-width:56ch}
+  .canyon-origin-note{margin-inline:auto}
   .canyon-quote,.canyon-footerline{display:none}
   .canyon-auth-card{padding:16px 15px;border-radius:18px}
   .canyon-auth-card h2{font-size:24px;line-height:1.06}

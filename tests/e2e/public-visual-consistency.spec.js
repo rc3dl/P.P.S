@@ -400,6 +400,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await expect(votingHero).toBeVisible();
   await expect(votingHero).toHaveCount(1);
   await settle(votingHero);
+  expect(await page.locator(".public-list-page").evaluate(node=>getComputedStyle(node,"::after").content)).toBe("none");
   const numberStyle=await votingHero.locator(".pps-public-page-hero-art>strong").evaluate(node=>{const style=getComputedStyle(node);return {border:style.borderTopWidth,background:style.backgroundColor,fontSize:parseFloat(style.fontSize)}});
   expect(numberStyle.border).toBe("0px");expect(numberStyle.background).toBe("rgba(0, 0, 0, 0)");expect(numberStyle.fontSize).toBeGreaterThan(45);
   const categoryNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
@@ -420,6 +421,7 @@ test("category artwork avoids repeated promotion badges and category changes sta
   await expect(resultsHero).toHaveCount(1);
   await settle(resultsHero);
   await expect(resultsHero.locator(".pps-results-hero-number>strong")).toHaveText("27");
+  expect(await page.locator(".public-results-page").evaluate(node=>getComputedStyle(node,"::after").content)).toBe("none");
   const resultsNav=page.getByRole("navigation",{name:"Saltar a una categoría"});
   await expect(resultsNav).toBeVisible();
   await resultsNav.getByRole("button",{name:/Ideas libres/}).click();
@@ -435,5 +437,30 @@ test("category artwork avoids repeated promotion badges and category changes sta
  await page.getByRole("navigation",{name:"Saltar a una categoría"}).getByRole("button",{name:/Ideas libres/}).click();
  const reducedDuration=await page.locator(".pps-results-hero-copy").evaluate(node=>parseFloat(getComputedStyle(node).animationDuration)*1000);
  expect(reducedDuration).toBeLessThanOrEqual(.1);
+ expect(mock.requests.every(request=>request.intercepted)).toBe(true);
+});
+
+
+test("mobile home title stays centered and keeps the campaign year in its second line",async({page})=>{
+ const mock=await mockSupabase(page,{});
+ for(const width of [320,360,390,430]){
+  await page.setViewportSize({width,height:844});
+  await page.goto("#inicio",{waitUntil:"domcontentloaded"});
+  await expect(page.locator(".pps-welcome-loader")).toHaveClass(/is-hidden/,{timeout:10000});
+  await page.evaluate(()=>document.fonts.ready);
+  const title=page.locator(".canyon-pitch h1");
+  await expect(title).toBeVisible({timeout:15000});
+  const geometry=await title.evaluate(node=>{
+   const rect=node.getBoundingClientRect();
+   return {
+    centerDelta:Math.abs((rect.left+rect.width/2)-window.innerWidth/2),
+    textAlign:getComputedStyle(node).textAlign,
+    campaignLineCount:node.querySelector("span").getClientRects().length
+   };
+  });
+  expect(geometry.centerDelta,"home title remains centered at "+width+"px").toBeLessThanOrEqual(1);
+  expect(geometry.textAlign).toBe("center");
+  expect(geometry.campaignLineCount,"the campaign year remains joined to the second title line at "+width+"px").toBe(1);
+ }
  expect(mock.requests.every(request=>request.intercepted)).toBe(true);
 });
