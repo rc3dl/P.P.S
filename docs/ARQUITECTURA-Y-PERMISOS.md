@@ -99,7 +99,3 @@ Tablas públicas centrales:
 - `admin_audit_log`
 
 El catálogo de overrides de staff se implementa bajo el esquema privado `private`; no debe exponerse por acceso directo de cliente.
-
-## Pruebas funcionales
-
-La suite de navegador está en `tests/e2e/` y las pruebas unitarias en `tests/unit/`. Los contratos SQL de la aplicación están en `supabase/tests/`. Las pruebas automatizadas usan fixtures y bases aisladas; no sustituyen una validación de Auth, RLS, RPC y Storage con el proyecto remoto que se vaya a utilizar.

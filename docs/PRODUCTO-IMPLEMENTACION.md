@@ -35,12 +35,6 @@ Los accesos sensibles no se conceden por defecto. La cuenta Owner conserva permi
 - Solo las papeletas aprobadas alimentan el recuento oficial.
 - Los comentarios de voto son privados y no se exponen en la vista pública de resultados.
 
-## Validación
-
-- Las pruebas unitarias están en `tests/unit/`.
-- Las pruebas de navegador están en `tests/e2e/` y usan fixtures controlados.
-- Los contratos SQL están en `supabase/tests/` y deben ejecutarse en una base aislada.
-- Una prueba con fixtures no certifica por sí sola que los proveedores externos, usuarios, políticas y migraciones del proyecto Supabase remoto estén correctamente configurados.
 
 ## Servicio Supabase
 

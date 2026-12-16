@@ -80,12 +80,7 @@ Los resultados públicos siguen leyendo `vote_tallies`, que se recalculó durant
 
 El nuevo CSV usa columnas separadas para los cuatro campos de identidad, correo y grupo. Se valida la lista de grupos y la Ñ se conserva. Los archivos con el formato histórico de solo nombre y apellido deben completarse manualmente antes de importarse: no se inventan segundos nombres ni segundos apellidos.
 
-## 8. Pruebas y límites de verificación
 
-Las pruebas unitarias están en `tests/unit/`, las pruebas de navegador en `tests/e2e/` y los contratos SQL en `supabase/tests/`. Los tests de navegador usan fixtures controlados y los contratos SQL deben ejecutarse en una base aislada.
-
-Las pruebas automatizadas no equivalen a una autenticación real con cuentas institucionales ni certifican la configuración externa de Supabase. Una prueba real de emisión/aprobación de votos requiere cuentas autenticadas y propuestas de prueba; no se deben crear votos reales en producción para simular el flujo.
-
-## 9. Delegación actual de la revisión
+## 8. Delegación actual de la revisión
 
 La migración `20261214183900_owner_staff_permission_center.sql` reemplaza el guard de rol fijo de la revisión de votos por una comprobación de capacidad. El permiso `voting:review` está desactivado por defecto para Admin y Co-owner; el Owner puede concederlo explícitamente. La API vuelve a validar el permiso en la base de datos, por lo que modificar la navegación del frontend no concede acceso. La concesión de `voting:review` no implica automáticamente `voting:read`, `voting:delete` ni `voting:export`; cada capacidad se administra de forma independiente.
