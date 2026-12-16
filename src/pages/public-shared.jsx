@@ -159,7 +159,7 @@ export function PublicPageHero({
       </div>
       <div className="pps-public-page-hero-art" aria-hidden="true">
         <CategoryArtwork category={category} />
-        <span className="pps-public-hero-art-ring" />
+        <span className="pps-public-hero-art-label">P.P.S. · 2027</span>
         <strong>27</strong>
       </div>
     </header>
