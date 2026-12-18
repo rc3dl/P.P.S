@@ -19,7 +19,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "participants:update:any", label: "Editar cualquier ficha del directorio", description: "Conceder edición transversal de cualquier registro, además de las fichas asignadas a la cuenta.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "participants:activate", label: "Activar o desactivar participantes", description: "Habilitar o suspender el acceso escolar.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "participants:delete", label: "Eliminar participantes", description: "Eliminar registros del directorio.", defaults: { coowner: false, admin: false }, dangerous: true },
-      { key: "participants:export", label: "Exportar el directorio", description: "Descargar el padrón en CSV.", defaults: { coowner: true, admin: true } },
+      { key: "participants:export", label: "Exportar el directorio", description: "Descargar el padrón completo en Excel o PDF.", defaults: { coowner: true, admin: true } },
     ],
   },
   {
@@ -38,7 +38,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "proposals:close", label: "Cerrar votaciones", description: "Detener la recepción de votos.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "proposals:delete:any", label: "Eliminar propuestas sin votos", description: "Eliminar propuestas sin participación registrada. El historial con votos queda protegido.", defaults: { coowner: false, admin: false }, dangerous: true },
       { key: "proposals:publish", label: "Publicar u ocultar resultados", description: "Controlar la visibilidad pública de resultados ya cerrados.", defaults: { coowner: false, admin: false }, sensitive: true },
-      { key: "proposals:export", label: "Exportar propuestas", description: "Descargar el catálogo completo de propuestas en CSV.", defaults: { coowner: true, admin: true } },
+      { key: "proposals:export", label: "Exportar propuestas", description: "Descargar el catálogo de propuestas en Excel o PDF.", defaults: { coowner: true, admin: true } },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
       { key: "voting:read", label: "Consultar todos los votos", description: "Ver votos, estados y comentarios privados.", defaults: { coowner: false, admin: false }, sensitive: true },
       { key: "voting:review", label: "Aprobar o rechazar votos", description: "Decidir qué votos entran en el recuento oficial.", defaults: { coowner: false, admin: false }, dangerous: true },
       { key: "voting:delete", label: "Anular votos", description: "Eliminar un voto y actualizar el recuento.", defaults: { coowner: false, admin: false }, dangerous: true },
-      { key: "voting:export", label: "Exportar el historial de votos", description: "Descargar votos, comentarios y estados de revisión en CSV.", defaults: { coowner: false, admin: false }, dangerous: true },
+      { key: "voting:export", label: "Exportar el historial de votos", description: "Descargar el historial completo de votos, comentarios y estados de revisión en Excel o PDF.", defaults: { coowner: false, admin: false }, dangerous: true },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const STAFF_PERMISSION_GROUPS = Object.freeze([
     description: "Trazabilidad de actividad administrativa.",
     permissions: [
       { key: "audit:read", label: "Consultar el historial de actividad", description: "Ver quién hizo cambios y cuándo.", defaults: { coowner: false, admin: false }, sensitive: true },
-      { key: "audit:export", label: "Exportar el historial de actividad", description: "Descargar el registro administrativo completo en CSV.", defaults: { coowner: false, admin: false }, sensitive: true },
+      { key: "audit:export", label: "Exportar el historial de actividad", description: "Descargar el registro administrativo completo en Excel o PDF.", defaults: { coowner: false, admin: false }, sensitive: true },
     ],
   },
 ]);
