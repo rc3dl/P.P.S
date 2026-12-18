@@ -85,8 +85,9 @@ function drawChart(page, spec, x, y, w, h) {
   // Columnas (agrupadas o apiladas)
   const px = x + 36, pw = w - 36 - 14, top = y + 36, ph = h - 36 - bottom - 14;
   const totals = cats.map((c) => (spec.stacked ? series.reduce((s, ser) => s + num(ser.values[c.i]), 0) : Math.max(...series.map((ser) => num(ser.values[c.i])))));
-  const axisMax = spec.valueFormat === "pct" ? 1 : niceMax(Math.max(...totals));
   const ticks = 4;
+  // Los recuentos usan marcas enteras: con pocos datos el eje no repite «1, 1, 1».
+  const axisMax = spec.valueFormat === "pct" ? 1 : Math.max(ticks, Math.ceil(niceMax(Math.max(...totals)) / ticks) * ticks);
   for (let t = 0; t <= ticks; t += 1) {
     const ty = top + ph - (ph * t) / ticks;
     page.line(px, ty, px + pw, ty, { color: t === 0 ? "D5D4CF" : LINE });

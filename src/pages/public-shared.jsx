@@ -98,58 +98,77 @@ export function PublicPageNav({ active, onNavigate }) {
   return <SiteHeader active={active} onNavigate={onNavigate} />;
 }
 
+/* Familia de iconos de categoría (P.P.S.): rejilla de 48, trazo 2,5 con extremos redondeados,
+   cuerpo con relleno tenue + contorno + un único detalle de acento. Cada icono tiene una pieza
+   que se mueve (ver motion.css · "Iconos de categoría"): la camiseta y la etiqueta se balancean
+   desde su punto de cuelgue; la bombilla enciende sus rayos. Se ven completos sin animación. */
+const CATEGORY_ICON_PATHS = {
+  prenda: {
+    body: "M18 10.5 10 13.8 5.5 21.6l5.8 3.4 2.2-2.4V38a2 2 0 0 0 2 2h17a2 2 0 0 0 2-2V22.6l2.2 2.4 5.8-3.4L38 13.8l-8-3.3c-1.3 2.5-3.5 3.8-6 3.8s-4.7-1.3-6-3.8Z",
+  },
+  nombre: {
+    body: "M18.2 12H39a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H18.2a3 3 0 0 1-2.2-1L7.2 26a3 3 0 0 1 0-4l8.8-9a3 3 0 0 1 2.2-1Z",
+  },
+  libre: {
+    body: "M18.5 32.2c-3.6-2.3-6-6.3-6-10.9a11.5 11.5 0 0 1 23 0c0 4.6-2.4 8.6-6 10.9V35h-11Z",
+  },
+};
+
+export function CategoryIconGlyph({ category }) {
+  const id = CATEGORY_ICON_PATHS[category] ? category : "libre";
+  const { body } = CATEGORY_ICON_PATHS[id];
+  return (
+    <svg viewBox="0 0 48 48" focusable="false" aria-hidden="true">
+      {id === "libre" ? (
+        <>
+          <path className="cat-ic-accent cat-ic-rays" d="M24 3.5v3M10.3 9.3l2.1 2.1M37.7 9.3l-2.1 2.1M4.5 22.5h3M40.5 22.5h3"/>
+          <path className="cat-ic-fill" d={body}/>
+          <path className="cat-ic-line" d={body}/>
+          <path className="cat-ic-line" d="M19 39.5h10M21 43.5h6"/>
+          <path className="cat-ic-accent cat-ic-filament" d="M20.5 25.5c1.2 1.6 2.3 1.6 3.5 0s2.3-1.6 3.5 0"/>
+        </>
+      ) : (
+        <g className="cat-ic-swing">
+          <path className="cat-ic-fill" d={body}/>
+          <path className="cat-ic-line" d={body}/>
+          {id === "prenda"
+            ? <path className="cat-ic-accent" d="M27.5 22.5h4"/>
+            : <>
+                <circle className="cat-ic-line" cx="15.5" cy="24" r="2"/>
+                <path className="cat-ic-accent" d="M23 20.5h13M23 27.5h8.5"/>
+              </>}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/* Sello de categoría de la cabecera (solo escritorio): círculo con filo dorado, como la insignia.
+   Al cambiar de categoría se monta de nuevo (key) y el icono hace su gesto una vez. */
+export function CategoryMedallion({ category }) {
+  return (
+    <div className="pps-public-page-hero-art" aria-hidden="true">
+      <span className="pps-hero-medal cat-ic-play" key={category}>
+        <CategoryArtwork category={category}/>
+      </span>
+    </div>
+  );
+}
+
 export function CategoryArtwork({ category }) {
   return (
     <span className={`pps-category-art pps-category-art-${category}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100" focusable="false">
-        {category === "prenda" ? (
-          <g className="art-swing">
-            <path className="pps-art-shadow" d="M29 19 41 12h18l12 7 15 12-11 17-10-7v39H35V41l-10 7-11-17 15-12Z"/>
-            <path className="pps-art-piece" d="M29 19 41 12h18l12 7 15 12-11 17-10-7v39H35V41l-10 7-11-17 15-12Z"/>
-            <path className="pps-art-seam" d="M41 13c1.4 7.5 4.4 11.5 9 11.5s7.6-4 9-11.5M35 41v39m30-39v39M25 48l-8-17m58 17 8-17"/>
-            <path className="pps-art-detail" d="M58 53h10v12H58z"/>
-            <circle className="pps-art-stud" cx="63" cy="59" r="2"/>
-          </g>
-        ) : category === "nombre" ? (
-          <>
-            <g className="art-card-a"><g transform="rotate(-8 47 50)">
-              <rect className="pps-art-shadow" x="19" y="19" width="47" height="59" rx="4"/>
-              <rect className="pps-art-card" x="16" y="15" width="47" height="59" rx="4"/>
-              <path className="pps-art-card-line" d="M23 23h33"/>
-              <text className="pps-art-letter" x="26" y="61">P</text>
-            </g></g>
-            <g className="art-card-b"><g transform="rotate(8 59 52)">
-              <rect className="pps-art-card-back" x="48" y="28" width="36" height="48" rx="4"/>
-              <text className="pps-art-monogram" x="66" y="61" textAnchor="middle">N</text>
-            </g></g>
-            <path className="pps-art-spark art-spark" d="m75 14 2.5 6.5L84 23l-6.5 2.5L75 32l-2.5-6.5L66 23l6.5-2.5L75 14Z"/>
-          </>
-        ) : (
-          <>
-            <g className="art-orbit">
-              <ellipse className="pps-art-orbit" cx="50" cy="50" rx="37" ry="19" transform="rotate(-28 50 50)"/>
-              <ellipse className="pps-art-orbit-secondary" cx="50" cy="50" rx="27" ry="36" transform="rotate(33 50 50)"/>
-            </g>
-            <circle className="pps-art-core" cx="50" cy="50" r="10"/>
-            <g className="art-nodes">
-              <circle className="pps-art-node" cx="19" cy="34" r="5"/>
-              <circle className="pps-art-node-secondary" cx="77" cy="24" r="4"/>
-              <circle className="pps-art-node" cx="69" cy="82" r="3"/>
-            </g>
-            <path className="pps-art-spark art-spark" d="m50 9 2.8 7.2L60 19l-7.2 2.8L50 29l-2.8-7.2L40 19l7.2-2.8L50 9Z"/>
-          </>
-        )}
-      </svg>
+      <CategoryIconGlyph category={category}/>
     </span>
   );
 }
 
-export function ProposalImage({ imageUrl, title, seed, index = 0 }) {
+export function ProposalImage({ imageUrl, title, seed }) {
   return (
     <div className="public-proposal-image">
       {imageUrl
-        ? <img src={imageUrl} alt={`Imagen de la propuesta ${title}`} loading="lazy" />
-        : <ProposalCover seed={seed || title} title={title} index={index} />}
+        ? <img src={imageUrl} alt={`Imagen de la propuesta ${title}`} loading="lazy" decoding="async" />
+        : <ProposalCover seed={seed || title} title={title} />}
     </div>
   );
 }
@@ -160,47 +179,44 @@ function hashSeed(value) {
   return h >>> 0;
 }
 
-function coverInitials(title) {
-  const words = String(title || "").split(/\s+/).map((word) => word.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean);
-  return (words.slice(0, 2).join("") || "P").toUpperCase();
-}
-
-const PRENDA_PATH = "M29 19 41 12h18l12 7 15 12-11 17-10-7v39H35V41l-10 7-11-17 15-12Z";
-
-/* Portada determinista (misma propuesta, misma portada), sin red ni coste de imagen. */
-export function ProposalCover({ seed, title, index = 0 }) {
+/* Portada determinista para una prenda sin foto (misma propuesta, misma portada), sin red ni coste de imagen.
+   La prenda es el mismo dibujo de la familia de iconos, centrada y entera dentro del encuadre;
+   el fondo varía (rayas, puntos o anillos) con muy poco contraste para que no compita con la tarjeta. */
+export function ProposalCover({ seed, title }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const h = hashSeed(seed);
   const variant = h % 3;
-  const tilt = ((h >>> 4) % 17) - 8;
-  const shift = (h >>> 9) % 40;
   return (
-    <svg className="pps-cover" viewBox="0 0 320 180" role="img" preserveAspectRatio="xMinYMid slice"
-      aria-label={`La propuesta ${title} no tiene imagen; se muestra una portada generada.`}>
+    <svg className="pps-cover" viewBox="0 0 320 180" role="img" preserveAspectRatio="xMidYMid slice"
+      aria-label={`La propuesta ${title} no tiene foto; se muestra una ilustración de prenda.`}>
       <defs>
-        <pattern id={`cv-${uid}`} width={variant === 1 ? 16 : 18} height={variant === 1 ? 16 : 18} patternUnits="userSpaceOnUse"
+        <pattern id={`cv-${uid}`} width={variant === 1 ? 14 : 16} height={variant === 1 ? 14 : 16} patternUnits="userSpaceOnUse"
           patternTransform={variant === 0 ? "rotate(40)" : undefined}>
           {variant === 1
-            ? <circle className="pps-cover-dot" cx="8" cy="8" r="2.1" />
-            : <rect className="pps-cover-stripe" width="7" height="18" />}
+            ? <circle className="pps-cover-dot" cx="7" cy="7" r="1.4" />
+            : <rect className="pps-cover-stripe" width="5" height="16" />}
         </pattern>
+        <radialGradient id={`cg-${uid}`} cx="50%" cy="48%" r="55%">
+          <stop offset="0" className="pps-cover-glow-in" />
+          <stop offset="1" className="pps-cover-glow-out" />
+        </radialGradient>
       </defs>
       <g className="pps-cover-pattern">
         {variant === 2
-          ? Array.from({ length: 9 }, (_, i) => (
-              <circle key={i} cx={250 + shift} cy={160} r={26 + i * 24} className="pps-cover-ring" />
+          ? Array.from({ length: 8 }, (_, i) => (
+              <circle key={i} cx="160" cy="88" r={40 + i * 22} className="pps-cover-ring" />
             ))
-          : <rect x="-20" y="-20" width="360" height="220" fill={`url(#cv-${uid})`} />}
+          : <rect x="-40" y="-40" width="400" height="260" fill={`url(#cv-${uid})`} />}
       </g>
-      <g transform={`translate(${150 + shift} 18) scale(2.05) rotate(${tilt} 50 50)`}>
-        <g className="pps-cover-piece">
-          <path className="pps-cover-shadow" d={PRENDA_PATH} transform="translate(3 4)" />
-          <path className="pps-cover-fill" d={PRENDA_PATH} />
-          <path d="M41 13c1.4 7.5 4.4 11.5 9 11.5s7.6-4 9-11.5M35 41v39m30-39v39" className="pps-cover-seam" />
+      <rect width="320" height="180" fill={`url(#cg-${uid})`} />
+      <g transform="translate(160 90) scale(2.6) translate(-24 -25)">
+        <g className="pps-cover-piece cat-ic-swing">
+          <path className="cat-ic-fill" d={CATEGORY_ICON_PATHS.prenda.body}/>
+          <path className="cat-ic-line" d={CATEGORY_ICON_PATHS.prenda.body}/>
+          <path className="cat-ic-accent" d="M27.5 22.5h4"/>
         </g>
       </g>
-      <text className="pps-cover-initials" x="24" y="84">{coverInitials(title)}</text>
-      <text className="pps-cover-tag" x="25" y="158">{`Prenda · ${String(index + 1).padStart(2, "0")}`}</text>
+      <text className="pps-cover-tag" x="20" y="164">Sin foto</text>
     </svg>
   );
 }
@@ -230,11 +246,10 @@ export function CategoryEmpty({ category, isResults = false }) {
     <div className={`pps-category-empty pps-category-empty-${category.id}`} role="status">
       <CategoryArtwork category={category.id}/>
       <div>
-        <span className="pps-category-empty-kicker">{isResults ? "PUBLICACIÓN PENDIENTE" : "CATEGORÍA DISPONIBLE"}</span>
+        <span className="pps-category-empty-kicker">{isResults ? "Publicación pendiente" : "Sin propuestas abiertas"}</span>
         <h3>{isResults ? copy.resultTitle : copy.voteTitle}</h3>
         <p>{isResults ? copy.resultText : copy.voteText}</p>
       </div>
-      <span className="pps-category-empty-number" aria-hidden="true">/ 2027</span>
     </div>
   );
 }

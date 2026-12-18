@@ -1,6 +1,6 @@
 // Componentes públicos con Motion. Viven aparte de public-shared.jsx para que Motion
 // solo se cargue con las páginas diferidas (Votaciones/Resultados) y no en la portada.
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { animate, m, useMotionValue } from "motion/react";
 import { prefersReducedMotion, spring } from "../motion/tokens.js";
 import { CategoryArtwork } from "./public-shared.jsx";
@@ -8,6 +8,8 @@ import { CategoryArtwork } from "./public-shared.jsx";
 export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones", loading = false }) {
   const navRef = useRef(null);
   const placed = useRef(false);
+  // Solo la categoría elegida a mano hace el gesto del icono; al cargar la página, quieto.
+  const [picked, setPicked] = useState(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const width = useMotionValue(0);
@@ -41,8 +43,8 @@ export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones
     <nav ref={navRef} className="pps-category-jump" aria-label="Saltar a una categoría" aria-busy={loading || undefined}>
       <m.span className="pps-category-jump-indicator" aria-hidden="true" style={{ x, y, width, height, opacity }} />
       {items.map((item) => (
-        <button key={item.id} type="button" className={active === item.id ? "is-active" : ""}
-          aria-pressed={active === item.id} onClick={() => onSelect(item.id)}>
+        <button key={item.id} type="button" className={active === item.id ? (picked === item.id ? "is-active is-picked" : "is-active") : ""}
+          aria-pressed={active === item.id} onClick={() => { if (active !== item.id) setPicked(item.id); onSelect(item.id); }}>
           <CategoryArtwork category={item.id}/>
           <span className="pps-category-jump-copy">
             <strong>{item.label}</strong>
@@ -52,7 +54,6 @@ export function CategoryJumpNav({ items, active, onSelect, purpose = "votaciones
                 ? item.count + (item.count === 1 ? " propuesta publicada" : " propuestas publicadas")
                 : item.count + (item.count === 1 ? " propuesta" : " propuestas")}</small>
           </span>
-          <span className="pps-category-jump-arrow" aria-hidden="true">↗</span>
         </button>
       ))}
     </nav>

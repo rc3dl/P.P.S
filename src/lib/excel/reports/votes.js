@@ -79,7 +79,7 @@ function prepare({ votes = [], groupOrder = [], activeParticipants = 0 }) {
     proposals.length
       ? `La propuesta con más votos registrados es “${proposals[0].title}” (${proposals[0].total} votos).`
       : "Aún no hay votos registrados.",
-    `${voters} estudiantes distintos han emitido al menos un voto; solo los aprobados cuentan para los resultados oficiales.`,
+    `${thousands(voters)} estudiantes distintos han emitido al menos un voto; solo los aprobados cuentan para los resultados oficiales.`,
   ];
   return { rows, total, approved, pending, rejected, voters, proposals, groups, insights, activeParticipants: Number(activeParticipants || 0) };
 }
@@ -125,7 +125,8 @@ export async function buildVotesWorkbook(input) {
   const summary = createAnalysis(workbook, "Resumen", {
     title: "Resumen de votación",
     subtitle: "Distribución de los votos registrados por estado, grupo y propuesta",
-    widths: [18, 14, 14, 14, 3, 16, 14, 3, 3, 42, 14, 3],
+    // B–D estados · E separador · F–H grupos · I–J separador · K–L propuestas.
+    widths: [18, 14, 14, 3, 16, 14, 14, 3, 3, 42, 14, 3],
     totalRows: Math.max(data.groups.length, data.proposals.length, 12) + 14,
     logo, nav: NAV,
   });

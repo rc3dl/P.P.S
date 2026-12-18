@@ -33,8 +33,8 @@ function prepare({ participants, groupOrder = [] }) {
   const best = withData.reduce((m, g) => (g.pct > m.pct ? g : m), withData[0] || { pct: 0 });
   const low = withData.reduce((m, g) => (g.pct < m.pct ? g : m), withData[0] || { pct: 0 });
   const insights = [
-    `Cobertura: ${pctText(linked, total)} de los participantes ya tiene cuenta vinculada y puede votar (${linked} de ${total}).`,
-    pending === 0 ? "Todos los participantes del filtro ya vincularon su cuenta." : `El grupo con más cuentas pendientes es ${worst.group} (${worst.pending} personas); en total faltan ${pending}.`,
+    `Cobertura: ${pctText(linked, total)} de los participantes ya tiene cuenta vinculada y puede votar (${thousands(linked)} de ${thousands(total)}).`,
+    pending === 0 ? "Todos los participantes del filtro ya vincularon su cuenta." : `El grupo con más cuentas pendientes es ${worst.group} (${worst.pending} personas); en total faltan ${thousands(pending)}.`,
     withData.length < 2 ? `Filtro actual: ${withData.length} ${withData.length === 1 ? "grupo" : "grupos"} con participantes.` : best.pct === low.pct ? `Todos los grupos con participantes tienen la misma cobertura (${pctText(best.linked, best.total)}).` : `Mejor cobertura: grupo ${best.group} (${pctText(best.linked, best.total)}); menor cobertura: grupo ${low.group} (${pctText(low.linked, low.total)}).`,
   ];
   return { total, active, linked, pending, groups, first, last, ranked, worst, insights, groupCount: withData.length, plan: groupOrder.length || groups.length };

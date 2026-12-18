@@ -50,13 +50,15 @@
 
 /* Selector de categoría */
 [data-theme="night"] .pps-category-jump button { background: var(--surface-night); border-color: var(--silk-hair); color: var(--ink); }
-[data-theme="night"] .pps-category-jump button.is-active { background: linear-gradient(160deg, oklch(0.32 0.07 85 / 0.55), oklch(0.2 0.06 265 / 0.9)); border-color: var(--silk-gold); }
+/* Pestaña activa: el tinte dorado es una sombra interior (sí se transiciona, a diferencia de un degradado),
+   así acompaña al indicador que se desliza en vez de aparecer de golpe. */
+[data-theme="night"] .pps-category-jump button { box-shadow: inset 0 0 0 100vmax oklch(0.32 0.07 85 / 0); transition: border-color var(--dur-hover) var(--ease-out), box-shadow 300ms var(--ease-out), transform var(--dur-press) var(--ease-out); }
+[data-theme="night"] .pps-category-jump button.is-active { box-shadow: inset 0 0 0 100vmax oklch(0.32 0.07 85 / 0.32); border-color: var(--silk-gold); }
 @media (hover: hover) and (pointer: fine) { [data-theme="night"] .pps-category-jump button:not(.is-active):hover { border-color: var(--silk-hair-strong); } }
-[data-theme="night"] .pps-category-jump-arrow { color: var(--silk-gold); }
-[data-theme="night"] .public-category-heading { border-bottom-color: var(--silk-hair-strong); }
+[data-theme="night"] .public-category-heading { border-bottom-color: var(--silk-hair); }
 [data-theme="night"] .public-category-heading > strong, [data-theme="night"] .public-result-total strong { color: var(--silk-gold-hi); }
 [data-theme="night"] .public-category-insight { background: oklch(0.3 0.06 85 / 0.28); border-left-color: var(--silk-gold); color: var(--ink); }
-[data-theme="night"] .pps-category-heading-main h2 { color: var(--white); }
+[data-theme="night"] .public-category-heading h2 { color: var(--white); }
 
 /* Tarjetas */
 [data-theme="night"] .public-proposal-card, [data-theme="night"] .pps-category-empty, [data-theme="night"] .content-panel {
@@ -98,23 +100,13 @@
 [data-theme="night"] .pps-vote-comment-field textarea:focus-visible { outline-color: var(--silk-gold); border-color: var(--silk-gold); }
 [data-theme="night"] .pps-vote-comment-field textarea::placeholder { color: var(--on-dark-muted); }
 
-/* Ilustraciones de categoría: oro satinado sobre marino */
-[data-theme="night"] .pps-art-piece, [data-theme="night"] .pps-art-card, [data-theme="night"] .pps-art-node { fill: var(--silk-gold); }
-[data-theme="night"] .pps-art-shadow { fill: oklch(0.42 0.08 80); }
-[data-theme="night"] .pps-art-seam, [data-theme="night"] .pps-art-card-line { stroke: var(--night-950); }
-[data-theme="night"] .pps-art-detail, [data-theme="night"] .pps-art-letter { fill: var(--night-950); }
-[data-theme="night"] .pps-art-stud, [data-theme="night"] .pps-art-monogram { fill: var(--night-950); }
-[data-theme="night"] .pps-art-card-back { fill: var(--silk-gold-hi); stroke: var(--night-950); }
-[data-theme="night"] .pps-art-orbit { stroke: var(--silk-gold); }
-[data-theme="night"] .pps-art-orbit-secondary { stroke: var(--silk-gold-hi); }
-[data-theme="night"] .pps-art-core { fill: var(--silk-gold-hi); stroke: var(--night-950); }
-[data-theme="night"] .pps-art-spark { fill: var(--silk-gold-hi); }
-[data-theme="night"] .pps-art-node-secondary { fill: var(--silk-gold-hi); }
-[data-theme="night"] .pps-public-page-hero .pps-art-piece, [data-theme="night"] .pps-public-page-hero .pps-art-card, [data-theme="night"] .pps-public-page-hero .pps-art-node { fill: var(--silk-gold); }
-[data-theme="night"] .pps-public-page-hero .pps-art-card-back { fill: var(--silk-gold-hi); stroke: var(--night-950); }
-[data-theme="night"] .pps-public-page-hero .pps-art-shadow { fill: oklch(0.42 0.08 80); }
-[data-theme="night"] .pps-public-page-hero .pps-art-seam, [data-theme="night"] .pps-public-page-hero .pps-art-card-line { stroke: var(--night-950); }
-[data-theme="night"] .pps-public-page-hero .pps-art-detail, [data-theme="night"] .pps-public-page-hero .pps-art-letter { fill: var(--night-950); }
+/* Iconos de categoría: oro satinado sobre noche; elegida = relleno más denso */
+[data-theme="night"] .pps-category-art {
+  --ic-line: var(--silk-gold); --ic-accent: var(--silk-gold-hi);
+  --ic-fill: oklch(0.80 0.13 85 / 0.14); --ic-fill-on: oklch(0.80 0.13 85 / 0.34);
+}
+[data-theme="night"] .pps-category-jump button:not(.is-active) .pps-category-art { --ic-line: oklch(0.80 0.13 85 / 0.82); }
+[data-theme="night"] .pps-hero-medal { box-shadow: inset 0 0 0 1px var(--silk-hair-strong), 0 0 0 0.5rem oklch(0.80 0.13 85 / 0.04); }
 
 /* Puerta del equipo (admin sin sesión) */
 [data-theme="night"] .admin-access { background: var(--surface-night); border-color: var(--silk-hair); box-shadow: inset 0 1px 0 oklch(0.95 0.07 92 / 0.14), 0 30px 70px -40px oklch(0.04 0.03 265); }
@@ -140,12 +132,8 @@
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%); mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
 }
 
-/* Portadas de propuesta sin foto: oro de seda sobre noche */
-[data-theme="night"] .pps-cover { background: var(--night-900); }
-[data-theme="night"] .pps-cover-fill { fill: var(--silk-gold); }
-[data-theme="night"] .pps-cover-shadow { fill: oklch(0.1 0.04 265 / 0.7); }
-[data-theme="night"] .pps-cover-seam { stroke: var(--night-950); }
-[data-theme="night"] .pps-cover-stripe, [data-theme="night"] .pps-cover-ring { fill: oklch(0.24 0.07 265 / 0.55); stroke: oklch(0.28 0.07 265 / 0.55); }
-[data-theme="night"] .pps-cover-ring { fill: none; }
-[data-theme="night"] .pps-cover-dot { fill: oklch(0.32 0.07 265 / 0.7); }
+/* Portadas de prenda sin foto: dibujo de la familia en oro de seda sobre noche */
+[data-theme="night"] .pps-cover { background: var(--night-900); --ic-line: var(--silk-gold); --ic-accent: var(--silk-gold-hi); --ic-fill: oklch(0.80 0.13 85 / 0.12); }
+[data-theme="night"] .pps-cover-stripe, [data-theme="night"] .pps-cover-dot { fill: oklch(0.28 0.07 265 / 0.5); }
+[data-theme="night"] .pps-cover-ring { stroke: oklch(0.28 0.07 265 / 0.6); }
 [data-theme="night"] .admin-page-topline { row-gap: var(--s-2); }

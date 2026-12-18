@@ -4,26 +4,26 @@ import { supabase } from "../lib/supabase.js";
 import { buildPublishedResults } from "../lib/voting-utils.js";
 import {
   EmptyState, PROPOSAL_CATEGORIES, PublicPageNav,
-  CategoryArtwork, CategoryEmpty, ProposalImage,
+  CategoryEmpty, ProposalImage,
 } from "./public-shared.jsx";
 import { CategoryJumpNav } from "./public-motion.jsx";
 import { MotionProvider } from "../motion/MotionProvider.jsx";
 import { AnimatedNumber } from "../motion/AnimatedNumber.jsx";
 import { useInViewOnce } from "../motion/hooks.js";
-import { dur, ease, spring } from "../motion/tokens.js";
+import { dur, ease } from "../motion/tokens.js";
 
 /* Tarjeta de resultado: barra, número y porcentaje comparten un único disparador y la misma curva (D4). */
 function ResultCard({ proposal, category, index, categoryTotal, isLeader }) {
   const ref = useRef(null);
-  const inView = useInViewOnce(ref, { amount: 0.35 });
+  // Umbral bajo: la cifra y la barra arrancan en cuanto la tarjeta asoma, para no dejar ver
+  // «0 votos · 0 %» junto al denominador real mientras la tarjeta entra en pantalla.
+  const inView = useInViewOnce(ref, { amount: 0.12, margin: "0px 0px -6% 0px" });
   const percentage = categoryTotal ? Math.round((proposal.totalVotes / categoryTotal) * 100) : 0;
   return (
-    <m.article ref={ref}
+    <article ref={ref}
       className={`public-proposal-card public-proposal-${category.id}${inView ? " is-in" : ""}${isLeader ? " is-leader" : ""}`}
-      style={{ "--i": index }}
-      whileHover={{ y: -4 }}
-      transition={spring.lift}>
-      {category.id === "prenda" && <ProposalImage imageUrl={proposal.image_url} title={proposal.title} seed={proposal.id} index={index}/>}
+      style={{ "--i": index }}>
+      {category.id === "prenda" && <ProposalImage imageUrl={proposal.image_url} title={proposal.title} seed={proposal.id}/>}
       <div className="public-proposal-content">
         <div className="public-proposal-topline">
           <span className="public-proposal-label">Propuesta {String(index + 1).padStart(2, "0")}</span>
@@ -40,7 +40,7 @@ function ResultCard({ proposal, category, index, categoryTotal, isLeader }) {
         </div>
         <p className="public-result-denominator">{proposal.totalVotes.toLocaleString("es-PA")} de {categoryTotal.toLocaleString("es-PA")} votos publicados en esta categoría.</p>
       </div>
-    </m.article>
+    </article>
   );
 }
 
@@ -154,23 +154,19 @@ function ResultsPage({ onNavigate, selectedCategory }) {
       <section className="public-list-page public-results-page wrap">
       <header className={`pps-public-page-hero pps-results-hero pps-category-context-${activeCategory}`} data-testid="results-hero">
         <div className="section-heading pps-public-page-hero-copy pps-results-hero-copy">
-          <h1>Resultados<br /><em>publicados.</em></h1>
-          <p>Consulta únicamente los resultados oficiales que la administración ha publicado. Las propuestas se comparan dentro de su propia categoría.</p>
-          <div className="pps-public-meta">
-            <span className="pps-public-step">{PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory)?.eyebrow || "01 · VESTUARIO"}</span>
-            <span className="pps-public-eyebrow">Solo resultados oficiales</span>
-          </div>
+          <h1>Resultados<br /><em className="word-mask" key={currentCategory.id}><span>{currentCategory.label.toLowerCase()}.</span></em></h1>
+          <p>Solo se muestran los resultados oficiales que la administración ha publicado.</p>
+          <p className="pps-public-rules">Cada propuesta se compara con las de su misma categoría y solo cuentan los votos aprobados.</p>
         </div>
         <div className="pps-results-hero-number">
           <span className="pps-results-hero-number-kicker">Votos publicados</span>
           <strong>{loading || loadError ? "—" : <AnimatedNumber value={publishedTotal} duration={1400} />}</strong>
-          <span className="pps-results-hero-number-rule" aria-hidden="true"><i/> P.P.S. <i/></span>
-          <span className="pps-results-hero-number-year">Promoción 2027 · La Chorrera</span>
+          <span className="pps-results-hero-number-year">en las tres categorías</span>
         </div>
       </header>
 
       {!loading && !loadError && (
-        <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={(categoryId) => onNavigate("resultados", categoryId)} purpose="resultados"/>
+        <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={(categoryId) => onNavigate("resultados", categoryId, { keepScroll: true })} purpose="resultados"/>
       )}
 
       {loading ? (
@@ -183,9 +179,9 @@ function ResultsPage({ onNavigate, selectedCategory }) {
       ) : (
         <AnimatePresence mode="wait" initial={false}>
         <m.section
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: dur.enter, ease: ease.out } }}
-          exit={{ opacity: 0, y: -8, transition: { duration: dur.exit, ease: ease.out } }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: dur.enter, ease: ease.out } }}
+          exit={{ opacity: 0, transition: { duration: dur.exit, ease: ease.out } }}
           id={`results-category-${currentCategory.id}`}
           data-category={currentCategory.id}
           className={`public-category-section public-category-${currentCategory.id} public-results-category pps-results-active-category`}
@@ -194,15 +190,8 @@ function ResultsPage({ onNavigate, selectedCategory }) {
           aria-labelledby="pps-results-category-title"
         >
           <div className="public-category-heading" aria-live="polite" aria-atomic="true">
-            <div className="pps-category-heading-main">
-              <CategoryArtwork category={currentCategory.id}/>
-              <div>
-                <span>Resultados oficiales</span>
-                <h2 id="pps-results-category-title">{currentCategory.label}</h2>
-                <p>Comparación de votos entre las propuestas publicadas de esta categoría.</p>
-              </div>
-            </div>
-            <strong><AnimatedNumber value={categoryTotal} /> <small>votos</small></strong>
+            <h2 id="pps-results-category-title">Resultados publicados<span className="sr-only"> de {currentCategory.label}</span></h2>
+            <strong><AnimatedNumber value={categoryTotal} /> <small>{categoryTotal === 1 ? "voto" : "votos"}</small></strong>
           </div>
           {categoryResults.length ? <>
             {categoryResults.length > 1 && highestCount > 0 && (

@@ -23,30 +23,41 @@
 /* Máscara tipográfica: la palabra sube desde su propia línea.
    El relleno superior deja sitio a los acentos (Ó) sin ensanchar la línea. */
 .word-mask { display: inline-block; overflow: clip; padding-top: 0.14em; margin-top: -0.14em; padding-bottom: 0.04em; margin-bottom: -0.04em; vertical-align: top; }
-.word-mask > span { display: inline-block; animation: word-up 700ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + var(--word-delay, 0ms)); }
+.word-mask > span { display: inline-block; animation: word-up 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + var(--word-delay, 0ms)); }
 
-/* ---------- Ilustraciones de categoría con partes animables ---------- */
-.pps-category-art svg g, .pps-category-art svg .art-spark { transform-box: view-box; }
-.art-swing { transform-origin: 50% 14%; }
-.art-card-a, .art-card-b { transform-origin: 50% 90%; transition: translate 520ms var(--ease-spring), rotate 520ms var(--ease-spring); }
-.art-orbit { transform-origin: 50% 50%; transition: rotate 900ms var(--ease-spring); }
-.art-nodes { transform-origin: 50% 50%; transition: rotate 900ms var(--ease-spring); }
-.art-spark { transform-origin: 75% 23%; transition: rotate 600ms var(--ease-spring), scale 600ms var(--ease-spring); }
-.pps-category-art-libre .art-spark { transform-origin: 50% 19%; }
-@keyframes art-swing { 30% { rotate: -7deg; } 60% { rotate: 5deg; } 85% { rotate: -2deg; } }
-.art-play .art-swing, .art-hover:is(:hover, :focus-visible) .art-swing { animation: art-swing 900ms var(--ease-in-out); }
-.art-play .art-card-a, .art-hover:is(:hover, :focus-visible) .art-card-a { translate: -5px 1px; rotate: -7deg; }
-.art-play .art-card-b, .art-hover:is(:hover, :focus-visible) .art-card-b { translate: 6px -3px; rotate: 7deg; }
-.art-play .art-orbit, .art-hover:is(:hover, :focus-visible) .art-orbit { rotate: 38deg; }
-.art-play .art-nodes, .art-hover:is(:hover, :focus-visible) .art-nodes { rotate: -26deg; }
-.art-play .art-spark, .art-hover:is(:hover, :focus-visible) .art-spark { rotate: 90deg; scale: 1.18; }
+/* ---------- Iconos de categoría: microanimaciones ----------
+   Prendas y Nombres cuelgan: se balancean una vez desde su punto de cuelgue (cuello de la camiseta,
+   ojal de la etiqueta). Ideas libres se enciende: los rayos salen de la bombilla.
+   · Al elegir la categoría con el selector (.is-picked: no al cargar la página) o al montarse el sello de cabecera (.cat-ic-play): gesto único, 460 ms.
+   · Hover con puntero fino y foco de teclado: inclinación pequeña con transición (interrumpible).
+   Solo rotate/scale/opacity sobre piezas del SVG: no mueve el diseño ni el área del botón. */
+.cat-ic-swing, .cat-ic-rays { transform-box: view-box; }
+.pps-category-art-prenda .cat-ic-swing { transform-origin: 50% 22%; }
+.pps-category-art-nombre .cat-ic-swing { transform-origin: 32% 50%; }
+.cat-ic-rays { transform-origin: 50% 45%; }
+.cat-ic-swing { transition: rotate 220ms var(--ease-out); }
+.cat-ic-rays { transition: scale 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+@keyframes cat-swing { 0% { rotate: 0deg; } 28% { rotate: -9deg; } 58% { rotate: 4deg; } 82% { rotate: -1.5deg; } 100% { rotate: 0deg; } }
+@keyframes cat-rays { 0% { scale: 0.7; opacity: 0; } 60% { opacity: 1; } 100% { scale: 1; opacity: 1; } }
+@keyframes cat-filament { 0%, 100% { opacity: 1; } 35% { opacity: 0.35; } }
+.is-picked .cat-ic-swing, .cat-ic-play .cat-ic-swing { animation: cat-swing 460ms var(--ease-out); }
+.is-picked .cat-ic-rays, .cat-ic-play .cat-ic-rays { animation: cat-rays 360ms var(--ease-out) 40ms backwards; }
+.is-picked .cat-ic-filament, .cat-ic-play .cat-ic-filament { animation: cat-filament 360ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .pps-category-jump button:not(.is-active):hover .cat-ic-swing { rotate: -6deg; }
+  .pps-category-jump button:not(.is-active):hover .cat-ic-rays { scale: 1.12; }
+}
+.pps-category-jump button:not(.is-active):focus-visible .cat-ic-swing { rotate: -6deg; }
+.pps-category-jump button:not(.is-active):focus-visible .cat-ic-rays { scale: 1.12; }
+
+/* Sello de la cabecera: aparece en su sitio (sin escalar desde la nada) y el icono hace su gesto */
+@keyframes medal-in { from { opacity: 0; scale: 0.94; } }
+.pps-hero-medal { animation: medal-in 280ms var(--ease-out) backwards; }
 
 /* ---------- Tarjetas de propuesta ---------- */
 .public-proposal-card { position: relative; }
-.public-proposal-grid > * { animation: rise 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
-.public-proposal-libre { transition: rotate 420ms var(--ease-spring), border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out); }
-@media (min-width: 46rem) { .public-proposal-libre { rotate: var(--tilt, 0deg); } }
-@media (hover: hover) and (pointer: fine) { .public-proposal-libre:hover { rotate: 0deg; border-style: solid; } }
+/* Entrada escalonada corta (máx. 6 tarjetas): el escalón se limita para que la sexta no espere de más */
+.public-proposal-grid > * { animation: rise 340ms var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 5) * 50ms + 40ms); }
 .public-proposal-card.is-just-voted::after {
   content: ""; position: absolute; inset: 3px; border-radius: calc(var(--radius-md) - 3px); pointer-events: none;
   box-shadow: 0 0 0 2px var(--laurel), 0 0 0 6px oklch(0.5 0.13 142 / 0.18);
@@ -59,18 +70,17 @@
 .public-vote-feedback { animation: rise 320ms var(--ease-out) backwards; }
 
 /* Portada generativa de propuesta (sustituye al bloque plano) */
-.pps-cover { width: 100%; height: 100%; display: block; background: var(--navy-900); }
-.pps-cover-dot { fill: var(--navy-700); }
+.pps-cover { width: 100%; height: 100%; display: block; background: var(--navy-900);
+  --ic-line: var(--yellow); --ic-accent: var(--white); --ic-fill: oklch(0.83 0.125 86 / 0.14); --ic-w: 1.6; }
+.pps-cover-dot { fill: var(--navy-800); }
 .pps-cover-stripe { fill: var(--navy-800); }
-.pps-cover-ring { fill: none; stroke: var(--navy-800); stroke-width: 7; }
-.pps-cover-shadow { fill: var(--navy-950); }
-.pps-cover-fill { fill: var(--yellow); }
-.pps-cover-seam { fill: none; stroke: var(--navy-900); stroke-width: 2; stroke-linecap: round; }
-.pps-cover-pattern { transition: translate 600ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .public-proposal-card:hover .pps-cover-pattern { translate: 8px -6px; } .public-proposal-card:hover .pps-cover-piece { rotate: -2deg; } }
-.pps-cover-piece { transform-box: fill-box; transform-origin: 50% 20%; transition: rotate 700ms var(--ease-spring); }
-.pps-cover-initials { font: 800 68px/1 var(--font-display); font-stretch: 66%; fill: var(--white); letter-spacing: 0.01em; }
-.pps-cover-tag { font: 700 11px/1 var(--font-display); letter-spacing: 0.14em; fill: var(--on-dark-muted); text-transform: uppercase; }
+.pps-cover-ring { fill: none; stroke: var(--navy-800); stroke-width: 1.5; }
+.pps-cover-glow-in { stop-color: oklch(0.83 0.125 86 / 0.1); }
+.pps-cover-glow-out { stop-color: oklch(0.83 0.125 86 / 0); }
+.pps-cover-pattern { transition: translate 320ms var(--ease-out); }
+.pps-cover-piece { transform-box: view-box; transform-origin: 50% 22%; }
+@media (hover: hover) and (pointer: fine) { .public-proposal-card:hover .pps-cover-pattern { translate: 4px -3px; } .public-proposal-card:hover .pps-cover-piece { rotate: -3deg; } }
+.pps-cover-tag { font: 700 9px/1 var(--font-body); letter-spacing: 0.04em; fill: var(--on-dark-muted); }
 
 /* ---------- Selector de categoría con indicador móvil ---------- */
 .pps-category-jump { position: relative; }
@@ -93,7 +103,6 @@
   mix-blend-mode: screen; /* luz de color que ilumina el marino, no pintura que lo enturbia */
   animation: light-bloom 1400ms var(--ease-out) backwards;
 }
-.pps-hero-art-motion { display: block; }
 .pps-public-page-hero h1 .word-mask { --word-delay: 80ms; }
 
 /* Resultados: contador del hero y propuesta en cabeza */
@@ -128,7 +137,9 @@
 @media (prefers-reduced-motion: reduce) {
   .word-mask > span, .public-proposal-grid > *,
   .public-status.is-leader, .public-vote-feedback, .pps-public-page-hero::before { animation: none; }
-  .public-proposal-libre { rotate: none; }
+  /* Iconos: sin balanceo ni escala; los rayos ya están encendidos y el estado se lee por el relleno */
+  .cat-ic-swing, .cat-ic-rays, .cat-ic-filament, .pps-cover-pattern, .pps-cover-piece { animation: none !important; transition: none; rotate: none !important; scale: none !important; translate: none !important; }
+  .pps-hero-medal { animation: fade-in 150ms ease-out backwards; }
   .public-result-track span { transition: none; }
   .public-proposal-card.is-just-voted::after { animation: none; opacity: 0; }
 }

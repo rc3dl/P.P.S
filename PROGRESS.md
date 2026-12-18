@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Auditoría Votaciones/Resultados + exportaciones (18-dic-2026) · HECHA
+Fuente: `PPS-auditoria-votaciones-exportaciones-corregido.md` (Descargas). Hallazgos y prioridades: `research/audit-votaciones/HALLAZGOS.md`; capturas antes/después en `research/audit-votaciones/`.
+- **Votaciones y Resultados:** cambiar de categoría ya no sube al principio (`navigate(..., { keepScroll: true })` en `App.jsx`); cabecera más corta con regla de voto en una línea; Resultados con título por categoría; encabezado de sección único; sin «27», flechas «↗», filetes ni eyebrows numerados; Ideas libres recta; cifras de resultados arrancan al 12 % visible.
+- **Iconos:** familia SVG propia 48×48 (`CategoryIconGlyph` en `public-shared.jsx`): camiseta, etiqueta colgante y bombilla; trazo redondo, un acento oro, relleno que se enciende al activarse. Microanimaciones CSS (`motion.css`): balanceo al elegir (solo elección manual), rayos de la bombilla, hover/foco solo con puntero fino; `prefers-reduced-motion` las desactiva. Portada sin foto: patrón sereno + prenda centrada + «Sin foto».
+- **Movimiento:** medallón de cabecera 280 ms (antes escala 0,6 + giro + rebote), máscara del título 420 ms, secciones solo opacidad, sin «lift» en tarjetas; seda del acceso sin salto a los 10 min (`SilkScene.jsx`, ciclo de tiempo según precisión del shader).
+- **Exportaciones:** 10/10 generadas, validadas (ZIP/XML/PDF), abiertas en Excel 16 y revisadas visualmente; correcciones E1–E4 de HALLAZGOS (anchos de Resumen de Votos, insignia una sola vez por Excel, eje entero y singular en Auditoría, separador de miles).
+- **Verificado:** Playwright 1440×900 y 390×844 (táctil), teclado, reduced-motion, CLS 0, scroll conservado, voto con comentario, modos visitante/inactivo; descarga de los 10 archivos desde los botones con el fixture `?preview=admin`; build OK; sin fixtures en `dist/`.
+- **No verificado:** sesión admin real con Supabase, teléfono físico, Safari/Firefox. Sin commits ni pushes.
+
 ## Cascada de seda + acceso primero (18-dic-2026) · HECHA (pendientes abajo)
 Fuente: `PPS_PROMPT_CASCADA_SEDA_LOCAL.md` (Descargas) + imagen de referencia adjunta (seda marino y oro).
 - **Diagnóstico del cambio anterior (portada Taste 2.6):** ocho secciones, papeleta de práctica, FAQ y gráfico de ejemplo ante un usuario que pedía *entrar primero*; la apertura no mostraba el acceso sin scroll; sin relación con la referencia (sin oro satinado ni seda); la identidad volvía a ser amarillo/«27». **Qué se conservó:** lógica de autenticación intacta, sistema de movimiento de Votaciones/Resultados, cabecera `flex-wrap`, retirada de reglas del hero antiguo en `motion.css`. **Archivado, no borrado:** `design-source/taste-2.6-portada/` (HomeSections.jsx, home.css, App.jsx.patch).

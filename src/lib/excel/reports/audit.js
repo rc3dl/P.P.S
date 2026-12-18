@@ -55,8 +55,8 @@ function prepare({ audit }) {
   const peak = days.reduce((m, x) => (x.total > m.total ? x : m), days[0] || { total: 0 });
   const top = actors[0];
   const insights = [
-    !days.length || peak.total === 0 ? "Aún no hay actividad en el filtro actual." : `Día con más actividad: ${peak.label} (${peak.total} eventos).`,
-    !top || top.n === 0 ? "Sin responsables en el filtro actual." : `Responsable más activo: ${top.name} (${top.n} eventos).`,
+    !days.length || peak.total === 0 ? "Aún no hay actividad en el filtro actual." : `Día con más actividad: ${peak.label} (${peak.total} ${peak.total === 1 ? "evento" : "eventos"}).`,
+    !top || top.n === 0 ? "Sin responsables en el filtro actual." : `Responsable más activo: ${top.name} (${top.n} ${top.n === 1 ? "evento" : "eventos"}).`,
     `Las actualizaciones son ${pctText(updated, total)} de los eventos; ${deleted} ${deleted === 1 ? "eliminación" : "eliminaciones"} en el período.`,
   ];
   return { rows, total, created, updated, deleted, areas, actors, days, insights, responsibles: new Set(rows.map((r) => r.actor)).size };
@@ -131,8 +131,8 @@ export async function buildAuditWorkbook(input) {
   ]);
   const I = d.insights, D = (c) => `Actividad!$${c}$${FIRST}:$${c}$${dl}`, Rr = (c) => `Actividad!$${c}$${FIRST}:$${c}$${rl}`;
   flow.insights([
-    { f: `IF(MAX(${D("F")})=0,"Aún no hay actividad en el filtro actual.","Día con más actividad: "&INDEX(${D("B")},MATCH(MAX(${D("F")}),${D("F")},0))&" ("&MAX(${D("F")})&" eventos).")`, v: I[0] },
-    { f: `IF(MAX(${Rr("M")})=0,"Sin responsables en el filtro actual.","Responsable más activo: "&INDEX(${Rr("L")},MATCH(MAX(${Rr("M")}),${Rr("M")},0))&" ("&MAX(${Rr("M")})&" eventos).")`, v: I[1] },
+    { f: `IF(MAX(${D("F")})=0,"Aún no hay actividad en el filtro actual.","Día con más actividad: "&INDEX(${D("B")},MATCH(MAX(${D("F")}),${D("F")},0))&" ("&MAX(${D("F")})&IF(MAX(${D("F")})=1," evento)."," eventos)."))`, v: I[0] },
+    { f: `IF(MAX(${Rr("M")})=0,"Sin responsables en el filtro actual.","Responsable más activo: "&INDEX(${Rr("L")},MATCH(MAX(${Rr("M")}),${Rr("M")},0))&" ("&MAX(${Rr("M")})&IF(MAX(${Rr("M")})=1," evento)."," eventos)."))`, v: I[1] },
     { f: `"Las actualizaciones son "&TEXT(IF(${K[0]}=0,0,${K[2]}/${K[0]}),"0%")&" de los eventos; "&${K[3]}&IF(${K[3]}=1," eliminación"," eliminaciones")&" en el período."`, v: I[2] },
   ]);
   flow.filters([

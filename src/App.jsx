@@ -253,7 +253,7 @@ function App() {
   }, []);
 
   /** Devuelve una promesa que se resuelve cuando la página nueva ya está en el DOM (si hay transición). */
-  const navigate = (target, category = "") => {
+  const navigate = (target, category = "", { keepScroll = false } = {}) => {
     if (!validPages.has(target)) return undefined;
     const nextCategory = ["votaciones", "resultados"].includes(target) && ["prenda", "nombre", "libre"].includes(category) ? category : "";
     const nextHash = nextCategory ? `${target}/${nextCategory}` : target;
@@ -264,7 +264,9 @@ function App() {
       } else {
         window.location.hash = nextHash;
       }
-      window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+      // Cambiar de categoría dentro de la misma página no devuelve al principio:
+      // el estudiante sigue junto al selector y ve aparecer las propuestas nuevas.
+      if (!(keepScroll && target === pageRef.current)) window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
       return undefined;
     }
     const preload = PAGE_PRELOAD[target]?.() ?? Promise.resolve();

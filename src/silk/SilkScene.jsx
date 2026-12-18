@@ -65,6 +65,11 @@ export default function SilkScene({ paused = false, onStatus }) {
     let idleId = 0;
     const program = launchProgram(gl);
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    // El tiempo se envuelve para no perder precisión en el shader, pero las frecuencias de la seda no son
+    // periódicas con ese ciclo: al envolver, la tela salta. Con precisión alta (casi todos los equipos)
+    // se envuelve a la hora; como el bucle se pausa tras 45 s sin actividad, en la práctica no se alcanza.
+    const highp = (gl.getShaderPrecisionFormat?.(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision ?? 0) >= 23;
+    const TIME_WRAP = highp ? 3600 : 600;
 
     const whenCompiled = (go) => {
       if (parallel) {
@@ -148,7 +153,7 @@ export default function SilkScene({ paused = false, onStatus }) {
       if (lost) return;
       const dt = Math.min(0.1, Math.max(0, (now - lastTick) / 1000));
       lastTick = now;
-      simTime = (simTime + dt) % 600;
+      simTime = (simTime + dt) % TIME_WRAP;
       // Puntero suavizado (sin re-render de React)
       ptr.x += (ptr.tx - ptr.x) * 0.06;
       ptr.y += (ptr.ty - ptr.y) * 0.06;

@@ -297,6 +297,7 @@ export class Workbook {
     for (const sheet of this.sheets) for (const table of sheet.tables) tableIds.set(table.name, { id: (tableId += 1), table });
 
     let chartCount = 0, drawingCount = 0, slicerPartCount = 0, cacheCount = 0, imageCount = 0, tableCount = 0;
+    const mediaByBytes = new Map();
 
     this.sheets.forEach((sheet, index) => {
       const number = index + 1;
@@ -328,8 +329,13 @@ export class Workbook {
         for (const image of sheet.images) {
           imageCount += 1;
           shapeId += 1;
-          const mediaName = `image${imageCount}.${image.extension}`;
-          add(`xl/media/${mediaName}`, image.bytes);
+          // La misma insignia aparece en todas las hojas: se guarda una sola vez en xl/media.
+          let mediaName = mediaByBytes.get(image.bytes);
+          if (!mediaName) {
+            mediaName = `image${mediaByBytes.size + 1}.${image.extension}`;
+            mediaByBytes.set(image.bytes, mediaName);
+            add(`xl/media/${mediaName}`, image.bytes);
+          }
           defaults.add(image.extension);
           const rid = "rId" + (drawingRels.length + 1);
           drawingRels.push(partRel(rid, REL("image"), `../media/${mediaName}`));

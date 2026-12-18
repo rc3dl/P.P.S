@@ -1,22 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { supabase } from "../lib/supabase.js";
 import { dur, ease, spring } from "../motion/tokens.js";
 import {
   Icon, EmptyState, formatPublicDate, PROPOSAL_CATEGORIES,
-  PublicPageNav, CategoryArtwork, CategoryEmpty, ProposalImage,
+  PublicPageNav, CategoryMedallion, CategoryEmpty, ProposalImage,
 } from "./public-shared.jsx";
 import { CategoryJumpNav, PublicVoteStamp } from "./public-motion.jsx";
 import { MotionProvider } from "../motion/MotionProvider.jsx";
 
+/* Encabezado de la lista: la categoría ya está en el título de la página y en el selector,
+   así que aquí solo va qué es la lista y cuántas hay (sin repetir la descripción). */
 function VotingCategoryHeading({ category, count, loading = false }) {
   return (
     <div className="public-category-heading">
-      <div className="pps-category-heading-main">
-        <CategoryArtwork category={category.id}/>
-        <div><span>Propuestas abiertas</span><h2>{category.label}</h2><p>{category.description}</p></div>
-      </div>
-      <strong>{loading ? "—" : String(count).padStart(2, "0")} <small>{loading ? " " : count === 1 ? "propuesta" : "propuestas"}</small></strong>
+      <h2>Propuestas abiertas<span className="sr-only"> de {category.label}</span></h2>
+      <strong aria-live="polite">{loading ? "—" : count} <small>{loading ? "Cargando" : count === 1 ? "propuesta" : "propuestas"}</small></strong>
     </div>
   );
 }
@@ -33,8 +32,6 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   const [commentDrafts, setCommentDrafts] = useState({});
   // Solo el voto recién enviado se celebra; los votos existentes se muestran quietos (D3).
   const [justVoted, setJustVoted] = useState(null);
-  const heroArtMounted = useRef(false);
-  useEffect(() => { heroArtMounted.current = true; }, []);
   useEffect(() => {
     if (!justVoted) return undefined;
     const id = window.setTimeout(() => setJustVoted(null), 2600);
@@ -211,7 +208,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
   }));
   const jumpToCategory = (categoryId) => {
     setActiveCategory(categoryId);
-    onNavigate("votaciones", categoryId);
+    onNavigate("votaciones", categoryId, { keepScroll: true });
   };
   const activeCategoryInfo = PROPOSAL_CATEGORIES.find((category) => category.id === activeCategory) ?? PROPOSAL_CATEGORIES[0];
 
@@ -222,22 +219,10 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
       <header className={`pps-public-page-hero pps-voting-page-hero pps-category-context-${activeCategory}`}>
         <div className="pps-public-page-hero-copy">
           <h1>Votaciones<br /><em className="word-mask" key={activeCategory}><span>{activeCategoryInfo.label.toLowerCase()}.</span></em></h1>
-          <p>{activeCategoryInfo.description} Cada propuesta recibe un voto por estudiante; puedes apoyar distintas propuestas y añadir un comentario opcional.</p>
-          <div className="pps-public-meta">
-            <span className="pps-public-step">{activeCategoryInfo.eyebrow}</span>
-            <span className="pps-public-eyebrow">Voto individual · revisión antes del recuento</span>
-          </div>
+          <p>{activeCategoryInfo.description}</p>
+          <p className="pps-public-rules">Un voto por propuesta: puedes apoyar varias y dejar un comentario opcional. Cada voto se revisa antes del recuento.</p>
         </div>
-        <div className="pps-public-page-hero-art">
-          <m.span className="pps-hero-art-motion art-play" key={activeCategory}
-            initial={heroArtMounted.current ? { scale: 0.6, rotate: -14, opacity: 0 } : false}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={spring.drop}>
-            <CategoryArtwork category={activeCategory}/>
-          </m.span>
-          <span className="pps-public-hero-art-ring" />
-          <strong aria-hidden="true">27</strong>
-        </div>
+        <CategoryMedallion category={activeCategory}/>
       </header>
       <CategoryJumpNav items={categoryCounts} active={activeCategory} onSelect={jumpToCategory} loading={loading}/>
       <div className="public-category-stack" aria-busy={loading || undefined}>
@@ -246,9 +231,9 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
           const categoryProposals = proposals.filter((proposal) => proposal.category === category.id);
           return (
             <m.section id={`category-${category.id}`} data-category={category.id} className={`public-category-section public-category-${category.id}`} key={category.id} tabIndex={-1}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: dur.enter, ease: ease.out } }}
-              exit={{ opacity: 0, y: -8, transition: { duration: dur.exit, ease: ease.out } }}>
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: dur.enter, ease: ease.out } }}
+              exit={{ opacity: 0, transition: { duration: dur.exit, ease: ease.out } }}>
               <VotingCategoryHeading category={category} count={categoryProposals.length} loading={loading || Boolean(loadError)}/>
               {loading ? (
                 <div className="public-category-loading" role="status">Cargando propuestas…</div>
@@ -269,12 +254,10 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
                     const voteKey = existingVote ? "voted" : canCast && eligible ? "form" : canVoteNow ? "access" : "scheduled";
 
                     return (
-                      <m.article className={`public-proposal-card public-proposal-${category.id}${fresh ? " is-just-voted" : ""}`} key={proposal.id}
-                        style={{ "--i": index }}
-                        whileHover={{ y: -4 }}
-                        transition={spring.lift}>
+                      <article className={`public-proposal-card public-proposal-${category.id}${fresh ? " is-just-voted" : ""}`} key={proposal.id}
+                        style={{ "--i": index }}>
                         {category.id === "prenda" && (
-                          <ProposalImage imageUrl={proposal.image_url} title={proposal.title} seed={proposal.id} index={index}/>
+                          <ProposalImage imageUrl={proposal.image_url} title={proposal.title} seed={proposal.id}/>
                         )}
                         <div className="public-proposal-content">
                           <div className="public-proposal-topline">
@@ -370,7 +353,7 @@ function VotingPage({ onStudentLogin, authUser, authRole, authReady, participant
                             </p>
                           )}
                         </div>
-                      </m.article>
+                      </article>
                     );
                   })}
                 </div> : <CategoryEmpty category={category}/>}
