@@ -1,0 +1,19 @@
+# P.P.S. · Rediseño web profesional
+- Plan operativo y reglas completas: `PLAN_REDISENO_WEB_V2.md`.
+- Contexto y reglas específicas del proyecto: `CONTEXTO_PPS.md`; si contradice el plan, prevalece este contexto.
+- Orden de ejecución: `PROMPT_MAESTRO_PPS.md`.
+- Estado y continuidad: lee `PROGRESS.md` al iniciar y después de compactar.
+- Diseño e investigación: consulta `PRODUCT.md`, `DESIGN.md` y `research/` cuando existan.
+- Modelo principal: Sonnet 5.5 (`claude-sonnet-5-5`) para requisitos, investigación, diseño, implementación, coordinación y QA.
+- Haiku 5.5 (`claude-haiku-5-5`): solo subagentes para tareas auxiliares independientes, delimitadas y de bajo riesgo.
+- Opus 5.5 (`claude-opus-5-5`): solo arquitectura importante, problemas complejos no resueltos, contradicciones difíciles o evaluación profunda de alto impacto.
+- Tras una intervención de Opus, Sonnet retoma la coordinación. No cambies de modelo sin motivo ni dupliques trabajo.
+- Verifica el modelo principal con `/model` y `/status`; confirma el `model` de cada subagente. Mientras esté activo, `/tasks` muestra el modelo que ejecuta ese subagente.
+- Usa los IDs completos cuando necesites fijar una versión; los alias pueden resolver a versiones distintas según el proveedor.
+- Ejecuta directamente build, pruebas y comandos; no crees agentes solo para ejecutar herramientas.
+- Calidad primero: cierra cuando se cumplan los criterios de aceptación y no queden defectos conocidos.
+- Una skill de diseño pesada por paso; no mezcles Taste e Impeccable en una misma edición.
+- Capturas de viewport con Playwright; evita lecturas globales y capturas repetidas innecesarias.
+- Comandos y resultados de Playwright: consulta `PROGRESS.md`.
+- No ejecutes migraciones, resets ni SQL contra Supabase remoto. Si cambiar el contrato fuera imprescindible, detente y pide aprobación; con autorización, crea solo una migración nueva y no la ejecutes.
+- Instagram/Chrome: solo lectura y contenido público; no interactúes ni recopiles nombres, rostros o datos personales.

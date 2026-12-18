@@ -1,11 +1,30 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
-const VotingPage = lazy(() => import("./pages/VotingPage.jsx"));
-const ResultsPage = lazy(() => import("./pages/ResultsPage.jsx"));
+import { canViewTransition, withViewTransition } from "./motion/view-transition.js";
+import { hasFinePointer, prefersReducedMotion } from "./motion/tokens.js";
+import { HeroAmbient, HeroCollage, HeroRibbon, useHeroPointer } from "./motion/HeroScene.jsx";
+import { AnimatedNumber } from "./motion/AnimatedNumber.jsx";
+
+/* Página diferida que se puede precargar: si el chunk ya llegó, se pinta sin pasar por Suspense,
+   así la View Transition captura la página nueva y no el "Cargando…". */
+function preloadable(factory) {
+  let Loaded = null;
+  const load = () => factory().then((mod) => { Loaded = mod.default; return mod; });
+  const Lazy = lazy(load);
+  function PreloadablePage(props) {
+    const [Component] = useState(() => Loaded || Lazy);
+    return <Component {...props} />;
+  }
+  PreloadablePage.preload = load;
+  return PreloadablePage;
+}
+const VotingPage = preloadable(() => import("./pages/VotingPage.jsx"));
+const ResultsPage = preloadable(() => import("./pages/ResultsPage.jsx"));
+const PAGE_PRELOAD = { votaciones: VotingPage.preload, resultados: ResultsPage.preload };
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
-import { CategoryArtwork } from "./pages/public-shared.jsx";
+import { Brand, CategoryArtwork, Icon, IntroSplash, Reveal, SiteHeader } from "./pages/public-shared.jsx";
 
 export { ROLE_PERMISSIONS };
 
@@ -29,94 +48,6 @@ function routeFromHash(hash = typeof window === "undefined" ? "" : window.locati
   };
 }
 
-function Icon({ name, size = 18 }) {
-  const common = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.7,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    "aria-hidden": true,
-    focusable: false,
-  };
-  const paths = {
-    arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
-    check: <path d="m5 12 4 4L19 6" />,
-    lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
-    chart: <><path d="M4 19V5" /><path d="M4 19h17" /><path d="m7 15 4-4 3 2 6-7" /></>,
-    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    crown: <><path d="m2 8 5 4 5-8 5 8 5-4-2 12H4L2 8Z" /><path d="M4 20h16" /></>,
-    "user-check": <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></>,
-    "user-plus": <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M19 8v6" /><path d="M22 11h-6" /></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    plus: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
-    menu: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
-    close: <><path d="m18 6-12 12" /><path d="m6 6 12 12" /></>,
-    google: <><path d="M20.2 12.2a8.2 8.2 0 1 1-2.4-5.8" /><path d="M20.2 4.5v5.2H15" /></>,
-    mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
-    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-    vote: <><path d="M5 4h14v16H5z" /><path d="m8 12 2.5 2.5L16 9" /></>,
-  };
-  if (!paths[name]) {
-    if (import.meta.env.DEV) console.warn(`[P.P.S.] Icon desconocido: "${name}"`);
-    return null;
-  }
-  return <svg {...common}>{paths[name]}</svg>;
-}
-
-function Brand({ compact = false }) {
-  return (
-    <a className="brand" href="#main-content" aria-label="P.P.S. Promoción 2027, volver al contenido principal">
-      <span className="brand-mark">
-        <svg className="brand-crest" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-          <path d="M22 3.5 36 9v11.2c0 9.1-5.8 15.8-14 20.3C13.8 36 8 29.3 8 20.2V9l14-5.5Z" fill="none" stroke="currentColor" strokeWidth="1.6"/>
-          <path d="M15 14h8.1c5 0 7.8 2.5 7.8 6.6s-2.9 6.8-7.9 6.8h-2.6v5.2H15V14Zm5.4 4.5v6.4h2.7c1.8 0 2.8-1.1 2.8-3.2s-1-3.2-2.8-3.2h-2.7Z" fill="currentColor"/>
-          <path d="m11.5 12-3-2m24 2 3-2" stroke="#F4E11B" strokeWidth="1.7" strokeLinecap="round"/>
-          <path d="m22 6 1.2 2.3 2.5.4-1.8 1.8.4 2.5-2.3-1.2-2.3 1.2.4-2.5-1.8-1.8 2.5-.4L22 6Z" fill="#F4E11B"/>
-        </svg>
-      </span>
-      <span className="brand-copy">
-        <strong>P.P.S.</strong>
-        {!compact && <small>PROMOCIÓN 2027</small>}
-      </span>
-    </a>
-  );
-}
-
-function SectionHeading({ eyebrow, title, description }) {
-  return (
-    <div className="section-heading">
-      <span className="eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
-      {description && <p>{description}</p>}
-    </div>
-  );
-}
-
-function EmptyState({ icon = "chart", title, text }) {
-  return (
-    <div className="empty-state">
-      <span className="empty-icon"><Icon name={icon} size={22} /></span>
-      <h3>{title}</h3>
-      <p>{text}</p>
-    </div>
-  );
-}
-
-
-function formatPublicDate(value, includeTime = true) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const options = includeTime
-    ? { dateStyle: "medium", timeStyle: "short" }
-    : { dateStyle: "medium" };
-  return new Intl.DateTimeFormat("es-PA", options).format(date);
-}
-
 function GoogleMark() {
   return (
     <svg className="google-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -127,265 +58,6 @@ function GoogleMark() {
     </svg>
   );
 }
-
-function AnimatedBackdrop() {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d", { alpha: false });
-    const scene = canvas?.closest(".canyon-hero");
-    if (!canvas || !context || !scene) return undefined;
-
-    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let reduceMotion = motionPreference?.matches ?? false;
-    let sceneVisible = true;
-    let pageVisible = document.visibilityState !== "hidden";
-    const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0, targetEnergy: 0 };
-    const ripples = [];
-    const particles = Array.from({ length: window.innerWidth < 700 ? 14 : 24 }, (_, index) => ({
-      x: ((index * 67) % 101) / 101,
-      y: ((index * 37) % 97) / 97,
-      radius: 0.8 + (index % 5) * 0.48,
-      phase: index * 1.7,
-      speed: 0.5 + (index % 4) * 0.12,
-    }));
-    let width = 0;
-    let height = 0;
-    let animationId = 0;
-    let lastDraw = 0;
-
-    const resize = () => {
-      const bounds = scene.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.4);
-      width = Math.max(1, bounds.width);
-      height = Math.max(1, bounds.height);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw(0);
-    };
-
-    const glow = (x, y, radius, inner, outer) => {
-      const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-      gradient.addColorStop(0, inner);
-      gradient.addColorStop(1, outer);
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
-    };
-
-    const draw = (time) => {
-      const t = reduceMotion ? 0 : time * 0.00024;
-      pointer.x += (pointer.targetX - pointer.x) * (reduceMotion ? 1 : 0.075);
-      pointer.y += (pointer.targetY - pointer.y) * (reduceMotion ? 1 : 0.075);
-      pointer.energy += (pointer.targetEnergy - pointer.energy) * 0.08;
-      context.clearRect(0, 0, width, height);
-
-      const base = context.createLinearGradient(width * (0.05 + pointer.x * 0.12), 0, width, height);
-      base.addColorStop(0, "#101B66");
-      base.addColorStop(0.42, "#2445C8");
-      base.addColorStop(0.76, "#18349D");
-      base.addColorStop(1, "#101B66");
-      context.fillStyle = base;
-      context.fillRect(0, 0, width, height);
-
-      glow(width * (0.18 + Math.sin(t * 0.8) * 0.05), height * 0.24, width * 0.7, "rgba(67,111,255,.5)", "rgba(67,111,255,0)");
-      glow(width * (0.8 + Math.cos(t * 0.7) * 0.06), height * 0.8, width * 0.56, "rgba(33,150,255,.28)", "rgba(33,150,255,0)");
-      glow(pointer.x * width, pointer.y * height, Math.max(width, height) * (0.34 + pointer.energy * 0.18), `rgba(255,222,53,${0.15 + pointer.energy * 0.22})`, "rgba(255,222,53,0)");
-
-      context.save();
-      context.globalCompositeOperation = "screen";
-      context.globalAlpha = 0.2;
-      context.strokeStyle = "#FBEA75";
-      context.lineWidth = 1;
-      for (let layer = 0; layer < 4; layer += 1) {
-        context.beginPath();
-        const baseline = height * (0.14 + layer * 0.19);
-        for (let x = -24; x <= width + 24; x += 14) {
-          const influence = Math.exp(-Math.pow((x / width - pointer.x) * 2.2, 2)) * pointer.energy;
-          const y = baseline
-            + Math.sin(x * 0.0035 + t * (1.5 + layer * 0.12) + layer) * (22 + layer * 11)
-            + Math.cos(x * 0.007 - t * 1.2 + layer) * 12
-            + influence * Math.sin(x * 0.012 + t * 3 + layer) * 26;
-          if (x === -24) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        }
-        context.stroke();
-      }
-      context.restore();
-
-      context.save();
-      context.globalAlpha = 0.12;
-      context.strokeStyle = "#D9E4FF";
-      context.lineWidth = 1;
-      const spacing = 68;
-      const shiftX = (pointer.x - 0.5) * 16;
-      const shiftY = (pointer.y - 0.5) * 16;
-      for (let x = -spacing; x < width + spacing; x += spacing) {
-        context.beginPath();
-        context.moveTo(x + shiftX, 0);
-        context.lineTo(x - shiftX * 0.35, height);
-        context.stroke();
-      }
-      for (let y = -spacing; y < height + spacing; y += spacing) {
-        context.beginPath();
-        context.moveTo(0, y + shiftY);
-        context.lineTo(width, y - shiftY * 0.35);
-        context.stroke();
-      }
-      context.restore();
-
-      particles.forEach((particle, index) => {
-        const drift = reduceMotion ? 0 : Math.sin(t * particle.speed + particle.phase) * 0.012;
-        const x = (particle.x + drift + 1) % 1;
-        const y = (particle.y + (reduceMotion ? 0 : Math.cos(t * 1.15 + particle.phase) * 0.009) + 1) % 1;
-        const px = x * width;
-        const py = y * height;
-        const distance = Math.hypot(px - pointer.x * width, py - pointer.y * height);
-        const proximity = Math.max(0, 1 - distance / (Math.max(width, height) * 0.42));
-        const size = particle.radius + proximity * pointer.energy * 2.5;
-        context.beginPath();
-        context.arc(px, py, size, 0, Math.PI * 2);
-        context.fillStyle = index % 5 === 0
-          ? `rgba(255,232,105,${0.38 + proximity * 0.5})`
-          : `rgba(230,239,255,${0.38 + proximity * 0.3})`;
-        context.fill();
-        if (proximity > 0.72 && pointer.energy > 0.2) {
-          context.beginPath();
-          context.moveTo(px, py);
-          context.lineTo(pointer.x * width, pointer.y * height);
-          context.strokeStyle = `rgba(255,229,93,${proximity * pointer.energy * 0.16})`;
-          context.stroke();
-        }
-      });
-
-      for (let index = ripples.length - 1; index >= 0; index -= 1) {
-        const ripple = ripples[index];
-        ripple.radius += reduceMotion ? 0 : 3.1;
-        ripple.alpha *= 0.965;
-        context.beginPath();
-        context.arc(ripple.x * width, ripple.y * height, ripple.radius, 0, Math.PI * 2);
-        context.strokeStyle = `rgba(255,229,93,${ripple.alpha})`;
-        context.lineWidth = 1.5;
-        context.stroke();
-        if (ripple.alpha < 0.035) ripples.splice(index, 1);
-      }
-
-      if (pointer.energy > 0.03) {
-        const radius = 24 + pointer.energy * 26;
-        context.beginPath();
-        context.arc(pointer.x * width, pointer.y * height, radius, 0, Math.PI * 2);
-        context.strokeStyle = `rgba(255,239,139,${pointer.energy * 0.42})`;
-        context.lineWidth = 1;
-        context.stroke();
-        context.beginPath();
-        context.arc(pointer.x * width, pointer.y * height, 4 + pointer.energy * 3, 0, Math.PI * 2);
-        context.fillStyle = "rgba(255,242,171,.9)";
-        context.fill();
-      }
-
-      const edge = context.createLinearGradient(0, 0, 0, height);
-      edge.addColorStop(0, "rgba(3,12,55,.26)");
-      edge.addColorStop(0.5, "rgba(3,12,55,0)");
-      edge.addColorStop(1, "rgba(3,12,55,.34)");
-      context.fillStyle = edge;
-      context.fillRect(0, 0, width, height);
-    };
-
-    const movePointer = (event) => {
-      const bounds = scene.getBoundingClientRect();
-      // Pointer-follow lighting and card tilt are hover affordances, not touch gestures.
-      if (reduceMotion || event.pointerType === "touch") return;
-      pointer.targetX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
-      pointer.targetY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-      pointer.targetEnergy = 1;
-      // The canvas lighting follows the pointer; card geometry stays stable.
-
-    };
-
-    const downPointer = (event) => {
-      if (reduceMotion) return;
-      const bounds = scene.getBoundingClientRect();
-      const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
-      const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-      ripples.push({ x, y, radius: 8, alpha: 0.72 });
-      pointer.targetEnergy = 1;
-      if (ripples.length > 5) ripples.shift();
-    };
-
-    const resetPointer = () => {
-      pointer.targetEnergy = 0;
-    };
-
-    const animate = (time) => {
-      if (time - lastDraw > 50) {
-        draw(time);
-        lastDraw = time;
-      }
-      animationId = window.requestAnimationFrame(animate);
-    };
-
-    const stopAnimation = () => {
-      if (animationId) window.cancelAnimationFrame(animationId);
-      animationId = 0;
-      lastDraw = 0;
-    };
-    const syncAnimation = () => {
-      const shouldAnimate = !reduceMotion && sceneVisible && pageVisible;
-      if (shouldAnimate && !animationId) {
-        lastDraw = 0;
-        animationId = window.requestAnimationFrame(animate);
-      } else if (!shouldAnimate) {
-        stopAnimation();
-        pointer.targetEnergy = 0;
-        draw(0);
-      }
-    };
-    const handleMotionChange = (event) => {
-      reduceMotion = event.matches;
-      if (reduceMotion) resetPointer();
-      syncAnimation();
-    };
-    const handleVisibilityChange = () => {
-      pageVisible = document.visibilityState !== "hidden";
-      syncAnimation();
-    };
-    const observer = "IntersectionObserver" in window
-      ? new IntersectionObserver((entries) => {
-          sceneVisible = Boolean(entries[0]?.isIntersecting);
-          syncAnimation();
-        }, { threshold: 0.01 })
-      : null;
-
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    observer?.observe(scene);
-    scene.addEventListener("pointermove", movePointer, { passive: true });
-    scene.addEventListener("pointerdown", downPointer, { passive: true });
-    scene.addEventListener("pointerup", resetPointer, { passive: true });
-    scene.addEventListener("pointerleave", resetPointer, { passive: true });
-    if (motionPreference?.addEventListener) motionPreference.addEventListener("change", handleMotionChange);
-    else motionPreference?.addListener?.(handleMotionChange);
-    syncAnimation();
-
-    return () => {
-      stopAnimation();
-      observer?.disconnect();
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      motionPreference?.removeEventListener?.("change", handleMotionChange);
-      motionPreference?.removeListener?.(handleMotionChange);
-      scene.removeEventListener("pointermove", movePointer);
-      scene.removeEventListener("pointerdown", downPointer);
-      scene.removeEventListener("pointerup", resetPointer);
-      scene.removeEventListener("pointerleave", resetPointer);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />;
-}
-
 
 function App() {
   const [page, setPage] = useState(() => routeFromHash().page);
@@ -398,19 +70,6 @@ function App() {
   const [authError, setAuthError] = useState("");
   const accountRefreshGeneration = useRef(0);
   const inviteClaimPromises = useRef(new Map());
-  const [showWelcome, setShowWelcome] = useState(() => {
-    try { return window.sessionStorage.getItem("pps-welcome-seen-v1") !== "1"; }
-    catch { return true; }
-  });
-
-  useEffect(() => {
-    if (!showWelcome) return undefined;
-    try { window.sessionStorage.setItem("pps-welcome-seen-v1", "1"); } catch {}
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const timeout = window.setTimeout(() => setShowWelcome(false), reduced ? 260 : 1040);
-    return () => window.clearTimeout(timeout);
-  }, [showWelcome]);
-
   const refreshAccount = async (user, { claimInvite = false } = {}) => {
     if (!supabase || !user) return;
     const requestGeneration = ++accountRefreshGeneration.current;
@@ -558,40 +217,73 @@ function App() {
     };
   }, [authUser]);
 
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
   useEffect(() => {
     const syncPage = () => {
       const nextRoute = routeFromHash();
-      setPage(nextRoute.page);
-      setSelectedCategory(nextRoute.selectedCategory);
+      const apply = () => {
+        setPage(nextRoute.page);
+        setSelectedCategory(nextRoute.selectedCategory);
+      };
+      // Atrás/adelante entre páginas distintas: misma transición que al navegar.
+      if (nextRoute.page !== pageRef.current) withViewTransition(apply);
+      else apply();
     };
     syncPage();
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
   }, []);
 
+  // Precarga en reposo de las páginas públicas: la navegación y su transición son inmediatas.
+  useEffect(() => {
+    const warm = () => { VotingPage.preload().catch(() => {}); ResultsPage.preload().catch(() => {}); };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(warm, 2500);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  /** Devuelve una promesa que se resuelve cuando la página nueva ya está en el DOM (si hay transición). */
   const navigate = (target, category = "") => {
-    if (!validPages.has(target)) return;
+    if (!validPages.has(target)) return undefined;
     const nextCategory = ["votaciones", "resultados"].includes(target) && ["prenda", "nombre", "libre"].includes(category) ? category : "";
     const nextHash = nextCategory ? `${target}/${nextCategory}` : target;
-    if (window.location.hash.slice(1) === nextHash) {
-      setPage(target);
-      setSelectedCategory(nextCategory);
-    } else {
-      window.location.hash = nextHash;
+    if (target === pageRef.current || !canViewTransition()) {
+      if (window.location.hash.slice(1) === nextHash) {
+        setPage(target);
+        setSelectedCategory(nextCategory);
+      } else {
+        window.location.hash = nextHash;
+      }
+      window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+      return undefined;
     }
-    window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+    const preload = PAGE_PRELOAD[target]?.() ?? Promise.resolve();
+    return preload.catch(() => {}).then(() => {
+      const transition = withViewTransition(() => {
+        if (window.location.hash.slice(1) !== nextHash) window.history.pushState(null, "", `#${nextHash}`);
+        pageRef.current = target;
+        setPage(target);
+        setSelectedCategory(nextCategory);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      return transition?.updateCallbackDone.catch(() => {});
+    });
   };
 
   const openStudentLogin = () => {
-    navigate("inicio");
-    window.requestAnimationFrame(() => {
+    Promise.resolve(navigate("inicio")).then(() => window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         const accessCard = document.querySelector(".student-profile-card");
         accessCard?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "center" });
         const field = document.querySelector("#student-email, #student-otp, #student-first-name");
         field?.focus({ preventScroll: true });
       });
-    });
+    }));
   };
 
   const signInWithGoogle = async () => {
@@ -671,6 +363,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <IntroSplash />
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
       <main id="main-content" key={page} className="page-transition" tabIndex={-1}>
         {page === "inicio" && (
@@ -717,16 +410,6 @@ function App() {
         )}
       </main>
       {page === "inicio" && <HomeFooter onNavigate={navigate} />}
-      <div className={`pps-welcome-loader ${showWelcome ? "is-visible" : "is-hidden"}`} aria-hidden={!showWelcome} role="group" aria-label="Bienvenida a la Promoción 2027">
-        <div className="pps-welcome-orbit pps-welcome-orbit-one" />
-        <div className="pps-welcome-orbit pps-welcome-orbit-two" />
-        <div className="pps-welcome-emblem-wrap">
-          <img src={`${import.meta.env.BASE_URL}Insignia-promocion-2027.png`} alt="Insignia de la Promoción 2027 de la Escuela Secundaria Pedro Pablo Sánchez" />
-        </div>
-        <span className="pps-welcome-kicker">ESCUELA SECUNDARIA</span>
-        <strong>PEDRO PABLO SÁNCHEZ</strong>
-        <small>PROMOCIÓN 2027 · LA CHORRERA</small>
-      </div>
     </div>
   );
 }
@@ -835,73 +518,94 @@ function Home({
     ? [participant.first_name, participant.second_name, participant.last_name, participant.second_last_name].filter(Boolean).join(" ")
     : "";
 
+  const openAccess = () => {
+    if (authUser && participant?.is_active && !isStaff) { onNavigate("votaciones", "prenda"); return; }
+    const card = document.querySelector("#acceso");
+    card?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
+    window.setTimeout(() => {
+      document.querySelector("#student-email, #student-otp, #student-first-name")?.focus({ preventScroll: true });
+    }, 350);
+  };
+  const heroCta = authUser && participant?.is_active && !isStaff ? "Ir a votar" : "Entrar y votar";
+
+  // Parallax del hero: solo puntero fino y sin reduced-motion; escribe variables CSS, sin re-render.
+  const [heroPointer] = useState(() => hasFinePointer() && !prefersReducedMotion());
+  const heroPointerHandlers = useHeroPointer();
+  const openCategory = (event, categoryId) => {
+    // Elemento compartido: la ilustración de la tarjeta viaja hasta el hero de Votaciones.
+    const art = event.currentTarget.querySelector(".pps-category-art");
+    if (art && canViewTransition()) art.style.viewTransitionName = "cat-art";
+    onNavigate("votaciones", categoryId);
+  };
+  const feedbackClass = (text) => (text.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback");
+  const feedbackRole = (text) => (text.startsWith("No se") ? "alert" : "status");
+
   return (
     <>
-    <section id="inicio" className="hero canyon-hero">
-      <AnimatedBackdrop />
-      <header className="canyon-topbar">
-        <Brand compact />
-        <nav className="canyon-top-nav" aria-label="Navegación principal">
-          <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
-          <button className="canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")} aria-label="Explorar votaciones">
-            <span className="canyon-nav-label-full">Explorar votaciones</span>
-            <span className="canyon-nav-label-short" aria-hidden="true">Votar</span>
-            <Icon name="arrow" size={15} />
-          </button>
-          <button className="canyon-admin-link" type="button" aria-label="Administración" onClick={() => onNavigate("admin")}><span className="canyon-admin-label-full">Administración</span><span className="canyon-admin-label-short">Admin</span></button>
-        </nav>
-      </header>
-
-      <div className="canyon-layout">
-        <div className="canyon-left">
-          <div className="canyon-pitch">
-            <h1 className="rv" style={{ "--d": 120 }}>Votaciones<br /><span>estudiantiles 2027.</span></h1>
-            <p className="canyon-origin-note">Pedro Pablo Sánchez · Promoción 2027</p>
-            <p className="rv" style={{ "--d": 220 }}>Explora las propuestas y participa en las decisiones de nuestra promoción.</p>
-            <div className="canyon-quote">
-              <span className="canyon-quote-mark" aria-hidden="true"><Icon name="users" size={19}/></span>
-              <p>Una promoción. Muchas voces. <strong>Una decisión compartida.</strong><small>Comunidad estudiantil · 12° · La Chorrera</small></p>
-            </div>
+    <section id="inicio" className="hero on-dark" {...(heroPointer ? heroPointerHandlers : {})}>
+      <HeroAmbient />
+      <SiteHeader active="inicio" onNavigate={onNavigate} />
+      <div className="hero-body wrap">
+        <HeroCollage />
+        <div className="hero-copy">
+          <h1>
+            <span className="word-mask" style={{ "--i": 0 }}><span>La</span></span>{" "}
+            <span className="word-mask" style={{ "--i": 1 }}><span>promoción</span></span>{" "}
+            <span className="word-mask accent" style={{ "--i": 2 }}><span>decide.</span></span>
+          </h1>
+          <p className="kicker">Escuela Secundaria Pedro Pablo Sánchez · La Chorrera</p>
+          <p className="hero-lead">Prendas, nombres e ideas de la Promoción 2027. Entra, vota una vez por propuesta y mira los resultados cuando se publiquen.</p>
+          <div className="hero-actions">
+            <button className="button" type="button" onClick={openAccess}>{heroCta} <Icon name="arrow" size={18} /></button>
+            <button className="button button-ghost" type="button" onClick={() => onNavigate("resultados")}>Ver resultados</button>
           </div>
-          <div className="canyon-footerline">
-            <span><i /> PARTICIPACIÓN ESTUDIANTIL</span></div>
+        </div>
+      </div>
+      <HeroRibbon />
+    </section>
+
+    <section id="acceso" className="access-section" aria-labelledby="acceso-title">
+      <Reveal className="wrap access-grid">
+        <div className="access-intro">
+          <h2 id="acceso-title">Tres pasos y ya estás votando.</h2>
+          <ol className="steps">
+            <li><strong>Entra.</strong> Con Google, o con un código de seis dígitos que te llega al correo.</li>
+            <li><strong>Regístrate una sola vez.</strong> Tus cuatro nombres y apellidos y tu grupo.</li>
+            <li><strong>Vota.</strong> Un voto por propuesta. El comentario es opcional y lo ve solo el equipo de la promoción.</li>
+          </ol>
+          <p className="access-note">Tu voto se cuenta en los resultados cuando el equipo lo aprueba.</p>
         </div>
 
-        <div className="canyon-auth-card student-profile-card rv" style={{ "--d": 340 }}>
-          <div className="student-step-indicator" aria-label="Estado de acceso">
-            <span className="is-active">01</span><i className={authUser ? "is-active" : ""} /><span className={authUser ? "is-active" : ""}>02</span>
-            <small>{authUser ? "CUENTA" : studentStep === 1 ? "ACCESO" : "VERIFICACIÓN"}</small>
-          </div>
-
+        <div className="auth-card student-profile-card">
           {!authUser ? (
             <>
               {studentStep === 1 ? (
                 <>
-                  <h2>Accede para<br /><span>participar.</span></h2>
-                  <p className="canyon-card-description">Como estudiante, entra con Google o recibe un código en tu correo.</p>
-                  <button className="canyon-google" type="button" onClick={onGoogleLogin} disabled={!configured}>
+                  <h3>Accede para participar</h3>
+                  <p className="auth-step">Paso 1 de 2 · Entrar</p>
+                  <p className="auth-lead">Como estudiante, entra con Google o recibe un código en tu correo.</p>
+                  <button className="button button-navy button-full" type="button" onClick={onGoogleLogin} disabled={!configured}>
                     <GoogleMark /> Acceder con Google
                   </button>
-                  <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
-                  <form onSubmit={handleAccessSubmit}>
-                    <label htmlFor="student-email">Correo electrónico</label>
+                  <p className="form-divider"><span>o con tu correo</span></p>
+                  <form className="access-form" onSubmit={handleAccessSubmit}>
+                    <label htmlFor="student-email" className="form-label">Correo electrónico</label>
                     <input id="student-email" name="email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="tu.correo@ejemplo.com" autoComplete="email" spellCheck={false} aria-describedby={feedback ? "student-auth-feedback" : undefined} required />
-                    <button className="canyon-email-submit" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código de acceso"} <Icon name="arrow" size={17} /></button>
-                    <p className="canyon-form-status" role="status" aria-live="polite">Usa tu correo escolar; te enviaremos un código de seis dígitos.</p>
-                    {feedback && <p id="student-auth-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
+                    <button className="button button-full" type="submit" disabled={busy || !configured}>{busy ? "Enviando…" : "Enviar código de acceso"} <Icon name="arrow" size={18} /></button>
+                    <p className="form-hint" role="status" aria-live="polite">Usa tu correo escolar; te enviaremos un código de seis dígitos.</p>
+                    {feedback && <p id="student-auth-feedback" className={feedbackClass(feedback)} role={feedbackRole(feedback)} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
-                  <p className="canyon-terms"><Icon name="lock" size={13} /> Verifica tu correo para completar tu registro escolar.</p>
                 </>
               ) : (
                 <>
-                  <span className="canyon-card-kicker">VERIFICACIÓN DE CORREO · PASO 2</span>
-                  <h2>Revisa tu<br /><span>bandeja de entrada.</span></h2>
-                  <p className="canyon-card-description">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
-                  <form onSubmit={handleAccessSubmit}>
-                    <label htmlFor="student-otp">Código de verificación</label>
+                  <h3>Revisa tu bandeja de entrada</h3>
+                  <p className="auth-step">Paso 2 de 2 · Verificar</p>
+                  <p className="auth-lead">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
+                  <form className="access-form" onSubmit={handleAccessSubmit}>
+                    <label htmlFor="student-otp" className="form-label">Código de verificación</label>
                     <input id="student-otp" name="one-time-code" type="text" inputMode="numeric" autoComplete="one-time-code" spellCheck={false} maxLength={6} pattern="[0-9]{6}" value={studentToken} onChange={(event) => setStudentToken(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" aria-describedby={feedback ? "student-otp-feedback" : undefined} required />
-                    <button className="canyon-email-submit" type="submit" disabled={busy || studentToken.length !== 6}>{busy ? "Verificando…" : "Verificar código"} <Icon name="arrow" size={17} /></button>
-                    {feedback && <p id="student-otp-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
+                    <button className="button button-full" type="submit" disabled={busy || studentToken.length !== 6}>{busy ? "Verificando…" : "Verificar código"} <Icon name="arrow" size={18} /></button>
+                    {feedback && <p id="student-otp-feedback" className={feedbackClass(feedback)} role={feedbackRole(feedback)} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
                   </form>
                   <button className="text-button" type="button" onClick={() => { setStudentStep(1); setStudentToken(""); setFeedback(""); }}>Cambiar correo</button>
                 </>
@@ -909,24 +613,24 @@ function Home({
             </>
           ) : !authReady ? (
             <>
-              <span className="canyon-card-kicker">CUENTA VERIFICADA</span>
-              <h2>Comprobando<br /><span>tu identificación.</span></h2>
-              <p className="canyon-card-description">Estamos consultando tus permisos y tu registro escolar.</p>
+              <h3>Comprobando tu identificación</h3>
+              <p className="auth-step">Cuenta verificada</p>
+              <p className="auth-lead" role="status" aria-live="polite">Estamos consultando tus permisos y tu registro escolar.</p>
             </>
           ) : isStaff ? (
             <>
-              <span className="canyon-card-kicker">ACCESO ADMINISTRATIVO</span>
-              <h2>Sesión<br /><span>verificada.</span></h2>
-              <p className="canyon-card-description">{authUser.email} · {authRole}</p>
-              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("admin")}>Ir a administración <Icon name="arrow" size={17} /></button>
+              <h3>Sesión verificada</h3>
+              <p className="auth-step">Acceso administrativo</p>
+              <p className="auth-lead">{authUser.email} · {authRole}</p>
+              <button className="button button-navy button-full" type="button" onClick={() => onNavigate("admin")}>Ir a administración <Icon name="arrow" size={18} /></button>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : participant?.is_active ? (
             <>
-              <span className="canyon-card-kicker">IDENTIDAD ESCOLAR REGISTRADA</span>
-              <h2>Hola, {participant.first_name}.<br /><span>Ya puedes participar.</span></h2>
-              <p className="canyon-card-description">{participantFullName} · Grupo {participant.group_name}</p>
-              <button className="canyon-email-submit" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={17} /></button>
+              <h3>Hola, {participant.first_name}. Ya puedes participar.</h3>
+              <p className="auth-step">Identidad escolar registrada</p>
+              <p className="auth-lead">{participantFullName} · Grupo {participant.group_name}</p>
+              <button className="button button-full" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={18} /></button>
               {!profileEditing ? (
                 <div className="student-profile-actions" role="group" aria-label="Acciones del perfil">
                   <button className="text-button" type="button" onClick={beginProfileEdit}>Editar mi perfil</button>
@@ -934,30 +638,30 @@ function Home({
                 </div>
               ) : (
                 <>
-                <form className="student-profile-editor" onSubmit={handleProfileSubmit}>
+                <form className="access-form student-profile-editor" onSubmit={handleProfileSubmit}>
                   <div className="student-profile-editor-heading">
                     <strong>Mi perfil</strong>
                     <small>Puedes corregir tus nombres, apellidos y grupo. Tu cuenta y tus votos no se modifican.</small>
                   </div>
-                  <div className="student-fields-grid student-fields-four">
+                  <div className="student-fields-grid">
                     <div className="student-field">
-                      <label htmlFor="profile-first-name">Primer nombre</label>
+                      <label htmlFor="profile-first-name" className="form-label">Primer nombre</label>
                       <input id="profile-first-name" name="first_name" type="text" autoComplete="given-name" maxLength={70} required value={profileDraft.first_name} onChange={(event) => setProfileDraft({ ...profileDraft, first_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
-                      <label htmlFor="profile-second-name">Segundo nombre</label>
+                      <label htmlFor="profile-second-name" className="form-label">Segundo nombre</label>
                       <input id="profile-second-name" name="second_name" type="text" autoComplete="additional-name" maxLength={70} value={profileDraft.second_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
-                      <label htmlFor="profile-last-name">Primer apellido</label>
+                      <label htmlFor="profile-last-name" className="form-label">Primer apellido</label>
                       <input id="profile-last-name" name="last_name" type="text" autoComplete="family-name" maxLength={70} required value={profileDraft.last_name} onChange={(event) => setProfileDraft({ ...profileDraft, last_name: event.target.value })}/>
                     </div>
                     <div className="student-field">
-                      <label htmlFor="profile-second-last-name">Segundo apellido</label>
+                      <label htmlFor="profile-second-last-name" className="form-label">Segundo apellido</label>
                       <input id="profile-second-last-name" name="second_last_name" type="text" autoComplete="off" maxLength={70} value={profileDraft.second_last_name} onChange={(event) => setProfileDraft({ ...profileDraft, second_last_name: event.target.value })}/>
                     </div>
                     <div className="student-field student-group-field">
-                      <label htmlFor="profile-group">Grupo</label>
+                      <label htmlFor="profile-group" className="form-label">Grupo</label>
                       <select id="profile-group" name="group_name" autoComplete="off" required value={profileDraft.group_name} onChange={(event) => setProfileDraft({ ...profileDraft, group_name: event.target.value })}>
                         <option value="">Selecciona tu grupo</option>
                         {STUDENT_GROUPS.map((group) => <option value={group} key={group}>{group}</option>)}
@@ -966,7 +670,7 @@ function Home({
                   </div>
                   <div className="student-profile-editor-actions">
                     <button className="text-button" type="button" disabled={profileSaving} onClick={() => setProfileEditing(false)}>Cancelar</button>
-                    <button className="canyon-email-submit" type="submit" disabled={profileSaving}>{profileSaving ? "Guardando…" : "Guardar perfil"} <Icon name="arrow" size={17}/></button>
+                    <button className="button" type="submit" disabled={profileSaving}>{profileSaving ? "Guardando…" : "Guardar perfil"} <Icon name="arrow" size={18}/></button>
                   </div>
                   {profileFeedback && <p className="auth-feedback" role="status" aria-live="polite">{profileFeedback}</p>}
                 </form>
@@ -977,123 +681,114 @@ function Home({
             </>
           ) : participant && !participant.is_active ? (
             <>
-              <span className="canyon-card-kicker">CUENTA INACTIVA</span>
-              <h2>Contacta con<br /><span>la administración.</span></h2>
-              <p className="canyon-card-description">Tu registro escolar está inactivo. El equipo de la promoción debe ayudarte a resolverlo.</p>
+              <h3>Contacta con la administración</h3>
+              <p className="auth-step">Cuenta inactiva</p>
+              <p className="auth-lead">Tu registro escolar está inactivo. El equipo de la promoción debe ayudarte a resolverlo.</p>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : (
             <>
-              <span className="canyon-card-kicker">REGISTRO ESCOLAR · PASO 2</span>
-              <h2>Completa tus<br /><span>datos de estudiante.</span></h2>
-              <p className="canyon-card-description">Tu correo ya está verificado. Completa los cuatro campos y elige tu grupo para habilitar tu cuenta inmediatamente.</p>
-              <form onSubmit={handleRegistrationSubmit}>
-                <div className="student-fields-grid student-fields-four">
+              <h3>Completa tus datos de estudiante</h3>
+              <p className="auth-step">Registro escolar · paso 2</p>
+              <p className="auth-lead">Tu correo ya está verificado. Escribe tus cuatro nombres y apellidos y elige tu grupo para habilitar tu cuenta de inmediato.</p>
+              <form className="access-form" onSubmit={handleRegistrationSubmit}>
+                <div className="student-fields-grid">
                   <div className="student-field">
-                    <label htmlFor="student-first-name">Primer nombre</label>
-                    <input ref={firstProfileField} id="student-first-name" name="first_name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Primer nombre" autoComplete="given-name" maxLength={70} required />
+                    <label htmlFor="student-first-name" className="form-label">Primer nombre</label>
+                    <input ref={firstProfileField} id="student-first-name" name="first_name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" maxLength={70} required />
                   </div>
                   <div className="student-field">
-                    <label htmlFor="student-second-name">Segundo nombre</label>
-                    <input id="student-second-name" name="second_name" type="text" autoComplete="additional-name" value={secondName} onChange={(event) => setSecondName(event.target.value)} placeholder="Segundo nombre" maxLength={70} required />
+                    <label htmlFor="student-second-name" className="form-label">Segundo nombre</label>
+                    <input id="student-second-name" name="second_name" type="text" autoComplete="additional-name" value={secondName} onChange={(event) => setSecondName(event.target.value)} maxLength={70} required />
                   </div>
                   <div className="student-field">
-                    <label htmlFor="student-first-surname">Primer apellido</label>
-                    <input id="student-first-surname" name="last_name" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Primer apellido" autoComplete="family-name" maxLength={70} required />
+                    <label htmlFor="student-first-surname" className="form-label">Primer apellido</label>
+                    <input id="student-first-surname" name="last_name" type="text" value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" maxLength={70} required />
                   </div>
                   <div className="student-field">
-                    <label htmlFor="student-second-surname">Segundo apellido</label>
-                    <input id="student-second-surname" name="second_last_name" type="text" autoComplete="off" value={secondLastName} onChange={(event) => setSecondLastName(event.target.value)} placeholder="Segundo apellido" maxLength={70} required />
+                    <label htmlFor="student-second-surname" className="form-label">Segundo apellido</label>
+                    <input id="student-second-surname" name="second_last_name" type="text" autoComplete="off" value={secondLastName} onChange={(event) => setSecondLastName(event.target.value)} maxLength={70} required />
                   </div>
                   <div className="student-field student-group-field">
-                    <label htmlFor="student-group">Grupo</label>
+                    <label htmlFor="student-group" className="form-label">Grupo</label>
                     <select id="student-group" name="group_name" autoComplete="off" value={studentGroup} onChange={(event) => setStudentGroup(event.target.value)} required>
                       <option value="">Selecciona tu grupo</option>
                       {STUDENT_GROUPS.map((group) => <option key={group} value={group}>{group}</option>)}
                     </select>
                   </div>
                 </div>
-                <button className="canyon-email-submit" type="submit" disabled={busy}>{busy ? "Registrando…" : "Completar registro y continuar"} <Icon name="arrow" size={17} /></button>
-                {feedback && <p id="student-registration-feedback" className={feedback.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback"} role={feedback.startsWith("No se") ? "alert" : "status"} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
+                <button className="button button-full" type="submit" disabled={busy}>{busy ? "Registrando…" : "Completar registro y continuar"} <Icon name="arrow" size={18} /></button>
+                {feedback && <p id="student-registration-feedback" className={feedbackClass(feedback)} role={feedbackRole(feedback)} aria-live={feedback.startsWith("No se") ? "assertive" : "polite"} aria-atomic="true">{feedback}</p>}
               </form>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           )}
 
-          {/* Feedback is announced inside the active form that produced it. */}
-          {!configured && !authUser && <p className="canyon-terms"><Icon name="lock" size={13} /> La autenticación espera la configuración de las variables de Supabase.</p>}
+          {!configured && !authUser && <p className="form-hint"><Icon name="lock" size={14} /> La autenticación espera la configuración de las variables de Supabase.</p>}
         </div>
+      </Reveal>
+    </section>
+
+    <section className="categories-section" aria-labelledby="categorias-title">
+      <div className="wrap">
+        <Reveal className="section-head">
+          <h2 id="categorias-title">Tres categorías, una decisión compartida.</h2>
+        </Reveal>
+        <ul className="category-grid">
+          {[
+            { id: "prenda", n: "01", name: "Prendas", text: "Diseños y piezas para vestir a la promoción." },
+            { id: "nombre", n: "02", name: "Nombres", text: "Cómo vamos a llamar lo que nos representa." },
+            { id: "libre", n: "03", name: "Ideas libres", text: "Propuestas distintas que también merecen voto." },
+          ].map((item, index) => (
+            <Reveal as="li" key={item.id} delay={index * 90} className="category-item">
+              <button className={`category-card category-card-${item.id} art-hover`} type="button" onClick={(event) => openCategory(event, item.id)}>
+                <span className="category-card-art" aria-hidden="true"><CategoryArtwork category={item.id}/></span>
+                <span className="category-card-copy">
+                  <small>{item.n}</small>
+                  <strong>{item.name}</strong>
+                  <span>{item.text}</span>
+                </span>
+                <span className="category-card-arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+              </button>
+            </Reveal>
+          ))}
+        </ul>
+        <p className="category-results-link">¿Una votación ya cerró? <button className="text-button" type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados</button></p>
       </div>
     </section>
 
-    <section className="public-hub-section" aria-labelledby="public-hub-title">
-      <div className="public-hub-shell">
-        <div className="public-hub-heading">
-          <div>
-            <span className="public-hub-kicker">P.P.S. · PROMOCIÓN 2027</span>
-            <h2 id="public-hub-title">Explora las votaciones.</h2>
-          </div>
-          <p>Consulta las votaciones abiertas y los resultados publicados.</p>
-        </div>
-        <div className="public-hub-grid">
-          <button className="public-hub-card public-hub-card-prenda" type="button" onClick={() => onNavigate("votaciones", "prenda")}>
-            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="prenda"/></span>
-            <span className="public-hub-copy">
-              <small>01 · VESTUARIO</small>
-              <strong>Prendas</strong>
-              <span>Diseños, piezas y propuestas para vestir la promoción.</span>
-            </span>
-            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
-          </button>
-          <button className="public-hub-card public-hub-card-nombre" type="button" onClick={() => onNavigate("votaciones", "nombre")}>
-            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="nombre"/></span>
-            <span className="public-hub-copy">
-              <small>02 · IDENTIDAD</small>
-              <strong>Nombres</strong>
-              <span>Ideas para nombrar lo que nos representará.</span>
-            </span>
-            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
-          </button>
-          <button className="public-hub-card public-hub-card-libre" type="button" onClick={() => onNavigate("votaciones", "libre")}>
-            <span className="public-hub-art" aria-hidden="true"><CategoryArtwork category="libre"/></span>
-            <span className="public-hub-copy">
-              <small>03 · IMAGINACIÓN</small>
-              <strong>Ideas libres</strong>
-              <span>Propuestas diferentes que también merecen ser escuchadas.</span>
-            </span>
-            <span className="public-hub-arrow"><Icon name="arrow" size={18} /></span>
-          </button>
-        </div>
-        <div className="public-hub-results">
-          <span>¿Buscas una decisión que ya se cerró?</span>
-          <div className="public-hub-result-actions">
-            <button type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados <Icon name="arrow" size={15}/></button>
-            <button className="public-hub-primary canyon-primary-link" type="button" onClick={() => onNavigate("votaciones")}>Explorar votaciones <Icon name="arrow" size={15}/></button>
-          </div>
-        </div>
+    <section className="legacy-section on-dark" aria-labelledby="legado-title">
+      <div className="legacy-band" aria-hidden="true">
+        {Array.from({ length: 2027 - 1946 + 1 }, (_, i) => <span key={i}>{1946 + i}</span>)}
+      </div>
+      <div className="wrap legacy-grid">
+        <p className="legacy-year" aria-hidden="true">
+          <AnimatedNumber value={2027} from={1946} duration={1800} />
+          <span className="legacy-year-caption">De 1946 a 2027</span>
+        </p>
+        <Reveal>
+          <h2 id="legado-title">Desde 1946, una promoción tras otra.</h2>
+          <p>Con el lema <em>Por una patria grande</em>, la Promoción 2027 decide aquí lo que dejará como huella en el colegio Pedro Pablo Sánchez, en La Chorrera.</p>
+        </Reveal>
       </div>
     </section>
-
-    
     </>
   );
 }
 
 function HomeFooter({ onNavigate }) {
   return (
-    <footer className="site-footer pps-home-signoff">
-      <div className="footer-main">
-        <Brand/>
-        <p>Pedro Pablo Sánchez · Promoción 2027<br/>La Chorrera, Panamá</p>
-        <div className="footer-seal">P.P.S. <b>/</b> 2027</div>
-      </div>
-      <div className="footer-bottom">
-        <span>PLATAFORMA DE PARTICIPACIÓN · PROMOCIÓN 2027</span>
+    <footer className="site-footer on-dark">
+      <div className="wrap footer-grid">
+        <div className="footer-brand">
+          <Brand />
+          <p>Escuela Secundaria Pedro Pablo Sánchez<br />La Chorrera, Panamá · Promoción 2027</p>
+        </div>
         <nav aria-label="Enlaces de la plataforma">
           <button type="button" onClick={() => onNavigate("inicio")}>Inicio</button>
           <button type="button" onClick={() => onNavigate("votaciones")}>Votaciones</button>
           <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
-          <button type="button" onClick={() => onNavigate("admin")}>Administración</button>
+          <button type="button" onClick={() => onNavigate("admin")}>Equipo de la promoción</button>
         </nav>
       </div>
     </footer>
@@ -1208,7 +903,7 @@ function AdminPage({
                 <button className="button button-dark button-full google-login-button" type="button" onClick={onGoogleLogin} disabled={!configured || busy}>
                   <GoogleMark/> Continuar con Google
                 </button>
-                <div className="canyon-divider">O CONTINÚA CON TU CORREO</div>
+                <div className="form-divider"><span>o con tu correo</span></div>
                 <form className="admin-email-auth admin-gateway-auth" onSubmit={submitEmailAccess}>
                   <label htmlFor="gateway-email">Correo electrónico</label>
                   <input id="gateway-email" name="email" type="email" value={email}
@@ -1224,7 +919,7 @@ function AdminPage({
                         placeholder="000000" aria-describedby={(localError || authError) ? "admin-auth-feedback" : undefined} required/>
                     </>
                   )}
-                  <button className="canyon-email-submit" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
+                  <button className="button button-full" type="submit" disabled={!configured || busy || (otpSent && token.length !== 6)}>
                     {busy ? "Comprobando…" : otpSent ? "Verificar código" : "Enviar código"} <Icon name="arrow" size={17}/>
                   </button>
                   <p id="admin-auth-feedback" className={localError.startsWith("Enviamos") ? "auth-feedback" : "auth-feedback auth-feedback-error"} role={localError.startsWith("Enviamos") ? "status" : "alert"} aria-live={localError.startsWith("Enviamos") ? "polite" : "assertive"} aria-atomic="true" hidden={!localError && !authError}>{localError || authError}</p>

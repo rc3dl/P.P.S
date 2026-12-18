@@ -66,4 +66,8 @@ La web está preparada para la ruta `/P.P.S/` de GitHub Pages. Vite aplica esa b
 
 ## Identidad visual
 
-La identidad de la Promoción 2027 utiliza la paleta azul y dorada. Los componentes y estilos están en `src/` y los recursos estáticos en `public/`.
+Dirección "institucional contemporánea": azul marino, amarillo de la cinta y crema de la insignia, con Archivo (títulos condensados) y Atkinson Hyperlegible Next (texto), ambas autoalojadas. Tokens, componentes, voz y reglas completas en [DESIGN.md](DESIGN.md); contexto de producto en [PRODUCT.md](PRODUCT.md). Los estilos viven en `src/styles/` (portada, páginas públicas) y `src/admin/` (panel); los recursos en `public/`.
+
+## Vista previa sin Supabase (solo desarrollo)
+
+En `npm run dev` sin `.env.local` la web **no** consulta el Supabase remoto. Para revisar la interfaz con datos sintéticos añade `?preview=` a la URL: `votante`, `nuevo`, `inactivo`, `visitante` o `admin` (p. ej. `http://localhost:5173/?preview=admin#admin`). Este modo no se incluye en la compilación de producción.

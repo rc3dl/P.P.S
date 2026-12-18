@@ -1,0 +1,64 @@
+/* Encabezado y pie compartidos */
+.on-dark { color: var(--on-dark); }
+.site-header { background: var(--navy-900); color: var(--on-dark); border-bottom: 1px solid oklch(1 0 0 / 0.1); position: relative; z-index: 10; }
+.site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 4.5rem; }
+.brand { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--white); min-height: var(--tap); }
+.brand img { width: 2.75rem; height: 2.75rem; flex: none; }
+.brand-copy { display: grid; line-height: 1.1; }
+.brand-copy strong { font: 800 1.25rem/1 var(--font-display); font-stretch: 80%; letter-spacing: 0.02em; }
+.brand-copy small { font-size: var(--text-xs); color: var(--on-dark-muted); margin-top: 2px; }
+.site-nav { display: flex; align-items: center; gap: var(--s-1); }
+.site-nav button {
+  min-height: var(--tap); padding: 0 var(--s-3); border: 0; background: none; color: var(--on-dark);
+  font-weight: 700; font-size: var(--text-sm); border-radius: var(--radius-sm); position: relative;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .site-nav button:hover { background: oklch(1 0 0 / 0.1); } }
+@media (max-width: 30rem) {
+  .brand-copy small { display: none; }
+  .site-nav button { padding: 0 var(--s-2); }
+  .site-header-inner { min-height: 4rem; }
+}
+
+.site-footer { background: var(--navy-950); padding: var(--s-7) 0; }
+.footer-grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-6); }
+.footer-brand { display: grid; gap: var(--s-3); }
+.footer-brand p { color: var(--on-dark-muted); font-size: var(--text-sm); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.site-footer nav button {
+  min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--on-dark);
+  font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: oklch(1 0 0 / 0.35);
+}
+@media (hover: hover) and (pointer: fine) { .site-footer nav button:hover { text-decoration-color: var(--yellow); } }
+
+/* Tipografía de sección */
+.kicker { font: 700 var(--text-xs)/1.2 var(--font-display); font-stretch: 90%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.kicker-dark { color: var(--navy-700); }
+.empty-state { display: grid; justify-items: center; gap: var(--s-3); text-align: center; padding: var(--s-7) var(--s-4); }
+.empty-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--paper-2); color: var(--navy-900); }
+.empty-state h3 { font-size: var(--text-xl); }
+.empty-state p { max-width: var(--reading); color: var(--ink-muted); }
+.pps-route-loading, .public-loading, .public-category-loading, .admin-dashboard-loading {
+  display: grid; place-items: center; min-height: 40vh; padding: var(--s-7); color: var(--ink-muted); font-weight: 700;
+}
+
+/* Entrada estándar: translate (no transform) para no bloquear hover/press; ver motion.css */
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+
+/* Marca tipográfica (la insignia queda reservada a la intro) */
+.brand-mark {
+  display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem;
+  border-radius: var(--radius-sm); background: var(--yellow); color: var(--navy-950);
+  font: 800 1.35rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.01em;
+  transition: rotate 420ms var(--ease-spring), scale var(--dur-press) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .brand:hover .brand-mark { rotate: -6deg; } }
+.brand:active .brand-mark { scale: 0.94; }
+
+/* Aparición al hacer scroll */
+.reveal { opacity: 0; translate: 0 18px; transition: opacity 560ms var(--ease-out) var(--reveal-delay, 0ms), translate 560ms var(--ease-out) var(--reveal-delay, 0ms); }
+.reveal.is-in { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: none; transition: none; }
+}
+/* La intro vive en motion.css */

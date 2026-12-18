@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm ci)",
+      "Bash(npx impeccable *)",
+      "Bash(npx skills add Leonxlnx/taste-skill *)",
+      "Bash(npx skills@latest add emilkowalski/skills *)",
+      "Bash(npm install -g @playwright/cli@latest)",
+      "Bash(playwright-cli *)",
+      "Bash(npx lighthouse *)"
+    ]
+  }
+}

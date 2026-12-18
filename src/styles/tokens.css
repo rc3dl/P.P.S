@@ -1,0 +1,78 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+:root {
+  /* Color — medidos sobre la insignia (research/STYLE.md) */
+  --navy-950: oklch(0.2 0.06 265);
+  --navy-900: oklch(0.26 0.075 265);
+  --navy-800: oklch(0.31 0.085 265);
+  --navy-700: oklch(0.38 0.095 265);
+  --navy-200: oklch(0.86 0.03 265);
+  --yellow: oklch(0.84 0.17 85);
+  --yellow-strong: oklch(0.78 0.17 82);
+  --yellow-wash: oklch(0.95 0.07 92);
+  --gold: oklch(0.7 0.12 80);
+  --red: oklch(0.54 0.19 27);
+  --red-wash: oklch(0.95 0.03 27);
+  --laurel: oklch(0.5 0.13 142);
+  --laurel-wash: oklch(0.95 0.04 142);
+  --paper: oklch(0.985 0.004 265);
+  --paper-2: oklch(0.955 0.012 265);
+  --gold-text: oklch(0.48 0.1 80);
+  --white: oklch(1 0 0);
+  --ink: oklch(0.24 0.06 265);
+  --ink-muted: oklch(0.45 0.04 265);
+  --line: oklch(0.24 0.06 265 / 0.16);
+  --line-strong: oklch(0.24 0.06 265 / 0.32);
+  --on-dark: oklch(0.96 0.01 265);
+  --on-dark-muted: oklch(0.82 0.025 265);
+
+  /* Tipografía */
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Espaciado base 8 px */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --content: 72rem;
+  --reading: 40rem;
+  --gutter: clamp(1rem, 5vw, 2.5rem);
+  --tap: 2.75rem;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Spring amortiguada (~10 % de rebote) para CSS; espejo de spring.lift en src/motion/tokens.js */
+  --ease-spring: linear(0, 0.06 2%, 0.23 5%, 0.48 9%, 0.74 14%, 0.92 19%, 1.04 25%, 1.09 31%, 1.1 35%, 1.08 41%, 1.04 49%, 1.01 58%, 0.995 68%, 0.998 80%, 1);
+  /* Spring con rebote marcado: stickers y sello (≈19 %) */
+  --ease-spring-bouncy: linear(0, 0.08 2%, 0.32 6%, 0.66 11%, 0.95 16%, 1.13 21%, 1.19 25%, 1.17 29%, 1.09 35%, 1 42%, 0.96 48%, 0.955 52%, 0.97 58%, 1 67%, 1.01 75%, 1 88%, 1);
+  --dur-press: 120ms;
+  --dur-hover: 180ms;
+  --dur-enter: 320ms;
+
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}

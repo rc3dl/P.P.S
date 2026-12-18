@@ -1,0 +1,84 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); line-height: 1.1; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+a { color: inherit; }
+::selection { background: var(--yellow); color: var(--navy-950); }
+
+:focus-visible { outline: 3px solid var(--yellow-strong); outline-offset: 3px; border-radius: 4px; }
+.on-dark :focus-visible { outline-color: var(--yellow); }
+
+.skip-link {
+  position: fixed; left: var(--s-4); top: -4rem; z-index: 100;
+  padding: var(--s-3) var(--s-4); background: var(--yellow); color: var(--navy-950);
+  font-weight: 700; border-radius: var(--radius-sm); text-decoration: none;
+}
+.skip-link:focus { top: var(--s-4); }
+
+.app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+#main-content { flex: 1 0 auto; outline: none; }
+.wrap { width: min(100% - 2 * var(--gutter), var(--content)); margin-inline: auto; }
+
+/* Botones */
+.button, .public-action-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 3rem; padding: 0 var(--s-5);
+  border: 1.5px solid transparent; border-radius: var(--radius-sm);
+  background: var(--yellow); color: var(--navy-950);
+  font: 700 var(--text-md)/1 var(--font-body); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.button:active:not(:disabled), .public-action-button:active:not(:disabled) { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled), .public-action-button:hover:not(:disabled) { background: var(--yellow-strong); }
+}
+.button-navy { background: var(--navy-900); color: var(--white); }
+@media (hover: hover) and (pointer: fine) { .button-navy:hover:not(:disabled) { background: var(--navy-700); } }
+.button-ghost { background: transparent; color: inherit; border-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .button-ghost:hover:not(:disabled) { background: color-mix(in oklch, currentColor 10%, transparent); } }
+.button-full { width: 100%; }
+.text-button {
+  min-height: var(--tap); padding: 0 var(--s-2); border: 0; background: none;
+  color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Formularios */
+.field label, .form-label, label.form-label { display: block; margin-bottom: var(--s-2); font-weight: 700; font-size: var(--text-sm); }
+.field input, .field select, .field textarea,
+.access-form input, .access-form select, .access-form textarea,
+.pps-vote-comment-field textarea {
+  width: 100%; min-height: 3rem; padding: var(--s-3) var(--s-4);
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--white); color: var(--ink); font-size: var(--text-md);
+  transition: border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
+}
+.access-form input:focus-visible, .access-form select:focus-visible, .pps-vote-comment-field textarea:focus-visible {
+  outline: 3px solid var(--yellow-strong); outline-offset: 1px; border-color: var(--navy-900);
+}
+.access-form input::placeholder, .pps-vote-comment-field textarea::placeholder { color: var(--ink-muted); opacity: 0.8; }
+.auth-feedback {
+  margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--radius-sm);
+  background: var(--laurel-wash); color: var(--laurel); font-size: var(--text-sm); font-weight: 600;
+  border: 1px solid color-mix(in oklch, var(--laurel) 35%, transparent);
+}
+.auth-feedback-error { background: var(--red-wash); color: var(--red); border-color: color-mix(in oklch, var(--red) 35%, transparent); }
+.auth-feedback[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; }
+}
