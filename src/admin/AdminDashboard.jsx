@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { STUDENT_GROUPS, GROUP_SET, normaliseGroup, normaliseAcademicYear, academicYearFromLegacyGroup, compareParticipants, participantFullName } from "../lib/participant-utils.js";
-import { csvCell } from "../lib/csv.js";
 import { can, canEditParticipant } from "../lib/permissions.js";
 import OwnerPermissionsPanel from "./OwnerPermissionsPanel.jsx";
 import "./OwnerPermissionsPanel.css";
@@ -99,18 +98,14 @@ function dateTimeInput(value) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 16);
 }
-function downloadCsv(filename, headers, rows) {
-  const text = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
-  const blob = new Blob([text], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+function ExportButtons({ onExport, disabled, excelLabel, pdfLabel, size = 15 }) {
+  return <>
+    <button className="pps-secondary-button" type="button" onClick={() => onExport("xlsx")} disabled={disabled}><Glyph name="download" size={size}/> {excelLabel}</button>
+    <button className="pps-secondary-button" type="button" onClick={() => onExport("pdf")} disabled={disabled} aria-label={pdfLabel}><Glyph name="file" size={size}/> PDF</button>
+  </>;
 }
+const FORMAT_NAME = { xlsx: "Excel", pdf: "PDF" };
+
 function parseCsvLine(line, delimiter) {
   const values = [];
   let value = "";
@@ -722,139 +717,133 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     ...data.roles.filter((row) => row.role === "admin").map((row) => row.user_id),
   ]).size;
 
-  const exportParticipants = async () => {
-    if (!hasPermission("participants:export")) return;
+  const runExport = async (kind, format, input) => (await import("../lib/excel/index.js")).exportReport(kind, format, input);
+
+  const exportParticipants = async (format = "xlsx") => {
+    if (!hasPermission("participants:export") || busy) return;
     setBusy(true);
     try {
-      const rows = [];
-      let total = 0;
-      let page = 1;
+      const rows = []; let total = 0, page = 1;
       do {
         const { data: result, error } = await supabase.rpc("admin_list_participants", {
-          p_search: null, p_academic_year: null, p_group_name: null,
-          p_status: "all", p_sort_by: "group", p_sort_ascending: true,
-          p_page: page, p_page_size: 100,
+          p_search: null, p_academic_year: null, p_group_name: null, p_status: "all",
+          p_sort_by: "group", p_sort_ascending: true, p_page: page, p_page_size: 100,
         });
         if (error) throw error;
         const batch = Array.isArray(result?.items) ? result.items : [];
         total = Number(result?.total_count || 0);
-        if (!batch.length && rows.length < total) {
-          throw new Error("La exportación se detuvo antes de recibir todos los registros; vuelve a intentarlo.");
-        }
+        if (!batch.length && rows.length < total) throw new Error("La exportación se detuvo antes de recibir todos los registros.");
         rows.push(...batch);
-        if (rows.length > total) {
-          throw new Error("El total del directorio cambió durante la exportación; vuelve a intentarlo para obtener un archivo consistente.");
-        }
+        if (rows.length > total) throw new Error("El total del directorio cambió durante la exportación.");
         if (rows.length < total) page += 1;
       } while (rows.length < total);
-      if (rows.length !== total) {
-        throw new Error("La exportación no coincide con el total informado por el directorio.");
-      }
-      downloadCsv("pps-participantes.csv",
-        ["Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grado/año", "Grupo", "Estado", "Cuenta vinculada", "Fecha de alta"],
-        rows.map((row) => [
-          row.first_name, row.second_name || "", row.last_name, row.second_last_name || "",
-          row.email, row.academic_year || academicYearFromLegacyGroup(row.group_name), normaliseGroup(row.group_name) || row.group_name,
-          row.is_active ? "Activo" : "Inactivo", row.user_id ? "Sí" : "No", dateLabel(row.created_at, true),
-        ]));
-      notify("success", "Exportación completada: " + moneylessNumber(rows.length) + " participantes.");
-    } catch (error) {
-      notify("error", error?.message || "No se pudo exportar el directorio completo.");
-    } finally {
-      setBusy(false);
-    }
+      if (rows.length !== total) throw new Error("La exportación no coincide con el total del directorio.");
+      await runExport("participants", format, {
+        groupOrder: STUDENT_GROUPS,
+        participants: rows.map((r) => ({
+          firstName: r.first_name, secondName: r.second_name || "", lastName: r.last_name, secondLastName: r.second_last_name || "",
+          email: r.email, academicYear: r.academic_year || academicYearFromLegacyGroup(r.group_name),
+          group: normaliseGroup(r.group_name) || r.group_name, active: Boolean(r.is_active), linked: Boolean(r.user_id), createdAt: r.created_at,
+        })),
+      });
+      notify("success", "Exportación en " + FORMAT_NAME[format] + " completada: " + moneylessNumber(rows.length) + " participantes.");
+    } catch (error) { notify("error", error?.message || "No se pudo exportar el directorio completo."); }
+    finally { setBusy(false); }
   };
-  const exportProposals = () => { if (!hasPermission("proposals:export")) return; downloadCsv("pps-propuestas.csv",
-    ["Categoría", "Propuesta individual", "Descripción", "Imagen", "Estado", "Votos", "Inicio", "Cierre", "Resultados públicos"],
-    data.proposals.map((proposal) => [
-      proposal.category || "libre",
-      proposal.title,
-      proposal.description,
-      proposal.image_url || "",
-      proposal.status,
-      approvedCountByProposal.get(proposal.id) || 0,
-      dateLabel(proposal.starts_at, true),
-      dateLabel(proposal.ends_at, true),
-      proposal.results_published ? "Sí" : "No",
-    ])); }
-  const exportVotes = async () => {
+
+  const exportProposals = async (format = "xlsx") => {
+    if (!hasPermission("proposals:export") || busy) return;
+    setBusy(true);
+    try {
+      await runExport("proposals", format, { proposals: data.proposals.map((p) => ({
+        category: p.category || "libre", title: p.title, description: p.description, imageUrl: p.image_url || "",
+        status: p.status, expired: proposalHasExpired(p),
+        votes: (canReadResults || p.results_published) ? (metricCountByProposal.get(p.id) || 0) : null,
+        startsAt: p.starts_at, endsAt: p.ends_at, resultsPublished: Boolean(p.results_published),
+      })) });
+      notify("success", "Exportación en " + FORMAT_NAME[format] + " completada: " + moneylessNumber(data.proposals.length) + " propuestas.");
+    } catch (error) { notify("error", error?.message || "No se pudo exportar el catálogo de propuestas."); }
+    finally { setBusy(false); }
+  };
+
+  const exportVotes = async (format = "xlsx") => {
     if (!hasPermission("voting:export") || busy) return;
     setBusy(true);
     try {
-      const countResult = await supabase.from("votes").select("id", { count: "exact", head: true });
-      if (countResult.error) throw countResult.error;
-      const expectedCount = Number(countResult.count);
-      if (!Number.isSafeInteger(expectedCount) || expectedCount < 0) {
-        throw new Error("No se pudo verificar el total de votos para la exportación.");
-      }
-
-      const allVotes = await fetchPagedRows(
-        (offset, limit) => supabase.from("votes")
-          .select("id, proposal_id, option_id, user_id, status, comment, reviewed_at, reviewed_by, created_at")
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: true })
-          .range(offset, offset + limit - 1),
-        expectedCount,
-        500,
-        3,
-      );
-      const verifyCount = await supabase.from("votes").select("id", { count: "exact", head: true });
-      if (verifyCount.error) throw verifyCount.error;
-      if (Number(verifyCount.count) !== expectedCount) {
-        throw new Error("El historial cambió durante la exportación. Vuelve a intentarlo para obtener un archivo completo.");
-      }
-
-      const userIds = [...new Set(allVotes.map((vote) => vote.user_id).filter(Boolean))];
-      const participantBatches = [];
-      for (let offset = 0; offset < userIds.length; offset += 100) {
-        participantBatches.push(userIds.slice(offset, offset + 100));
-      }
-      const participantResults = await Promise.all(participantBatches.map((batch) =>
-        supabase.from("participants")
-          .select("id, email, first_name, second_name, last_name, second_last_name, group_name, user_id")
-          .in("user_id", batch)
-      ));
-      const participantsByUser = new Map();
-      for (const result of participantResults) {
-        if (result.error) throw result.error;
-        for (const participant of result.data || []) participantsByUser.set(participant.user_id, participant);
-      }
-      const proposalsById = new Map(data.proposals.map((proposal) => [proposal.id, proposal]));
-      downloadCsv("pps-votos-y-revision.csv",
-        ["Categoría", "Propuesta", "Primer nombre", "Segundo nombre", "Primer apellido", "Segundo apellido", "Correo", "Grupo", "Estado del voto", "Comentario", "Fecha del voto", "Fecha de revisión"],
-        allVotes.map((vote) => {
-          const participant = participantsByUser.get(vote.user_id) || {};
-          const proposal = proposalsById.get(vote.proposal_id) || {};
-          return [
-            proposal.category || "libre", proposal.title || "",
-            participant.first_name || "", participant.second_name || "",
-            participant.last_name || "", participant.second_last_name || "",
-            participant.email || "", participant.group_name || "",
-            vote.status || "pending", vote.comment || "",
-            dateLabel(vote.created_at, true), dateLabel(vote.reviewed_at, true),
-          ];
-        }));
-      notify("success", "Exportación completa: " + moneylessNumber(allVotes.length) + " votos.");
-    } catch (error) {
-      notify("error", error?.message || "No se pudo exportar el historial completo de votos.");
-    } finally {
-      setBusy(false);
-    }
+      const firstCount = await supabase.from("votes").select("id", { count: "exact", head: true });
+      if (firstCount.error) throw firstCount.error;
+      const total = Number(firstCount.count);
+      if (!Number.isSafeInteger(total) || total < 0) throw new Error("No se pudo verificar el total de votos.");
+      const votes = await fetchPagedRows((offset, limit) => supabase.from("votes")
+        .select("id,proposal_id,user_id,status,comment,reviewed_at,created_at")
+        .order("created_at", { ascending: false }).order("id", { ascending: true }).range(offset, offset + limit - 1), total, 500, 3);
+      const lastCount = await supabase.from("votes").select("id", { count: "exact", head: true });
+      if (lastCount.error) throw lastCount.error;
+      if (Number(lastCount.count) !== total) throw new Error("El historial de votos cambió durante la exportación.");
+      const ids = [...new Set(votes.map((v) => v.user_id).filter(Boolean))], batches = [];
+      for (let i=0; i<ids.length; i+=100) batches.push(ids.slice(i,i+100));
+      const lookup = await Promise.all(batches.map((batch) => supabase.from("participants")
+        .select("email,first_name,second_name,last_name,second_last_name,group_name,user_id").in("user_id", batch)));
+      const people = new Map();
+      for (const result of lookup) { if (result.error) throw result.error; for (const p of result.data || []) people.set(p.user_id,p); }
+      const proposals = new Map(data.proposals.map((p) => [p.id,p]));
+      await runExport("votes", format, {
+        groupOrder: STUDENT_GROUPS, activeParticipants: participantActiveCount,
+        votes: votes.map((v) => {
+          const person=people.get(v.user_id)||{}, proposal=proposals.get(v.proposal_id)||{};
+          return {
+            proposalId:v.proposal_id, category:proposal.category||"libre", title:proposal.title||"",
+            firstName:person.first_name||"", secondName:person.second_name||"", lastName:person.last_name||"", secondLastName:person.second_last_name||"",
+            email:person.email||"", group:normaliseGroup(person.group_name)||person.group_name||"",
+            status:v.status||"pending", comment:v.comment||"", createdAt:v.created_at, reviewedAt:v.reviewed_at, userId:v.user_id,
+          };
+        }),
+      });
+      notify("success", "Exportación en " + FORMAT_NAME[format] + " completa: " + moneylessNumber(votes.length) + " votos.");
+    } catch (error) { notify("error", error?.message || "No se pudo exportar el historial completo de votos."); }
+    finally { setBusy(false); }
   };
-  const exportResults = () => {
-    if (!hasPermission("results:export")) return;
-    const rows = data.proposals.map((proposal) => {
-      const total = approvedCountByProposal.get(proposal.id) || 0;
-      return [
-        proposal.category || "libre",
-        proposal.title,
-        proposal.description,
-        total,
-        proposal.status,
-        proposal.results_published ? "Publicado" : "Privado",
-      ];
-    });
-    downloadCsv("pps-resultados-por-propuesta.csv", ["Categoría", "Propuesta", "Descripción", "Votos", "Estado", "Visibilidad"], rows);
+
+  const exportResults = async (format = "xlsx") => {
+    if (!hasPermission("results:export") || busy) return;
+    setBusy(true);
+    try {
+      await runExport("results", format, { results: data.proposals.map((p) => ({
+        category:p.category||"libre", title:p.title, description:p.description,
+        votes:metricCountByProposal.get(p.id)||0, status:p.status, expired:proposalHasExpired(p), published:Boolean(p.results_published),
+      })) });
+      notify("success", "Exportación en " + FORMAT_NAME[format] + " completada: " + moneylessNumber(data.proposals.length) + " propuestas.");
+    } catch (error) { notify("error", error?.message || "No se pudieron exportar los resultados."); }
+    finally { setBusy(false); }
+  };
+
+  const exportAudit = async (format = "xlsx") => {
+    if (!hasPermission("audit:export") || busy) return;
+    setBusy(true);
+    try {
+      const firstCount=await supabase.from("admin_audit_log").select("id",{count:"exact",head:true});
+      if(firstCount.error) throw firstCount.error;
+      const total=Number(firstCount.count);
+      if(!Number.isSafeInteger(total)||total<0) throw new Error("No se pudo verificar el total de eventos.");
+      const rows=await fetchPagedRows((offset,limit)=>supabase.from("admin_audit_log")
+        .select("id,actor_id,action,table_name,record_id,record_data,created_at")
+        .order("created_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+limit-1),total,500,3);
+      const lastCount=await supabase.from("admin_audit_log").select("id",{count:"exact",head:true});
+      if(lastCount.error) throw lastCount.error;
+      if(Number(lastCount.count)!==total) throw new Error("La auditoría cambió durante la exportación.");
+      const actor=(row)=>{
+        if(!row.actor_id) return "Sistema";
+        const p=participantByUserId.get(row.actor_id);
+        if(p) return participantFullName(p);
+        if(row.actor_id===authUser.id) return authUser.email;
+        return ROLE_LABELS[roleByUser.get(row.actor_id)?.role]||"Cuenta administrativa";
+      };
+      await runExport("audit",format,{audit:rows.map((r)=>({
+        createdAt:r.created_at,action:r.action,table:r.table_name,recordId:r.record_id,actor:actor(r),data:r.record_data,
+      }))});
+      notify("success","Exportación en "+FORMAT_NAME[format]+" completa: "+moneylessNumber(rows.length)+" eventos.");
+    } catch(error) { notify("error",error?.message||"No se pudo exportar el registro de auditoría."); }
+    finally { setBusy(false); }
   };
 
   const addParticipant = async (event) => {
@@ -1425,14 +1414,14 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
       {!canReadDirectory && (hasPermission("participants:import") || hasPermission("participants:export")) && <section className="pps-panel">
         <div className="pps-panel-heading"><div><span className="pps-overline">OPERACIONES DEL DIRECTORIO</span><h2>Importación y exportación</h2><p>Esta cuenta solo tiene habilitadas las operaciones que aparecen aquí.</p></div></div>
         <div className="pps-toolbar-actions">
-          {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+          {hasPermission("participants:export") && <ExportButtons onExport={exportParticipants} disabled={busy} excelLabel="Exportar participantes a Excel" pdfLabel="Exportar participantes en PDF"/>}
           {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
         </div>
       </section>}
       {canReadDirectory && <section className="pps-panel">
         <div className="pps-panel-heading pps-panel-heading-wrap"><div><span className="pps-overline">DIRECTORIO ESCOLAR</span><h2>Participantes registrados <small>{moneylessNumber(participantTotalCount)}</small></h2><p>La identidad escolar se vincula automáticamente cuando el correo coincide con la cuenta.</p></div>
           <div className="pps-toolbar-actions">
-            {hasPermission("participants:export") && <button className="pps-secondary-button" type="button" onClick={exportParticipants} disabled={busy}><Glyph name="download" size={15}/> Exportar CSV para Excel</button>}
+            {hasPermission("participants:export") && <ExportButtons onExport={exportParticipants} disabled={busy} excelLabel="Exportar participantes a Excel" pdfLabel="Exportar participantes en PDF"/>}
             {hasPermission("participants:import") && <label className="pps-secondary-button pps-file-button"><Glyph name="file" size={15}/> Importar CSV<input type="file" accept=".csv,text/csv" onChange={importParticipants} hidden/></label>}
           </div>
         </div>
@@ -1589,7 +1578,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
         <div className="pps-panel-heading pps-panel-heading-wrap">
           <div><span className="pps-overline">CENTRO DE PROPUESTAS</span><h2>Propuestas individuales <small>{moneylessNumber(data.proposals.length)}</small></h2><p>"Consulta y gestiona las propuestas según los permisos habilitados para tu cuenta. No existe un paso obligatorio de aprobación del Owner."</p></div>
           <div className="pps-toolbar-actions pps-proposal-filter-actions">
-            {hasPermission("proposals:export") && <button className="pps-secondary-button" type="button" onClick={exportProposals}><Glyph name="download" size={14}/> Exportar CSV para Excel</button>}
+            {hasPermission("proposals:export") && <ExportButtons onExport={exportProposals} disabled={busy} size={14} excelLabel="Exportar propuestas a Excel" pdfLabel="Exportar propuestas en PDF"/>}
             <select value={proposalCategoryFilter} onChange={(event) => setProposalCategoryFilter(event.target.value)} aria-label="Filtrar por categoría">
               <option value="all">Todas las categorías</option><option value="prenda">Prendas</option><option value="nombre">Nombres</option><option value="libre">Ideas libres</option>
             </select>
@@ -1664,7 +1653,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     const reviewedCount = voteSummary.reviewedCount;
     return (
       <>
-        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>{hasPermission("voting:review") ? "Revisión de votos" : "Votos y resultados"}</h2><p>Las operaciones aparecen de acuerdo con los permisos asignados a esta cuenta.</p></div><div>{hasPermission("voting:export") && <button className="pps-secondary-button" type="button" onClick={exportVotes} disabled={busy || reviewLoading}><Glyph name="download" size={15}/> Exportar votos</button>}{hasPermission("results:export") && <button className="pps-secondary-button" type="button" onClick={exportResults}><Glyph name="file" size={15}/> Exportar resultados</button>}</div></div>
+        <div className="pps-results-toolbar"><div><span className="pps-overline">CONTROL DEL PROCESO</span><h2>{hasPermission("voting:review") ? "Revisión de votos" : "Votos y resultados"}</h2><p>Las operaciones aparecen de acuerdo con los permisos asignados a esta cuenta.</p></div><div>{hasPermission("voting:export") && <ExportButtons onExport={exportVotes} disabled={busy || reviewLoading} excelLabel="Exportar votos a Excel" pdfLabel="Exportar votos en PDF"/>}{hasPermission("results:export") && <ExportButtons onExport={exportResults} disabled={busy} excelLabel="Exportar resultados a Excel" pdfLabel="Exportar resultados en PDF"/>}</div></div>
         {canReadResults && <div className="pps-stat-grid pps-results-stats">
           <StatCard label="Votos aprobados" value={moneylessNumber(voteSummary.approvedCount)} note="Contabilizados oficialmente" icon="vote"/>
           <StatCard label="Pendientes de revisión" value={moneylessNumber(voteSummary.pendingCount)} note="Esperan una decisión" icon="clock" accent={voteSummary.pendingCount ? "gold" : ""}/>
@@ -1794,7 +1783,7 @@ export default function AdminDashboard({ authUser, authRole, authPermissions = [
     <section className="pps-panel">
       <div className="pps-panel-heading pps-audit-heading">
         <div><span className="pps-overline">TRAZABILIDAD</span><h2>Actividad administrativa</h2><p>Historial de acciones realizadas en los registros de la promoción.</p></div>
-        {hasPermission("audit:export") && <button className="pps-secondary-button" type="button" onClick={() => downloadCsv("pps-auditoria.csv", ["Fecha", "Acción", "Tabla", "ID", "Datos"], data.audit.map((row) => [dateLabel(row.created_at, true), row.action, row.table_name, row.record_id, JSON.stringify(row.record_data)]))}><Glyph name="download" size={15}/> Exportar auditoría</button>}
+        {hasPermission("audit:export") && <ExportButtons onExport={exportAudit} disabled={busy} excelLabel="Exportar auditoría a Excel" pdfLabel="Exportar auditoría en PDF"/>}
       </div>
       {hasPermission("audit:read") && <div className="pps-audit-list">
         {data.audit.map((row) => {
