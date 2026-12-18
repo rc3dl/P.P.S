@@ -1,0 +1,151 @@
+/* Tema "seda nocturna" para Votaciones, Resultados y la puerta del equipo.
+   Se activa con <html data-theme="night">. El panel de administración (con sesión) usa data-theme="paper":
+   superficie clara de trabajo, con la misma cabecera marino y el mismo oro. */
+:root[data-theme="night"] {
+  --paper: var(--night-950);
+  --paper-2: oklch(0.21 0.06 265);
+  --ink: oklch(0.96 0.012 265);
+  --ink-muted: oklch(0.80 0.03 265);
+  --line: oklch(0.86 0.09 90 / 0.16);
+  --line-strong: oklch(0.86 0.09 90 / 0.3);
+  --surface: var(--surface-night);
+  --silk-ribbon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 360' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236b4309'/%3E%3Cstop offset='.25' stop-color='%23c9962b'/%3E%3Cstop offset='.5' stop-color='%23ffe9a3'/%3E%3Cstop offset='.75' stop-color='%23c58f22'/%3E%3Cstop offset='1' stop-color='%238b5a0c'/%3E%3C/linearGradient%3E%3ClinearGradient id='n' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23060b26'/%3E%3Cstop offset='.5' stop-color='%231c2d6b'/%3E%3Cstop offset='1' stop-color='%230a1538'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23n)' d='M0 250C250 150 450 300 700 210S1050 90 1200 120V360H0Z'/%3E%3Cpath fill='url(%23g)' d='M0 300C280 210 470 330 730 250S1060 150 1200 170V215C1050 190 880 290 720 300 480 370 280 270 0 340Z'/%3E%3Cpath fill='none' stroke='%23ffe9a3' stroke-opacity='.7' stroke-width='2' d='M0 292C280 202 470 322 730 242S1060 142 1200 162'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+:root[data-theme="night"] body {
+  background:
+    radial-gradient(ellipse 80% 40% at 85% 0%, oklch(0.26 0.075 265 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 0% 38%, oklch(0.3 0.06 80 / 0.12), transparent 70%),
+    var(--night-950);
+  background-attachment: fixed;
+}
+[data-theme="night"] ::selection { background: var(--silk-gold); color: var(--night-950); }
+
+/* Cabecera */
+[data-theme="night"] .site-header { background: oklch(0.14 0.05 265 / 0.96); border-bottom-color: var(--silk-hair); }
+[data-theme="night"] .site-header-overlay { background: transparent; border-bottom-color: transparent; }
+[data-theme="night"] .site-nav-underline { background: var(--gold-satin); }
+[data-theme="night"] .brand-mark { background: var(--gold-satin); }
+
+/* Cabecera de página: noche con una cinta de seda dibujada con SVG (estática, sin coste de animación) */
+[data-theme="night"] .pps-public-page-hero {
+  background: var(--night-950);
+  --cat-accent: oklch(0.5 0.07 265 / 0.3);
+  box-shadow: 0 0 0 100vmax var(--night-950); border-bottom: 1px solid var(--silk-hair);
+}
+[data-theme="night"] .pps-public-page-hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  right: 0; bottom: -1px; width: min(62%, 46rem); aspect-ratio: 10 / 3;
+  background: var(--silk-ribbon) no-repeat right bottom / 100% 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 82%, transparent 100%);
+  opacity: 0.6;
+}
+[data-theme="night"] .pps-public-page-hero > * { position: relative; z-index: 1; }
+[data-theme="night"] .pps-public-page-hero-art strong, [data-theme="night"] .pps-results-hero-number strong { color: var(--silk-gold-hi); }
+[data-theme="night"] .pps-public-step, [data-theme="night"] .pps-public-page-hero h1 em { color: var(--silk-gold-hi); }
+[data-theme="night"] .pps-results-hero-number-rule i { background: var(--silk-gold); }
+
+[data-theme="night"] .pps-category-context-nombre, [data-theme="night"] .pps-category-context-libre, [data-theme="night"] .pps-category-context-prenda { --cat-accent: oklch(0.5 0.07 265 / 0.3); }
+[data-theme="night"] .pps-public-page-hero::before { background: radial-gradient(closest-side, var(--cat-accent), transparent); }
+
+/* Selector de categoría */
+[data-theme="night"] .pps-category-jump button { background: var(--surface-night); border-color: var(--silk-hair); color: var(--ink); }
+[data-theme="night"] .pps-category-jump button.is-active { background: linear-gradient(160deg, oklch(0.32 0.07 85 / 0.55), oklch(0.2 0.06 265 / 0.9)); border-color: var(--silk-gold); }
+@media (hover: hover) and (pointer: fine) { [data-theme="night"] .pps-category-jump button:not(.is-active):hover { border-color: var(--silk-hair-strong); } }
+[data-theme="night"] .pps-category-jump-arrow { color: var(--silk-gold); }
+[data-theme="night"] .public-category-heading { border-bottom-color: var(--silk-hair-strong); }
+[data-theme="night"] .public-category-heading > strong, [data-theme="night"] .public-result-total strong { color: var(--silk-gold-hi); }
+[data-theme="night"] .public-category-insight { background: oklch(0.3 0.06 85 / 0.28); border-left-color: var(--silk-gold); color: var(--ink); }
+[data-theme="night"] .pps-category-heading-main h2 { color: var(--white); }
+
+/* Tarjetas */
+[data-theme="night"] .public-proposal-card, [data-theme="night"] .pps-category-empty, [data-theme="night"] .content-panel {
+  background: var(--surface-night); border-color: var(--silk-hair); color: var(--ink);
+  box-shadow: inset 0 1px 0 oklch(0.95 0.07 92 / 0.12), 0 24px 50px -34px oklch(0.04 0.03 265);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="night"] .public-proposal-card:hover { border-color: var(--silk-hair-strong); box-shadow: inset 0 1px 0 oklch(0.95 0.07 92 / 0.2), 0 24px 50px -28px oklch(0.04 0.03 265); }
+}
+[data-theme="night"] .public-proposal-nombre { background: linear-gradient(165deg, oklch(0.24 0.075 265), oklch(0.13 0.05 265)); }
+[data-theme="night"] .public-proposal-nombre::before { background: var(--gold-satin); }
+[data-theme="night"] .public-proposal-nombre .public-result-total strong { color: var(--silk-gold-hi); }
+[data-theme="night"] .public-proposal-nombre .public-result-track span { background: var(--gold-satin); }
+@media (hover: hover) { [data-theme="night"] .public-proposal-nombre:hover { border-color: var(--silk-gold); } }
+[data-theme="night"] .public-proposal-libre { background: linear-gradient(165deg, oklch(0.27 0.06 85 / 0.35), oklch(0.15 0.05 265 / 0.95)); border-color: var(--silk-hair-strong); }
+[data-theme="night"] .public-proposal-image { background: oklch(0.15 0.05 265); }
+[data-theme="night"] .public-status { background: oklch(0.7 0.14 150 / 0.16); color: oklch(0.9 0.1 150); }
+[data-theme="night"] .public-status.is-scheduled { background: oklch(0.8 0.12 88 / 0.18); color: var(--silk-gold-hi); }
+[data-theme="night"] .public-status.is-published { background: oklch(1 0 0 / 0.08); color: var(--ink); }
+[data-theme="night"] .public-status.is-leader { background: var(--gold-satin); color: var(--night-950); }
+[data-theme="night"] .public-vote-feedback { background: oklch(0.7 0.14 150 / 0.16); color: oklch(0.9 0.1 150); }
+[data-theme="night"] .public-vote-feedback.is-error { background: oklch(0.6 0.2 27 / 0.2); color: oklch(0.9 0.08 27); }
+[data-theme="night"] .public-vote-state { background: oklch(1 0 0 / 0.05); }
+[data-theme="night"] .pps-vote-status-approved { background: oklch(0.7 0.14 150 / 0.14); border-color: oklch(0.8 0.12 150 / 0.35); }
+[data-theme="night"] .pps-vote-status-rejected { background: oklch(0.6 0.2 27 / 0.16); border-color: oklch(0.75 0.15 27 / 0.4); }
+[data-theme="night"] .pps-vote-stamp { background: var(--gold-satin); color: var(--night-950); }
+[data-theme="night"] .pps-vote-stamp[data-status="approved"] { background: oklch(0.62 0.15 150); color: var(--white); }
+[data-theme="night"] .pps-vote-stamp[data-status="rejected"] { background: oklch(0.55 0.2 27); color: var(--white); }
+[data-theme="night"] .public-result-track { background: oklch(1 0 0 / 0.08); border-color: var(--silk-hair); }
+[data-theme="night"] .public-result-track span { background: var(--gold-satin); }
+[data-theme="night"] .public-proposal-card.is-leader .public-result-track span { background: var(--gold-satin); }
+[data-theme="night"] .pps-category-empty-kicker { color: var(--silk-gold); }
+[data-theme="night"] .empty-icon { background: oklch(1 0 0 / 0.07); color: var(--silk-gold-hi); }
+
+/* Formularios (comentario del voto, etc.) */
+[data-theme="night"] .pps-vote-comment-field textarea, [data-theme="night"] .field input, [data-theme="night"] .field select, [data-theme="night"] .field textarea {
+  background: oklch(0.1 0.04 265 / 0.7); border-color: var(--silk-hair); color: var(--white);
+}
+[data-theme="night"] .pps-vote-comment-field textarea:focus-visible { outline-color: var(--silk-gold); border-color: var(--silk-gold); }
+[data-theme="night"] .pps-vote-comment-field textarea::placeholder { color: var(--on-dark-muted); }
+
+/* Ilustraciones de categoría: oro satinado sobre marino */
+[data-theme="night"] .pps-art-piece, [data-theme="night"] .pps-art-card, [data-theme="night"] .pps-art-node { fill: var(--silk-gold); }
+[data-theme="night"] .pps-art-shadow { fill: oklch(0.42 0.08 80); }
+[data-theme="night"] .pps-art-seam, [data-theme="night"] .pps-art-card-line { stroke: var(--night-950); }
+[data-theme="night"] .pps-art-detail, [data-theme="night"] .pps-art-letter { fill: var(--night-950); }
+[data-theme="night"] .pps-art-stud, [data-theme="night"] .pps-art-monogram { fill: var(--night-950); }
+[data-theme="night"] .pps-art-card-back { fill: var(--silk-gold-hi); stroke: var(--night-950); }
+[data-theme="night"] .pps-art-orbit { stroke: var(--silk-gold); }
+[data-theme="night"] .pps-art-orbit-secondary { stroke: var(--silk-gold-hi); }
+[data-theme="night"] .pps-art-core { fill: var(--silk-gold-hi); stroke: var(--night-950); }
+[data-theme="night"] .pps-art-spark { fill: var(--silk-gold-hi); }
+[data-theme="night"] .pps-art-node-secondary { fill: var(--silk-gold-hi); }
+[data-theme="night"] .pps-public-page-hero .pps-art-piece, [data-theme="night"] .pps-public-page-hero .pps-art-card, [data-theme="night"] .pps-public-page-hero .pps-art-node { fill: var(--silk-gold); }
+[data-theme="night"] .pps-public-page-hero .pps-art-card-back { fill: var(--silk-gold-hi); stroke: var(--night-950); }
+[data-theme="night"] .pps-public-page-hero .pps-art-shadow { fill: oklch(0.42 0.08 80); }
+[data-theme="night"] .pps-public-page-hero .pps-art-seam, [data-theme="night"] .pps-public-page-hero .pps-art-card-line { stroke: var(--night-950); }
+[data-theme="night"] .pps-public-page-hero .pps-art-detail, [data-theme="night"] .pps-public-page-hero .pps-art-letter { fill: var(--night-950); }
+
+/* Puerta del equipo (admin sin sesión) */
+[data-theme="night"] .admin-access { background: var(--surface-night); border-color: var(--silk-hair); box-shadow: inset 0 1px 0 oklch(0.95 0.07 92 / 0.14), 0 30px 70px -40px oklch(0.04 0.03 265); }
+[data-theme="night"] .admin-lock { background: var(--gold-satin); color: var(--night-950); }
+[data-theme="night"] .admin-gateway-heading h1 em, [data-theme="night"] .admin-login-copy h2 em, [data-theme="night"] .admin-overline { color: var(--silk-gold-hi); }
+[data-theme="night"] .admin-overline i { background: var(--silk-gold); }
+[data-theme="night"] .admin-email-auth input { background: oklch(0.1 0.04 265 / 0.7); border-color: var(--silk-hair); color: var(--white); }
+[data-theme="night"] .admin-email-auth input:focus-visible { outline-color: var(--silk-gold); border-color: var(--silk-gold); }
+[data-theme="night"] .admin-reference i { background: var(--silk-gold); }
+[data-theme="night"] .admin-return, [data-theme="night"] .admin-change-email { color: var(--ink); }
+[data-theme="night"] .admin-gateway .button-dark, [data-theme="night"] .admin-gateway .google-login-button { background: oklch(1 0 0 / 0.07); color: var(--white); border-color: var(--silk-hair-strong); }
+[data-theme="night"] .admin-gateway .auth-feedback { background: oklch(0.7 0.14 150 / 0.14); color: oklch(0.9 0.1 150); border-color: oklch(0.8 0.12 150 / 0.35); }
+[data-theme="night"] .admin-gateway .auth-feedback-error { background: oklch(0.6 0.2 27 / 0.18); color: oklch(0.9 0.08 27); border-color: oklch(0.75 0.15 27 / 0.45); }
+[data-theme="night"] .form-divider { color: var(--ink-muted); }
+[data-theme="night"] .form-divider::before, [data-theme="night"] .form-divider::after { background: var(--silk-hair); }
+[data-theme="night"] .pps-route-loading, [data-theme="night"] .public-loading { color: var(--ink-muted); }
+
+/* Puerta del equipo: contenido con margen y la misma cinta en la esquina */
+.admin-gateway { position: relative; isolation: isolate; width: min(100% - 2 * var(--gutter), var(--content)); margin-inline: auto; }
+[data-theme="night"] .admin-gateway::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; right: 0; bottom: 0; width: min(100vw, 80rem); aspect-ratio: 10 / 3;
+  background: var(--silk-ribbon) no-repeat right bottom / 100% 100%; opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%); mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
+}
+
+/* Portadas de propuesta sin foto: oro de seda sobre noche */
+[data-theme="night"] .pps-cover { background: var(--night-900); }
+[data-theme="night"] .pps-cover-fill { fill: var(--silk-gold); }
+[data-theme="night"] .pps-cover-shadow { fill: oklch(0.1 0.04 265 / 0.7); }
+[data-theme="night"] .pps-cover-seam { stroke: var(--night-950); }
+[data-theme="night"] .pps-cover-stripe, [data-theme="night"] .pps-cover-ring { fill: oklch(0.24 0.07 265 / 0.55); stroke: oklch(0.28 0.07 265 / 0.55); }
+[data-theme="night"] .pps-cover-ring { fill: none; }
+[data-theme="night"] .pps-cover-dot { fill: oklch(0.32 0.07 265 / 0.7); }
+[data-theme="night"] .admin-page-topline { row-gap: var(--s-2); }

@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import { canViewTransition, withViewTransition } from "./motion/view-transition.js";
-import { hasFinePointer, prefersReducedMotion } from "./motion/tokens.js";
-import { HeroAmbient, HeroCollage, HeroRibbon, useHeroPointer } from "./motion/HeroScene.jsx";
-import { AnimatedNumber } from "./motion/AnimatedNumber.jsx";
+import SilkBackdrop from "./silk/SilkBackdrop.jsx";
+import { prefersReducedMotion } from "./motion/tokens.js";
 
 /* Página diferida que se puede precargar: si el chunk ya llegó, se pinta sin pasar por Suspense,
    así la View Transition captura la página nueva y no el "Cargando…". */
@@ -24,7 +23,7 @@ const PAGE_PRELOAD = { votaciones: VotingPage.preload, resultados: ResultsPage.p
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
 import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
 import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
-import { Brand, CategoryArtwork, Icon, IntroSplash, Reveal, SiteHeader } from "./pages/public-shared.jsx";
+import { Icon, SiteHeader } from "./pages/public-shared.jsx";
 
 export { ROLE_PERMISSIONS };
 
@@ -217,6 +216,12 @@ function App() {
     };
   }, [authUser]);
 
+  // Tema: noche en todo lo público; el panel de administración con sesión conserva superficie clara de trabajo.
+  useEffect(() => {
+    const staffPanel = page === "admin" && ["owner", "coowner", "admin"].includes(authRole);
+    document.documentElement.dataset.theme = staffPanel ? "paper" : "night";
+  }, [page, authRole]);
+
   const pageRef = useRef(page);
   pageRef.current = page;
 
@@ -363,7 +368,6 @@ function App() {
 
   return (
     <div className="app-shell">
-      <IntroSplash />
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
       <main id="main-content" key={page} className="page-transition" tabIndex={-1}>
         {page === "inicio" && (
@@ -409,7 +413,6 @@ function App() {
           />
         )}
       </main>
-      {page === "inicio" && <HomeFooter onNavigate={navigate} />}
     </div>
   );
 }
@@ -436,6 +439,15 @@ function Home({
     first_name: "", second_name: "", last_name: "", second_last_name: "", group_name: "",
   });
   const firstProfileField = useRef(null);
+  const [silkStatus, setSilkStatus] = useState("loading");
+  const [silkPaused, setSilkPaused] = useState(false);
+  // La tarjeta y el titular esperan a la cascada (con tope de 700 ms para no retrasar el acceso).
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (silkStatus !== "loading") { setEntered(true); return undefined; }
+    const timer = window.setTimeout(() => setEntered(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [silkStatus]);
 
   const handleAccessSubmit = async (event) => {
     event.preventDefault();
@@ -518,70 +530,30 @@ function Home({
     ? [participant.first_name, participant.second_name, participant.last_name, participant.second_last_name].filter(Boolean).join(" ")
     : "";
 
-  const openAccess = () => {
-    if (authUser && participant?.is_active && !isStaff) { onNavigate("votaciones", "prenda"); return; }
-    const card = document.querySelector("#acceso");
-    card?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-    window.setTimeout(() => {
-      document.querySelector("#student-email, #student-otp, #student-first-name")?.focus({ preventScroll: true });
-    }, 350);
-  };
-  const heroCta = authUser && participant?.is_active && !isStaff ? "Ir a votar" : "Entrar y votar";
-
-  // Parallax del hero: solo puntero fino y sin reduced-motion; escribe variables CSS, sin re-render.
-  const [heroPointer] = useState(() => hasFinePointer() && !prefersReducedMotion());
-  const heroPointerHandlers = useHeroPointer();
-  const openCategory = (event, categoryId) => {
-    // Elemento compartido: la ilustración de la tarjeta viaja hasta el hero de Votaciones.
-    const art = event.currentTarget.querySelector(".pps-category-art");
-    if (art && canViewTransition()) art.style.viewTransitionName = "cat-art";
-    onNavigate("votaciones", categoryId);
-  };
   const feedbackClass = (text) => (text.startsWith("No se") ? "auth-feedback auth-feedback-error" : "auth-feedback");
   const feedbackRole = (text) => (text.startsWith("No se") ? "alert" : "status");
 
   return (
     <>
-    <section id="inicio" className="hero on-dark" {...(heroPointer ? heroPointerHandlers : {})}>
-      <HeroAmbient />
-      <SiteHeader active="inicio" onNavigate={onNavigate} />
-      <div className="hero-body wrap">
-        <HeroCollage />
-        <div className="hero-copy">
-          <h1>
-            <span className="word-mask" style={{ "--i": 0 }}><span>La</span></span>{" "}
-            <span className="word-mask" style={{ "--i": 1 }}><span>promoción</span></span>{" "}
-            <span className="word-mask accent" style={{ "--i": 2 }}><span>decide.</span></span>
-          </h1>
-          <p className="kicker">Escuela Secundaria Pedro Pablo Sánchez · La Chorrera</p>
-          <p className="hero-lead">Prendas, nombres e ideas de la Promoción 2027. Entra, vota una vez por propuesta y mira los resultados cuando se publiquen.</p>
-          <div className="hero-actions">
-            <button className="button" type="button" onClick={openAccess}>{heroCta} <Icon name="arrow" size={18} /></button>
-            <button className="button button-ghost" type="button" onClick={() => onNavigate("resultados")}>Ver resultados</button>
-          </div>
-        </div>
-      </div>
-      <HeroRibbon />
-    </section>
-
-    <section id="acceso" className="access-section" aria-labelledby="acceso-title">
-      <Reveal className="wrap access-grid">
-        <div className="access-intro">
-          <h2 id="acceso-title">Tres pasos y ya estás votando.</h2>
-          <ol className="steps">
-            <li><strong>Entra.</strong> Con Google, o con un código de seis dígitos que te llega al correo.</li>
-            <li><strong>Regístrate una sola vez.</strong> Tus cuatro nombres y apellidos y tu grupo.</li>
-            <li><strong>Vota.</strong> Un voto por propuesta. El comentario es opcional y lo ve solo el equipo de la promoción.</li>
-          </ol>
-          <p className="access-note">Tu voto se cuenta en los resultados cuando el equipo lo aprueba.</p>
+    <section className={`login-screen on-dark silk-${silkStatus}${entered ? " is-entered" : ""}`} aria-labelledby="login-title">
+      <SilkBackdrop status={silkStatus} paused={silkPaused} onStatus={setSilkStatus} />
+      <SiteHeader active="inicio" onNavigate={onNavigate} variant="overlay" />
+      <div id="acceso" className="login-body wrap">
+        <div className="login-lead">
+          <h1 id="login-title">La promoción <span>decide.</span></h1>
+          <p>Prendas, nombres e ideas de la Promoción 2027. Entra y vota una vez por propuesta.</p>
         </div>
 
         <div className="auth-card student-profile-card">
+          <div className="auth-seal">
+            <img src={`${import.meta.env.BASE_URL}insignia-640.webp`} width="44" height="44" alt="" decoding="async" />
+            <span>Promoción 2027</span>
+          </div>
           {!authUser ? (
             <>
               {studentStep === 1 ? (
                 <>
-                  <h3>Accede para participar</h3>
+                  <h2 className="auth-title">Accede para participar</h2>
                   <p className="auth-step">Paso 1 de 2 · Entrar</p>
                   <p className="auth-lead">Como estudiante, entra con Google o recibe un código en tu correo.</p>
                   <button className="button button-navy button-full" type="button" onClick={onGoogleLogin} disabled={!configured}>
@@ -598,7 +570,7 @@ function Home({
                 </>
               ) : (
                 <>
-                  <h3>Revisa tu bandeja de entrada</h3>
+                  <h2 className="auth-title">Revisa tu bandeja de entrada</h2>
                   <p className="auth-step">Paso 2 de 2 · Verificar</p>
                   <p className="auth-lead">Enviamos un código de seis dígitos a <strong>{studentEmail}</strong>.</p>
                   <form className="access-form" onSubmit={handleAccessSubmit}>
@@ -613,13 +585,13 @@ function Home({
             </>
           ) : !authReady ? (
             <>
-              <h3>Comprobando tu identificación</h3>
+              <h2 className="auth-title">Comprobando tu identificación</h2>
               <p className="auth-step">Cuenta verificada</p>
               <p className="auth-lead" role="status" aria-live="polite">Estamos consultando tus permisos y tu registro escolar.</p>
             </>
           ) : isStaff ? (
             <>
-              <h3>Sesión verificada</h3>
+              <h2 className="auth-title">Sesión verificada</h2>
               <p className="auth-step">Acceso administrativo</p>
               <p className="auth-lead">{authUser.email} · {authRole}</p>
               <button className="button button-navy button-full" type="button" onClick={() => onNavigate("admin")}>Ir a administración <Icon name="arrow" size={18} /></button>
@@ -627,7 +599,7 @@ function Home({
             </>
           ) : participant?.is_active ? (
             <>
-              <h3>Hola, {participant.first_name}. Ya puedes participar.</h3>
+              <h2 className="auth-title">Hola, {participant.first_name}. Ya puedes participar.</h2>
               <p className="auth-step">Identidad escolar registrada</p>
               <p className="auth-lead">{participantFullName} · Grupo {participant.group_name}</p>
               <button className="button button-full" type="button" onClick={() => onNavigate("votaciones", "prenda")}>Ver votaciones <Icon name="arrow" size={18} /></button>
@@ -681,14 +653,14 @@ function Home({
             </>
           ) : participant && !participant.is_active ? (
             <>
-              <h3>Contacta con la administración</h3>
+              <h2 className="auth-title">Contacta con la administración</h2>
               <p className="auth-step">Cuenta inactiva</p>
               <p className="auth-lead">Tu registro escolar está inactivo. El equipo de la promoción debe ayudarte a resolverlo.</p>
               <button className="text-button" type="button" onClick={onSignOut}>Cerrar sesión</button>
             </>
           ) : (
             <>
-              <h3>Completa tus datos de estudiante</h3>
+              <h2 className="auth-title">Completa tus datos de estudiante</h2>
               <p className="auth-step">Registro escolar · paso 2</p>
               <p className="auth-lead">Tu correo ya está verificado. Escribe tus cuatro nombres y apellidos y elige tu grupo para habilitar tu cuenta de inmediato.</p>
               <form className="access-form" onSubmit={handleRegistrationSubmit}>
@@ -726,72 +698,20 @@ function Home({
 
           {!configured && !authUser && <p className="form-hint"><Icon name="lock" size={14} /> La autenticación espera la configuración de las variables de Supabase.</p>}
         </div>
-      </Reveal>
-    </section>
-
-    <section className="categories-section" aria-labelledby="categorias-title">
-      <div className="wrap">
-        <Reveal className="section-head">
-          <h2 id="categorias-title">Tres categorías, una decisión compartida.</h2>
-        </Reveal>
-        <ul className="category-grid">
-          {[
-            { id: "prenda", n: "01", name: "Prendas", text: "Diseños y piezas para vestir a la promoción." },
-            { id: "nombre", n: "02", name: "Nombres", text: "Cómo vamos a llamar lo que nos representa." },
-            { id: "libre", n: "03", name: "Ideas libres", text: "Propuestas distintas que también merecen voto." },
-          ].map((item, index) => (
-            <Reveal as="li" key={item.id} delay={index * 90} className="category-item">
-              <button className={`category-card category-card-${item.id} art-hover`} type="button" onClick={(event) => openCategory(event, item.id)}>
-                <span className="category-card-art" aria-hidden="true"><CategoryArtwork category={item.id}/></span>
-                <span className="category-card-copy">
-                  <small>{item.n}</small>
-                  <strong>{item.name}</strong>
-                  <span>{item.text}</span>
-                </span>
-                <span className="category-card-arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
-              </button>
-            </Reveal>
-          ))}
-        </ul>
-        <p className="category-results-link">¿Una votación ya cerró? <button className="text-button" type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados</button></p>
       </div>
-    </section>
-
-    <section className="legacy-section on-dark" aria-labelledby="legado-title">
-      <div className="legacy-band" aria-hidden="true">
-        {Array.from({ length: 2027 - 1946 + 1 }, (_, i) => <span key={i}>{1946 + i}</span>)}
-      </div>
-      <div className="wrap legacy-grid">
-        <p className="legacy-year" aria-hidden="true">
-          <AnimatedNumber value={2027} from={1946} duration={1800} />
-          <span className="legacy-year-caption">De 1946 a 2027</span>
-        </p>
-        <Reveal>
-          <h2 id="legado-title">Desde 1946, una promoción tras otra.</h2>
-          <p>Con el lema <em>Por una patria grande</em>, la Promoción 2027 decide aquí lo que dejará como huella en el colegio Pedro Pablo Sánchez, en La Chorrera.</p>
-        </Reveal>
-      </div>
+      <footer className="login-foot wrap">
+        <p>Escuela Secundaria Pedro Pablo Sánchez · La Chorrera, Panamá</p>
+        <div className="login-foot-actions">
+          {(silkStatus !== "fallback" && silkStatus !== "static" && !prefersReducedMotion()) && (
+            <button type="button" className="silk-toggle" data-ready={silkStatus === "live"} aria-pressed={silkPaused} onClick={() => setSilkPaused((value) => !value)}>
+              {silkPaused ? "Reanudar animación" : "Pausar animación"}
+            </button>
+          )}
+          <button type="button" onClick={() => onNavigate("admin")}>Equipo de la promoción</button>
+        </div>
+      </footer>
     </section>
     </>
-  );
-}
-
-function HomeFooter({ onNavigate }) {
-  return (
-    <footer className="site-footer on-dark">
-      <div className="wrap footer-grid">
-        <div className="footer-brand">
-          <Brand />
-          <p>Escuela Secundaria Pedro Pablo Sánchez<br />La Chorrera, Panamá · Promoción 2027</p>
-        </div>
-        <nav aria-label="Enlaces de la plataforma">
-          <button type="button" onClick={() => onNavigate("inicio")}>Inicio</button>
-          <button type="button" onClick={() => onNavigate("votaciones")}>Votaciones</button>
-          <button type="button" onClick={() => onNavigate("resultados")}>Resultados</button>
-          <button type="button" onClick={() => onNavigate("admin")}>Equipo de la promoción</button>
-        </nav>
-      </div>
-    </footer>
   );
 }
 

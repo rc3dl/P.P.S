@@ -1,0 +1,135 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index 2df9c5f..30ae4b1 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,9 +1,7 @@
+ import { lazy, Suspense, useEffect, useRef, useState } from "react";
+ import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
+ import { canViewTransition, withViewTransition } from "./motion/view-transition.js";
+-import { hasFinePointer, prefersReducedMotion } from "./motion/tokens.js";
+-import { HeroAmbient, HeroCollage, HeroRibbon, useHeroPointer } from "./motion/HeroScene.jsx";
+-import { AnimatedNumber } from "./motion/AnimatedNumber.jsx";
++import { HomeAfterVote, HomeDecisions, HomeFaq, HomeLegacy, HomeOpening, HomePractice, HomeResultsPreview } from "./pages/HomeSections.jsx";
+ 
+ /* Página diferida que se puede precargar: si el chunk ya llegó, se pinta sin pasar por Suspense,
+    así la View Transition captura la página nueva y no el "Cargando…". */
+@@ -24,7 +22,7 @@ const PAGE_PRELOAD = { votaciones: VotingPage.preload, resultados: ResultsPage.p
+ const AdminDashboard = lazy(() => import("./admin/AdminDashboard.jsx"));
+ import { STUDENT_GROUPS, normaliseGroup } from "./lib/participant-utils.js";
+ import { ROLE_PERMISSIONS, can } from "./lib/permissions.js";
+-import { Brand, CategoryArtwork, Icon, IntroSplash, Reveal, SiteHeader } from "./pages/public-shared.jsx";
++import { Brand, Icon, IntroSplash, Reveal } from "./pages/public-shared.jsx";
+ 
+ export { ROLE_PERMISSIONS };
+ 
+@@ -528,9 +526,6 @@ function Home({
+   };
+   const heroCta = authUser && participant?.is_active && !isStaff ? "Ir a votar" : "Entrar y votar";
+ 
+-  // Parallax del hero: solo puntero fino y sin reduced-motion; escribe variables CSS, sin re-render.
+-  const [heroPointer] = useState(() => hasFinePointer() && !prefersReducedMotion());
+-  const heroPointerHandlers = useHeroPointer();
+   const openCategory = (event, categoryId) => {
+     // Elemento compartido: la ilustración de la tarjeta viaja hasta el hero de Votaciones.
+     const art = event.currentTarget.querySelector(".pps-category-art");
+@@ -542,38 +537,19 @@ function Home({
+ 
+   return (
+     <>
+-    <section id="inicio" className="hero on-dark" {...(heroPointer ? heroPointerHandlers : {})}>
+-      <HeroAmbient />
+-      <SiteHeader active="inicio" onNavigate={onNavigate} />
+-      <div className="hero-body wrap">
+-        <HeroCollage />
+-        <div className="hero-copy">
+-          <h1>
+-            <span className="word-mask" style={{ "--i": 0 }}><span>La</span></span>{" "}
+-            <span className="word-mask" style={{ "--i": 1 }}><span>promoción</span></span>{" "}
+-            <span className="word-mask accent" style={{ "--i": 2 }}><span>decide.</span></span>
+-          </h1>
+-          <p className="kicker">Escuela Secundaria Pedro Pablo Sánchez · La Chorrera</p>
+-          <p className="hero-lead">Prendas, nombres e ideas de la Promoción 2027. Entra, vota una vez por propuesta y mira los resultados cuando se publiquen.</p>
+-          <div className="hero-actions">
+-            <button className="button" type="button" onClick={openAccess}>{heroCta} <Icon name="arrow" size={18} /></button>
+-            <button className="button button-ghost" type="button" onClick={() => onNavigate("resultados")}>Ver resultados</button>
+-          </div>
+-        </div>
+-      </div>
+-      <HeroRibbon />
+-    </section>
++    <HomeOpening onNavigate={onNavigate} onPrimary={openAccess} primaryLabel={heroCta} />
++    <HomeDecisions onOpenCategory={openCategory} onNavigate={onNavigate} />
++    <HomePractice />
+ 
+     <section id="acceso" className="access-section" aria-labelledby="acceso-title">
+       <Reveal className="wrap access-grid">
+         <div className="access-intro">
+-          <h2 id="acceso-title">Tres pasos y ya estás votando.</h2>
+-          <ol className="steps">
+-            <li><strong>Entra.</strong> Con Google, o con un código de seis dígitos que te llega al correo.</li>
+-            <li><strong>Regístrate una sola vez.</strong> Tus cuatro nombres y apellidos y tu grupo.</li>
+-            <li><strong>Vota.</strong> Un voto por propuesta. El comentario es opcional y lo ve solo el equipo de la promoción.</li>
++          <h2 id="acceso-title">Entra una vez y vota.</h2>
++          <ol className="access-steps">
++            <li><strong>Entra</strong><span>Con Google, o con un código de seis dígitos que te llega al correo.</span></li>
++            <li><strong>Regístrate</strong><span>Una sola vez: tus dos nombres, tus dos apellidos y tu grupo.</span></li>
++            <li><strong>Vota</strong><span>Una papeleta por propuesta abierta. El comentario es opcional.</span></li>
+           </ol>
+-          <p className="access-note">Tu voto se cuenta en los resultados cuando el equipo lo aprueba.</p>
+         </div>
+ 
+         <div className="auth-card student-profile-card">
+@@ -729,49 +705,10 @@ function Home({
+       </Reveal>
+     </section>
+ 
+-    <section className="categories-section" aria-labelledby="categorias-title">
+-      <div className="wrap">
+-        <Reveal className="section-head">
+-          <h2 id="categorias-title">Tres categorías, una decisión compartida.</h2>
+-        </Reveal>
+-        <ul className="category-grid">
+-          {[
+-            { id: "prenda", n: "01", name: "Prendas", text: "Diseños y piezas para vestir a la promoción." },
+-            { id: "nombre", n: "02", name: "Nombres", text: "Cómo vamos a llamar lo que nos representa." },
+-            { id: "libre", n: "03", name: "Ideas libres", text: "Propuestas distintas que también merecen voto." },
+-          ].map((item, index) => (
+-            <Reveal as="li" key={item.id} delay={index * 90} className="category-item">
+-              <button className={`category-card category-card-${item.id} art-hover`} type="button" onClick={(event) => openCategory(event, item.id)}>
+-                <span className="category-card-art" aria-hidden="true"><CategoryArtwork category={item.id}/></span>
+-                <span className="category-card-copy">
+-                  <small>{item.n}</small>
+-                  <strong>{item.name}</strong>
+-                  <span>{item.text}</span>
+-                </span>
+-                <span className="category-card-arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+-              </button>
+-            </Reveal>
+-          ))}
+-        </ul>
+-        <p className="category-results-link">¿Una votación ya cerró? <button className="text-button" type="button" onClick={() => onNavigate("resultados")}>Ver resultados publicados</button></p>
+-      </div>
+-    </section>
+-
+-    <section className="legacy-section on-dark" aria-labelledby="legado-title">
+-      <div className="legacy-band" aria-hidden="true">
+-        {Array.from({ length: 2027 - 1946 + 1 }, (_, i) => <span key={i}>{1946 + i}</span>)}
+-      </div>
+-      <div className="wrap legacy-grid">
+-        <p className="legacy-year" aria-hidden="true">
+-          <AnimatedNumber value={2027} from={1946} duration={1800} />
+-          <span className="legacy-year-caption">De 1946 a 2027</span>
+-        </p>
+-        <Reveal>
+-          <h2 id="legado-title">Desde 1946, una promoción tras otra.</h2>
+-          <p>Con el lema <em>Por una patria grande</em>, la Promoción 2027 decide aquí lo que dejará como huella en el colegio Pedro Pablo Sánchez, en La Chorrera.</p>
+-        </Reveal>
+-      </div>
+-    </section>
++    <HomeAfterVote />
++    <HomeResultsPreview onNavigate={onNavigate} />
++    <HomeFaq />
++    <HomeLegacy onPrimary={openAccess} primaryLabel={heroCta} />
+     </>
+   );
+ }

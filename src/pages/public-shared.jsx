@@ -1,6 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { prefersReducedMotion } from "../motion/tokens.js";
-import { setIntroPhase } from "../motion/hooks.js";
 
 export const PROPOSAL_CATEGORIES = [
   { id: "prenda", label: "Prendas", eyebrow: "01 · VESTUARIO", description: "Diseños y piezas que podrían formar parte del uniforme o recuerdo de la promoción." },
@@ -76,10 +74,10 @@ export function Brand() {
   );
 }
 
-export function SiteHeader({ active, onNavigate }) {
+export function SiteHeader({ active, onNavigate, variant }) {
   const links = [{ id: "votaciones", label: "Votaciones" }, { id: "resultados", label: "Resultados" }];
   return (
-    <header className="site-header">
+    <header className={`site-header${variant ? ` site-header-${variant}` : ""}`}>
       <div className="wrap site-header-inner">
         <Brand />
         <nav className="site-nav" aria-label="Navegación principal">
@@ -256,35 +254,4 @@ export function Reveal({ as: Tag = "div", delay = 0, className = "", children, .
     return () => io.disconnect();
   }, []);
   return <Tag ref={ref} className={`reveal ${shown ? "is-in" : ""} ${className}`} style={{ "--reveal-delay": `${delay}ms` }} {...rest}>{children}</Tag>;
-}
-
-/* Intro: único lugar de la interfaz donde aparece la insignia. Una vez por sesión.
-   Fases: on (insignia) → out (el telón sube y el hero empieza su entrada) → off. */
-export function IntroSplash() {
-  const [phase, setPhase] = useState(() => {
-    if (typeof document === "undefined") return "off";
-    return document.documentElement.dataset.intro === "on" ? "on" : "off";
-  });
-  useEffect(() => {
-    if (phase !== "on") return undefined;
-    const reduce = prefersReducedMotion();
-    const t1 = setTimeout(() => setPhase("out"), reduce ? 500 : 1100);
-    const skip = () => setPhase("out");
-    window.addEventListener("keydown", skip);
-    return () => { clearTimeout(t1); window.removeEventListener("keydown", skip); };
-  }, [phase]);
-  useEffect(() => {
-    if (phase !== "out") return undefined;
-    try { sessionStorage.setItem("pps-intro", "1"); } catch { /* sin almacenamiento */ }
-    setIntroPhase("out");
-    const t2 = setTimeout(() => { setIntroPhase("done"); setPhase("off"); }, prefersReducedMotion() ? 160 : 680);
-    return () => clearTimeout(t2);
-  }, [phase]);
-  if (phase === "off") return null;
-  return (
-    <div className={`intro-splash ${phase === "out" ? "is-out" : ""}`} role="presentation" onPointerDown={() => setPhase("out")}>
-      <img src={`${import.meta.env.BASE_URL}insignia-640.webp`} width="640" height="640" alt="" decoding="async" />
-      <p>Promoción 2027</p>
-    </div>
-  );
 }

@@ -1,13 +1,13 @@
 /* Encabezado y pie compartidos */
 .on-dark { color: var(--on-dark); }
 .site-header { background: var(--navy-900); color: var(--on-dark); border-bottom: 1px solid oklch(1 0 0 / 0.1); position: relative; z-index: 10; }
-.site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 4.5rem; }
+.site-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); min-height: 4.5rem; }
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--white); min-height: var(--tap); }
 .brand img { width: 2.75rem; height: 2.75rem; flex: none; }
 .brand-copy { display: grid; line-height: 1.1; }
 .brand-copy strong { font: 800 1.25rem/1 var(--font-display); font-stretch: 80%; letter-spacing: 0.02em; }
 .brand-copy small { font-size: var(--text-xs); color: var(--on-dark-muted); margin-top: 2px; }
-.site-nav { display: flex; align-items: center; gap: var(--s-1); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
 .site-nav button {
   min-height: var(--tap); padding: 0 var(--s-3); border: 0; background: none; color: var(--on-dark);
   font-weight: 700; font-size: var(--text-sm); border-radius: var(--radius-sm); position: relative;
