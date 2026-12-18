@@ -92,11 +92,11 @@ Catálogo completo en `DESIGN.md`. Resumen:
 | Archivo | Uso | Estado |
 |---|---|---|
 | `public/insignia-640.webp` (88 kB) | Intro (una vez por sesión) | En uso |
-| `public/insignia-1024.webp` (127 kB) | — | Sin referencias; candidato a retirar (no se borró) |
+| `public/insignia-1024.webp` | — | Retirada: no tenía referencias y `insignia-640.webp` cubre el uso actual. |
 | `public/og-image.png` (407 kB) | Imagen social (`og:image`) | En uso; podría comprimirse |
 | `public/favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` | Iconos | En uso |
-| `public/favicon-512.png` (97 kB) | — | Sin referencias (útil si se añade un manifiesto) |
-| `public/pps-mark.svg` | — | Rastreado en Git, sin referencias |
+| `public/favicon-512.png` | — | Retirado: no hay manifiesto PWA ni referencias actuales. |
+| `public/pps-mark.svg` | — | Retirado: símbolo sin uso en la interfaz ni referencias actuales. |
 | `design-source/Insignia-promocion-2027.png` | Original de la insignia | Fuera de la build |
 | Imágenes de propuestas | `image_url` desde Supabase | Si falta: portada SVG generada |
 | Ilustraciones de categoría | SVG en línea (`CategoryArtwork`) | En uso |

@@ -4,7 +4,7 @@
 - **Base:** `vite.config.js` usa `/P.P.S/` si `GITHUB_ACTIONS`, y `/` en local.
 - **Rutas (hash):** `#inicio`, `#votaciones[/prenda|nombre|libre]`, `#resultados[/…]`, `#admin`. `routeFromHash` en `src/App.jsx:19`.
 - **Código:** `src/App.jsx`, `src/pages/{VotingPage,ResultsPage,public-shared}.jsx`, `src/admin/*`, `src/lib/*`, `src/styles.css` (único CSS global), `src/admin/*.css`.
-- **Assets:** `public/Insignia-promocion-2027.png` (2,4 MB), `public/pps-mark.svg`. Fuentes Onest y DM Mono desde Google Fonts (externas).
+- **Assets:** `public/Insignia-promocion-2027.png` (2,4 MB). Fuentes Onest y DM Mono desde Google Fonts (externas).
 - **Comandos:** `npm ci` · `npm run dev` · `npm run build` (2,2 s; principal 514,77 kB / 146,39 gzip) · `npm run preview`. Sin lint ni tests.
 - **Hallazgo de seguridad de pruebas:** `src/lib/supabase.js` trae URL y clave publishable del Supabase remoto como valores por defecto. Sin `.env`, `npm run dev` habla con el remoto. Para capturas se arrancó con `VITE_SUPABASE_URL=http://127.0.0.1:9` por variable de entorno (sin archivos), de modo que no hay tráfico al remoto. Repetirlo en toda sesión local. Los errores `ERR_UNSAFE_PORT` en consola de esas capturas son esperados.
 - **Capturas línea base:** `research/baseline/` (4 rutas × 375×812, 768×1024, 1440×900; solo viewport). Sin sesión, `votaciones`, `resultados` y `admin` muestran estados sin datos o de acceso; las pantallas con datos requieren fixtures DEV (Fase 5/7).
