@@ -268,7 +268,7 @@ export function IntroSplash() {
   useEffect(() => {
     if (phase !== "on") return undefined;
     const reduce = prefersReducedMotion();
-    const t1 = setTimeout(() => setPhase("out"), reduce ? 500 : 1100);
+    const t1 = setTimeout(() => setPhase("out"), reduce ? 500 : 2100);
     const skip = () => setPhase("out");
     window.addEventListener("keydown", skip);
     return () => { clearTimeout(t1); window.removeEventListener("keydown", skip); };
