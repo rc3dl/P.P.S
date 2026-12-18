@@ -13,17 +13,15 @@
     linear-gradient(180deg, oklch(0.1 0.04 265 / 0.6) 0%, transparent 16%);
 }
 
-/* Fondo vivo */
-.silk-backdrop {
+/* Fondo vivo: GhostFibers (fibras de oro sobre marino). El degradado CSS es también la alternativa sin WebGL2. */
+.fibers-backdrop {
   position: absolute; inset: 0; z-index: -2; overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 55% 50%, oklch(0.3 0.06 80 / 0.22), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 62% 50%, oklch(0.3 0.06 80 / 0.22), transparent 70%),
     radial-gradient(ellipse 90% 70% at 50% 45%, oklch(0.2 0.07 265), oklch(0.1 0.04 265) 75%);
 }
-.silk-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms var(--ease-out); }
-.silk-backdrop.is-live .silk-canvas, .silk-backdrop.is-static .silk-canvas { opacity: 1; }
-.silk-fallback { position: absolute; inset: 0; width: 100%; height: 100%; animation: silk-fade 900ms var(--ease-out) backwards; }
-@keyframes silk-fade { from { opacity: 0; } }
+.fibers-backdrop .ghost-fibers-container { opacity: 0; transition: opacity 700ms var(--ease-out); }
+.fibers-backdrop.is-live .ghost-fibers-container, .fibers-backdrop.is-static .ghost-fibers-container { opacity: 1; }
 
 /* Cabecera superpuesta */
 .site-header-overlay { background: transparent; border-bottom: 0; }
@@ -108,11 +106,11 @@
   text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: var(--silk-hair-strong);
 }
 @media (hover: hover) and (pointer: fine) { .login-foot button:hover { text-decoration-color: var(--silk-gold-hi); } }
-/* El botón ocupa su sitio desde el principio (sin salto de maquetación) y se muestra cuando la cascada está viva */
-.silk-toggle[data-ready="false"] { visibility: hidden; }
+/* El botón ocupa su sitio desde el principio (sin salto de maquetación) y se muestra cuando las fibras están vivas */
+.bg-toggle[data-ready="false"] { visibility: hidden; }
 @media (max-width: 40rem) { .login-foot > p { display: none; } .login-foot { justify-content: flex-end; padding-block: 0 var(--s-2); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-entered .login-lead, .is-entered .auth-card, .silk-fallback { animation: none; }
-  .silk-canvas { transition: none; }
+  .is-entered .login-lead, .is-entered .auth-card { animation: none; }
+  .fibers-backdrop .ghost-fibers-container { transition: none; }
 }

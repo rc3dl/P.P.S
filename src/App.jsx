@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
 import { canViewTransition, withViewTransition } from "./motion/view-transition.js";
-import SilkBackdrop from "./silk/SilkBackdrop.jsx";
+import FibersBackdrop, { supportsWebGL2 } from "./ghost-fibers/FibersBackdrop.jsx";
 import { prefersReducedMotion } from "./motion/tokens.js";
 
 /* Página diferida que se puede precargar: si el chunk ya llegó, se pinta sin pasar por Suspense,
@@ -441,15 +441,15 @@ function Home({
     first_name: "", second_name: "", last_name: "", second_last_name: "", group_name: "",
   });
   const firstProfileField = useRef(null);
-  const [silkStatus, setSilkStatus] = useState("loading");
-  const [silkPaused, setSilkPaused] = useState(false);
-  // La tarjeta y el titular esperan a la cascada (con tope de 700 ms para no retrasar el acceso).
+  const [bgStatus, setBgStatus] = useState(() => (supportsWebGL2() ? "loading" : "fallback"));
+  const [bgPaused, setBgPaused] = useState(false);
+  // La tarjeta y el titular esperan a las fibras (con tope de 700 ms para no retrasar el acceso).
   const [entered, setEntered] = useState(false);
   useEffect(() => {
-    if (silkStatus !== "loading") { setEntered(true); return undefined; }
+    if (bgStatus !== "loading") { setEntered(true); return undefined; }
     const timer = window.setTimeout(() => setEntered(true), 700);
     return () => window.clearTimeout(timer);
-  }, [silkStatus]);
+  }, [bgStatus]);
 
   const handleAccessSubmit = async (event) => {
     event.preventDefault();
@@ -537,8 +537,8 @@ function Home({
 
   return (
     <>
-    <section className={`login-screen on-dark silk-${silkStatus}${entered ? " is-entered" : ""}`} aria-labelledby="login-title">
-      <SilkBackdrop status={silkStatus} paused={silkPaused} onStatus={setSilkStatus} />
+    <section className={`login-screen on-dark bg-${bgStatus}${entered ? " is-entered" : ""}`} aria-labelledby="login-title">
+      <FibersBackdrop status={bgStatus} paused={bgPaused} onStatus={setBgStatus} />
       <SiteHeader active="inicio" onNavigate={onNavigate} variant="overlay" />
       <div id="acceso" className="login-body wrap">
         <div className="login-lead">
@@ -704,9 +704,9 @@ function Home({
       <footer className="login-foot wrap">
         <p>Escuela Secundaria Pedro Pablo Sánchez · La Chorrera, Panamá</p>
         <div className="login-foot-actions">
-          {(silkStatus !== "fallback" && silkStatus !== "static" && !prefersReducedMotion()) && (
-            <button type="button" className="silk-toggle" data-ready={silkStatus === "live"} aria-pressed={silkPaused} onClick={() => setSilkPaused((value) => !value)}>
-              {silkPaused ? "Reanudar animación" : "Pausar animación"}
+          {(bgStatus !== "fallback" && bgStatus !== "static" && !prefersReducedMotion()) && (
+            <button type="button" className="bg-toggle" data-ready={bgStatus === "live"} aria-pressed={bgPaused} onClick={() => setBgPaused((value) => !value)}>
+              {bgPaused ? "Reanudar animación" : "Pausar animación"}
             </button>
           )}
           <button type="button" onClick={() => onNavigate("admin")}>Equipo de la promoción</button>
