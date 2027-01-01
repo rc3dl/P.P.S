@@ -10,34 +10,62 @@ header{display:flex;justify-content:space-between;align-items:center;color:var(-
 h1{font:900 clamp(38px,5.1vw,76px)/.96 Archivo,sans-serif;text-align:center;letter-spacing:-.045em;margin:12px auto 0;max-width:1000px;color:#f7f1e4}
 h1 span{color:#342b25}.yard{position:relative;flex:1;min-height:330px;display:grid;place-items:center}
 .yard svg{width:100%;max-height:440px;display:block}
-.fact{position:absolute;color:var(--chalk);font-size:13px;line-height:1.25;max-width:160px}.fact b{display:block;font:900 24px Archivo,sans-serif;color:#fff3dd}
+.facts{position:absolute;inset:0;pointer-events:none}.fact{position:absolute;color:var(--chalk);font-size:13px;line-height:1.25;max-width:160px}.fact b{display:block;font:900 24px Archivo,sans-serif;color:#fff3dd}
 .f1{top:7%;left:2%}.f2{top:7%;right:2%;text-align:right}.f3{bottom:5%;left:2%}.f4{bottom:5%;right:2%;text-align:right}
 .foot{display:flex;justify-content:space-between;gap:22px;align-items:center;color:var(--chalk);border-top:1px solid #f4ead44d;padding-top:16px}
 .foot p{margin:0;max-width:600px;font-size:14px;line-height:1.45}.foot strong{color:#fff}
 button{border:0;background:var(--rust);color:white;padding:16px 22px;font:700 14px Verdana,sans-serif;white-space:nowrap}
 button:disabled{opacity:1;cursor:default}.pending{font-size:10px;opacity:.8;margin-top:6px;text-align:right}
-@keyframes walk{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}}@keyframes lift{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
-.motiondog{transform-box:fill-box;transform-origin:center;animation:walk 2.8s ease-in-out infinite}.limp{transform-box:fill-box;transform-origin:10% 10%;animation:lift 1.4s ease-in-out infinite}
-@media(max-width:700px){.poster{gap:7px;padding:18px}.brand{font-size:23px}header{font-size:10px}h1{font-size:clamp(34px,10vw,52px);margin:8px auto}.yard{min-height:270px}.yard svg{width:145%;max-width:none;margin-left:-22%}.fact{position:static;max-width:none;color:#fff3df;font-size:12px}.fact b{font-size:18px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.f2,.f4{text-align:right}.foot{align-items:flex-start;flex-direction:column}.foot button{width:100%}.pending{text-align:left}}
+@keyframes walk{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}@keyframes lift{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.motiondog{transform-box:fill-box;transform-origin:center;animation:walk 2.8s ease-in-out infinite}.limp{transform-box:fill-box;transform-origin:50% 10%;animation:lift 1.4s ease-in-out infinite}
+@media(max-width:700px){.poster{gap:7px;padding:18px}.brand{font-size:23px}header{font-size:10px}h1{font-size:clamp(34px,10vw,52px);margin:8px auto}.yard{min-height:270px}.yard svg{width:145%;max-width:none;margin-left:-22%}.facts{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.fact{position:static;max-width:none;color:#fff3df;font-size:12px}.fact b{font-size:18px}.f2,.f4{text-align:right}.foot{align-items:flex-start;flex-direction:column}.foot button{width:100%}.pending{text-align:left}}
 @media(prefers-reduced-motion:reduce){.motiondog,.limp{animation:none}}
-</style></head>
-<body><main class="poster">
+</style></head><body><main class="poster">
 <header><span class="brand">Ñawi</span><span>Veterinaria de barrio · La Soledad, Huaraz</span></header>
 <h1>Diez minutos <span>mirando cómo pisa.</span></h1>
-<div class="yard">
-<svg viewBox="0 0 1000 430" role="img" aria-labelledby="aTitle aDesc"><title id="aTitle">Un perro camina libre por el patio de Ñawi</title><desc id="aDesc">Patio de adobe encalado, manta a rayas, nevado al fondo y huellas marcadas en la tierra. Una pata delantera queda levantada mientras el perro avanza.</desc>
-<defs><pattern id="earth" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M2 13q10-5 20-1M26 5l12-2" fill="none" stroke="#5f422f" stroke-width="1.2" opacity=".42"/></pattern><linearGradient id="coatA" x2="0" y2="1"><stop stop-color="#bc916b"/><stop offset=".55" stop-color="#815b40"/><stop offset="1" stop-color="#4b382c"/></linearGradient></defs>
+<div class="yard"><svg viewBox="0 0 1000 430" role="img" aria-labelledby="aTitle aDesc"><title id="aTitle">Un perro camina libre por el patio de Ñawi</title><desc id="aDesc">Perro de perfil, una pata delantera queda levantada. Patio de adobe encalado, manta a rayas, nevado al fondo y tierra marcada por el paso.</desc><defs>
+<linearGradient id="fur" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#d4ad84"/><stop offset=".48" stop-color="#a87952"/><stop offset="1" stop-color="#664833"/></linearGradient>
+<linearGradient id="bellyShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80583e" stop-opacity=".12"/><stop offset="1" stop-color="#402d22" stop-opacity=".7"/></linearGradient>
+<linearGradient id="neckFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#a87c57"/><stop offset="1" stop-color="#63452f"/></linearGradient>
+<linearGradient id="headFur" x1=".1" y1="0" x2=".7" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#b0835c"/><stop offset="1" stop-color="#765036"/></linearGradient>
+<linearGradient id="muzzleFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d2a77e"/><stop offset=".6" stop-color="#a57953"/><stop offset="1" stop-color="#573d2b"/></linearGradient>
+<linearGradient id="legFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c99e72"/><stop offset=".55" stop-color="#936743"/><stop offset="1" stop-color="#50392a"/></linearGradient>
+<linearGradient id="pawFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8b62"/><stop offset="1" stop-color="#60432e"/></linearGradient>
+<linearGradient id="tailFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c89d73"/><stop offset="1" stop-color="#60432e"/></linearGradient>
+<pattern id="earth" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M2 13q10-5 20-1M26 5l12-2" fill="none" stroke="#5f422f" stroke-width="1.2" opacity=".42"/></pattern>
+<filter id="groundShadow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
 <rect width="1000" height="430" fill="#d9ddd8"/><circle cx="850" cy="65" r="36" fill="#e3b655"/>
 <path d="M0 158 145 85l84 57 115-92 106 108 98-75 106 67 114-114 128 121 104-48v190H0Z" fill="#82908a"/><path d="m255 141 89-91 106 108-53-28-48 10-43-21-25 17Z" fill="#f1f0e7"/><path d="m670 131 98-95 128 121-61-26-42 14-44-25-36 16Z" fill="#f7f4e9"/>
 <path d="M0 155H1000V295H0Z" fill="#e6e3d8"/><path d="M30 190h630M80 221h580" stroke="#c9c6ba" stroke-width="3" opacity=".5"/>
-<path d="M715 142h186v131H715Z" fill="#ba563e"/><path d="M737 142v131M770 142v131M807 142v131M846 142v131M881 142v131" stroke="#e4b34e" stroke-width="10"/><path d="M715 142h186" stroke="#5b4133" stroke-width="8"/>
+<path d="M735 142h166v131H735Z" fill="#ba563e"/><path d="M757 142v131M790 142v131M827 142v131M866 142v131" stroke="#e4b34e" stroke-width="10"/><path d="M735 142h166" stroke="#5b4133" stroke-width="8"/>
 <path d="M0 287q190-23 365-8t320 0q160-14 315 7v144H0Z" fill="#916746"/><path d="M0 287q190-23 365-8t320 0q160-14 315 7v144H0Z" fill="url(#earth)"/>
+<ellipse cx="530" cy="394" rx="196" ry="12" fill="#4c382d" opacity=".35" filter="url(#groundShadow)"/>
+<g transform="translate(250 25) scale(.93)" ><g transform="translate(0 0)"><g data-objeto="perro" data-proporcion="1.31" data-foto="https://dogimage.dev/img/v1/dog/labrador-retriever/black/adult/left@512.webp">
+<path d="M128 159 Q84 126 65 159 Q49 190 78 222 L94 207 Q75 185 90 171 Q106 159 131 190Z" fill="url(#tailFur)"/>
+<path data-identifica="cuerpo" d="M122 153 C139 111 197 94 263 99 C311 101 345 131 358 171 C365 207 345 249 305 270 C248 298 171 276 132 235 C113 215 108 181 122 153Z" fill="url(#fur)"/>
+<path d="M132 210 C172 251 245 268 310 235 C331 224 346 205 355 181 C366 226 334 260 305 270 C248 298 171 276 132 235Z" fill="url(#bellyShade)"/>
+<path d="M126 156 C174 106 256 94 318 130 C272 111 203 115 151 161Z" fill="#d8b18a" opacity=".7"/>
+<path d="M301 128 C324 92 353 69 392 73 C420 78 436 106 421 151 L384 199 L332 185Z" fill="url(#neckFur)"/>
+<path d="M361 81 C380 51 422 40 455 63 C480 81 482 120 461 145 C442 164 411 168 384 145 C362 127 347 105 361 81Z" fill="url(#headFur)"/>
+<path d="M390 55 C383 31 407 37 426 61 L424 98 C408 103 395 87 390 55Z" fill="#79543b"/>
+<path d="M397 58 C395 46 405 45 416 61 L416 81 C407 83 400 72 397 58Z" fill="#b8835f"/>
+<path d="M446 112 C466 109 489 120 496 136 C487 152 463 157 437 145 L421 133Z" fill="url(#muzzleFur)"/>
+<path d="M471 121 Q490 118 496 135 Q490 147 475 145Z" fill="#352820"/>
+<path d="M432 98 C448 95 456 106 451 116 C445 121 433 116 429 107Z" fill="#29231e"/>
+<path d="M425 156 C442 161 455 155 463 148" fill="none" stroke="#5a3f2d" stroke-width="2" opacity=".55"/>
+<path d="M164 245 C160 278 151 312 139 350 Q129 365 119 369 L123 380 Q151 385 169 372 L190 271Z" fill="url(#legFur)"/>
+<path d="M228 259 C219 291 221 321 213 350 Q201 363 194 370 L199 381 Q226 383 243 369 L255 277Z" fill="url(#legFur)"/>
+<path d="M316 241 C320 273 335 309 333 350 L320 368 Q313 379 324 383 L355 380 Q368 373 361 358 L365 255Z" fill="url(#legFur)"/>
+<g class="limp"><path d="M352 233 C374 240 389 266 411 289 L433 304 Q441 315 430 323 L404 319 Q382 306 364 282 L339 261Z" fill="url(#legFur)"/><path d="M407 301 Q426 298 440 309 Q449 319 438 326 L411 323 Q399 319 400 310Z" fill="url(#pawFur)"/></g>
+<path d="M115 367 Q136 360 165 372 Q174 381 162 386 L119 387 Q105 383 115 367Z" fill="url(#pawFur)"/>
+<path d="M190 368 Q213 360 239 371 Q248 382 236 387 L199 388 Q185 384 190 368Z" fill="url(#pawFur)"/>
+<path d="M316 365 Q339 356 360 368 Q371 381 357 387 L324 388 Q309 383 316 365Z" fill="url(#pawFur)"/>
+<path d="M135 372 Q142 365 150 368 M211 373 Q218 366 226 369 M334 371 Q341 364 349 368" fill="none" stroke="#4f392b" stroke-width="2.5" opacity=".55"/>
+<circle cx="438" cy="104" r="3.8" fill="#201d1a"/>
+</g></g></g>
 <g fill="#d2a77e" opacity=".85"><path d="M115 333q9-12 22-3l9 10-20 6Z"/><path d="M185 365q12-10 24 1l7 10-21 4Z"/><path d="M795 349q12-11 24 1l6 10-23 5Z"/><path d="M875 380q11-10 23 0l7 10-22 4Z"/></g>
-<ellipse cx="506" cy="341" rx="205" ry="19" fill="#4c382d" opacity=".35"/>
-<g class="motiondog"><path d="M325 224q-50-48-71-18-12 17 11 39" fill="none" stroke="#4c382d" stroke-width="14" stroke-linecap="round"/><path d="M310 224q53-50 175-40 91 7 129 49-6 45-69 58-114 30-216-3-41-13-48-37Z" fill="url(#coatA)"/><path d="M520 205q18-49 66-64 56-17 76 20l-4 52-58 32-58-8Z" fill="#956b4d"/><path d="M625 151q38-27 60 2l23 39-27 25-35-23Z" fill="#77543d"/><path d="M673 177q21-7 38 11l-7 18-38-2Z" fill="#3a2c25"/><path d="M649 161q-6-31 13-35 22 17 9 42Z" fill="#5c3f30"/><circle cx="671" cy="179" r="4" fill="#201d1a"/><path d="M357 270q-18 35-9 70l23 2 18-67Z" fill="#5a4130"/><path d="M422 277q-16 30-5 64l22 1 17-62Z" fill="#74513a"/><path d="M565 262q-8 32 4 68l23 0 4-72Z" fill="#5e4432"/><g class="limp"><path d="M612 252q23 15 31 35l-7 23-20-9-13-27Z" fill="#b84d36"/><path d="M620 304q-5 10 3 14l23 1 4-8-13-8Z" fill="#dca94e"/></g><path d="M342 343h43M427 342h34M565 338h31" stroke="#332a24" stroke-width="7" stroke-linecap="round"/></g>
-<path d="M620 344q13-8 25 0l5 8-20 5Z" fill="none" stroke="#b84d36" stroke-width="3"/><path d="M625 358q9-4 18 1" fill="none" stroke="#b84d36" stroke-width="2"/>
-</svg>
-<div class="facts"><div class="fact f1"><b>S/ 40</b>Consulta</div><div class="fact f2"><b>9 a 6</b>Lunes a sábado</div><div class="fact f3"><b>Desde S/ 35</b>Vacunas</div><div class="fact f4"><b>La Soledad</b>Huaraz · efectivo y Yape</div></div>
-</div>
+<path d="M650 380q17-10 31 1l9 10-28 7Z" fill="none" stroke="#b84d36" stroke-width="2.5" opacity=".7"/>
+</svg><div class="facts"><div class="fact f1"><b>S/ 40</b>Consulta</div><div class="fact f2"><b>9 a 6</b>Lunes a sábado</div><div class="fact f3"><b>Desde S/ 35</b>Vacunas</div><div class="fact f4"><b>La Soledad</b>Huaraz · efectivo y Yape</div></div></div>
 <footer class="foot"><p><strong>¿Cojea?</strong> Graba un video corto caminando de lado desde casa y cuéntanos qué notas. En consulta primero lo dejamos caminar; el dibujo no es un diagnóstico.</p><div><button type="button" disabled>Cuéntanos por WhatsApp</button><div class="pending">Enlace pendiente del número</div></div></footer>
 </main></body></html>
