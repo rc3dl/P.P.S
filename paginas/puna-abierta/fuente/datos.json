@@ -85,7 +85,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "laguna-69-detalle",
       "photo_card_alt": "Vista distinta de la cuenca y el agua de Laguna 69.",
-      "itinerario_detalle": "Salimos temprano desde Huaraz hacia Llanganuco y Cebollapampa. Desde allí caminamos por el valle glaciar hasta Laguna 69, hacemos una pausa junto al agua y regresamos por el mismo sendero antes de volver a Huaraz."
+      "itinerario_detalle": "Salimos temprano desde Huaraz hacia Llanganuco y Cebollapampa. Desde allí caminamos por el valle glaciar hasta Laguna 69, hacemos una pausa junto al agua y regresamos por el mismo sendero antes de volver a Huaraz.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:Laguna_69-9.jpg",
+      "photo_card_author": "PsamatheM",
+      "photo_card_license": "CC BY-SA 4.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "laguna-churup",
@@ -144,7 +148,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "churup-detalle",
       "photo_card_alt": "Orilla de Laguna Churup.",
-      "itinerario_detalle": "Desde Huaraz viajamos a Pitec. El sendero asciende por la quebrada junto al riachuelo hasta Laguna Churup; después de disfrutar la laguna, bajamos por el mismo camino y regresamos a la ciudad."
+      "itinerario_detalle": "Desde Huaraz viajamos a Pitec. El sendero asciende por la quebrada junto al riachuelo hasta Laguna Churup; después de disfrutar la laguna, bajamos por el mismo camino y regresamos a la ciudad.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg",
+      "photo_card_author": "Huandy Laguna Ibarra",
+      "photo_card_license": "CC BY 4.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "slug": "nevado-pastoruri",
@@ -203,7 +211,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "pastoruri-detalle",
       "photo_card_alt": "Hielo y roca del glaciar Pastoruri.",
-      "itinerario_detalle": "Viajamos desde Huaraz hasta Pachacoto y el estacionamiento del circuito. Caminamos por la Ruta del Cambio Climático, visitamos sus puntos naturales e interpretativos y regresamos al transporte para volver a Huaraz."
+      "itinerario_detalle": "Viajamos desde Huaraz hasta Pachacoto y el estacionamiento del circuito. Caminamos por la Ruta del Cambio Climático, visitamos sus puntos naturales e interpretativos y regresamos al transporte para volver a Huaraz.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg",
+      "photo_card_author": "Sinelimes",
+      "photo_card_license": "CC BY-SA 4.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "santa-cruz",
@@ -294,7 +306,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "santa-cruz-detalle",
       "photo_card_alt": "Punta Unión, paso de montaña de Santa Cruz.",
-      "itinerario_detalle": "La travesía clásica sale de Vaquería y termina en Cashapampa. El primer día entra al valle de Huaripampa; el segundo cruza Punta Unión; el tercero visita el mirador de Alpamayo y Arhuaycocha; el cuarto desciende por el valle de Santa Cruz hasta Cashapampa."
+      "itinerario_detalle": "La travesía clásica sale de Vaquería y termina en Cashapampa. El primer día entra al valle de Huaripampa; el segundo cruza Punta Unión; el tercero visita el mirador de Alpamayo y Arhuaycocha; el cuarto desciende por el valle de Santa Cruz hasta Cashapampa.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:Punta_Uni%C3%B3n.jpg",
+      "photo_card_author": "Renata Borges",
+      "photo_card_license": "CC BY-SA 4.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -375,7 +391,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "quilcayhuanca-detalle",
       "photo_card_alt": "Humedal de la quebrada Quilcayhuanca.",
-      "itinerario_detalle": "El recorrido de tres jornadas atraviesa las quebradas Quilcayhuanca y Cojup. Se entra por Quilcayhuanca, se sube al paso Huapi y se desciende por Cojup hasta la salida del valle. Es una travesía de altura, con campamentos en ruta."
+      "itinerario_detalle": "El recorrido de tres jornadas atraviesa las quebradas Quilcayhuanca y Cojup. Se entra por Quilcayhuanca, se sube al paso Huapi y se desciende por Cojup hasta la salida del valle. Es una travesía de altura, con campamentos en ruta.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:Pantanal_na_ravina_Quilcayhuanca.jpg",
+      "photo_card_author": "Renata Borges",
+      "photo_card_license": "CC BY-SA 4.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "huayhuash",
@@ -507,7 +527,11 @@
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "huayhuash-detalle",
       "photo_card_alt": "Montañas nevadas del circuito Huayhuash.",
-      "itinerario_detalle": "El circuito de ocho días sale de Cuartelhuain, bordea Carhuacocha y Siula, cruza Punta Trapecio, desciende a Huayllapa, vuelve a ganar altura por Tapush y Yaucha y termina en Llamac."
+      "itinerario_detalle": "El circuito de ocho días sale de Cuartelhuain, bordea Carhuacocha y Siula, cruza Punta Trapecio, desciende a Huayllapa, vuelve a ganar altura por Tapush y Yaucha y termina en Llamac.",
+      "photo_card_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
+      "photo_card_author": "Jeremyfrimer",
+      "photo_card_license": "CC BY-SA 3.0",
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
     }
   ],
   "price_unit_label": "[PRECIO POR PERSONA / POR GRUPO]",
@@ -540,5 +564,29 @@
   "reserva_photo_2": "pastoruri-detalle",
   "reserva_photo_2_alt": "Glaciar Pastoruri.",
   "reserva_photo_3": "laguna-69-detalle",
-  "reserva_photo_3_alt": "Vista de la cuenca de Laguna 69."
+  "reserva_photo_3_alt": "Vista de la cuenca de Laguna 69.",
+  "reserva_photo_1_url": "https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg",
+  "reserva_photo_1_author": "Huandy Laguna Ibarra",
+  "reserva_photo_1_license": "CC BY 4.0",
+  "reserva_photo_1_license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "reserva_photo_2_url": "https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg",
+  "reserva_photo_2_author": "Sinelimes",
+  "reserva_photo_2_license": "CC BY-SA 4.0",
+  "reserva_photo_2_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "reserva_photo_3_url": "https://commons.wikimedia.org/wiki/File:Laguna_69-9.jpg",
+  "reserva_photo_3_author": "PsamatheM",
+  "reserva_photo_3_license": "CC BY-SA 4.0",
+  "reserva_photo_3_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "service_photo_1_url": "https://commons.wikimedia.org/wiki/File:Punta_Uni%C3%B3n.jpg",
+  "service_photo_1_author": "Renata Borges",
+  "service_photo_1_license": "CC BY-SA 4.0",
+  "service_photo_1_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "service_photo_2_url": "https://commons.wikimedia.org/wiki/File:Pantanal_na_ravina_Quilcayhuanca.jpg",
+  "service_photo_2_author": "Renata Borges",
+  "service_photo_2_license": "CC BY-SA 4.0",
+  "service_photo_2_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "service_photo_3_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
+  "service_photo_3_author": "Jeremyfrimer",
+  "service_photo_3_license": "CC BY-SA 3.0",
+  "service_photo_3_license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
 }
