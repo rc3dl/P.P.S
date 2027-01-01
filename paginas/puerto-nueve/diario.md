@@ -18,16 +18,17 @@ Dado `b76f8`: objeto pequeño en espacio amplio, serif gruesa, oscuro con color,
 - Prueba a ciegas: la primera versión no pasó; se identificó como concha de abanico genérica. IMARPE confirmó la morfología que faltaba. En la nueva ilustración se reconoce un bivalvo oscuro y abierto, ovalado y con costillas; sigue siendo una síntesis gráfica, no una lámina taxonómica.
 - Mejora visual/funcional (commit `5775c7f`): portada vertical centrada; verde marino dominante declarado en meta; ilustración propia rehecha; selector +/− junto a cada plato; resumen solo con elegidos; total y texto de pedido; CTA amarillo oscuro de alto contraste. Contraste calculado del CTA: 8.99:1; botones de cantidad: 44×44 px.
 - Capturas abiertas de Actions #21: celular completo y por tramos, computadora completa y por tramos, y dibujo ampliado. La carta aparece una sola vez, el resumen no duplica el menú, no observé desbordes laterales ni objetos que oculten texto. Actions informó «Sin fallos» para Puerto Nueve y no emitió avisos de originalidad.
-- La lámina de movimiento #21 reveló que el contorno de la valva seguía quieto y solo cambiaba el relieve. Ajuste final en commit `f7361f5`: la silueta, las costillas y el borde coral pertenecen al mismo grupo animado; la valva superior se levanta 16 px y rota 1° hasta asentarse. La animación respeta `prefers-reduced-motion`.
-- Última comprobación: validación de sistema #44 aprobada. La revisión visual #23 está creada pero continúa en cola y aún no ofrece capturas; por eso esta última corrección de movimiento está guardada, pero su nueva lámina no queda verificada visualmente aquí.
+- La lámina de movimiento #21 reveló que el contorno de la valva seguía quieto y solo cambiaba el relieve. Ajuste en commit `f7361f5`: la silueta, las costillas y el borde coral pertenecen al mismo grupo animado; la valva superior se levanta 16 px y rota 1° hasta asentarse. La animación respeta `prefers-reduced-motion`.
+- Aviso de dibujo de Actions #23: el detalle coral terminaba unos píxeles antes del contorno, marcado en A2. La captura ampliada confirmó que era una costura decorativa suelta, no una costilla. Corregido en commit `0652744`: los dos extremos del trazo coral ahora llegan al perímetro de la valva.
+- Validación de sistema #50 para `0652744` aprobada. Revisión visual #25 está en curso; Chromium terminó y Playwright está abriendo las vistas. La desaparición del aviso A2 debe quedar confirmada por el resultado y la lámina de esa ejecución.
 
 ## Puntuación de la ronda
 - Propia: 4/5 — dibujo ovalado, oscuro y abierto, vinculado al plato de S/42; no doy 5 porque continúa siendo una interpretación estilizada.
 - Clara: 4/5 — carta, cantidades, total, recogida y acción están en secuencia explícita.
-- Coherente: 4/5 — composición apilada, paleta y tipografía son consistentes; la nueva apertura completa sigue pendiente de su captura final.
+- Coherente: 4/5 — composición apilada, paleta y tipografía son consistentes; la apertura completa se ve en seis cuadros; la secuencia es sutil, pero perceptible al comparar el contorno superior con la valva inferior fija.
 - Cuidadosa: 4/5 — controles de 44 px, contraste corregido y capturas sin cortes laterales observados.
 - Honesta: 4/5 — precios y horario proceden del encargo; ubicación y número se muestran como pendientes, sin inventarlos.
-- Punto más débil: falta confirmar visualmente la nueva secuencia de apertura en la ejecución #23.
+- Punto más débil: el dibujo aún debe confirmar en Actions #25 que la costura coral ya no genera el aviso A2.
 
 ## Falta
-[DIRECCIÓN PENDIENTE] y [WHATSAPP PENDIENTE]. Hasta que exista un número real, el sitio prepara y copia el resumen, pero no puede abrir una conversación real de WhatsApp. No publicar la página como información operativa hasta completar esos datos y abrir la lámina de la ejecución #23.
+[DIRECCIÓN PENDIENTE] y [WHATSAPP PENDIENTE]. Hasta que exista un número real, el sitio prepara y copia el resumen, pero no puede abrir una conversación real de WhatsApp. No publicar la página como información operativa hasta completar esos datos y esperar el resultado visual #25; la ubicación y el número siguen pendientes.
