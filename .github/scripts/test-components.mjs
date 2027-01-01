@@ -6,7 +6,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { classifyLicense, holderOf, nearestLicense, parseFileUrl, parseRequest, pending, publicUrl } from "./investigate.mjs";
 import { creditProblems, parseCredits } from "./check-credits.mjs";
-import { parseSearch, parseUse } from "./photos.mjs";
+import { parseSearch, parseUse, thumbOf } from "./photos.mjs";
 
 const licenses = "paginas/licencias", library = "chatgpt-gratis/componentes";
 const text = name => fs.readFileSync(path.join(licenses, name + ".txt"), "utf8");
@@ -94,6 +94,7 @@ test("photo orders are parsed strictly", () => {
   assert.equal(parseUse("IMG 1.jpg | portada | 16:9 | arriba").ratio, 16 / 9);
   assert.deepEqual(parseUse("a.jpg | x | 1:1 | centro | trama #112233 #ffeedd").look, { kind: "trama", ink: "#112233", paper: "#ffeedd" });
   assert.equal(parseUse("a.jpg | x | 1:1 | centro | https://unsplash.com/photos/pan-abc?utm=1").origin.url, "https://unsplash.com/photos/pan-abc");
+  assert.equal(thumbOf({ url: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Pan_1.jpg" }), "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Pan_1.jpg/500px-Pan_1.jpg");
   assert.ok(parseUse("https://commons.wikimedia.org/wiki/File:Pan.jpg | x").stock);
   for (const bad of ["a.jpg", "a.jpg | ../x", "a.jpg | x | 0:1", "../a.jpg | x", "a.jpg | x | 1:1 | lejos", "a.jpg | x | 1:1 | centro | sepia #000000 #ffffff", "a.jpg | x | 1:1 | centro | https://pinterest.com/pin/123456"]) assert.throws(() => parseUse(bad), bad);
 });

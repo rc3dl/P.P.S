@@ -1,10 +1,13 @@
 {
-  "mirar": ["https://www.poilane.com"],
-  "buscar": ["codrops: layout"],
-  "fotos": ["bread oven | horizontal", "barber shop | horizontal", "leather workshop"],
+  "mirar": [
+    "https://www.poilane.com"
+  ],
+  "fotos": [
+    "bread oven | horizontal"
+  ],
   "usar": [
-    "48fd2a62-333e-42e2-9052-97e8a7cbd451 | portada | 16:9 | centro",
-    "70fc68ad-f055-483f-921c-8de3fbd54a7e | masa | 4:3 | centro | trama #5a2417 #f6ead2",
-    "https://commons.wikimedia.org/wiki/File:Korb_mit_Brötchen.JPG | cesta | 4:3 | centro"
+    "581ff4cc-97c6-405f-a791-564d32f6f7d5 | horno | 4:3 | centro",
+    "5e633d4a-d0be-4540-8c18-77d96b3f9386 | portada | 16:9 | centro",
+    "70fc68ad-f055-483f-921c-8de3fbd54a7e | masa | 4:3 | centro | trama #5a2417 #f6ead2"
   ]
 }

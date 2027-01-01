@@ -54,7 +54,7 @@ async function request(url, seconds) {
   for (;;) {
     const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(seconds * 1000) });
     const wait = Math.max(5, Number(response.headers.get("retry-after")) || 20);
-    if (response.status !== 429 || wait > patience || !url.startsWith(API)) return response;
+    if (response.status !== 429 || wait > patience || !/^https:\/\/(api\.openverse|upload\.wikimedia)\.org\//.test(url)) return response;
     patience -= wait;
     await new Promise(resolve => setTimeout(resolve, wait * 1000));
   }
@@ -76,9 +76,10 @@ async function download(url) {
 // Chromium sniffs the real format, so the declared type only has to be an image.
 const dataUrl = bytes => "data:image/jpeg;base64," + bytes.toString("base64");
 // Wikimedia publishes its own previews, which spares Openverse a slow resize of a huge original.
+const preview = (url, width) => url.replace(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/(\w\/\w\w\/([^/?#]+\.(?:jpe?g|png)))$/i, `$1/thumb/$2/${width}px-$3`);
 export function thumbOf(item) {
-  const match = item.url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/(\w\/\w\w\/([^/?#]+\.(?:jpe?g|png)))$/i);
-  return match ? `${match[1]}/thumb/${match[2]}/500px-${match[3]}` : SMALL.includes(item.source) ? item.url : `${API}${item.id}/thumb/`;
+  const own = preview(item.url, 500);
+  return own !== item.url || SMALL.includes(item.source) ? own : `${API}${item.id}/thumb/`;
 }
 const withPage = async (browser, run) => {
   const page = await browser.newPage();
@@ -224,11 +225,11 @@ export async function showOwn(job, browser) {
 // A photo page from Wikimedia Commons, with the licence its own API declares.
 async function fromCommons(link) {
   const title = decodeURIComponent(link.slice(link.indexOf("File:")));
-  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "imageinfo", iiprop: "url|extmetadata", titles: title }));
+  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "imageinfo", iiprop: "url|size|extmetadata", titles: title }));
   const info = data.query?.pages?.[0]?.imageinfo?.[0];
   if (!info) throw new Error("esa foto no existe en Wikimedia Commons");
   const name = clean(info.extmetadata.LicenseShortName?.value, 40), by = name.match(/^CC BY (\d\.\d)$/);
-  return { license: /^CC0/.test(name) ? "cc0" : /^public domain$/i.test(name) ? "pdm" : by ? "by" : name, license_version: by?.[1], url: info.url,
+  return { license: /^CC0/.test(name) ? "cc0" : /^public domain$/i.test(name) ? "pdm" : by ? "by" : name, license_version: by?.[1], url: info.url, width: info.width,
     title: title.slice(5), creator: clean(info.extmetadata.Artist?.value, 60), foreign_landing_url: link };
 }
 
@@ -237,12 +238,12 @@ export async function usePhoto(order, job, browser) {
   let bytes, credit, visible = "";
   if (wanted.stock) {
     const item = UUID.test(wanted.id) ? await getJson(`${API}${wanted.id}/`) : await fromCommons(wanted.id);
-    if (!LICENSES[item.license]) return [`NO usada: su licencia (${clean(item.license, 20)}) no permite recortarla para un negocio.`];
+    if (!LICENSES[item.license]) return [`NO usada: su licencia (${clean(item.license, 20)}) pone condiciones para recortarla o usarla en un negocio. Busca una CC0, de dominio público o CC BY.`];
     const source = new URL(item.foreign_landing_url);
     if (!/^https?:$/.test(source.protocol)) throw new Error("la foto no tiene una página de origen válida");
     const license = LICENSES[item.license] + (item.license === "by" ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
     // Some origins refuse scripts; Openverse can serve the same file in full size.
-    bytes = await download(item.url).catch(error => !UUID.test(wanted.id) ? Promise.reject(error) : download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
+    bytes = await download(item.width > 1920 ? preview(item.url, 1920) : item.url).catch(error => !UUID.test(wanted.id) ? Promise.reject(error) : download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
     credit = `Foto "${clean(item.title, 80) || "sin título"}" de ${author} | ${license} | ${source.href}`;
     if (item.license === "by") visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/by/${clean(item.license_version, 5)}/">${license}</a>, recortada</small>`;
   } else {
