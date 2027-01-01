@@ -71,6 +71,7 @@ h3{margin:0;font-size:25px;font-weight:800;line-height:1.1}
 .estado-copia{min-height:28px;margin:12px 0 0;color:#F3DDB7;font-size:17px}
 .mensaje-manual{width:100%;min-height:124px;margin-top:14px;padding:12px;border:1px solid #8E9A92;background:#F3EEE2;color:#29322E;font:16px/1.5 "Alegreya Sans",sans-serif}
 .pendiente{color:#E8D5B9;font-size:17px}
+.pregunta-contacto{margin:0 0 12px;color:var(--sol);font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.15}
 footer{padding-block:24px;background:#222B27;color:#F3EEE2;font-size:16px}
 footer p{margin:0}
 @media(max-width:760px){
@@ -163,7 +164,7 @@ footer p{margin:0}
 </g></svg>
     </div>
     <div class="accion-marcha">
-      <p>Antes de tocarlo, lo dejamos caminar suelto por el patio.</p>
+      <p>Antes de tocarlo, lo dejamos caminar suelto por el patio. En esta marcha, la pata delantera más cercana apoya menos.</p>
       <div class="botones"><button type="button" data-a="caminar">Ver caminar otra vez</button></div>
     </div>
   </section>
@@ -216,6 +217,7 @@ footer p{margin:0}
   <section class="contacto" id="contacto">
     <div class="envoltura contacto-grid">
       <div>
+        <p class="pregunta-contacto">«Cojea, ¿lo llevo hoy o espero?»</p>
         <h2>Cuéntanos qué notas.</h2>
         <p>Si cojea, dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un video corto caminando de lado, grabado en casa.</p>
         <p>El número de WhatsApp aún está pendiente. Por ahora puedes copiar el mensaje y pegarlo en el chat cuando tengas el contacto.</p>
@@ -304,9 +306,9 @@ const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
 const mezcla = (a, b, t) => a + (b - a) * t, suave = t => t * t * (3 - 2 * t);
 // dónde está el pie en cada momento: apoyado va hacia atrás con el suelo; en el aire vuelve hacia delante
 function pie(i) {
-  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = i === s.duele, apoyo = mal ? .5 : .66, k = s.v, L = A.paso * (mal ? .72 : 1) * k, t = (s.fase + f) % 1;
-  if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .5 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
-  const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.25 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
+  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = i === s.duele, apoyo = mal ? .38 : .66, k = s.v, L = A.paso * (mal ? .66 : 1) * k, t = (s.fase + f) % 1;
+  if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .22 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
+  const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.4 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
 }
 // pie -> tobillo -> codo o rodilla -> cuerpo. dobla: -1 codo hacia atrás, 1 rodilla hacia delante
 function pata(tipo, p, sube) {
