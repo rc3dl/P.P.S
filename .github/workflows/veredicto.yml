@@ -1,0 +1,35 @@
+name: Calcular nota
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "paginas/*/veredicto.md"
+      - "paginas/*/ficha.md"
+      - "paginas/*/diario.md"
+      - ".github/scripts/check-verdict.mjs"
+      - ".github/workflows/veredicto.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veredicto-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nota:
+    name: nota
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Calcular la nota de cada página
+        shell: bash
+        run: |
+          set -o pipefail
+          node .github/scripts/check-verdict.mjs | tee -a "$GITHUB_STEP_SUMMARY"

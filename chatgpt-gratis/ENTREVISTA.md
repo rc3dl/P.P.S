@@ -41,7 +41,15 @@ Haz ahora la investigación de etapas/1-conocer.md. La segunda tanda debe notars
 
 ## Cierra
 
-Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Palabras del dueño** (frases suyas entre comillas, sin corregir), **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
+La ficha empieza con **`## Lo pedido`**: todo lo que pidió, una línea por cosa y con sus palabras, de 5 a 15. Incluye lo que odia, el ambiente que imaginó y lo que quiere que haga la visita. Con esta lista se aprueba o se suspende la página, así que no la suavices ni juntes dos cosas en una:
+
+```
+## Lo pedido
+- P1 · «quiero que se vea el taller con luz de ventana»
+- P2 · «nada de dorados»
+```
+
+Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 60 líneas): **Lo pedido**, **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Palabras del dueño** (frases suyas entre comillas, sin corregir), **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
 
 Los **Datos exactos** van en `memoria/NOMBRE.md`, como dice [RECORDAR.md](RECORDAR.md), y la ficha solo enlaza ahí: un dato que cambia debe estar en un único sitio. Si la ficha y la memoria chocan, gana la memoria.
 

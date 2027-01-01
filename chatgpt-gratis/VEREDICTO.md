@@ -1,0 +1,38 @@
+# Veredicto: la nota se demuestra, no se opina
+
+Quien hace una página la perdona. Por eso tú contestas preguntas con pruebas y **GitHub calcula la nota** ("Calcular nota", en Actions, unos segundos). Un "no" honrado nunca es un fallo: dice qué arreglar. Un "sí" sin prueba, sí lo es.
+
+Guarda `paginas/NOMBRE/veredicto.md` así, con las capturas abiertas:
+
+```
+Juez: mismo chat
+Objeto a ciegas: reloj de pared con péndulo y caja estrecha
+
+## Lo pedido
+- P1 · sí · computadora-vista1 · la mesa está bajo la ventana y la luz entra por la izquierda
+- P2 · no · celular-vista2 · el borde del botón es dorado y dijo «nada de dorados»
+
+## Dibujo
+- D1 · sí · dibujos B1 · en pequeño se distinguen la esfera redonda y el péndulo colgando debajo
+- D2 · sí · dibujos A1 · foto 0.45, dibujo 0.47: la caja es igual de estrecha
+
+## Página
+- Propia · 4 · computadora-vista1 · la pieza gastada junto a la nueva solo la enseña este taller
+```
+
+Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en orden) y Propia, Clara, Coherente, Cuidada, Honesta. Si no hay dibujo, escribe `Dibujo: no hay` y quita D1 a D8.
+
+**Cada línea:** respuesta, captura donde se ve y lo que se ve, con su sitio. Una prueba distinta para cada una.
+
+**Cómo se decide:**
+
+- Cumplir a medias es **no**. Si la prueba necesita "casi", "aunque", "pero" o "no se puede medir", es no.
+- Juzga lo que se ve, no lo que quisiste hacer ni lo que dice el código.
+- Busca primero el motivo para decir no. Solo si no lo encuentras, es sí.
+- D2 usa las medidas de "Revisar páginas", y comprueba que la foto enlazada es de ese objeto.
+
+**Topes:** con una P en no, ninguna nota pasa de 3. Con un dibujo suspenso, Cuidada no pasa de 2. Un 5 es para algo que no mejorarías ni con un día más.
+
+**APROBADA** exige todo esto: todas las P en sí, seis D o más con la 1, 2, 6 y 8, ninguna nota por debajo de 4 y el juez en un chat nuevo.
+
+No cambies una respuesta para aprobar: cambia la página.

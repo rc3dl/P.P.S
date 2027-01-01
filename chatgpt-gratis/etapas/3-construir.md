@@ -15,10 +15,11 @@ Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.m
 
 Al escribir código se olvida la decisión, y sale la página de siempre. Por eso:
 
-1. Vuelve a leer **Decisión** en el diario y `textos.md` justo antes de escribir. Los textos se copian de ahí, no se improvisan.
+1. Vuelve a leer `## Lo pedido` en la ficha, **Decisión** en el diario y `textos.md` justo antes de escribir. Los textos se copian de ahí, no se improvisan.
 2. **Primero el dibujo principal, solo, en `dibujo.html`** (ILUSTRACION.md, parte 2). Cuando saque seis de ocho, escribe la página partiendo de la portada elegida y ponlo dentro. El resto se adapta a ellos.
 3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
 4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
-5. Antes de guardar repasa [MEMORIA.md](../MEMORIA.md) y `paginas/LECCIONES.md`, si existe, y comprueba que no repites ningún error.
+5. Di para ti dónde cumple la página cada P de `## Lo pedido`. Si una no tiene sitio, falta algo: añádelo ahora.
+6. Antes de guardar repasa [MEMORIA.md](../MEMORIA.md) y `paginas/LECCIONES.md`, si existe, y comprueba que no repites ningún error.
 
 **Termina cuando** `index.html` está guardado.

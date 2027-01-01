@@ -23,7 +23,7 @@ copy(".agents/THIRD_PARTY.md", "chatgpt-gratis/skills/CREDITOS.md");
 for (const shared of ["paginas/licencias", "paginas/librerias"]) if (fs.existsSync(shared)) copy(shared, shared);
 
 // Scripts named by the workflows, and everything those scripts import.
-const flows = ["revisar-paginas.yml", "investigar.yml", "publicar.yml", "memoria.yml", "cambiar.yml"].filter(name => fs.existsSync(".github/workflows/" + name));
+const flows = ["revisar-paginas.yml", "investigar.yml", "publicar.yml", "memoria.yml", "cambiar.yml", "veredicto.yml"].filter(name => fs.existsSync(".github/workflows/" + name));
 const scripts = new Set(), queue = flows.flatMap(name => [...fs.readFileSync(".github/workflows/" + name, "utf8").matchAll(/\.github\/scripts\/([\w-]+\.mjs)/g)].map(m => m[1]));
 while (queue.length) {
   const name = queue.pop(); if (scripts.has(name)) continue;
@@ -45,7 +45,7 @@ for (const file of walk(dir).filter(f => /\.(md|txt|ya?ml|mjs)$/.test(f) && !f.i
   const text = fs.readFileSync(file, "utf8");
   const next = text.replaceAll(".github/scripts/", TOOLS + "/").replaceAll(".agents/skills/", "chatgpt-gratis/skills/").replaceAll("../../.agents/licenses/", "../skills/licencias/")
     .replaceAll("rc3dl/P.P.S", "[TU USUARIO/TU REPOSITORIO]").replaceAll("claude/project-thread-tsiwd5", "[TU RAMA]")
-    .replace(/(\.github\/workflows\/)(revisar-paginas|investigar|publicar|memoria|cambiar)\.yml/g, "$1web-$2.yml")
+    .replace(/(\.github\/workflows\/)(revisar-paginas|investigar|publicar|memoria|cambiar|veredicto)\.yml/g, "$1web-$2.yml")
     .replace(/^( *)cache: npm$/gm, "$1cache: npm\n$1cache-dependency-path: " + TOOLS + "/package-lock.json")
     .replaceAll("npm ci ", "npm ci --prefix " + TOOLS + " ").replaceAll("npx playwright", "npx --prefix " + TOOLS + " playwright");
   if (next !== text) fs.writeFileSync(file, next);

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
-import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
 import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
@@ -46,10 +46,11 @@ try {
   if (!listed.length) for (const file of drawings.filter(photograph)) {
     const name = path.basename(path.dirname(file)) + "-dibujo.png", page = await browser.newPage(DESK);
     await page.goto(pathToFileURL(path.resolve(file)).href);
-    const wrong = [...await missingPaint(page), ...await reviewDrawing(page)];
+    const measured = await measureObject(page), wrong = [...await missingPaint(page), ...measured.problems, ...await reviewDrawing(page)];
+    if (!measured.declared && await page.$("svg")) wrong.push("El dibujo no se puede medir. Pon en el <g> del objeto data-objeto, data-proporcion y data-foto, y data-identifica en su pieza principal (ILUSTRACION.md, parte 2).");
     if (!await captureDrawings(page, path.join(shots, name))) wrong.push("No hay ningún dibujo de 220 px o más en este archivo.");
     await page.close();
-    coverReport.push("## Dibujo aparte: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de llevarlo a la página:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos medibles. Ahora ábrelo y pasa las ocho pruebas."]), "");
+    coverReport.push("## Dibujo aparte: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de llevarlo a la página:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos medibles. Ahora ábrelo y pasa las ocho pruebas."]), ...measured.sizes.map(text => "- " + text), "");
     if (wrong.length) coversFailed++;
   }
   for (const file of files) {
@@ -76,7 +77,10 @@ try {
       if (name === "computadora") {
         looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
-        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await missingPaint(page), ...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
+        if (photograph(file)) {
+          warnings.push(...await reviewDrawing(page));
+          const measured = await measureObject(page); texts.push(...measured.sizes); problems.push(...await missingPaint(page), ...measured.problems, ...await reviewLogic(page));
+          if (!measured.declared && await page.evaluate(() => [...document.querySelectorAll("svg")].some(e => e.getBoundingClientRect().width >= 300))) warnings.push("El dibujo grande no se puede medir: le faltan data-objeto, data-proporcion, data-foto y data-identifica (ILUSTRACION.md, parte 2). Sin medida, la prueba 2 es no."); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
         const share = await dominantShare(page);
         if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
         else if (share < .4) problems.push("El color que prometiste como dominante ocupa solo el " + Math.round(share * 100) + " % de la primera pantalla (mínimo 40 %). La página no cumple tu decisión.");

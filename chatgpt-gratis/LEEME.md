@@ -20,6 +20,8 @@ Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otr
 
 Si se detiene o GitHub tarda, escribe **sigue**. Si prefieres no cambiar de chat, también vale **sigue**, pero en un chat largo olvida cosas; para la etapa 5 abre siempre uno nuevo. Todo queda en `paginas/NOMBRE/diario.md`.
 
+La nota no se la pone ChatGPT: la calcula GitHub en "Calcular nota" comparando la página con cada cosa que pediste. Si pone **NO APROBADA**, aún no está terminada. Puedes ver el motivo de cada punto en `paginas/NOMBRE/veredicto.md`.
+
 ## Cuando la web ya está hecha
 
 ChatGPT pasa a ser su asistente. Si ya pegaste ARRANQUE.txt (está más abajo), abre un chat y háblale normal:

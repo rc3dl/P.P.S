@@ -16,6 +16,12 @@ Si no sabes a qué se une una pieza, no la conoces: investígala o quítala.
 
 Dibuja en `paginas/NOMBRE/dibujo.html`: solo el SVG, a 900 px de ancho, máximo 120 líneas. La revisión da `NOMBRE-dibujo.png`. Así rehacerlo entero cuesta poco. Llévalo a la página cuando apruebe y borra el archivo. Primera versión: silueta, materiales y luz. Detalles y movimiento, después.
 
+**Mide antes de dibujar.** En la foto, divide ancho ÷ alto del objeto y de su pieza principal. Decláralo en el `<g>` que contiene solo el objeto; GitHub mide tu dibujo y avisa si se aparta un 10 %:
+
+`<g data-objeto="reloj de pared" data-proporcion="0.45" data-foto="https://…"> … <g data-identifica="esfera">…</g></g>`
+
+El número sale de la foto, nunca de tu dibujo.
+
 1. **Coordenadas que se comparten.** Elige los puntos de unión primero. Dos piezas unidas usan el mismo número, no uno parecido.
 2. **Lo redondo nace en 0,0.** Disco, dientes y eje van centrados en 0,0 dentro de un `<g transform="translate(x y)">`; lo repetido gira ahí: `<use transform="rotate(30)">`. Así nada se descoloca.
 3. **De atrás hacia delante:** sombra en el suelo, piezas lejanas, cuerpo, piezas cercanas, brillos.
@@ -36,7 +42,9 @@ Después compara con la ficha: ¿falta una pieza?, ¿sobra algo que no está en 
 
 ### Ocho pruebas para enseñarlo
 
-Contesta sí o no, con la casilla que lo demuestra. "Más o menos" es no.
+Contesta sí o no, con la casilla que lo demuestra. "Más o menos" es no, y si dudas, también.
+
+Ejemplo de nota inflada: placa casi cuadrada llena de engranajes, con una esfera pequeña en una esquina. Su autor se puso 7/8 "porque tiene esfera y péndulo". La real: 1 no, 2 no, 7 no. Suspende y se dibuja de nuevo.
 
 1. **Se reconoce** sin título y en pequeño, y es *ese* objeto: un reloj de pared con péndulo, no "un reloj".
 2. **Silueta y proporciones reales.** Mide una foto: menos de 10 % de diferencia. Vale un ejemplar parecido; "no se puede medir" es no.

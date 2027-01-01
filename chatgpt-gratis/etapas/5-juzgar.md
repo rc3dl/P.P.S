@@ -4,9 +4,14 @@ Solo vale en un **chat nuevo**: quien hizo la página la perdona. Si la construi
 
 ## Juzgar
 
-Antes de leer el diario lee solo el encargo en `ficha.md` y abre las capturas. Tú no hiciste esta web. Escribe qué objeto muestra cada dibujo, los 5 fallos más graves con su lugar y su causa, y si pagarías por ella y por qué. Después lee el diario y compara con las notas que se puso.
+1. Abre las capturas del último "Revisar páginas" **antes que ningún texto del proyecto**. Escribe qué objeto muestra cada dibujo y de qué negocio parece la web.
+2. Lee `## Lo pedido` en la ficha. Si falta, créala con las palabras del dueño que haya en la ficha y el diario.
+3. Escribe de nuevo `veredicto.md` desde cero, sin mirar el anterior, según [VEREDICTO.md](../VEREDICTO.md), con `Juez: chat nuevo`. Las notas del diario no son pruebas: suelen estar infladas.
+4. Lee "Calcular nota". Si dice **NO APROBADA**, arregla y vuelve a juzgar; no preguntes si le gusta.
 
-Si algún fallo es grave (un dibujo que no se reconoce, texto que no se lee, algo que no se entiende o se puede confundir con otro negocio), arréglalo ahora con las reglas de [4-mejorar.md](../etapas/4-mejorar.md), una ronda por fallo, y vuelve a mirar. No inventes fallos para llenar la lista.
+Escribe también los 5 fallos más graves con su lugar y su causa, y si pagarías por ella y por qué. Después lee el diario y di en qué se equivocó quien la hizo.
+
+Si hay un "no" o algún fallo es grave (un dibujo que no se reconoce, texto que no se lee, algo que no se entiende o se puede confundir con otro negocio), arréglalo ahora con las reglas de [4-mejorar.md](../etapas/4-mejorar.md), una ronda por fallo, y vuelve a mirar. No inventes fallos para llenar la lista.
 
 ## Aprender
 
@@ -18,6 +23,10 @@ No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada 
 - **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.
 
 Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.
+
+Si para arreglarla rehiciste el dibujo principal o media página, ya eres quien la hizo: guarda el veredicto con `Juez: mismo chat`, deja `Etapa: 5 juzgar` y pide otro chat nuevo.
+
+Solo con **APROBADA** pon `Etapa: terminada` en el diario. Si tras varias rondas no llega, di con claridad qué no cumple y por qué: no lo llames terminado.
 
 Al terminar pregunta una sola vez si la publica en internet. Si lo pide, sigue [PUBLICAR.md](../PUBLICAR.md).
 

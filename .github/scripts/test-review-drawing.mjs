@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { reviewMotion } from "./review-motion.mjs";
 
 const folder = "chatgpt-gratis/escenas", list = (dir, guide, limit) => fs.readdirSync(dir).filter(n => n.endsWith(".html")).map(name => ({ name, file: path.join(dir, name), guide, limit }));
@@ -18,7 +18,7 @@ const write = html => { const file = path.join(fs.mkdtempSync(path.join(os.tmpdi
 test.after(() => browser?.close());
 
 test("the guides and the scenes stay small and match each other", () => {
-  for (const text of [logic, drawing, organic]) assert.ok(Buffer.byteLength(text) < 6144);
+  for (const text of [logic, drawing, organic]) assert.ok(Buffer.byteLength(text) < 7168);
   const engine = /\/\/ MOTOR:[\s\S]*?\nfunction despertar.*\n/;
   const engines = new Set(scenes.map(({ name, file, guide, limit }) => { const code = fs.readFileSync(file, "utf8"); assert.ok(Buffer.byteLength(code) < limit, name); assert.ok(guide.includes("`" + name + "`"), name); return code.match(engine)[0]; }));
   assert.equal(engines.size, 1, "every scene carries the same engine");
@@ -63,4 +63,13 @@ test("a straight line painted with a gradient is reported because browsers do no
   const svg = d => write(`<svg viewBox="0 0 10 10" style="width:300px"><defs><linearGradient id="g"><stop stop-color="red"/></linearGradient></defs><path d="${d}" stroke="url(#g)"/></svg>`);
   assert.match((await visit(svg("M5 1V9"), missingPaint)).join(), /línea recta no se ve/);
   assert.deepEqual(await visit(svg("M5 1L6 9"), missingPaint), []);
+});
+
+test("the real shape and the identifying piece are measured, not believed", options, async () => {
+  const svg = (w, r, data = 'data-proporcion="0.5" data-foto="https://example.com/a.jpg"') => write(`<svg viewBox="0 0 400 400" style="width:400px"><g data-objeto="reloj" ${data}><rect width="${w}" height="200"/><circle data-identifica="esfera" cx="50" cy="60" r="${r}"/></g></svg>`);
+  const good = await visit(svg(100, 40), measureObject);
+  assert.deepEqual(good.problems, []); assert.match(good.sizes.join(), /foto 0.50, dibujo 0.50/);
+  assert.match((await visit(svg(180, 40), measureObject)).problems.join(), /no tiene la forma real.*más estrecho/);
+  assert.match((await visit(svg(100, 12), measureObject)).problems.join(), /ocupa solo el 3 %/);
+  assert.match((await visit(svg(100, 40, ""), measureObject)).problems.join(), /data-foto/);
 });

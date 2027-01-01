@@ -14,6 +14,8 @@ Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen 
 
 Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. De cada uno anota cuatro cosas: **qué se ve** y dónde, **por qué es un fallo** para quien mira, **qué parte del código lo causa** y **cómo sabrás que quedó arreglado**. Si no sabes la causa, búscala antes de cambiar nada. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
 
+Escribe `paginas/NOMBRE/veredicto.md` como dice [VEREDICTO.md](../VEREDICTO.md), con `Juez: mismo chat`. La nota no la decides tú: la calcula GitHub en "Calcular nota" y rechaza los síes sin prueba. Empieza por **Lo pedido**: una página bonita que no cumple lo que pidió el dueño está mal.
+
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
 1. **Propia:** ¿se reconoce el negocio sin leer el nombre? Haz la prueba final de ANTISLOP.md: sin tres cosas propias, no pasa de 3.
@@ -26,7 +28,7 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 ## Mejorar
 
-**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. 
+**Orden:** primero cada P en "no", después el dibujo, después lo demás. **La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. 
 
 Busca el nivel máximo: no hay número fijo de rondas. Sigue mientras suba la peor nota; para si dos rondas seguidas no la suben, o si todo es 5 con pruebas. Entrega la mejor versión, no la última, y di qué quedó flojo.
 
@@ -43,4 +45,4 @@ Abre como mucho una Skill por ronda, solo si el problema es ese:
 | Teclado, formularios, lectores de pantalla | `.agents/skills/web-design-guidelines/references/command.md` |
 | Una animación molesta o no aporta | `.agents/skills/review-animations/SKILL.md` |
 
-**Termina cuando** dos rondas seguidas no mejoraron nada.
+**Termina cuando** "Calcular nota" solo dice que falta el juez en un chat nuevo. Si tras dos rondas sin mejorar sigue habiendo un "no", ciérrala igual, con ese "no" escrito en **Falta**. Nunca lo cambies a "sí" para terminar.
