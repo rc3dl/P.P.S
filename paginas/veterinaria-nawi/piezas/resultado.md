@@ -2,4 +2,4 @@
 
 Lo escribe GitHub cada vez que guardas una pieza.
 
-- OK mirada.jsx: `piezas/mirada.js`, 206 KB.
+- OK mirada.jsx: `piezas/mirada.js`, 209 KB.
