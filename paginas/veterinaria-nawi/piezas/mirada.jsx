@@ -112,15 +112,15 @@ function Animal({ animal, seleccion, elegir }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.g key={animal.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: .12 } }} transition={MUELLE}>
-          <path d={animal.cola} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
+          <path d={animal.cola} fill="url(#mirada-pelo)" stroke="none"/>
           {animal.patas.filter(p => !p.cerca).map(p =>
             <Pata key={p.id} animal={animal} pata={p} elegida={seleccion === p.id}/>)}
-          <path d={animal.cuerpo} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
+          <path d={animal.cuerpo} fill="url(#mirada-pelo)" stroke="none"/>
           <path d={animal.id === 'perro' ? 'M265 236Q385 171 557 205' : animal.id === 'gato' ? 'M271 239Q410 182 570 219' : 'M286 278Q414 220 553 263'}
             fill="none" stroke={animal.claro} strokeWidth="15" strokeLinecap="round" opacity=".22"/>
-          <path d={animal.cuello} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
+          <path d={animal.cuello} fill="url(#mirada-pelo)" stroke="none"/>
           <path d={animal.oreja} fill={animal.sombra} stroke="none" strokeWidth="0"/>
-          <path d={animal.cabeza} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
+          <path d={animal.cabeza} fill="url(#mirada-pelo)" stroke="none"/>
           <path d={animal.hocico} fill={animal.claro} opacity=".76"/>
           <circle cx={animal.ojo[0]} cy={animal.ojo[1]} r="5.7" fill="#211B17"/>
           <circle cx={animal.ojo[0]-1.5} cy={animal.ojo[1]-2} r="1.8" fill="#FFF8EC"/>
