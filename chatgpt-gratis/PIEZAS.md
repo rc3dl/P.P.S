@@ -34,6 +34,8 @@ Es el error más común: cuatro preguntas con botones y un resumen al lado. Func
 - **El objeto manda.** El dibujo o la foto del negocio ocupa al menos la mitad, y la primera elección se hace **tocándolo**: la pata, la muela, el piso de la torta. Reutiliza el dibujo principal de la página (`dibujo.html`); un animal parte de `organico/cuadrupedo.html`.
 - **El objeto contesta.** Cada elección lo cambia: la pata se levanta, la zona se enciende, la crema cambia de color. Si tapas los textos, aún se entiende qué elegiste.
 - **Responde desde el primer toque,** no al completar todo. Dos elecciones, tres como mucho; lo demás se cuenta por WhatsApp.
+- **Se ve entero.** Cabeza y pies dentro del cuadro, en celular y en computadora: nunca `preserveAspectRatio` con `slice`. Las patas nacen del cuerpo, con hombro y muslo; un cuerpo liso con cuatro palos no pasa.
+- **Habla como el cliente:** "la de adelante, la que está más cerca", no "delantera del fondo".
 - **Cabe en una pantalla,** también en el celular: nada de bajar para ver la respuesta.
 
 Antes de escribir código, anota en el diario: qué se toca, qué se mueve y qué se aprende con el primer toque.
@@ -52,5 +54,7 @@ Antes de escribir código, anota en el diario: qué se toca, qué se mueve y qu�
 ## 5. Datos
 
 Todo lo que cambia va arriba, en listas. Lo que no te dieron queda entre corchetes y el total dice "por confirmar". En salud, electricidad, gas o dinero no diagnostiques: la respuesta dice qué contar y cuándo venir, con palabras del propietario.
+
+La revisión toca la pieza una vez y guarda `…-pieza-NOMBRE-usada.png`, en celular y en computadora. Abre las dos. No cambies nada de `.github/`: la prueba ya es igual para todas las páginas.
 
 Después pasa las siete preguntas de [LIBRERIAS.md](LIBRERIAS.md), parte 2.

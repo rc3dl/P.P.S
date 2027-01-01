@@ -12,6 +12,7 @@ import { reviewCraft } from "./review-craft.mjs";
 import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
+import { usePieces } from "./use-piece.mjs";
 import { brokenPromise, captureCovers, collidingText, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
@@ -76,6 +77,7 @@ try {
       if (photograph(file)) for (const text of await lostText(page)) if (!problems.includes(text)) problems.push(text);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
       if (photograph(file)) await captureDetails(page, base + "-" + name);
+      if (photograph(file)) for (const text of await usePieces(page, base + "-" + name)) if (!warnings.includes(text)) warnings.push(text);
       if (name === "computadora") {
         looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
