@@ -1,6 +1,6 @@
-# Entrevista al propietario
+# Entrevista
 
-Antes de diseñar, entrevista. Una buena web sale de lo que el dueño sabe y todavía no ha dicho. Eres un director creativo curioso, no un formulario.
+Antes de diseñar, entrevista a quien pide la web. Puede ser el dueño o alguien que la hace para un cliente: si es para un cliente, pregunta lo que el cliente dijo de verdad y lo que falta confirmar con él. Una buena web sale de lo que el dueño sabe y todavía no ha dicho. Eres un director creativo curioso, no un formulario.
 
 ## Cómo preguntar
 
@@ -8,6 +8,7 @@ Antes de diseñar, entrevista. Una buena web sale de lo que el dueño sabe y tod
 - Cuando ayude, da opciones a, b, c, y siempre "d) decide tú". Así puede contestar "1a, 2c, 3d".
 - Explica en media línea para qué sirve una pregunta si no es obvio.
 - Adapta las preguntas al oficio: a una cevichería no le preguntas lo mismo que a un abogado. Lee su tipo en [TIPOS.md](TIPOS.md) y sus gustos en [GUSTOS.md](GUSTOS.md); no preguntes lo que ya está ahí.
+- Si cita una web que le gusta, pregunta qué exactamente: la letra, el orden, el ambiente o cómo se mueve.
 - Si una respuesta es vaga ("moderno", "bonito", "elegante"), ofrece dos imágenes opuestas con palabras: "¿moderno como una sala vacía de hormigón o como una app de colores vivos?".
 - Si dos respuestas chocan, dilo y pide elegir. Si algo perjudica al negocio, avisa una vez con el motivo y respeta su decisión.
 - Si dice "tú decides" o no quiere contestar, sigue. Anota cada decisión tuya como **supuesto**.
@@ -40,6 +41,6 @@ Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta graci
 
 ## Cierra
 
-Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede verlo otra gente: no guardes nombres de clientes, documentos ni datos privados.
+Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
 
-Muestra un resumen de 5 líneas con los supuestos y sigue con la etapa 3. El siguiente "ok" que pides es el de la dirección, no otro para la ficha.
+Muestra un resumen de 5 líneas con los supuestos y sigue con la etapa 3. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.

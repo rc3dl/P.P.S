@@ -79,6 +79,20 @@ function inspect() {
 
 export async function inspectPage(page) { return page.evaluate(inspect); }
 
+// The three first screens a person chooses from, side by side: computer above, phone below.
+export async function captureCovers(browser, urls, file) {
+  const rows = [];
+  for (const [width, height, shown] of [[1280, 800, 480], [360, 740, 220]]) for (const url of urls) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); } finally { await page.close(); }
+  }
+  const view = await browser.newPage({ viewport: { width: 1500, height: 400 } });
+  try {
+    await view.setContent("<body style='margin:0;padding:12px;background:#777;display:grid;grid-template-columns:repeat(" + urls.length + ",480px);gap:12px;justify-items:center;width:max-content;font:700 22px sans-serif;color:#fff'>" + urls.map((_, i) => "<div>" + "ABC"[i] + "</div>").join("") + rows.map(([shown, data]) => "<img style='width:" + shown + "px' src='data:image/png;base64," + data + "'>").join(""));
+    await view.locator("body").screenshot({ path: file });
+  } finally { await view.close(); }
+}
+
 // The page promises its dominant colour in <meta name="direccion" content="dominante:#123B43">. Returns the share of the
 // first screen that really has it, or null when the page promises nothing. Small text and drawings count as what they are.
 export async function dominantShare(page) {

@@ -8,12 +8,15 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
-import { captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
+// Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
+const COVER = /(^|[\\/])portada-[abc]\.html$/;
+const covers = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
-  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html")).map(name => path.join("paginas", name)).sort() : [];
-if (!files.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
+if (!files.length && !covers.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
 // On GitHub only the pages changed by the push are photographed, so the download stays small enough to open.
@@ -26,6 +29,11 @@ const usesDice = file => { const diary = path.join(path.dirname(file), "diario.m
 const results = [], looks = new Map();
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 try {
+  if (!listed.length) for (const folder of new Set(covers.map(path.dirname))) {
+    const name = path.basename(folder) + "-portadas.png";
+    await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
+    console.log("Portadas para elegir: " + name + "\n");
+  }
   for (const file of files) {
     const tool = await browser.newPage();
     await tool.goto(pathToFileURL(path.resolve("chatgpt-gratis/revisor.html")).href);

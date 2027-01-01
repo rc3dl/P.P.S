@@ -7,16 +7,15 @@ Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub).
 > Usa el complemento de GitHub. En el repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5, lee completos chatgpt-gratis/CEREBRO.md y chatgpt-gratis/GITHUB.md y síguelos etapa por etapa. Investiga en la web antes de decidir. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD]. Entrevístame primero.
 
 1. Contesta sus preguntas: te hará dos tandas cortas. Puedes responder "1a, 2c" o **tú decides**.
-2. Lee lo que investigó y la idea que eligió. Pide cambios o escribe **ok, créala**.
+2. Mira las tres portadas que dibuja y elige una, o mezcla dos: "la b con los colores de la a". Si tardan, escribe **sigue**.
 3. ChatGPT guarda la página en `paginas/`. Espera unos dos minutos.
-4. Escribe **revisa**. ChatGPT lee la revisión automática, mira las capturas, se pone nota y mejora lo más flojo.
-5. Espera otra vez y repite **revisa** hasta que diga que pasó.
+4. Escribe **sigue**. ChatGPT lee la revisión, mira sus capturas, busca fallos y mejora lo más flojo. Repite **sigue** hasta que diga que ya no mejora.
 
 Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat se llena o se olvida de cosas, abre otro y pega:
 
 > Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/[NOMBRE]/diario.md, y sigue donde quedó.
 
-Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **revisa** para que siga. Lo copiado lleva su crédito en `CREDITOS.md`.
+Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **sigue**. Lo copiado lleva su crédito en `CREDITOS.md`.
 
 Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Para usar fotos, súbelas a la carpeta de la página en GitHub y dile los nombres.
 
