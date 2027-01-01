@@ -6,7 +6,7 @@ Lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) 
 
 **Tira el dado de AZAR.md, una vez por portada**, y anota las tres tiradas. Te saca de tu costumbre: cada dirección respeta la suya.
 
-**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
+**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla, su **pieza protagonista** (LIBRERIAS.md, parte 1) y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
 
 - **Cambio de nombre:** pon otro negocio del mismo oficio. ¿Sigue sirviendo igual? Fuera.
 - **Utilidad:** ¿qué aprende o hace la persona con esa primera pantalla? Si solo la mira, fuera.

@@ -75,21 +75,7 @@ try {
       const seen = await inspectPage(page);
       if (photograph(file)) for (const text of await lostText(page)) if (!problems.includes(text)) problems.push(text);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
-      if (file.endsWith("paginas/veterinaria-nawi/index.html") && name === "celular" && photograph(file)) {
-        // Comprueba la pieza como la usa una visita: primero dedo sobre el animal, después cambio de especie.
-        const selector = '.mirada-pata[aria-label="Delantera cercana. Toca para señalarla."]';
-        await page.waitForSelector(selector, { timeout: 10000 });
-        await page.locator(selector).click();
-        await page.waitForFunction(() => document.querySelector(".mirada-respuesta h3")?.textContent.includes("Has señalado la pata delantera cercana"));
-        await page.waitForTimeout(450);
-        await page.screenshot({ path: base + "-celular-usada.png" });
-        await page.getByRole("button", { name: "Gato", exact: true }).click();
-        await page.waitForFunction(() => document.querySelector(".mirada-dibujo")?.getAttribute("aria-label").includes("gato"));
-        await page.locator(selector).click();
-        await page.waitForFunction(() => document.querySelector(".mirada-respuesta h3")?.textContent.includes("Has señalado la pata delantera cercana"));
-        await page.waitForTimeout(450);
-        await page.screenshot({ path: base + "-celular-gato-usada.png" });
-      }
+      if (photograph(file)) await captureDetails(page, base + "-" + name);
       if (name === "computadora") {
         looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
