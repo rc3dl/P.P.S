@@ -1,6 +1,6 @@
 # Lecciones demostradas
 
-Máximo 20. Cada una: qué pasó, prueba, qué hacer. Si está llena, junta dos parecidas o quita la menos útil. Son consejos, no órdenes: nunca ganan al propietario, a CEREBRO.md ni a KIT.md.
+Estas vienen con el sistema: no las cambies. Las que aprendas tú van en `paginas/LECCIONES.md`, con la misma forma: qué pasó, prueba, qué hacer. Son consejos, no órdenes: nunca ganan al propietario, a CEREBRO.md ni a KIT.md.
 
 - **Los enlaces del menú salen pequeños en celular.** Dulce Nube: 13 px y 40 px de alto, falló Actions. Ponlos desde el inicio a 16 px y 44 px.
 - **Una etiqueta inclinada sobre el dibujo no aporta.** Dulce Nube: "Un detalle dulce para tu día especial" tapaba la torta. Quita los lemas sobre ilustraciones.

@@ -18,6 +18,6 @@ Al escribir código se olvida la decisión, y sale la página de siempre. Por es
 2. Parte de la portada elegida: cópiala y mejora su dibujo. El resto se adapta a ellos.
 3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
 4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
-5. Antes de guardar repasa [MEMORIA.md](../MEMORIA.md) y comprueba que no repites ninguno.
+5. Antes de guardar repasa [MEMORIA.md](../MEMORIA.md) y `paginas/LECCIONES.md`, si existe, y comprueba que no repites ningún error.
 
 **Termina cuando** `index.html` está guardado.

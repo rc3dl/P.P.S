@@ -17,4 +17,4 @@ Mira el código del último commit de la rama (por ejemplo `9cb0f40`). Cada port
 
 **Cómo usarlo.** Las cinco cosas son el punto de partida de esa portada: busca qué hecho del oficio les da sentido. Puedes cambiar **una** si estorba al cliente, y dices por qué. La claridad gana siempre: se entiende qué es y qué hacer, y el contraste se cumple.
 
-**Después** lee [REGISTRO.md](../paginas/REGISTRO.md). Si otra página ya tiene la misma portada y el mismo color, avanza una fila en esas columnas. Al guardar la página añade tu línea.
+**Después** lee `paginas/REGISTRO.md`. Si no existe, créalo con esta tabla: Página, Dado, Portada, Letra de títulos, Color que domina, Dibujo principal, Notas y punto flojo. Si otra página ya tiene la misma portada y el mismo color, avanza una fila en esas columnas. Al guardar la página añade tu línea.

@@ -1,6 +1,6 @@
 # Etapa 2: diseñar
 
-Lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) y [REGISTRO.md](../../paginas/REGISTRO.md).
+Lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) y `paginas/REGISTRO.md`.
 
 **Primero, la página obvia.** Escribe en 4 líneas la que haría cualquier IA para este negocio: letra, colores, dibujo de portada y secciones. Por ejemplo, para algo fino: serif delgada, azul marino, marfil y dorado, y tres bloques de servicios. Esa queda prohibida: la tuya debe ser distinta en la letra, en el color dominante, en la portada y en el orden de las secciones.
 

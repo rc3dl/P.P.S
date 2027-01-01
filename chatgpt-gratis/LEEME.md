@@ -22,6 +22,22 @@ Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido 
 
 Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Si tienes fotos propias, dilo: te dará un enlace para subirlas. Si no, puede buscar fotos gratis con su crédito.
 
+## Que te recuerde
+
+ChatGPT guarda en la carpeta `memoria/` lo que le cuentas: datos de tus negocios, gustos, decisiones y planes. Se hace una sola vez:
+
+1. En ChatGPT abre **Configuración > Personalización > Instrucciones personalizadas**.
+2. Pega el texto de [ARRANQUE.txt](ARRANQUE.txt), con tu repositorio y tu rama.
+
+Desde ahí, en cualquier chat nuevo:
+
+- **"Ahora abrimos de 9 a 17"**: cambia el dato, guarda el viejo y te avisa si tu página quedó desactualizada.
+- **"En julio cerramos dos días"**: lo guarda con fecha y te lo recuerda.
+- **"¿Qué sabes de mi relojería?"**: te lo dice, con la fecha de cada dato.
+- **"Olvida eso"**: lo borra. Las versiones anteriores siguen en el historial de GitHub.
+
+Si no lo usa solo, empieza con "usa GitHub y mira mi memoria". **Si tu repositorio es público, cualquiera puede leer esa carpeta.** Para trabajar con datos de clientes usa un repositorio privado: es gratis.
+
 ## Sin GitHub
 
 1. Copia todo [KIT.md](KIT.md) en un chat nuevo y escribe tu encargo debajo.

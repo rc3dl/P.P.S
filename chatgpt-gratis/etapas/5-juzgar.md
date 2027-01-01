@@ -12,9 +12,9 @@ Si algún fallo es grave (un dibujo que no se reconoce, texto que no se lee, alg
 
 No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada vez que el propietario corrija algo:
 
-- **Él te corrigió o rechazó algo:** escríbelo en GUSTOS.md, con sus palabras y como regla para la próxima web.
-- **Una captura o Actions demostró un error:** una lección en MEMORIA.md, máximo una por página, con su prueba.
-- **La página:** tu línea en REGISTRO.md, con las notas y el punto más flojo.
+- **Él te corrigió o rechazó algo:** escríbelo en `memoria/persona.md`, con sus palabras y como regla para la próxima web.
+- **Una captura o Actions demostró un error:** una lección en `paginas/LECCIONES.md` (créalo si no existe; máximo 20 líneas), máximo una por página, con su prueba.
+- **La página:** tu línea en `paginas/REGISTRO.md`, con las notas y el punto más flojo.
 - **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.
 
 Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.

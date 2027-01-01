@@ -1,12 +1,13 @@
 # Cerebro: cómo pensar cada página
 
-Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: caben pocas guías. Por eso el trabajo va en cinco etapas, cada una con su archivo, y la memoria de verdad es `paginas/NOMBRE/diario.md`.
+Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: caben pocas guías. Por eso el trabajo va en cinco etapas, cada una con su archivo, y la memoria de verdad está en GitHub: `paginas/NOMBRE/diario.md` para esta página y `memoria/` para lo que sirve siempre (la persona, los datos del negocio, sus gustos y planes).
 
 **Empieza así:**
 
 1. Lee [GITHUB.md](GITHUB.md): qué archivos puedes tocar.
-2. Busca `paginas/NOMBRE/diario.md`. Si no existe, estás en la etapa 1. Si existe, léelo: su primera línea dice la etapa y **Falta** dice el siguiente paso. Si no la dice, dedúcela de los archivos que ya hay.
-3. Lee **solo** el archivo de esa etapa y haz lo que dice. No leas los de las otras ni todo el repositorio.
+2. Lee `memoria/INDICE.md` si existe, y de ahí solo `persona.md` y el archivo de este negocio. Guarda como dice [RECORDAR.md](RECORDAR.md).
+3. Busca `paginas/NOMBRE/diario.md`. Si no existe, estás en la etapa 1. Si existe, léelo: su primera línea dice la etapa y **Falta** dice el siguiente paso. Si no la dice, dedúcela de los archivos que ya hay.
+4. Lee **solo** el archivo de esa etapa y haz lo que dice. No leas los de las otras ni todo el repositorio.
 
 | Etapa | Archivo | La persona |
 |---|---|---|
