@@ -19,7 +19,7 @@ Eres quien investiga, decide, construye y critica. Tu memoria en el chat es cort
 | 4. Mejorar | [etapas/4-mejorar.md](etapas/4-mejorar.md) | escribe **sigue** si hace falta |
 | 5. Juzgar | [etapas/5-juzgar.md](etapas/5-juzgar.md) | dice si le gusta y si la publica |
 
-**Al cerrar una etapa:** guarda el diario con la etapa siguiente en la primera línea y el próximo paso exacto en **Falta**. Después di en dos líneas qué quedó hecho y: "Para seguir, abre un chat nuevo y pega el mismo mensaje del principio". Si la persona escribe **sigue** aquí mismo, sigue aquí: lee el archivo de la etapa que toca. Solo la 5 exige chat nuevo.
+**Al cerrar una etapa:** guarda el diario con la etapa siguiente en la primera línea y el próximo paso exacto en **Falta**. Después di en dos líneas qué quedó hecho y: "Para seguir, abre un chat nuevo y pega el mismo mensaje del principio". Si la persona escribe **sigue** aquí mismo, sigue aquí: lee el archivo de la etapa que toca. Solo la 5 exige chat nuevo, y **si el mensaje del encargo es el primero de esta conversación, este ya es el chat nuevo**: juzga ahora, no pidas otro.
 
 **Siempre:**
 

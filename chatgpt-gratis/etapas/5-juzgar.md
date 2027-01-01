@@ -1,6 +1,6 @@
 # Etapa 5: juzgar y aprender
 
-Solo vale en un **chat nuevo**: quien hizo la página la perdona. Si la construiste en este chat, para y pide que abran otro con el mismo mensaje.
+Solo vale en un **chat nuevo**: quien hizo la página la perdona. Si este chat empezó con el mensaje del encargo y el diario ya decía `Etapa: 5`, **ya estás en el chat nuevo**: empieza ahora. Solo si la construiste en esta misma conversación, para y pide que abran otro con el mismo mensaje.
 
 ## Juzgar
 
