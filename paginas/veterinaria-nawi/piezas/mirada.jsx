@@ -139,7 +139,7 @@ export default function Mirada() {
                 <p>{mensaje}</p>
               </div>
               <button className="mirada-copiar" type="button" onClick={copiarMensaje}>Copiar mensaje para WhatsApp <span aria-hidden="true">↗</span></button>
-              <p className="mirada-estado" role="status">{estadoCopia}</p>
+              <p className={mostrarManual ? "mirada-estado mirada-estado-fallback" : "mirada-estado"} role="status">{estadoCopia}</p>
               {mostrarManual && <textarea ref={texto} className="mirada-manual" readOnly value={mensaje} aria-label="Mensaje para copiar manualmente" />}
             </motion.div> : <motion.div key="mirada-vacia" className="mirada-vacia"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -147,6 +147,7 @@ export default function Mirada() {
               <h3>Tu observación empieza aquí.</h3>
               <p>Elige el animal y lo que cambió. Iremos preparando una nota clara, paso a paso.</p>
               <p className="mirada-pendiente">Aún faltan datos para preparar el mensaje.</p>
+              <button className="mirada-copiar" type="button" disabled>Completa la ficha para preparar el mensaje</button>
             </motion.div>}
           </AnimatePresence>
         </div>
@@ -199,6 +200,9 @@ const CSS = `
 .mirada-mensaje p{margin:0;font-size:.92rem;overflow-wrap:anywhere}
 .mirada-copiar{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;margin-top:14px;padding:12px 16px;border:0;border-bottom:3px solid #4e3828;background:var(--m-tierra);color:#fffdf8;font-weight:700;text-align:left;cursor:pointer;transition:background .16s,transform .12s}
 .mirada-copiar:hover{background:#62442e}.mirada-copiar:active{transform:translateY(2px)}
+.mirada-copiar:disabled,.mirada-copiar:disabled:hover{background:#b7ac9e;border-bottom-color:#938674;color:#f7f2e8;cursor:not-allowed;opacity:.82}
+.mirada-copiar:disabled:active{transform:none}
+.mirada-estado-fallback{padding:8px 10px;border-left:2px solid var(--m-rojo);background:#f0dfd8;color:#783d31}
 .mirada-estado{min-height:1.3em;margin:8px 0 0;color:#52614f;font-size:.83rem}
 .mirada-manual{display:block;width:100%;min-height:112px;margin-top:8px;padding:10px;border:1px solid #a58c6b;background:#fffdf8;color:var(--m-tinta);font-size:16px;line-height:1.4;resize:vertical}
 .mirada-vacia{align-self:center}
