@@ -45,7 +45,10 @@ jobs:
         run: echo "navegador=$(node .github/scripts/investigate.mjs --navegador)" >> "$GITHUB_OUTPUT"
       - name: Preparar el navegador
         if: steps.plan.outputs.navegador == 'si'
-        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        # GitHub's machines already carry Chrome; installing another browser took up to four minutes.
+        run: |
+          npm ci --no-audit --no-fund
+          if command -v google-chrome; then echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
       - name: Responder los pedidos
         env:
           GITHUB_TOKEN: ${{ github.token }}
