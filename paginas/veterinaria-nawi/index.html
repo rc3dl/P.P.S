@@ -308,7 +308,7 @@ const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
 const mezcla = (a, b, t) => a + (b - a) * t, suave = t => t * t * (3 - 2 * t);
 // dónde está el pie en cada momento: apoyado va hacia atrás con el suelo; en el aire vuelve hacia delante
 function pie(i) {
-  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = s.a === "perro" && i === s.duele, apoyo = mal ? .38 : .66, k = s.v, L = A.paso * (mal ? .66 : 1) * k, t = (s.fase + f) % 1;
+  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = s.a === "perro" && i === s.duele, apoyo = mal ? .38 : (s.a === "perro" ? .75 : .66), k = s.v, L = A.paso * (mal ? .66 : 1) * k, t = (s.fase + f) % 1;
   if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .22 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
   const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.4 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
 }
