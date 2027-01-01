@@ -6,7 +6,7 @@ Lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) 
 
 **Tira el dado de AZAR.md, una vez por portada**, y anota las tres tiradas. Te saca de tu costumbre: cada dirección respeta la suya.
 
-**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
+**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla, su **pieza protagonista** (LIBRERIAS.md, parte 1) y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
 
 - **Cambio de nombre:** pon otro negocio del mismo oficio. ¿Sigue sirviendo igual? Fuera.
 - **Utilidad:** ¿qué aprende o hace la persona con esa primera pantalla? Si solo la mira, fuera.
@@ -18,6 +18,6 @@ Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál s
 
 Muestra la imagen en el chat. Si no puedes, da los tres enlaces `https://htmlpreview.github.io/?https://github.com/DUEÑO/REPO/blob/RAMA/paginas/NOMBRE/portada-a.html`. Debajo, tres líneas por portada: la idea, el hecho del oficio y su riesgo. Di cuál elegirías y por qué. **Para aquí y espera.** Puede elegir una o mezclar dos.
 
-Cuando elija, añade a `## Lo pedido` lo que dijo al elegir, con sus palabras y el número siguiente ("la C, pero con la letra de la A"). Una corrección suya en cualquier momento también se añade. Después guarda la **Decisión** en el diario: portada elegida, titular, 5 colores con su código y uso, letras, secciones en orden con su forma, lo que salió en el dado, y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Renombra la elegida a `portada-elegida.html`, con lo que pidió mezclar o cambiar ya aplicado, y borra las otras dos. **Es un contrato:** la página debe abrir con ese color y esa letra, y GitHub lo comprueba. No la suavices después: si eligió un fondo fuerte, se queda fuerte. Desde aquí decides tú hasta la página terminada.
+Cuando elija, añade a `## Lo pedido` lo que dijo al elegir, con sus palabras y el número siguiente ("la C, pero con la letra de la A"). Una corrección suya en cualquier momento también se añade. Después guarda la **Decisión** en el diario: portada elegida, titular, 5 colores con su código y uso, letras, secciones en orden con su forma, lo que salió en el dado, el **recorrido** (qué se ve en cada pantalla al bajar: al menos la mitad lleva imagen, pieza o escena, no solo texto), la **pieza útil** (qué elige o escribe la visita y qué respuesta recibe) y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Renombra la elegida a `portada-elegida.html`, con lo que pidió mezclar o cambiar ya aplicado, y borra las otras dos. **Es un contrato:** la página debe abrir con ese color y esa letra, y GitHub lo comprueba. No la suavices después: si eligió un fondo fuerte, se queda fuerte. Desde aquí decides tú hasta la página terminada.
 
 **Termina cuando** la persona eligió mirando las tres portadas y la Decisión está en el diario.

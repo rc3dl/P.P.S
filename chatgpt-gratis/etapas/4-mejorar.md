@@ -26,6 +26,20 @@ Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo")
 
 Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el chat y no pongas nota en 1, 3 y 4. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
 
+## El listón profesional
+
+Correcto no es profesional. La revisión mide el **acabado** de 0 a 8: interacción útil, imagen en todo el recorrido, controles que responden, secciones con formas distintas, profundidad y material, reacción al bajar, letra y acabados finos. Con menos de 6, sin interacción útil o sin imágenes pone **SIMPLE** y la página no se entrega.
+
+No lo llenes con efectos sueltos para sumar puntos: cada cosa sale de un material o un gesto del negocio. Cómo se arregla cada punto: [ACABADO.md](../ACABADO.md), y su parte 4 cuando diga SIMPLE. Después haz la **prueba dura**, en cada ronda y por escrito en el diario:
+
+1. Abre la captura de la mejor web de tu investigación junto a la tuya, misma pantalla. ¿Cuál parece más cara? Di tres cosas concretas que la otra hace mejor.
+   Mira también si el dibujo parece **pegado**: un rectángulo en el centro con franjas vacías a los lados. Debe ser parte de la página: de borde a borde, o sin marco y con el mismo suelo y la misma luz que el fondo.
+2. Mira tu página pantalla por pantalla y marca la **más pobre**. ¿Un estudio cobraría por ella? Si no, rehazla entera: otra composición, no un retoque.
+3. Usa la pieza protagonista como un cliente y pásala por las siete preguntas de [LIBRERIAS.md](../LIBRERIAS.md), parte 2. En `piezas/resultado.md` no puede quedar FALLO ni SIMPLE.
+4. Arregla la mayor de las tres diferencias y la pantalla más pobre. Vuelve a 1.
+
+Para cuando la tuya gana o empata en todas las pantallas. "Está bien" o "es sobria" no son motivos para parar.
+
 ## Mejorar
 
 **Orden:** primero cada P en "no", después el dibujo, después lo demás. **La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. 

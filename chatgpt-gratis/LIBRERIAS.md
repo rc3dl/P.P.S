@@ -1,45 +1,56 @@
-# Librerías y galerías de código
+# Librerías: cuándo suben el nivel
 
-Léelo solo si la dirección elegida pide algo que HTML, CSS y unas líneas de JS no resuelven bien. Una página excelente casi siempre usa **cero librerías**; una es normal si se justifica; dos es el máximo y solo una puede ser de efecto.
+Están para usarse. Una página que solo se lee se queda corta, aunque esté limpia. Cada página lleva **una pieza protagonista** con la que la visita hace algo y recibe una respuesta suya. Si una librería o una pieza JSX la hace mejor, úsala: lo raro tiene que ser no usar ninguna, y entonces escribe en el diario qué pusiste en su lugar y por qué es igual de bueno.
 
-## 1. La prueba
+## 1. Elige por la duda del cliente
 
-Escribe en el diario una línea por librería: "Uso ___ porque la visita podrá ___, y sin ella ___". Después contesta. Con un solo **no**, no la uses:
+| El cliente piensa... | Pieza | Con qué |
+|---|---|---|
+| "Algo me falla, ¿es grave?" | señala en un dibujo y le responde | [piezas/guia.jsx](piezas/guia.jsx) |
+| "¿Cómo quedaría el mío?" | lo arma y lo ve cambiar | [piezas/armar.jsx](piezas/armar.jsx) |
+| "¿Qué día puedo ir?" | elige servicio, día y hora | [piezas/agenda.jsx](piezas/agenda.jsx) |
+| "¿De qué está hecho, cómo es por detrás?" | lo gira y cambia el acabado | [vitrina.html](librerias/vitrina.html), 163 KB |
+| "Quiero un poco de varias cosas" | las arrastra a una caja | [arrastrar.html](librerias/arrastrar.html), 46 KB |
+| "¿Trabajan bien?" | recorre trabajos con su dato | [carrusel.html](librerias/carrusel.html), 8 KB |
+| "Quiero ver el detalle" | abre y acerca la foto | [galeria.html](librerias/galeria.html), 23 KB |
+| "¿Tienen...?" (40 cosas o más) | escribe y encuentra, con erratas | [buscar.html](librerias/buscar.html), 10 KB |
+| "¿Llegan a mi barrio?" (varias sedes o reparto) | mira el mapa | [mapa.html](librerias/mapa.html), 47 KB |
+| "¿Cómo lo hacen?" | mueve el tiempo y se transforma | [secuencia.html](librerias/secuencia.html), 46 KB |
 
-1. ¿El efecto sale del oficio? (La tela de un sastre ondea; la de un contador, no.)
-2. Si lo quito, ¿la página pierde significado o utilidad, y no solo brillo?
-3. ¿Se ve y se entiende todo sin él, con el código apagado o en un celular viejo?
-4. ¿Pesa menos que una foto grande? (mira la tabla)
-5. ¿Nadie lo reconocería como "el efecto de esa librería"? Cambia color, forma, ritmo y tamaño hasta que sea de este negocio.
+Cómo escribir y conectar las JSX: [PIEZAS.md](PIEZAS.md). Si basta con explorar un plato, elegir y sumar o cambiar la luz del lugar, mira antes las escenas sin librería de [ACABADO.md](ACABADO.md). Comparador, pedido simple, horario y tablas, sin librería: [componentes/INDICE.md](componentes/INDICE.md).
 
-## 2. Ya están en el repositorio
+Además puede haber **un efecto** de ambiente, si es un material de ese oficio: [fondo.html](librerias/fondo.html) (tela, agua, humo, vetas; 30 KB), [fisica.html](librerias/fisica.html) (objetos que caen y se empujan; 26 KB), [trazo.html](librerias/trazo.html) (marcas a mano; 12 KB).
 
-Abre solo el ejemplo que necesites: trae el código listo y dice cuándo sí y cuándo no. Los archivos están en `paginas/librerias/`; la página los carga con `../librerias/`. No uses otras direcciones ni CDN. El `if(window...)` del ejemplo es obligatorio. Las licencias ya van con los archivos: no llevan línea en CREDITOS.md.
+**Límite:** una protagonista, una o dos piezas pequeñas y un efecto; 250 KB de librerías en total.
 
-| Ejemplo | Para | Peso al cargar | Clase |
-|---|---|---|---|
-| [mapa.html](librerias/mapa.html) | varias sedes o zona de reparto | 47 KB y las imágenes del mapa | utilidad |
-| [galeria.html](librerias/galeria.html) | ver fotos grandes con zoom | 23 KB | utilidad |
-| [buscar.html](librerias/buscar.html) | carta o catálogo de 40 cosas o más | 10 KB | utilidad |
-| [trazo.html](librerias/trazo.html) | subrayar o rodear una idea a mano | 12 KB | efecto |
-| [fondo.html](librerias/fondo.html) | textura viva: tela, agua, humo, vetas | 30 KB | efecto |
-| [fisica.html](librerias/fisica.html) | objetos que caen y se empujan | 26 KB | efecto |
-| [secuencia.html](librerias/secuencia.html) | un dibujo que se transforma en otro | 46 KB | efecto |
+## 2. Tortúrala antes de darla por buena
 
-Para apariciones, botones y desplazamiento usa [MOVIMIENTO.md](MOVIMIENTO.md); para objetos 3D, `escenas/objeto3d.html`. Ninguno necesita librería.
+Contesta en el diario con hechos. Un "no" no significa quitarla: significa **mejorarla y volver a probar**. Solo si falla tres veces, cámbiala por otra de la tabla.
 
-## 3. Galerías para buscar más
+1. **¿Responde?** Úsala como cliente: ¿aparece algo que no sabías antes? Mover por mover no cuenta, y un formulario con botones tampoco.
+2. **¿Es de este negocio?** Cambiaste dibujo, datos, colores, letra, forma de los botones y textos. Si se reconoce el ejemplo, no has terminado.
+3. **¿Se siente física?** Lo que se toca reacciona al instante, lo que cae pesa, lo elegido viaja hasta su sitio. Nada salta ni aparece de golpe.
+4. **¿Está acabada?** Ocho estados: reposo, encima, pulsado, foco, elegido, apagado, vacío y error.
+5. **¿Aguanta?** 360 px, dedo, teclado, nombres largos, cero elegidos, todo elegido, sin JavaScript.
+6. **¿Lleva a algo?** Termina en un mensaje, un pedido o una decisión, con lo que la visita eligió ya escrito.
+7. **¿La enseñaría un estudio caro?** Ponla junto a una de [REFERENCIAS.md](REFERENCIAS.md) y nombra tres cosas que allí están mejor. Arregla las tres.
 
-Si falta una pieza, elige una galería, mírala con `listar` y trae **un** archivo con `traer` (ver [COMPONENTES.md](COMPONENTES.md)). Lista completa por necesidad: [GALERIAS.md](GALERIAS.md).
+Mira capturas **después de usarla**, no solo al abrir.
 
-## 4. Efectos que delatan una página hecha con IA
+## 3. Cómo se cargan
 
-Aunque la licencia los permita, no los uses:
+Los archivos están en `paginas/librerias/`; la página los carga con `../librerias/`. Abre solo el ejemplo que necesites: trae el código y cuándo no usarlo. Nunca CDN. El `if(window...)` del ejemplo es obligatorio. Las licencias ya van con los archivos.
 
-- Nubes de degradado violeta y azul, auroras, rejillas brillantes, estrellas o partículas unidas por líneas.
-- Tarjetas que se inclinan con el ratón, bordes que giran con luz, cristal borroso, botones con destello.
-- Texto que se escribe solo, letras que aparecen una por una en cada título, palabras con degradado.
-- Cinta infinita de logos, números que cuentan hasta una cifra, globo terráqueo con puntos.
+¿Falta algo? Busca en [GALERIAS.md](GALERIAS.md) y trae **un** archivo con `traer` ([COMPONENTES.md](COMPONENTES.md)). Apariciones y botones: [MOVIMIENTO.md](MOVIMIENTO.md).
+
+## 4. Lo que delata una página hecha con IA
+
+Interacción no es adorno. Esto no sube el nivel, lo baja:
+
+- Degradado violeta y azul, auroras, rejillas brillantes, estrellas, partículas unidas por líneas.
+- Tarjetas que se inclinan con el ratón, bordes que giran con luz, cristal borroso.
+- Texto que se escribe solo, letra por letra en cada título, palabras con degradado.
+- Cinta infinita de logos, números que cuentan solos, globo terráqueo.
 - Cursor personalizado, desplazamiento secuestrado, confeti sin motivo, pantalla de carga.
 
-¿El propietario pide uno? Hazlo una vez, con sus colores, en un solo lugar y con un motivo del negocio. Si no hay motivo, dile en una frase qué harías en su lugar.
+¿El propietario pide uno? Hazlo una vez, con sus colores y un motivo del negocio.

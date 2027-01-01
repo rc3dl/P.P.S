@@ -18,9 +18,10 @@ Objeto a ciegas: reloj de pared con péndulo y caja estrecha
 
 ## Página
 - Propia · 4 · computadora-vista1 · la pieza gastada junto a la nueva solo la enseña este taller
+- Profesional · 4 · computadora-vista2 · frente a https://web-real.com, la guía responde la duda y la otra solo lista servicios
 ```
 
-Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en orden) y Propia, Clara, Coherente, Cuidada, Honesta. Si no hay dibujo, escribe `Dibujo: no hay` y quita D1 a D8.
+Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en orden) y Propia, Clara, Coherente, Cuidada, Honesta y Profesional. Si no hay dibujo, escribe `Dibujo: no hay` y quita D1 a D8.
 
 **Cada línea:** respuesta, captura donde se ve y lo que se ve, con su sitio. Una prueba distinta para cada una.
 
@@ -33,6 +34,8 @@ Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en o
 - Busca primero el motivo para decir no. Solo si no lo encuentras, es sí.
 - Si todo está hecho y solo falta algo que únicamente el dueño puede dar (su número, su dirección), responde `dato` y pon el hueco entre corchetes: `- P3 · dato · celular-vista1 · el botón está listo y muestra [TU WHATSAPP]`. No baja la nota. Una foto, una medida o un dibujo que puedes conseguir tú no es un "dato".
 - D2 usa las medidas de "Revisar páginas", y comprueba que la foto enlazada es de ese objeto.
+
+**Profesional** se decide comparando, pantalla por pantalla, con la mejor web del oficio que investigaste. Si la otra parece más cara, no pasa de 3. Si "Revisar páginas" o `piezas/resultado.md` dicen SIMPLE, no pasa de 2.
 
 **Topes:** con una P en no, ninguna nota pasa de 3. Con un dibujo suspenso, Cuidada no pasa de 2. Un 5 es para algo que no mejorarías ni con un día más.
 

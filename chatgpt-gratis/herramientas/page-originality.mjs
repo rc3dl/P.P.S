@@ -97,6 +97,30 @@ function inspect() {
 
 export async function inspectPage(page) { return page.evaluate(inspect); }
 
+// Two different texts printed on the same spot, at any of these widths.
+export async function collidingText(page) {
+  const view = await page.context().browser().newPage(), found = new Map();
+  try {
+    await view.goto(page.url());
+    for (const width of [360, 768, 1024, 1200, 1280, 1440]) {
+      await view.setViewportSize({ width, height: 800 }); await view.waitForTimeout(250);
+      for (const pair of await view.evaluate(() => {
+        const words = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = [];
+        for (let node; (node = walk.nextNode());) {
+          const e = node.parentElement, text = node.data.trim(); if (!text || e.closest("script,style,noscript,template,[aria-hidden=true]") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const range = document.createRange(); range.selectNodeContents(node); const size = parseFloat(getComputedStyle(e).fontSize);
+          let box = e; while (box && box !== document.body && !(rgba => rgba[3] !== 0 && rgba.length)((getComputedStyle(box).backgroundColor.match(/[\d.]+/g) ?? []).map(Number))) box = box.parentElement;
+          const edge = box && box !== document.body ? box.getBoundingClientRect() : null;
+          for (const r of range.getClientRects()) { if (edge && r.width > 4 && edge.right > 0 && (r.right > edge.right + 4 || r.left < edge.left - 4) && getComputedStyle(box).overflow === "visible") out.push('"' + text.slice(0, 30) + '" y el borde de su caja'); const trim = Math.max(0, (r.height - size * .8) / 2); if (r.width > 4) words.push({ node, text: text.slice(0, 30), l: r.left, r: r.right, t: r.top + trim, b: r.bottom - trim }); }
+        }
+        for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) { const a = words[i], b = words[j]; if (a.node === b.node) continue; const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (w > 3 && h > 3 && w * h > .12 * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t))) out.push('"' + a.text + '" y "' + b.text + '"'); }
+        return out;
+      })) if (!found.has(pair)) found.set(pair, width);
+    }
+  } finally { await view.close(); }
+  return found.size ? ["Estos textos se pisan o se salen: " + [...found].slice(0, 4).map(([pair, width]) => pair + " a " + width + " px").join("; ") + ". Dales sitio propio o baja el tamaño."] : [];
+}
+
 // Words placed on top of a drawing or a photo: the real pixels behind them are compared with their colour. First screen only.
 export async function lostText(page) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));

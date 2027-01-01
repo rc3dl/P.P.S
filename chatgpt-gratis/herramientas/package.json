@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2",
+    "preact": "11.3.0",
+    "motion": "15.1.0",
+    "clsx": "2.1.1"
   }
 }

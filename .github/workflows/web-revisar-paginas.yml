@@ -12,9 +12,11 @@ on:
       - "!paginas/**/cambio.json"
       - "!paginas/**/cambio-resultado.md"
       - "!paginas/**/mapa.md"
+      - "!paginas/**/piezas/resultado.md"
       - "!paginas/REGISTRO.md"
       - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
+      - "chatgpt-gratis/herramientas/compile-pieces.mjs"
       - "chatgpt-gratis/herramientas/page-originality.mjs"
       - "chatgpt-gratis/herramientas/check-credits.mjs"
       - "chatgpt-gratis/herramientas/review-copy.mjs"
@@ -59,6 +61,8 @@ jobs:
           cache: npm
           cache-dependency-path: chatgpt-gratis/herramientas/package-lock.json
       - run: npm ci --prefix chatgpt-gratis/herramientas --no-audit --no-fund
+      - name: Preparar las piezas JSX
+        run: node chatgpt-gratis/herramientas/compile-pieces.mjs
       - name: Preparar el navegador
         # GitHub's machines already carry Chrome; installing another browser is slow and ChatGPT stops waiting.
         run: if command -v google-chrome; then echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx --prefix chatgpt-gratis/herramientas playwright install --with-deps chromium; fi

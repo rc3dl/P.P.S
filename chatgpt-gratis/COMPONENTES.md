@@ -1,6 +1,6 @@
 # Investigar y reutilizar componentes
 
-Léelo cuando el plan tenga una pieza que no sea texto, lista o foto: comparador, carta, pedido, galería. Si la página se resuelve sin ellas, no busques nada.
+Léelo para elegir las piezas de la página: comparador, carta, pedido, guía, reserva. Una página solo de texto y listas se queda corta: busca dónde la visita puede hacer algo útil.
 
 ## 1. Decide qué necesitas
 
@@ -8,7 +8,7 @@ Escribe una frase: "El visitante necesita ___ para decidir ___". Si no puedes co
 
 ## 2. Mira primero lo que ya hay
 
-Abre [componentes/INDICE.md](componentes/INDICE.md) y luego solo el archivo que encaje. Ya están probados y traen su crédito. Mapa, galería con zoom, buscador y efectos: [LIBRERIAS.md](LIBRERIAS.md). Si ninguno sirve, investiga.
+Abre [componentes/INDICE.md](componentes/INDICE.md) y luego solo el archivo que encaje. Ya están probados y traen su crédito. Para la pieza protagonista empieza por la tabla de [LIBRERIAS.md](LIBRERIAS.md). Si ninguno sirve, investiga.
 
 ## 3. Investiga con un pedido
 
@@ -38,7 +38,7 @@ Compara 2 o 3 candidatos y quédate con uno solo si cumple todo:
 
 1. Ayuda a la frase del paso 1 mejor que texto o una foto.
 2. Funciona con dedo, teclado y a 360 px.
-3. Sirve sin librerías o se puede traducir a HTML, CSS y JS en menos de 80 líneas.
+3. Funciona con HTML, CSS y JS, con una librería del repositorio o como pieza JSX ([PIEZAS.md](PIEZAS.md)).
 4. Cabe en la idea del negocio. Si se vería igual en cualquier otra web, cámbialo o descártalo.
 
 De las webs que miraste, anota **una decisión por web** y su motivo: "pone el precio junto a la foto porque se decide por precio". No copies la combinación completa de una sola web.

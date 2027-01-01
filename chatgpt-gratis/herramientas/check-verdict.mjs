@@ -10,13 +10,13 @@ const plain = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036
 const DOUBT = /\b(casi|mas o menos|parcialmente|en parte|aproximad|no se puede|no permite|no es posible|por revisar|sin comprobar|deberia|supongo|se supone|provisional|simplificad|podria mejorar|aunque|pero)\b/;
 const EMPTY = /\b(se ve bien|correcto|cumple|adecuad|funciona bien|todo bien|sin problemas)\b/;
 const SHOT = /(celular|computadora|dibujo|dibujos|logica|movimiento|portadas)[\w-]*/;
-const MUST = ["D1", "D2", "D6", "D8"], PAGE = ["Propia", "Clara", "Coherente", "Cuidada", "Honesta"];
+const MUST = ["D1", "D2", "D6", "D8"], PAGE = ["Propia", "Clara", "Coherente", "Cuidada", "Honesta", "Profesional"];
 
 export function requests(ficha) {
   const part = ficha.match(/^##\s+Lo pedido\s*$([\s\S]*?)(?=^##\s|$(?![\s\S]))/m)?.[1] ?? "";
   return [...part.matchAll(/^\s*[-*]\s*(P\d+)\s*·\s*(.+)$/gm)].map(m => ({ id: m[1], text: m[2].trim() }));
 }
-export const verdictRows = text => [...text.matchAll(/^\s*[-*]\s*(P\d+|D\d|Propia|Clara|Coherente|Cuidada|Honesta)\s*·\s*([^·\n]+?)\s*·\s*([^·\n]+?)\s*·\s*(.+)$/gm)]
+export const verdictRows = text => [...text.matchAll(/^\s*[-*]\s*(P\d+|D\d|Propia|Clara|Coherente|Cuidada|Honesta|Profesional)\s*·\s*([^·\n]+?)\s*·\s*([^·\n]+?)\s*·\s*(.+)$/gm)]
   .map(m => ({ id: m[1], answer: plain(m[2]), shot: plain(m[3]), seen: m[4].trim() }));
 
 export function judge({ ficha, verdict, finished = false, drawing = true }) {
@@ -37,6 +37,7 @@ export function judge({ ficha, verdict, finished = false, drawing = true }) {
     if (row.seen.length < 35 || EMPTY.test(seen)) fails.push(row.id + ": \"" + row.seen.slice(0, 50) + "\" no es una prueba. Di qué se ve y en qué sitio.");
     if (DOUBT.test(seen)) fails.push(row.id + ": dices que sí, pero tu prueba duda (\"" + seen.match(DOUBT)[0] + "\"). Entonces es no.");
     if (row.id === "D2") { const [photo, drawn] = [/foto\s+(\d*[.,]?\d+)/, /dibujo\s+(\d*[.,]?\d+)/].map(r => parseFloat(seen.match(r)?.[1]?.replace(",", "."))); if (!(photo > 0 && drawn > 0)) fails.push("D2: escribe las dos medidas, como \"foto 0.45, dibujo 0.47\". Sin ellas es no."); else if (Math.abs(drawn / photo - 1) > .1) fails.push("D2: " + photo + " y " + drawn + " se separan más de un 10 %. Es no."); }
+    if (row.id === "Profesional" && !/https?:\/\/\S+/.test(row.seen)) fails.push("Profesional: compara con una web profesional del mismo oficio que hayas abierto y pon su enlace.");
     copies.set(seen, [...(copies.get(seen) ?? []), row.id]);
   }
   for (const ids of copies.values()) if (ids.length > 1) fails.push(ids.join(", ") + " tienen la misma prueba. Cada respuesta necesita la suya.");
