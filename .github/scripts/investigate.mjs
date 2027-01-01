@@ -15,6 +15,7 @@ const CODE = /\.(html?|css|scss|m?js|jsx|ts|tsx|vue|svelte|astro|svg)$/i;
 const NOISE = /(^|\/)(node_modules|dist|build|vendor|tests?|__tests__|\.github)\/|\.min\.|\.(test|spec|config|d)\.[a-z]+$/i;
 const LICENSE_FILE = /^(licen[cs]e|copying|unlicense)([.-][\w.-]+)?$/i;
 const REUSABLE = ["MIT", "MIT-0", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "0BSD", "CC0-1.0", "Unlicense"];
+const WEB = ["HTML", "CSS", "SCSS", "JavaScript", "TypeScript", "Vue", "Svelte", "Astro"];
 const oneLine = (text, max) => String(text ?? "").replace(/[\s`<>|[\]]+/g, " ").trim().slice(0, max);
 
 // Returns { id } only for a known permissive text with nothing added to it; otherwise { reason }.
@@ -124,7 +125,7 @@ async function search(query) {
   let words = query.replace(/[^\p{L}\p{N} .+-]/gu, " ").trim().split(/\s+/).slice(0, 6), items = [];
   for (; words.length && !items.length; words = words.slice(0, -1)) {
     const found = await api("/search/repositories?per_page=30&q=" + encodeURIComponent(words.join(" ") + " archived:false"));
-    items = found.items.filter(item => REUSABLE.includes(item.license?.spdx_id));
+    items = found.items.filter(item => REUSABLE.includes(item.license?.spdx_id) && WEB.includes(item.language) && item.stargazers_count > 4);
   }
   if (!items.length) return ["Sin resultados con licencia abierta. Prueba 2 o 3 palabras en inglés."];
   return items.slice(0, 6).map(item => `- ${item.full_name} (${item.license.spdx_id}, ${item.stargazers_count} estrellas, último cambio ${item.pushed_at.slice(0, 7)}): ${oneLine(item.description, 110)}`);
@@ -137,10 +138,10 @@ async function list(order) {
   const words = filter.map(word => word.toLowerCase());
   const files = tree.files.filter(item => CODE.test(item.path) && !NOISE.test(item.path) && words.every(word => item.path.toLowerCase().includes(word)));
   const license = await licenseFor(repo, tree, files[0]?.path ?? "x");
-  return [license.id ? `Licencia: ${license.id}.` : `NO copiar código: ${license.reason}.`,
-    ...files.slice(0, 30).map(item => `- https://github.com/${repo}/blob/${tree.sha.slice(0, 12)}/${encodeURI(item.path)} (${(item.size / 1000).toFixed(1)} KB)`),
-    ...(files.length > 30 ? [`Hay ${files.length - 30} más; añade otra palabra para filtrar.`] : []),
-    ...(files.length ? [] : ["Ningún archivo de código coincide."])];
+  if (!files.length) return ["Ningún archivo de código coincide. Prueba con otra palabra."];
+  if (!license.id) return [`NO se puede copiar: ${license.reason}. Solo ideas; busca en otro repositorio.`];
+  return [`Licencia: ${license.id}.`, ...files.slice(0, 15).map(item => `- https://github.com/${repo}/blob/${tree.sha.slice(0, 12)}/${encodeURI(item.path)} (${(item.size / 1000).toFixed(1)} KB)`),
+    ...(files.length > 15 ? [`Hay ${files.length - 15} más; añade otra palabra para filtrar.`] : [])];
 }
 
 async function bring(order, folder) {
@@ -217,7 +218,7 @@ async function look(order, name, browser, shots) {
     const page = await browser.newPage({ viewport: { width, height }, acceptDownloads: false });
     try {
       const response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: 40000 });
-      if (!response?.ok()) throw new Error("la web respondió " + (response?.status() ?? "sin datos") + "; no insistas, prueba otra");
+      if (!response?.ok()) throw new Error("la web respondió " + (response?.status() ?? "sin datos") + " y no deja entrar visitas automáticas. Prueba otra web o pide una captura al propietario");
       await page.waitForTimeout(3500);
       const data = await page.evaluate(measure);
       const base = `${name}-${url.hostname.replace(/[^\w.-]/g, "")}-${device}`;
