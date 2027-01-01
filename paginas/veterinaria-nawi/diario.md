@@ -1,39 +1,42 @@
 Etapa: 2 diseñar
 
 ## Encargo
-- Crear la web de prueba de Veterinaria Ñawi, en La Soledad, Huaraz; no publicarla.
-- Ficha completa: `ficha.md`. Diez titulares y CTA: `textos.md`.
+- Página de prueba de Veterinaria Ñawi, negocio ficticio en La Soledad, Huaraz. No publicar.
+- Ficha completa en `ficha.md`; diez titulares en `textos.md`.
 
 ## Investigación
-- Vet Wuau Wuau (Huaraz), contacto práctico; evita duplicar teléfonos y formulario genérico: https://vetwuauwuau.com/contact-us/
-- Black Dog Panamá, servicios y contacto directo visibles; evita su estructura multi-sede/tienda: https://www.blackdogpanama.com/en/veterinaria
-- PAW Clinic, diferencia pequeños mamíferos y cuidados; no copiar catálogo quirúrgico: https://pawclinicvet.com/
-- Vet4Pets, horario, contacto y ubicación visibles; evita posicionamiento de clínica quirúrgica: https://vet4pets.com.pa/en/
-- Burke Bikes, otro oficio: pedir al cliente que describa qué nota en vez de nombrar la avería: https://burkebikepanama.com/pages/taller
-- Hecho clínico: evaluación de cojera empieza por historial, marcha y examen físico; el video de casa ayuda si el síntoma no aparece en consulta. Fuentes: https://www.msdvetmanual.com/musculoskeletal-system/musculoskeletal-system-introduction/diagnosis-and-treatment-of-musculoskeletal-disorders-in-animals ; https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/what-to-expect-when-taking-your-limping-dog-to-the-veterinarian
-- Cuyes: observar movimiento y conducta, sin sujetar de entrada: https://www.merckvetmanual.com/exotic-and-laboratory-animals/guinea-pigs/restraint-and-physical-examination-of-guinea-pigs
-- Medición Actions: Wuau Wuau, Montserrat Alternates/Montserrat, h1 59 px, cabecera absolute, 0 animaciones; Black Dog, Inter, h1 48 px (30 móvil), cabecera sticky, 36 animaciones, tres columnas y video/details. Respuesta: `investigacion/veterinaria-nawi/resultado.md`.
-- Referencias visuales solo de proporción/silueta, no para reutilizar: perro en marcha https://www.petmd.com/dog/symptoms/why-is-my-dog-limping ; gato de perfil https://koshka.top/3498-koshka-sboku.html ; Cordillera Blanca desde Huaraz https://commons.wikimedia.org/wiki/File:Cordillera_Blanca_from_Huaraz.jpg
-- No tomamos sus fotos ni textos. El patio y la manta salen de lo que describió el dueño.
+- Vet Wuau Wuau (Huaraz): contacto y horarios prácticos; evita duplicar teléfonos y formulario genérico: https://vetwuauwuau.com/contact-us/
+- Black Dog Panamá: servicios y contacto directo; evita su estructura de varias sedes y tienda: https://www.blackdogpanama.com/en/veterinaria
+- PAW Clinic: diferencia pequeños mamíferos; no copiar catálogo quirúrgico: https://pawclinicvet.com/
+- Vet4Pets: horario, contacto y ubicación visibles; evita su posicionamiento de clínica quirúrgica: https://vet4pets.com.pa/en/
+- Burke Bikes: pide describir qué se nota en vez de nombrar la avería: https://burkebikepanama.com/pages/taller
+- Hecho clínico: evaluación de cojera comienza por historial, marcha y examen físico; el video de casa ayuda si el síntoma no aparece en consulta. Fuentes: https://www.msdvetmanual.com/musculoskeletal-system/musculoskeletal-system-introduction/diagnosis-and-treatment-of-musculoskeletal-disorders-in-animals ; https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/what-to-expect-when-taking-your-limping-dog-to-the-veterinarian
+- Cuyes: observar movimiento y conducta antes de sujetar: https://www.merckvetmanual.com/exotic-and-laboratory-animals/guinea-pigs/restraint-and-physical-examination-of-guinea-pigs
+- Medición Actions: Wuau Wuau, Montserrat Alternates/Montserrat, h1 59 px, cabecera absolute, 0 animaciones; Black Dog, Inter, h1 48 px (30 móvil), cabecera sticky, 36 animaciones, tres columnas y video. Resultado: `investigacion/veterinaria-nawi/resultado.md`.
+- Referencias visuales solo para proporción/silueta, no reutilizadas: https://www.petmd.com/dog/symptoms/why-is-my-dog-limping ; https://koshka.top/3498-koshka-sboku.html ; https://commons.wikimedia.org/wiki/File:Cordillera_Blanca_from_Huaraz.jpg
 
 ## Decisión
-- Diferenciador: observar al animal caminar suelto diez minutos antes de tocarlo; el tiempo es el método propio de Ñawi, no una norma clínica ni una promesa diagnóstica.
-- El CTA pregunta qué nota la persona; se invita a adjuntar video corto de lado grabado en casa. No se diagnostica por WhatsApp.
-- Lo que haría cualquier IA queda descartado: clínica celeste, huellitas decorativas, perro sonriente de stock, título a la izquierda con dibujo a la derecha, tres tarjetas de ventajas, fila de números inventados y lista genérica de servicios.
-- Tres rasgos irremplazables: patio de adobe con pisadas reales; manta a rayas y Nevado al fondo; diez minutos de marcha libre con la frase de la abuela.
+- La página nace del patio de Ñawi y su método de observación; no de una estética genérica de clínica.
+- CTA: contar qué nota la persona y adjuntar video corto de lado grabado en casa. No diagnosticar por WhatsApp.
+- Diferenciador: el animal camina suelto diez minutos antes de tocarlo. Ese tiempo es método propio, no una norma clínica ni promesa diagnóstica.
+- Prohibido: azul clínico, huellitas decorativas, perro sonriente de caricatura, corazones, cirugía o promesas de urgencia/curación.
+- Tres marcas propias: adobe encalado y suelo marcado; manta a rayas; nevado de Huaraz y frase de la abuela.
+- Web obvia descartada: clínica celeste con huellas decorativas, perro sonriente, título a la izquierda + foto a la derecha, tres ventajas, testimonios y números inflados.
 
 ## Rondas
-- Tanda 1 y 2 contestadas. La ficha conserva los 15 pedidos.
-- Dado creativo (commit usado: `81e9d782b8141de25ff8d91a66b81524667f20c0`):
-  - A `81e9d`: objeto al centro/datos alrededor; letra ancha y pesada; color del material; trama repetida; alterna vacío y lleno.
-  - B `2cfb7`: dibujo de lado a lado con texto arriba/abajo; geométrica grande; casi blanco/acento raro; volumen de tres tonos y una luz; una pantalla completa por sección.
-  - C `bf1a1`: repetía portada A, baja a objeto pequeño en mucho espacio; letra condensada alta; color claro frío; primer plano cercano; desplazamiento que cuenta proceso.
-- A · idea: la marcha como observación central en un patio de tierra, con consulta, horarios y precios alrededor. Primera pantalla: perro en perfil y huellas que muestran una secuencia real; datos prácticos orbitan el dibujo. Riesgo: parecer un informe clínico. Pruebas: cambio de nombre falla (método de diez minutos y patio de adobe); utilidad pasa (explica qué observar y cómo escribir); posible pasa (SVG propio). Mitigación: evitar lenguaje de diagnóstico.
-- B · idea: una hoja vertical y útil para contar qué pasa con cada especie. Primera pantalla: titular y columna estrecha; perro, gato y cuy con qué conviene contar; dibujo de marcha recorre la anchura. Riesgo: parecer ficha escolar. Pruebas: cambio de nombre pasa al inicio (es genérica); se corrige incorporando el patio de tierra y los diez minutos; utilidad pasa; posible pasa con SVG por capas.
-- C · idea: la duda «¿lo llevo hoy o espero?» con una escena mínima, casi como una pieza recortada sobre papel de manta. Primera pantalla: pequeña pata/perro en movimiento, titular condensado y datos prácticos con mucho espacio. Riesgo: la ilustración pequeña puede perderse en móvil. Pruebas: cambio de nombre se corrige con la manta a rayas y la frase de la abuela; utilidad pasa con vídeo lateral y precio; posible pasa con SVG simple.
-- Textos antes del código: `textos.md`. Falta dibujar las tres portadas, revisarlas visualmente y esperar elección.
+- Tanda 1 y 2 completas; ficha guarda 15 pedidos.
+- Dado del commit `81e9d782b8141de25ff8d91a66b81524667f20c0`:
+  - A `81e9d`: objeto centrado/datos alrededor; letra ancha y pesada; color del material; textura repetida; alterna vacío y lleno.
+  - B `782b8`: dibujo de lado a lado, texto arriba/abajo; geométrica grande; oscuro con color; volumen de tres tonos y una luz; impreso denso y útil.
+  - C `141de`: texto gigante y dibujo en sección 2; letra redonda y blanda; color intenso; piezas separadas; desplazamiento de proceso. Cambié solo la composición de portada por «objeto pequeño en mucho espacio»: sin ello el perro caminando quedaba fuera de la primera pantalla, contradiciendo P12.
+- A · patio amplio con perro en el centro y datos alrededor. Riesgo: parecer ficha clínica; se limita a explicar observación y contacto. Utilidad: muestra método, precio y horario. Posible: SVG propio.
+- B · escena panorámica horizontal con perro, gato y cuy; debajo, qué contar de cada especie. Riesgo: densidad; reducido a tres indicaciones cortas. Utilidad: prepara un mensaje concreto. Posible: SVG en tres tonos, sin fotos.
+- C · figura pequeña de papel recortado sobre terracota, pregunta «¿lo llevo hoy o espero?» y datos en espacio vacío. Riesgo: dibujo puede perderse en móvil. Utilidad: lleva a enviar video y explica el método. Posible: SVG por capas.
+- Archivos creados: tres HTML autónomos, con Archivo Black, Krona One y Varela Round incrustadas (OFL); no usan CDN. Ilustraciones SVG originales, movimiento leve y respeto a `prefers-reduced-motion`.
+- Pruebas conceptuales: A no sirve igual a un competidor por el método y el patio; B fue demasiado genérica al inicio y se ató a las especies y al patio; C se ató a la frase de la abuela y la manta. Las tres ayudan a describir y contactar; sus riesgos visuales quedan pendientes de la lámina.
 
 ## Falta
-- Crear `portada-a.html`, `portada-b.html`, `portada-c.html` (máximo 120 líneas cada una), ver el montaje de Actions y comprobar los dibujos.
-- Mostrar tres portadas y esperar cuál elige o mezcla; después guardar la Decisión y borrar las tres portadas.
-- Pendiente para construir: número de WhatsApp y dirección exacta.
+- Abrir el montaje de Actions, revisar las tres portadas y las ocho pruebas de ilustración con la lámina de dibujos.
+- Corregir cualquier fallo y repetir la revisión; si alguna no alcanza seis síes, redibujarla.
+- Mostrar las tres opciones y esperar elección o mezcla. Después guardar la Decisión y borrar las tres portadas.
+- Para construir después faltan dirección exacta y número de WhatsApp.
