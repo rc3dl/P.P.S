@@ -115,6 +115,8 @@ test("shared libraries travel with the page that uses them, and a missing one st
   assert.equal(run().status, "error");
   p.write("paginas/pan/index.html", '<script src="../librerias/mapa.js"></script>'); p.save();
   assert.equal(run().status, "publicada");
+  p.write("paginas/pan/piezas/guia.jsx", "const [zona, setZona] = useState(LISTA[0]); const TEL = '[NÚMERO]';"); p.approve(2); p.save();
+  assert.equal(run().status, "error", "a JSX piece with a missing phone must not go live");
   assert.ok(p.served().includes("sitio/librerias/mapa.js") && p.served().includes("sitio/librerias/licencias.txt"));
   fs.rmSync(p.base, { recursive: true });
 });

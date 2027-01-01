@@ -7,6 +7,8 @@ on:
     paths:
       - "paginas/*/cambio.json"
       - "paginas/*/index.html"
+      - "paginas/*/piezas/*.jsx"
+      - "paginas/*/piezas/*.tsx"
 
 permissions:
   contents: read
@@ -35,6 +37,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
+          cache: npm
+      - name: Preparar las piezas JSX
+        if: hashFiles('paginas/*/piezas/*.jsx', 'paginas/*/piezas/*.tsx') != ''
+        run: |
+          set -o pipefail
+          npm ci --no-audit --no-fund
+          node .github/scripts/compile-pieces.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Aplicar el cambio y actualizar los mapas
         id: aplicar
         run: set -o pipefail; node .github/scripts/apply-change.mjs | tee -a "$GITHUB_STEP_SUMMARY"

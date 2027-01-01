@@ -1,0 +1,58 @@
+<!-- ARRASTRAR con Anime.js. SÍ: la visita junta cosas que existen: flores en un ramo, panes en una bolsa, repuestos en una caja. NO: más de 8 cosas, o si da igual arrastrar o no: usa pedido.html.
+Cada objeto se levanta, cae con peso y queda dentro; también se añade con un toque o con Enter. Dibuja tú los objetos (ILUSTRACION.md): deben reconocerse sin leer.
+CAMBIA: los <button>, el dibujo de la caja, las medidas y los textos. data-precio vacío = "precio por confirmar". -->
+<style>
+.juntar{--mesa:#c9b694;--tinta:#33261a;--acento:#8a3b12;color:var(--tinta);font-size:1.0625rem}
+.juntar-mesa{position:relative;display:grid;gap:12px;padding:24px 16px;background:repeating-linear-gradient(92deg,#0000 0 78px,#5a3a1a1f 79px 80px),linear-gradient(#fff3,#0000 40%),var(--mesa)}
+@media(min-width:760px){.juntar-mesa{grid-template-columns:1fr 1fr;align-items:center;padding:40px}}
+.juntar-cosas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.juntar button{position:relative;z-index:1;width:min(104px,30%);padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1.2;cursor:grab;touch-action:none;user-select:none}
+.juntar button:active{cursor:grabbing;z-index:5}.juntar button svg{display:block;width:100%;filter:drop-shadow(0 5px 4px #3a200a55);transition:filter .2s,transform .2s}
+.juntar button:hover svg{transform:translateY(-4px) rotate(-2deg);filter:drop-shadow(0 12px 8px #3a200a44)}
+.juntar-caja{position:relative;height:240px;transition:transform .25s}.juntar-caja.cerca{transform:scale(1.03)}
+.juntar-caja>svg{position:absolute;inset:0;width:100%;height:100%}.juntar-dentro svg{position:absolute;width:96px;height:72px}
+.juntar-pie{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:20px 0}.juntar-pie p{margin:0;flex:1 1 260px;font-size:1.25rem;line-height:1.35}
+.juntar-pie a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;transition:filter .15s,transform .12s}.juntar-pie a:hover{filter:brightness(1.12)}.juntar-pie a:active{transform:translateY(2px)}
+.juntar-pie button{width:auto;min-height:48px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.juntar :focus-visible{outline:3px solid;outline-offset:3px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="ju-miga" cx=".4" cy=".25" r=".8"><stop stop-color="#f3c47c"/><stop offset=".55" stop-color="#c77f35"/><stop offset="1" stop-color="#7c4115"/></radialGradient></defs></svg>
+<div class="juntar" data-whatsapp="[NÚMERO]" data-moneda="S/">
+  <div class="juntar-mesa">
+    <div class="juntar-cosas">
+      <button type="button" data-nombre="pan redondo" data-varios="panes redondos" data-precio=""><svg viewBox="0 0 96 72"><path fill="url(#ju-miga)" d="M6 46C6 20 26 10 48 10S90 20 90 46C90 62 70 64 48 64S6 62 6 46Z"/><path fill="none" stroke="#fbe3b4" stroke-width="4" stroke-linecap="round" d="M30 22Q40 34 34 48M50 17Q58 32 52 50M68 22Q74 34 68 46"/></svg>Pan redondo</button>
+      <button type="button" data-nombre="baguette" data-varios="baguettes" data-precio=""><svg viewBox="0 0 96 72"><path fill="url(#ju-miga)" d="M6 54C2 46 16 36 42 24S86 6 91 15 78 36 52 49 10 62 6 54Z"/><path fill="none" stroke="#fbe3b4" stroke-width="4" stroke-linecap="round" d="M22 41L36 42M40 32L54 34M58 23L72 24"/></svg>Baguette</button>
+      <button type="button" data-nombre="rosca" data-varios="roscas" data-precio=""><svg viewBox="0 0 96 72"><path fill="url(#ju-miga)" fill-rule="evenodd" d="M48 6C72 6 88 18 88 36S72 66 48 66 8 54 8 36 24 6 48 6ZM48 27C40 27 34 31 34 36S40 45 48 45 62 41 62 36 56 27 48 27Z"/><path stroke="#fff3d6" stroke-width="3" stroke-linecap="round" d="M24 24l4 3M40 14l5 1M62 16l4 3M76 30l1 4M70 52l-4 2M46 57h5M26 49l-4-3M18 36v-3"/></svg>Rosca</button>
+    </div>
+    <div class="juntar-caja"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMax meet"><path fill="#8d6238" d="M52 70H268L256 104H64Z"/></svg><div class="juntar-dentro"></div>
+      <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMax meet" style="pointer-events:none"><path fill="#b98a55" d="M40 104H280L264 226Q263 232 256 232H64Q57 232 56 226Z"/><path fill="none" stroke="#7d5528" stroke-width="3" opacity=".55" d="M46 130H274M50 156H270M53 182H267M57 208H263M80 106L90 231M120 106L125 231M160 106V231M200 106L195 231M240 106L230 231"/><path fill="none" stroke="#e0b67f" stroke-width="10" stroke-linecap="round" d="M38 104H282"/></svg></div>
+  </div>
+  <div class="juntar-pie"><p aria-live="polite">Lleva algo a la canasta.</p><button type="button" data-vaciar hidden>Vaciar</button><a href="https://wa.me/[NÚMERO]">Pedir por WhatsApp</a></div>
+</div>
+<script src="../librerias/secuencia.js"></script>
+<script>
+document.querySelectorAll('.juntar').forEach(todo=>{
+  const caja=todo.querySelector('.juntar-caja'),dentro=todo.querySelector('.juntar-dentro'),frase=todo.querySelector('p'),enviar=todo.querySelector('a'),vaciar=todo.querySelector('[data-vaciar]'),cosas=[...todo.querySelectorAll('.juntar-cosas button')],llevo=new Map();
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const contar=()=>{
+    const lista=[...llevo].map(([b,n])=>n+' '+b.dataset[n>1?'varios':'nombre']).join(', '),falta=[...llevo.keys()].some(b=>!b.dataset.precio),suma=[...llevo].reduce((s,[b,n])=>s+n*b.dataset.precio,0);
+    frase.textContent=lista?'Llevas '+lista+'. '+(falta?'Precio por confirmar.':'Total: '+todo.dataset.moneda+' '+suma.toFixed(2)+'.'):'Lleva algo a la canasta.';
+    vaciar.hidden=!lista;enviar.href='https://wa.me/'+encodeURIComponent(todo.dataset.whatsapp)+'?text='+encodeURIComponent(lista?'Hola, quiero pedir: '+lista+'.':'Hola, quiero hacer un pedido.');
+  };
+  const poner=b=>{
+    const n=[...llevo.values()].reduce((a,c)=>a+c,0);llevo.set(b,(llevo.get(b)||0)+1);contar();
+    const c=b.querySelector('svg').cloneNode(true),ancho=caja.clientWidth,util=132,x=ancho/2-48+((n*67)%util-util/2);
+    c.setAttribute('aria-hidden','true');c.style.left=x+'px';c.style.top=(66-(n%9>4?20:0)-n%3*5)+'px';dentro.append(c);
+    if(window.anime&&!quieto)anime.animate(c,{y:[-110,0],rotate:[-20,(n*47)%50-25],ease:anime.createSpring({stiffness:230,damping:13})});
+    if(dentro.children.length>14)dentro.firstChild.remove();
+  };
+  const sobre=b=>{const a=b.getBoundingClientRect(),c=caja.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;return x>c.left&&x<c.right&&y>c.top-20&&y<c.bottom};
+  cosas.forEach(b=>{
+    let movido=0;
+    b.addEventListener('click',()=>{if(movido<6)poner(b);movido=0});
+    if(!window.anime)return;
+    const d=anime.createDraggable(b,{trigger:b,onGrab:()=>{movido=0},onDrag:()=>{movido=Math.hypot(d.x,d.y);caja.classList.toggle('cerca',sobre(b))},
+      onRelease:()=>{caja.classList.remove('cerca');d.stop();if(movido>=6&&sobre(b)){poner(b);d.setX(0);d.setY(0)}else anime.animate(d,{x:0,y:0,ease:anime.createSpring({stiffness:260,damping:20})});setTimeout(()=>{movido=0},60)}});
+  });
+  vaciar.onclick=()=>{llevo.clear();dentro.replaceChildren();contar()};contar();
+});
+</script>
