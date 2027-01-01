@@ -29,7 +29,7 @@ Lunes a sábado, de 9:00 a 18:00. La Soledad, Huaraz. Efectivo y Yape.
 
 ## Contacto
 Botón: «Copiar mensaje para WhatsApp».
-Nota: falta el número para abrir el chat desde la web.
+Nota: para abrir el chat desde la web falta [NÚMERO DE WHATSAPP].
 
 Mensaje que se copia:
 «Hola, quisiera consultar por mi [perro, gato o cuy]. Desde [cuándo] noto [qué le pasa]. Si cojea, parece que apoya menos [qué pata]. Puedo enviar un video corto caminando de lado.»
