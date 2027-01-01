@@ -52,5 +52,10 @@ El SVG anterior obtuvo 4/8: 1 sí, 2 no (sin calibre exacto para comparar propor
 - Ocho pruebas: 1 sí (se reconoce en pequeño); 2 no (la referencia no es el mismo calibre y no permite medir una desviación menor del 10 %); 3 sí (sin contorno uniforme); 4 sí (madera y metales tienen tonos distintos); 5 sí (luz superior izquierda, sombras propias y de contacto); 6 sí (rueda, paletas, horquilla, suspensión y péndulo se tocan); 7 sí (caja y mecanismo ocupan el centro); 8 sí (sin rótulos encima). Resultado: **7/8**, falla solo la 2.
 - FALLOS de Actions: dos líneas verticales con degradado no se pintaban. Se cambiaron a trazo sólido; nueva ejecución pendiente.
 
+## Ronda de integración
+- Tres defectos localizados y corregidos: la varilla del péndulo se perdía por el degradado (trazo sólido); la prueba de suspensión conservaba coordenadas antiguas (actualizada a 480,645); el SVG anidado se contaba como segundo dibujo repetido (aplanado en un grupo dentro del SVG principal).
+- El dibujo aprobado (7/8) está integrado en index.html; la animación conserva rueda, piñón, áncora, horquilla, suspensión y péndulo. dibujo.html se eliminó.
+- La captura de página muestra el reloj centrado y legible en móvil y escritorio. Actions detectó solo la regla de suspensión desactualizada y el SVG anidado; se corrigieron ambos. Revisión final pendiente.
+
 ## Falta
-Corregir los dos FALLOS de líneas rectas, repetir Actions y revisar la nueva captura. Si pasa, integrar el SVG en index.html conservando la interacción; después borrar dibujo.html.
+Repetir Actions; confirmar que la regla de suspensión pasa y que el aviso de dibujos repetidos desaparece. Después cerrar etapa 4 y dejar la etapa 5 para la decisión del propietario.

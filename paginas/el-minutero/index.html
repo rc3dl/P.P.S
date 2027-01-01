@@ -113,7 +113,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <svg class="clock-svg" viewBox="0 0 1000 1080" role="img" aria-labelledby="clock-title clock-desc">
 <title id="clock-title">Reloj de pared abierto con escape de áncora y péndulo</title>
 <desc id="clock-desc">Caja de madera con esfera, placa metálica, rueda de escape de treinta dientes, piñón de doce dientes, áncora con dos paletas, horquilla, suspensión y lenteja del péndulo. La suciedad puede bloquear una paleta.</desc>
-<svg x="50" y="90" width="900" height="900" viewBox="0 0 900 900" overflow="visible">
+<g transform="translate(50 90)">
 
 <title id="t">Movimiento de un reloj de pared con escape de áncora y péndulo</title>
 <desc id="d">Vista frontal de una placa de acero atornillada a una caja de madera. Una rueda de escape dentada engrana con un piñón. Dos paletas montadas en el áncora alternan la retención y liberación. La horquilla conecta el áncora con la varilla suspendida y la lenteja del péndulo.</desc>
@@ -165,7 +165,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <g id="dustBlock" class="hidden-dust"><path d="M560 250L579 245L590 260L570 269Z" fill="url(#brass)"/><circle cx="558" cy="245" r="7" fill="url(#brass)"/><circle cx="585" cy="273" r="5" fill="url(#brass)"/></g>
 
 
-</svg>
+</g>
 </svg>
 </div>
 <div class="mechanism-notes">
@@ -344,7 +344,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
       'el piñón y la rueda mantienen relación inversa 12:30': () =>
         Math.abs(state.pinion + state.wheel * 2.5) < 1e-8,
       'la amplitud nunca es negativa': () => state.amplitude >= 0,
-      'la suspensión conserva sus dos anclajes': () => springLeaf.getAttribute('d').endsWith('500 470')
+      'la suspensión conserva sus dos anclajes': () => springLeaf.getAttribute('d').endsWith('480 645')
     }
   };
 })();
