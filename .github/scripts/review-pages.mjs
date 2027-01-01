@@ -8,10 +8,11 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
+import { reviewCraft } from "./review-craft.mjs";
 import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
-import { brokenPromise, captureCovers, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { brokenPromise, captureCovers, collidingText, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
 const COVER = /(^|[\\/])portada-[abc]\.html$/;
@@ -79,6 +80,9 @@ try {
         looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
         if (photograph(file)) {
+          problems.push(...await collidingText(page));
+          const craft = await reviewCraft(page); texts.push(craft.line, ...craft.missing.map(text => "- Falta: " + text), "");
+          if (craft.simple) (usesDice(file) ? problems : warnings).push(craft.line + " Lee la lista de lo que falta y sigue trabajando (etapas/4-mejorar.md).");
           warnings.push(...await reviewDrawing(page));
           const measured = await measureObject(page); texts.push(...measured.sizes); problems.push(...await missingPaint(page), ...measured.problems, ...await reviewLogic(page));
           if (!measured.declared && await page.evaluate(() => [...document.querySelectorAll("svg")].some(e => e.getBoundingClientRect().width >= 300))) warnings.push("El dibujo grande no se puede medir: le faltan data-objeto, data-proporcion, data-foto y data-identifica (ILUSTRACION.md, parte 2). Sin medida, la prueba 2 es no."); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }

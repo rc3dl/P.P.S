@@ -7,7 +7,7 @@ const row = (id, answer, seen = `la pieza ${id} ocupa el centro y se distingue d
 const proof = id => id === "D2" ? ["sí", "foto 0.45, dibujo 0.47: la caja es igual de estrecha"] : ["sí"];
 const verdict = (change = {}, judgeLine = "chat nuevo") => [`Juez: ${judgeLine}`, "Objeto a ciegas: reloj de pared con péndulo",
   ...["P1", "P2", "P3", "P4", "P5", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"].map(id => row(id, ...(change[id] ?? proof(id)))),
-  ...["Propia", "Clara", "Coherente", "Cuidada", "Honesta"].map(id => row(id, ...(change[id] ?? ["4"])))].join("\n");
+  ...["Propia", "Clara", "Coherente", "Cuidada", "Honesta", "Profesional"].map(id => row(id, ...(change[id] ?? (id === "Profesional" ? ["4", "la guía por animal responde mejor que la lista de https://example.com"] : ["4"]))))].join("\n");
 const run = (change, more = {}) => judge({ ficha, verdict: verdict(change), ...more });
 
 test("only the requests section counts and a full, proven verdict passes", () => {
@@ -16,7 +16,7 @@ test("only the requests section counts and a full, proven verdict passes", () =>
   assert.deepEqual(result.fails, []); assert.equal(result.passed, true);
 });
 test("an honest no is not a failure, but the page is not approved", () => {
-  const low = Object.fromEntries(["Propia", "Clara", "Coherente", "Honesta"].map(id => [id, ["3"]]));
+  const low = Object.fromEntries(["Propia", "Clara", "Coherente", "Honesta", "Profesional"].map(id => [id, ["3"]]));
   const result = run({ ...low, Cuidada: ["2"], P2: ["no"], D2: ["no"] });
   assert.deepEqual(result.fails, []); assert.equal(result.passed, false);
   assert.match(result.reasons.join(), /P2.*D2/);
@@ -34,6 +34,7 @@ test("inflated answers are refused", () => {
   assert.match(run({ D3: ["sí", "se ve bien"] }).fails.join(), /D3.*no es una prueba/);
   assert.match(run({ D3: ["sí", "igual texto para dos pruebas del mismo dibujo"], D4: ["sí", "igual texto para dos pruebas del mismo dibujo"] }).fails.join(), /misma prueba/);
   assert.match(run({ P1: ["no"] }).fails.join(), /ninguna nota puede pasar de 3/);
+  assert.match(run({ Profesional: ["4", "la portada tiene mucho nivel y acabados de estudio"] }).fails.join(), /pon su enlace/);
   assert.match(run({ D1: ["no"] }).fails.join(), /Cuidada no puede pasar de 2/);
 });
 test("a page cannot be called finished early or judged by its own maker", () => {
