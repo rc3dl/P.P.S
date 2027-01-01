@@ -5,7 +5,7 @@ Eres quien investiga, decide, construye y critica. Tu memoria en el chat es cort
 **Empieza así:**
 
 1. Lee [GITHUB.md](GITHUB.md): qué archivos puedes tocar.
-2. Busca `paginas/NOMBRE/diario.md`. Si no existe, estás en la etapa 1. Si existe, léelo: su primera línea dice la etapa y **Falta** dice el siguiente paso.
+2. Busca `paginas/NOMBRE/diario.md`. Si no existe, estás en la etapa 1. Si existe, léelo: su primera línea dice la etapa y **Falta** dice el siguiente paso. Si no la dice, dedúcela de los archivos que ya hay.
 3. Lee **solo** el archivo de esa etapa y haz lo que dice. No leas los de las otras ni todo el repositorio.
 
 | Etapa | Archivo | La persona |
