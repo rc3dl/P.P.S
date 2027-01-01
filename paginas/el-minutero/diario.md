@@ -21,6 +21,7 @@ El propietario eligió C: titular «El polvo también desgasta», Gelasio y verd
 - Actions: revisión de página #71 terminó success; #70 había fallado. La revisión final #78 (Revisar páginas) terminó success y dejó capturas móvil, escritorio y dibujo: https://github.com/rc3dl/P.P.S/actions/runs/53075649763
 - El pie ahora identifica «Proyecto de muestra; datos de referencia, no verificados». Gelasio quedó restaurada según la regla vigente de GITHUB.md (la fuente Google sí está permitida).
 - Juicio en veredicto.md: P1, P3, P4, P5 y P7 sí; P2 y P6 no. Dibujo 6/8: fallan D2 y D7. Notas: Propia 3, Clara 3, Coherente 3, Cuidada 2, Honesta 3.
+- Calcular nota, run 53075941180: success; 5/7 requisitos, 6/8 pruebas del dibujo, peor nota 2/5. NO APROBADA por P2/P6, D2/D7 y notas inferiores a 4.
 - Cinco puntos flojos: WhatsApp sin enlace; escena de taller ausente; proporción sin acreditar; esfera poco dominante; cabecera se parte en móvil. No pagaría todavía: el contacto no convierte y el dibujo no supera los criterios obligatorios.
 - Se añadió una lección en paginas/LECCIONES.md y se actualizó la fila de paginas/REGISTRO.md.
 
