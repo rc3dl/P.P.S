@@ -1,7 +1,10 @@
 # Fotos de esta página
 
+- botas-ajuste.webp | Foto "Free tying hiking boots shoelaces" de autor sin indicar | CC0 | https://www.rawpixel.com/image/5912026/image-public-domain-hands-person | Cambios: recortada y comprimida
 - churup-amplia.webp | Foto "Laguna_Churup,_abril_de_2024.jpg" de Pasión Azul 2001 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_Churup,_abril_de_2024.jpg | Cambios: recortada y comprimida
 - churup-detalle.webp | Foto "Laguna_Churup.jpg" de Huandy Laguna Ibarra | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg | Cambios: recortada y comprimida
+- huaraz-huascaran.webp | Foto "Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG" de Uwebart | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG | Cambios: recortada y comprimida
+- huaraz-panorama.webp | Foto "Huaraz_panoramic_2026.jpg" de WMrapids | CC0 | https://commons.wikimedia.org/wiki/File:Huaraz_panoramic_2026.jpg | Cambios: recortada y comprimida
 - huayhuash-amplia.webp | Foto "Cordillera_Huayhuash_2009.jpg" de Petr Meissner | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_2009.jpg | Cambios: recortada y comprimida
 - huayhuash-detalle.webp | Foto "Cordillera_Huayhuash_Alpine_Circuit.jpg" de Jeremyfrimer | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg | Cambios: recortada y comprimida
 - laguna-69-amplia.webp | Foto "Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascarán_01.jpg" de Renata Maria Cristina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_01.jpg | Cambios: recortada y comprimida
