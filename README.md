@@ -17,11 +17,11 @@ Esta rama contiene únicamente el sistema de ingeniería reutilizable que se des
 - Knowledge Graph Engine (KGE) genérico para inventario, relaciones, cambios, dependencias e impacto.
 - Graph Explorer local, aislado de servicios públicos.
 
-## Uso con ChatGPT y Codex
+## Uso con ChatGPT
 
-**Codex** (app, CLI o extensión) abierto en este repositorio lee `AGENTS.md` y encuentra solo las 22 Skills de `.agents/skills`. Pide la tarea con tus palabras, o nombra una Skill con `$`, por ejemplo `$mobile-native`.
+**Para hacer páginas web, también con el plan gratis:** sigue [chatgpt-gratis/LEEME.md](chatgpt-gratis/LEEME.md). ChatGPT lee el kit, guarda la página en `paginas/` con el complemento de GitHub, y Actions la abre en celular y computadora para que corrija los fallos.
 
-**ChatGPT sin terminal:** dale acceso a esta rama o adjunta los archivos, y pídele: «Lee AGENTS.md y .agents/INDEX.md, elige las Skills que sirvan y haz esto: …».
+**Codex** lee `AGENTS.md` y encuentra las 22 Skills de `.agents/skills`; puedes nombrar una con `$`, por ejemplo `$mobile-native`.
 
 **En otro proyecto:** esto copia las Skills y añade un bloque corto a su `AGENTS.md`, sin borrar nada de lo que ya tenga:
 
@@ -33,6 +33,7 @@ npm run system:install -- ../mi-proyecto
 |---|---|
 | `npm run task -- "arregla el menú en el celular"` | Qué Skills leer para esa tarea |
 | `npm run kge -- impact --changed RUTA --brief` | Qué archivos y pruebas dependen de uno (antes, `npm run kge:build`) |
+| `npm run paginas:revisar` | Abre las páginas de `paginas/` y lista sus fallos |
 | `npm run skills:check` | Confirma que las Skills incluidas no se alteraron |
 | `npm run skills:install` | Descarga también las Skills pesadas |
 | `npm run skills:sync` | Regenera `.agents/skills` tras cambiar versiones en el manifiesto |
