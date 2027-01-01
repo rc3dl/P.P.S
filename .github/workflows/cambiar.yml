@@ -68,3 +68,40 @@ jobs:
     with:
       commit: ${{ needs.cambiar.outputs.commit }}
       desde: ${{ needs.cambiar.outputs.antes }}
+
+  # Writes the review in cambio-resultado.md, where ChatGPT already looks.
+  anotar:
+    needs: [cambiar, revisar]
+    if: always() && needs.cambiar.outputs.cambiada == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Guardar la revisión en la rama
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name capturas --dir "$RUNNER_TEMP/capturas"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          for attempt in 1 2 3; do
+            git fetch -q origin "$BRANCH" && git reset -q --hard FETCH_HEAD
+            node .github/scripts/apply-change.mjs --anotar "$RUNNER_TEMP/capturas" "$RUN_URL"
+            git add -- paginas
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "web: resultado de la revisión"
+            git push -q origin "HEAD:refs/heads/$BRANCH" && exit 0
+            sleep $((attempt * 3))
+          done
+          exit 1

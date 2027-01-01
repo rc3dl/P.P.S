@@ -59,10 +59,10 @@ Máximo 12 cambios. Para un rediseño grande guarda primero `cambio.json` sin `c
 
 ## 4. Comprobar
 
-1. En un minuto lee `cambio-resultado.md`. **NO SE APLICÓ NADA:** corrige lo que dice. Si avisa de que un dato sigue en otro sitio, cámbialo también.
+1. En un minuto lee `paginas/NOMBRE/cambio-resultado.md`. **NO SE APLICÓ NADA:** corrige lo que dice. Si avisa de que un dato sigue en otro sitio, cámbialo también.
 2. Para corregir, guarda otro `cambio.json` con **el mismo `pedido`**, las `partes` completas y solo los `cambios` que faltan.
-3. En unos tres minutos lee la acción **Cambiar páginas** y abre `NOMBRE-antes-despues.png`. Corrige los FALLOS que causó tu cambio. Los que ya estaban, cuéntalos, no los arregles sin permiso.
-4. Si no puedes esperar o leerlo, dilo. No digas "listo" sin haberlo visto.
+3. En unos tres minutos vuelve a leer ese mismo archivo: la parte **Revisión** dice si el cambio tiene FALLOS. Corrígelos. Si el cambio es de aspecto, abre también la foto del antes y el después que indica.
+4. Si la revisión aún no está, di qué falta y pide que escriban **sigue**. No digas "listo" sin haberla leído.
 
 Responde corto, sin código: qué cambió (antes y después), qué no pudiste comprobar y qué falta. Internet no cambia hasta que diga **publica los cambios**: [PUBLICAR.md](PUBLICAR.md).
 

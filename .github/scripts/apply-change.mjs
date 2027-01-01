@@ -9,6 +9,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { SHARED, facts, lineOf, pageParts, parse, ranges, where, writeMaps } from "./page-map.mjs";
 
+const WAITING = "GitHub está haciendo las fotos del antes y el después. Vuelve a leer este archivo en unos dos minutos: aquí saldrá la revisión. Antes de eso no digas que está listo.";
 const NAME = /^[a-z0-9][a-z0-9-]{0,50}$/, MAX = 12;
 const line = (text, size = 90) => String(text).replace(/\s+/g, " ").trim().slice(0, size);
 const git = (...args) => { const run = spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 }); return run.status === 0 ? run.stdout : null; };
@@ -140,7 +141,7 @@ export function answer({ folder, name, text, id, answer: out }) {
   // A correction of the same request may only fix "partes": the page is already changed, and has to be reviewed again.
   const review = ok && result.html !== original, base = past[0]?.base ?? null;
   const report = ["# Último cambio en " + name, "", "Pedido " + id + (change.pedido ? ": " + line(change.pedido, 300) : ""), "",
-    ok ? (review ? (changed ? "**APLICADO.**" : "**CORREGIDO.** La página ya tenía los cambios.") + " Ahora GitHub hace las fotos del antes y el después; lee la revisión antes de decir que está listo." : change.cambios.length ? "**SIN CAMBIOS:** la página ya estaba así." : "**SIN EDICIONES:** guarda tú index.html; la revisión comparará el antes y el después.") : "**NO SE APLICÓ NADA.** Corrige cambio.json y guárdalo otra vez:", "",
+    ok ? (review ? (changed ? "**APLICADO.**" : "**CORREGIDO.** La página ya tenía los cambios.") + " " + WAITING : change.cambios.length ? "**SIN CAMBIOS:** la página ya estaba así." : "**SIN EDICIONES:** guarda tú index.html; la revisión comparará el antes y el después.") : "**NO SE APLICÓ NADA.** Corrige cambio.json y guárdalo otra vez:", "",
     ...(ok ? result.done : result.problems).map(text => "- " + text),
     ...(notes.length ? ["", "Revisa esto antes de responder:", ...notes.map(text => "- " + text)] : []),
     ...(past.length ? ["", "## Historial", "", "Para volver a como estaba antes de uno de estos pedidos, usa su código en \"deshacer\".", "", ...past.slice(0, 8).map(item => `- antes de "${line(item.pedido)}": ${item.base ?? "no hay versión anterior"}`)] : []), ""].join("\n");
@@ -148,7 +149,20 @@ export function answer({ folder, name, text, id, answer: out }) {
   return { name, ok, changed, review, base, report };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+// Adds what the review found to the same file, if it still talks about that request.
+export function note(reports, run, pages = "paginas") {
+  for (const name of fs.existsSync(reports) ? fs.readdirSync(reports, { recursive: true }) : []) {
+    const page = path.basename(name).match(/^cambio-([a-z0-9][a-z0-9-]{0,50})\.md$/)?.[1], file = page && path.join(pages, page, "cambio-resultado.md");
+    if (!file || !fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, "utf8"), at = text.indexOf("\n## Historial");
+    if (!text.includes(WAITING)) continue;
+    const found = "## Revisión\n\n" + fs.readFileSync(path.join(reports, name), "utf8").trim() + `\n\nFotos: \`paginas-${page}-antes-despues.png\`, en el paquete "capturas" de ${run}\n`;
+    fs.writeFileSync(file, (at < 0 ? text + "\n" + found : text.slice(0, at) + "\n" + found + text.slice(at)).replace(WAITING, "La revisión terminó: está abajo."));
+  }
+}
+
+if (process.argv[2] === "--anotar") note(process.argv[3], process.argv[4]);
+else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const answers = pending().map(answer);
   for (const { report } of answers) console.log(report);
   const maps = writeMaps();

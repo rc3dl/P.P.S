@@ -5,18 +5,19 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
-import { applyEdits, leftovers, parseChange, strangers, undoTarget } from "./apply-change.mjs";
+import { note, applyEdits, leftovers, parseChange, strangers, undoTarget } from "./apply-change.mjs";
 import { compare } from "./review-change.mjs";
 import { describe, facts, pageParts, parse } from "./page-map.mjs";
 
-const source = "paginas/puerto-nueve/index.html", html = fs.existsSync(source) ? fs.readFileSync(source, "utf8") : null;
+// A copy, because the real page changes with what its owner asks for.
+const html = fs.readFileSync(".github/scripts/fixtures/pagina-de-ejemplo.html", "utf8");
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
-const visual = { skip: !browser ? "Chromium no está instalado" : !html ? "falta la página de ejemplo" : false }, example = { skip: html ? false : "falta la página de ejemplo" };
+const visual = { skip: !browser ? "Chromium no está instalado" : false };
 test.after(() => browser?.close());
 const order = data => { const change = parseChange(JSON.stringify(data)); assert.equal(change.error, undefined, change.error); return change; };
 const check = async (after, change) => { const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cambio-")), "index.html"); fs.writeFileSync(file, after); return compare(browser, { file, before: html, after, change }); };
 
-test("the map names every part and every place a price appears", example, () => {
+test("the map names every part and every place a price appears", () => {
   assert.deepEqual(pageParts(html).map(part => part.key), ["encabezado", "inicio", "carta", "recogida", "contacto", "pie"]);
   const price = facts(html).find(fact => fact.kind === "precio" && fact.value === "42");
   assert.deepEqual([...new Set(price.places.map(place => place.part))], ["inicio", "carta"]);
@@ -29,14 +30,14 @@ test("phones, hours and hidden copies count as facts, drawings do not", () => {
   assert.deepEqual(list.map(fact => fact.value).sort(), ["18:00", "999888777", "9:00"].sort());
   assert.equal(list.find(fact => fact.kind === "teléfono").places.length, 2);
 });
-test("a request is applied whole or not at all", example, () => {
+test("a request is applied whole or not at all", () => {
   const good = { en: "carta", busca: "S/ 38", pon: "S/ 39" };
   for (const [bad, reason] of [[{ en: "carta", busca: "no existe", pon: "x" }, /no encuentro/], [{ en: "recogida", busca: "S/ 38", pon: "x" }, /no está en "partes"/], [{ en: "carta", busca: "</ul>", pon: "" }, /aparece \d+ veces/], [{ en: "nada", busca: "x", pon: "y" }, /no existe la parte/], [{ en: "carta", busca: "<h2>La carta</h2>", pon: "<h2>La carta" }, /sin cerrar/]]) {
     const result = applyEdits(html, order({ pedido: "sube el mixto a 39", partes: ["carta"], cambios: [good, bad] }));
     assert.equal(result.html, html); assert.match(result.problems.join("\n"), reason);
   }
 });
-test("the place where a change shows must be a visible part that exists", example, () => {
+test("the place where a change shows must be a visible part that exists", () => {
   const cambios = [{ en: "estilos", busca: "background:var(--foam)", pon: "background:var(--white)" }];
   assert.match(applyEdits(html, order({ pedido: "ponlo blanco", partes: ["estilos"], cambios })).problems.join(), /no se ve.*recogida/);
   assert.match(applyEdits(html, order({ pedido: "ponlo blanco", partes: ["recojo"], cambios })).problems.join(), /no existe/);
@@ -50,7 +51,7 @@ test("text copied with other spaces is still found, and $ signs stay as written"
 test("broken requests explain themselves", () => {
   for (const [text, reason] of [["{", /no es JSON/], ['{"partes":["a"]}', /Falta "pedido"/], ['{"pedido":"sube"}', /Falta "partes"/], ['{"pedido":"sube","partes":["a"],"cambios":[{"pon":"x"}]}', /necesita "en"/], ['{"pedido":"vuelve","deshacer":"--all"}', /"deshacer"/]]) assert.match(parseChange(text).error, reason);
 });
-test("a price changed in one place only, and a price nobody gave, are both reported", example, () => {
+test("a price changed in one place only, and a price nobody gave, are both reported", () => {
   const change = order({ pedido: "sube las conchas negras a 45", partes: ["carta"], cambios: [{ en: "carta", busca: 'data-price="42"', pon: 'data-price="45"' }, { en: "carta", busca: "S/ 42", pon: "S/ 45" }] });
   const { html: after } = applyEdits(html, change);
   assert.match(leftovers(html, after).join(), /S\/42.*sigue en inicio/);
@@ -68,7 +69,7 @@ const ORDERS = [
   { pedido: "sube el ceviche de conchas negras a 45", partes: ["inicio", "carta"], cambios: [{ en: "inicio", busca: "S/42", pon: "S/45" }, { en: "carta", busca: 'data-price="42"', pon: 'data-price="45"' }, { en: "carta", busca: "S/ 42", pon: "S/ 45" }] },
   { pedido: "ahora cerramos a las 5 de la tarde, 17:00", partes: ["recogida"], cambios: [{ en: "recogida", busca: "16:00", pon: "17:00", todas: true }] },
   { pedido: "agrega leche de tigre a 15 en entradas", partes: ["carta"], cambios: [{ en: "carta", busca: '<h3 id="entradas-title">Entradas</h3>\n              <ul class="dishes">', pon: '<h3 id="entradas-title">Entradas</h3>\n              <ul class="dishes">\n                ' + dish("Leche de tigre", 15) }] },
-  { pedido: "quita la limonada", partes: ["carta"], cambios: [{ en: "carta", busca: html?.match(/<li class="dish" data-name="Limonada".*?<\/li>/)?.[0] ?? "x", pon: "" }] },
+  { pedido: "quita la limonada", partes: ["carta"], cambios: [{ en: "carta", busca: html.match(/<li class="dish" data-name="Limonada".*?<\/li>/)?.[0] ?? "x", pon: "" }] },
   { pedido: "el título de la carta que diga Platos y bebidas", partes: ["carta"], cambios: [{ en: "carta", busca: "<h2>La carta</h2>", pon: "<h2>Platos y bebidas</h2>" }] },
   { pedido: "el botón de arriba más grande", partes: ["inicio"], cambios: [{ en: "estilos", busca: ".hero .button{margin-top:2px}", pon: ".hero .button{margin-top:2px;font-size:20px;padding:16px 30px}" }] },
   { pedido: "la dirección es Av. Huaylas 120", partes: ["contacto"], cambios: [{ en: "contacto", busca: "[DIRECCIÓN PENDIENTE]", pon: "Av. Huaylas 120" }] },
@@ -103,7 +104,7 @@ test("changes nobody asked for are caught, even through shared styles or code", 
   }));
   assert.match((await check(html.replace("#123b43", "#123b44"), change)).problems.join("\n"), /no se nota ninguno/);
 });
-test("a request goes through git: applied, mapped, answered and undone", example, () => {
+test("a request goes through git: applied, mapped, answered and undone", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "cambio-git-")), folder = path.join(root, "paginas/web"), script = path.resolve(".github/scripts/apply-change.mjs");
   const run = (command, ...args) => { const done = spawnSync(command, args, { cwd: root, encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: "" } }); assert.equal(done.status, 0, done.stderr); return done.stdout; };
   const save = text => { run("git", "add", "-A"); run("git", "-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", text); };
@@ -119,5 +120,12 @@ test("a request goes through git: applied, mapped, answered and undone", example
   ask(ORDERS[1]); assert.notEqual(page(), first);
   assert.match(ask({ pedido: "déjala como estaba", deshacer: true }), /vuelve a la versión/); assert.equal(page(), first);
   ask({ pedido: "más atrás todavía", deshacer: true }); assert.equal(page(), html);
+  assert.match(run(process.execPath, script), /Nada pendiente/);
+  const reports = path.join(root, "informes"), answer = path.join(folder, "cambio-resultado.md");
+  fs.mkdirSync(reports); fs.writeFileSync(path.join(reports, "cambio-web.md"), "**El cambio está bien**");
+  ask({ ...ORDERS[1], pedido: "otra vez a las 17:00" });
+  note(reports, "https://example.com/1", path.join(root, "paginas"));
+  assert.match(fs.readFileSync(answer, "utf8"), /## Revisión[\s\S]*está bien[\s\S]*## Historial/);
+  const once = fs.readFileSync(answer, "utf8"); note(reports, "x", path.join(root, "paginas")); assert.equal(fs.readFileSync(answer, "utf8"), once);
   assert.match(run(process.execPath, script), /Nada pendiente/);
 });

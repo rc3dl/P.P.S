@@ -74,11 +74,18 @@ try {
     problems.push(...creditProblems(file));
     const change = photograph(file) ? await reviewChange(browser, file, base.replace(/-index$/, "") + "-antes-despues.png") : null;
     if (change) { problems.unshift(...change.problems); warnings.unshift(...change.warnings); texts.unshift(...change.texts, ""); }
-    results.push({ file, problems, warnings, texts });
+    results.push({ file, problems, warnings, texts, change });
   }
 } finally { await browser.close(); }
 for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");
 for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file)[usesDice(file) ? "problems" : "warnings"].push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
+// What the page's own file will say about the last request, so nobody has to look for it among the logs.
+for (const { file, problems, warnings, change } of results) if (change) {
+  const own = problems.slice(0, change.problems.length), other = problems.slice(change.problems.length), list = texts => texts.slice(0, 12).map(text => "- " + text.replace(/\s+/g, " ").slice(0, 400));
+  fs.writeFileSync(path.join(shots, "cambio-" + path.basename(path.dirname(file)) + ".md"), [own.length ? "**El cambio tiene FALLOS.** Corrígelos:" : "**El cambio está bien:** se nota donde se pidió y nada más cambió.", "", ...list(own),
+    ...(change.warnings.length ? ["", "Revisa esto:", ...list(change.warnings)] : []), ...(change.texts.length > 1 ? ["", "Qué se ve distinto:", ...list(change.texts.slice(1).map(text => text.replace(/^- /, "")))] : []),
+    ...(other.length ? ["", "FALLOS de la página que no vienen de la comparación. Si ya estaban, cuéntalos; no los arregles sin permiso:", ...list(other)] : [])].join("\n") + "\n");
+}
 const failed = results.filter(r => r.problems.length).length;
 const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
 const report = results.flatMap(({ file, problems, warnings, texts }) => ["## " + file, "",
