@@ -1,6 +1,6 @@
 # Ilustración: dibujar con código y corregirte mirando
 
-Léelo cuando la página lleve un dibujo grande. Un dibujo malo es peor que ninguno: si el negocio se entiende mejor con letra grande y datos, no dibujes.
+Léelo cuando la página lleve un dibujo grande. Un dibujo malo es peor que ninguno.
 
 ## 1. Ficha del objeto (antes de dibujar, en el diario)
 
@@ -10,14 +10,14 @@ Busca una foto o un esquema real. Escribe de 6 a 12 piezas, cada una así:
 
 Ejemplo: `martillo | vara de 318 x 9 y cabeza de 44 | gira en (448,237) | madera y fieltro | sí`
 
-Si no sabes a qué se une una pieza, no la conoces: investígala o quítala. Un zigzag no es un mecanismo.
+Si no sabes a qué se une una pieza, no la conoces: investígala o quítala.
 
 ## 2. Construir, aparte de la página
 
-Dibuja en `paginas/NOMBRE/dibujo.html`: solo el SVG, a 900 px de ancho, máximo 120 líneas. La revisión da `NOMBRE-dibujo.png`. Así puedes rehacerlo entero en un minuto, cosa que dentro de la página nunca harás. Llévalo a la página cuando apruebe y borra el archivo. Primera versión: silueta, materiales y luz. Detalles y movimiento, después.
+Dibuja en `paginas/NOMBRE/dibujo.html`: solo el SVG, a 900 px de ancho, máximo 120 líneas. La revisión da `NOMBRE-dibujo.png`. Así rehacerlo entero cuesta poco. Llévalo a la página cuando apruebe y borra el archivo. Primera versión: silueta, materiales y luz. Detalles y movimiento, después.
 
 1. **Coordenadas que se comparten.** Elige los puntos de unión primero. Dos piezas unidas usan el mismo número, no uno parecido.
-2. **Lo repetido se calcula.** Radios, dientes, tablas: `<use transform="rotate(30)">` o `stroke-dasharray`. Nunca a ojo.
+2. **Lo redondo nace en 0,0.** Disco, dientes y eje van centrados en 0,0 dentro de un `<g transform="translate(x y)">`; lo repetido gira ahí: `<use transform="rotate(30)">`. Así nada se descoloca.
 3. **De atrás hacia delante:** sombra en el suelo, piezas lejanas, cuerpo, piezas cercanas, brillos.
 4. **Una luz, arriba a la izquierda.** Cada material lleva tres tonos: base, lado de luz y lado de sombra. La sombra es un color más oscuro y frío, no negro transparente.
 5. **Peso.** Sombra de contacto fina donde algo se apoya. Sin ella, flota.
