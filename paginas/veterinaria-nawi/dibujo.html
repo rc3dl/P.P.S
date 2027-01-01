@@ -20,7 +20,7 @@ button:focus-visible{outline:3px solid #A54535;outline-offset:3px}
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body><main>
-<svg viewBox="0 0 900 470" role="img" aria-label="Animal caminando de lado"><defs>
+<svg viewBox="0 0 900 470" role="img" aria-label="Perro mestizo caminando de lado con apoyo reducido en una pata delantera"><defs>
 <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
 <linearGradient id="piel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
 <linearGradient id="musdel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient><linearGradient id="mustra" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient>
@@ -108,7 +108,7 @@ function crear() {
   e.suelo = P({ fill: 'url(#contacto)' }); e.pies = PATAS.map(() => P({ fill: '#4a2c1c', opacity: .5 })); e.patas = [];
   PATAS.forEach((p, i) => { if (!p[2]) return; e.patas[i] = [P(lejos), P(lejos)]; }); e.cola = P({ fill: 'url(#piel)' }); e.oreja2 = P(lejos);
   e.tronco = P({ fill: 'url(#piel)' }); e.tronco.dataset.identifica = 'cuerpo'; e.mancha = P({ fill: 'var(--claro)', opacity: .95 }); e.cuello = P({ fill: 'url(#piel)' }); e.rayas = P({ fill: 'none', stroke: 'var(--sombra)', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 });
-  PATAS.forEach((p, i) => { if (p[2]) return; e.patas[i] = [P({ fill: `url(#mus${p[0]})` }), P({ fill: p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)' })]; });
+  PATAS.forEach((p, i) => { if (p[2]) return; const tonoPie = s.a === 'perro' ? 'var(--sombra)' : (p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)'); e.patas[i] = [P({ fill: `url(#mus${p[0]})` }), P({ fill: tonoPie })]; });
   e.cabeza = P({ fill: 'url(#pelo)' }); e.hocico = P({ fill: 'var(--claro)', opacity: .45 }); e.oreja = P({ fill: 'var(--sombra)' }); e.ojo = P({ fill: '#1d1310' }); e.brillo = P({ fill: '#fff' }); e.nariz = P({ fill: '#2a1b17' }); e.boca = P({ fill: 'none', stroke: '#3a231a', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
 }
 const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(-2 * r)} 0`, d = (k, v) => k.setAttribute('d', v);
@@ -123,7 +123,10 @@ function pinta() {
   d(e.rayas, A.rayas ? [-74, -50, -26, -2, 22].map((x, i) => `M${x} ${f1(-151 + bote)}q${6 - i} 18 -3 ${34 - i * 2}`).join('') : '');
   PATAS.forEach(([tipo], i) => { const j = pata(tipo, pies[i], bote), [w0, w1] = A[tipo].w, L = A.pieLargo, del = tipo === 'del', [x, y] = [pies[i].x, pies[i].y], g = pies[i].giro * 30;
     d(e.patas[i][0], cinta(piel(j), t => t < .34 ? mezcla(w0, w1 * 1.75, suave(t / .34)) : t < .68 ? mezcla(w1 * 1.75, w1 * .95, suave((t - .34) / .34)) : mezcla(w1 * .95, w1, (t - .68) / .32)));
-    d(e.patas[i][1], curva([[x - L * .42, y - L * .42], [x + L * .1, y - L * .6], [x + L * .62, y - L * .36], [x + L * .74, y - 1], [x + L * .2, y + .5], [x - L * .4, y]], true)); e.patas[i][1].setAttribute('transform', `rotate(${f1(g)} ${f1(x + L * .5)} ${f1(y)})`);
+    const formaPie = s.a === 'perro'
+      ? curva([[x - L * .54, y - L * .22], [x - L * .4, y - L * .5], [x - L * .08, y - L * .56], [x + L * .27, y - L * .45], [x + L * .55, y - L * .18], [x + L * .5, y + L * .03], [x - L * .28, y + L * .04]], true)
+      : curva([[x - L * .42, y - L * .42], [x + L * .1, y - L * .6], [x + L * .62, y - L * .36], [x + L * .74, y - 1], [x + L * .2, y + .5], [x - L * .4, y]], true);
+    d(e.patas[i][1], formaPie); e.patas[i][1].setAttribute('transform', `rotate(${f1(g)} ${f1(x + L * .5)} ${f1(y)})`);
     d(e.pies[i], pies[i].toca ? bola(x + L * .15, 1, L * (.65 + .25 * pies[i].toca), .17) : ''); });
   const c = A.cola ? A.cola.map((q, i) => [q[0] + sin(s.fase * 2 * PI - i * .7) * i * 2.4 * s.v, q[1] + bote + cos(s.fase * 2 * PI - i * .7) * i * 1.6 * s.v]) : null; d(e.cola, c ? cinta(c, t => mezcla(A.colaAncho[0], A.colaAncho[1], t)) : '');
   const [nx, ny] = A.nuca, H2 = `translate(${nx} ${f1(ny + bote + cab)}) rotate(${f1(-cab * .35)})`; [e.cabeza, e.hocico, e.oreja, e.oreja2, e.ojo, e.brillo, e.nariz, e.boca].forEach(k => k.setAttribute('transform', H2));
