@@ -27,5 +27,6 @@
 - whatsapp: falta el número; no crear un enlace activo ni inventarlo · sin fecha · persona
 
 ## Antes
+- escena-visual: ilustraciones originales; atrevimiento 4/5; movimiento de perro caminando con la pata que cojea distinguible · hasta 2026-12-31 · persona
 
 ## Olvidado
