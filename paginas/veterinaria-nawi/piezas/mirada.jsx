@@ -7,12 +7,12 @@ const ANIMALES = {
     id: 'perro', nombre: 'Perro', nombreMin: 'perro',
     luz: '#D9B98F', base: '#A87952', sombra: '#664833', claro: '#F0E2CB',
     cola: 'M238 286 C198 278 175 254 164 226 Q151 194 137 205 Q132 232 158 266 Q185 300 245 310Z',
-    cuerpo: 'M222 250 C236 196 302 166 388 175 C455 153 561 166 632 194 C687 217 715 247 700 286 C685 324 615 348 520 344 L318 329 C252 321 214 290 222 250Z',
-    cuello: 'M635 225 C661 194 683 151 704 128 C726 105 756 119 767 151 L784 242 Q751 277 712 278 L663 265Z',
-    cabeza: 'M703 137 C728 104 770 93 803 113 C830 130 840 161 853 184 L895 196 Q921 202 911 222 L881 245 L850 238 Q823 262 790 250 C753 239 725 218 708 189 C696 169 692 153 703 137Z',
-    hocico: 'M851 183 Q885 175 913 197 Q927 208 914 225 L883 243 Q856 239 843 216Z',
-    oreja: 'M737 119 C720 78 744 63 774 99 Q793 122 781 157 Q758 164 737 119Z',
-    ojo: [803, 164], nariz: [916, 208],
+    cuerpo: 'M222 250 C236 214 302 190 388 197 C455 177 561 189 632 213 C687 231 715 253 700 279 C685 308 615 322 520 318 L318 307 C252 300 214 279 222 250Z',
+    cuello: 'M632 222 C656 197 680 160 700 140 C719 122 741 132 751 160 L767 245 Q741 273 705 271 L658 257Z',
+    cabeza: 'M704 145 C722 118 757 110 785 125 C808 139 814 164 827 182 L855 189 Q872 195 860 209 L835 226 L815 220 Q797 241 772 231 C744 222 721 202 710 180 C702 166 699 155 704 145Z',
+    hocico: 'M823 184 Q843 178 862 191 Q872 199 860 211 L836 226 Q816 219 813 204Z',
+    oreja: 'M739 126 C727 89 746 76 770 106 Q786 127 774 153 Q753 158 739 126Z',
+    ojo: [790, 159], nariz: [862, 199],
     patas: [
       { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 306], pie: [342, 472], d: 'M365 300 C359 340 354 382 345 420 L337 459 Q331 473 345 478 L372 478 Q383 472 373 459 L386 401 L402 313Z' },
       { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [665, 292], pie: [706, 472], d: 'M662 284 C666 327 676 369 687 414 L690 458 Q694 474 710 473 L736 469 Q743 461 729 452 L716 398 L697 301Z' },
@@ -125,7 +125,7 @@ function Animal({ animal, seleccion, elegir }) {
           <circle cx={animal.ojo[0]} cy={animal.ojo[1]} r="5.7" fill="#211B17"/>
           <circle cx={animal.ojo[0]-1.5} cy={animal.ojo[1]-2} r="1.8" fill="#FFF8EC"/>
           <ellipse cx={animal.nariz[0]} cy={animal.nariz[1]} rx="6.5" ry="5" fill="#33251D"/>
-          <path d={animal.id === 'cuy' ? 'M807 296Q794 302 781 299' : 'M912 219Q893 233 877 231'}
+          <path d={animal.id === 'cuy' ? 'M807 296Q794 302 781 299' : animal.id === 'perro' ? 'M859 211Q843 219 829 216' : 'M912 219Q893 233 877 231'}
             fill="none" stroke="#523725" strokeWidth="2.4" strokeLinecap="round"/>
           {animal.patas.filter(p => p.cerca).map(p =>
             <Pata key={p.id} animal={animal} pata={p} elegida={seleccion === p.id}/>)}
