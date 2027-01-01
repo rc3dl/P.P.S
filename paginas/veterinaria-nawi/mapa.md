@@ -12,9 +12,9 @@ La página tiene 530 líneas, unos 52000 tokens.
 | encabezado | 201-209 | Ñawi Cómo atendemos Qué contarnos Cuidados Contacto |
 | inicio | 211-258 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
 | como-miramos | 260-296 | Primero miramos cómo camina. 10 minutos Patio de Ñawi Antes de tocar Sin sujetarlo. Lo dejamos andar libre por el pati |
-| animales | 298-313 | Qué contarnos de cada animal. Perros, gatos y cuyes. Señala la pata que te preocupa y prepara un mensaje para consultarn |
+| animales | 298-313 | Qué contarnos de cada animal. Señala la pata que te preocupa y prepara un mensaje para consultarnos. ¿Cojea? Muéstranos  |
 | servicios | 315-342 | Consulta y cuidados. Consulta, prevención y curaciones en el barrio. Consulta veterinaria Vacunación Desparasit |
-| horario | 344-364 | Antes de venir. Barrio de La Soledad Huaraz, Áncash Horario 9–18 Lunes a sábado Dónde estamos La Soledad H |
+| horario | 344-364 | Antes de venir. Horario, ubicación y formas de pago. Horario 9–18 Lunes a sábado Dónde estamos La Soledad  |
 | contacto | 366-381 | ¿Cojea? ¿Lo llevo hoy o espero?. Cuéntanos qué notas. Dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un |
 | pie | 383-383 | Ñawi significa «ojo» en quechua. Mirar cómo pisa es el primer paso. Volver arriba |
 
