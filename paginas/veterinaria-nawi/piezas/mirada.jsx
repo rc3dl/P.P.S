@@ -75,51 +75,127 @@ function Pata({ animal, pata, elegida }) {
   </motion.g>;
 }
 
-const PERRO_ORIGINAL = [
-  { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', x: -127, d: 'M-91-146Q-83-117-94-68L-102-10Q-106 1-119 2L-136 0L-125-14L-119-70L-116-127Z' },
-  { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', x: -77, d: 'M-65-135Q-49-112-58-72L-56-13Q-52 1-66 3L-87 0L-78-17L-78-72L-90-124Z' },
-  { id: 'delantera-lejos', nombre: 'de delante, la más lejana', x: 52, d: 'M44-137Q60-115 59-69L68-10Q69 1 56 3L36 0L47-15L39-71L25-127Z' },
-  { id: 'delantera-cerca', nombre: 'de delante, la más cercana', x: 86, d: 'M72-135Q91-116 94-80L101-10Q103 1 89 3L70 0L81-16L72-79L55-130Z' }
-];
-const PERRO_TX = 445, PERRO_TY = 392, PERRO_SCALE = 1.28;
+const MODELO_PERRO = {
+  lomo: [[62,-188],[22,-181],[-24,-180],[-72,-183],[-108,-170],[-126,-151],[-113,-132],[-87,-125],[-59,-131],[-28,-136],[10,-135],[44,-138],[73,-148],[86,-166]],
+  cuello: [[55,-153],[82,-170],[105,-188]], gordo: [28,18], nuca: [106,-194],
+  cabeza: [[-10,-6],[-4,-22],[12,-30],[28,-27],[42,-18],[60,-12],[77,-4],[79,5],[68,15],[46,20],[22,20],[3,12]],
+  ojo: [27,-12,3.2], nariz: [80,0,5.5], boca: [[77,7],[61,10],[44,14]],
+  oreja: [[0,-21],[-10,-30],[-22,-27],[-31,-14],[-30,1],[-22,10],[-12,3],[-6,-10]],
+  cola: [[-110,-168],[-141,-174],[-170,-193],[-188,-210]], colaAncho: [7,2.8],
+  del: { o: [65,-143], h: [55,73,34], w: [15,5.2], pie: 60 },
+  tra: { o: [-93,-150], h: [66,74,49], w: [20,5.6], pie: -106 },
+  paso: 53, alza: 20, pieLargo: 17
+};
+for (const key of ['lomo','cuello','cabeza','boca','oreja','cola']) MODELO_PERRO[key] = MODELO_PERRO[key].map(([x,y]) => [x * 1.16,y]);
+for (const key of ['nuca','ojo','nariz']) MODELO_PERRO[key][0] *= 1.16;
+for (const key of ['del','tra']) {
+  MODELO_PERRO[key].o[0] *= 1.16;
+  MODELO_PERRO[key].h[2] *= 1.16;
+  MODELO_PERRO[key].pie *= 1.16;
+}
+MODELO_PERRO.paso *= 1.16;
 
+const PATAS_PERRO_BASE = [
+  { id:'trasera-lejos', nombre:'de atrás, la más lejana', tipo:'tra', fase:0, lejos:true },
+  { id:'delantera-lejos', nombre:'de delante, la más lejana', tipo:'del', fase:.25, lejos:true },
+  { id:'trasera-cerca', nombre:'de atrás, la más cercana', tipo:'tra', fase:.5, lejos:false },
+  { id:'delantera-cerca', nombre:'de delante, la más cercana', tipo:'del', fase:.75, lejos:false }
+];
+const suaveP = t => t*t*(3-2*t);
+function f1P(n) { return Number(n).toFixed(1); }
+function curvaP(p, cerrada=false) {
+  const n=p.length, q=i=>cerrada?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+  let d='M'+f1P(p[0][0])+' '+f1P(p[0][1]);
+  for(let i=0;i<(cerrada?n:n-1);i++){
+    const a=q(i-1),b=q(i),c=q(i+1),e=q(i+2);
+    d+='C'+f1P(b[0]+(c[0]-a[0])/6)+' '+f1P(b[1]+(c[1]-a[1])/6)+' '+f1P(c[0]-(e[0]-b[0])/6)+' '+f1P(c[1]-(e[1]-b[1])/6)+' '+f1P(c[0])+' '+f1P(c[1]);
+  }
+  return d+(cerrada?'z':'');
+}
+function ladoP(p,ancho,k) {
+  return p.map((a,i)=>{
+    const b=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)];
+    const x=c[0]-b[0],y=c[1]-b[1],l=Math.hypot(x,y)||1,w=ancho(i/(p.length-1))*k;
+    return [a[0]-y/l*w,a[1]+x/l*w];
+  });
+}
+function cintaP(p,ancho) { return curvaP([...ladoP(p,ancho,1),...ladoP(p,ancho,-1).reverse()],true); }
+function pielP(j,n=3) {
+  return j.flatMap((a,i)=>i===j.length-1?[a]:Array.from({length:n},(_,k)=>[
+    a[0]+(j[i+1][0]-a[0])*k/n,a[1]+(j[i+1][1]-a[1])*k/n
+  ]));
+}
+function pasoP(p) {
+  const A=MODELO_PERRO,L=A.paso*.8,t=p.fase,apoyo=.75;
+  if(t<apoyo) return {x:A[p.tipo].pie+L*(.5-t/apoyo),y:0,giro:Math.max(0,t/apoyo-.7)*1.6*.8};
+  const u=(t-apoyo)/(1-apoyo);
+  return {x:A[p.tipo].pie+L*(suaveP(u)-.5),y:-A.alza*Math.sin(Math.PI*u)*.8,giro:(.48*(1-u)+.5*Math.sin(Math.PI*u))*.8};
+}
+const PATAS_PERRO = PATAS_PERRO_BASE.map(p=>({...p,...pasoP(p)}));
+function geometriaPataPerro(tipo,p) {
+  const A=MODELO_PERRO,del=tipo==='del', {o,h}=A[tipo];
+  const ang=(del?.1:-.16)-p.giro*(del?1.5:1);
+  const b=[p.x+Math.sin(-ang)*h[2],p.y-Math.cos(ang)*h[2]],a=[o[0],o[1]];
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const distancia=Math.min(h[0]+h[1]-.5,Math.max(Math.abs(h[0]-h[1])+.5,Math.hypot(dx,dy)));
+  const q=Math.acos((h[0]**2+distancia**2-h[1]**2)/(2*h[0]*distancia));
+  const g=Math.atan2(dy,dx)+(del?q:-q);
+  const j=[a,[a[0]+Math.cos(g)*h[0],a[1]+Math.sin(g)*h[0]],b,[p.x,p.y-A.pieLargo*.2]];
+  const [w0,w1]=A[tipo].w,L=A.pieLargo;
+  const pierna=cintaP(pielP(j),t=>t<.34?w0+(w1*1.75-w0)*suaveP(t/.34):t<.68?w1*1.75+(w1*.95-w1*1.75)*suaveP((t-.34)/.34):w1*.95+(w1-w1*.95)*(t-.68)/.32);
+  const pie=curvaP([[p.x-L*.54,p.y-L*.22],[p.x-L*.4,p.y-L*.5],[p.x-L*.08,p.y-L*.56],[p.x+L*.27,p.y-L*.45],[p.x+L*.55,p.y-L*.18],[p.x+L*.5,p.y+L*.03],[p.x-L*.28,p.y+L*.04]],true);
+  return {pierna,pie,rotacion:p.giro*30};
+}
 function PerroOriginal({ animal, seleccion }) {
-  return <g transform={'translate(' + PERRO_TX + ' ' + PERRO_TY + ') scale(' + PERRO_SCALE + ')'}>
+  const A=MODELO_PERRO;
+  const piernas=PATAS_PERRO.map(p=>{
+    const seleccionada=p.id===seleccion;
+    const posicion={x:p.x,y:seleccionada?-13:0,giro:p.giro};
+    return {...p,seleccionada,...geometriaPataPerro(p.tipo,posicion),xSuelo:p.x};
+  });
+  const cola=cintaP(A.cola,t=>A.colaAncho[0]+(A.colaAncho[1]-A.colaAncho[0])*t);
+  const cuello=cintaP(A.cuello,t=>A.gordo[0]+(A.gordo[1]-A.gordo[0])*suaveP(t));
+  const hocico=curvaP([
+    [A.nariz[0]-3,A.nariz[1]+3],[A.nariz[0]-6,A.nariz[1]+11],
+    [A.boca[1][0],A.boca[1][1]+6],[A.boca[2][0]-6,A.boca[2][1]+7],
+    [A.boca[2][0]-2,A.boca[2][1]-5],[A.boca[1][0],A.boca[1][1]-9]
+  ],true);
+  return <g transform="translate(445 392) scale(1.28)">
     <defs>
-      <linearGradient id="mirada-pelo-original" x1="0" y1="-262" x2="0" y2="3" gradientUnits="userSpaceOnUse">
+      <linearGradient id="mirada-pelo-original" x1="0" y1="-246" x2="0" y2="2" gradientUnits="userSpaceOnUse">
         <stop stopColor={animal.luz}/><stop offset=".5" stopColor={animal.base}/><stop offset="1" stopColor={animal.sombra}/>
       </linearGradient>
       <radialGradient id="mirada-sombra-original"><stop stopColor="#4a2c1c" stopOpacity=".45"/><stop offset="1" stopColor="#4a2c1c" stopOpacity="0"/></radialGradient>
     </defs>
-    <ellipse cx="0" cy="7" rx="205" ry="12" fill="url(#mirada-sombra-original)" opacity=".65"/>
-    <path d="M-110-170Q-150-174-174-197L-189-219Q-176-191-159-177L-121-157Z"
-      fill="url(#mirada-pelo-original)"/>
-    {PERRO_ORIGINAL.slice(0,2).map(pata => <motion.path key={pata.id} d={pata.d}
-      fill="url(#mirada-pelo-original)" stroke="none"
-      animate={{ y: seleccion === pata.id ? -12 : 0, rotate: seleccion === pata.id ? -3.5 : 0 }}
-      transition={MUELLE} style={{ transformBox: 'fill-box', transformOrigin: 'center top' }}/>)}
-    <path d="M-112-157C-91-187-43-185-7-183L44-181C66-178 82-159 82-142C65-127 34-128 2-132C-34-136-78-125-103-136C-116-142-121-151-112-157Z"
-      fill="url(#mirada-pelo-original)"/>
-    <path d="M48-157C70-181 93-208 116-224L145-207C122-175 105-151 82-142Z"
-      fill="url(#mirada-pelo-original)"/>
-    <path d="M108-226Q115-244 141-244L177-226L202-215L222-204L215-194L183-190L157-191L128-204Z"
-      fill="url(#mirada-pelo-original)"/>
-    <path d="M5-226L1-250L15-262L25-235Z" fill={animal.sombra}/>
-    <path d="M182-220Q195-218 202-210L198-202L177-206Z" fill={animal.claro} opacity=".65"/>
-    <circle cx="165" cy="-218" r="3" fill="#28241F"/>
-    <path d="M216-207l8 3-6 5-9-4Z" fill="#33241D"/>
-    <path d="M179-195Q163-190 146-193" fill="none" stroke="#60402D" strokeWidth="1.6"/>
-    {PERRO_ORIGINAL.slice(2).map(pata => <motion.path key={pata.id} d={pata.d}
-      fill="url(#mirada-pelo-original)" stroke="none"
-      animate={{ y: seleccion === pata.id ? -12 : 0, rotate: seleccion === pata.id ? -3.5 : 0 }}
-      transition={MUELLE} style={{ transformBox: 'fill-box', transformOrigin: 'center top' }}/>)}
-    {seleccion && (() => {
-      const pata = PERRO_ORIGINAL.find(p => p.id === seleccion);
-      return <motion.g initial={{ opacity: 0, scale: .4 }} animate={{ opacity: 1, scale: 1 }} transition={MUELLE}>
-        <ellipse cx={pata.x} cy="4" rx="24" ry="8" fill="#A54535" opacity=".45"/>
-        <circle cx={pata.x} cy="1" r="10" fill="#A54535" stroke="#FFF7E9" strokeWidth="2"/>
-      </motion.g>;
-    })()}
+    <ellipse cx="-16" cy="1" rx="185" ry="9" fill="url(#mirada-sombra-original)"/>
+    {piernas.filter(p=>p.lejos).map(p=><g key={p.id}>
+      <ellipse cx={p.xSuelo} cy="1" rx="14" ry="4" fill="#4a2c1c" opacity=".12"/>
+      <path d={p.pierna} fill={animal.sombra}/>
+      <path d={p.pie} fill={animal.sombra} transform={'rotate('+f1P(p.rotacion)+' '+f1P(p.xSuelo+MODELO_PERRO.pieLargo*.5)+' 0)'}/>
+    </g>)}
+    <path d={cola} fill="url(#mirada-pelo-original)"/>
+    <path d={curvaP(A.lomo,true)} fill="url(#mirada-pelo-original)"/>
+    <path d={cuello} fill="url(#mirada-pelo-original)"/>
+    {piernas.filter(p=>!p.lejos).map(p=><motion.g key={p.id}
+      animate={{y:p.seleccionada?-3:0}} transition={MUELLE}>
+      <ellipse cx={p.xSuelo} cy="1" rx="14" ry="4" fill="#4a2c1c" opacity=".12"/>
+      <path d={p.pierna} fill="url(#mirada-pelo-original)"/>
+      <path d={p.pie} fill="#60442F" transform={'rotate('+f1P(p.rotacion)+' '+f1P(p.xSuelo+MODELO_PERRO.pieLargo*.5)+' '+f1P(p.seleccionada?-13:0)+')'}/>
+    </motion.g>)}
+    <g transform={'translate('+A.nuca[0]+' '+A.nuca[1]+')'}>
+      <path d={curvaP(A.cabeza,true)} fill="url(#mirada-pelo-original)"/>
+      <path d={hocico} fill={animal.claro} opacity=".48"/>
+      <path d={curvaP(A.oreja,true)} fill={animal.sombra}/>
+      <path d={curvaP(A.oreja.map(([x,y])=>[x+9,y-2]),true)} fill={animal.sombra} opacity=".9"/>
+      <circle cx={A.ojo[0]} cy={A.ojo[1]} r={A.ojo[2]} fill="#1d1310"/>
+      <circle cx={A.ojo[0]+A.ojo[2]*.3} cy={A.ojo[1]-A.ojo[2]*.35} r={A.ojo[2]*.3} fill="#FFF8EC"/>
+      <circle cx={A.nariz[0]} cy={A.nariz[1]} r={A.nariz[2]} fill="#2a1b17"/>
+      <path d={curvaP(A.boca)} fill="none" stroke="#3a231a" strokeWidth="1.8" strokeLinecap="round"/>
+    </g>
+    {seleccion && (()=>{const p=PATAS_PERRO.find(x=>x.id===seleccion);return <motion.g initial={{opacity:0,scale:.4}} animate={{opacity:1,scale:1}} transition={MUELLE}>
+      <ellipse cx={p.x} cy="2" rx="22" ry="7" fill="#A54535" opacity=".46"/>
+      <circle cx={p.x} cy="0" r="9" fill="#A54535" stroke="#FFF7E9" strokeWidth="2"/>
+    </motion.g>;})()}
   </g>;
 }
 
@@ -196,9 +272,9 @@ function Animal({ animal, seleccion, elegir }) {
       </>}
     </svg>
     <div className="mirada-zonas" role="group" aria-label="Selecciona una pata del animal">
-      {(perro ? PERRO_ORIGINAL : animal.patas).map(pata => <button key={pata.id} type="button" className={'mirada-zona' + (perro ? ' mirada-zona-' + pata.id : '')}
+      {(perro ? PATAS_PERRO : animal.patas).map(pata => <button key={pata.id} type="button" className={'mirada-zona' + (perro ? ' mirada-zona-' + pata.id : '')}
         style={perro
-          ? { left: ((PERRO_TX + pata.x * PERRO_SCALE) / 9) + '%', top: ((PERRO_TY / 470) * 100) + '%' }
+          ? { left: ((445 + pata.x * 1.28) / 9) + '%', top: ((392 + pata.y * 1.28) / 470 * 100) + '%' }
           : { left: (pata.pie[0] / 10) + '%', top: (pata.pie[1] / 5.6) + '%' }}
         aria-label={'Tocar la pata ' + pata.nombre} aria-pressed={seleccion === pata.id}
         onClick={() => elegir(pata.id)} title={'Pata ' + pata.nombre}/>)}
