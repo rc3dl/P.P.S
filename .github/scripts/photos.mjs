@@ -43,7 +43,7 @@ const getJson = async url => {
 async function download(url) {
   if (new URL(url).protocol !== "https:") throw new Error("la foto no está en una dirección segura");
   const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(45000) });
-  if (!response.ok) throw new Error("la foto original ya no está disponible");
+  if (!response.ok) throw new Error(`${new URL(url).hostname} no entregó la foto (${response.status}); elige otra`);
   if (Number(response.headers.get("content-length")) > MAX_BYTES) throw new Error("la foto pesa demasiado");
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_BYTES) throw new Error("la foto pesa demasiado");
@@ -102,13 +102,16 @@ async function develop({ src, ratio, focus }) {
   }
   const probe = document.createElement("canvas"); probe.width = 90; probe.height = 60;
   const p = probe.getContext("2d", { willReadFrequently: true }); p.drawImage(img, x, y, w, h, 0, 0, 90, 60);
-  const thirds = ["izquierda", "centro", "derecha"].map((side, i) => {
-    const d = p.getImageData(i * 30, 0, 30, 60).data, light = [];
-    for (let k = 0; k < d.length; k += 4) light.push(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
-    const mean = light.reduce((a, b) => a + b) / light.length;
-    return { side, mean, spread: Math.sqrt(light.reduce((a, b) => a + (b - mean) ** 2, 0) / light.length) };
-  }).sort((a, b) => a.spread - b.spread);
-  return { files, full, calm: thirds[0] };
+  // Calm means few edges, not one flat tone: a soft gradient still reads well behind text.
+  const d = p.getImageData(0, 0, 90, 60).data, light = (px, py) => { const k = (py * 90 + px) * 4; return 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; };
+  const zones = ["arriba", "abajo"].flatMap((row, j) => ["a la izquierda", "al centro", "a la derecha"].map((side, i) => {
+    let edges = 0, sum = 0, n = 0;
+    for (let py = j * 30; py < j * 30 + 29; py++) for (let px = i * 30; px < i * 30 + 29; px++) {
+      const v = light(px, py); n++; sum += v; edges += Math.abs(v - light(px + 1, py)) + Math.abs(v - light(px, py + 1));
+    }
+    return { side: row + " " + side, mean: sum / n, edges: edges / n };
+  })).sort((a, b) => a.edges - b.edges);
+  return { files, full, calm: zones[0] };
 }
 
 const sheetFor = async (browser, items, target) => {
@@ -125,12 +128,13 @@ export async function searchPhotos(order, index, job, browser) {
     return (await getJson(API + "?" + params)).results ?? [];
   };
   // Curated stock first, then everything else, one photo per author and at most half from the first group.
-  const groups = [await ask({ source: "stocksnap,rawpixel" }), await ask({ size: "large", category: "photograph" })];
+  const groups = [[...await ask({ source: "stocksnap" }), ...await ask({ source: "rawpixel" })], await ask({ size: "large", category: "photograph" })];
   if (groups.flat().length < 12) groups.push(await ask({ size: "large" }));
   const people = new Set();
   for (const [g, group] of groups.entries()) for (const item of group) {
     const who = (item.source === "rawpixel" ? item.id : item.creator || item.id).toLowerCase();
     if (found.length >= (g ? 8 : 4) || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
+    if (!g && item.source === "rawpixel" && found.length >= 4) continue;
     if (Math.min(item.width ?? 0, item.height ?? 0) < 700 || /\.(svg|gif|tiff?)$/i.test(item.url)) continue;
     people.add(who); found.push(item);
   }
@@ -139,7 +143,7 @@ export async function searchPhotos(order, index, job, browser) {
   const file = path.join(job.folder, `${SHEET}${letter}.jpg`);
   const info = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: sources[i] })), file);
   return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => info[i]
-    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}). ID ${item.id}`] : [])];
+    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${item.source === "rawpixel" ? "; se descarga a 1024 px, no para portada a todo el ancho" : ""}). ID ${item.id}`] : [])];
 }
 
 export async function showOwn(job, browser) {
@@ -164,7 +168,8 @@ export async function usePhoto(order, job, browser) {
     const source = new URL(item.foreign_landing_url);
     if (!/^https?:$/.test(source.protocol)) throw new Error("la foto no tiene una página de origen válida");
     const license = LICENSES[item.license] + (item.license === "by" ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
-    bytes = await download(item.url);
+    // Some origins refuse scripts; Openverse can serve the same file in full size.
+    bytes = await download(item.url).catch(error => download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
     credit = `Foto "${clean(item.title, 80) || "sin título"}" de ${author} | ${license} | ${source.href}`;
     if (item.license === "by") visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/by/${clean(item.license_version, 5)}/">${license}</a>, recortada</small>`;
   } else {
@@ -189,7 +194,7 @@ export async function usePhoto(order, job, browser) {
   const srcset = small ? ` srcset="fotos/${wanted.name}-800.webp ${small.width}w, ${src} ${big.width}w" sizes="[ANCHO EN PANTALLA, por ejemplo 100vw]"` : "";
   return [`Guardada en \`paginas/${job.name}/${src}\` (${big.width}x${big.height}, ${Math.round(big.data.length * 0.75 / 1000)} KB). Crédito anotado.`,
     ...(big.width < 1000 ? ["AVISO: es pequeña; no la uses a pantalla completa."] : []),
-    `Zona más tranquila para poner texto: ${made.calm.side}, ${made.calm.mean < 110 ? "oscura, letra clara" : made.calm.mean > 150 ? "clara, letra oscura" : "de tono medio, mejor con el texto fuera"}.`,
+    made.calm.edges > 12 ? "Sin zona tranquila: pon el texto fuera de la foto." : `Zona más tranquila para poner texto: ${made.calm.side}, ${made.calm.mean < 110 ? "oscura, letra clara" : made.calm.mean > 150 ? "clara, letra oscura" : "de tono medio, mejor con el texto fuera"}.`,
     `Código: \`<img src="${src}"${srcset} width="${big.width}" height="${big.height}" alt="[QUÉ SE VE]">\``,
     ...(visible ? [`Crédito visible obligatorio, junto a la foto o en el pie: \`${visible}\``] : [])];
 }
