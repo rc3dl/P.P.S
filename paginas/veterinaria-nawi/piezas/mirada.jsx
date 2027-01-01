@@ -329,5 +329,6 @@ const CSS = [
 '.mirada-cuidado{grid-column:1/-1;margin:0;padding-top:10px;border-top:1px solid #C6AD8D;color:#6B5A47;font-size:15px}',
 '@media(max-width:760px){.especies{padding-block:50px!important}.mirada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:12px;padding:13px}.mirada-cabecera{grid-column:1;display:block}.mirada-cabecera h2{font-size:clamp(32px,9vw,43px)}.mirada-sello{display:inline-block;margin-top:10px}.mirada-escena{grid-column:1;grid-row:2;width:100%;aspect-ratio:1000/560;max-height:none}.mirada-elecciones{grid-column:1;grid-row:3;gap:10px}.mirada-respuesta{min-height:0;padding:12px 0}.mirada-respuesta h3{font-size:23px}.mirada-copiar{width:100%}.mirada-cuidado{grid-column:1}.mirada-estado,.mirada-manual{grid-column:1}}',
 '@media(max-width:380px){.mirada{padding:10px}.mirada-senal{max-width:68%;font-size:13px}.mirada-especies button{font-size:15px;padding-inline:5px}.mirada-respuesta p{font-size:15px}}',
-'@media(prefers-reduced-motion:reduce){.mirada *{scroll-behavior:auto}.mirada-especies button,.mirada-copiar{transition:none}}'
+'@media(prefers-reduced-motion:reduce){.mirada *{scroll-behavior:auto}.mirada-especies button,.mirada-copiar{transition:none}}',
+'.mirada-escena:has(.mirada-dibujo[viewBox="0 0 900 470"]){aspect-ratio:900/470}'
 ].join('\n');
