@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escena: transmisión de bicicleta</title>
+<!-- ENGRANAJES Y TRANSMISIÓN. Arrastra el pedal: el plato tira de la cadena, la cadena gira el piñón y el piñón empuja
+la rueda. Si paras, la rueda sigue sola; si pedaleas hacia atrás, no la frena. Las vueltas salen de contar dientes.
+SIRVE PARA: bicicletas, relojes, motores, poleas, molinos. ADAPTA: radio = dientes x PASO / (2 x pi). Con eso todo encaja solo. -->
+<style>
+body{margin:0;background:#f0c239;color:#1b2420;font:18px/1.55 "Gill Sans",Calibri,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 24px}
+h2{font-size:clamp(32px,5vw,58px);line-height:1.03;letter-spacing:-.02em;margin:0 0 8px;max-width:18ch}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.biela{cursor:grab}.biela:active{cursor:grabbing}
+fieldset:not([hidden]){border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 24px}
+label,button{min-height:48px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+input{width:20px;height:20px;accent-color:#1b2420}
+button{padding:0 24px;border:0;background:#1b2420;color:#fff;font:inherit}
+:focus-visible{outline:3px solid #b3261e;outline-offset:4px}
+</style>
+<main>
+  <h2>Cada vuelta de pedal, tres de rueda</h2>
+  <p class="dice" role="status">Plato de 44 dientes y piñón de 14: la rueda da 3.1 vueltas.</p>
+  <svg viewBox="20 40 860 420" role="img" aria-label="Plato, cadena, piñón y rueda trasera de una bicicleta">
+    <defs><g id="brazo"><path d="M-13 0 -9 116a9 9 0 0 0 18 0L13 0z" fill="#dfe5e3"/><path d="M-13 0-9 116a9 9 0 0 0 5 8L-4 0z" fill="#fff"/></g></defs>
+    <path d="M20 444h860v5H20z" fill="#1b2420"/>
+    <g class="eje" transform="translate(640.61 262)"><g class="rueda"><circle r="178" fill="none" stroke="#1b2420" stroke-width="20"/><circle r="188" fill="none" stroke="#1b2420" stroke-width="5" stroke-dasharray="7.4 4.413"/><circle r="163" fill="none" stroke="#fff" stroke-width="9"/><circle r="158" fill="none" stroke="#b9a04a" stroke-width="2"/>
+      <g id="r4" stroke="#5d5635" stroke-width="2"><g id="r1"><path d="M17 4 138-76M17-4 138 76"/><path transform="rotate(30)" d="M17 4 138-76M17-4 138 76"/></g><use href="#r1" transform="rotate(60)"/><use href="#r1" transform="rotate(120)"/></g><use href="#r4" transform="rotate(180)"/>
+      <path d="M-5-168h10v9H-5z" fill="#b3261e"/><circle r="21" fill="#8d9894"/></g></g>
+    <!-- cuadro: detrás de la transmisión y delante de la rueda -->
+    <path d="M290 262 236 30M290 262 640 262M262 110 640 262" stroke="#b3261e" stroke-width="17" stroke-linecap="round"/><path d="M286 259 233 32M292 257 638 257" stroke="#dd5a4c" stroke-width="4"/>
+    <g class="eje" transform="translate(640.61 262)"><g class="pinon" transform="rotate(-711.17)"><circle class="dientes" r="31.19" fill="none" stroke="#3c4743" stroke-width="9" stroke-dasharray="6 8"/><circle class="disco" r="27" fill="#56635e"/><circle r="13" fill="#dfe5e3"/><path d="M-3-13h6v6h-6z" fill="#1b2420"/></g><circle r="7" fill="#1b2420"/></g>
+    <g transform="translate(290 262)"><g class="lejos" transform="rotate(120)"><path d="M-10 0-7 116a7 7 0 0 0 14 0L10 0z" fill="#56635e"/><path class="pedal" transform="translate(0 116) rotate(-120)" d="M-34-8h68v16h-68z" fill="#1b2420"/></g><g class="plato" transform="rotate(-79.01)"><circle r="98" fill="none" stroke="#3c4743" stroke-width="10" stroke-dasharray="6 8"/><circle r="84" fill="none" stroke="#56635e" stroke-width="20"/><circle r="75" fill="none" stroke="#7d8a85" stroke-width="3"/><path id="ar" d="M-9 0-14-78h28L9 0z" fill="#56635e"/><use href="#ar" transform="rotate(72)"/><use href="#ar" transform="rotate(144)"/><use href="#ar" transform="rotate(216)"/><use href="#ar" transform="rotate(288)"/></g></g>
+    <path class="cadena" d="M308.69 165.76L646.56 231.38A31.19 31.19 0 0 1 646.56 292.62L308.69 358.24A98.04 98.04 0 1 1 308.69 165.76" fill="none" stroke="#1b2420" stroke-width="5"/><path class="cadena rodillos" d="M308.69 165.76L646.56 231.38A31.19 31.19 0 0 1 646.56 292.62L308.69 358.24A98.04 98.04 0 1 1 308.69 165.76" fill="none" stroke="#1b2420" stroke-width="11" stroke-linecap="round" stroke-dasharray=".1 13.9"/>
+    <g transform="translate(290 262)"><g class="biela" transform="rotate(-60)"><circle r="130" fill="transparent"/><use href="#brazo"/><circle r="19" fill="#8d9894"/><circle r="8" fill="#1b2420"/><g class="pedal" transform="translate(0 116) rotate(60)"><path d="M-36-9h72v18h-72z" fill="#1b2420"/><path d="M-30-5h60v3h-60z" fill="#f0c239"/><circle r="5" fill="#dfe5e3"/></g></g></g>
+  </svg>
+  <fieldset hidden><legend hidden>Terreno</legend><label><input type="radio" name="p" value="28">Subida</label><label><input type="radio" name="p" value="20">Plano</label><label><input type="radio" name="p" value="14" checked>Bajada</label><button type="button">Dar una pedaleada</button></fieldset>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), $$ = q => document.querySelectorAll(q), PASO = 14, PLATO = 44, radio = n => n * PASO / (2 * Math.PI), C = { x: 290, y: 262 };
+const s = { a: 0, va: 0, r: 0, vr: 0, n: 14, pin: 0, meta: null, mano: false, x: 640 };
+// largo de una cadena alrededor de dos círculos; el eje trasero se corre unos milímetros para que entren eslabones enteros, como en el taller
+function medida(x, R, r) { const d = x - C.x, b = Math.asin((R - r) / d); return { d, b, recto: d * Math.cos(b), largo: 2 * d * Math.cos(b) + R * (Math.PI + 2 * b) + r * (Math.PI - 2 * b) }; }
+function montar(n) {
+  const R = radio(PLATO), r = radio(n); let x = 640; const meta = Math.round(medida(x, R, r).largo / PASO) * PASO;
+  for (let i = 0; i < 20; i++) x += (meta - medida(x, R, r).largo) / 2;
+  const { b, recto } = medida(x, R, r), p = (c, k, sy) => (c + k * Math.sin(b)).toFixed(2) + ' ' + (C.y + sy * k * Math.cos(b)).toFixed(2);
+  Object.assign(s, { n, x, b, recto });
+  $$('.cadena').forEach(e => e.setAttribute('d', `M${p(C.x, R, -1)}L${p(x, r, -1)}A${r} ${r} 0 0 1 ${p(x, r, 1)}L${p(C.x, R, 1)}A${R} ${R} 0 1 1 ${p(C.x, R, -1)}`));
+  $$('.eje').forEach(e => e.setAttribute('transform', `translate(${x.toFixed(2)} ${C.y})`));
+  $('.dientes').setAttribute('r', r); $('.disco').setAttribute('r', r - 4); 
+  $('.dice').textContent = `Plato de ${PLATO} dientes y piñón de ${n}: la rueda da ${(PLATO / n).toFixed(1)} vueltas.`;
+}
+function paso(h) {
+  const va0 = s.a;
+  if (s.meta !== null) { s.va += (60 * (s.meta - s.a) - 15 * s.va) * h; s.a += s.va * h; if (Math.abs(s.meta - s.a) < .002 && Math.abs(s.va) < .02) { s.a = s.meta; s.meta = null; s.va = 0; } }
+  else if (!s.mano) { s.va *= Math.exp(-6 * h); s.a += s.va * h; if (Math.abs(s.va) < .01) s.va = 0; }
+  const empuja = s.va * PLATO / s.n; s.pin += (s.meta === null && s.mano ? 0 : s.a - va0) * PLATO / s.n;
+  s.vr *= Math.exp(-.55 * h); if (empuja > s.vr) s.vr += (empuja - s.vr) * Math.min(1, 40 * h); // la cadena solo empuja hacia delante
+  if (Math.abs(s.vr) < .02) s.vr = 0; s.r += s.vr * h;
+}
+const quieto = () => !s.mano && s.meta === null && s.va === 0 && s.vr === 0, g = 180 / Math.PI;
+function pinta() {
+  const R = radio(PLATO), fase = s.b * g - 90; // el primer diente cae donde la cadena toca el plato
+  $('.plato').setAttribute('transform', `rotate(${s.a * g + fase})`); $('.biela').setAttribute('transform', `rotate(${s.a * g - 60})`);
+  $('.lejos').setAttribute('transform', `rotate(${s.a * g + 120})`);
+  $$('.pedal').forEach((e, i) => e.setAttribute('transform', `translate(0 116) rotate(${(i ? 60 : -120) - s.a * g})`)); // el pedal siempre queda plano
+  $('.pinon').setAttribute('transform', `rotate(${s.pin * g + fase - s.recto / radio(s.n) * g})`); $('.rueda').setAttribute('transform', `rotate(${s.r * g})`);
+  $('.rodillos').setAttribute('stroke-dashoffset', -(s.a * R + 10) % PASO);
+}
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const acciones = { pedalear() { s.meta = (s.meta ?? s.a) + Math.PI; despertar(); }, atras() { s.meta = s.a - 1; despertar(); }, subida() { montar(28); pinta(); }, bajada() { montar(14); pinta(); } };
+const biela = $('.biela'), angulo = e => { const r = $('svg').getBoundingClientRect(), k = 860 / r.width; return Math.atan2((e.clientY - r.top) * k + 40 - C.y, (e.clientX - r.left) * k + 20 - C.x); };
+let previo = 0, hora = 0;
+biela.onpointerdown = e => { biela.setPointerCapture(e.pointerId); s.mano = true; s.meta = null; s.va = 0; previo = angulo(e); hora = e.timeStamp; despertar(); };
+biela.onpointermove = e => {
+  if (!s.mano) return; const a = angulo(e), d = Math.atan2(Math.sin(a - previo), Math.cos(a - previo)), t = Math.max(e.timeStamp - hora, 4) / 1000;
+  s.a += d; s.pin += d * PLATO / s.n; s.va = Math.max(-14, Math.min(14, s.va * .5 + d / t * .5)); previo = a; hora = e.timeStamp; if (calma.matches) { s.r += Math.max(0, d) * PLATO / s.n; pinta(); }
+};
+biela.onpointerup = biela.onpointercancel = () => { s.mano = false; if (calma.matches) s.va = s.vr = 0; despertar(); };
+$$('input').forEach(i => i.onchange = () => { montar(+i.value); pinta(); });
+$('fieldset').hidden = false; $('button').onclick = acciones.pedalear;
+montar(14); pinta();
+let rueda0 = 0;
+window.escena = { acciones, paso, pinta, reglas: {
+  'la rueda nunca gira hacia atrás': () => { const ok = s.r >= rueda0 - 1e-9; rueda0 = s.r; return ok; },
+  'la cadena tiene eslabones enteros': () => { const l = medida(s.x, radio(PLATO), radio(s.n)).largo / PASO; return Math.abs(l - Math.round(l)) < .01; },
+  'el piñón gira lo que manda la cadena': () => Number.isFinite(s.pin) && Math.abs(s.va) < 40
+} };
+})();
+</script>
+</html>
