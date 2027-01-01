@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import test from "node:test";
+import { chromium } from "@playwright/test";
+import { inspectPage, lookAlikes } from "./page-originality.mjs";
+
+const executablePath = process.env.CHROMIUM_PATH || undefined;
+const skip = !existsSync(executablePath || chromium.executablePath()) && "no hay navegador instalado";
+
+async function warningsFor(html) {
+  const browser = await chromium.launch({ executablePath });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.setContent("<style>body{margin:0;font:18px Arial}</style>" + html);
+    return (await inspectPage(page)).warnings;
+  } finally { await browser.close(); }
+}
+
+test("a template page gets a warning for each generic trait", { skip }, async () => {
+  const card = '<div style="border-radius:12px;box-shadow:0 1px 4px #0003"><h3>Uno</h3><p>Texto</p></div>';
+  const list = (await warningsFor('<div style="background:linear-gradient(#6366f1,#a855f7)"><p style="font-size:14px">Lo mejor</p><h1>Hola <span style="color:red">mundo</span></h1></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr)">' + card.repeat(3) + "</div><p>Calidad y compromiso</p>")).join("\n");
+  for (const trait of [/morado/, /Rótulo/, /otro color/, /3 tarjetas/, /calidad y compromiso/]) assert.match(list, trait);
+});
+
+test("a plain page with a price list and blue links gets none", { skip }, async () => {
+  assert.deepEqual(await warningsFor('<h1>Parchamos llantas en Surco</h1><p>Hoy hasta las 7 <a href="#p" style="color:#0645ad">Ver precios</a></p><h2 id="p">Precios</h2><ul><li>Parche <b>S/ 10</b></li><li>Cadena <b>S/ 40</b></li><li>Freno <b>S/ 20</b></li></ul>'), []);
+});
+
+test("pages are alike only when they share both typeface and colours", () => {
+  const a = { title: "Lora", colors: [[255, 250, 240], [120, 30, 30]] };
+  const alike = lookAlikes(new Map([["a", a], ["b", { title: "Lora", colors: [[250, 248, 238], [125, 35, 28]] }], ["c", { ...a, title: "Sora" }], ["d", { title: "Lora", colors: [[10, 20, 40], [90, 200, 120]] }]]));
+  assert.deepEqual([...alike], [["a", ["b"]], ["b", ["a"]]]);
+});

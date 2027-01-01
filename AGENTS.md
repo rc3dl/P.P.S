@@ -16,7 +16,7 @@ No hace falta leer el resto de la documentación antes de empezar. Ábrela cuand
 
 | Necesitas | Abre |
 |---|---|
-| Crear una página web desde cero | [chatgpt-gratis/KIT.md](chatgpt-gratis/KIT.md) y, si escribes en GitHub, [chatgpt-gratis/GITHUB.md](chatgpt-gratis/GITHUB.md) |
+| Crear una página web desde cero | [chatgpt-gratis/CEREBRO.md](chatgpt-gratis/CEREBRO.md) y [chatgpt-gratis/GITHUB.md](chatgpt-gratis/GITHUB.md) |
 | Entender las piezas del sistema | [docs/SYSTEM-OVERVIEW.md](docs/SYSTEM-OVERVIEW.md) |
 | Instalar, fijar o verificar Skills; CI y evidencia | [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) |
 | Saber qué depende de un archivo | `npm run kge:build` y luego `npm run kge -- impact --changed RUTA --brief` |

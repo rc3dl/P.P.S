@@ -6,6 +6,7 @@ on:
     paths:
       - "paginas/**"
       - "chatgpt-gratis/revisor.html"
+      - ".github/scripts/page-originality.mjs"
       - ".github/scripts/review-pages.mjs"
       - ".github/workflows/revisar-paginas.yml"
   workflow_dispatch:

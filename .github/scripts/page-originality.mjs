@@ -1,0 +1,64 @@
+// Measures signs of a generic design on a rendered page. These are warnings for the designer to judge, never CI failures.
+
+// Runs in the browser.
+function inspect() {
+  const warnings = [];
+  const visible = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== "hidden"; };
+  const short = e => '"' + (e.innerText || "").trim().replace(/\s+/g, " ").slice(0, 50) + '"';
+  const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
+  const all = [...document.body.querySelectorAll("*")].filter(visible);
+  const heads = all.filter(e => /^H[12]$/.test(e.tagName));
+
+  const purple = all.find(e => (getComputedStyle(e).backgroundImage.match(/rgba?\([^)]+\)/g) || []).filter(c => { const [r, g, b] = rgb(c); return b > 150 && b - g > 70 && r > 60; }).length);
+  if (purple) warnings.push("Hay un degradado morado o índigo, la señal más típica de página hecha con IA.");
+  if (all.some(e => getComputedStyle(e).webkitBackgroundClip === "text" && getComputedStyle(e).backgroundImage !== "none")) warnings.push("Hay letras rellenas con degradado.");
+
+  for (const h of heads) {
+    const label = h.previousElementSibling;
+    if (label && visible(label) && !label.children.length && label.innerText.trim().length < 45 && parseFloat(getComputedStyle(label).fontSize) <= 16) { warnings.push("Rótulo pequeño encima de un título: " + short(label) + "."); break; }
+  }
+  const painted = heads.find(h => [...h.querySelectorAll("span,em,strong,mark")].some(s => s.innerText.trim() && s.innerText.trim() !== h.innerText.trim() && getComputedStyle(s).color !== getComputedStyle(h).color));
+  if (painted) warnings.push("Una parte del título va en otro color: " + short(painted) + ".");
+  if (heads.length > 3 && heads.filter(h => getComputedStyle(h).textAlign === "center").length / heads.length > .7) warnings.push("Casi todos los títulos están centrados.");
+
+  const rows = new Set();
+  for (const parent of all) {
+    const cards = [...parent.children].filter(c => { const s = getComputedStyle(c); return visible(c) && parseFloat(s.borderTopLeftRadius) > 3 && (s.boxShadow !== "none" || parseFloat(s.borderTopWidth) > 0 || rgb(s.backgroundColor)[3] !== 0) && c.querySelector("h2,h3,h4") && c.querySelector("p"); });
+    if (cards.length < 3) continue;
+    const [first] = cards, a = first.getBoundingClientRect();
+    if (cards.every(c => { const r = c.getBoundingClientRect(); return Math.abs(r.width - a.width) < 3 && Math.abs(r.top - a.top) < 3; })) rows.add(cards.length);
+  }
+  for (const count of rows) warnings.push("Fila de " + count + " tarjetas iguales.");
+
+  const drawings = all.filter(e => e.tagName === "svg" && e.getBoundingClientRect().width > 140);
+  const shape = svg => { const count = {}; svg.querySelectorAll("*").forEach(n => { const k = n.tagName + (n.getAttribute("fill") || ""); count[k] = (count[k] || 0) + 1; }); return count; };
+  for (let i = 0; i < drawings.length; i++) for (let j = i + 1; j < drawings.length; j++) {
+    const a = shape(drawings[i]), b = shape(drawings[j]), keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    let same = 0, total = 0;
+    for (const k of keys) { same += Math.min(a[k] || 0, b[k] || 0); total += Math.max(a[k] || 0, b[k] || 0); }
+    if (total > 5 && same / total > .6) { warnings.push("Dos dibujos grandes son casi iguales; enseña algo distinto en cada uno."); i = j = drawings.length; }
+  }
+  const text = document.body.innerText;
+  const cliche = text.match(/calidad y compromiso|tu mejor opci[oó]n|experiencia [uú]nica|siguiente nivel|soluciones integrales|bienvenid[oa]s? a|hecho con (amor|pasi[oó]n)|en buenas manos|cada detalle (cuenta|importa)|momentos? (dulces|especiales|inolvidables)/gi);
+  if (cliche) warnings.push("Frases que sirven para cualquier negocio: " + [...new Set(cliche.map(c => c.toLowerCase()))].join(", ") + ".");
+  if ((text.match(/(^|\n)\s*0[1-9]\s*(\n|$)/g) || []).length > 2) warnings.push("Hay una lista numerada 01, 02, 03; déjala solo si son pasos.");
+
+  const area = {};
+  for (const e of all) { const c = getComputedStyle(e).backgroundColor, [, , , alpha] = rgb(c); if (alpha === 0) continue; const r = e.getBoundingClientRect(); area[c] = (area[c] || 0) + r.width * r.height; }
+  const title = heads[0] && getComputedStyle(heads[0]).fontFamily.split(",")[0].replace(/["']/g, "").trim();
+  return { warnings, look: { title, colors: Object.entries(area).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c]) => rgb(c).slice(0, 3)) } };
+}
+
+export async function inspectPage(page) { return page.evaluate(inspect); }
+
+// Two pages look alike when they share the title typeface and most of their main background colours.
+export function lookAlikes(looks) {
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 28;
+  const result = new Map();
+  for (const [name, one] of looks) for (const [other, two] of looks) {
+    if (name === other || !one.title || one.title !== two.title || one.colors.length < 2) continue;
+    const shared = one.colors.filter(c => two.colors.some(d => near(c, d))).length;
+    if (shared / one.colors.length >= .6) result.set(name, [...(result.get(name) || []), other]);
+  }
+  return result;
+}

@@ -19,7 +19,7 @@ Esta rama contiene únicamente el sistema de ingeniería reutilizable que se des
 
 ## Uso con ChatGPT
 
-**Para hacer páginas web, también con el plan gratis:** sigue [chatgpt-gratis/LEEME.md](chatgpt-gratis/LEEME.md). ChatGPT lee el kit, guarda la página en `paginas/` con el complemento de GitHub, y Actions la abre en celular y computadora para que corrija los fallos.
+**Para hacer páginas web, también con el plan gratis:** sigue [chatgpt-gratis/LEEME.md](chatgpt-gratis/LEEME.md). ChatGPT investiga, decide y guarda la página en `paginas/` con el complemento de GitHub, y Actions la abre en celular y computadora para que se critique y corrija.
 
 **Codex** lee `AGENTS.md` y encuentra las 22 Skills de `.agents/skills`; puedes nombrar una con `$`, por ejemplo `$mobile-native`.
 

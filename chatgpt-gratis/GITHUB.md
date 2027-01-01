@@ -1,12 +1,12 @@
-# Crear una página trabajando en GitHub
+# Trabajar en GitHub
 
-Para ChatGPT con el complemento de GitHub. Las reglas de diseño están en [KIT.md](KIT.md); léelo primero y completo.
+Para ChatGPT con el complemento de GitHub. Cómo pensar está en [CEREBRO.md](CEREBRO.md); esto solo dice qué puedes tocar.
 
-1. Trabaja solo en la rama que te diga el propietario. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
-2. Sigue los pasos 1 y 2 del kit (datos y plan) en el chat y espera el "ok".
-3. Crea un solo archivo: `paginas/NOMBRE-DEL-NEGOCIO/index.html`. No muestres el código en el chat. No toques otros archivos.
-4. Al guardar, GitHub Actions ejecuta "Revisar páginas": abre la página en celular y computadora y anota los fallos. Espera a que el propietario diga "revisa" y lee el resultado del último commit.
-5. Si falló, corrige el mismo archivo solo en lo que indica la lista. Máximo 3 rondas; si algo sigue fallando, dilo.
-6. Termina con el enlace al archivo, los datos entre corchetes que faltan y el resultado real de la revisión. Si no pudiste leerla, dilo.
+- Trabaja solo en la rama que te diga el propietario. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
+- Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/CREDITOS.md` (si copiaste código) y una lección nueva en `chatgpt-gratis/MEMORIA.md`.
+- No muestres el código en el chat: guárdalo.
+- Al guardar la página, GitHub Actions ejecuta "Revisar páginas": la abre en celular y computadora y guarda capturas. Cuando el propietario diga "revisa", lee el resultado del último commit y mira las capturas.
+- Los **FALLOS** se corrigen siempre. Los **AVISOS** de diseño genérico los decides tú: corrige o explica en el diario por qué se queda. Un aviso nunca se ignora en silencio.
+- Cierra con el enlace al archivo, los datos entre corchetes que faltan y el resultado real de la revisión. Si no pudiste leerla, dilo.
 
 No abras pull requests, no fusiones ramas y no cambies la configuración del repositorio.

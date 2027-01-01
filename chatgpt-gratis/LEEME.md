@@ -4,12 +4,16 @@
 
 Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub). Abre un chat nuevo por cada página y pega esto, cambiando lo que va entre corchetes:
 
-> Usa el complemento de GitHub. En el repositorio rc3dl/P.P.S, rama system-only, lee completos chatgpt-gratis/KIT.md y chatgpt-gratis/GITHUB.md y síguelos. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD]. Vende [QUÉ VENDE]. La gente debe [ESCRIBIR POR WHATSAPP, RESERVAR]. Horario: [HORARIO]. WhatsApp: [NÚMERO]. Muéstrame el plan.
+> Usa el complemento de GitHub. En el repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5, lee completos chatgpt-gratis/CEREBRO.md y chatgpt-gratis/GITHUB.md y síguelos etapa por etapa. Investiga en la web antes de decidir. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD]. Vende [QUÉ VENDE]. La gente debe [ESCRIBIR POR WHATSAPP, RESERVAR]. Horario: [HORARIO]. WhatsApp: [NÚMERO]. Muéstrame tu decisión.
 
-1. Lee el plan. Pide cambios o escribe **ok, créala**.
+1. Lee lo que investigó y la idea que eligió. Pide cambios o escribe **ok, créala**.
 2. ChatGPT guarda la página en `paginas/`. Espera unos dos minutos.
-3. Escribe **revisa**. ChatGPT lee el resultado de la revisión automática y corrige.
+3. Escribe **revisa**. ChatGPT lee la revisión automática, mira las capturas, se pone nota y mejora lo más flojo.
 4. Espera otra vez y repite **revisa** hasta que diga que pasó.
+
+Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat se llena o se olvida de cosas, abre otro y pega:
+
+> Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/[NOMBRE]/diario.md, y sigue donde quedó.
 
 Cuantos más datos reales y fotos des, menos genérica sale. Para usar fotos, súbelas a la carpeta de la página en GitHub y dile los nombres.
 
@@ -24,5 +28,5 @@ Si prefieres no pegar el kit cada vez, crea un proyecto en ChatGPT y pega [INSTR
 ## Límites
 
 - El plan gratis recuerda poco en cada chat (unos 27.000 tokens, según guías de diciembre de 2026). Por eso el kit es corto y conviene un chat por página.
-- La revisión encuentra fallos medibles: letra pequeña, contraste, enlaces rotos, partes que se salen. No decide si el diseño es bonito; eso lo miras tú.
+- La revisión encuentra fallos medibles: letra pequeña, contraste, enlaces rotos, partes que se salen. También avisa de señales de diseño genérico y de páginas que se parecen entre sí. No decide si el diseño es bonito; eso lo miras tú.
 - Las páginas quedan guardadas, no publicadas en internet.
