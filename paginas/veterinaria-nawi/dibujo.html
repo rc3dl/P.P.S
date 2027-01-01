@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ñawi · dibujo de marcha</title>
+<style>body{margin:0;background:#eee9dc;display:grid;place-items:center;min-height:100vh}svg{width:min(90vw,620px);height:auto;display:block}@keyframes limp{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}.limp{transform-box:fill-box;transform-origin:50% 10%;animation:limp 1.5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.limp{animation:none}}</style></head>
+<body><svg viewBox="0 0 560 420" role="img" aria-label="Perro de perfil en marcha"><title>Perro mediano, perfil lateral</title><defs>
+<linearGradient id="fur" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#d4ad84"/><stop offset=".48" stop-color="#a87952"/><stop offset="1" stop-color="#664833"/></linearGradient>
+<linearGradient id="bellyShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80583e" stop-opacity=".12"/><stop offset="1" stop-color="#402d22" stop-opacity=".7"/></linearGradient>
+<linearGradient id="neckFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#a87c57"/><stop offset="1" stop-color="#63452f"/></linearGradient>
+<linearGradient id="headFur" x1=".1" y1="0" x2=".7" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#b0835c"/><stop offset="1" stop-color="#765036"/></linearGradient>
+<linearGradient id="muzzleFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d2a77e"/><stop offset=".6" stop-color="#a57953"/><stop offset="1" stop-color="#573d2b"/></linearGradient>
+<linearGradient id="legFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c99e72"/><stop offset=".55" stop-color="#936743"/><stop offset="1" stop-color="#50392a"/></linearGradient>
+<linearGradient id="pawFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8b62"/><stop offset="1" stop-color="#60432e"/></linearGradient>
+<linearGradient id="tailFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c89d73"/><stop offset="1" stop-color="#60432e"/></linearGradient>
+<pattern id="earth" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M2 13q10-5 20-1M26 5l12-2" fill="none" stroke="#5f422f" stroke-width="1.2" opacity=".42"/></pattern>
+<filter id="groundShadow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs><ellipse cx="276" cy="393" rx="188" ry="10" fill="#4c382d" opacity=".22" filter="url(#groundShadow)"/><g><g data-objeto="perro" data-proporcion="1.31" data-foto="https://dogimage.dev/img/v1/dog/labrador-retriever/black/adult/left@512.webp">
+<path d="M128 159 Q84 126 65 159 Q49 190 78 222 L94 207 Q75 185 90 171 Q106 159 131 190Z" fill="url(#tailFur)"/>
+<path data-identifica="cuerpo" d="M122 153 C139 111 197 94 263 99 C311 101 345 131 358 171 C365 207 345 249 305 270 C248 298 171 276 132 235 C113 215 108 181 122 153Z" fill="url(#fur)"/>
+<path d="M132 210 C172 251 245 268 310 235 C331 224 346 205 355 181 C366 226 334 260 305 270 C248 298 171 276 132 235Z" fill="url(#bellyShade)"/>
+<path d="M126 156 C174 106 256 94 318 130 C272 111 203 115 151 161Z" fill="#d8b18a" opacity=".7"/>
+<path d="M301 128 C324 92 353 69 392 73 C420 78 436 106 421 151 L384 199 L332 185Z" fill="url(#neckFur)"/>
+<path d="M361 81 C380 51 422 40 455 63 C480 81 482 120 461 145 C442 164 411 168 384 145 C362 127 347 105 361 81Z" fill="url(#headFur)"/>
+<path d="M390 55 C383 31 407 37 426 61 L424 98 C408 103 395 87 390 55Z" fill="#79543b"/>
+<path d="M397 58 C395 46 405 45 416 61 L416 81 C407 83 400 72 397 58Z" fill="#b8835f"/>
+<path d="M446 112 C466 109 489 120 496 136 C487 152 463 157 437 145 L421 133Z" fill="url(#muzzleFur)"/>
+<path d="M471 121 Q490 118 496 135 Q490 147 475 145Z" fill="#352820"/>
+<path d="M432 98 C448 95 456 106 451 116 C445 121 433 116 429 107Z" fill="#29231e"/>
+<path d="M425 156 C442 161 455 155 463 148" fill="none" stroke="#5a3f2d" stroke-width="2" opacity=".55"/>
+<path d="M164 245 C160 278 151 312 139 350 Q129 365 119 369 L123 380 Q151 385 169 372 L190 271Z" fill="url(#legFur)"/>
+<path d="M228 259 C219 291 221 321 213 350 Q201 363 194 370 L199 381 Q226 383 243 369 L255 277Z" fill="url(#legFur)"/>
+<path d="M316 241 C320 273 335 309 333 350 L320 368 Q313 379 324 383 L355 380 Q368 373 361 358 L365 255Z" fill="url(#legFur)"/>
+<g class="limp"><path d="M352 233 C374 240 389 266 411 289 L433 304 Q441 315 430 323 L404 319 Q382 306 364 282 L339 261Z" fill="url(#legFur)"/><path d="M407 301 Q426 298 440 309 Q449 319 438 326 L411 323 Q399 319 400 310Z" fill="url(#pawFur)"/></g>
+<path d="M115 367 Q136 360 165 372 Q174 381 162 386 L119 387 Q105 383 115 367Z" fill="url(#pawFur)"/>
+<path d="M190 368 Q213 360 239 371 Q248 382 236 387 L199 388 Q185 384 190 368Z" fill="url(#pawFur)"/>
+<path d="M316 365 Q339 356 360 368 Q371 381 357 387 L324 388 Q309 383 316 365Z" fill="url(#pawFur)"/>
+<path d="M135 372 Q142 365 150 368 M211 373 Q218 366 226 369 M334 371 Q341 364 349 368" fill="none" stroke="#4f392b" stroke-width="2.5" opacity=".55"/>
+<circle cx="438" cy="104" r="3.8" fill="#201d1a"/>
+</g></g><path d="M55 393h455" stroke="#8d684a" stroke-width="2" opacity=".3"/></svg></body></html>

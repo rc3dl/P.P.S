@@ -294,3 +294,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+## Referencia de proporción del perro
+- Dog Image API, preview de vista lateral; usada solo para medir la relación ancho/alto, no se incorporó su imagen al arte: https://dogimage.dev/dogs/labrador-retriever (preview libre hasta 1024 px con enlace visible; proporción de referencia aproximada 1.31).

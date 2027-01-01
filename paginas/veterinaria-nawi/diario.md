@@ -36,7 +36,6 @@ Etapa: 2 diseñar
 - Pruebas conceptuales: A no sirve igual a un competidor por el método y el patio; B fue demasiado genérica al inicio y se ató a las especies y al patio; C se ató a la frase de la abuela y la manta. Las tres ayudan a describir y contactar; sus riesgos visuales quedan pendientes de la lámina.
 
 ## Falta
-- Abrir el montaje de Actions, revisar las tres portadas y las ocho pruebas de ilustración con la lámina de dibujos.
-- Corregir cualquier fallo y repetir la revisión; si alguna no alcanza seis síes, redibujarla.
+- Revisión Actions de páginas: éxito en commit c82f3ac; portadas sin fallos y dibujo sin fallos medibles. Capturas: `veterinaria-nawi-portadas.png` y `veterinaria-nawi-dibujo.png` (artefacto de Actions `capturas`).
 - Mostrar las tres opciones y esperar elección o mezcla. Después guardar la Decisión y borrar las tres portadas.
 - Para construir después faltan dirección exacta y número de WhatsApp.
