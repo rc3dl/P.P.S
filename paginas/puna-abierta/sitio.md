@@ -15,21 +15,16 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 9. ruta-huayhuash.html: habla como un informe, no como la empresa (1): "Cota de una variante publicada Dato geográfico: Scheler Huayhuash Trek Recorrido día por día Así se desarrolla". Las dudas van al diario; aquí, el dato o [CORCHETES].
 10. index.html: hay dos puntos seguidos ("..").
 
-Avisos:
-
-1. index.html abre con la misma foto que aclimatacion.html: pide otra.
-2. rutas.html abre con la misma foto que ruta-laguna-69.html: pide otra.
-
 ## Páginas (12)
 
-- `aclimatacion.html` · de `fuente/aclimatacion.html` · 444 palabras
+- `aclimatacion.html` · de `fuente/aclimatacion.html` · 440 palabras
 - `ruta-laguna-69.html` · de `fuente/cada-rutas.html` · 432 palabras
 - `ruta-laguna-churup.html` · de `fuente/cada-rutas.html` · 443 palabras
 - `ruta-nevado-pastoruri.html` · de `fuente/cada-rutas.html` · 436 palabras
 - `ruta-santa-cruz.html` · de `fuente/cada-rutas.html` · 659 palabras
 - `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 576 palabras
 - `ruta-huayhuash.html` · de `fuente/cada-rutas.html` · 928 palabras
-- `creditos.html` · de `fuente/creditos.html` · 428 palabras
+- `creditos.html` · de `fuente/creditos.html` · 378 palabras
 - `index.html` · de `fuente/index.html` · 340 palabras
 - `reserva.html` · de `fuente/reserva.html` · 235 palabras
 - `rutas.html` · de `fuente/rutas.html` · 256 palabras
