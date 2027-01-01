@@ -30,6 +30,22 @@ export async function usePieces(page, base) {
       if (control && box && Math.max(control.y + control.height, box.y + Math.min(box.height, 80)) - Math.min(control.y, box.y) > height) say("en celular, lo que se toca y la respuesta no caben juntos en la pantalla.");
     }
     await piece.screenshot({ path: `${base}-pieza-${name}-usada.png` });
+    // A drawing that changes with the choice is as good as its worst version, so each one gets its own picture.
+    const drawing = piece.locator("svg").first();
+    if (phone || !await drawing.count()) continue;
+    for (const group of await piece.locator("[role=group], [role=radiogroup], fieldset").all()) {
+      const choices = (await group.locator("button:enabled, label:has(input[type=radio])").all()).slice(0, 5), seen = new Set();
+      for (const choice of choices) {
+        if (!(await choice.innerText()).trim()) break;
+        await choice.dispatchEvent("click");
+        await page.waitForTimeout(700);
+        const look = await drawing.innerHTML();
+        if (seen.has(look)) break;
+        seen.add(look);
+        await drawing.screenshot({ path: `${base}-pieza-${name}-opcion${seen.size}.png` });
+      }
+      if (seen.size > 1) break;
+    }
   }
   return problems;
 }

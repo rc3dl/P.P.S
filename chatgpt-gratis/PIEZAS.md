@@ -49,12 +49,12 @@ Antes de escribir código, anota en el diario: qué se toca, qué se mueve y qu�
 - **Respeta a quien no quiere movimiento:** `<MotionConfig reducedMotion="user">`.
 - **Controles de verdad:** `<button>` y `<input type="radio">`, no `<div>` con clic. Respuesta dentro de `aria-live="polite"`.
 - **Material:** un borde inferior más oscuro, una sombra que cae hacia un lado, papel, tela o metal del negocio. Ni tarjetas blancas redondeadas ni botones de plantilla.
-- **El dibujo es la mitad de la pieza:** hazlo antes, aparte, con [ILUSTRACION.md](ILUSTRACION.md). Cada parte que cambia va en su propio `<g>`.
+- **El dibujo es la mitad de la pieza:** hazlo antes, aparte, con [ILUSTRACION.md](ILUSTRACION.md). Si es lo mismo que sale en la portada, copia **esa** figura, no dibujes otra peor. Si cambia con la elección (perro, gato, cuy), cada versión tiene su propia foto y sus medidas: cambiar el color y las orejas no convierte un perro en gato. Para animales, las funciones y medidas de [cuadrupedo.html](organico/cuadrupedo.html) se copian tal cual dentro del JSX. Cada parte que cambia va en su propio `<g>`.
 
 ## 5. Datos
 
 Todo lo que cambia va arriba, en listas. Lo que no te dieron queda entre corchetes y el total dice "por confirmar". En salud, electricidad, gas o dinero no diagnostiques: la respuesta dice qué contar y cuándo venir, con palabras del propietario.
 
-La revisión toca la pieza una vez y guarda `…-pieza-NOMBRE-usada.png`, en celular y en computadora. Abre las dos. No cambies nada de `.github/`: la prueba ya es igual para todas las páginas.
+La revisión toca la pieza una vez y guarda `…-pieza-NOMBRE-usada.png`, en celular y en computadora, y `…-opcion1.png`, `…-opcion2.png`, una por cada versión del dibujo. Ábrelas **todas** y di qué es cada una sin leer el botón. No cambies nada de `.github/`: la prueba ya es igual para todas las páginas.
 
 Después pasa las siete preguntas de [LIBRERIAS.md](LIBRERIAS.md), parte 2.

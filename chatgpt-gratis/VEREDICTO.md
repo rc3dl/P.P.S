@@ -33,6 +33,7 @@ Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en o
 - Medir bien no basta: un ternero puede tener las medidas de un perro. En D1 escribe también con qué se podría confundir; si hay algo, es no.
 - Busca primero el motivo para decir no. Solo si no lo encuentras, es sí.
 - Si todo está hecho y solo falta algo que únicamente el dueño puede dar (su número, su dirección), responde `dato` y pon el hueco entre corchetes: `- P3 · dato · celular-vista1 · el botón está listo y muestra [TU WHATSAPP]`. No baja la nota. Una foto, una medida o un dibujo que puedes conseguir tú no es un "dato".
+- D1 a D8 puntúan el **peor** dibujo de la página, no el de la portada: mira también los pequeños y cada `…-opcion` de la pieza. Si pone "cuy" y se ve otro animal, D1 es no. El mismo ser dibujado de dos maneras distintas también es no en Coherente (2 como mucho).
 - D2 usa las medidas de "Revisar páginas", y comprueba que la foto enlazada es de ese objeto.
 
 **Profesional** se decide comparando, pantalla por pantalla, con la mejor web del oficio que investigaste. Si la otra parece más cara, no pasa de 3. Si "Revisar páginas" o `piezas/resultado.md` dicen SIMPLE, no pasa de 2.
