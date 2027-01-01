@@ -6,9 +6,9 @@ Mira el código del último commit de la rama (por ejemplo `9cb0f40`). Cada port
 
 | | 1. Portada | 2. Letra de títulos | 3. Color que domina | 4. Cómo se dibuja | 5. Ritmo |
 |---|---|---|---|---|---|
-| 0 1 | El objeto enorme, cortado por el borde; texto en el hueco | Ancha y pesada | Uno intenso en toda la pantalla | Siluetas planas superpuestas | Una sección ocupa toda la pantalla |
+| 0 1 | El objeto enorme, cortado por el borde; texto en el hueco | Ancha y pesada | Uno intenso en toda la pantalla | Recortes de papel, con sombra entre capas | Una sección ocupa toda la pantalla |
 | 2 3 | Solo letra gigante; el dibujo entra en la sección 2 | Condensada y alta | Oscuro con color, no negro | Corte por la mitad: se ve dentro | Columna estrecha y larga |
-| 4 5 | La información útil es la portada (carta, horario, mapa) | Redonda y blanda | Claro frío | Línea de un solo grosor | Franjas de altos muy distintos |
+| 4 5 | La información útil es la portada (carta, horario, mapa) | Redonda y blanda | Claro frío | Grabado: la luz se hace con líneas finas | Franjas de altos muy distintos |
 | 6 7 | El dibujo cruza de lado a lado, texto encima o debajo | Serif gruesa, con carácter | Dos colores en mitades desiguales | Vista desde arriba | Todo cuelga de un eje o línea |
 | 8 9 | Objeto al centro, datos alrededor | Geométrica, muy grande | Medio: ni claro ni oscuro | Textura o trama repetida | Denso, como un impreso útil |
 | a b | Un objeto pequeño en mucho espacio | Manuscrita solo en una palabra, resto sobria | Casi blanco y un acento raro | Volumen con 3 tonos y una luz | Pocas secciones, muy largas |

@@ -45,3 +45,10 @@ test("the sheets exist only when there is something to look at", options, async 
   assert.equal(await visit(path.join(folder, "cafe.html"), page => captureLogic(page, out)), true);
   assert.equal(await visit(quiet, page => captureDrawings(page, out)), false); assert.equal(await visit(quiet, page => captureLogic(page, out)), false);
 });
+
+test("the finished example passes and the same object drawn like a sticker does not", options, async () => {
+  const html = fs.readFileSync("chatgpt-gratis/acabado.html", "utf8"), only = n => write("<style>svg{width:600px}</style>" + html.match(/<svg[\s\S]*?<\/svg>/g)[n]);
+  assert.deepEqual(await visit(only(1), reviewDrawing), []);
+  const box = i => `<rect x="${i * 60}" y="40" width="50" height="90" fill="hsl(${i * 40} 40% 50%)" stroke="#222" stroke-width="5"/>`;
+  assert.match((await visit(write(`<svg viewBox="0 0 400 200" style="width:600px">${[0, 1, 2, 3, 4, 5].map(box).join("")}</svg>`), reviewDrawing)).join(), /pegatina/);
+});

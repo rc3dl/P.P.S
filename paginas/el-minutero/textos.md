@@ -14,7 +14,7 @@ Español directo, de usted implícito/tú neutro. Palabras del dueño: «¿todav
 ## Primera pantalla
 Titular: «El polvo también desgasta».
 Debajo: «Reparamos relojes mecánicos y de pared en San Blas, Cusco. Abrimos el mecanismo contigo y te enseñamos qué pieza falla antes de darte un presupuesto».
-Botón: «Consultar por WhatsApp» (lleva al bloque de contacto mientras falta el número real).
+Botón provisional: «Ver contacto y horario» (el número real aún no está disponible, así que no se finge abrir WhatsApp).
 
 ## Dudas en orden
 1. ¿Qué hacen y dónde? Reparación de relojes mecánicos y de pared en San Blas, Cusco.
@@ -28,7 +28,7 @@ Botón: «Consultar por WhatsApp» (lleva al bloque de contacto mientras falta e
 - Servicios: «Limpieza y aceitado»; «Cambio de cuerda rota»; «Ajuste de péndulo»; «Cambio de cristales y correas». «No cambiamos pilas».
 - Precio: «Revisión gratis». «Limpieza desde S/ 80». «Los demás trabajos dependen de la pieza y se presupuestan antes de empezar».
 - Horario: «Lunes a viernes, de 10:00 a 18:00».
-- CTA: «Consultar por WhatsApp». Mensaje sugerido: «Hola, tengo un reloj [de pared / mecánico] que [no funciona / tiene este problema]. ¿Puedo llevarlo para una revisión?».
+- CTA pendiente: «[ENLACE DE WHATSAPP CUANDO SE PROPORCIONE EL NÚMERO]»; por ahora, «Ver contacto y horario». Mensaje sugerido: «Hola, tengo un reloj [de pared / mecánico] que [no funciona / tiene este problema]. ¿Puedo llevarlo para una revisión?».
 - Contacto pendiente: [TU WHATSAPP], [DIRECCIÓN EXACTA].
 
 ## Pruebas de texto

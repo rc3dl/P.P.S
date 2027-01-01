@@ -26,7 +26,7 @@ const DESK = { viewport: { width: 1280, height: 800 } }, PHONE = { viewport: { w
 
 const study = phone => {
   const notes = [], marks = [], NS = "path,line,polyline,polygon,rect,circle,ellipse";
-  const big = [...document.querySelectorAll("svg")].filter(s => { const r = s.getBoundingClientRect(); return !s.parentElement.closest("svg") && r.width >= (phone ? 200 : 220) && getComputedStyle(s).visibility !== "hidden"; });
+  const big = [...document.querySelectorAll("svg")].filter(s => { const r = s.getBoundingClientRect(); return !s.parentElement.closest("svg") && r.width >= (phone ? 200 : 220) && getComputedStyle(s).visibility !== "hidden" && !(s.closest("[aria-hidden=true]") && /none/.test(s.getAttribute("preserveAspectRatio") ?? "")); });
   big.forEach((svg, index) => {
     const box = svg.getBoundingClientRect(), label = (svg.getAttribute("aria-label") || svg.querySelector("title")?.textContent || "dibujo " + (index + 1)).slice(0, 40), cell = (x, y) => "ABCD"[Math.max(0, Math.min(3, Math.floor((x - box.left) / box.width * 4)))] + Math.max(1, Math.min(3, Math.ceil((y - box.top) / box.height * 3)));
     const shapes = [...svg.querySelectorAll(NS)].filter(e => !e.closest("defs,clipPath,mask,pattern,symbol,marker") && e.getTotalLength && e.getBoundingClientRect().width + e.getBoundingClientRect().height > 0)
@@ -49,6 +49,9 @@ const study = phone => {
     const colors = new Set(shapes.flatMap(x => [x.filled ? x.s.fill : "", x.stroked ? x.s.stroke : ""]).filter(Boolean)), shade = svg.querySelector("linearGradient,radialGradient");
     if (shapes.length < 6) notes.push("\"" + label + "\" tiene solo " + shapes.length + " formas: a este tamaño parece un icono agrandado. Dibuja sus partes reales o hazlo pequeño.");
     else if (!shade && colors.size < 4) notes.push("\"" + label + "\" usa solo " + colors.size + " tonos: no tiene lado de luz ni de sombra. Da a cada material tres tonos.");
+    // Sticker look: nearly every body carries the same dark outline, so nothing has light, edge or depth.
+    const solids = shapes.filter(x => x.filled && x.r.width * x.r.height > box.width * box.height * .004), lined = solids.filter(x => x.stroked && parseFloat(x.s.strokeWidth) * x.scale >= 1.8);
+    if (solids.length >= 4 && lined.length > solids.length * .55) notes.push("\"" + label + "\" parece una pegatina: " + lined.length + " de " + solids.length + " piezas llevan el mismo contorno. Quítalo y separa las piezas con luz y sombra (chatgpt-gratis/acabado.html).");
     // Wires: many bold lines of one width doing the work of shapes. Faint texture lines and thin spokes do not count.
     const wires = shapes.filter(x => x.stroked && !x.filled && x.e.tagName === "path" && parseFloat(x.s.strokeWidth) * x.scale > box.width * .004 && +x.s.opacity * +x.s.strokeOpacity > .6).reduce((n, x) => n + (x.e.getAttribute("d").match(/m/gi) ?? []).length, 0), bodies = shapes.filter(x => x.filled && !/circle|ellipse/.test(x.e.tagName)).length;
     if (wires >= 8 && wires > bodies * 2) notes.push("\"" + label + "\" está hecho de alambres: " + wires + " líneas de grosor igual sobre " + bodies + " formas. Si es algo vivo, cada costilla, pétalo o pliegue debe ser una forma con cara de luz y cara de sombra (ORGANICO.md).");
