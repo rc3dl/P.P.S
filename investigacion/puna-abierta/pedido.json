@@ -1,10 +1,6 @@
 {
-  "lugares": [
-    "Laguna 69 | horizontal",
-    "Laguna Churup | horizontal",
-    "Nevado Pastoruri | horizontal",
-    "Santa Cruz Trek | horizontal",
-    "Quilcayhuanca y Cojup | horizontal",
-    "Cordillera Huayhuash | horizontal"
+  "usar": [
+    "L7 | huayhuash-portada | 16:9 | centro",
+    "L10 | huayhuash-caminata | 4:3 | centro"
   ]
 }
