@@ -14,6 +14,10 @@
 - P13 · «ilustraciones hechas para Ñawi; no tengo fotos ni logo».
 - P14 · «odio las huellitas de adorno, los perros con sonrisa de caricatura, el celeste de clínica y los corazones».
 - P15 · «que manden un video corto caminando de lado, desde su casa».
+- P16 · «La A, con lo de la B de qué contar de cada animal».
+- P17 · «el perro parece un ternero, no un perro: quiero un perro flaco de barrio».
+- P18 · «que camine de verdad».
+- P19 · «los precios no se leen encima del dibujo».
 ## Negocio
 - Veterinaria de barrio ficticia para prueba web; La Soledad, Huaraz.
 - Ñawi significa «ojo» en quechua; frase familiar: «el animal no habla, hay que mirarlo».

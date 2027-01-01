@@ -16,10 +16,11 @@
 - frase-familiar: «el animal no habla, hay que mirarlo» · 2026-12-31 · persona
 - limites: no promete emergencias 24 horas ni curar todo · 2026-12-31 · persona
 - ambiente: patio de adobe encalado, suelo de tierra apisonada, sol fuerte de mañana, manta a rayas colgada y nevado al fondo · 2026-12-31 · persona
-- direccion-visual: ilustraciones originales; atrevimiento 4/5; movimiento de perro caminando con la pata que cojea distinguible · 2026-12-31 · persona, público
+- direccion-visual: perro mestizo delgado de barrio, de pelo corto, patas largas y hocico afinado; marcha cuadrúpeda natural con apoyo reducido de una pata delantera · 2026-12-31 · persona, público
 - escena-visual: perro caminando libre en el patio, una pata queda sin apoyar y el recorrido deja marcas en la tierra · 2026-12-31 · persona
 - preferencias-visuales: sin huellitas decorativas, perros caricaturescos sonrientes, celeste clínico ni corazones · 2026-12-31 · persona
 - video-whatsapp: invitar a enviar video corto del animal caminando de lado desde casa · 2026-12-31 · persona
+- precios-visibles: consulta y vacunas en bloque grande y separado de la ilustración, nunca encima del dibujo · 2026-12-31 · persona, público
 
 ## Temporal
 
@@ -27,6 +28,7 @@
 - whatsapp: falta el número; no crear un enlace activo ni inventarlo · sin fecha · persona
 
 ## Antes
+- direccion-visual: ilustraciones originales; atrevimiento 4/5; movimiento de perro caminando con la pata que cojea distinguible · hasta 2026-12-31 · el dibujo parecía un ternero
 - escena-visual: ilustraciones originales; atrevimiento 4/5; movimiento de perro caminando con la pata que cojea distinguible · hasta 2026-12-31 · persona
 
 ## Olvidado

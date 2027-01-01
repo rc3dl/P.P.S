@@ -1,7 +1,8 @@
-Etapa: 2 diseñar
+Etapa: 3 construir
 
 ## Encargo
 - Página de prueba de Veterinaria Ñawi, negocio ficticio en La Soledad, Huaraz. No publicar.
+- Portada elegida: A, con la guía de qué contar por especie de B. P16–P19 añadidos a la ficha.
 - Ficha completa en `ficha.md`; diez titulares en `textos.md`.
 
 ## Investigación
@@ -17,6 +18,7 @@ Etapa: 2 diseñar
 
 ## Decisión
 - La página nace del patio de Ñawi y su método de observación; no de una estética genérica de clínica.
+- Dirección elegida: A, con la guía práctica de la B para perro, gato y cuy. La composición del precio queda fuera de la ilustración: dos cifras grandes en un bloque aparte.
 - CTA: contar qué nota la persona y adjuntar video corto de lado grabado en casa. No diagnosticar por WhatsApp.
 - Diferenciador: el animal camina suelto diez minutos antes de tocarlo. Ese tiempo es método propio, no una norma clínica ni promesa diagnóstica.
 - Prohibido: azul clínico, huellitas decorativas, perro sonriente de caricatura, corazones, cirugía o promesas de urgencia/curación.
@@ -36,6 +38,7 @@ Etapa: 2 diseñar
 - Pruebas conceptuales: A no sirve igual a un competidor por el método y el patio; B fue demasiado genérica al inicio y se ató a las especies y al patio; C se ató a la frase de la abuela y la manta. Las tres ayudan a describir y contactar; sus riesgos visuales quedan pendientes de la lámina.
 
 ## Falta
-- Revisión Actions de páginas: éxito en commit c82f3ac; portadas sin fallos y dibujo sin fallos medibles. Capturas: `veterinaria-nawi-portadas.png` y `veterinaria-nawi-dibujo.png` (artefacto de Actions `capturas`).
-- Mostrar las tres opciones y esperar elección o mezcla. Después guardar la Decisión y borrar las tres portadas.
-- Para construir después faltan dirección exacta y número de WhatsApp.
+- Terminar el dibujo nuevo en `dibujo.html`; revisarlo en la lámina, a ciegas y con las ocho pruebas. Si alcanza seis síes con 1, 2, 6 y 8 obligatorias, integrarlo en `index.html`.
+- Construir la página completa, precios separados del SVG, guía de mensaje por especie y botón que copia el texto de WhatsApp.
+- Después revisar capturas de celular y computadora, corregir los fallos y pasar a etapa 4.
+- Datos aún pendientes: número de WhatsApp y dirección exacta.

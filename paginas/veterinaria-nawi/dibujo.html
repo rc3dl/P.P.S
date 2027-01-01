@@ -1,37 +1,158 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ñawi · dibujo de marcha</title>
-<style>body{margin:0;background:#eee9dc;display:grid;place-items:center;min-height:100vh}svg{width:min(90vw,620px);height:auto;display:block}@keyframes limp{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}.limp{transform-box:fill-box;transform-origin:50% 10%;animation:limp 1.5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.limp{animation:none}}</style></head>
-<body><svg viewBox="0 0 560 420" role="img" aria-label="Perro de perfil en marcha"><title>Perro mediano, perfil lateral</title><defs>
-<linearGradient id="fur" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#d4ad84"/><stop offset=".48" stop-color="#a87952"/><stop offset="1" stop-color="#664833"/></linearGradient>
-<linearGradient id="bellyShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80583e" stop-opacity=".12"/><stop offset="1" stop-color="#402d22" stop-opacity=".7"/></linearGradient>
-<linearGradient id="neckFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#a87c57"/><stop offset="1" stop-color="#63452f"/></linearGradient>
-<linearGradient id="headFur" x1=".1" y1="0" x2=".7" y2="1"><stop stop-color="#dfbc94"/><stop offset=".5" stop-color="#b0835c"/><stop offset="1" stop-color="#765036"/></linearGradient>
-<linearGradient id="muzzleFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d2a77e"/><stop offset=".6" stop-color="#a57953"/><stop offset="1" stop-color="#573d2b"/></linearGradient>
-<linearGradient id="legFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c99e72"/><stop offset=".55" stop-color="#936743"/><stop offset="1" stop-color="#50392a"/></linearGradient>
-<linearGradient id="pawFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8b62"/><stop offset="1" stop-color="#60432e"/></linearGradient>
-<linearGradient id="tailFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c89d73"/><stop offset="1" stop-color="#60432e"/></linearGradient>
-<pattern id="earth" width="42" height="18" patternUnits="userSpaceOnUse"><path d="M2 13q10-5 20-1M26 5l12-2" fill="none" stroke="#5f422f" stroke-width="1.2" opacity=".42"/></pattern>
-<filter id="groundShadow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
-</defs><ellipse cx="276" cy="393" rx="188" ry="10" fill="#4c382d" opacity=".22" filter="url(#groundShadow)"/><g><g data-objeto="perro" data-proporcion="1.31" data-foto="https://dogimage.dev/img/v1/dog/labrador-retriever/black/adult/left@512.webp">
-<path d="M128 159 Q84 126 65 159 Q49 190 78 222 L94 207 Q75 185 90 171 Q106 159 131 190Z" fill="url(#tailFur)"/>
-<path data-identifica="cuerpo" d="M122 153 C139 111 197 94 263 99 C311 101 345 131 358 171 C365 207 345 249 305 270 C248 298 171 276 132 235 C113 215 108 181 122 153Z" fill="url(#fur)"/>
-<path d="M132 210 C172 251 245 268 310 235 C331 224 346 205 355 181 C366 226 334 260 305 270 C248 298 171 276 132 235Z" fill="url(#bellyShade)"/>
-<path d="M126 156 C174 106 256 94 318 130 C272 111 203 115 151 161Z" fill="#d8b18a" opacity=".7"/>
-<path d="M301 128 C324 92 353 69 392 73 C420 78 436 106 421 151 L384 199 L332 185Z" fill="url(#neckFur)"/>
-<path d="M361 81 C380 51 422 40 455 63 C480 81 482 120 461 145 C442 164 411 168 384 145 C362 127 347 105 361 81Z" fill="url(#headFur)"/>
-<path d="M390 55 C383 31 407 37 426 61 L424 98 C408 103 395 87 390 55Z" fill="#79543b"/>
-<path d="M397 58 C395 46 405 45 416 61 L416 81 C407 83 400 72 397 58Z" fill="#b8835f"/>
-<path d="M446 112 C466 109 489 120 496 136 C487 152 463 157 437 145 L421 133Z" fill="url(#muzzleFur)"/>
-<path d="M471 121 Q490 118 496 135 Q490 147 475 145Z" fill="#352820"/>
-<path d="M432 98 C448 95 456 106 451 116 C445 121 433 116 429 107Z" fill="#29231e"/>
-<path d="M425 156 C442 161 455 155 463 148" fill="none" stroke="#5a3f2d" stroke-width="2" opacity=".55"/>
-<path d="M164 245 C160 278 151 312 139 350 Q129 365 119 369 L123 380 Q151 385 169 372 L190 271Z" fill="url(#legFur)"/>
-<path d="M228 259 C219 291 221 321 213 350 Q201 363 194 370 L199 381 Q226 383 243 369 L255 277Z" fill="url(#legFur)"/>
-<path d="M316 241 C320 273 335 309 333 350 L320 368 Q313 379 324 383 L355 380 Q368 373 361 358 L365 255Z" fill="url(#legFur)"/>
-<g class="limp"><path d="M352 233 C374 240 389 266 411 289 L433 304 Q441 315 430 323 L404 319 Q382 306 364 282 L339 261Z" fill="url(#legFur)"/><path d="M407 301 Q426 298 440 309 Q449 319 438 326 L411 323 Q399 319 400 310Z" fill="url(#pawFur)"/></g>
-<path d="M115 367 Q136 360 165 372 Q174 381 162 386 L119 387 Q105 383 115 367Z" fill="url(#pawFur)"/>
-<path d="M190 368 Q213 360 239 371 Q248 382 236 387 L199 388 Q185 384 190 368Z" fill="url(#pawFur)"/>
-<path d="M316 365 Q339 356 360 368 Q371 381 357 387 L324 388 Q309 383 316 365Z" fill="url(#pawFur)"/>
-<path d="M135 372 Q142 365 150 368 M211 373 Q218 366 226 369 M334 371 Q341 364 349 368" fill="none" stroke="#4f392b" stroke-width="2.5" opacity=".55"/>
-<circle cx="438" cy="104" r="3.8" fill="#201d1a"/>
-</g></g><path d="M55 393h455" stroke="#8d684a" stroke-width="2" opacity=".3"/></svg></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ñawi · marcha de un perro mestizo</title>
+<style>
+:root{--luz:#D8B88E;--base:#A87349;--sombra:#60402D;--claro:#E9D9C2}
+*{box-sizing:border-box}
+body{margin:0;background:#E3E5DA;color:#29322E;font:18px/1.5 "Alegreya Sans",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 20px}
+svg{width:100%;height:auto;display:block}
+.botones{display:flex;justify-content:center;margin:12px auto 0}
+button{min-height:48px;padding:8px 22px;border:1px solid #29322E;background:#E9EAE0;color:#29322E;font:600 17px "Alegreya Sans",sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #A54535;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.botones{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body><main>
+<svg viewBox="0 0 900 470" role="img" aria-label="Animal caminando de lado"><defs>
+<linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
+<linearGradient id="piel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
+<linearGradient id="musdel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient><linearGradient id="mustra" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient>
+<linearGradient id="suelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B4875D"/><stop offset="1" stop-color="#8B6343"/></linearGradient>
+<radialGradient id="contacto"><stop stop-color="#4a2c1c" stop-opacity=".6"/><stop offset="1" stop-color="#4a2c1c" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="470" fill="#E3E5DA"/>
+<circle cx="770" cy="70" r="32" fill="#D3A34E"/>
+<path d="M0 178L90 126L158 151L260 63L346 150L430 98L534 161L635 75L729 158L812 111L900 150V264H0Z" fill="#78867E"/>
+<path d="M211 111L260 63L346 150L298 132L267 141L244 123Z M586 124L635 75L729 158L680 140L647 151L619 134Z" fill="#F2F1E8"/>
+<path d="M0 167H900V372H0Z" fill="#E9EAE0"/>
+<path d="M0 212Q180 207 360 212T900 210M40 247Q210 244 382 248" fill="none" stroke="#C8CDBF" stroke-width="2" opacity=".55"/>
+<path d="M690 158H825V357H690Z" fill="#A54535"/>
+<path d="M715 158V357M747 158V357M780 158V357M808 158V357" stroke="#D3A34E" stroke-width="10"/>
+<path d="M690 158H825" stroke="#62462F" stroke-width="7"/>
+<path d="M0 372Q240 360 470 370T900 366V470H0z" fill="url(#suelo)"/><g class="piedras" fill="#8a5f38"></g>
+<g class="bicho" data-objeto="perro" data-proporcion="1.72" data-foto="https://commons.wikimedia.org/wiki/File:Dog_walking_sideview_road.JPG" transform="translate(445 392) scale(1.28)">
+  <path d="M-112-157C-91-187-43-185-7-183L44-181C66-178 82-159 82-142C65-127 34-128 2-132C-34-136-78-125-103-136C-116-142-121-151-112-157Z" fill="url(#piel)"/>
+  <path d="M48-157C70-181 93-208 116-224L145-207C122-175 105-151 82-142Z" fill="url(#piel)"/>
+  <path d="M108-226Q115-244 141-244L177-226L202-215L222-204L215-194L183-190L157-191L128-204Z" fill="url(#pelo)"/>
+  <path d="M5-226L1-250L15-262L25-235Z" fill="var(--sombra)"/>
+  <path d="M-110-170Q-150-174-174-197L-189-219Q-176-191-159-177L-121-157Z" fill="url(#piel)"/>
+  <path d="M-91-146Q-83-117-94-68L-102-10Q-106 1-119 2L-136 0L-125-14L-119-70L-116-127Z" fill="url(#piel)"/>
+  <path d="M-65-135Q-49-112-58-72L-56-13Q-52 1-66 3L-87 0L-78-17L-78-72L-90-124Z" fill="url(#piel)"/>
+  <path d="M44-137Q60-115 59-69L68-10Q69 1 56 3L36 0L47-15L39-71L25-127Z" fill="url(#piel)"/>
+  <path d="M72-135Q91-116 94-80L101-10Q103 1 89 3L70 0L81-16L72-79L55-130Z" fill="url(#piel)"/>
+  <path d="M182-220Q195-218 202-210L198-202L177-206Z" fill="var(--claro)" opacity=".65"/>
+  <circle cx="165" cy="-218" r="3" fill="#28241F"/><path d="M216-207l8 3-6 5-9-4Z" fill="#33241D"/>
+  <path d="M179-195Q163-190 146-193" fill="none" stroke="#60402D" stroke-width="1.6"/>
+</g></svg>
+<div class="botones"><button type="button" data-a="caminar">Ver caminar otra vez</button></div>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min, atan2, acos, exp } = Math, NS = 'http://www.w3.org/2000/svg';
+// PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
+const f1 = n => n.toFixed(1);
+function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
+function lado(p, ancho, k) { return p.map((a, i) => { const b = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = Math.hypot(x, y) || 1, w = ancho(i / (p.length - 1)) * k; return [a[0] - y / l * w, a[1] + x / l * w]; }); }
+const cinta = (p, ancho) => curva([...lado(p, ancho, 1), ...lado(p, ancho, -1).reverse()], true);
+const pieza = (padre, a) => { const e = document.createElementNS(NS, 'path'); for (const k in a) e.setAttribute(k, a[k]); padre.append(e); return e; };
+// Medidas en unidades del dibujo. lomo: contorno del tronco, desde la cruz hacia la cola y de vuelta por la barriga. cabeza: perfil con el origen en la nuca.
+// del/tra: [x, y] donde nace la pata, largo de cada hueso, ancho arriba y abajo, y dónde descansa el pie.
+const ANIMALES = {
+  perro: {
+    color: ['#D8B88E', '#A87349', '#60402D', '#E9D9C2'],
+    lomo: [[58,-190],[18,-182],[-28,-181],[-74,-184],[-111,-171],[-128,-151],[-114,-132],[-88,-125],[-61,-132],[-31,-137],[8,-136],[42,-139],[72,-149],[84,-168]],
+    cuello: [[54,-155],[83,-187],[116,-222]], gordo: [26,15], nuca: [116,-228],
+    cabeza: [[-10,-6],[-2,-22],[17,-30],[36,-27],[53,-19],[71,-13],[92,-8],[106,-2],[102,6],[85,12],[64,15],[40,16],[16,13],[-4,8]],
+    ojo: [36,-14,2.9], nariz: [105,0,4.8], boca: [[101,8],[80,10],[60,15]],
+    oreja: [[2,-24],[-3,-43],[4,-60],[16,-46],[21,-27],[12,-18]],
+    cola: [[-112,-170],[-145,-177],[-174,-197],[-190,-217]], colaAncho: [7,2.8],
+    del: { o: [65,-145], h: [55,73,34], w: [15,5.3], pie: 60 },
+    tra: { o: [-93,-151], h: [66,74,49], w: [20,5.7], pie: -106 },
+    paso: 53, alza: 20, pieLargo: 17, ritmo: .76
+  },
+  gato: { color: ['#a9a39a', '#77716a', '#47423e', '#e9e4da'], lomo: [[50, -154], [6, -152], [-44, -158], [-90, -156], [-116, -136], [-118, -110], [-94, -90], [-50, -82], [0, -76], [46, -72], [76, -84], [86, -110], [78, -138]],
+    cuello: [[52, -118], [78, -142], [100, -162]], gordo: [30, 23], nuca: [98, -166], cabeza: [[-16, -2], [-8, -20], [12, -27], [30, -21], [40, -9], [50, -2], [51, 7], [42, 14], [24, 20], [4, 21], [-12, 14]], ojo: [30, -6, 4], nariz: [50, 0, 3.2], boca: [[49, 6], [42, 8], [35, 12]],
+    oreja: [[-6, -20], [-7, -34], [-3, -47], [7, -38], [18, -25], [8, -20]], cola: [[-110, -140], [-146, -128], [-176, -100], [-210, -96], [-232, -116]], colaAncho: [8, 5.5], rayas: 1,
+    del: { o: [54, -106], h: [38, 48, 26], w: [18, 7], pie: 50 }, tra: { o: [-82, -124], h: [48, 54, 38], w: [30, 7], pie: -96 }, paso: 36, alza: 15, pieLargo: 15, ritmo: 1.15 },
+  cuy: { color: ['#d98b4a', '#b5622b', '#743a1c', '#f6ead6'], lomo: [[62, -106], [20, -117], [-30, -120], [-78, -108], [-108, -80], [-112, -46], [-88, -22], [-40, -15], [14, -15], [58, -20], [84, -40], [90, -72]],
+    cuello: [[40, -62], [62, -66], [84, -68]], gordo: [44, 36], nuca: [76, -70], cabeza: [[-20, -28], [6, -36], [30, -32], [52, -18], [66, -2], [68, 12], [58, 22], [36, 30], [8, 34], [-18, 30]], ojo: [34, -12, 5], nariz: [66, 4, 3.4], boca: [[65, 12], [57, 15], [50, 20]],
+    oreja: [[-4, -28], [-18, -32], [-24, -18], [-17, -4], [-4, -6], [4, -16]], mancha: 1,
+    del: { o: [50, -42], h: [18, 20, 11], w: [12, 5.5], pie: 48 }, tra: { o: [-66, -48], h: [25, 24, 16], w: [22, 6], pie: -64 }, paso: 17, alza: 6, pieLargo: 15, ritmo: 2 } };
+// patas: fase del paso, lado lejano o cercano. El orden 0, .25, .5, .75 es el de un cuadrúpedo al paso.
+const PATAS = [['tra', 0, 1], ['del', .25, 1], ['tra', .5, 0], ['del', .75, 0]];
+const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
+const mezcla = (a, b, t) => a + (b - a) * t, suave = t => t * t * (3 - 2 * t);
+// dónde está el pie en cada momento: apoyado va hacia atrás con el suelo; en el aire vuelve hacia delante
+function pie(i) {
+  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = i === s.duele, apoyo = mal ? .5 : .66, k = s.v, L = A.paso * (mal ? .72 : 1) * k, t = (s.fase + f) % 1;
+  if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .5 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
+  const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.25 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
+}
+// pie -> tobillo -> codo o rodilla -> cuerpo. dobla: -1 codo hacia atrás, 1 rodilla hacia delante
+function pata(tipo, p, sube) {
+  const { o, h } = ANIMALES[s.a][tipo], del = tipo === 'del', ang = (del ? .1 : -.16) - p.giro * (del ? 1.5 : 1), b = [p.x + sin(-ang) * h[2], p.y - cos(ang) * h[2]], a = [o[0], o[1] + sube];
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = min(h[0] + h[1] - .5, max(Math.abs(h[0] - h[1]) + .5, hypot(dx, dy))), q = acos((h[0] ** 2 + d * d - h[1] ** 2) / (2 * h[0] * d)), g = atan2(dy, dx) + (del ? q : -q);
+  return [a, [a[0] + cos(g) * h[0], a[1] + sin(g) * h[0]], b, [p.x, p.y - ANIMALES[s.a].pieLargo * .2]];
+}
+const e = {}, bicho = $('.bicho');
+function crear() {
+  const A = ANIMALES[s.a]; bicho.replaceChildren(); ['luz', 'base', 'sombra', 'claro'].forEach((n, i) => $('svg').style.setProperty('--' + n, A.color[i])); const P = a => pieza(bicho, a), lejos = { fill: 'var(--sombra)' }, tramo = (id, a, b) => { $(id).setAttribute('y1', a); $(id).setAttribute('y2', b); };
+  // un solo degradado para tronco, cuello y cola: así no se ve dónde se juntan. El muslo aparece poco a poco.
+  const ys = A.lomo.map(q => q[1]); tramo('#piel', min(...ys), max(...ys)); tramo('#musdel', A.del.o[1] - 16, A.del.o[1] + A.del.h[0]); tramo('#mustra', A.tra.o[1] - 26, A.tra.o[1] + A.tra.h[0]);
+  e.suelo = P({ fill: 'url(#contacto)' }); e.pies = PATAS.map(() => P({ fill: '#4a2c1c', opacity: .5 })); e.patas = [];
+  PATAS.forEach((p, i) => { if (!p[2]) return; e.patas[i] = [P(lejos), P(lejos)]; }); e.cola = P({ fill: 'url(#piel)' }); e.oreja2 = P(lejos);
+  e.tronco = P({ fill: 'url(#piel)' }); e.tronco.dataset.identifica = 'cuerpo'; e.mancha = P({ fill: 'var(--claro)', opacity: .95 }); e.cuello = P({ fill: 'url(#piel)' }); e.rayas = P({ fill: 'none', stroke: 'var(--sombra)', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 });
+  PATAS.forEach((p, i) => { if (p[2]) return; e.patas[i] = [P({ fill: `url(#mus${p[0]})` }), P({ fill: p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)' })]; });
+  e.cabeza = P({ fill: 'url(#pelo)' }); e.hocico = P({ fill: 'var(--claro)', opacity: .45 }); e.oreja = P({ fill: 'var(--sombra)' }); e.ojo = P({ fill: '#1d1310' }); e.brillo = P({ fill: '#fff' }); e.nariz = P({ fill: '#2a1b17' }); e.boca = P({ fill: 'none', stroke: '#3a231a', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+}
+const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(-2 * r)} 0`, d = (k, v) => k.setAttribute('d', v);
+// reparte puntos por la cadena de huesos para que la piel los cubra con una curva
+const piel = (j, n = 3) => j.flatMap((a, i) => i === j.length - 1 ? [a] : Array.from({ length: n }, (_, k) => [mezcla(a[0], j[i + 1][0], k / n), mezcla(a[1], j[i + 1][1], k / n)]));
+function pinta() {
+  const A = ANIMALES[s.a], pies = PATAS.map((_, i) => pie(i)), alto = -A.nuca[1] / 246, bote = sin(s.fase * 4 * PI) * 2.2 * s.v * alto, duele = pies[s.duele]?.toca ? sin(PI * min(1, ((s.fase + PATAS[s.duele][1]) % 1) / .5)) : 0, cab = -(duele * 15 - 3 + 3 * sin(s.fase * 4 * PI + 1)) * s.v * alto;
+  bicho.setAttribute('transform', `translate(445 392) scale(${s.a === 'cuy' ? 1.35 : 1.28})`); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
+  const mov = (p, y) => p.map(q => [q[0], q[1] + y]); d(e.tronco, curva(mov(A.lomo, bote), true));
+  const ca = A.cuello.map((q, i) => [q[0], q[1] + bote + cab * i / 2]), ancho = t => mezcla(A.gordo[0], A.gordo[1], suave(t)); d(e.cuello, cinta(ca, ancho));
+  d(e.mancha, A.mancha ? curva([[10, -117], [-34, -120], [-52, -96], [-46, -60], [-56, -18], [-10, -14], [14, -16], [6, -50], [20, -84]].map(q => [q[0], q[1] + bote]), true) : '');
+  d(e.rayas, A.rayas ? [-74, -50, -26, -2, 22].map((x, i) => `M${x} ${f1(-151 + bote)}q${6 - i} 18 -3 ${34 - i * 2}`).join('') : '');
+  PATAS.forEach(([tipo], i) => { const j = pata(tipo, pies[i], bote), [w0, w1] = A[tipo].w, L = A.pieLargo, del = tipo === 'del', [x, y] = [pies[i].x, pies[i].y], g = pies[i].giro * 30;
+    d(e.patas[i][0], cinta(piel(j), t => t < .34 ? mezcla(w0, w1 * 1.75, suave(t / .34)) : t < .68 ? mezcla(w1 * 1.75, w1 * .95, suave((t - .34) / .34)) : mezcla(w1 * .95, w1, (t - .68) / .32)));
+    d(e.patas[i][1], curva([[x - L * .42, y - L * .42], [x + L * .1, y - L * .6], [x + L * .62, y - L * .36], [x + L * .74, y - 1], [x + L * .2, y + .5], [x - L * .4, y]], true)); e.patas[i][1].setAttribute('transform', `rotate(${f1(g)} ${f1(x + L * .5)} ${f1(y)})`);
+    d(e.pies[i], pies[i].toca ? bola(x + L * .15, 1, L * (.65 + .25 * pies[i].toca), .17) : ''); });
+  const c = A.cola ? A.cola.map((q, i) => [q[0] + sin(s.fase * 2 * PI - i * .7) * i * 2.4 * s.v, q[1] + bote + cos(s.fase * 2 * PI - i * .7) * i * 1.6 * s.v]) : null; d(e.cola, c ? cinta(c, t => mezcla(A.colaAncho[0], A.colaAncho[1], t)) : '');
+  const [nx, ny] = A.nuca, H2 = `translate(${nx} ${f1(ny + bote + cab)}) rotate(${f1(-cab * .35)})`; [e.cabeza, e.hocico, e.oreja, e.oreja2, e.ojo, e.brillo, e.nariz, e.boca].forEach(k => k.setAttribute('transform', H2));
+  d(e.cabeza, curva(A.cabeza, true)); const n = A.nariz, o = A.ojo, b = A.boca; d(e.hocico, curva([[n[0] - 3, n[1] + 3], [n[0] - 6, n[1] + 11], [b[1][0], b[1][1] + 6], [b[2][0] - 6, b[2][1] + 7], [b[2][0] - 2, b[2][1] - 5], [b[1][0], b[1][1] - 9]], true));
+  d(e.oreja, curva(A.oreja, true)); d(e.oreja2, curva(A.oreja.map(q => [q[0] + 9, q[1] - 2]), true)); d(e.ojo, bola(o[0], o[1], o[2])); d(e.brillo, bola(o[0] + o[2] * .3, o[1] - o[2] * .35, o[2] * .3)); d(e.nariz, bola(n[0], n[1], n[2], .8)); d(e.boca, curva(b));
+  $('.piedras').setAttribute('transform', `translate(${f1(-(s.x % 900))} 0)`);
+}
+const rastro = [[86,402,-9,.9],[198,407,8,1],[318,400,-5,.88],[444,406,11,.96],[574,399,-7,1.04],[700,405,6,.9]];
+for (const [x,y,angulo,escala] of rastro) {
+  const huella = document.createElementNS(NS,'g');
+  huella.setAttribute('transform', `translate(${x} ${y}) rotate(${angulo}) scale(${escala})`);
+  $('.piedras').append(huella);
+  pieza(huella,{d:'M-13 1C-11 -8 -4 -11 2 -8C9 -5 12 2 8 7C4 12 -7 12 -12 7Z',fill:'#62462F',opacity:.22});
+  pieza(huella,{d:'M-9 -7C-12 -12 -8 -16 -4 -13L-2 -8Z M0 -9C-2 -16 3 -18 6 -13L5 -8Z M8 -5C8 -12 13 -12 15 -7L12 -2Z',fill:'#62462F',opacity:.16});
+}
+// el suelo avanza justo lo que retrocede el pie apoyado: así no patina
+function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; }
+const quieto = () => s.v === 0 && !s.quedan;
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const caminar = () => { s.quedan = 9; despertar(); }, elegir = a => { s.a = a; crear(); document.querySelectorAll('[data-a]').forEach(b => b.dataset.a in ANIMALES && b.setAttribute('aria-pressed', b.dataset.a === a)); pinta(); caminar(); };
+const acciones = { caminar, perro() { elegir('perro'); }, gato() { elegir('gato'); }, cuy() { elegir('cuy'); } };
+$('.botones').hidden = false; $('.botones').onclick = ev => acciones[ev.target.dataset.a]?.();
+s.v = calma.matches ? .8 : 0; elegir('perro');
+window.escena = { acciones, paso, pinta, reglas: {
+  'siempre hay al menos dos patas en el suelo': () => PATAS.filter((_, i) => pie(i).toca).length >= 2,
+  'ningún hueso se estira': () => PATAS.every(([t], i) => { const j = pata(t, pie(i), 0), h = ANIMALES[s.a][t].h; return Math.abs(hypot(j[1][0] - j[2][0], j[1][1] - j[2][1]) - h[1]) < 3; }) } };
+})();
+</script>
+</body></html>

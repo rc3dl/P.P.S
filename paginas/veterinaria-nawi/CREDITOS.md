@@ -297,3 +297,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Referencia de proporción del perro
 - Dog Image API, preview de vista lateral; usada solo para medir la relación ancho/alto, no se incorporó su imagen al arte: https://dogimage.dev/dogs/labrador-retriever (preview libre hasta 1024 px con enlace visible; proporción de referencia aproximada 1.31).
+
+
+## Referencia de proporciones (no se incrusta)
+- Dog walking sideview road.JPG · Editor abcdef · Wikimedia Commons · CC0 1.0: https://commons.wikimedia.org/wiki/File:Dog_walking_sideview_road.JPG. Solo se usa para comprobar la proporción de un perro mestizo de pelo corto caminando de perfil; la web lleva una ilustración original.

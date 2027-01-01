@@ -1,27 +1,35 @@
 # Textos — Veterinaria Ñawi
 
-Voz: tú. Palabras propias: «cojea», «cuy», «cómo pisa». Evitar: «mascota» como palabra comodín, promesas médicas y grandilocuencia.
+Voz: tú. Palabras del dueño: «cojea», «cuy», «cómo pisa». Sin promesas médicas ni adjetivos vacíos.
 
-## Diez titulares
-### Problema
-1. ¿Cojea? Cuéntanos qué notas.
-2. ¿Camina distinto desde hoy?
-### Lo que se lleva
-3. Primero lo dejamos caminar diez minutos.
-4. Una consulta que empieza mirando su paso.
-### Duda que frena
-5. ¿Lo llevo hoy o espero?
-6. ¿Qué hago si hoy camina distinto?
-### Dato que otros callan
-7. Consulta S/ 40 en La Soledad, Huaraz.
-8. Vacunas desde S/ 35, de lunes a sábado.
-### Hecho del oficio
-9. Antes de tocarlo, lo dejamos caminar.
-10. Un video de lado también cuenta lo que ves en casa.
+## Titular elegido
+«Diez minutos mirando cómo pisa.»
 
-## Elegidos para las portadas
-- A · «Diez minutos mirando cómo pisa.» — hecho propio del proceso de Ñawi.
-- B · «¿Cojea? Mándanos un video de lado.» — problema descrito por quien consulta.
-- C · «¿Lo llevo hoy o espero?» — duda literal que frena la visita.
+Subtítulo: Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz.
 
-CTA visible: «Cuéntanos qué notas por WhatsApp». En esta fase es solo muestra visual; falta número para activar el enlace.
+## Qué contar de cada animal
+- Perro: desde cuándo cojea, qué pata parece apoyar menos y un video corto caminando de lado.
+- Gato: desde cuándo camina distinto, si evita saltar o subir y qué cambio has notado.
+- Cuy: desde cuándo se mueve distinto, si sigue comiendo como siempre y qué cambió en su movimiento.
+
+## Cómo atendemos
+Primero lo dejamos caminar suelto diez minutos en el patio. Miramos cómo pisa antes de tocarlo. La ilustración muestra un ejemplo de marcha; no es un diagnóstico.
+
+## Servicios y precios
+- Consulta: S/ 40.
+- Vacunas: desde S/ 35.
+- También hacemos desparasitación y curaciones. Pregunta por el costo al escribir.
+- Las cirugías se derivan.
+
+## Datos prácticos
+Lunes a sábado, de 9:00 a 18:00. La Soledad, Huaraz. Efectivo y Yape.
+
+## Contacto
+Botón: «Copiar mensaje para WhatsApp».
+Nota: falta el número para abrir el chat desde la web.
+
+Mensaje que se copia:
+«Hola, quisiera consultar por mi [perro, gato o cuy]. Desde [cuándo] noto [qué le pasa]. Si cojea, parece que apoya menos [qué pata]. Puedo enviar un video corto caminando de lado.»
+
+## Límites
+No decir que hacemos cirugías, que atendemos emergencias 24 horas ni que curamos todo.
