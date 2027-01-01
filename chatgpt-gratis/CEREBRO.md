@@ -8,7 +8,7 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 |---|---|---|
 | 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
-| 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
+| 3. Decidir | [ANTISLOP.md](ANTISLOP.md), [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
 | 4. Construir | [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | dos rondas seguidas no mejoraron nada |
@@ -67,7 +67,7 @@ Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen 
 
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
-1. **Propia:** ¿se reconoce el negocio sin leer el nombre?
+1. **Propia:** ¿se reconoce el negocio sin leer el nombre? Haz la prueba final de ANTISLOP.md: sin tres cosas propias, no pasa de 3.
 2. **Clara:** ¿se entiende en 5 segundos qué es y qué hacer?
 3. **Coherente:** ¿letra, color, formas y movimiento parecen de la misma mano?
 4. **Cuidada:** ¿espacios, bordes y dibujos están bien terminados?

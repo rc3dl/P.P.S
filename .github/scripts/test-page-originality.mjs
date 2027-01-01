@@ -24,7 +24,14 @@ test("a template page gets a warning for each generic trait", { skip }, async ()
 });
 
 test("a plain page with a price list and blue links gets none", { skip }, async () => {
-  assert.deepEqual(await warningsFor('<h1>Parchamos llantas en Surco</h1><p>Hoy hasta las 7 <a href="#p" style="color:#0645ad">Ver precios</a></p><h2 id="p">Precios</h2><ul><li>Parche <b>S/ 10</b></li><li>Cadena <b>S/ 40</b></li><li>Freno <b>S/ 20</b></li></ul>'), []);
+  assert.deepEqual(await warningsFor('<h1 style="font-family:Bitter">Parchamos llantas en Surco</h1><p>Hoy hasta las 7 <a href="#p" style="color:#0645ad">Ver precios</a></p><h2 id="p">Precios</h2><ul><li>Parche <b>S/ 10</b></li><li>Cadena <b>S/ 40</b></li><li>Freno <b>S/ 20</b></li></ul>'), []);
+});
+
+test("fashionable generated-page habits are reported and plain facts are not", { skip }, async () => {
+  const block = '<div style="border-left:4px solid red"><svg width="30" height="30"></svg><h3>Uno</h3><p>Texto de relleno suficiente</p></div>';
+  const list = (await warningsFor('<h1 style="font-family:Inter">Pan</h1><div>' + block.repeat(3) + '</div><b style="font-size:40px">500+</b> <b style="font-size:40px">98%</b><p>No es solo pan, es una experiencia que recordarás.</p>')).join("\n");
+  for (const trait of [/Inter/, /raya de color/, /cifras grandes/, /Icono, título/, /molde de IA/]) assert.match(list, trait);
+  assert.deepEqual(await warningsFor('<h1 style="font-family:Bitter">Pan de hoy</h1><p>No abrimos los lunes. Es mejor llamar antes. El pan cuesta <b style="font-size:40px">S/ 12</b></p>'), []);
 });
 
 test("a word crossed by a line or too small in a drawing is reported", { skip }, async () => {
