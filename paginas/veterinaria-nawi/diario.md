@@ -1,39 +1,33 @@
-Etapa: terminada
+Etapa: 4 mejorar
 
 ## Encargo
 - Página de prueba para Veterinaria Ñawi, negocio ficticio de barrio en La Soledad, Huaraz. No publicar.
-- Portada A elegida, con la guía por especies de B. Ficha completa en `ficha.md`; textos y contacto en `textos.md`.
+- Reabro la etapa 4 por petición expresa del dueño. Mantengo la idea de patio y observación; el encargo nuevo es elevar el acabado de toda la página.
+- Portada A y guía por especies de B. Ficha completa en `ficha.md`; textos y contacto en `textos.md`.
 
-## Investigación
-- Referencias de negocio: Vet Wuau Wuau (Huaraz), Black Dog Panamá, PAW Clinic y Vet4Pets; se tomaron horario, contacto y atención a pequeños mamíferos, no sus plantillas.
-- Cojera: examen de historial, marcha y examen físico; video de casa ayuda si el síntoma no aparece en consulta. MSD Vet Manual y Cornell Canine Health.
-- Cuyes: observar movimiento y conducta antes de sujetar. Merck Veterinary Manual.
-- Referencias visuales solo para proporción y silueta; no se reutilizaron fotos. La escena final y el animal son SVG originales.
+## Dirección
+- Material: tapial encalado, tierra apisonada, manta tejida y papel grueso; nada de paneles flotantes.
+- Luz: sol de mañana desde arriba a la izquierda; volumen y sombras de contacto en esa misma dirección.
+- Respuesta: al tocar una pata, se levanta en el propio animal y el primer mensaje nombra especie y pata.
+- Lenguaje: adobe, tierra, manta, cordillera y Archivo/Alegreya. Sin azul clínico, huellitas de adorno, corazones ni mascota caricaturesca.
+- Referencias anotadas: Vet Wuau Wuau y Black Dog Panamá. Black Dog organiza servicios y acceso a contacto por sede; no copiar su tienda ni sus tarjetas. La comparación visual lado a lado queda pendiente si no se puede abrir una captura externa fiable.
 
-## Decisión
-- La página nace del patio y del método de Ñawi: dejar caminar al animal suelto diez minutos antes de tocarlo. No es promesa diagnóstica.
-- Identidad propia: adobe encalado, suelo apisonado, manta a rayas, sol y Cordillera Blanca; Ñawi significa «ojo» en quechua y se conserva la frase de la abuela.
-- Portada A con el perro como figura central; el precio vive en un bloque aparte. La sección de B adapta qué contar para perro, gato y cuy.
-- CTA: copiar un mensaje y adjuntar video corto de lado grabado en casa; no se inventa número ni dirección. Cirugías derivadas.
-- Descartados: azul clínico, huellitas decorativas, perro sonriente de caricatura, corazones, promesas de urgencia o curación.
+## Ronda 1 · diagnóstico antes del cambio
+- Defecto 1 · portada, primera pantalla de móvil y computadora: el SVG está dentro de una caja centrada, con márgenes marrones y una proporción distinta de la página. Parece una estampa pegada. Causa: `.escena` como columna de grid y SVG limitado al ancho de la columna. Se corrige integrando el patio de borde a borde y sacando los precios a un bloque propio. Prueba: el paisaje llega a los extremos, sin marco ni franja de fondo ajena.
+- Defecto 2 · sección «Qué contarnos», pieza `mirada.jsx`: la nariz, patas y zonas de toque quedan fuera del encuadre en escritorio y móvil; además, el perro tiene cabeza y tronco ajenos al mestizo de portada. Causa: `preserveAspectRatio="xMidYMid slice"`, silueta alternativa y geometría recortada. Se reconstruye el perro con la misma anatomía, paleta y patio; se usa `meet`. Prueba: cuatro patas, cola, cabeza y hocico completos; proporción y rasgos reconocibles; selección directa sin saltos.
+- Defecto 3 · método, servicios, datos y contacto: son bloques de texto sobre cuatro fondos lisos, sin continuidad ni material. Causa: secciones de dos columnas/listas con fondos sólidos y sin una imagen que acompañe la explicación. Se rediseñan con composiciones distintas, dibujos propios del patio y textura física. Prueba: al recorrer toda la página, cada pantalla tiene un motivo visual útil y no repite la misma cuadrícula.
+- Defecto adicional · precio de vacunas: Actions detecta «Desde S/ 35» fuera de su caja a 360 px. Causa: precio en una columna estrecha y texto sin espacio de reflujo. Prueba: 360 y 390 px sin solapamiento ni desbordamiento.
+- Capturas abiertas antes del cambio: `index-celular.png`, `index-computadora.png`, `index-celular-pieza-mirada-usada.png`, `index-computadora-pieza-mirada-usada.png`. La última revisión (#120) aún informa dos FALLOS y acabado SIMPLE 6/8; la pieza sí cambia al tocar, pero el cuerpo se corta y la métrica no reconoce una respuesta útil.
+- Prueba de la pieza: tocar directamente una de cuatro patas; cambia la postura y aparece el nombre de la pata más un texto listo para copiar. Dos pasos como máximo: elegir especie y tocar la pata. No es un diagnóstico y no pide forzar la marcha.
 
-## Rondas
-- A/B/C se compararon con el dado; se eligió A por mostrar método, animal y precios en la primera pantalla. B aporta la guía por especie; C no daba suficiente presencia al perro en móvil.
-- La primera silueta canina tenía proporción 1.41 frente a foto 1.72 (18 %) y rasgos puntiagudos que la acercaban a un ternero. Se corrigieron patas, oreja, hocico, cuello y escala horizontal.
-- Revisión final de dibujo: foto 1.72, dibujo 1.86 (8 %); cuerpo 14 %. Cuadrícula, vista pequeña y secuencia abierta.
-- Se añadió la pregunta literal «Cojea, ¿lo llevo hoy o espero?» y se identificó en texto la pata delantera cercana que apoya menos.
-- Se restauró la identidad de la portada elegida: tierra #916746 y títulos Archivo 900 incrustados. La fuente externa anterior había producido CLS 0,27; se retiró el intercambio tardío.
-- Contraste de texto sobre tierra pasó de 4,4:1 a 4,88:1 con #FFFDF8.
-- La cojera primero se filtraba al gato y al cuy; quedó limitada al perro. Otra prueba encontró un instante con una sola pata apoyada al cambiar perro–cuy–perro; se prolongó el apoyo de las patas sanas del perro.
-- Contacto: el número se deja como [NÚMERO DE WHATSAPP]; no se fabrica un enlace. La zona se limita a La Soledad, Huaraz, hasta recibir la dirección exacta.
-- Actions Revisar páginas, commit 06f10e9: móvil y escritorio sin fallos; lógica de marcha y cuadrícula revisadas. Calcular nota, commit 1b4da1d: APROBADA, 18/19 pedidos, 8/8 dibujo, peor nota 4/5; P2 queda como dato del dueño.
-
-## Lo que hice mal
-- Cambié el color y la letra de la portada aprobada al integrar la página; faltó comparar el HTML final contra `portada-elegida.html`.
-- Confié en la carga tardía de fuentes y en el color marfil inicial sin medir CLS y contraste en la página real.
-- Reutilicé el índice de la pata afectada para todas las especies y no probé suficientes transiciones entre perro, gato y cuy.
-- Di por suficiente la proporción del perro antes de juzgar oreja, hocico y silueta a tamaño pequeño.
+## Rondas anteriores y hechos que se conservan
+- La portada A se eligió sobre B/C por mostrar método, animal y precio en móvil. B aporta la guía por especie.
+- La primera silueta se corrigió desde una proporción 1.41 frente a foto 1.72; la última medida disponible es 1.86 (8 % de diferencia), con cuerpo de 14 % del animal.
+- La escena pertenece a Ñawi: patio de adobe encalado, manta a rayas, suelo apisonado, sol y Cordillera Blanca. El SVG es original.
+- Se conservan consulta S/ 40, vacunas desde S/ 35, lunes a sábado 9:00–18:00, efectivo/Yape, perro/gato/cuy y servicios ya aprobados.
+- Ñawi significa «ojo» en quechua. La frase familiar es «el animal no habla, hay que mirarlo». Se dejan las cirugías como derivación.
+- El contacto conserva [NÚMERO DE WHATSAPP] y [DIRECCIÓN EXACTA]; no se inventan. No se prometen urgencias ni curación garantizada.
+- Acciones anteriores: 06f10e9 sin fallos de página; 1b4da1d aprobada, 18/19 pedidos, 8/8 dibujo y peor nota 4/5. Esa nota anterior no valida este rediseño.
 
 ## Falta
-- El dueño debe facilitar [NÚMERO DE WHATSAPP] y [DIRECCIÓN EXACTA]. Tarifas de desparasitación y curaciones solo si quiere mostrarlas.
-- La web queda sin publicar: es una prueba con un negocio inventado.
+- Primera ronda: rediseñar portada, pieza interactiva y recorrido inferior; corregir el precio en móvil.
