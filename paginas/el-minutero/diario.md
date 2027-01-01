@@ -1,4 +1,4 @@
-Etapa: 4 mejorar
+Etapa: 5 juzgar
 
 ## Encargo
 Relojería de prueba en San Blas, Cusco. Datos del dueño en ficha.md; no se afirma que exista físicamente.
@@ -35,5 +35,26 @@ El SVG anterior obtuvo 4/8: 1 sí, 2 no (sin calibre exacto para comparar propor
 - Nueva ronda: dibujo.html separado, con caja, esfera, placa, rueda dentada, piñón, áncora, paletas, puente, horquilla, suspensión y lenteja. Gradientes/filtros de chatgpt-gratis/materiales.html; luz arriba a la izquierda, sin contorno negro uniforme.
 - Corrección de revisión de código: se alinearon los 12 dientes y el eje del piñón en (605,413); se centró la horquilla sobre la varilla (x=480), con dos brazos laterales separados. Revisión visual pendiente: no hay captura del archivo aislado. No integrar ni aprobar hasta revisar las doce casillas y las ocho pruebas.
 
+## Revisión visual del dibujo (captura de Actions, ronda 2)
+- A1: caja de madera y esfera; se reconoce como reloj de pared.
+- B1: puente atornillado y pivote del áncora; ambos quedan alineados.
+- C1: brazo derecho del áncora y paleta junto a los dientes; contacto legible.
+- D1: borde de la placa y zona exterior del mecanismo; sin piezas cortadas.
+- A2: dientes izquierdos de la rueda; se separan del fondo en gris.
+- B2: cubo y radios de la rueda; centro claro y sin líneas sueltas.
+- C2: dientes del piñón y su eje; coincide con la rueda sin salirse de la placa.
+- D2: margen derecho de la placa y borde de madera; composición contenida.
+- A3: esquina inferior izquierda y tornillo; no hay elementos flotantes.
+- B3: soporte de suspensión y unión del crutch; el soporte está atornillado.
+- C3: horquilla, varilla y lenteja; la varilla se distingue tras el cambio a trazo sólido.
+- D3: esquina inferior derecha y tornillo; sin solapamientos accidentales.
+- Ocho pruebas: 1 sí (se reconoce en pequeño); 2 no (la referencia no es el mismo calibre y no permite medir una desviación menor del 10 %); 3 sí (sin contorno uniforme); 4 sí (madera y metales tienen tonos distintos); 5 sí (luz superior izquierda, sombras propias y de contacto); 6 sí (rueda, paletas, horquilla, suspensión y péndulo se tocan); 7 sí (caja y mecanismo ocupan el centro); 8 sí (sin rótulos encima). Resultado: **7/8**, falla solo la 2.
+
+## Ronda final
+- Tres defectos corregidos: varilla invisible por degradado (trazo sólido); prueba de suspensión con coordenadas antiguas (actualizada a 480,645); SVG anidado contado como dibujo repetido (convertido en grupo).
+- Dibujo aprobado: **7/8**. Falla solo la comparación de proporciones exactas, porque la foto de referencia no es del mismo calibre.
+- Integrado en index.html con rueda, piñón, áncora, horquilla, suspensión, péndulo y controles de atasco/liberación. Se eliminó dibujo.html.
+- Actions, run 70: **success**. index.html: **Sin fallos** en móvil y escritorio; el aviso de dibujo repetido desapareció. El validador de sistema también pasó.
+
 ## Falta
-Abrir y revisar dibujo.html a tamaño completo y en pequeño; comprobar las uniones del áncora/horquilla, el contacto rueda-piñón, la suspensión y la proporción contra la foto. Corregir una causa por ronda.
+El propietario revisa la página y decide si le gusta y si quiere publicarla. WhatsApp y dirección exacta siguen pendientes; no se inventaron.

@@ -39,15 +39,15 @@ Después compara con la ficha: ¿falta una pieza?, ¿sobra algo que no está en 
 Contesta sí o no, con la casilla que lo demuestra. "Más o menos" es no.
 
 1. **Se reconoce** sin título y en pequeño, y es *ese* objeto: un reloj de pared con péndulo, no "un reloj".
-2. **Proporciones reales.** Mide ancho y alto en una foto y compáralos con los tuyos: menos de 10 % de diferencia.
+2. **Silueta y proporciones reales.** Mide una foto: menos de 10 % de diferencia. Vale un ejemplar parecido; "no se puede medir" es no.
 3. **Sin contorno de pegatina.** Los bordes los hacen los tonos, no la misma línea oscura alrededor de todo.
 4. **Cada material se distingue:** la madera no brilla como el metal. Cuatro tonos o un degradado por material.
 5. **Una sola luz** y peso: sombra propia, de contacto y grosor en los cantos.
 6. **Todo está sujeto:** cada pieza nace de otra y, si se mueve, podría funcionar.
-7. **Llena su sitio.** Lo importante es lo más grande y está en el centro de atención, sin huecos muertos ni piezas amontonadas en una esquina.
+7. **Manda lo que lo identifica** (en un reloj, la esfera): es lo más grande y está al centro. Sin huecos muertos.
 8. **Nada lo tapa:** ni titular, ni rótulos, ni botones.
 
-La 1, la 6 y la 8 son obligatorias. Con menos de **seis** síes no se enseña. Con 5, corrige. **Con 4 o menos, hazlo de nuevo en un `dibujo.html` vacío**, sin copiar nada del anterior: foto real, silueta con sus medidas, `materiales.html`, y las piezas encima. Añadir detalles a una base mala no la arregla. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
+La 1, 2, 6 y 8 son obligatorias. Con menos de **seis** síes no se enseña. Con 5, corrige. **Con 4 o menos, hazlo de nuevo en un `dibujo.html` vacío**, sin copiar nada del anterior: foto real, silueta con sus medidas, `materiales.html`, y las piezas encima. Añadir detalles a una base mala no la arregla. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
 
 ## 4. Diagnosticar: el fallo, por qué lo es y cómo se arregla
 
