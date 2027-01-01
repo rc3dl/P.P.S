@@ -8,7 +8,7 @@ Escribe una frase: "El visitante necesita ___ para decidir ___". Si no puedes co
 
 ## 2. Mira primero lo que ya hay
 
-Abre [componentes/INDICE.md](componentes/INDICE.md) y luego solo el archivo que encaje. Ya están probados y traen su crédito. Si ninguno sirve, investiga.
+Abre [componentes/INDICE.md](componentes/INDICE.md) y luego solo el archivo que encaje. Ya están probados y traen su crédito. Mapa, galería con zoom, buscador y efectos: [LIBRERIAS.md](LIBRERIAS.md). Si ninguno sirve, investiga.
 
 ## 3. Investiga con un pedido
 
@@ -23,14 +23,14 @@ Crea `investigacion/NOMBRE/pedido.json` en la rama de trabajo. GitHub lo ejecuta
 }
 ```
 
-- **mirar** (máximo 3): mide una web: letra, tamaños, colores, orden y forma de las secciones. Las capturas quedan en la ejecución "Investigar" de Actions. Elige negocios del mismo oficio que destaquen, encontrados con tu búsqueda web, y uno de otro oficio. Algunas webs bloquean estas visitas: prueba otra, no insistas.
+- **mirar** (máximo 3): mide una web: letra, tamaños, colores, orden y forma de las secciones. Las capturas quedan en la ejecución "Investigar" de Actions. Elígelas con [REFERENCIAS.md](REFERENCIAS.md). Algunas webs bloquean estas visitas: prueba otra, no insistas.
 - **buscar** (máximo 3): repositorios con licencia abierta. Usa 2 o 3 palabras en inglés.
 - **listar** (máximo 3): archivos de un repositorio que contienen esa palabra, con enlace listo para traer.
 - **traer** (máximo 6): comprueba la licencia y guarda el código en `codigo/`. Si es largo, añade `#L1-L120`.
 
 Borra las órdenes que no uses. Para otra ronda, cambia el mismo pedido; la respuesta anterior se reemplaza. Máximo 2 rondas por página.
 
-Buenos sitios para empezar: `argyleink/gui-challenges`, `mdn/css-examples` y `mdn/dom-examples` (CSS y JS puros), `markmead/hyperui` (Tailwind, hay que traducirlo), `tabler/tabler-icons` (iconos).
+Dónde buscar cada cosa: [GALERIAS.md](GALERIAS.md).
 
 ## 4. Elige con criterio
 

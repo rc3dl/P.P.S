@@ -98,16 +98,51 @@ export async function inspectPage(page) { return page.evaluate(inspect); }
 
 // The three first screens a person chooses from, side by side: computer above, phone below.
 export async function captureCovers(browser, urls, file) {
-  const rows = [];
+  const rows = [], seen = [];
   for (const [width, height, shown] of [[1280, 800, 480], [360, 740, 220]]) for (const url of urls) {
     const page = await browser.newPage({ viewport: { width, height } });
-    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); } finally { await page.close(); }
+    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); if (width === 1280) seen.push(await page.evaluate(readCover)); } finally { await page.close(); }
   }
   const view = await browser.newPage({ viewport: { width: 1500, height: 400 } });
   try {
     await view.setContent("<body style='margin:0;padding:12px;background:#777;display:grid;grid-template-columns:repeat(" + urls.length + ",480px);gap:12px;justify-items:center;width:max-content;font:700 22px sans-serif;color:#fff'>" + urls.map((_, i) => "<div>" + "ABC"[i] + "</div>").join("") + rows.map(([shown, data]) => "<img style='width:" + shown + "px' src='data:image/png;base64," + data + "'>").join(""));
     await view.locator("body").screenshot({ path: file });
+    const colors = await view.evaluate(count => [...document.images].slice(0, count).map(img => {
+      const c = document.createElement("canvas"); c.width = 160; c.height = 100;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0, 160, 100);
+      const px = g.getImageData(0, 0, 160, 100).data, groups = new Map();
+      for (let i = 0; i < px.length; i += 4) { const key = [px[i], px[i + 1], px[i + 2]].map(v => v >> 4).join(); const group = groups.get(key) || [0, 0, 0, 0]; group[0]++; for (const k of [0, 1, 2]) group[k + 1] += px[i + k]; groups.set(key, group); }
+      const [n, r, green, b] = [...groups.values()].sort((a, b) => b[0] - a[0])[0]; return [r / n, green / n, b / n];
+    }), urls.length);
+    return coverProblems(seen.map((cover, i) => ({ ...cover, color: colors[i], name: "ABC"[i] })));
   } finally { await view.close(); }
+}
+function readCover() {
+  let title = null, size = 0;
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.closest("svg") || ![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 2)) continue;
+    const px = parseFloat(getComputedStyle(el).fontSize), box = el.getBoundingClientRect();
+    if (px > size && box.width && box.top < innerHeight) { size = px; title = el; }
+  }
+  if (!title) return { font: "", covered: false };
+  const range = document.createRange(); range.selectNodeContents(title);
+  const a = range.getBoundingClientRect();
+  const covered = [...document.querySelectorAll("svg, img, canvas")].some(el => {
+    const b = el.getBoundingClientRect(), area = b.width * b.height;
+    if (!area || area > innerWidth * innerHeight * .7) return false;
+    return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) / area > .2;
+  });
+  return { font: getComputedStyle(title).fontFamily.split(",")[0].replace(/["']/g, "").trim().toLowerCase(), covered };
+}
+// The person chooses between three covers, so they must be three ideas, not one repainted.
+export function coverProblems(covers) {
+  const problems = [], pairs = covers.flatMap((a, i) => covers.slice(i + 1).map(b => [a, b]));
+  const names = list => list.map(([a, b]) => a.name + " y " + b.name).join(", ");
+  const font = pairs.filter(([a, b]) => a.font && a.font === b.font), color = pairs.filter(([a, b]) => Math.hypot(...a.color.map((v, i) => v - b.color[i])) < 45);
+  if (font.length) problems.push("Misma letra de títulos en " + names(font) + ". Cada portada tira su propio dado y usa otra letra.");
+  if (color.length) problems.push("Casi el mismo color dominante en " + names(color) + ". Cambia el color, no solo el dibujo.");
+  for (const cover of covers) if (cover.covered) problems.push("En " + cover.name + " el titular tapa el dibujo y ninguno se lee bien. Dale a cada uno su sitio.");
+  return problems;
 }
 
 // The page promises its dominant colour in <meta name="direccion" content="dominante:#123B43">. Returns the share of the

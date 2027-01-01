@@ -107,3 +107,14 @@ test("a link only counts when it shows this version", async () => {
   assert.equal(await waitForPage(url, "pan v1 a", fast), false);
   server.close();
 });
+
+test("shared libraries travel with the page that uses them, and a missing one stops it", () => {
+  const p = project(), run = () => publish({ root: p.root, branch: "trabajo" }).report[0];
+  p.write("paginas/librerias/mapa.js", "x"); p.write("paginas/librerias/LICENCIAS.md", "MIT");
+  p.write("paginas/pan/index.html", '<script src="../librerias/falta.js"></script>'); p.approve(1); p.save();
+  assert.equal(run().status, "error");
+  p.write("paginas/pan/index.html", '<script src="../librerias/mapa.js"></script>'); p.save();
+  assert.equal(run().status, "publicada");
+  assert.ok(p.served().includes("sitio/librerias/mapa.js") && p.served().includes("sitio/librerias/licencias.txt"));
+  fs.rmSync(p.base, { recursive: true });
+});

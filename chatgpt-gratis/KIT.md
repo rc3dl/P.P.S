@@ -47,6 +47,7 @@ Antes de mostrarlo, pregúntate si serviría igual para otro negocio. Si sirve, 
 
 ## Imágenes
 
+- Si puedes leer FOTOS.md, ahí está cómo conseguirlas gratis y con crédito; y en LIBRERIAS.md, las piezas ya listas (nunca desde un CDN).
 - No inventes enlaces de fotos: casi siempre salen rotos. Usa solo enlaces o archivos que yo te dé.
 - Sin fotos, haz la parte visual con SVG dibujado en el código, formas, color y tipografía. Un SVG sencillo y bien hecho vale más que uno complicado. Si enseña cómo es o funciona algo, tiene que ser verdad: busca cómo es la pieza real. Los nombres de las partes van fuera del dibujo, en texto normal; no dejes líneas que no señalan nada.
 - Si una foto real mejoraría un sitio, deja `<img src="foto-local.jpg" width="1200" height="800" alt="...">` con un color de fondo que se vea bien mientras falta, y dime qué foto poner.

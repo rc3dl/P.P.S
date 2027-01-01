@@ -1,0 +1,46 @@
+# Etapa 4: criticar y mejorar
+
+Lee el diario, el resultado de Actions y las capturas. No leas otras guías hasta saber qué falla.
+
+## Criticar
+
+Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:
+
+- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla: dilo y rehazlo. Luego recorre las casillas con la parte 3 y 4 de ILUSTRACION.md, o con las seis preguntas finales de ORGANICO.md.
+- `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
+- `-computadora-vista1.png` y siguientes.
+- `-logica.png`, si hay una escena: ¿cada cosa ocurre porque otra la empujó?
+- `-movimiento.png`, si la hay: cada cuadro debe ser una imagen buena por sí sola.
+
+Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. De cada uno anota cuatro cosas: **qué se ve** y dónde, **por qué es un fallo** para quien mira, **qué parte del código lo causa** y **cómo sabrás que quedó arreglado**. Si no sabes la causa, búscala antes de cambiar nada. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
+
+Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
+
+1. **Propia:** ¿se reconoce el negocio sin leer el nombre? Haz la prueba final de ANTISLOP.md: sin tres cosas propias, no pasa de 3.
+2. **Clara:** ¿se entiende en 5 segundos qué es y qué hacer?
+3. **Coherente:** ¿letra, color, formas y movimiento parecen de la misma mano?
+4. **Cuidada:** ¿espacios, bordes y dibujos están bien terminados?
+5. **Honesta:** ¿todo dato viene del propietario o va entre corchetes?
+
+Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el chat y no pongas nota en 1, 3 y 4. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
+
+## Mejorar
+
+**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. 
+
+Busca el nivel máximo: no hay número fijo de rondas. Sigue mientras suba la peor nota; para si dos rondas seguidas no la suben, o si todo es 5 con pruebas. Entrega la mejor versión, no la última, y di qué quedó flojo.
+
+**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions tarda, no esperes en silencio: di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mismo mensaje; el diario tiene todo.
+
+Abre como mucho una Skill por ronda, solo si el problema es ese:
+
+| Problema | Skill |
+|---|---|
+| Parece plantilla | `.agents/skills/frontend-design/SKILL.md` |
+| Se siente raro en celular | `.agents/skills/mobile-native/SKILL.md` |
+| Se rompe con textos largos o vacíos | `.agents/skills/break-ui/SKILL.md` |
+| El contenido salta al cargar | `.agents/skills/fix-layout-shift/SKILL.md` |
+| Teclado, formularios, lectores de pantalla | `.agents/skills/web-design-guidelines/references/command.md` |
+| Una animación molesta o no aporta | `.agents/skills/review-animations/SKILL.md` |
+
+**Termina cuando** dos rondas seguidas no mejoraron nada.

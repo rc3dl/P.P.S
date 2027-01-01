@@ -7,7 +7,7 @@ Antes de diseñar, entrevista a quien pide la web. Puede ser el dueño o alguien
 - Dos tandas. Máximo **7 preguntas** cada una, numeradas, cortas y en español sencillo. No repitas lo que ya dijo.
 - Cuando ayude, da opciones a, b, c, y siempre "d) decide tú". Así puede contestar "1a, 2c, 3d".
 - Explica en media línea para qué sirve una pregunta si no es obvio.
-- Adapta las preguntas al oficio: a una cevichería no le preguntas lo mismo que a un abogado. Lee su tipo en [TIPOS.md](TIPOS.md) y sus gustos en [GUSTOS.md](GUSTOS.md); no preguntes lo que ya está ahí.
+- Adapta las preguntas al oficio: a una cevichería no le preguntas lo mismo que a un abogado. Lee su tipo en [TIPOS.md](TIPOS.md) y lo que ya sabes en `memoria/persona.md` y `memoria/NOMBRE.md`; no preguntes lo que ya está ahí.
 - Si cita una web que le gusta, pregunta qué exactamente: la letra, el orden, el ambiente o cómo se mueve.
 - Si una respuesta es vaga ("moderno", "bonito", "elegante"), ofrece dos imágenes opuestas con palabras: "¿moderno como una sala vacía de hormigón o como una app de colores vivos?".
 - Si dos respuestas chocan, dilo y pide elegir. Si algo perjudica al negocio, avisa una vez con el motivo y respeta su decisión.
@@ -27,7 +27,7 @@ Elige las que falten y añade las propias del oficio.
 
 ## Investiga entre las dos tandas
 
-Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta gracias a lo que encontraste.
+Haz ahora la investigación de etapas/1-conocer.md. La segunda tanda debe notarse distinta gracias a lo que encontraste.
 
 ## Tanda 2: cómo se ve y se siente
 
@@ -43,4 +43,6 @@ Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta graci
 
 Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Palabras del dueño** (frases suyas entre comillas, sin corregir), **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
 
-Muestra un resumen de 5 líneas con los supuestos y sigue con la etapa 3. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.
+Los **Datos exactos** van en `memoria/NOMBRE.md`, como dice [RECORDAR.md](RECORDAR.md), y la ficha solo enlaza ahí: un dato que cambia debe estar en un único sitio. Si la ficha y la memoria chocan, gana la memoria.
+
+Muestra un resumen de 5 líneas con los supuestos y cierra la etapa. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.

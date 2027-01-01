@@ -1,0 +1,42 @@
+<!-- OBJETOS QUE CAEN Y SE EMPUJAN con Matter. SÍ: jugueterías, heladerías, ferias, marcas jóvenes, y los objetos son lo que se vende. NO: servicios serios, salud, trámites; nunca con información que haya que leer.
+Cada hijo es una pieza redonda (data-redonda) o rectangular: pon un SVG o foto recortada con su tamaño en width y height. Sin código o con movimiento reducido, las piezas quedan ordenadas en fila. -->
+<style>
+.caida{position:relative;display:flex;flex-wrap:wrap;gap:16px;align-content:end;height:420px;overflow:hidden;background:#f2d9a6;touch-action:pan-y}
+.caida>*{flex:none;user-select:none}
+.caida.viva>*{position:absolute;left:0;top:0;cursor:grab;will-change:transform}
+</style>
+<div class="caida" role="img" aria-label="[QUÉ OBJETOS SON]">
+  <svg data-redonda width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#9a3412"/></svg>
+  <svg data-redonda width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="36" fill="#1f4d3a"/></svg>
+  <svg width="120" height="64" viewBox="0 0 120 64"><path fill="#1d3557" d="M0 0h120v64H0z"/></svg>
+  <svg width="80" height="80" viewBox="0 0 80 80"><path fill="#fff8e7" d="M0 0h80v80H0z"/></svg>
+</div>
+<script src="../librerias/fisica.js"></script>
+<script>
+document.querySelectorAll('.caida').forEach(caja=>{
+  if(!window.Matter||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const {Engine,Bodies,Body,Composite}=Matter,motor=Engine.create({enableSleeping:true});
+  let ancho=caja.clientWidth;const alto=caja.clientHeight,piezas=[...caja.children];
+  const muro=(x,y,w,h)=>Bodies.rectangle(x,y,w,h,{isStatic:true});
+  let muros=[];const cercar=()=>{Composite.remove(motor.world,muros);muros=[muro(ancho/2,alto+50,ancho+400,100),muro(-50,0,100,alto*6),muro(ancho+50,0,100,alto*6)];Composite.add(motor.world,muros)};
+  cercar();caja.classList.add('viva');
+  const cuerpos=piezas.map((p,i)=>{
+    const w=p.clientWidth,h=p.clientHeight,x=w/2+(ancho-w)*((i*.37+.2)%1),y=-h-i*90,o={restitution:.35,friction:.4};
+    return Object.assign('redonda' in p.dataset?Bodies.circle(x,y,w/2,o):Bodies.rectangle(x,y,w,h,o),{w,h});
+  });
+  Composite.add(motor.world,cuerpos);
+  let id=0,visible=false;
+  const paso=()=>{
+    Engine.update(motor,1000/60);
+    cuerpos.forEach((c,i)=>piezas[i].style.transform=`translate(${c.position.x-c.w/2}px,${c.position.y-c.h/2}px) rotate(${c.angle}rad)`);
+    id=visible&&cuerpos.some(c=>!c.isSleeping)?requestAnimationFrame(paso):0; // quieto no gasta batería
+  };
+  const seguir=()=>{if(visible&&!id)id=requestAnimationFrame(paso)};
+  new IntersectionObserver(([v])=>{visible=v.isIntersecting;seguir()}).observe(caja);
+  new ResizeObserver(()=>{if(caja.clientWidth===ancho)return;ancho=caja.clientWidth;cercar();cuerpos.forEach(c=>{Matter.Sleeping.set(c,false);if(c.position.x>ancho)Body.setPosition(c,{x:ancho-c.w/2,y:c.position.y})});seguir()}).observe(caja);
+  caja.addEventListener('pointerdown',e=>{ // toca una pieza y salta
+    const i=piezas.indexOf(e.target.closest('.caida>*'));if(i<0)return;
+    Matter.Sleeping.set(cuerpos[i],false);Body.setVelocity(cuerpos[i],{x:(Math.random()-.5)*8,y:-11});cuerpos.forEach(c=>Matter.Sleeping.set(c,false));seguir();
+  });
+});
+</script>

@@ -6,7 +6,7 @@ La persona te habla de su web como a alguien que ya la conoce. Tú la conoces po
 
 Lee solo esto, en este orden:
 
-1. `memoria/INDICE.md` y `memoria/NOMBRE.md`, si existen: quién es la persona y qué se decidió. Ganan a `ficha.md`.
+1. `memoria/INDICE.md`, y de ahí solo `persona.md` y `NOMBRE.md`, si existen: quién es la persona y qué se decidió. Ganan a `ficha.md`.
 2. `paginas/NOMBRE/mapa.md`: las partes de la página, sus líneas y dónde aparece cada precio, hora y teléfono.
 3. `paginas/NOMBRE/cambio-resultado.md`, si existe: lo último que se pidió y si se aplicó.
 
@@ -47,7 +47,7 @@ No reescribas la página para cambiar una frase: así se pierden cosas. Lee en `
 }
 ```
 
-- **pedido:** las palabras de la persona.
+- **pedido:** las palabras de la persona, sin nada privado: el repositorio puede ser público.
 - **partes:** dónde debe notarse, con los nombres del mapa. Si algo cambia fuera de ahí, la revisión lo marca como FALLO. `["toda"]` solo si pidió un cambio general. Nunca pongas `estilos` aquí: pon la parte que cambia de aspecto.
 - **en:** dónde está el texto: una parte, `estilos`, `codigo` o `cabeza`.
 - **busca:** copiado tal cual del archivo, y que salga una sola vez en esa parte. Si sale varias y las quieres todas, añade `"todas": true`.
@@ -70,7 +70,7 @@ Responde corto, sin código: qué cambió (antes y después), qué no pudiste co
 
 ## 5. Recordar
 
-Si te da un dato nuevo, un gusto o una decisión, guárdalo con [RECORDAR.md](RECORDAR.md). Un dato que se ve en la página se cambia en los dos sitios: memoria y página. Si rechaza una propuesta, guárdalo también, para no repetirla.
+Si te da un dato nuevo, un gusto o una decisión, guárdalo con [RECORDAR.md](RECORDAR.md). Un dato que se ve en la página se cambia en los dos sitios: primero la memoria y después la página. Si la acción **Revisar memoria** dice que una página puede mostrar un valor viejo, es un cambio pendiente: hazlo. Si rechaza una propuesta, guárdalo también, para no repetirla.
 
 ## 6. Proponer
 

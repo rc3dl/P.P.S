@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía: haz tu página web con ChatGPT gratis</title>
+<style>
+:root{--papel:#f3f6f1;--tinta:#16241d;--suave:#46584e;--verde:#0f6b4a;--burbuja:#d3efdc;--linea:#bfcdc2;--aviso:#fff0c2;--campo:#fff}
+@media (prefers-color-scheme:dark){:root{--papel:#111a16;--tinta:#e9f1eb;--suave:#b0c1b6;--verde:#7bd8ab;--burbuja:#1d4432;--linea:#33463b;--aviso:#43380f;--campo:#0b120f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--papel);color:var(--tinta);font:1.0625rem/1.6 Seravek,"Gill Sans Nova",Ubuntu,Calibri,"Source Sans Pro",sans-serif}
+.marco{max-width:70rem;margin:auto;padding:0 1.25rem 5rem}
+header{padding:3rem 0 2rem;max-width:44rem}
+h1{font-size:clamp(2.1rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
+h2{font-size:1.75rem;line-height:1.2;margin:0 0 1rem;text-wrap:balance}
+h3{font-size:1.2rem;line-height:1.3;margin:2rem 0 .5rem}
+p,ul,ol,dl{margin:0 0 1rem}
+li{margin-bottom:.5rem}
+a{color:var(--verde);text-underline-offset:.2em}
+code{font:.95em/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+main{min-width:0;max-width:44rem}
+section{padding:2.5rem 0;border-top:1px solid var(--linea)}
+nav a{display:flex;align-items:center;min-height:2.75rem;text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav ul{list-style:none;padding:0;margin:0 0 2rem}
+nav li{margin:0}
+.datos{display:grid;gap:1rem;margin:1.25rem 0}
+label{display:block;font-weight:600}
+input{display:block;width:100%;min-height:2.75rem;margin-top:.25rem;padding:.5rem .75rem;border:1px solid var(--suave);border-radius:.4rem;background:var(--campo);color:inherit;font:inherit;font-weight:400}
+button{min-height:2.75rem;padding:.5rem 1.1rem;border:0;border-radius:.4rem;background:var(--verde);color:var(--papel);font:inherit;font-weight:600;cursor:pointer}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.mensaje{margin:1.25rem 0 1.75rem}
+.mensaje p{background:var(--burbuja);padding:1rem 1.2rem;border-radius:1.2rem 1.2rem .25rem 1.2rem;margin:0 0 .6rem;overflow-wrap:anywhere}
+.aviso{background:var(--aviso);padding:1rem 1.2rem;border-radius:.4rem}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:0 0 1rem}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem .65rem 0;border-bottom:1px solid var(--linea)}
+dt{font-weight:600}
+dd{margin:0 0 1.1rem}
+@media (min-width:36rem){.datos{grid-template-columns:1fr 1fr}}
+@media (min-width:60rem){.cuerpo{display:grid;grid-template-columns:14rem 1fr;gap:4rem}nav{position:sticky;top:1rem;align-self:start}}
+@media print{nav,button{display:none}.cuerpo{display:block}}
+</style>
+</head>
+<body>
+<div class="marco">
+<header>
+<h1>Haz tu página web conversando con ChatGPT</h1>
+<p>Tú cuentas cómo es el negocio y eliges lo que te gusta. ChatGPT hace las preguntas, dibuja, programa y corrige. No necesitas saber programar ni pagar un plan.</p>
+</header>
+<div class="cuerpo">
+<nav aria-label="Partes de la guía"><ul>
+<li><a href="#como">Cómo funciona</a></li>
+<li><a href="#instalar">Instalarlo una vez</a></li>
+<li><a href="#crear">Crear tu página</a></li>
+<li><a href="#chats">Cambiar de chat</a></li>
+<li><a href="#ver">Ver tu página</a></li>
+<li><a href="#cambiar">Pedir cambios</a></li>
+<li><a href="#memoria">Lo que recuerda de ti</a></li>
+<li><a href="#publicar">Publicarla en internet</a></li>
+<li><a href="#privado">Lo que no debes contar</a></li>
+<li><a href="#problemas">Si algo sale mal</a></li>
+</ul></nav>
+<main>
+
+<section id="como">
+<h2>Cómo funciona</h2>
+<p>Hay dos partes que trabajan juntas:</p>
+<ul>
+<li><strong>ChatGPT</strong> conversa contigo y hace la página.</li>
+<li><strong>GitHub</strong> es la carpeta en internet donde se guarda todo. También abre tu página en tamaño de celular y de computadora, le toma fotos y avisa de los fallos.</li>
+</ul>
+<p>ChatGPT olvida cada chat, pero lo importante queda escrito en GitHub. Por eso puedes cerrar un chat y seguir en otro sin perder el trabajo.</p>
+<p>Tú haces tres cosas: contestar preguntas, elegir una de tres portadas y decir si la página se publica.</p>
+</section>
+
+<section id="instalar">
+<h2>Instalarlo una vez</h2>
+<p>Necesitas una computadora con Windows o Mac para este paso, una cuenta gratis de <a href="https://chatgpt.com">ChatGPT</a>, otra de <a href="https://github.com/signup">GitHub</a> y el archivo ZIP del sistema.</p>
+
+<h3>Pon el sistema en tu GitHub</h3>
+<ol>
+<li>Instala <a href="https://desktop.github.com">GitHub Desktop</a>, ábrelo y entra con tu cuenta de GitHub.</li>
+<li>Elige <strong>File &gt; New repository</strong>. En <strong>Name</strong> escribe <code>mis-webs</code> y pulsa <strong>Create repository</strong>.</li>
+<li>Descomprime el ZIP. Dentro verás tres carpetas: <code>.github</code>, <code>chatgpt-gratis</code> y <code>paginas</code>. En Mac, pulsa <strong>Cmd + Shift + punto</strong> para ver la primera, que está oculta.</li>
+<li>En GitHub Desktop elige <strong>Repository &gt; Show in Explorer</strong> (en Mac, <strong>Show in Finder</strong>). Copia las tres carpetas ahí.</li>
+<li>Vuelve a GitHub Desktop. Abajo a la izquierda, en <strong>Summary</strong>, escribe "Instalar" y pulsa <strong>Commit to main</strong>.</li>
+<li>Pulsa <strong>Publish repository</strong>. Deja marcado <strong>Keep this code private</strong> para que solo tú veas tus archivos.</li>
+<li>Elige <strong>Branch &gt; New branch</strong>, escribe <code>webs</code>, créala y pulsa <strong>Publish branch</strong>. ChatGPT trabajará en esa rama, que es una copia aparte. En <code>main</code> tiene prohibido escribir.</li>
+</ol>
+<p class="aviso">No arrastres las carpetas a la web de GitHub. Esa vía deja fuera la carpeta <code>.github</code>, y sin ella nadie revisa tus páginas.</p>
+
+<h3>Conecta ChatGPT con GitHub</h3>
+<ol>
+<li>En ChatGPT abre <strong>Complementos</strong> y busca <strong>GitHub</strong>.</li>
+<li>Pulsa instalar o conectar, y entra con tu cuenta de GitHub.</li>
+<li>Cuando pregunte a qué repositorios puede entrar, elige solo <code>mis-webs</code>.</li>
+</ol>
+
+<h3>Escribe aquí tus datos</h3>
+<p>Los mensajes de esta guía se completan solos con ellos. Se guardan únicamente en este navegador.</p>
+<div class="datos">
+<label>Tu usuario de GitHub<input data-var="usuario" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Nombre del repositorio<input data-var="repo" value="mis-webs" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Rama<input data-var="rama" value="webs" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+</div>
+
+<h3>Comprueba que funciona</h3>
+<p>Abre un chat nuevo en ChatGPT y pega esto:</p>
+<div class="mensaje"><p>Usa el complemento de GitHub. En el repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>, abre chatgpt-gratis/CEREBRO.md y dime su título exacto. No cambies nada.</p></div>
+<p>Debe contestar <strong>"Cerebro: cómo pensar cada página"</strong>. Si dice que no lo encuentra, espera unos minutos y repite: un repositorio nuevo tarda en aparecer.</p>
+</section>
+
+<section id="crear">
+<h2>Crear tu página</h2>
+<div class="datos"><label>¿De qué negocio es y en qué ciudad?<input data-var="encargo" placeholder="Panadería La Espiga, Arequipa" autocomplete="off"></label></div>
+<p>Abre un chat nuevo y pega:</p>
+<div class="mensaje"><p>Usa el complemento de GitHub. Repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para <span data-de="encargo"></span>.</p></div>
+<p>Guarda este mensaje: es siempre el mismo. Cuando ChatGPT termina una etapa te lo dice; abre otro chat, pégalo otra vez y él sabe por dónde iba.</p>
+
+<h3>Contesta sus preguntas</h3>
+<p>Son dos tandas, de siete preguntas como máximo. Entre una y otra investiga el oficio. Puedes contestar corto, por ejemplo "1a, 2c", o decir <strong>tú decides</strong>.</p>
+<p>Lo que más mejora la página son los datos que solo tú sabes: precios, horario, qué te preguntan siempre los clientes, qué haces distinto. Si tienes fotos propias, dilo y te dará un enlace para subirlas.</p>
+
+<h3>Elige una de las tres portadas</h3>
+<p>ChatGPT dibuja tres comienzos distintos y espera tu respuesta. Mira cada uno unos segundos y pregúntate:</p>
+<ul>
+<li>¿Se nota de qué negocio es sin leer el nombre?</li>
+<li>¿Un cliente entendería qué hacer?</li>
+<li>¿Podría ser la página de cualquier otro negocio? Entonces descártala.</li>
+</ul>
+<p>Puedes elegir una, mezclar dos ("la b con los colores de la a") o pedir otras tres y decir qué no te gustó. Si no ves las imágenes en el chat, mira <a href="#ver">cómo ver tu página</a>.</p>
+
+<h3>Deja que la construya y la corrija</h3>
+<p>Después de elegir ya no tienes que decidir nada. Cuando ChatGPT se detenga, casi siempre está esperando a GitHub, que tarda unos dos minutos en revisar. Espera y escribe:</p>
+<div class="mensaje"><p>sigue</p></div>
+<p>Con <strong>sigue</strong>, ChatGPT lee la revisión, mira las fotos de la página, busca fallos y arregla los peores. Repítelo hasta que diga que ya no mejora. El último juicio hazlo en un chat nuevo: quien hizo la página la perdona.</p>
+<p>Si falta un dato verás algo como <code>[TU TELÉFONO]</code>. Dáselo en el chat. ChatGPT tiene instrucciones de no inventarlo.</p>
+</section>
+
+<section id="chats">
+<h2>Cambiar de chat</h2>
+<p>Un chat gratis recuerda poco. Una página completa puede necesitar varios chats, y eso es normal. Abre uno nuevo cuando:</p>
+<ul>
+<li>ChatGPT diga que terminó una etapa. Son cinco: conocer, diseñar, construir, mejorar y juzgar;</li>
+<li>repita preguntas que ya contestaste u olvide lo que elegiste;</li>
+<li>el chat se corte o dé error;</li>
+<li>quieras hacer otra página.</li>
+</ul>
+<p>Si llegaste al límite de uso gratis, espera a la hora que te indique. Lo guardado en GitHub sigue ahí.</p>
+<p>Para seguir, pega en el chat nuevo el mismo mensaje del principio:</p>
+<div class="mensaje"><p>Usa el complemento de GitHub. Repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para <span data-de="encargo"></span>.</p></div>
+<p>Antes de dejar un chat que todavía responde, escribe "guarda en el diario dónde quedaste". Así el siguiente empieza en el punto exacto.</p>
+</section>
+
+<section id="ver">
+<h2>Ver tu página</h2>
+<p>Funciona aunque tu repositorio sea privado y la página no esté publicada:</p>
+<ol>
+<li>Abre GitHub Desktop y comprueba que arriba, en <strong>Current branch</strong>, dice <code>webs</code>.</li>
+<li>Pulsa <strong>Fetch origin</strong> y después <strong>Pull origin</strong>, si aparece.</li>
+<li>Elige <strong>Repository &gt; Show in Explorer</strong> (o <strong>Finder</strong>) y entra en <code>paginas</code> y en la carpeta de tu página.</li>
+<li>Abre <code>index.html</code> con doble clic. Las tres portadas de prueba se llaman <code>portada-a.html</code>, <code>portada-b.html</code> y <code>portada-c.html</code>.</li>
+</ol>
+<p>Repite el segundo paso cada vez que ChatGPT haga un cambio. Estira y encoge la ventana para ver cómo queda en un celular.</p>
+</section>
+
+<section id="cambiar">
+<h2>Pedir cambios</h2>
+<p>En un chat nuevo, pega el mensaje de <a href="#chats">Cambiar de chat</a> y escribe debajo lo que quieres. En el mismo chat, pídelo directamente. Cuanto más concreto, mejor:</p>
+<div class="tabla"><table>
+<tr><th scope="col">En vez de</th><th scope="col">Escribe</th></tr>
+<tr><td>"Mejórala"</td><td>"En el celular, el botón de WhatsApp no se ve hasta bajar mucho. Súbelo"</td></tr>
+<tr><td>"No me gusta"</td><td>"El dibujo del pan parece una piedra. Rehazlo"</td></tr>
+<tr><td>"Actualiza los precios"</td><td>"El corte ahora cuesta S/ 35. Cambia solo eso"</td></tr>
+</table></div>
+<p>Pide una o dos cosas a la vez y termina con "no cambies nada más".</p>
+<h3>Volver atrás</h3>
+<p>GitHub guarda las versiones anteriores. Si un cambio no te gusta, escribe:</p>
+<div class="mensaje"><p>Deja la página como estaba antes de tu último cambio. Recupera esa versión del historial de GitHub; no la rehagas de memoria.</p></div>
+<h3>Que aprenda tus gustos</h3>
+<p>Cuando rechaces algo, di por qué: "no me gusta el morado, no lo uses más". Para asegurarte, añade "guárdalo en mi memoria". Lo leerá antes de diseñar tu próxima página.</p>
+</section>
+
+<section id="memoria">
+<h2>Lo que recuerda de ti</h2>
+<p>ChatGPT guarda en la carpeta <code>memoria</code> de tu GitHub lo que le cuentas de tus negocios, tus gustos y tus planes. Para activarlo una vez, abre <strong>Configuración &gt; Personalización &gt; Instrucciones personalizadas</strong> en ChatGPT y pega el texto de <a href="ARRANQUE.txt">ARRANQUE.txt</a> con tu repositorio y tu rama.</p>
+<div class="tabla"><table>
+<tr><th scope="col">Si escribes</th><th scope="col">Hace esto</th></tr>
+<tr><td>"Ahora abrimos de 9 a 17"</td><td>Cambia el dato, guarda el anterior y te avisa si la página muestra el viejo</td></tr>
+<tr><td>"En julio cerramos dos días"</td><td>Lo guarda con su fecha y lo menciona cuando toque</td></tr>
+<tr><td>"¿Qué sabes de mi panadería?"</td><td>Te muestra lo guardado, con fechas</td></tr>
+<tr><td>"Olvida eso"</td><td>Lo borra, aunque las versiones anteriores siguen en el historial de GitHub</td></tr>
+</table></div>
+<p>Cuando guarda algo termina con una línea que empieza por "Guardado:". Si no aparece, escribe "usa GitHub y guarda esto en mi memoria".</p>
+</section>
+
+<section id="publicar">
+<h2>Publicarla en internet</h2>
+<p>Mientras no lo pidas, tu página no está en internet. Cuando te guste, escribe:</p>
+<div class="mensaje"><p>publícala</p></div>
+<p>La primera vez, ChatGPT te dirá que está lista pero todavía sin enlace. Entonces conecta Cloudflare, que da la dirección gratis. Solo se hace una vez:</p>
+<ol>
+<li>Crea una cuenta gratis en <a href="https://dash.cloudflare.com/sign-up">Cloudflare</a>. No hace falta comprar nada.</li>
+<li>Entra en <strong>Workers &amp; Pages &gt; Create application</strong>. Abajo del todo, elige el enlace de <strong>Pages</strong> y después <strong>Import an existing Git repository</strong>.</li>
+<li>Conecta GitHub y dale acceso solo a <code>mis-webs</code>.</li>
+<li>Completa estos datos y pulsa <strong>Save and Deploy</strong>:
+<div class="tabla"><table>
+<tr><th scope="row">Project name</th><td>Un nombre corto. Será tu dirección: <code>NOMBRE.pages.dev</code></td></tr>
+<tr><th scope="row">Production branch</th><td><code>publicado</code></td></tr>
+<tr><th scope="row">Framework preset</th><td>None</td></tr>
+<tr><th scope="row">Build command</th><td>Vacío</td></tr>
+<tr><th scope="row">Build output directory</th><td><code>sitio</code></td></tr>
+</table></div></li>
+<li>En <strong>Settings &gt; Build &gt; Branch control</strong>, pon <strong>Preview branch</strong> en <strong>None</strong>.</li>
+<li>Copia la dirección y dísela a ChatGPT: "mi dirección es https://NOMBRE.pages.dev".</li>
+</ol>
+<p>Abre el enlace en tu celular y prueba el botón de WhatsApp, el teléfono y los precios antes de compartirlo.</p>
+<p>Después, los cambios solo llegan a internet cuando escribes <strong>publica los cambios</strong>. Para retirarla, escribe <strong>quítala de internet</strong>.</p>
+</section>
+
+<section id="privado">
+<h2>Lo que no debes contar</h2>
+<p>Todo lo que ChatGPT guarda queda en tu GitHub, y las versiones viejas siguen en el historial aunque las borres. No escribas contraseñas, números de tarjeta, documentos ni datos de tus clientes.</p>
+<p>Si tu repositorio es público, cualquiera puede leer la entrevista y los borradores, aunque la página no esté publicada. Una foto también puede llevar dentro el lugar donde se tomó.</p>
+</section>
+
+<section id="problemas">
+<h2>Si algo sale mal</h2>
+<dl>
+<dt>Me llegó un correo de GitHub que dice "Run failed"</dt>
+<dd>Casi siempre significa que la revisión encontró fallos en la página. Escribe <strong>sigue</strong> y ChatGPT los corregirá.</dd>
+<dt>ChatGPT no encuentra mi repositorio</dt>
+<dd>Comprueba en <a href="https://github.com/settings/installations">tus aplicaciones de GitHub</a> que ChatGPT tiene acceso a <code>mis-webs</code>. Después abre un chat nuevo.</dd>
+<dt>Me da el código en el chat y no lo guarda</dt>
+<dd>Escribe "guárdalo en GitHub con el complemento, no me muestres el código". Si no puede, revisa que el complemento siga conectado.</dd>
+<dt>Dice que terminó, pero yo veo fallos</dt>
+<dd>Descríbelos o pega una captura de pantalla. También puedes abrir un chat nuevo, pegar las capturas y preguntar: "No hiciste esta web. ¿Cuáles son sus cinco fallos más graves?". Lleva la respuesta al chat de trabajo.</dd>
+<dt>Parece que se quedó parado</dt>
+<dd>Escribe <strong>sigue</strong>. Si tampoco avanza, usa el mensaje de <a href="#chats">Cambiar de chat</a>.</dd>
+<dt>Nadie revisa mi página</dt>
+<dd>En tu repositorio, en la web de GitHub, abre la pestaña <strong>Actions</strong>. Si está vacía, falta la carpeta <code>.github</code>: cópiala otra vez con GitHub Desktop, en la rama <code>webs</code>.</dd>
+<dt>Tengo una versión nueva del sistema</dt>
+<dd>Descomprímela encima y acepta reemplazar. Solo cambia el método. Tus páginas, tu memoria y lo aprendido (<code>paginas/REGISTRO.md</code> y <code>paginas/LECCIONES.md</code>) no vienen en el ZIP, así que no se tocan.</dd>
+<dt>No puedo usar GitHub</dt>
+<dd>Hay una forma más simple, sin revisión ni memoria. Copia todo el texto de <a href="KIT.md">KIT.md</a> en un chat, escribe debajo tu encargo y guarda el código que te dé como <code>index.html</code>. Después pégalo en el <a href="revisor.html">revisor</a> para encontrar fallos.</dd>
+</dl>
+</section>
+</main>
+</div>
+</div>
+<script>
+const vacio = { usuario: "[TU USUARIO]", repo: "[TU REPOSITORIO]", rama: "[TU RAMA]", encargo: "[NEGOCIO Y CIUDAD]", nombre: "[CARPETA]" };
+const guardado = clave => { try { return localStorage.getItem("guia-" + clave); } catch { return null; } };
+for (const campo of document.querySelectorAll("[data-var]")) {
+  const clave = campo.dataset.var;
+  const pintar = () => document.querySelectorAll('[data-de="' + clave + '"]').forEach(s => { s.textContent = campo.value.trim() || vacio[clave]; });
+  campo.value = guardado(clave) ?? campo.value;
+  campo.addEventListener("input", () => { pintar(); try { localStorage.setItem("guia-" + clave, campo.value); } catch {} });
+  pintar();
+}
+for (const mensaje of document.querySelectorAll(".mensaje")) {
+  const texto = mensaje.querySelector("p"), boton = document.createElement("button");
+  boton.type = "button"; boton.textContent = "Copiar mensaje"; boton.setAttribute("aria-live", "polite");
+  boton.addEventListener("click", async () => {
+    let bien = true;
+    try { await navigator.clipboard.writeText(texto.textContent); }
+    catch { getSelection().selectAllChildren(texto); bien = document.execCommand("copy"); }
+    boton.textContent = bien ? "Copiado" : "Cópialo a mano";
+    setTimeout(() => { boton.textContent = "Copiar mensaje"; }, 2000);
+  });
+  mensaje.append(boton);
+}
+</script>
+</body>
+</html>

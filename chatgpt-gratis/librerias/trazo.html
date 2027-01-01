@@ -1,0 +1,14 @@
+<!-- TRAZO A MANO con Rough Notation. SÍ: negocio hecho a mano, infantil, escolar o artístico, y UNA idea que subrayar. NO: clínicas, abogados, lujo; más de 3 marcas por página.
+Tipos: underline, circle, box, highlight, bracket, strike-through. El texto se entiende sin la marca. Para dibujar figuras: Trazo.rough.svg(svg). -->
+<p style="font-size:1.5rem;line-height:1.6">[FRASE CON UNA] <span data-trazo="circle" data-color="#9a3412">[PALABRA CLAVE]</span> [QUE IMPORTA].</p>
+<script src="../librerias/trazo.js"></script>
+<script>
+if(window.Trazo)document.fonts.ready.then(()=>{ // espera la letra: si no, la marca queda corrida
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ojo=new IntersectionObserver(vistos=>vistos.forEach(v=>{
+    if(!v.isIntersecting)return;ojo.unobserve(v.target);
+    Trazo.annotate(v.target,{type:v.target.dataset.trazo,color:v.target.dataset.color,animate:!quieto,animationDuration:700,strokeWidth:3,padding:6,multiline:true}).show();
+  }),{threshold:1});
+  document.querySelectorAll('[data-trazo]').forEach(e=>ojo.observe(e));
+});
+</script>

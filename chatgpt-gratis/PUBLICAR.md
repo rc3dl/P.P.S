@@ -33,7 +33,7 @@ Desde ahí, para publicar basta con decir **publícala**. Cada página queda en 
 **Publica solo si la persona lo pide con sus palabras para esa página.** "Me gusta" o "terminaste" no es pedirlo. Al terminar una página puedes preguntar una vez: "¿La publico en internet?".
 
 1. Comprueba que no quedan datos entre corchetes y que la última revisión no tiene FALLOS. Si falta un dato, pídelo; no lo inventes ni lo borres para poder publicar.
-2. Las fotos van en la carpeta de la página y se usan con su nombre exacto: `src="foto.jpg"`, sin `/` delante ni `../`.
+2. Las fotos van en la carpeta de la página y se usan con su nombre exacto: `src="foto.jpg"`, sin `/` delante. Fuera de la carpeta solo vale `../librerias/`.
 3. Crea `paginas/NOMBRE/publicar.json`:
 
 ```json

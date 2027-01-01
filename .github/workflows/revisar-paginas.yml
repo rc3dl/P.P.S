@@ -12,6 +12,7 @@ on:
       - "!paginas/**/cambio-resultado.md"
       - "!paginas/**/mapa.md"
       - "!paginas/REGISTRO.md"
+      - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
