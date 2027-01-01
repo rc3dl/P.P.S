@@ -137,7 +137,7 @@ for (const [x,y,angulo,escala] of rastro) {
   marca.setAttribute('transform', `translate(${x} ${y}) rotate(${angulo}) scale(${escala})`);
   $('.piedras').append(marca);
   pieza(marca,{d:'M-18 1Q-12 -5 -3 -3Q7 -2 16 1Q8 4 -1 4Q-12 4 -18 1Z',fill:'#62462F',opacity:.17});
-  pieza(marca,{d:'M-8 8Q0 6 9 8',fill:'none',stroke:'#E4C29D','stroke-width':1.4,opacity:.18});
+
 }
 // el suelo avanza justo lo que retrocede el pie apoyado: así no patina
 function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; }

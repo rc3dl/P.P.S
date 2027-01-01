@@ -1,4 +1,4 @@
-Etapa: 3 construir
+Etapa: 4 mejorar
 
 ## Encargo
 - Página de prueba de Veterinaria Ñawi, negocio ficticio en La Soledad, Huaraz. No publicar.
@@ -37,10 +37,12 @@ Etapa: 3 construir
 - Archivos creados: tres HTML autónomos, con Archivo Black, Krona One y Varela Round incrustadas (OFL); no usan CDN. Ilustraciones SVG originales, movimiento leve y respeto a `prefers-reduced-motion`.
 - Pruebas conceptuales: A no sirve igual a un competidor por el método y el patio; B fue demasiado genérica al inicio y se ató a las especies y al patio; C se ató a la frase de la abuela y la manta. Las tres ayudan a describir y contactar; sus riesgos visuales quedan pendientes de la lámina.
 
-- Primera ronda de cuadrúpedo: Actions encontró proporción 1.41 frente a 1.72 (18 %), fallo de prueba 2. La captura también mostraba oreja y hocico demasiado puntiagudos y pequeñas marcas con forma de huella, contrarias a P14. Segunda ronda: ampliación horizontal 1.56:1.28, cabeza menos puntiaguda, oreja más baja y marcas de arrastre elípticas sin dedos. Falta validar esta versión.
+- Primera ronda de cuadrúpedo: Actions encontró proporción 1.41 frente a 1.72 (18 %), fallo de prueba 2. La captura también mostraba oreja y hocico demasiado puntiagudos y pequeñas marcas con forma de huella, contrarias a P14. Segunda ronda: ampliación horizontal 1.56:1.28, cabeza menos puntiaguda, oreja más baja y marcas de arrastre elípticas sin dedos. Medición automática: 1,81 frente a foto 1,72 (5 %); cuerpo 12 %. Se retiró el trazo de suelo demasiado fino en celular.
+
+- La página elegida está construida desde A con la guía de B. Consulta y vacunas aparecen en un bloque tipográfico independiente; el horario también queda fuera de la ilustración. El botón copia un texto preparado, sin inventar el número de WhatsApp.
 
 ## Falta
-- Terminar el dibujo nuevo en `dibujo.html`; revisarlo en la lámina, a ciegas y con las ocho pruebas. Si alcanza seis síes con 1, 2, 6 y 8 obligatorias, integrarlo en `index.html`.
-- Construir la página completa, precios separados del SVG, guía de mensaje por especie y botón que copia el texto de WhatsApp.
-- Después revisar capturas de celular y computadora, corregir los fallos y pasar a etapa 4.
-- Datos aún pendientes: número de WhatsApp y dirección exacta.
+- Revisar capturas nuevas de móvil y escritorio, abrir dibujos, movimiento y lógica; anotar tres defectos reales, incluido uno del dibujo.
+- Escribir `veredicto.md` de etapa 4 con Juez: mismo chat, las 19 P, D1–D8 y las cinco notas de página. Corregir FALLOS y AVISOS.
+- La etapa 5 exige un chat nuevo con juez independiente. La página sigue sin publicar.
+- Datos que faltan: [NÚMERO DE WHATSAPP] y [DIRECCIÓN EXACTA].
