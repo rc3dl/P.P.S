@@ -84,4 +84,6 @@ Cada archivo, máximo 6.000 letras. Si se llena, parte el tema en dos y apunta l
 
 GitHub ejecuta **Revisar memoria** en menos de un minuto. Lee el resultado la próxima vez que trabajes, o enseguida si cambiaste muchos datos. Los **FALLOS** se arreglan siempre: suelen ser un dato que se te cayó al copiar, y ahí dice dónde recuperarlo. Los **AVISOS** dicen qué caducó y qué página quedó vieja.
 
+No copies estos datos en tu memoria propia de ChatGPT: se quedarían viejos sin que nadie lo note. Si tu memoria propia y `memoria/` chocan, gana `memoria/`.
+
 Si GitHub no te deja guardar, no digas "guardado": muestra las líneas para que la persona las pegue.
