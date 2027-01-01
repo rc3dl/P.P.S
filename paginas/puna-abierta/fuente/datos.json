@@ -82,7 +82,9 @@
       ],
       "fuente_itinerario": "https://andestreks.com/laguna-69/",
       "fuente_itinerario_nombre": "Andes Treks · recorrido y datos de Laguna 69",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "laguna-69-detalle",
+      "photo_card_alt": "Vista distinta de la cuenca y el agua de Laguna 69."
     },
     {
       "slug": "laguna-churup",
@@ -138,7 +140,9 @@
       ],
       "fuente_itinerario": "https://dircetur.regionancash.gob.pe/destino.php?id=3",
       "fuente_itinerario_nombre": "DIRCETUR Áncash · acceso y sendero de Laguna Churup",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "churup-detalle",
+      "photo_card_alt": "Orilla de Laguna Churup."
     },
     {
       "slug": "nevado-pastoruri",
@@ -194,7 +198,9 @@
       ],
       "fuente_itinerario": "https://regionancash.gob.pe/dircetur/public_html/destino.php?id=23",
       "fuente_itinerario_nombre": "DIRCETUR Áncash · Ruta del Cambio Climático",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "pastoruri-detalle",
+      "photo_card_alt": "Hielo y roca del glaciar Pastoruri."
     },
     {
       "slug": "santa-cruz",
@@ -282,7 +288,9 @@
       ],
       "fuente_itinerario": "https://andestreks.com/treks/santa-cruz-trek-4-days/",
       "fuente_itinerario_nombre": "Andes Treks · itinerario clásico Santa Cruz de cuatro días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "santa-cruz-detalle",
+      "photo_card_alt": "Punta Unión, paso de montaña de Santa Cruz."
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -360,7 +368,9 @@
       ],
       "fuente_itinerario": "https://www.trekkingcordillerablanca.com/es/trekking/quilcayhuanca-cojup.php",
       "fuente_itinerario_nombre": "Trekking Cordillera Blanca · Huapi Trek, variante de tres días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "quilcayhuanca-detalle",
+      "photo_card_alt": "Humedal de la quebrada Quilcayhuanca."
     },
     {
       "slug": "huayhuash",
@@ -489,7 +499,9 @@
       ],
       "fuente_itinerario": "https://andestreks.com/huayhuash-trek-map/",
       "fuente_itinerario_nombre": "Andes Treks · mapa y etapas del circuito Huayhuash de ocho días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]"
+      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "photo_card": "huayhuash-detalle",
+      "photo_card_alt": "Montañas nevadas del circuito Huayhuash."
     }
   ],
   "price_unit_label": "[PRECIO POR PERSONA / POR GRUPO]",
@@ -502,7 +514,7 @@
   "photo_huascaran": "huaraz-huascaran",
   "photo_huascaran_alt": "Huascarán, Huandoy y Chopicalqui vistos desde Huaraz.",
   "photo_huascaran_url": "https://commons.wikimedia.org/wiki/File:Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG",
-  "photo_huascaran_author": "",
+  "photo_huascaran_author": "Uwebart",
   "photo_huascaran_license": "CC BY-SA 3.0",
   "photo_huascaran_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
   "photo_boots": "botas-ajuste",
