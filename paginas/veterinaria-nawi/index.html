@@ -287,18 +287,13 @@ function ajustarAnchoAnatomico(animal, factor) {
   for (const clave of ['nuca', 'ojo', 'nariz']) {
     if (animal[clave]) animal[clave][0] *= factor;
   }
-  for (const clave of ['gordo', 'colaAncho']) {
-    if (animal[clave]) animal[clave] = animal[clave].map(v => v * factor);
-  }
   for (const clave of ['del', 'tra']) {
     if (!animal[clave]) continue;
     animal[clave].o[0] *= factor;
     animal[clave].h[2] *= factor;
-    animal[clave].w = animal[clave].w.map(v => v * factor);
     animal[clave].pie *= factor;
   }
   animal.paso *= factor;
-  animal.pieLargo *= factor;
 }
 ajustarAnchoAnatomico(ANIMALES.perro, 1.16);
 ajustarAnchoAnatomico(ANIMALES.gato, 1.21875);
