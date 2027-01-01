@@ -187,7 +187,6 @@ export default function Mirada() {
 
       <div className="mirada-escena">
         <Animal animal={animal} seleccion={seleccion} elegir={elegirPata}/>
-        {!seleccion && <motion.p className="mirada-indicacion" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>Toca una de las cuatro patas</motion.p>}
         <AnimatePresence>
           {seleccion && <motion.div className="mirada-senal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 5 }}>
             <span>{pata.nombre}</span>
