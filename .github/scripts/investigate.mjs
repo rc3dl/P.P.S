@@ -125,10 +125,12 @@ async function licenseFor(repo, tree, file) {
 }
 
 async function search(query) {
-  let words = query.replace(/[^\p{L}\p{N} .+-]/gu, " ").trim().split(/\s+/).slice(0, 6), items = [];
+  // "codrops: text" searches inside one author's repositories.
+  const scoped = query.match(/^([\w-]{1,39}):\s*(.*)$/), scope = scoped ? ` user:${scoped[1]} fork:false` : "";
+  let words = (scoped ? scoped[2] : query).replace(/[^\p{L}\p{N} .+-]/gu, " ").trim().split(/\s+/).slice(0, 6), items = [];
   for (; words.length && !items.length; words = words.slice(0, -1)) {
-    const found = await api("/search/repositories?per_page=30&q=" + encodeURIComponent(words.join(" ") + " archived:false"));
-    items = found.items.filter(item => REUSABLE.includes(item.license?.spdx_id) && WEB.includes(item.language) && item.stargazers_count > 4);
+    const found = await api("/search/repositories?per_page=30&q=" + encodeURIComponent(words.join(" ") + " archived:false" + scope));
+    items = found.items.filter(item => REUSABLE.includes(item.license?.spdx_id) && WEB.includes(item.language) && (scope || item.stargazers_count > 4));
   }
   if (!items.length) return ["Sin resultados con licencia abierta. Prueba 2 o 3 palabras en inglés."];
   return items.slice(0, 6).map(item => `- ${item.full_name} (${item.license.spdx_id}, ${item.stargazers_count} estrellas, último cambio ${item.pushed_at.slice(0, 7)}): ${oneLine(item.description, 110)}`);

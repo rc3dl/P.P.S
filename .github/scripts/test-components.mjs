@@ -91,7 +91,10 @@ test("photo orders are parsed strictly", () => {
   assert.deepEqual(parseSearch("sourdough bread | horizontal"), { query: "sourdough bread", shape: "wide" });
   assert.throws(() => parseSearch("pan | redonda"));
   assert.equal(parseUse("IMG 1.jpg | portada | 16:9 | arriba").ratio, 16 / 9);
-  for (const bad of ["a.jpg", "a.jpg | ../x", "a.jpg | x | 0:1", "../a.jpg | x", "a.jpg | x | 1:1 | lejos"]) assert.throws(() => parseUse(bad), bad);
+  assert.deepEqual(parseUse("a.jpg | x | 1:1 | centro | trama #112233 #ffeedd").look, { kind: "trama", ink: "#112233", paper: "#ffeedd" });
+  assert.equal(parseUse("a.jpg | x | 1:1 | centro | https://unsplash.com/photos/pan-abc?utm=1").origin.url, "https://unsplash.com/photos/pan-abc");
+  assert.ok(parseUse("https://commons.wikimedia.org/wiki/File:Pan.jpg | x").stock);
+  for (const bad of ["a.jpg", "a.jpg | ../x", "a.jpg | x | 0:1", "../a.jpg | x", "a.jpg | x | 1:1 | lejos", "a.jpg | x | 1:1 | centro | sepia #000000 #ffffff", "a.jpg | x | 1:1 | centro | https://pinterest.com/pin/123456"]) assert.throws(() => parseUse(bad), bad);
 });
 
 test("photos need a recorded origin, and CC BY a visible credit", () => {

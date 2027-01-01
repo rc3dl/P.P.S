@@ -6,11 +6,15 @@ import path from "node:path";
 
 const API = "https://api.openverse.org/v1/images/";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const COMMONS = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^|?#]+$/;
 const SHEET = "lamina-";
 const MAX_BYTES = 30e6;
 const SHAPES = { horizontal: "wide", vertical: "tall", cuadrada: "square" };
 export const LICENSES = { cc0: "CC0", pdm: "Dominio público", by: "CC BY" };
 const FOCUS = { centro: [0.5, 0.5], arriba: [0.5, 0], abajo: [0.5, 1], izquierda: [0, 0.5], derecha: [1, 0.5] };
+const LOOKS = ["duotono", "trama", "lineas", "tramado"];
+// Free for commercial pages but not for robots: the owner downloads with the site's own button and uploads the file.
+const BANKS = { "unsplash.com": "Unsplash", "www.pexels.com": "Pexels", "pixabay.com": "Pixabay" };
 const clean = (text, max) => String(text ?? "").replace(/<[^>]*>/g, " ").replace(/[\s`<>|[\]"]+/g, " ").trim().slice(0, max);
 
 export function parseSearch(order) {
@@ -21,13 +25,20 @@ export function parseSearch(order) {
 }
 
 export function parseUse(order) {
-  const [id, name, ratio = "", focus = "centro"] = order.split("|").map(part => part.trim());
+  const [id, name, ratio = "", focus = "centro", ...extras] = order.split("|").map(part => part.trim());
   if (!id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? "") || name.length > 40) throw new Error('escribe "ID | nombre-en-minusculas | 16:9 | centro"');
+  let look = null, origin = null;
+  for (const extra of extras.filter(Boolean)) {
+    const style = extra.match(/^(\w+) (#[0-9a-f]{6}) (#[0-9a-f]{6})$/i);
+    if (style && LOOKS.includes(style[1])) look = { kind: style[1], ink: style[2], paper: style[3] };
+    else if (/^https:\/\//.test(extra) && URL.canParse(extra) && BANKS[new URL(extra).hostname] && new URL(extra).pathname.length > 8) origin = { bank: BANKS[new URL(extra).hostname], url: new URL(extra).href.split(/[?#]/)[0] };
+    else throw new Error(`no entiendo "${clean(extra, 60)}": usa un tratamiento como "duotono #1b2a4a #f4ead7" o el enlace de Unsplash, Pexels o Pixabay`);
+  }
   const match = ratio.match(/^(\d{1,2}):(\d{1,2})$/);
   if (ratio && ratio !== "original" && (!match || !Number(match[1]) || !Number(match[2]))) throw new Error("la proporción debe ser como 16:9, 4:3, 1:1 o original");
   if (!FOCUS[focus]) throw new Error("el encuadre debe ser " + Object.keys(FOCUS).join(", "));
-  if (!UUID.test(id) && (path.basename(id) !== id || /[\\/\0]/.test(id))) throw new Error("usa el ID de la lámina o el nombre exacto de la foto subida");
-  return { id, stock: UUID.test(id), name, ratio: match ? match[1] / match[2] : null, focus: FOCUS[focus] };
+  if (!UUID.test(id) && !COMMONS.test(id) && (path.basename(id) !== id || /[\\/\0]/.test(id))) throw new Error("usa el ID de la lámina o el nombre exacto de la foto subida");
+  return { id, stock: UUID.test(id) || COMMONS.test(id), name, ratio: match ? match[1] / match[2] : null, focus: FOCUS[focus], look, origin };
 }
 
 export function ownPhotos(name) {
@@ -99,7 +110,33 @@ async function drawSheet(items) {
 }
 
 // Runs inside the page: crops, resizes and compresses; also finds the calmest third, where text would read best.
-async function develop({ src, ratio, focus }) {
+async function develop({ src, ratio, focus, look }) {
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  // Redraws the photo with two inks of the page's palette, so pictures from different places look like one series.
+  const treat = (g, W, H) => {
+    const image = g.getImageData(0, 0, W, H), d = image.data, tone = new Float32Array(W * H), ink = rgb(look.ink), paper = rgb(look.paper);
+    for (let i = 0; i < tone.length; i++) tone[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const sorted = tone.filter((_, i) => i % 97 === 0).sort(), low = sorted[Math.floor(sorted.length * 0.02)], high = Math.max(low + 20, sorted[Math.floor(sorted.length * 0.98)]);
+    for (let i = 0; i < tone.length; i++) tone[i] = Math.min(1, Math.max(0, (tone[i] - low) / (high - low)));
+    const cell = Math.max(5, Math.round(W / 190));
+    if (look.kind === "trama" || look.kind === "lineas") {
+      const area = (x, y) => { let sum = 0, n = 0; for (let v = Math.max(0, y | 0); v < Math.min(H, y + cell); v += 2) for (let u = Math.max(0, x | 0); u < Math.min(W, x + cell); u += 2) { sum += tone[v * W + u]; n++; } return n ? 1 - sum / n : 0; };
+      g.fillStyle = look.paper; g.fillRect(0, 0, W, H); g.fillStyle = look.ink;
+      if (look.kind === "trama") for (let row = 0, y = 0; y < H + cell; y += cell / 1.41, row++) for (let x = row % 2 ? cell / 1.41 : 0; x < W + cell; x += cell * 1.41) {
+        const dark = area(x - cell / 2, y - cell / 2);
+        if (dark > 0.04) { g.beginPath(); g.arc(x, y, Math.sqrt(dark) * cell * 0.72, 0, 7); g.fill(); }
+      } else for (let y = 0; y < H; y += cell) { g.beginPath(); g.moveTo(0, y + cell / 2); const back = [];
+        for (let x = 0; x <= W; x += 3) { const half = area(x, y) ** 1.2 * cell * 0.5; g.lineTo(x, y + cell / 2 - half); back.push([x, y + cell / 2 + half]); }
+        for (const [x, v] of back.reverse()) g.lineTo(x, v); g.fill(); }
+      return;
+    }
+    const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dot = Math.max(2, Math.round(W / 500));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = Math.floor(x / dot), v = Math.floor(y / dot), t = look.kind === "duotono" ? tone[y * W + x] : tone[v * dot * W + u * dot] > (B[(v % 4) * 4 + u % 4] + 0.5) / 16 ? 1 : 0;
+      for (let c = 0; c < 3; c++) d[(y * W + x) * 4 + c] = ink[c] + (paper[c] - ink[c]) * t;
+    }
+    g.putImageData(image, 0, 0);
+  };
   const img = new Image();
   img.src = src;
   try { await img.decode(); } catch { return { error: "este formato no se puede abrir; guárdala como JPG y súbela otra vez" }; }
@@ -113,6 +150,7 @@ async function develop({ src, ratio, focus }) {
     canvas.width = target; canvas.height = Math.round(target * h / w);
     const g = canvas.getContext("2d"); g.imageSmoothingQuality = "high";
     g.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    if (look) treat(g, canvas.width, canvas.height);
     let data, quality = 0.82;
     do { data = canvas.toDataURL("image/webp", quality).split(",")[1]; quality -= 0.08; } while (data.length * 0.75 > (target > 800 ? 320000 : 110000) && quality > 0.45);
     files.push({ width: canvas.width, height: canvas.height, data });
@@ -182,17 +220,28 @@ export async function showOwn(job, browser) {
   }), ...(files.length > 16 ? [`Hay ${files.length - 16} más sin mostrar.`] : [])];
 }
 
+// A photo page from Wikimedia Commons, with the licence its own API declares.
+async function fromCommons(link) {
+  const title = decodeURIComponent(link.slice(link.indexOf("File:")));
+  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "imageinfo", iiprop: "url|extmetadata", titles: title }));
+  const info = data.query?.pages?.[0]?.imageinfo?.[0];
+  if (!info) throw new Error("esa foto no existe en Wikimedia Commons");
+  const name = clean(info.extmetadata.LicenseShortName?.value, 40), by = name.match(/^CC BY (\d\.\d)$/);
+  return { license: /^CC0/.test(name) ? "cc0" : /^public domain$/i.test(name) ? "pdm" : by ? "by" : name, license_version: by?.[1], url: info.url,
+    title: title.slice(5), creator: clean(info.extmetadata.Artist?.value, 60), foreign_landing_url: link };
+}
+
 export async function usePhoto(order, job, browser) {
   const wanted = parseUse(order);
   let bytes, credit, visible = "";
   if (wanted.stock) {
-    const item = await getJson(`${API}${wanted.id}/`);
+    const item = UUID.test(wanted.id) ? await getJson(`${API}${wanted.id}/`) : await fromCommons(wanted.id);
     if (!LICENSES[item.license]) return [`NO usada: su licencia (${clean(item.license, 20)}) no permite recortarla para un negocio.`];
     const source = new URL(item.foreign_landing_url);
     if (!/^https?:$/.test(source.protocol)) throw new Error("la foto no tiene una página de origen válida");
     const license = LICENSES[item.license] + (item.license === "by" ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
     // Some origins refuse scripts; Openverse can serve the same file in full size.
-    bytes = await download(item.url).catch(error => download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
+    bytes = await download(item.url).catch(error => !UUID.test(wanted.id) ? Promise.reject(error) : download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
     credit = `Foto "${clean(item.title, 80) || "sin título"}" de ${author} | ${license} | ${source.href}`;
     if (item.license === "by") visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/by/${clean(item.license_version, 5)}/">${license}</a>, recortada</small>`;
   } else {
@@ -200,9 +249,9 @@ export async function usePhoto(order, job, browser) {
     if (!file) return [`NO usada: no encuentro "${clean(wanted.id, 60)}" en investigacion/${job.name}/.`];
     if (fs.statSync(file).size > MAX_BYTES) return ["NO usada: pesa más de 30 MB."];
     bytes = fs.readFileSync(file);
-    credit = "Foto del propietario";
+    credit = wanted.origin ? `Foto de ${wanted.origin.bank}, elegida por el propietario | Licencia de ${wanted.origin.bank} | ${wanted.origin.url}` : "Foto del propietario";
   }
-  const made = await withPage(browser, page => page.evaluate(develop, { src: dataUrl(bytes), ratio: wanted.ratio, focus: wanted.focus }));
+  const made = await withPage(browser, page => page.evaluate(develop, { src: dataUrl(bytes), ratio: wanted.ratio, focus: wanted.focus, look: wanted.look }));
   if (made.error) return ["NO usada: " + made.error + "."];
   const folder = path.join("paginas", job.name, "fotos");
   fs.mkdirSync(folder, { recursive: true });
@@ -212,7 +261,7 @@ export async function usePhoto(order, job, browser) {
   if (small) fs.writeFileSync(path.join(folder, wanted.name + "-800.webp"), Buffer.from(small.data, "base64"));
   const notes = path.join(folder, "CREDITOS.md"), head = "# Fotos de esta página";
   const lines = (fs.existsSync(notes) ? fs.readFileSync(notes, "utf8") : "").split("\n").filter(line => line.startsWith("- ") && !line.startsWith(`- ${wanted.name}.webp |`));
-  lines.push(`- ${wanted.name}.webp | ${credit} | Cambios: recortada y comprimida`);
+  lines.push(`- ${wanted.name}.webp | ${credit} | Cambios: recortada${wanted.look ? ", " + wanted.look.kind : ""} y comprimida`);
   fs.writeFileSync(notes, [head, "", ...lines.sort(), ""].join("\n"));
   const srcset = small ? ` srcset="fotos/${wanted.name}-800.webp ${small.width}w, ${src} ${big.width}w" sizes="[ANCHO EN PANTALLA, por ejemplo 100vw]"` : "";
   return [`Guardada en \`paginas/${job.name}/${src}\` (${big.width}x${big.height}, ${Math.round(big.data.length * 0.75 / 1000)} KB). Crédito anotado.`,
