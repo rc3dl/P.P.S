@@ -40,9 +40,16 @@ La vista es frontal y esquemática: la posición exacta de suspensión, rueda y 
   2. Parte superior del mecanismo: la varilla nace del aire y el pivote del áncora parece flotante. Causa: no hay soporte atornillado ni lámina de suspensión. Arreglo: dibujar ambos soportes y sus uniones; se valida siguiendo cada pieza hasta la placa.
   3. Toda la ilustración: parece pegatina plana por contornos repetidos y falta de sombras. Causa: stroke oscuro uniforme y ausencia de sombra de contacto. Arreglo: tres tonos por material, luz única desde arriba a la izquierda y sombras coherentes; se valida sin depender del contorno negro.
 
+## Revisión de la ronda 3
+- Actions: página sin fallos; único aviso: 13 de 14 piezas conservan el mismo contorno oscuro, por lo que el mecanismo aún parece una pegatina.
+- Tres defectos de la ronda:
+  1. Piezas de metal: contorno repetido en casi todas. Causa: strokes oscuros en .metal, .tooth, rueda, piñón y lenteja. Arreglo: quitar contornos de superficies y separar con gradientes y sombras; validar en gris sin líneas negras.
+  2. Suspensión: la lámina se dibuja fija mientras el péndulo oscila. Causa: spring leaf sin deformación en pinta(). Arreglo: flexión curva ligada al ángulo del péndulo; validar extremos unidos y curvatura variable.
+  3. Materiales: metal y madera tienen poco volumen. Causa: gradientes cortos y sombras débiles. Arreglo: cinco tonos, brillo superior izquierdo, sombra inferior derecha y contacto suave; validar que madera, metal y esfera se distingan.
+
 ## Rondas
 - Etapa 2: portadas A/B/C revisadas; C elegida. El título/color se conservan; el dibujo abstracto se sustituyó.
 - Etapa 3: textos.md se guardó antes del código. index.html usa la composición C y el reloj abierto de B; escena interactiva con paso fijo y pruebas window.escena.
 - Ronda 1: se separó la varilla de la rueda, se añadió la horquilla, se quitó texto del SVG, se redujo el titular y se arregló el JavaScript. La captura confirmó controles y -logica.png.
 - Ronda 2: se quitó «Contacto bloqueado» y su línea, se subió la lenteja, se explicó la pasta abrasiva y se limpió el contacto duplicado. Actions marcó la página sin fallos ni avisos; el fallo global era la portada B antigua.
-- Ronda 3 (código guardado en d264eec y 7b19120): rueda con 30 dientes puntiagudos, piñón de 12 dientes con relación inversa 12:30, soporte fijo del áncora, suspensión flexible, lenteja metálica, tres tonos por material y sombras desde arriba a la izquierda. El escape libera un diente por cruce; el piñón avanza en sentido inverso; el impulso repone la amplitud y el atasco la deja decaer. Se copió el motor de paso fijo de escenas/bicicleta.html. index.html queda en 437 líneas, dentro del KIT.
+- Ronda 3 (código guardado): rueda de 30 dientes, piñón de 12 dientes con relación inversa 12:30, soporte fijo del áncora, suspensión, lenteja metálica, sombras y motor de paso fijo copiado de escenas/bicicleta.html. El escape libera un diente por cruce; el piñón avanza en sentido inverso; el impulso repone la amplitud y el atasco la deja decaer. index.html queda en 437 líneas, dentro del KIT.
