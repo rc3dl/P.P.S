@@ -261,29 +261,24 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:#F3DDB7;te
     <div class="metodo-visual">
       <div class="metodo-visual-fijo">
         <div class="metodo-cifra"><strong>10</strong><span>minutos</span></div>
-        <svg class="metodo-perro" viewBox="0 0 700 360" role="img" aria-label="El mismo perro mestizo de la portada, en perfil">
+        <svg class="metodo-perro metodo-reloj" viewBox="0 0 320 260" role="img" aria-label="Reloj de patio que representa los diez minutos de observación">
           <defs>
-            <linearGradient id="metodo-pelo" x1="0" y1="-262" x2="0" y2="3" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#D9B98F"/><stop offset=".5" stop-color="#A77750"/><stop offset="1" stop-color="#60442F"/>
-            </linearGradient>
-            <radialGradient id="metodo-sombra"><stop stop-color="#4a2c1c" stop-opacity=".42"/><stop offset="1" stop-color="#4a2c1c" stop-opacity="0"/></radialGradient>
+            <radialGradient id="metodo-esfera" cx=".32" cy=".25" r=".8"><stop stop-color="#FFF8E9"/><stop offset="1" stop-color="#D9B98F"/></radialGradient>
+            <filter id="metodo-reloj-sombra" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#785338" flood-opacity=".2"/></filter>
           </defs>
-          <g transform="translate(275 335) scale(1.25)">
-            <ellipse cx="0" cy="7" rx="205" ry="12" fill="url(#metodo-sombra)"/>
-            <path d="M-110-170Q-150-174-174-197L-189-219Q-176-191-159-177L-121-157Z" fill="url(#metodo-pelo)"/>
-            <path d="M-91-146Q-83-117-94-68L-102-10Q-106 1-119 2L-136 0L-125-14L-119-70L-116-127Z" fill="url(#metodo-pelo)"/>
-            <path d="M-65-135Q-49-112-58-72L-56-13Q-52 1-66 3L-87 0L-78-17L-78-72L-90-124Z" fill="url(#metodo-pelo)"/>
-            <path d="M-112-157C-91-187-43-185-7-183L44-181C66-178 82-159 82-142C65-127 34-128 2-132C-34-136-78-125-103-136C-116-142-121-151-112-157Z" fill="url(#metodo-pelo)"/>
-            <path d="M48-157C70-181 93-208 116-224L145-207C122-175 105-151 82-142Z" fill="url(#metodo-pelo)"/>
-            <path d="M108-226Q115-244 141-244L177-226L202-215L222-204L215-194L183-190L157-191L128-204Z" fill="url(#metodo-pelo)"/>
-            <path d="M5-226L1-250L15-262L25-235Z" fill="#60442F"/>
-            <path d="M182-220Q195-218 202-210L198-202L177-206Z" fill="#F0E2CB" opacity=".65"/>
-            <circle cx="165" cy="-218" r="3" fill="#28241F"/>
-            <path d="M216-207l8 3-6 5-9-4Z" fill="#33241D"/>
-            <path d="M179-195Q163-190 146-193" fill="none" stroke="#60402D" stroke-width="1.6"/>
-            <path d="M44-137Q60-115 59-69L68-10Q69 1 56 3L36 0L47-15L39-71L25-127Z" fill="url(#metodo-pelo)"/>
-            <path d="M72-135Q91-116 94-80L101-10Q103 1 89 3L70 0L81-16L72-79L55-130Z" fill="url(#metodo-pelo)"/>
+          <ellipse cx="160" cy="237" rx="106" ry="9" fill="#60452F" opacity=".16"/>
+          <g filter="url(#metodo-reloj-sombra)">
+            <circle cx="160" cy="123" r="102" fill="url(#metodo-esfera)" stroke="#785338" stroke-width="4"/>
+            <circle cx="160" cy="123" r="89" fill="none" stroke="#A98B68" stroke-width="1.5" stroke-dasharray="1 5" opacity=".72"/>
+            <path d="M160 24V42M209.5 37.3L200.5 52.9M246 73L230.5 82M259 123H241M246 173L230.5 164M209.5 208.7L200.5 193.1M160 222V204M110.5 208.7L119.5 193.1M74 173L89.5 164M61 123H79M74 73L89.5 82M110.5 37.3L119.5 52.9"
+              fill="none" stroke="#785338" stroke-width="3" stroke-linecap="round"/>
+            <path d="M160 35A88 88 0 0 1 236 79" fill="none" stroke="#D3A34E" stroke-width="7" stroke-linecap="round"/>
+            <path d="M160 123L203 67" fill="none" stroke="#A54535" stroke-width="6" stroke-linecap="round"/>
+            <path d="M160 123L160 183" fill="none" stroke="#785338" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="160" cy="123" r="9" fill="#A54535" stroke="#FFF8E9" stroke-width="3"/>
+            <circle cx="236" cy="79" r="5" fill="#A54535"/>
           </g>
+          <path d="M40 239Q160 224 280 239" fill="none" stroke="#785338" stroke-width="2" opacity=".48"/>
         </svg>
         <div class="metodo-pie"><span>Patio de Ñawi</span><span>Antes de tocar</span></div>
       </div>
