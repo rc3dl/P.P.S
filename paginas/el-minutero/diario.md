@@ -18,6 +18,12 @@ La ilustración incluye caja y esfera, rueda de escape, áncora con dos paletas,
 Reglas: rueda inmóvil mientras el atasco está activo; áncora, horquilla y péndulo comparten ángulo; amplitud no negativa. No se atribuye una avería concreta al reloj de un cliente.
 
 ## Rondas
+- Primera crítica de Actions (captura de etapa 3, commit inicial de index.html):
+  1. Dibujo, centro del mecanismo: la varilla del péndulo atraviesa el centro de la rueda de escape; no se distingue una horquilla que la conecte al áncora. Falla porque las piezas parecen montadas en el mismo eje, no un escape de áncora. Causa: ambos grupos usan el pivote (650,445) y la varilla pasa por x=650; la horquilla no llega a abrazar la varilla. Arreglo: separar el péndulo a la izquierda y dibujar la horquilla desde el pivote del áncora hasta la varilla.
+  2. Dibujo, rótulos sobre la rueda: «Áncora» y «Rueda de escape» cruzan las piezas y se vuelven ilegibles en celular. Causa: textos de 23 unidades dentro del SVG, que se reduce con el reloj. Arreglo: quitar los rótulos del SVG y describir cada pieza debajo, en texto HTML.
+  3. Primera pantalla de escritorio: el titular de 13.5vw consume demasiado alto y la descripción/botón quedan apretados al borde inferior. Causa: tamaño máximo de 184px más padding y separación vertical. Arreglo: limitar el titular a 144px y 10.5vw.
+  4. Interacción: no se generó -logica.png ni aparecieron controles. Causa: los escapes de backtick y de ${ en el script se conservaron literalmente por String.raw, rompiendo el JavaScript. Arreglo: corregir las plantillas del script, exponer la escena y volver a comprobar sus reglas.
+  5. CTA superior: dice «Consultar por WhatsApp» pero solo salta a #contacto y no hay enlace real porque falta el número. Causa: destino provisional con etiqueta de acción final. Arreglo: llamarlo «Ver contacto y horario» hasta recibir [TU WHATSAPP].
 - Etapa 2: portadas A/B/C y primera lámina revisadas. C elegida; el dibujo abstracto era su defecto principal.
 - Etapa 3: textos.md escrito antes del código; index.html construido a partir de C y del reloj de B. Se añadieron controles para atascar/liberar el escape y texto que explica el diagnóstico transparente.
 - Ajuste técnico previo a revisión: horquilla acompaña el movimiento y las reglas comprueban que la rueda no avance durante el atasco y que las piezas ligadas compartan ángulo.
