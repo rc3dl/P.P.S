@@ -34,3 +34,7 @@ Si cambias uno, cámbialo en todos sus sitios.
 
 - Colores: --pared #916746, --tierra #785338, --adobe #D9B98F, --manta #A54535, --sol #D3A34E, --tinta #29322E, --papel #F6F1E6
 - Letras: Alegreya Sans, Archivo
+
+## Datos que faltan
+
+- [NÚMERO DE WHATSAPP]
