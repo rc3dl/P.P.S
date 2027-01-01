@@ -10,7 +10,7 @@ La página tiene 530 líneas, unos 52000 tokens.
 | estilos | 13-198 | colores, letras y medidas; cambiarlos puede afectar a otras partes |
 | codigo | 311-311, 384-400, 401-527 | lo que hace funcionar los botones |
 | encabezado | 201-209 | Ñawi Cómo atendemos Qué contarnos Cuidados Contacto |
-| inicio | 211-258 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
+| inicio | 211-258 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta · S/ 40 V |
 | como-miramos | 260-296 | Primero miramos cómo camina. 10 minutos Patio de Ñawi Antes de tocar Sin sujetarlo. Lo dejamos andar libre por el pati |
 | animales | 298-313 | Qué contarnos de cada animal. Señala la pata que te preocupa y prepara un mensaje para consultarnos. ¿Cojea? Muéstranos  |
 | servicios | 315-342 | Consulta y cuidados. Consulta, prevención y curaciones en el barrio. Consulta veterinaria Vacunación Desparasit |
