@@ -5,11 +5,11 @@ Léelo después de aprobar el plan y antes de escribir la página. Luego abre **
 ## 1. Decide (escríbelo en el plan, 4 líneas)
 
 1. **Verbo.** ¿Qué hace el objeto de este negocio en la vida real? La masa leva, el hilo cose, la rueda gira, el lente enfoca, la persiana sube. Ese verbo es la animación principal.
-2. **Momento.** Dónde ocurre: al cargar, al bajar o al tocar. Uno solo.
+2. **Momento.** La principal manda en la primera pantalla. Después la página sigue viva: **una** cosa avanza al bajar y **una** responde a lo que la visita elige.
 3. **Carácter.** Firme (clínica, abogado, arquitecto), suave (spa, panadería, flores) o juguetón (niños, heladería, mascotas). Define las curvas de toda la página.
-4. **Quieto.** Qué NO se mueve: precios, horarios, textos largos, formulario y casi todas las secciones.
+4. **Quieto.** Qué NO se mueve: precios, horarios, textos largos y los campos de un formulario.
 
-Prueba: si cambias el nombre del negocio y la animación sigue sirviendo, es de plantilla. Busca otro verbo. Si no encuentras uno, deja la página quieta y usa solo `respuesta.html`.
+Prueba: si cambias el nombre del negocio y la animación sigue sirviendo, es de plantilla. Busca otro verbo: una página quieta de arriba a abajo se ve sin terminar.
 
 ## 2. Elige la receta
 
@@ -27,7 +27,7 @@ Están en `chatgpt-gratis/movimiento/`. Son páginas pequeñas que funcionan. To
 | Abrir y cerrar | `panel.html` | menú de celular, reserva, preguntas |
 | Responder al toque | `respuesta.html` | toda web |
 
-Máximo por página: **una** principal, `respuesta` en los botones y, si hace falta, `cambio` o `panel`.
+Por página: **una** principal, **una** ligada al scroll, `respuesta` en todos los controles y, si hace falta, `cambio` o `panel`. Escenas que reaccionan a la visita (elegir, arrastrar la hora, recorrer por partes): [ACABADO.md](ACABADO.md).
 
 ## 3. Curvas y tiempos
 
