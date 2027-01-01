@@ -9,6 +9,7 @@ import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
 import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
@@ -48,7 +49,7 @@ try {
       return !src || /^[a-z]+:|^\/\//i.test(src) || !fs.existsSync(path.resolve(path.dirname(file), src.split(/[?#]/)[0]));
     });
     await tool.close();
-    const warnings = [], base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
+    const warnings = [], texts = [], base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
     for (const [name, width, height] of [["celular", 360, 740], ["computadora", 1280, 800]]) {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(pathToFileURL(path.resolve(file)).href);
@@ -58,6 +59,7 @@ try {
       if (photograph(file)) await captureDetails(page, base + "-" + name);
       if (name === "computadora") {
         looks.set(file, seen.look);
+        if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
         if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
         const share = await dominantShare(page);
         if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
@@ -69,16 +71,17 @@ try {
       await page.close();
     }
     problems.push(...creditProblems(file));
-    results.push({ file, problems, warnings });
+    results.push({ file, problems, warnings, texts });
   }
 } finally { await browser.close(); }
 for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");
 for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file)[usesDice(file) ? "problems" : "warnings"].push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
 const failed = results.filter(r => r.problems.length).length;
 const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
-const report = results.flatMap(({ file, problems, warnings }) => ["## " + file, "",
+const report = results.flatMap(({ file, problems, warnings, texts }) => ["## " + file, "",
   ...(problems.length ? ["FALLOS, hay que corregirlos:", ...numbered(problems)] : ["Sin fallos."]), "",
-  ...(warnings.length ? ["AVISOS de diseño genérico, decide tú y explica por qué:", ...numbered(warnings), ""] : [])]);
+  ...(warnings.length ? ["AVISOS de diseño y textos genéricos, decide tú y explica por qué:", ...numbered(warnings), ""] : []),
+  ...(texts.length ? [...texts, ""] : [])]);
 console.log(report.join("\n"));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.join("\n") + "\n");
 if (failed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length); process.exit(1); }

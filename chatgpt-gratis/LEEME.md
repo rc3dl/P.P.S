@@ -31,4 +31,4 @@ Si prefieres no pegar el kit cada vez, crea un proyecto en ChatGPT y pega [INSTR
 
 - El plan gratis recuerda poco en cada chat (unos 27.000 tokens, según guías de diciembre de 2026). Por eso el kit es corto y conviene un chat por página.
 - La revisión encuentra fallos medibles: letra pequeña, contraste, enlaces rotos, partes que se salen. También avisa de señales de diseño genérico y de páginas que se parecen entre sí. No decide si el diseño es bonito; eso lo miras tú.
-- Las páginas quedan guardadas, no publicadas en internet.
+- Las páginas quedan guardadas hasta que digas **publícala**. La primera vez se conecta el alojamiento gratis: [PUBLICAR.md](PUBLICAR.md).

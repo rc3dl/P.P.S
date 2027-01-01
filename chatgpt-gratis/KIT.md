@@ -31,7 +31,7 @@ Antes de mostrarlo, pregúntate si serviría igual para otro negocio. Si sirve, 
 - Espacios de una escala fija: 8, 16, 24, 40, 64, 96 px. Más espacio entre secciones que dentro de ellas. Todo alineado a los mismos bordes.
 - Un color de acento, reservado para la acción principal.
 
-**Prohibido, porque delata una página hecha con IA:**
+**Contra el diseño de IA:** si puedes leer ANTISLOP.md, aplícalo; manda en caso de duda. Lo mínimo:
 - Textos en MAYÚSCULAS y rótulos pequeños encima de los títulos. El título va solo.
 - Numerar cosas que no son pasos (01, 02, 03).
 - Sellos, etiquetas y lemas de adorno sobre los dibujos; cadenas como "TALLER · LIMA · PERÚ"; letra de máquina para detalles.

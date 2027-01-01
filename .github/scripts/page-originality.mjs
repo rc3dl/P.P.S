@@ -54,6 +54,20 @@ function inspect() {
     });
   });
   if (crossed.length) warnings.push("Una línea del dibujo tacha estas palabras: " + [...new Set(crossed.map(name))].join(", ") + ".");
+  const family = heads[0] && getComputedStyle(heads[0]).fontFamily.split(",")[0].replace(/["']/g, "").trim();
+  if (/^(Inter|Poppins|Montserrat|Roboto|Space Grotesk|Playfair Display|Fraunces|Cormorant.*|Instrument Serif|Arial|system-ui|sans-serif|serif)$/i.test(family || "")) warnings.push("Los títulos usan " + family + ", una letra que sale por costumbre. Di qué tiene que ver con el negocio o cámbiala.");
+  if (all.filter(e => (getComputedStyle(e).backdropFilter || "none") !== "none").length > 1) warnings.push("Hay varios paneles de vidrio esmerilado.");
+  if (all.some(e => /blur\((\d\d|\d{3})/.test(getComputedStyle(e).filter) && e.getBoundingClientRect().width > 120)) warnings.push("Hay manchas de color borrosas de fondo.");
+  const glow = all.filter(e => { const s = getComputedStyle(e).boxShadow, c = rgb(s.match(/rgba?\([^)]+\)/)?.[0] || ""); return c.length > 2 && Math.max(...c.slice(0, 3)) > 120 && Math.max(...c.slice(0, 3)) - Math.min(...c.slice(0, 3)) > 80; });
+  if (glow.length > 1) warnings.push("Hay brillos de color alrededor de botones o tarjetas.");
+  const edged = all.filter(e => { const s = getComputedStyle(e), side = parseFloat(s.borderLeftWidth); return side >= 3 && parseFloat(s.borderRightWidth) < 1 && parseFloat(s.borderTopWidth) < 1 && e.innerText?.trim().length > 20 && e.tagName !== "BLOCKQUOTE"; });
+  if (edged.length > 2) warnings.push("Hay " + edged.length + " bloques con raya de color a un lado.");
+  const metrics = all.filter(e => !e.children.length && parseFloat(getComputedStyle(e).fontSize) >= 28 && /^(\+\s?)?\d[\d.,]*\s?(\+|%|k|años|mil)\s?\+?$/i.test((e.innerText || "").trim()));
+  if (metrics.length > 1) warnings.push("Fila de cifras grandes (" + metrics.slice(0, 3).map(e => e.innerText.trim()).join(", ") + "). ¿Las dio el dueño?");
+  for (const parent of all) {
+    const trio = [...parent.children].filter(c => visible(c) && c.querySelector("h2,h3,h4") && c.querySelector("p") && [...c.querySelectorAll("svg,img,i")].some(i => { const w = i.getBoundingClientRect().width; return w > 12 && w < 80; }));
+    if (trio.length > 2) { warnings.push("Icono, título y texto repetido " + trio.length + " veces."); break; }
+  }
   const pictures = all.filter(e => /^(svg|IMG|CANVAS|VIDEO)$/.test(e.tagName)).map(e => e.getBoundingClientRect()).filter(r => r.width > 180 && r.height > 140 && r.width < innerWidth * .95);
   const sticker = all.find(e => {
     const s = getComputedStyle(e), r = e.getBoundingClientRect(), said = e.innerText?.trim() ?? "";
@@ -63,8 +77,11 @@ function inspect() {
   const text = document.body.innerText;
   const lines = text.split("\n").map(l => l.trim().toLowerCase()).filter(l => /[a-záéíóúñ]{4}/.test(l) && l.length < 60), twice = [...new Set(lines.filter((l, i) => lines.indexOf(l) !== i))];
   if (twice.length > 3) warnings.push("La misma lista aparece dos veces (" + twice.slice(0, 3).join(", ") + "…). Únela: que se elija en el mismo sitio donde se lee.");
-  const cliche = text.match(/calidad y compromiso|tu mejor opci[oó]n|experiencia [uú]nica|siguiente nivel|soluciones integrales|bienvenid[oa]s? a|hecho con (amor|pasi[oó]n)|en buenas manos|cada detalle (cuenta|importa)|momentos? (dulces|especiales|inolvidables)/gi);
+  const cliche = text.match(/calidad y compromiso|descubre (la|el|nuestr)|eleva tu|transforma tu|vive la experiencia|a tu medida|pasi[oó]n por|tu mejor opci[oó]n|experiencia [uú]nica|siguiente nivel|soluciones integrales|bienvenid[oa]s? a|hecho con (amor|pasi[oó]n)|en buenas manos|cada detalle (cuenta|importa)|momentos? (dulces|especiales|inolvidables)/gi);
   if (cliche) warnings.push("Frases que sirven para cualquier negocio: " + [...new Set(cliche.map(c => c.toLowerCase()))].join(", ") + ".");
+  const formula = text.match(/\bno (es|se trata de|vendemos|hacemos) (solo |sólo )?[^.\n]{3,50}[,.;:] (es|son|sino|vendemos|hacemos|creamos) /i);
+  if (formula) warnings.push('Frase con molde de IA ("no es X, es Y"): "' + formula[0].trim().slice(0, 60) + '…".');
+  if ((text.match(/ — /g) || []).length > 2) warnings.push("Hay muchas rayas largas ( — ) en los textos; usa puntos y comas.");
   if ((text.match(/(^|\n)\s*0[1-9]\s*(\n|$)/g) || []).length > 2) warnings.push("Hay una lista numerada 01, 02, 03; déjala solo si son pasos.");
 
   const area = {};
