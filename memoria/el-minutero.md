@@ -28,6 +28,3 @@
 ## Pendiente
 - reservas-turno: más adelante se quiere habilitar la reserva de turno · sin fecha · persona
 - whatsapp: falta proporcionar el número · sin fecha · persona
-
-## Supuestos
-- publico-principal: quien heredó un reloj · 2026-12-31 · supuesto
