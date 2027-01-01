@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: escena con scroll</title>
+<!-- ESCENA. Para algo hecho de partes: comida, relojes, muebles, zapatos, servicios por etapas.
+La pieza queda fija mientras el scroll la arma; cada parte tiene su turno. Una por página como máximo.
+ADAPTA: dibuja las capas reales de TU producto, cada una en su sitio final; --desde dice de dónde viene.
+Sin soporte o con movimiento reducido la sección mide lo normal y sale armada.
+OJO: un padre con overflow:hidden rompe sticky y la línea de tiempo; usa overflow:clip. -->
+<style>
+body{margin:0;background:#fff8ec;color:#33150f;font:18px/1.55 "Trebuchet MS",sans-serif}
+.hueco{height:50vh}
+.fija{display:grid;place-items:center;gap:24px;padding:64px 24px;box-sizing:border-box}
+h2{font-size:clamp(34px,6vw,68px);line-height:1.05;letter-spacing:-.02em;margin:0;text-align:center;max-width:16ch}
+svg{width:min(100%,440px);height:auto;overflow:visible}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .escena{height:220svh;view-timeline:--armar block}
+  .fija{position:sticky;top:0;height:100svh;align-content:center;overflow:clip}
+  .capa{animation:encajar 1ms cubic-bezier(.23,1,.32,1) both;animation-timeline:--armar}
+  /* de abajo arriba, como se arma de verdad; los tramos se pisan un poco */
+  .c1{animation-range:entry 55% contain 12%} /* empieza antes de quedar fija: nunca hay pantalla vacía */
+  .c2{animation-range:contain 8% contain 34%}
+  .c3{animation-range:contain 28% contain 54%}
+  .c4{animation-range:contain 48% contain 74%} /* el último 25 % queda quieto para mirarlo */
+}}
+@keyframes encajar{from{transform:translateY(var(--desde)) rotate(var(--giro,0deg));opacity:0}}
+</style>
+<div class="hueco"></div>
+<section class="escena"><div class="fija">
+  <h2>Cuatro cosas, en este orden</h2>
+  <svg viewBox="0 0 400 300" role="img" aria-label="Hamburguesa: pan, carne, queso y pan">
+    <path class="capa c1" style="--desde:60px" d="M50 236h300v14c0 24-20 34-40 34H90c-20 0-40-10-40-34Z" fill="#d98a3d"/>
+    <rect class="capa c2" style="--desde:-70px;--giro:-3deg" x="42" y="190" width="316" height="44" rx="22" fill="#5b2a1a"/>
+    <path class="capa c3" style="--desde:-60px;--giro:2deg" d="M44 172h312l-52 18-34 32-38-32H44Z" fill="#f5b82e"/>
+    <g class="capa c4" style="--desde:-44px"><path d="M50 166C50 80 120 44 200 44s150 36 150 122Z" fill="#d98a3d"/><path d="m130 92 14-6m40-14h16m44 22 14 8m-92 22 14-4m80 14 14 6" stroke="#fff1d0" stroke-width="7" stroke-linecap="round"/></g>
+  </svg>
+</div></section>
+<div class="hueco"></div>
+</html>

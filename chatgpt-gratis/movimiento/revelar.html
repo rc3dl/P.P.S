@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: revelar con forma</title>
+<!-- REVELAR. Para UNA foto o dibujo importante, no para cada sección. La imagen se abre con una forma
+del negocio (aquí el diafragma de una óptica) en vez de aparecer desde abajo como en todas las webs.
+ADAPTA la forma: persiana inset(0 0 100% 0), telón inset(0 50%), puerta inset(0 100% 0 0), lente circle().
+Las dos formas deben ser del mismo tipo. Sin soporte la imagen se ve completa. -->
+<style>
+body{margin:0;background:#e8ece9;color:#14231d;font:18px/1.55 Optima,Candara,sans-serif}
+.hueco{height:60vh}
+figure{margin:0 auto;max-width:1100px;padding:0 24px}
+.foto{display:block;width:100%;height:auto;background:#0f4c3a}
+figcaption{padding-top:16px;max-width:50ch}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .foto{animation:abrir 1ms linear both;animation-timeline:view();animation-range:entry 35% cover 48%}
+  .letras{transform-box:fill-box;transform-origin:center;animation:enfocar 1ms linear both;animation-timeline:view();animation-range:entry 60% cover 50%}
+}}
+@keyframes abrir{from{clip-path:circle(16% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes enfocar{from{transform:scale(1.25);opacity:.25}}
+</style>
+<div class="hueco"></div>
+<figure>
+  <svg class="foto" viewBox="0 0 1100 620" role="img" aria-label="Tabla para medir la vista">
+    <rect width="1100" height="620" fill="#0f4c3a"/>
+    <g class="letras" fill="#f4f1e4" font-family="Georgia,serif" text-anchor="middle"><text x="550" y="270" font-size="210">E</text><text x="550" y="400" font-size="96" letter-spacing="40">F P</text><text x="550" y="490" font-size="54" letter-spacing="30">T O Z</text></g>
+  </svg>
+  <figcaption>Medimos tu vista con calma y te explicamos cada resultado.</figcaption>
+</figure>
+<div class="hueco"></div>
+</html>

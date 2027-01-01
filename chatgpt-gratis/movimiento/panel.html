@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: panel y preguntas</title>
+<!-- PANEL. Para abrir y cerrar: menú del celular, reserva, detalle, preguntas frecuentes. Sin JavaScript.
+El panel entra desde el borde donde está el pulgar y sale por el mismo sitio, más rápido. Se puede cerrar a mitad.
+ADAPTA: menú = .panel con enlaces. Las preguntas van en details; donde el navegador no sabe animar la altura, abren al instante. -->
+<style>
+:root{--panel:cubic-bezier(.32,.72,0,1);interpolate-size:allow-keywords}
+body{margin:0;background:#eef1ee;color:#172420;font:18px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:64px 24px}
+button{min-height:48px;padding:0 24px;border:0;background:#0b5345;color:#fff;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #0b5345;outline-offset:4px}
+.panel{position:fixed;inset:auto 0 0;width:auto;max-width:560px;margin:0 auto;border:0;padding:32px 24px max(32px,env(safe-area-inset-bottom));box-sizing:border-box;background:#fff;color:inherit;overscroll-behavior:contain}
+.panel::backdrop{background:#172420;opacity:0}
+.panel:popover-open::backdrop{opacity:.45}
+summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details{border-bottom:1px solid #c3cdc8}
+details p{margin:0;padding-bottom:16px}
+@media (prefers-reduced-motion:no-preference){
+  .panel{transform:translateY(100%);transition:transform .24s var(--panel),overlay .24s allow-discrete,display .24s allow-discrete}
+  .panel:popover-open{transform:none;transition-duration:.42s}
+  .panel::backdrop{transition:opacity .24s ease,overlay .24s allow-discrete,display .24s allow-discrete}
+  @starting-style{.panel:popover-open{transform:translateY(100%)}.panel:popover-open::backdrop{opacity:0}}
+  summary svg{transition:transform .22s cubic-bezier(.23,1,.32,1)}
+  details[open] summary svg{transform:rotate(45deg)}
+  details::details-content{block-size:0;overflow:clip;transition:block-size .22s cubic-bezier(.23,1,.32,1),content-visibility .22s allow-discrete}
+  details[open]::details-content{block-size:auto}
+}
+</style>
+<main>
+  <h1>Consulta dental en Cusco</h1>
+  <p><button popovertarget="turno">Ver cómo reservar</button></p>
+  <div class="panel" id="turno" popover role="dialog" aria-labelledby="t">
+    <h2 id="t">Reserva por WhatsApp</h2><p>Dinos tu nombre y qué días puedes venir.</p>
+    <button popovertarget="turno" popovertargetaction="hide">Cerrar</button>
+  </div>
+  <h2>Preguntas</h2>
+  <details name="p"><summary>¿Atienden niños?<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></summary><p>[RESPUESTA DEL NEGOCIO]</p></details>
+  <details name="p"><summary>¿Cómo pago?<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></summary><p>[RESPUESTA DEL NEGOCIO]</p></details>
+</main>
+</html>

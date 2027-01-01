@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: arranque</title>
+<!-- ARRANQUE. Para la primera pantalla de casi cualquier web. Un solo gesto: el titular sube línea a línea
+desde su base y el objeto del negocio hace lo suyo (aquí la masa leva). El resto aparece quieto.
+ADAPTA: cambia "levar" por lo que hace TU objeto (abrirse, encenderse, caer, desenrollarse).
+Una línea del titular = un .linea; decide tú los cortes. Solo CSS: sin JavaScript se ve igual. -->
+<style>
+:root{--salida:cubic-bezier(.23,1,.32,1)}
+body{margin:0;background:#f3e3c3;color:#2b1a10;font:18px/1.55 Georgia,serif}
+.portada{min-height:100svh;display:grid;gap:40px;align-content:center;padding:40px 24px;box-sizing:border-box}
+h1{font-size:clamp(40px,6.4vw,92px);line-height:1.02;letter-spacing:-.03em;margin:0 0 24px;font-weight:500}
+.linea{display:block;overflow:clip;padding-bottom:.12em;margin-bottom:-.12em} /* el padding no corta la g ni la p */
+.linea>span{display:block}
+.pan{width:min(100%,460px);justify-self:center}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:#7a2f12;color:#fff;text-decoration:none}
+@media (min-width:800px){.portada{grid-template-columns:1.2fr 1fr;align-items:center;padding-inline:6vw}}
+
+@media (prefers-reduced-motion:no-preference){
+  .linea>span{animation:subir .7s var(--salida) both}
+  .linea:nth-child(2)>span{animation-delay:.09s}
+  .linea:nth-child(3)>span{animation-delay:.15s} /* los retrasos se acortan: suena a una sola ola */
+  .masa{transform-box:fill-box;transform-origin:50% 100%;animation:levar 1.3s var(--salida) .1s both}
+  .corte{stroke-dasharray:1;animation:cortar .35s var(--salida) both}
+  .corte:nth-of-type(1){animation-delay:.85s}.corte:nth-of-type(2){animation-delay:.95s}.corte:nth-of-type(3){animation-delay:1.02s}
+}
+@keyframes subir{from{transform:translateY(105%)}}
+@keyframes levar{from{transform:scale(.94,.62)}}
+@keyframes cortar{from{stroke-dashoffset:1;opacity:0}}
+</style>
+<main class="portada">
+  <div>
+    <h1><span class="linea"><span>La masa espera</span></span> <span class="linea"><span>dieciocho horas.</span></span> <span class="linea"><span>Tú, ninguna.</span></span></h1>
+    <p>Pan de masa madre, listo a las siete.</p>
+    <a href="https://wa.me/NUMERO?text=Quiero%20reservar%20pan">Reservar por WhatsApp</a>
+  </div>
+  <svg class="pan" viewBox="0 0 400 260" role="img" aria-label="Hogaza de pan con tres cortes">
+    <g class="masa"><path d="M30 220C10 120 110 50 200 50s190 70 170 170c-4 20-336 20-340 0Z" fill="#a85a24"/><path d="M62 190C66 116 130 78 200 78s134 38 138 112" fill="none" stroke="#c97b3c" stroke-width="14" stroke-linecap="round"/></g>
+    <g fill="none" stroke="#f3e3c3" stroke-width="9" stroke-linecap="round"><path class="corte" pathLength="1" d="M120 150q20-40 50-48"/><path class="corte" pathLength="1" d="M180 160q20-48 54-56"/><path class="corte" pathLength="1" d="M244 166q16-36 42-44"/></g>
+  </svg>
+</main>
+</html>
