@@ -146,7 +146,9 @@ async function develop({ src, ratio, focus, look }) {
   const full = { w, h };
   if (ratio) { if (w / h > ratio) w = Math.round(h * ratio); else h = Math.round(w / ratio); }
   const x = (full.w - w) * focus[0], y = (full.h - h) * focus[1], files = [];
-  for (const target of [Math.min(1600, w), 800]) {
+  // Fine dots compress badly, so those two looks stay a little smaller.
+  const widest = look && /^tra/.test(look.kind) ? 1200 : 1600;
+  for (const target of [Math.min(widest, w), 800]) {
     if (files.length && target >= files[0].width) continue;
     const canvas = document.createElement("canvas");
     canvas.width = target; canvas.height = Math.round(target * h / w);
@@ -154,7 +156,7 @@ async function develop({ src, ratio, focus, look }) {
     g.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
     if (look) treat(g, canvas.width, canvas.height);
     let data, quality = 0.82;
-    do { data = canvas.toDataURL("image/webp", quality).split(",")[1]; quality -= 0.08; } while (data.length * 0.75 > (target > 800 ? 320000 : 110000) && quality > 0.45);
+    do { data = canvas.toDataURL("image/webp", quality).split(",")[1]; quality -= 0.08; } while (data.length * 0.75 > (target > 800 ? 320000 : 110000) && quality > (look ? 0.2 : 0.45));
     files.push({ width: canvas.width, height: canvas.height, data });
   }
   const probe = document.createElement("canvas"); probe.width = 90; probe.height = 60;
