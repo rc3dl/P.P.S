@@ -48,6 +48,10 @@ export function placeholders(html) {
 export function pageProblems(folder) {
   if (!fs.existsSync(path.join(folder, "index.html"))) return ["No hay index.html en la carpeta."];
   const files = publicFiles(folder), problems = [];
+  const pieces = path.join(folder, "piezas");
+  for (const name of fs.existsSync(pieces) ? fs.readdirSync(pieces).filter(file => /\.[jt]sx$/.test(file)) : []) {
+    for (const gap of new Set(fs.readFileSync(path.join(pieces, name), "utf8").match(/\[[A-ZÁÉÍÓÚÑ]{3,}(?:[ ,][^\]\n]*| ?\d*)\]/g))) problems.push(`Falta un dato real en piezas/${name}: ${gap}.`);
+  }
   for (const name of files) {
     const full = path.join(folder, name);
     if (fs.statSync(full).size > MAX_BYTES) problems.push(`${name} pesa más de 25 MB.`);

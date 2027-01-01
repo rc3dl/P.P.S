@@ -34,10 +34,10 @@ for (const name of flows) copy(".github/workflows/" + name, ".github/workflows/w
 
 fs.writeFileSync(path.join(dir, TOOLS, ".gitignore"), "node_modules/\n");
 // The tools keep their own dependencies, at the exact version and integrity tested here.
-const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8")), version = lock.packages["node_modules/@playwright/test"].version;
-const own = { name: "herramientas-web", private: true, type: "module", dependencies: { "@playwright/test": version } }, packages = { "": own };
+const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+const own = { name: "herramientas-web", private: true, type: "module", dependencies: Object.fromEntries(["@playwright/test", "esbuild", "preact", "motion", "clsx"].map(name => [name, lock.packages["node_modules/" + name].version])) }, packages = { "": own };
 const add = name => { const at = "node_modules/" + name, found = lock.packages[at]; if (!found || packages[at]) return; const { dev, devOptional, ...rest } = found; packages[at] = rest; Object.keys({ ...found.dependencies, ...found.optionalDependencies }).forEach(add); };
-add("@playwright/test");
+Object.keys(own.dependencies).forEach(add);
 fs.writeFileSync(path.join(dir, TOOLS, "package.json"), JSON.stringify(own, null, 2) + "\n");
 fs.writeFileSync(path.join(dir, TOOLS, "package-lock.json"), JSON.stringify({ name: own.name, lockfileVersion: 3, requires: true, packages }, null, 2) + "\n");
 

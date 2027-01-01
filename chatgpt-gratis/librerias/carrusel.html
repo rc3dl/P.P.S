@@ -1,0 +1,43 @@
+<!-- CARRUSEL con Embla. SÍ: de 4 a 9 trabajos o productos con buena foto, que se miran uno por uno y cada uno dice algo. NO: cifras, opiniones ni logos; fotos flojas; nada que haga falta leer para decidir.
+La foto del centro crece, las de los lados se apagan y el texto cambia con ella. No avanza solo. Sin código se desliza con el dedo.
+Pon fotos con la misma luz (FOTOS.md) y en data-texto lo que no se ve en la foto: material, tiempo, precio. -->
+<style>
+.carrusel{--tinta:#1e2522;color:var(--tinta);font-size:1.0625rem}
+.carrusel-vista{overflow-x:auto;cursor:grab;touch-action:pan-y pinch-zoom}.carrusel.lista .carrusel-vista{overflow:hidden}.carrusel-vista:active{cursor:grabbing}
+.carrusel ul{display:flex;margin:0;padding:0;list-style:none}
+.carrusel li{flex:0 0 min(70%,440px);min-width:0;overflow:hidden;transform:scale(calc(.84 + .16*var(--cerca,1)));opacity:calc(.45 + .55*var(--cerca,1))}
+.carrusel img{display:block;width:118%;height:auto;max-width:none;margin-left:-9%;aspect-ratio:4/5;object-fit:cover;transform:translateX(calc(var(--lado,0)*7%));user-select:none}
+.carrusel-pie{display:grid;grid-template-columns:52px 1fr 52px;gap:16px;align-items:start;max-width:620px;margin:20px auto 0;text-align:center}
+.carrusel-pie h3{margin:0 0 4px;font-size:1.625rem;line-height:1.15}.carrusel-pie p{margin:0;min-height:3em;text-wrap:balance}
+.carrusel button{width:52px;height:52px;padding:0;border:1.5px solid;border-radius:50%;background:none;color:inherit;cursor:pointer;transition:background .15s,color .15s,transform .12s}
+.carrusel button:enabled:hover{background:var(--tinta);color:#fff}.carrusel button:active{transform:scale(.93)}.carrusel button:disabled{opacity:.3;cursor:default}
+.carrusel :focus-visible{outline:3px solid;outline-offset:3px}
+</style>
+<section class="carrusel" aria-roledescription="carrusel" aria-label="[TRABAJOS]">
+  <div class="carrusel-vista"><ul>
+    <li data-texto="[MATERIAL, TIEMPO, PRECIO]"><img src="fotos/[UNO].webp" alt="[TRABAJO 1]" width="800" height="1000"></li>
+    <li data-texto="[MATERIAL, TIEMPO, PRECIO]"><img src="fotos/[DOS].webp" alt="[TRABAJO 2]" width="800" height="1000" loading="lazy"></li>
+    <li data-texto="[MATERIAL, TIEMPO, PRECIO]"><img src="fotos/[TRES].webp" alt="[TRABAJO 3]" width="800" height="1000" loading="lazy"></li>
+    <li data-texto="[MATERIAL, TIEMPO, PRECIO]"><img src="fotos/[CUATRO].webp" alt="[TRABAJO 4]" width="800" height="1000" loading="lazy"></li>
+  </ul></div>
+  <div class="carrusel-pie" hidden>
+    <button type="button" aria-label="Anterior"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <div aria-live="polite"><h3></h3><p></p></div>
+    <button type="button" aria-label="Siguiente"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4l6 6-6 6"/></svg></button>
+  </div>
+</section>
+<script src="../librerias/carrusel.js"></script>
+<script>
+document.querySelectorAll('.carrusel').forEach(caja=>{
+  if(!window.EmblaCarousel)return;
+  const fotos=[...caja.querySelectorAll('li')],pie=caja.querySelector('.carrusel-pie'),[atras,adelante]=pie.querySelectorAll('button');
+  caja.classList.add('lista');pie.hidden=false;
+  const e=EmblaCarousel(caja.querySelector('.carrusel-vista'),{align:'center',startIndex:1,duration:28});
+  const mover=()=>{const paso=1/Math.max(1,fotos.length-1),p=e.scrollProgress();fotos.forEach((f,i)=>{const d=(e.scrollSnapList()[i]-p)/paso;f.style.setProperty('--lado',Math.max(-1,Math.min(1,d)));f.style.setProperty('--cerca',Math.max(0,1-Math.abs(d)))})};
+  const contar=()=>{const i=e.selectedScrollSnap();pie.querySelector('h3').textContent=fotos[i].querySelector('img').alt;pie.querySelector('p').textContent=fotos[i].dataset.texto;atras.disabled=!e.canScrollPrev();adelante.disabled=!e.canScrollNext()};
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  atras.onclick=()=>e.scrollPrev(quieto);adelante.onclick=()=>e.scrollNext(quieto);
+  caja.addEventListener('keydown',k=>{if(k.key==='ArrowLeft')e.scrollPrev(quieto);if(k.key==='ArrowRight')e.scrollNext(quieto)});
+  e.on('scroll',mover).on('reInit',mover).on('select',contar);mover();contar();
+});
+</script>

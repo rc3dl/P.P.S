@@ -1,0 +1,45 @@
+<!-- VITRINA 3D con three.js. SÍ: lo que se vende se decide por su forma, material o acabado: cerámica, joyas, muebles, velas, perfumes, tortas. NO: comida fresca, personas, animales, ni para adornar un servicio.
+Pesa 163 KB: una por página; se carga sola al acercarse. Deja dentro del <figure> una foto o un SVG del mismo objeto: se ve sin WebGL.
+PIEZAS: torno(perfil,mat), tubo(puntos,radio,mat), caja(x,y,z,mat), esfera, cilindro, aro, silueta(pathSVG,alto,fondo,mat), grupo(...).
+MATERIALES: vidrio metal ceramica barro madera plastico cuero tela cera. El perfil es media silueta: [radio, altura] de abajo arriba; mide el objeto real. -->
+<style>
+.vitrina{--papel:#ddd3c2;--tinta:#2c2620;display:grid;gap:24px 48px;color:var(--tinta);font-size:1.0625rem}
+@media(min-width:800px){.vitrina{grid-template-columns:1.3fr 1fr;align-items:center}}
+.vitrina figure{position:relative;margin:0;aspect-ratio:5/4;background:radial-gradient(70% 60% at 42% 38%,#fff8,transparent),linear-gradient(var(--papel) 62%,color-mix(in oklab,var(--papel) 88%,#000))}
+.vitrina figure>:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}.vitrina .lista>:first-child{opacity:0}
+.vitrina fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}.vitrina legend{padding:0;margin-bottom:12px;font-weight:600}
+.vitrina label{position:relative;width:56px;height:56px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 32% 26%,#fffb,transparent 34%),radial-gradient(circle at 60% 70%,transparent 40%,#0005),var(--c);transition:transform .15s}
+.vitrina label:hover{transform:translateY(-3px)}.vitrina label:active{transform:scale(.94)}.vitrina input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.vitrina label:has(:checked){box-shadow:0 0 0 4px var(--papel),0 0 0 6px var(--tinta)}.vitrina label:has(:focus-visible){outline:3px solid;outline-offset:8px}
+.vitrina h3{margin:28px 0 4px;font-size:1.75rem;line-height:1.1}.vitrina p{max-width:42ch;margin:0 0 20px}
+</style>
+<div class="vitrina">
+  <figure><svg viewBox="0 0 500 400" role="img" aria-label="[OBJETO]"><path fill="#4f6f73" d="M170 130H310V230Q310 300 240 300Q170 300 170 230Z"/><path fill="none" stroke="#4f6f73" stroke-width="20" d="M305 155Q375 150 370 205Q362 250 300 250"/></svg></figure>
+  <div>
+    <fieldset><legend>Esmalte</legend></fieldset>
+    <div aria-live="polite"><h3></h3><p></p></div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.vitrina').forEach(caja=>{
+  const sitio=caja.querySelector('figure'),titulo=caja.querySelector('h3'),texto=caja.querySelector('p');
+  const ESMALTES=[['Mar','#3f6b70','[CÓMO ES Y CUÁNTO DEMORA]'],['Ceniza','#b9b3a4','[CÓMO ES Y CUÁNTO DEMORA]'],['Óxido','#9a4a26','[CÓMO ES Y CUÁNTO DEMORA]']];
+  let v,esmalte;
+  const elegir=i=>{const [n,c,t]=ESMALTES[i];titulo.textContent=n;texto.textContent=t;if(v){v.teñir(esmalte,c);v.girar(-.5-i*.7)}};
+  ESMALTES.forEach(([n,c],i)=>{const l=document.createElement('label'),e=document.createElement('input');l.style.setProperty('--c',c);e.type='radio';e.name='esmalte';e.checked=!i;e.ariaLabel=n;e.onchange=()=>elegir(i);l.append(e);caja.querySelector('fieldset').append(l)});
+  elegir(0);
+  const montar=()=>{
+    if(!window.vitrina||!(v=vitrina.crear(sitio,{altura:1.9,calido:.7})))return;
+    const {torno,tubo,cilindro,material}=vitrina;
+    esmalte=material('ceramica',ESMALTES[0][1]);
+    const barro=material('barro','#b98a63'),cafe=material('plastico','#2a1409',{roughness:.12});
+    // Pared con grosor: sube por fuera, dobla en el borde y baja por dentro. El pie queda en barro sin esmaltar.
+    const cuerpo=torno([[.5,.2],[.72,.3],[.8,.6],[.79,1],[.76,1.4],[.78,1.62],[.75,1.66],[.71,1.6],[.7,1.3],[.72,.7],[.6,.36],[0,.32]],esmalte);
+    const pie=torno([[0,0],[.46,0],[.5,.04],[.49,.12],[.52,.21]],barro,{suave:false});
+    const asa=tubo([[.74,1.36],[1.02,1.46],[1.24,1.2],[1.2,.84],[.96,.6],[.76,.62]],.085,esmalte);
+    const liquido=cilindro(.705,.02,cafe);liquido.position.y=1.34;
+    v.objeto.add(cuerpo,pie,asa,liquido);v.pintar();sitio.classList.add('lista');
+  };
+  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();const s=document.createElement('script');s.src='../librerias/vitrina.js';s.onload=montar;document.head.append(s)},{rootMargin:'600px'}).observe(sitio);
+});
+</script>

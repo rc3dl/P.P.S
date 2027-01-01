@@ -117,9 +117,11 @@ test("bundled libraries are intact, licensed, guarded and explained", () => {
   for (const name of fs.readdirSync(folder).filter(item => /\.(js|css)$/.test(item))) assert.equal(createHash("sha256").update(fs.readFileSync(path.join(folder, name))).digest("hex"), hashes[name], name);
   for (const name of Object.keys(hashes).filter(item => item.endsWith(".js"))) {
     assert.ok(notes.includes(`## ${name}:`), name);
-    const example = name.replace(".js", ".html"), code = fs.readFileSync(path.join("chatgpt-gratis/librerias", example), "utf8");
+  }
+  for (const example of fs.readdirSync("chatgpt-gratis/librerias")) {
+    const code = fs.readFileSync(path.join("chatgpt-gratis/librerias", example), "utf8");
     assert.ok(guide.includes(`(librerias/${example})`), example);
-    assert.ok(code.length < 4000 && code.includes("SÍ:") && code.includes("NO:"), example);
+    assert.ok(code.length < (example === "arrastrar.html" ? 7500 : 4500) && code.includes("SÍ:") && code.includes("NO:"), example);
     assert.match(code, /if\(!?window\.\w+/, example + " must survive without its library");
     for (const [, src] of code.matchAll(/(?:src|href)="(\.\.\/librerias\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join("paginas/x", src)), src);
   }

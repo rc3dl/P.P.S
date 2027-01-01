@@ -12,9 +12,11 @@ on:
       - "!paginas/**/cambio.json"
       - "!paginas/**/cambio-resultado.md"
       - "!paginas/**/mapa.md"
+      - "!paginas/**/piezas/resultado.md"
       - "!paginas/REGISTRO.md"
       - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
+      - ".github/scripts/compile-pieces.mjs"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-copy.mjs"
@@ -58,6 +60,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Preparar las piezas JSX
+        run: node .github/scripts/compile-pieces.mjs
       - name: Preparar el navegador
         # GitHub's machines already carry Chrome; installing another browser is slow and ChatGPT stops waiting.
         run: if command -v google-chrome; then echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi

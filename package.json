@@ -29,6 +29,10 @@
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@vitejs/plugin-react": "^5.0.0",
+    "clsx": "2.1.1",
+    "esbuild": "0.28.2",
+    "motion": "15.1.0",
+    "preact": "11.3.0",
     "vite": "^7.0.0"
   },
   "description": "Independent AI-assisted software engineering system and generic Knowledge Graph tooling"
