@@ -16,7 +16,7 @@
   "restriction_url": "https://www.gob.pe/institucion/indecopi/noticias/1487768-el-indecopi-exhorta-a-las-agencias-de-turismo-a-informar-sobre-el-cierre-de-nevados-de-la-cordillera-blanca",
   "restriction_source": "SERNANP · aviso comunicado por Indecopi, 14 de diciembre de 2026",
   "review_date": "Información revisada el 1 de enero de 2027",
-  "huaraz_altitude": "3.052 m s. n. m.",
+  "huaraz_altitude": "3.052 m",
   "huaraz_source": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=11421",
   "huaraz_source_name": "MINCETUR · Plaza de Armas de Huaraz",
   "cdc_url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
@@ -84,7 +84,8 @@
       "fuente_itinerario_nombre": "Andes Treks · recorrido y datos de Laguna 69",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "laguna-69-detalle",
-      "photo_card_alt": "Vista distinta de la cuenca y el agua de Laguna 69."
+      "photo_card_alt": "Vista distinta de la cuenca y el agua de Laguna 69.",
+      "itinerario_detalle": "Salimos temprano desde Huaraz hacia Llanganuco y Cebollapampa. Desde allí caminamos por el valle glaciar hasta Laguna 69, hacemos una pausa junto al agua y regresamos por el mismo sendero antes de volver a Huaraz."
     },
     {
       "slug": "laguna-churup",
@@ -142,7 +143,8 @@
       "fuente_itinerario_nombre": "DIRCETUR Áncash · acceso y sendero de Laguna Churup",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "churup-detalle",
-      "photo_card_alt": "Orilla de Laguna Churup."
+      "photo_card_alt": "Orilla de Laguna Churup.",
+      "itinerario_detalle": "Desde Huaraz viajamos a Pitec. El sendero asciende por la quebrada junto al riachuelo hasta Laguna Churup; después de disfrutar la laguna, bajamos por el mismo camino y regresamos a la ciudad."
     },
     {
       "slug": "nevado-pastoruri",
@@ -200,7 +202,8 @@
       "fuente_itinerario_nombre": "DIRCETUR Áncash · Ruta del Cambio Climático",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "pastoruri-detalle",
-      "photo_card_alt": "Hielo y roca del glaciar Pastoruri."
+      "photo_card_alt": "Hielo y roca del glaciar Pastoruri.",
+      "itinerario_detalle": "Viajamos desde Huaraz hasta Pachacoto y el estacionamiento del circuito. Caminamos por la Ruta del Cambio Climático, visitamos sus puntos naturales e interpretativos y regresamos al transporte para volver a Huaraz."
     },
     {
       "slug": "santa-cruz",
@@ -290,7 +293,8 @@
       "fuente_itinerario_nombre": "Andes Treks · itinerario clásico Santa Cruz de cuatro días",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "santa-cruz-detalle",
-      "photo_card_alt": "Punta Unión, paso de montaña de Santa Cruz."
+      "photo_card_alt": "Punta Unión, paso de montaña de Santa Cruz.",
+      "itinerario_detalle": "La travesía clásica sale de Vaquería y termina en Cashapampa. El primer día entra al valle de Huaripampa; el segundo cruza Punta Unión; el tercero visita el mirador de Alpamayo y Arhuaycocha; el cuarto desciende por el valle de Santa Cruz hasta Cashapampa."
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -299,11 +303,11 @@
       "dias_num": 3,
       "precio": "S/ 690",
       "deposito": "S/ 207.00",
-      "alt_label": "Paso de una variante publicada",
+      "alt_label": "Paso Huapi",
       "altitud": "5.020 m s. n. m.",
-      "fuente": "Trekking Cordillera Blanca",
+      "fuente": "Trekking Cordillera Blanca · Huapi Trek",
       "fuente_url": "https://www.trekkingcordillerablanca.com/es/trekking/quilcayhuanca-cojup.php",
-      "detalle": "Travesía entre las quebradas Quilcayhuanca y Cojup, con lagunas de altura, paisaje glaciar y cruce del paso Huapi.",
+      "detalle": "Una travesía entre las quebradas Quilcayhuanca y Cojup, con lagunas de altura, paisaje glaciar y cruce del paso Huapi a 5.020 m.",
       "estado": "La ruta entra en quebradas de la Cordillera Blanca y cruza un paso de altura. Comprueba la situación del parque y la autorización de la variante antes de reservar.",
       "photo_main": "quilcayhuanca-amplia",
       "photo_second": "quilcayhuanca-detalle",
@@ -319,7 +323,7 @@
       "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "multi": true,
       "dificultad": "Exigente · paso de 5.020 m",
-      "dificultad_detalle": "La variante publicada suma unos 30 km en tres jornadas. El paso Huapi llega a 5.020 m; el ascenso y la altura requieren aclimatación y buen ritmo.",
+      "dificultad_detalle": "La travesía recorre cerca de 30 km en tres jornadas y alcanza el paso Huapi, a 5.020 m. El desnivel y la altura requieren aclimatación y buen ritmo.",
       "temporada": "El operador que publica la variante recomienda mayo–octubre. En época de lluvia, el sendero y el paso pueden cambiar de condición.",
       "dias_detalle": [
         {
@@ -370,7 +374,8 @@
       "fuente_itinerario_nombre": "Trekking Cordillera Blanca · Huapi Trek, variante de tres días",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "quilcayhuanca-detalle",
-      "photo_card_alt": "Humedal de la quebrada Quilcayhuanca."
+      "photo_card_alt": "Humedal de la quebrada Quilcayhuanca.",
+      "itinerario_detalle": "El recorrido de tres jornadas atraviesa las quebradas Quilcayhuanca y Cojup. Se entra por Quilcayhuanca, se sube al paso Huapi y se desciende por Cojup hasta la salida del valle. Es una travesía de altura, con campamentos en ruta."
     },
     {
       "slug": "huayhuash",
@@ -379,11 +384,11 @@
       "dias_num": 8,
       "precio": "S/ 2.100",
       "deposito": "S/ 630.00",
-      "alt_label": "Cota de una variante publicada",
+      "alt_label": "Paso Punta Trapecio",
       "altitud": "5.250 m s. n. m.",
       "fuente": "Scheler Huayhuash Trek",
       "fuente_url": "https://www.schelerhuayhuashtrek.com/trekking-alpine-route-huayhuash-jahuacocha-rasac-sarapococha-huayhuash-carhuacocha-cuartelhuain/",
-      "detalle": "Ocho días por una de las cordilleras más espectaculares de los Andes: lagunas glaciares, pasos altos y campamentos bajo grandes nevados.",
+      "detalle": "Ocho días por la Cordillera Huayhuash: lagunas glaciares, pasos de altura y campamentos bajo grandes nevados.",
       "estado": "Huayhuash está fuera del Parque Nacional Huascarán y de la restricción de nevados de la Cordillera Blanca. Los accesos y controles locales se confirman antes de cada salida.",
       "photo_main": "huayhuash-amplia",
       "photo_second": "huayhuash-detalle",
@@ -399,7 +404,7 @@
       "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "multi": true,
       "dificultad": "Muy exigente · circuito de altura",
-      "dificultad_detalle": "La variante clásica recorre unos 91 km, cruza pasos de hasta 5.015 m y duerme por encima de 4.000 m varias noches. Requiere preparación, experiencia caminando y aclimatación previa.",
+      "dificultad_detalle": "El circuito clásico recorre unos 91 km en ocho jornadas, cruza pasos de hasta 5.015 m y pasa varias noches por encima de los 4.000 m. Requiere preparación, experiencia caminando y aclimatación previa.",
       "temporada": "La ventana más estable suele ser mayo–septiembre. Las noches siguen siendo muy frías incluso durante la temporada seca.",
       "dias_detalle": [
         {
@@ -501,16 +506,17 @@
       "fuente_itinerario_nombre": "Andes Treks · mapa y etapas del circuito Huayhuash de ocho días",
       "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "huayhuash-detalle",
-      "photo_card_alt": "Montañas nevadas del circuito Huayhuash."
+      "photo_card_alt": "Montañas nevadas del circuito Huayhuash.",
+      "itinerario_detalle": "El circuito de ocho días sale de Cuartelhuain, bordea Carhuacocha y Siula, cruza Punta Trapecio, desciende a Huayllapa, vuelve a ganar altura por Tapush y Yaucha y termina en Llamac."
     }
   ],
   "price_unit_label": "[PRECIO POR PERSONA / POR GRUPO]",
-  "photo_city": "huaraz-panorama",
-  "photo_city_alt": "Vista panorámica de la ciudad de Huaraz.",
-  "photo_city_url": "https://commons.wikimedia.org/wiki/File:Huaraz_panoramic_2026.jpg",
-  "photo_city_author": "WMrapids",
-  "photo_city_license": "CC0 1.0",
-  "photo_city_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "photo_city": "huaraz-huascaran",
+  "photo_city_alt": "Los nevados Huascarán, Huandoy y Chopicalqui vistos desde Huaraz.",
+  "photo_city_url": "https://commons.wikimedia.org/wiki/File:Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG",
+  "photo_city_author": "Uwebart",
+  "photo_city_license": "CC BY-SA 3.0",
+  "photo_city_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
   "photo_huascaran": "huaraz-huascaran",
   "photo_huascaran_alt": "Huascarán, Huandoy y Chopicalqui vistos desde Huaraz.",
   "photo_huascaran_url": "https://commons.wikimedia.org/wiki/File:Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG",
