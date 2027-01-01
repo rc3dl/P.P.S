@@ -101,7 +101,7 @@ footer{padding:22px clamp(20px,5vw,72px);background:#0d3037;color:#d7e1da;font-s
 (() => {
  const $=id=>document.getElementById(id),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
  const s={phase:0,angle:0,amplitude:7,wheel:0,jam:false,previous:0};
- const wheel=$('escapeWheel'),anchor=$('anchor'),pendulum=$('pendulum'),dust=$('dustBlock'),jamLabel=$('jamLabel');
+ const wheel=$('escapeWheel'),anchor=$('anchor'),pendulum=$('pendulum'),crutch=$('crutch'),dust=$('dustBlock'),jamLabel=$('jamLabel');
  let frame=0,last=0,accumulator=0;const H=1/120,TAU=Math.PI*2;
  function paso(h){
   if(s.jam)s.amplitude*=Math.exp(-1.15*h);else s.amplitude=7;
@@ -119,15 +119,15 @@ footer{padding:22px clamp(20px,5vw,72px);background:#0d3037;color:#d7e1da;font-s
  function quieto(){return s.jam&&s.amplitude<.03}
  function ciclo(t){accumulator+=Math.min(t-last,40)/1000;last=t;while(accumulator>=H){paso(H);accumulator-=H;}pinta();frame=quieto()?0:requestAnimationFrame(ciclo)}
  function despertar(){if(reduce.matches){for(let i=0;i<1200&&!quieto();i++)paso(H);pinta();return;}if(!frame){last=performance.now();frame=requestAnimationFrame(ciclo)}}
- function atascar(){s.jam=true;pinta();despertar()}
+ function atascar(){s.jam=true;s.wheelAtJam=s.wheel;pinta();despertar()}
  function liberar(){s.jam=false;s.amplitude=7;s.previous=s.angle;s.phase=0;pinta();despertar()}
  $('jamButton').addEventListener('click',atascar);$('releaseButton').addEventListener('click',liberar);$('controls').hidden=false;
  pinta();if(!reduce.matches)despertar();
  window.escena={acciones:{atascar,liberar},paso,pinta,reglas:{
-  'la rueda no avanza cuando el contacto está bloqueado':()=>!s.jam||s.wheel===window.escena._wheel,
-  'el áncora y el péndulo comparten el ángulo':()=>Math.abs(s.angle-s.angle)<1e-8,
+  'la rueda no avanza cuando el contacto está bloqueado':()=>!s.jam||s.wheel===s.wheelAtJam,
+  'el áncora, la horquilla y el péndulo comparten el ángulo':()=>anchor.getAttribute('transform')===pendulum.getAttribute('transform')&&pendulum.getAttribute('transform')===crutch.getAttribute('transform'),
   'la amplitud nunca es negativa':()=>s.amplitude>=0
- },get _wheel(){return s.wheel}};
+ }};
 })();
 </script>
 </body></html>
