@@ -2,9 +2,8 @@
 
 Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` también: no las edites, se pierden.
 
-**FALLOS**, corrígelos en `fuente/`:
+**Sin fallos.** Todos los enlaces llevan a su sitio.
 
-1. ruta-quilcayhuanca-cojup.html: habla como un informe, no como la empresa (1): "100 m, según la variante publicada". Las dudas van al diario; aquí, el dato o [CORCHETES].
 
 ## Páginas (12)
 
@@ -13,7 +12,7 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 - `ruta-laguna-churup.html` · de `fuente/cada-rutas.html` · 475 palabras
 - `ruta-nevado-pastoruri.html` · de `fuente/cada-rutas.html` · 467 palabras
 - `ruta-santa-cruz.html` · de `fuente/cada-rutas.html` · 702 palabras
-- `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 620 palabras
+- `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 616 palabras
 - `ruta-huayhuash.html` · de `fuente/cada-rutas.html` · 958 palabras
 - `creditos.html` · de `fuente/creditos.html` · 379 palabras
 - `index.html` · de `fuente/index.html` · 338 palabras
