@@ -6,6 +6,7 @@ on:
     paths:
       - "paginas/**"
       - "!paginas/**/diario.md"
+      - "!paginas/**/ficha.md"
       - "!paginas/REGISTRO.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"

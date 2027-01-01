@@ -3,7 +3,7 @@
 Para ChatGPT con el complemento de GitHub. Cómo pensar está en [CEREBRO.md](CEREBRO.md); esto solo dice qué puedes tocar.
 
 - Trabaja solo en la rama que te diga el propietario. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
-- Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/CREDITOS.md` (si copiaste código), `investigacion/NOMBRE/pedido.json` (para medir webs o traer código), tu línea en `paginas/REGISTRO.md` y una lección nueva en `chatgpt-gratis/MEMORIA.md`.
+- Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/ficha.md`, `paginas/NOMBRE/CREDITOS.md` (si copiaste código), `investigacion/NOMBRE/pedido.json` (para medir webs o traer código), tu línea en `paginas/REGISTRO.md` una lección en `chatgpt-gratis/MEMORIA.md` y los gustos del propietario en `chatgpt-gratis/GUSTOS.md`.
 - No muestres el código en el chat: guárdalo.
 - Al guardar la página, GitHub Actions ejecuta "Revisar páginas": la abre en celular y computadora y guarda capturas. Tarda unos dos minutos. Si puedes esperarla, sigue sin que te lo pidan; si no, dilo y continúa cuando el propietario diga "revisa". Lee la ejecución del último commit que cambió `index.html` (guardar solo el diario no la repite) y mira las capturas.
 - Los **FALLOS** se corrigen siempre. Los **AVISOS** de diseño genérico los decides tú: corrige o explica en el diario por qué se queda. Un aviso nunca se ignora en silencio.

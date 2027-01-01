@@ -6,15 +6,15 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 
 | Etapa | Lee | Termina cuando |
 |---|---|---|
-| 1. Entender | la parte de tu tipo de web en [TIPOS.md](TIPOS.md) y [MEMORIA.md](MEMORIA.md) | sabes qué debe lograr la visita |
+| 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
 | 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | una dirección ganó a otras dos, con motivo |
 | 4. Construir | [KIT.md](KIT.md), [MOVIMIENTO.md](MOVIMIENTO.md) y los componentes que elegiste | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | pasa, o hiciste 3 rondas |
-| 7. Aprender | MEMORIA.md | guardaste una lección útil, o ninguna |
+| 7. Evolucionar | GUSTOS.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
 
-Las etapas 1, 2 y 3 van seguidas, sin preguntar. Muestra la decisión y espera el "ok". Después sigue solo hasta donde puedas.
+Empieza siempre por la entrevista, aunque el encargo parezca completo; si el propietario dice "tú decides", sáltala. La investigación va entre sus dos tandas. Después muestra la decisión y espera el "ok". Desde ahí sigue solo hasta donde puedas.
 
 ## 2. Investigar
 
@@ -30,13 +30,13 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 **Tira el dado de AZAR.md** y anota lo que salió. Te saca de tu costumbre: las tres direcciones deben respetarlo.
 
-**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe el resultado, no solo "pasa":
+**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
 
 - **Cambio de nombre:** pon otro negocio del mismo oficio. ¿Sigue sirviendo igual? Fuera.
 - **Utilidad:** ¿qué aprende o hace la persona con esa primera pantalla? Si solo la mira, fuera.
 - **Posible:** ¿puedes hacerla bien con HTML, CSS y SVG, sin fotos que no tienes?
 
-Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice un hecho, no un lema.
+Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario.
 
 Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto. Añade lo que salió en el dado y qué cambiaste.
 
@@ -75,9 +75,16 @@ Abre como mucho una Skill por ronda, solo si el problema es ese:
 | Teclado, formularios, lectores de pantalla | `.agents/skills/web-design-guidelines/references/command.md` |
 | Una animación molesta o no aporta | `.agents/skills/review-animations/SKILL.md` |
 
-## 7. Aprender
+## 7. Evolucionar
 
-Añade a MEMORIA.md como mucho una lección por página, solo si una captura, Actions o el propietario la demostró. Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase: si crees que una regla está mal, díselo al propietario.
+No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada vez que el propietario corrija algo:
+
+- **Él te corrigió o rechazó algo:** escríbelo en GUSTOS.md, con sus palabras y como regla para la próxima web.
+- **Una captura o Actions demostró un error:** una lección en MEMORIA.md, máximo una por página, con su prueba.
+- **La página:** tu línea en REGISTRO.md, con las notas y el punto más flojo.
+- **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.
+
+Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.
 
 ## diario.md
 
