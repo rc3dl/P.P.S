@@ -84,6 +84,30 @@ const ANIMALES = {
     cuello: [[40, -62], [62, -66], [84, -68]], gordo: [44, 36], nuca: [76, -70], cabeza: [[-20, -28], [6, -36], [30, -32], [52, -18], [66, -2], [68, 12], [58, 22], [36, 30], [8, 34], [-18, 30]], ojo: [34, -12, 5], nariz: [66, 4, 3.4], boca: [[65, 12], [57, 15], [50, 20]],
     oreja: [[-4, -28], [-18, -32], [-24, -18], [-17, -4], [-4, -6], [4, -16]], mancha: 1,
     del: { o: [50, -42], h: [18, 20, 11], w: [12, 5.5], pie: 48 }, tra: { o: [-66, -48], h: [25, 24, 16], w: [22, 6], pie: -64 }, paso: 17, alza: 6, pieLargo: 15, ritmo: 2 } };
+// Ajusta las medidas horizontales de cada especie antes de dibujarla; el SVG usa una sola escala uniforme.
+function ajustarAnchoAnatomico(animal, factor) {
+  for (const clave of ['lomo', 'cuello', 'cabeza', 'boca', 'oreja', 'cola']) {
+    if (animal[clave]) animal[clave] = animal[clave].map(([x, y]) => [x * factor, y]);
+  }
+  for (const clave of ['nuca', 'ojo', 'nariz']) {
+    if (animal[clave]) animal[clave][0] *= factor;
+  }
+  for (const clave of ['gordo', 'colaAncho']) {
+    if (animal[clave]) animal[clave] = animal[clave].map(v => v * factor);
+  }
+  for (const clave of ['del', 'tra']) {
+    if (!animal[clave]) continue;
+    animal[clave].o[0] *= factor;
+    animal[clave].h[2] *= factor;
+    animal[clave].w = animal[clave].w.map(v => v * factor);
+    animal[clave].pie *= factor;
+  }
+  animal.paso *= factor;
+  animal.pieLargo *= factor;
+}
+ajustarAnchoAnatomico(ANIMALES.perro, 1.16);
+ajustarAnchoAnatomico(ANIMALES.gato, 1.21875);
+ajustarAnchoAnatomico(ANIMALES.cuy, 1.0546875);
 // patas: fase del paso, lado lejano o cercano. El orden 0, .25, .5, .75 es el de un cuadrúpedo al paso.
 const PATAS = [['tra', 0, 1], ['del', .25, 1], ['tra', .5, 0], ['del', .75, 0]];
 const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
@@ -116,7 +140,7 @@ const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0
 const piel = (j, n = 3) => j.flatMap((a, i) => i === j.length - 1 ? [a] : Array.from({ length: n }, (_, k) => [mezcla(a[0], j[i + 1][0], k / n), mezcla(a[1], j[i + 1][1], k / n)]));
 function pinta() {
   const A = ANIMALES[s.a], pies = PATAS.map((_, i) => pie(i)), alto = -A.nuca[1] / 246, bote = sin(s.fase * 4 * PI) * 2.2 * s.v * alto, duele = pies[s.duele]?.toca ? sin(PI * min(1, ((s.fase + PATAS[s.duele][1]) % 1) / .5)) : 0, cab = -(duele * 15 - 3 + 3 * sin(s.fase * 4 * PI + 1)) * s.v * alto;
-  bicho.setAttribute('transform', `translate(445 392) scale(${s.a === 'cuy' ? 1.35 : 1.56} 1.28)`); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
+  bicho.setAttribute('transform', 'translate(445 392) scale(1.28)'); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
   const mov = (p, y) => p.map(q => [q[0], q[1] + y]); d(e.tronco, curva(mov(A.lomo, bote), true));
   const ca = A.cuello.map((q, i) => [q[0], q[1] + bote + cab * i / 2]), ancho = t => mezcla(A.gordo[0], A.gordo[1], suave(t)); d(e.cuello, cinta(ca, ancho));
   d(e.mancha, A.mancha ? curva([[10, -117], [-34, -120], [-52, -96], [-46, -60], [-56, -18], [-10, -14], [14, -16], [6, -50], [20, -84]].map(q => [q[0], q[1] + bote]), true) : '');
