@@ -8,7 +8,7 @@ Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub).
 
 > Usa el complemento de GitHub. Repositorio [TU USUARIO/TU REPOSITORIO], rama [TU RAMA]. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD].
 
-Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otro chat y pega lo mismo. Él lee su diario y sabe por dónde iba.
+Pégalo en un chat nuevo y activa **Pensar**, el botón del cuadro donde escribes: sin él contesta en segundos y critica peor. Cuando ChatGPT termine una etapa te lo dirá: abre otro chat y pega lo mismo. Él lee su diario y sabe por dónde iba.
 
 | Chat | Qué hace ChatGPT | Qué haces tú |
 |---|---|---|
@@ -19,6 +19,8 @@ Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otr
 | 5. Juzgar | la mira como si no fuera suya y aprende | dices qué te gusta, qué no, y si la publica |
 
 Si se detiene o GitHub tarda, escribe **sigue**. Si prefieres no cambiar de chat, también vale **sigue**, pero en un chat largo olvida cosas; para la etapa 5 abre siempre uno nuevo. Todo queda en `paginas/NOMBRE/diario.md`.
+
+La nota no se la pone ChatGPT: la calcula GitHub en "Calcular nota" comparando la página con cada cosa que pediste. Si pone **NO APROBADA**, aún no está terminada. Puedes ver el motivo de cada punto en `paginas/NOMBRE/veredicto.md`.
 
 ## Cuando la web ya está hecha
 

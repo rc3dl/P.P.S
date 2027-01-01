@@ -7,6 +7,7 @@ on:
       - "paginas/**"
       - "!paginas/**/diario.md"
       - "!paginas/**/ficha.md"
+      - "!paginas/**/veredicto.md"
       - "!paginas/**/textos.md"
       - "!paginas/**/cambio.json"
       - "!paginas/**/cambio-resultado.md"

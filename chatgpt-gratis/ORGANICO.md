@@ -24,6 +24,7 @@ Abre **una** receta de `chatgpt-gratis/organico/`. Son las más largas del siste
 |---|---|---|
 | Abanico o espiral desde un punto | `concha.html` | `punto(u, v)`: u de lado a lado, v del centro al borde |
 | Cuerpo alargado que se dobla | `pez.html` | espina + ancho; `cuerpo(t, q)` coloca todo encima |
+| Animal de cuatro patas que camina | `cuadrupedo.html` | huesos de cada pata + orden del paso; perro, gato y cuy ya medidos |
 | Ramas con hojas o pétalos | `planta.html` | cadena de tramos; cada hoja cuelga de uno |
 
 Orden de trabajo, mirando la lámina entre uno y otro:
@@ -42,6 +43,8 @@ Toma tal cual los bloques PINCEL y MOTOR:
 - `lado(espina, ancho, 1)`: borde de un lado, para la mitad iluminada.
 
 Paleta: la sombra es más fría y más saturada, no más gris; la luz, más cálida. Nunca negro puro.
+
+**Animales:** no inventes la anatomía: sale un oso o una salchicha. Parte siempre de `cuadrupedo.html`, también para la portada y para un dibujo quieto, y cambia medidas según una foto de lado. Para otra especie ajusta largo de pata, hocico, oreja y cola. Ponle encima tu estilo (color, textura, luz), no otra forma. Mide la foto de un animal en la misma postura y añade `data-vivo` al `<g>` (admite 20 %). Nunca lo estires con `scale(1.5 1.2)`: una sola escala, y si falta largo cambia las medidas. Persona o ave: foto libre o imagen creada, salvo que puedas calcar bien la silueta.
 
 ## 3. Moverlo con suavidad
 

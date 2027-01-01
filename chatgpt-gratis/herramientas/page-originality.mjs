@@ -97,12 +97,44 @@ function inspect() {
 
 export async function inspectPage(page) { return page.evaluate(inspect); }
 
+// Words placed on top of a drawing or a photo: the real pixels behind them are compared with their colour. First screen only.
+export async function lostText(page) {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const words = await page.evaluate(() => {
+    const pictures = [...document.querySelectorAll("svg,img,canvas")].map(e => e.getBoundingClientRect()).filter(r => r.width > 200 && r.height > 120), found = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walk.nextNode());) {
+      const e = node.parentElement, text = node.data.trim(); if (text.length < 2 || e.closest("svg,script,style,noscript")) continue;
+      const style = getComputedStyle(e); if (style.visibility === "hidden" || +style.opacity < .1) continue;
+      const range = document.createRange(); range.selectNodeContents(node);
+      for (const r of range.getClientRects()) if (r.width > 8 && r.height > 6 && r.bottom < innerHeight && r.top > 0 && r.left >= 0 && r.right <= innerWidth && pictures.some(p => r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top)) found.push({ text: text.slice(0, 40), color: style.color.match(/[\d.]+/g).slice(0, 3).map(Number), box: [r.left, r.top, r.width, r.height].map(Math.round) });
+    }
+    return found;
+  });
+  if (!words.length) return [];
+  const hide = await page.addStyleTag({ content: "body :not(svg):not(svg *){color:transparent!important;text-shadow:none!important;transition:none!important}" });
+  const image = (await page.screenshot()).toString("base64"); await hide.evaluate(e => e.remove());
+  const view = await page.context().browser().newPage();
+  try {
+    return await view.evaluate(async ([data, words]) => {
+      const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const light = rgb => { const [r, green, b] = rgb.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * green + .0722 * b; }, lost = new Set();
+      for (const { text, color, box: [x, y, w, h] } of words) {
+        const px = g.getImageData(x, y, Math.max(1, w), Math.max(1, h)).data, own = light(color); let bad = 0, n = 0;
+        for (let i = 0; i < px.length; i += 12) { const behind = light([px[i], px[i + 1], px[i + 2]]); n++; if ((Math.max(own, behind) + .05) / (Math.min(own, behind) + .05) < 2.2) bad++; }
+        if (bad / n > .2) lost.add(text);
+      }
+      return lost.size ? ["No se leen encima del dibujo o de la foto: " + [...lost].slice(0, 5).map(t => '"' + t + '"').join(", ") + ". Sácalos fuera o pon debajo una zona lisa."] : [];
+    }, [image, words]);
+  } finally { await view.close(); }
+}
+
 // The three first screens a person chooses from, side by side: computer above, phone below.
 export async function captureCovers(browser, urls, file) {
   const rows = [], seen = [];
   for (const [width, height, shown] of [[1280, 800, 480], [360, 740, 220]]) for (const url of urls) {
     const page = await browser.newPage({ viewport: { width, height } });
-    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); if (width === 1280) seen.push({ ...await page.evaluate(readCover), drawing: [...await missingPaint(page), ...await reviewDrawing(page)] }); } finally { await page.close(); }
+    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); if (width === 1280) seen.push({ lost: await lostText(page),  ...await page.evaluate(readCover), drawing: [...await missingPaint(page), ...await reviewDrawing(page)] }); } finally { await page.close(); }
   }
   const view = await browser.newPage({ viewport: { width: 1500, height: 400 } });
   try {
@@ -117,6 +149,27 @@ export async function captureCovers(browser, urls, file) {
     }), urls.length);
     return coverProblems(seen.map((cover, i) => ({ ...cover, color: colors[i], name: "ABC"[i] })));
   } finally { await view.close(); }
+}
+// The person approved one first screen; the finished page has to open with that same colour and that same lettering.
+export async function brokenPromise(browser, chosen, built) {
+  const looks = [];
+  for (const url of [chosen, built]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      await page.goto(url); await page.waitForTimeout(1000); const { font } = await page.evaluate(readCover), shown = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll("svg,img,canvas")].filter(e => !e.parentElement.closest("svg")).map(e => { const r = e.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / (innerWidth * innerHeight); }))), image = (await page.screenshot()).toString("base64");
+      await page.goto("about:blank");
+      looks.push({ font, shown, color: await page.evaluate(async data => {
+        const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode(); const c = document.createElement("canvas"); c.width = 160; c.height = 100; const g = c.getContext("2d"); g.drawImage(img, 0, 0, 160, 100);
+        const px = g.getImageData(0, 0, 160, 100).data, groups = new Map(); for (let i = 0; i < px.length; i += 4) { const k = [px[i], px[i + 1], px[i + 2]].map(v => v >> 4).join(), q = groups.get(k) || [0, 0, 0, 0]; q[0]++; for (const j of [0, 1, 2]) q[j + 1] += px[i + j]; groups.set(k, q); }
+        const [n, r, green, b] = [...groups.values()].sort((x, y) => y[0] - x[0])[0]; return [r, green, b].map(v => Math.round(v / n));
+      }, image) });
+    } finally { await page.close(); }
+  }
+  const [a, b] = looks, hex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join(""), out = [];
+  if (Math.hypot(...a.color.map((v, i) => v - b.color[i])) > 60) out.push("La persona eligió una portada donde manda " + hex(a.color) + " y la página abre con " + hex(b.color) + ". Vuelve al color que aprobó.");
+  if (a.font && a.font !== b.font) out.push("La portada que eligió lleva el título en " + a.font + " y la página en " + b.font + ". Vuelve a la letra que aprobó.");
+  if (a.shown > .15 && b.shown < a.shown * .6) out.push("En la portada que eligió el dibujo ocupaba el " + Math.round(a.shown * 100) + " % de la primera pantalla y en la página solo se ve el " + Math.round(b.shown * 100) + " % sin bajar. Súbelo: es lo que la convenció.");
+  return out;
 }
 function readCover() {
   let title = null, size = 0;
@@ -143,6 +196,7 @@ export function coverProblems(covers) {
   if (font.length) problems.push("Misma letra de títulos en " + names(font) + ". Cada portada tira su propio dado y usa otra letra.");
   if (color.length) problems.push("Casi el mismo color dominante en " + names(color) + ". Cambia el color, no solo el dibujo.");
   for (const cover of covers) if (cover.covered) problems.push("En " + cover.name + " el titular tapa el dibujo y ninguno se lee bien. Dale a cada uno su sitio.");
+  for (const cover of covers) for (const note of cover.lost ?? []) problems.push("En " + cover.name + ": " + note);
   for (const cover of covers) for (const note of cover.drawing ?? []) if (/no existe|pegatina|icono agrandado|no tiene lado de luz|alambres/.test(note)) problems.push("En " + cover.name + ": " + note);
   return problems;
 }

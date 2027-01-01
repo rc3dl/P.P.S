@@ -4,6 +4,7 @@
 // All functions take a Playwright page already on the URL and work on pages of their own.
 //   reviewDrawing(page)        -> warnings in Spanish, each with its cell in the grid of the sheet
 //   captureDrawings(page, file)-> enlarged drawings with a grid, in grey and at phone size; false if there are none
+//   measureObject(page)        -> { declared, problems, sizes } from data-objeto, data-proporcion, data-foto and data-identifica
 //   reviewLogic(page)          -> problems in Spanish from window.escena = { acciones, paso(seconds), pinta(), reglas }
 //   captureLogic(page, file)   -> each action over time; false if the page has no scene
 import fs from "node:fs";
@@ -78,6 +79,30 @@ export const missingPaint = page => page.evaluate(() => {
   if (flat.length) return [...new Set(flat)].slice(0, 4).map(what => "Esta línea recta no se ve: " + what + ". Un degradado no pinta líneas del todo rectas. Dibújala como <rect> con fill, o dale un color liso.").concat(missing());
   return missing(); function missing() { return [...lost].map(([id, n]) => "El dibujo usa \"#" + id + "\" en " + n + (n === 1 ? " pieza" : " piezas") + " y ese degradado o filtro no existe: no se ven como crees. Cópialo dentro de <defs> o corrige el nombre."); }
 });
+
+// The maker always says the proportions are right, so the browser measures them: width / height of the real object against the drawn one.
+export const measureObject = page => open(page, DESK, v => v.evaluate(() => {
+  const problems = [], sizes = [], all = [...document.querySelectorAll("svg[data-objeto],svg [data-objeto]")], n = x => x.toFixed(2);
+  for (const e of all) {
+    const name = e.dataset.objeto || "dibujo", real = parseFloat(e.dataset.proporcion), box = e.getBoundingClientRect(), key = e.querySelector("[data-identifica]");
+    if (e.tagName === "svg") { problems.push("Pon data-objeto en el <g> que contiene solo el objeto \"" + name + "\", sin fondo ni sombra del suelo. En el <svg> se mide el lienzo, no el objeto."); continue; }
+    if (!(real > 0) || !/^https:\/\//.test(e.dataset.foto ?? "")) problems.push("\"" + name + "\" no dice de dónde salen sus medidas. Pon data-foto con el enlace a una foto real y data-proporcion con ancho ÷ alto medido en ella.");
+    else {
+      const drawn = box.width / box.height, off = Math.abs(drawn / real - 1);
+      sizes.push("Medido \"" + name + "\": foto " + n(real) + ", dibujo " + n(drawn) + " (ancho ÷ alto), diferencia " + Math.round(off * 100) + " %.");
+      // Something alive changes its outline with every step and with its tail, so it gets more room; stretching it to fit the number is cheating.
+      if (off > (e.hasAttribute("data-vivo") ? .2 : .1)) problems.push("\"" + name + "\" no tiene la forma real: en la foto ancho ÷ alto es " + n(real) + " y tu dibujo mide " + n(drawn) + ". La prueba 2 es no. " + (drawn > real ? "Hazlo más estrecho o más alto." : "Hazlo más ancho o más bajo."));
+    }
+    const m = e.getScreenCTM(), sx = Math.hypot(m.a, m.b), sy = Math.hypot(m.c, m.d);
+    if (Math.abs(sx / sy - 1) > .04) problems.push("\"" + name + "\" está estirado: su escala es distinta a lo ancho y a lo alto, y deforma cabeza y patas. Usa una sola escala y cambia las medidas de las piezas.");
+    if (!key) { problems.push("Marca con data-identifica=\"nombre\" la pieza por la que se reconoce \"" + name + "\" (en un reloj, la esfera)."); continue; }
+    const r = key.getBoundingClientRect(), share = r.width * r.height / (box.width * box.height), shift = Math.abs(r.left + r.width / 2 - box.left - box.width / 2) / box.width, piece = key.dataset.identifica || "pieza principal";
+    sizes.push("Medida \"" + piece + "\": ocupa el " + Math.round(share * 100) + " % de \"" + name + "\".");
+    if (share < .1) problems.push("La pieza \"" + piece + "\" ocupa solo el " + Math.round(share * 100) + " % de \"" + name + "\" (mínimo 10 %). Es lo que hace que se reconozca: la prueba 7 es no. Agrándala según la foto.");
+    if (shift > .25) problems.push("La pieza \"" + piece + "\" está arrinconada en \"" + name + "\". Ponla donde está en la foto.");
+  }
+  return { declared: all.length > 0, problems, sizes };
+}));
 
 const sheet = (page, body, file) => open(page, { viewport: { width: 1300, height: 600 } }, async v => { await v.goto("about:blank"); await v.setContent("<body style='margin:20px;font:16px sans-serif;background:#fff;color:#111'>" + body); await v.waitForTimeout(50); await v.screenshot({ path: file, fullPage: true }); });
 const safe = text => text.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -158,7 +183,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const file of process.argv.slice(2)) {
       const page = await browser.newPage(), base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
       await page.goto(pathToFileURL(path.resolve(file)).href);
-      const [warnings, problems] = await Promise.all([reviewDrawing(page), Promise.all([missingPaint(page), reviewLogic(page)]).then(all => all.flat()), captureDrawings(page, base + "-dibujos.png"), captureLogic(page, base + "-logica.png")]);
+      const [warnings, problems] = await Promise.all([reviewDrawing(page), Promise.all([missingPaint(page), measureObject(page).then(m => m.problems), reviewLogic(page)]).then(all => all.flat()), captureDrawings(page, base + "-dibujos.png"), captureLogic(page, base + "-logica.png")]);
       console.log(["## " + file, ...problems.map(t => "FALLO: " + t), ...warnings.map(t => "AVISO: " + t)].join("\n") + (problems.length || warnings.length ? "" : "\nSin fallos en dibujos ni lógica."));
       if (problems.length) process.exitCode = 1;
       await page.close();
