@@ -4,7 +4,7 @@ Solo vale en un **chat nuevo**: quien hizo la página la perdona. Si este chat e
 
 ## Juzgar
 
-1. Abre las capturas del último "Revisar páginas" **antes que ningún texto del proyecto**. Escribe qué objeto muestra cada dibujo y de qué negocio parece la web.
+1. Abre las capturas del último "Revisar páginas" **antes que ningún texto del proyecto**. Escribe qué objeto muestra cada dibujo y de qué negocio parece la web. Cómo encontrarlas: GITHUB.md, "Cómo abrir las capturas".
 2. Lee `## Lo pedido` en la ficha. Si falta, créala con las palabras del dueño que haya en la ficha y el diario.
 3. Escribe de nuevo `veredicto.md` desde cero, sin mirar el anterior, según [VEREDICTO.md](../VEREDICTO.md), con `Juez: chat nuevo`. Las notas del diario no son pruebas: suelen estar infladas.
 4. Lee "Calcular nota". Si dice **NO APROBADA**, arregla y vuelve a juzgar; no preguntes si le gusta.

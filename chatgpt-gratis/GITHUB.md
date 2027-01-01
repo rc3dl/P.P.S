@@ -9,6 +9,7 @@ Para ChatGPT con el complemento de GitHub. Cómo pensar está en [CEREBRO.md](CE
 - Las fotos las prepara Actions en `paginas/NOMBRE/fotos/`; las que sube la persona van en `investigacion/NOMBRE/` ([FOTOS.md](FOTOS.md)). La página usa archivos de su propia carpeta, sin `/` inicial. Fuera de ella solo valen `../librerias/` y `../licencias/`. Nada de CDN.
 - No muestres el código en el chat: guárdalo.
 - Al guardar la página, GitHub Actions ejecuta "Revisar páginas": la abre en celular y computadora y guarda capturas. Tarda unos dos minutos. Si puedes esperarla, sigue sin que te lo pidan; si no, dilo y continúa cuando el propietario diga "sigue" o "revisa". Lee la ejecución del último commit que cambió `index.html` (guardar solo el diario no la repite) y mira las capturas.
+- **Cómo abrir las capturas:** lista las ejecuciones de la rama, elige la más reciente llamada "Revisar páginas" (casi nunca es la del último commit), entra en sus artefactos, descarga `capturas` y abre las imágenes. Si está en marcha, usa la anterior que terminó o espera y repite, tres veces como mínimo. Si no hay ninguna o caducó, guarda un cambio mínimo en la página y sale otra. Pararte en "no pude verlas" sin haber probado todo esto no vale.
 - Los **FALLOS** se corrigen siempre. Los **AVISOS** de diseño genérico los decides tú: corrige o explica en el diario por qué se queda. Un aviso nunca se ignora en silencio.
 - Cierra con el enlace al archivo, los datos entre corchetes que faltan y el resultado real de la revisión. Si no pudiste leerla, dilo.
 

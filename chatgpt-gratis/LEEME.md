@@ -8,7 +8,7 @@ Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub).
 
 > Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD].
 
-Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otro chat y pega lo mismo. Él lee su diario y sabe por dónde iba.
+Pégalo en un chat nuevo y activa **Pensar**, el botón del cuadro donde escribes: sin él contesta en segundos y critica peor. Cuando ChatGPT termine una etapa te lo dirá: abre otro chat y pega lo mismo. Él lee su diario y sabe por dónde iba.
 
 | Chat | Qué hace ChatGPT | Qué haces tú |
 |---|---|---|
