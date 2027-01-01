@@ -27,6 +27,14 @@ test("a plain page with a price list and blue links gets none", { skip }, async 
   assert.deepEqual(await warningsFor('<h1>Parchamos llantas en Surco</h1><p>Hoy hasta las 7 <a href="#p" style="color:#0645ad">Ver precios</a></p><h2 id="p">Precios</h2><ul><li>Parche <b>S/ 10</b></li><li>Cadena <b>S/ 40</b></li><li>Freno <b>S/ 20</b></li></ul>'), []);
 });
 
+test("a word crossed by a line or too small in a drawing is reported", { skip }, async () => {
+  const svg = y => '<h1>Afinamos</h1><svg width="300" height="100"><text x="10" y="50" font-size="18">Martillo</text><text x="10" y="90" font-size="8">Tecla</text><line x1="0" x2="200" y1="' + y + '" y2="' + y + '" stroke="red" stroke-width="4"/></svg>';
+  const bad = (await warningsFor(svg(44))).join("\n");
+  assert.match(bad, /tacha estas palabras: "Martillo"/);
+  assert.match(bad, /ilegibles[^:]*: "Tecla"/);
+  assert.doesNotMatch((await warningsFor(svg(20))).join("\n"), /tacha/);
+});
+
 test("pages are alike only when they share both typeface and colours", () => {
   const a = { title: "Lora", colors: [[255, 250, 240], [120, 30, 30]] };
   const alike = lookAlikes(new Map([["a", a], ["b", { title: "Lora", colors: [[250, 248, 238], [125, 35, 28]] }], ["c", { ...a, title: "Sora" }], ["d", { title: "Lora", colors: [[10, 20, 40], [90, 200, 120]] }]]));

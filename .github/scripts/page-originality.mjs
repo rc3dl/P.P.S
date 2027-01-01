@@ -15,7 +15,7 @@ function inspect() {
 
   for (const h of heads) {
     const label = h.previousElementSibling;
-    if (label && visible(label) && !label.children.length && label.innerText.trim().length < 45 && parseFloat(getComputedStyle(label).fontSize) <= 16) { warnings.push("Rótulo pequeño encima de un título: " + short(label) + "."); break; }
+    if (label && visible(label) && !label.children.length && label.innerText.trim().length < 45 && parseFloat(getComputedStyle(label).fontSize) < parseFloat(getComputedStyle(h).fontSize) / 2) { warnings.push("Rótulo pequeño encima de un título: " + short(label) + "."); break; }
   }
   const painted = heads.find(h => [...h.querySelectorAll("span,em,strong,mark")].some(s => s.innerText.trim() && s.innerText.trim() !== h.innerText.trim() && getComputedStyle(s).color !== getComputedStyle(h).color));
   if (painted) warnings.push("Una parte del título va en otro color: " + short(painted) + ".");
@@ -38,6 +38,22 @@ function inspect() {
     for (const k of keys) { same += Math.min(a[k] || 0, b[k] || 0); total += Math.max(a[k] || 0, b[k] || 0); }
     if (total > 5 && same / total > .6) { warnings.push("Dos dibujos grandes son casi iguales; enseña algo distinto en cada uno."); i = j = drawings.length; }
   }
+  const words = all.filter(e => e.tagName === "text" && e.textContent.trim());
+  const name = e => '"' + e.textContent.trim().slice(0, 30) + '"';
+  const tiny = words.filter(e => parseFloat(getComputedStyle(e).fontSize) * (e.getScreenCTM()?.d ?? 1) < 11.5);
+  if (tiny.length) warnings.push("Palabras ilegibles dentro de un dibujo a " + innerWidth + " px: " + tiny.slice(0, 4).map(name).join(", ") + ". Sácalas del SVG o agrándalas.");
+  // A thick line or edge that crosses the middle of a word.
+  const crossed = words.filter(e => {
+    const r = e.getBoundingClientRect(), dx = r.width * .05, dy = r.height * .25;
+    return [...e.ownerSVGElement.querySelectorAll("path,line,polyline,polygon,rect,circle")].some(shape => {
+      const s = getComputedStyle(shape), m = shape.getScreenCTM();
+      if (s.stroke === "none" || s.visibility === "hidden" || !shape.getClientRects().length || !m || parseFloat(s.strokeWidth) * m.a < 1.5 || parseFloat(s.opacity) < .4) return false;
+      const length = shape.getTotalLength(), steps = Math.min(400, Math.ceil(length * m.a / 2));
+      for (let i = 0; i <= steps; i++) { const q = shape.getPointAtLength(length * i / steps).matrixTransform(m); if (q.x > r.left + dx && q.x < r.right - dx && q.y > r.top + dy && q.y < r.bottom - dy) return true; }
+      return false;
+    });
+  });
+  if (crossed.length) warnings.push("Una línea del dibujo tacha estas palabras: " + [...new Set(crossed.map(name))].join(", ") + ".");
   const text = document.body.innerText;
   const cliche = text.match(/calidad y compromiso|tu mejor opci[oó]n|experiencia [uú]nica|siguiente nivel|soluciones integrales|bienvenid[oa]s? a|hecho con (amor|pasi[oó]n)|en buenas manos|cada detalle (cuenta|importa)|momentos? (dulces|especiales|inolvidables)/gi);
   if (cliche) warnings.push("Frases que sirven para cualquier negocio: " + [...new Set(cliche.map(c => c.toLowerCase()))].join(", ") + ".");

@@ -35,7 +35,9 @@ try {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(pathToFileURL(path.resolve(file)).href);
       await page.screenshot({ path: path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, "") + "-" + name + ".png"), fullPage: true });
-      if (name === "computadora") { const seen = await inspectPage(page); warnings.push(...seen.warnings); looks.set(file, seen.look); }
+      const seen = await inspectPage(page);
+      warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
+      if (name === "computadora") looks.set(file, seen.look);
       await page.close();
     }
     results.push({ file, problems, warnings });
