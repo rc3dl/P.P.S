@@ -9,7 +9,7 @@
 <meta name="direccion" content="dominante:#E3E5DA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet">
 <style>
 :root{--pared:#E3E5DA;--tierra:#8B6343;--adobe:#D9B98F;--manta:#A54535;--sol:#D3A34E;--tinta:#29322E;--papel:#F3EEE2;--ancho:1180px}
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ button{min-height:48px;padding:10px 20px;border:0;background:var(--manta);color:
 button:active{transform:scale(.98)}
 .envoltura{width:min(100% - 40px,var(--ancho));margin-inline:auto}
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:20px;border-bottom:1px solid rgba(41,50,46,.22)}
-.marca{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;text-decoration:none}
+.marca{display:inline-flex;min-height:44px;align-items:center;font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;text-decoration:none}
 .navegacion{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 24px}
 .navegacion a{display:inline-flex;min-height:44px;align-items:center;font-size:17px;font-weight:600}
 main{display:block}
@@ -33,11 +33,11 @@ h1{max-width:13ch;margin:0 auto 18px;font-size:clamp(42px,6vw,76px);font-weight:
 .precios{display:grid;grid-template-columns:1fr 1fr;max-width:720px;margin:28px auto 16px;padding:18px 24px;background:var(--papel);border-top:3px solid var(--sol);border-bottom:1px solid rgba(41,50,46,.22)}
 .precio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;text-align:center}
 .precio+.precio{border-left:1px solid rgba(41,50,46,.25)}
-.precio span{font-size:17px;font-weight:600}
+.precio h3{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;font-size:17px;font-weight:600;line-height:1.2}
 .precio strong{font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.1;white-space:nowrap}
 .horario-portada{margin:0 auto 12px;font-size:18px;font-weight:600;text-align:center}
 .escena{width:100%;margin:16px auto 0;background:var(--pared)}
-.escena svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:pointer}
+.escena svg{display:block;width:100%;height:auto;aspect-ratio:900/470;touch-action:pan-y;cursor:pointer}
 .accion-marcha{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px;border-bottom:1px solid rgba(41,50,46,.22)}
 .accion-marcha p{max-width:58ch;margin:0}
 .botones{flex:0 0 auto}
@@ -48,7 +48,7 @@ h3{margin:0;font-size:25px;font-weight:800;line-height:1.1}
 .metodo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:42px;border-bottom:1px solid rgba(41,50,46,.22)}
 .metodo p{max-width:60ch;margin-bottom:14px}
 .frase{margin:0;padding:28px 30px;background:var(--tierra);color:var(--papel);font-size:25px;font-weight:700;line-height:1.25}
-.frase cite{display:block;margin-top:12px;color:#F3DDB7;font-size:17px;font-style:normal;font-weight:500}
+.frase cite{display:block;margin-top:12px;color:var(--papel);font-size:17px;font-style:normal;font-weight:500}
 .especies{padding-block:68px;background:var(--papel)}
 .especies-intro{max-width:670px;margin-bottom:30px}
 .lista-especies{border-top:1px solid rgba(41,50,46,.28)}
@@ -126,12 +126,12 @@ footer p{margin:0}
       <p class="bajada">Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz.</p>
     </div>
     <div class="precios" aria-label="Precios de consulta y vacunas">
-      <div class="precio"><span>Consulta</span><strong>S/ 40</strong></div>
-      <div class="precio"><span>Vacunas</span><strong>Desde S/ 35</strong></div>
+      <div class="precio"><h3><span>Consulta</span><strong>S/ 40</strong></h3></div>
+      <div class="precio"><h3><span>Vacunas</span><strong>Desde S/ 35</strong></h3></div>
     </div>
     <p class="horario-portada">Lunes a sábado, de 9:00 a 18:00 · La Soledad, Huaraz</p>
     <div class="escena">
-<svg viewBox="0 0 900 470" role="img" aria-label="Animal caminando de lado"><defs>
+<svg width="900" height="470" viewBox="0 0 900 470" role="img" aria-label="Animal caminando de lado"><defs>
 <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
 <linearGradient id="piel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
 <linearGradient id="musdel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient><linearGradient id="mustra" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient>
@@ -164,7 +164,7 @@ footer p{margin:0}
     </div>
     <div class="accion-marcha">
       <p>Antes de tocarlo, lo dejamos caminar suelto por el patio.</p>
-      <div class="botones" hidden><button type="button" data-a="caminar">Ver caminar otra vez</button></div>
+      <div class="botones"><button type="button" data-a="caminar">Ver caminar otra vez</button></div>
     </div>
   </section>
   <section class="seccion metodo envoltura" id="como-miramos">
