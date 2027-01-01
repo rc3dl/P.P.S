@@ -52,8 +52,7 @@
     h1, h2, h3, p { margin-top: 0; }
     h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
     h1 { max-width: 650px; margin-bottom: 25px; font-size: clamp(48px, 6.5vw, 82px); }
-    .hero-place { margin-bottom: 22px; color: #c2c7c8; font-size: 17px; }
-    .hero-copy > p:not(.hero-place) { max-width: 500px; margin-bottom: 34px; color: #d2d2cc; font-size: 19px; }
+    .hero-copy > p { max-width: 500px; margin-bottom: 34px; color: #d2d2cc; font-size: 19px; }
     .button { min-height: 54px; display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; background: var(--felt); color: white; font-size: 17px; font-weight: 700; }
     .hero-art { min-width: 0; }
     .action-drawing { width: 100%; max-width: 610px; margin-inline: auto; }
@@ -77,6 +76,7 @@
     .mechanics-copy p:last-child { margin-bottom: 0; }
     .mechanics-plate { padding: 24px; background: #c8c9c5; border: 1px solid #afb3b1; }
     .mechanics-plate svg { width: 100%; }
+    .mechanics-caption { margin: 14px 2px 0; color: #454b4e; font-size: 14px; font-weight: 600; letter-spacing: .01em; }
     .diagnosis { padding: 96px 0; }
     .diagnosis-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 50px; align-items: end; margin-bottom: 42px; }
     .diagnosis h2 { max-width: 440px; margin: 0; font-size: clamp(38px, 5vw, 58px); }
@@ -179,7 +179,6 @@
     <section class="hero" id="inicio">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="hero-place">Servicio a domicilio en toda Arequipa</p>
           <h1>Afinación y reparación de pianos en Arequipa.</h1>
           <p>Tu piano puede necesitar ajustar sus notas, recuperar el tacto de sus teclas o reparar un mecanismo. Coordinamos una visita para revisar qué necesita.</p>
           <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20La%20Tercera%20Cuerda.%20Quisiera%20pedir%20una%20visita%20para%20mi%20piano." target="_blank" rel="noopener noreferrer">Pedir visita por WhatsApp</a>
@@ -223,9 +222,6 @@
             <g fill="#b18a52"><circle cx="130" cy="290" r="7"/><circle cx="252" cy="290" r="7"/><circle cx="374" cy="290" r="7"/></g>
             <g stroke="#9aa3a8" stroke-width="1.4" fill="none">
               <path d="M84 54H180L224 130"/><path d="M398 62H510L486 146"/><path d="M48 424H180L210 398"/>
-            </g>
-            <g fill="#d5d6d0" font-family="DM Sans, sans-serif" font-size="13">
-              <text x="84" y="43">CUERDAS</text><text x="398" y="51">MARTILLOS</text><text x="48" y="443">TECLADO</text>
             </g>
           </svg>
           <p class="hero-caption">Cada tecla pone en movimiento un conjunto de piezas.</p>
@@ -279,13 +275,11 @@
             <rect x="52" y="248" width="96" height="34" rx="3" fill="#f1eee6" stroke="#17191b" stroke-width="2"/>
             <path d="M392 74L421 45L442 66L413 95Z" fill="#a63e35" stroke="#17191b" stroke-width="2"/>
             <path d="M442 66L466 38" stroke="#17191b" stroke-width="3"/>
-            <g fill="#454b4e" font-family="DM Sans, sans-serif" font-size="14">
-              <text x="50" y="310">TECLA</text><text x="189" y="174">PALANCA</text><text x="320" y="112">ESCAPEMENT</text><text x="408" y="22">MARTILLO</text>
-            </g>
             <g stroke="#8a9292" stroke-width="1.4" fill="none">
-              <path d="M98 238V220H66"/><path d="M235 182V155H185"/><path d="M347 122V95H294"/><path d="M430 48L454 26"/>
+              <path d="M98 238V220H66"/><path d="M235 182V155H185"/><path d="M430 48L454 26"/>
             </g>
           </svg>
+          <p class="mechanics-caption">Tecla · palanca · mecanismo de escape · martillo</p>
         </div>
       </div>
     </section>
