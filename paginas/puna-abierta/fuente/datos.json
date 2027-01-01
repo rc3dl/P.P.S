@@ -10,7 +10,6 @@
   "transport": "desde Huaraz",
   "deposit_percent": 30,
   "weather_policy": "Si el clima obliga a cancelar, se cambia la fecha sin coste.",
-  "price_unit_note": "La tarifa y el adelanto se muestran tal como los publica Puna Abierta. La unidad de cobro se confirma al reservar.",
   "restriction_title": "Restricción de turismo de montaña en la Cordillera Blanca",
   "restriction_text": "Del 14 de diciembre de 2026 al 31 de marzo de 2027, SERNANP restringe el turismo de montaña en los nevados de la Cordillera Blanca. Los circuitos convencionales autorizados siguen exceptuados. Antes de reservar, confirma que tu salida corresponda a un circuito permitido y que el operador tenga autorización.",
   "restriction_url": "https://www.gob.pe/institucion/indecopi/noticias/1487768-el-indecopi-exhorta-a-las-agencias-de-turismo-a-informar-sobre-el-cierre-de-nevados-de-la-cordillera-blanca",
@@ -21,12 +20,12 @@
   "huaraz_source_name": "MINCETUR · Plaza de Armas de Huaraz",
   "cdc_url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
   "cdc_source": "CDC · Yellow Book 2026",
-  "home_photo": "huaraz-panorama",
-  "home_photo_alt": "Vista panorámica de Huaraz con la Cordillera Blanca al fondo.",
-  "home_photo_url": "https://commons.wikimedia.org/wiki/File:Huaraz_panoramic_2026.jpg",
-  "home_photo_author": "WMrapids",
-  "home_photo_license": "CC0 1.0",
-  "home_photo_license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "home_photo": "huayhuash-detalle",
+  "home_photo_alt": "Un caminante asciende por un sendero de Huayhuash bajo paredes de roca y cumbres glaciares.",
+  "home_photo_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
+  "home_photo_author": "Jeremyfrimer",
+  "home_photo_license": "CC BY-SA 3.0",
+  "home_photo_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
   "rutas": [
     {
       "slug": "laguna-69",
@@ -82,14 +81,14 @@
       ],
       "fuente_itinerario": "https://andestreks.com/laguna-69/",
       "fuente_itinerario_nombre": "Andes Treks · recorrido y datos de Laguna 69",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "laguna-69-detalle",
       "photo_card_alt": "Vista distinta de la cuenca y el agua de Laguna 69.",
       "itinerario_detalle": "Salimos temprano desde Huaraz hacia Llanganuco y Cebollapampa. Desde allí caminamos por el valle glaciar hasta Laguna 69, hacemos una pausa junto al agua y regresamos por el mismo sendero antes de volver a Huaraz.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:Laguna_69-9.jpg",
       "photo_card_author": "PsamatheM",
       "photo_card_license": "CC BY-SA 4.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "price_unit_label": "Precio por persona"
     },
     {
       "slug": "laguna-churup",
@@ -145,14 +144,14 @@
       ],
       "fuente_itinerario": "https://dircetur.regionancash.gob.pe/destino.php?id=3",
       "fuente_itinerario_nombre": "DIRCETUR Áncash · acceso y sendero de Laguna Churup",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "churup-detalle",
       "photo_card_alt": "Orilla de Laguna Churup.",
       "itinerario_detalle": "Desde Huaraz viajamos a Pitec. El sendero asciende por la quebrada junto al riachuelo hasta Laguna Churup; después de disfrutar la laguna, bajamos por el mismo camino y regresamos a la ciudad.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg",
       "photo_card_author": "Huandy Laguna Ibarra",
       "photo_card_license": "CC BY 4.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by/4.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "price_unit_label": "Precio por persona"
     },
     {
       "slug": "nevado-pastoruri",
@@ -208,14 +207,14 @@
       ],
       "fuente_itinerario": "https://regionancash.gob.pe/dircetur/public_html/destino.php?id=23",
       "fuente_itinerario_nombre": "DIRCETUR Áncash · Ruta del Cambio Climático",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "pastoruri-detalle",
       "photo_card_alt": "Hielo y roca del glaciar Pastoruri.",
       "itinerario_detalle": "Viajamos desde Huaraz hasta Pachacoto y el estacionamiento del circuito. Caminamos por la Ruta del Cambio Climático, visitamos sus puntos naturales e interpretativos y regresamos al transporte para volver a Huaraz.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg",
       "photo_card_author": "Sinelimes",
       "photo_card_license": "CC BY-SA 4.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "price_unit_label": "Precio por persona"
     },
     {
       "slug": "santa-cruz",
@@ -224,11 +223,11 @@
       "dias_num": 4,
       "precio": "S/ 780",
       "deposito": "S/ 234.00",
-      "alt_label": "Rango de altitud publicado",
-      "altitud": "2.900–4.750 m s. n. m.",
-      "fuente": "Peru.travel · PROMPERÚ",
-      "fuente_url": "https://www.peru.travel/attractions/santa-cruz-llanganuco",
-      "detalle": "La clásica travesía de la Cordillera Blanca entre Vaquería y Cashapampa: valles glaciares, lagunas turquesas y el paso Punta Unión.",
+      "alt_label": "Punta Unión · altitud máxima",
+      "altitud": "4.750 m s. n. m.",
+      "fuente": "MINCETUR · Quebrada Santa Cruz",
+      "fuente_url": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=558",
+      "detalle": "Cuatro días entre Vaquería y Cashapampa: valles glaciares, lagunas turquesas y el cruce del paso Punta Unión a unos 4.750 m.",
       "estado": "La travesía discurre por la Cordillera Blanca. Del 14 de diciembre de 2026 al 31 de marzo de 2027 rige la restricción de turismo de montaña en nevados, salvo circuitos convencionales autorizados. Confirma trazado y autorización antes de reservar.",
       "photo_main": "santa-cruz-amplia",
       "photo_second": "santa-cruz-detalle",
@@ -244,7 +243,7 @@
       "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "multi": true,
       "dificultad": "Exigente · 4 jornadas",
-      "dificultad_detalle": "Unos 50,6 km en cuatro días. El segundo día cruza Punta Unión a 4.733 m; el tercero es largo e incluye la visita lateral a Arhuaycocha.",
+      "dificultad_detalle": "La travesía cubre unos 50,6 km en cuatro jornadas. El paso Punta Unión alcanza aproximadamente 4.750 m. La subida y la altura hacen que el segundo día sea el más exigente.",
       "temporada": "La temporada más estable para caminar la Cordillera Blanca suele ser junio–septiembre. Las noches de campamento son frías incluso en época seca.",
       "dias_detalle": [
         {
@@ -255,17 +254,25 @@
           "tiempo": "2,5–3 h a pie, además del traslado",
           "desnivel": "+429 m / −88 m aprox.",
           "pernocta": "Campamento Paria, 3.808 m.",
-          "descripcion": "Una primera jornada para entrar en el valle y dormir en campamento."
+          "descripcion": "Una primera jornada para entrar en el valle y dormir en campamento.",
+          "perfil_lugar": "Campamento Paria",
+          "perfil_altitud": "3,808 m",
+          "perfil_pernocta": "Paria · campamento a 3.808 m"
         },
         {
           "numero": 2,
           "titulo": "Paria – Morococha – Punta Unión – Taullipampa",
-          "trayecto": "Subimos por el valle glaciar, pasamos humedales y lagunas pequeñas, alcanzamos Punta Unión y descendemos a Taullipampa, bajo el Taulliraju.",
+          "trayecto": "Subimos por el valle glaciar, pasamos humedales y lagunas pequeñas, alcanzamos Punta Unión (4.750 m) y descendemos a Taullipampa, bajo el Taulliraju.",
           "distancia": "11,5 km",
           "tiempo": "7–7,5 h",
-          "desnivel": "+948 m / −572 m aprox.; paso a 4.733 m.",
+          "desnivel": "+948 m / −572 m aprox.; paso Punta Unión, 4.750 m.",
           "pernocta": "Campamento Taullipampa, 4.182 m.",
-          "descripcion": "Es la jornada más dura por la subida y la altura del paso. Conviene salir temprano y mantener un ritmo constante."
+          "descripcion": "Es la jornada más dura por la subida y la altura del paso. Conviene salir temprano y mantener un ritmo constante.",
+          "perfil_lugar": "Paso Punta Unión",
+          "perfil_altitud": "4,750 m",
+          "perfil_pernocta": "Taullipampa · campamento a 4.182 m",
+          "foto_dia": "santa-cruz-detalle",
+          "foto_dia_alt": "Paso Punta Unión en el recorrido de Santa Cruz."
         },
         {
           "numero": 3,
@@ -275,7 +282,12 @@
           "tiempo": "7–7,5 h",
           "desnivel": "+665 m / −1.061 m aprox.; punto alto lateral cercano a 4.589 m.",
           "pernocta": "Campamento Llamacorral, 3.786 m.",
-          "descripcion": "Es la jornada más larga. La visita lateral a Arhuaycocha añade kilómetros y ofrece una vista clásica del circuito."
+          "descripcion": "Es la jornada más larga. La visita lateral a Arhuaycocha añade kilómetros y ofrece una vista clásica del circuito.",
+          "perfil_lugar": "Mirador de Alpamayo / Arhuaycocha",
+          "perfil_altitud": "4,589 m",
+          "perfil_pernocta": "Llamacorral · campamento a 3.786 m",
+          "foto_dia": "santa-cruz-amplia",
+          "foto_dia_alt": "Sendero de la quebrada Santa Cruz bajo el Taulliraju."
         },
         {
           "numero": 4,
@@ -285,7 +297,10 @@
           "tiempo": "3,5–4 h a pie, además del regreso",
           "desnivel": "+118 m / −950 m aprox.",
           "pernocta": "Sin campamento; regreso a Huaraz.",
-          "descripcion": "La mayor parte del sendero es bajada. Los bastones ayudan a mantener el equilibrio y aliviar la carga en las rodillas."
+          "descripcion": "La mayor parte del sendero es bajada. Los bastones ayudan a mantener el equilibrio y aliviar la carga en las rodillas.",
+          "perfil_lugar": "Cashapampa",
+          "perfil_altitud": "2,900 m",
+          "perfil_pernocta": "Regreso a Huaraz · 3.052 m"
         }
       ],
       "llevar": [
@@ -301,16 +316,64 @@
         "Linterna frontal y batería de repuesto",
         "Ropa seca para el campamento"
       ],
-      "fuente_itinerario": "https://andestreks.com/treks/santa-cruz-trek-4-days/",
-      "fuente_itinerario_nombre": "Andes Treks · itinerario clásico Santa Cruz de cuatro días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
+      "fuente_itinerario": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=558",
+      "fuente_itinerario_nombre": "MINCETUR · Quebrada Santa Cruz y abra Punta Unión",
       "photo_card": "santa-cruz-detalle",
       "photo_card_alt": "Punta Unión, paso de montaña de Santa Cruz.",
-      "itinerario_detalle": "La travesía clásica sale de Vaquería y termina en Cashapampa. El primer día entra al valle de Huaripampa; el segundo cruza Punta Unión; el tercero visita el mirador de Alpamayo y Arhuaycocha; el cuarto desciende por el valle de Santa Cruz hasta Cashapampa.",
+      "itinerario_detalle": "La ruta clásica cruza de Vaquería a Cashapampa. El camino entra por Huaripampa, sube al paso Punta Unión, recorre el valle glaciar de Santa Cruz y termina en Cashapampa.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:Punta_Uni%C3%B3n.jpg",
       "photo_card_author": "Renata Borges",
       "photo_card_license": "CC BY-SA 4.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "foto_portada_caption": "Paso Punta Unión en el circuito Santa Cruz–Llanganuco.",
+      "price_unit_label": "Precio por persona",
+      "perfil_altura": [
+        {
+          "dia": 1,
+          "lugar": "Campamento Paria",
+          "metros": 3808,
+          "pernocta": "Paria · campamento a 3.808 m",
+          "indice": 0,
+          "x": 70,
+          "y": 126,
+          "altitud_text": "3,808 m"
+        },
+        {
+          "dia": 2,
+          "lugar": "Paso Punta Unión",
+          "metros": 4750,
+          "pernocta": "Taullipampa · campamento a 4.182 m",
+          "indice": 1,
+          "x": 343,
+          "y": 60,
+          "altitud_text": "4,750 m"
+        },
+        {
+          "dia": 3,
+          "lugar": "Mirador de Alpamayo / Arhuaycocha",
+          "metros": 4589,
+          "pernocta": "Llamacorral · campamento a 3.786 m",
+          "indice": 2,
+          "x": 617,
+          "y": 71,
+          "altitud_text": "4,589 m"
+        },
+        {
+          "dia": 4,
+          "lugar": "Cashapampa",
+          "metros": 2900,
+          "pernocta": "Regreso a Huaraz · 3.052 m",
+          "indice": 3,
+          "x": 890,
+          "y": 190,
+          "altitud_text": "2,900 m"
+        }
+      ],
+      "perfil_max_index": 3,
+      "perfil_puntos": "70,126 343,60 617,71 890,190",
+      "perfil_area": "M 70,220 L 70,126 L 343,60 L 617,71 L 890,190 L 890,220 Z",
+      "perfil_min": 2900,
+      "perfil_max": 4750
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -319,7 +382,7 @@
       "dias_num": 3,
       "precio": "S/ 690",
       "deposito": "S/ 207.00",
-      "alt_label": "Paso Huapi",
+      "alt_label": "Paso Huapi · altitud máxima",
       "altitud": "5.020 m s. n. m.",
       "fuente": "Trekking Cordillera Blanca · Huapi Trek",
       "fuente_url": "https://www.trekkingcordillerablanca.com/es/trekking/quilcayhuanca-cojup.php",
@@ -350,7 +413,12 @@
           "tiempo": "5–6 h a pie, más aprox. 1,5 h de transporte",
           "desnivel": "Desde 3.800 m hasta el entorno de Tullpacocha, 4.250 m.",
           "pernocta": "Campamento Cayeshpampa, cerca de 4.100 m.",
-          "descripcion": "El valle se abre poco a poco y aparecen las lagunas de altura."
+          "descripcion": "El valle se abre poco a poco y aparecen las lagunas de altura.",
+          "perfil_lugar": "Laguna Tullpacocha",
+          "perfil_altitud": "4,250 m",
+          "perfil_pernocta": "Cayeshpampa · campamento cerca de 4.100 m",
+          "foto_dia": "quilcayhuanca-detalle",
+          "foto_dia_alt": "Humedal de la quebrada Quilcayhuanca."
         },
         {
           "numero": 2,
@@ -360,7 +428,12 @@
           "tiempo": "6–7 h",
           "desnivel": "Paso Huapi, 5.020 m; descenso hacia 4.150 m.",
           "pernocta": "Campamento Cojup, aprox. 4.150 m.",
-          "descripcion": "Es el día más alto. La subida se hace despacio, con pausas, y el descenso exige atención sobre terreno de montaña."
+          "descripcion": "Es el día más alto. La subida se hace despacio, con pausas, y el descenso exige atención sobre terreno de montaña.",
+          "perfil_lugar": "Paso Huapi",
+          "perfil_altitud": "5,020 m",
+          "perfil_pernocta": "Cojup · campamento alrededor de 4.150 m",
+          "foto_dia": "quilcayhuanca-amplia",
+          "foto_dia_alt": "Paisaje abierto de la quebrada Quilcayhuanca."
         },
         {
           "numero": 3,
@@ -370,7 +443,10 @@
           "tiempo": "3–4 h a pie, más aprox. 1 h de transporte",
           "desnivel": "Descenso desde el campamento de Cojup.",
           "pernocta": "Sin campamento; regreso a Huaraz.",
-          "descripcion": "Una jornada más corta para salir del valle y cerrar la travesía."
+          "descripcion": "Una jornada más corta para salir del valle y cerrar la travesía.",
+          "perfil_lugar": "Salida de la quebrada Cojup",
+          "perfil_altitud": "3,800 m",
+          "perfil_pernocta": "Regreso a Huaraz · 3.052 m"
         }
       ],
       "llevar": [
@@ -388,14 +464,51 @@
       ],
       "fuente_itinerario": "https://www.trekkingcordillerablanca.com/es/trekking/quilcayhuanca-cojup.php",
       "fuente_itinerario_nombre": "Trekking Cordillera Blanca · Huapi Trek, variante de tres días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "quilcayhuanca-detalle",
       "photo_card_alt": "Humedal de la quebrada Quilcayhuanca.",
       "itinerario_detalle": "El recorrido de tres jornadas atraviesa las quebradas Quilcayhuanca y Cojup. Se entra por Quilcayhuanca, se sube al paso Huapi y se desciende por Cojup hasta la salida del valle. Es una travesía de altura, con campamentos en ruta.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:Pantanal_na_ravina_Quilcayhuanca.jpg",
       "photo_card_author": "Renata Borges",
       "photo_card_license": "CC BY-SA 4.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "price_unit_label": "Precio por persona",
+      "perfil_altura": [
+        {
+          "dia": 1,
+          "lugar": "Laguna Tullpacocha",
+          "metros": 4250,
+          "pernocta": "Cayeshpampa · campamento cerca de 4.100 m",
+          "indice": 0,
+          "x": 70,
+          "y": 142,
+          "altitud_text": "4,250 m"
+        },
+        {
+          "dia": 2,
+          "lugar": "Paso Huapi",
+          "metros": 5020,
+          "pernocta": "Cojup · campamento alrededor de 4.150 m",
+          "indice": 1,
+          "x": 480,
+          "y": 60,
+          "altitud_text": "5,020 m"
+        },
+        {
+          "dia": 3,
+          "lugar": "Salida de la quebrada Cojup",
+          "metros": 3800,
+          "pernocta": "Regreso a Huaraz · 3.052 m",
+          "indice": 2,
+          "x": 890,
+          "y": 190,
+          "altitud_text": "3,800 m"
+        }
+      ],
+      "perfil_max_index": 2,
+      "perfil_puntos": "70,142 480,60 890,190",
+      "perfil_area": "M 70,220 L 70,142 L 480,60 L 890,190 L 890,220 Z",
+      "perfil_min": 3800,
+      "perfil_max": 5020
     },
     {
       "slug": "huayhuash",
@@ -404,7 +517,7 @@
       "dias_num": 8,
       "precio": "S/ 2.100",
       "deposito": "S/ 630.00",
-      "alt_label": "Paso Punta Trapecio",
+      "alt_label": "Paso Punta Trapecio · altitud máxima",
       "altitud": "5.015 m s. n. m.",
       "fuente": "Andes Treks · mapa de Huayhuash",
       "fuente_url": "https://andestreks.com/huayhuash-trek-map/",
@@ -435,7 +548,10 @@
           "tiempo": "3–3,5 h a pie, más unas 5 h por carretera",
           "desnivel": "+536 m / −455 m; paso Cacanan 4.671 m.",
           "pernocta": "Campamento Janca/Mitucocha, 4.251 m.",
-          "descripcion": "La ruta entra al circuito por un paso panorámico y desciende hacia la laguna Mitucocha."
+          "descripcion": "La ruta entra al circuito por un paso panorámico y desciende hacia la laguna Mitucocha.",
+          "perfil_lugar": "Paso Punta Cacanan",
+          "perfil_altitud": "4,671 m",
+          "perfil_pernocta": "Janca / Mitucocha · campamento a 4.251 m"
         },
         {
           "numero": 2,
@@ -445,7 +561,12 @@
           "tiempo": "Jornada de montaña; tiempo variable según el ritmo del grupo.",
           "desnivel": "+351 m / −440 m; paso Carhuac 4.612 m.",
           "pernocta": "Campamento Carhuacocha, 4.155 m.",
-          "descripcion": "Una de las postales del circuito: la laguna y las paredes nevadas que la rodean."
+          "descripcion": "Una de las postales del circuito: la laguna y las paredes nevadas que la rodean.",
+          "perfil_lugar": "Paso Punta Carhuac",
+          "perfil_altitud": "4,612 m",
+          "perfil_pernocta": "Carhuacocha · campamento a 4.155 m",
+          "foto_dia": "huayhuash-amplia",
+          "foto_dia_alt": "Laguna Carhuacocha y los nevados de Huayhuash."
         },
         {
           "numero": 3,
@@ -455,7 +576,10 @@
           "tiempo": "Jornada larga de montaña.",
           "desnivel": "+674 m / −488 m; paso Siula 4.796 m.",
           "pernocta": "Campamento Huayhuash, 4.342 m.",
-          "descripcion": "El mirador permite contemplar las tres lagunas alineadas bajo el macizo de Siula Grande."
+          "descripcion": "El mirador permite contemplar las tres lagunas alineadas bajo el macizo de Siula Grande.",
+          "perfil_lugar": "Paso Punta Siula",
+          "perfil_altitud": "4,796 m",
+          "perfil_pernocta": "Huayhuash · campamento a 4.342 m"
         },
         {
           "numero": 4,
@@ -465,7 +589,10 @@
           "tiempo": "Jornada de alta montaña.",
           "desnivel": "+696 m / −535 m; paso Trapecio 5.015 m.",
           "pernocta": "Campamento Elefantepampa, 4.510 m.",
-          "descripcion": "Es la jornada de mayor altitud del circuito. El ritmo debe ser pausado."
+          "descripcion": "Es la jornada de mayor altitud del circuito. El ritmo debe ser pausado.",
+          "perfil_lugar": "Paso Punta Trapecio",
+          "perfil_altitud": "5,015 m",
+          "perfil_pernocta": "Elefantepampa · campamento a 4.510 m"
         },
         {
           "numero": 5,
@@ -475,7 +602,10 @@
           "tiempo": "La jornada más larga del circuito.",
           "desnivel": "+503 m / −1.493 m; mirador San Antonio 5.006 m.",
           "pernocta": "Campamento Huayllapa, 3.505 m.",
-          "descripcion": "El día combina una subida alta con un descenso prolongado. Cuida las rodillas y regula el paso."
+          "descripcion": "El día combina una subida alta con un descenso prolongado. Cuida las rodillas y regula el paso.",
+          "perfil_lugar": "Mirador San Antonio",
+          "perfil_altitud": "5,006 m",
+          "perfil_pernocta": "Huayllapa · campamento a 3.505 m"
         },
         {
           "numero": 6,
@@ -485,7 +615,12 @@
           "tiempo": "Jornada de subida prolongada.",
           "desnivel": "+1.269 m / −260 m; paso Tapush aprox. 4.778 m.",
           "pernocta": "Campamento Gashpapampa, 4.514 m.",
-          "descripcion": "Es el mayor ascenso acumulado de la ruta. Avanza con pausas y permanece atento a cualquier síntoma de altura."
+          "descripcion": "Es el mayor ascenso acumulado de la ruta. Avanza con pausas y permanece atento a cualquier síntoma de altura.",
+          "perfil_lugar": "Paso Punta Tapush",
+          "perfil_altitud": "4,778 m",
+          "perfil_pernocta": "Gashpapampa · campamento a 4.514 m",
+          "foto_dia": "huayhuash-detalle",
+          "foto_dia_alt": "Caminante bajo las cumbres del circuito Huayhuash."
         },
         {
           "numero": 7,
@@ -495,7 +630,10 @@
           "tiempo": "Jornada de montaña.",
           "desnivel": "+520 m / −972 m; paso Yaucha 4.887 m.",
           "pernocta": "Campamento Jahuacocha, 4.064 m.",
-          "descripcion": "La llegada a Jahuacocha ofrece una última noche junto a la laguna y grandes nevados."
+          "descripcion": "La llegada a Jahuacocha ofrece una última noche junto a la laguna y grandes nevados.",
+          "perfil_lugar": "Paso Punta Yaucha",
+          "perfil_altitud": "4,887 m",
+          "perfil_pernocta": "Jahuacocha · campamento a 4.064 m"
         },
         {
           "numero": 8,
@@ -505,7 +643,10 @@
           "tiempo": "Última caminata y regreso por carretera.",
           "desnivel": "+291 m / −1.097 m; salida del valle hacia 3.256 m.",
           "pernocta": "Sin campamento; regreso a Huaraz.",
-          "descripcion": "Cerramos el circuito con una bajada larga hasta el vehículo y el retorno a la ciudad."
+          "descripcion": "Cerramos el circuito con una bajada larga hasta el vehículo y el retorno a la ciudad.",
+          "perfil_lugar": "Pampa Llamac / Llamac",
+          "perfil_altitud": "3,256 m",
+          "perfil_pernocta": "Regreso a Huaraz"
         }
       ],
       "llevar": [
@@ -524,17 +665,104 @@
       ],
       "fuente_itinerario": "https://andestreks.com/huayhuash-trek-map/",
       "fuente_itinerario_nombre": "Andes Treks · mapa y etapas del circuito Huayhuash de ocho días",
-      "price_unit_note": "[PRECIO POR PERSONA / POR GRUPO]",
       "photo_card": "huayhuash-detalle",
       "photo_card_alt": "Montañas nevadas del circuito Huayhuash.",
       "itinerario_detalle": "El circuito de ocho días sale de Cuartelhuain, bordea Carhuacocha y Siula, cruza Punta Trapecio, desciende a Huayllapa, vuelve a ganar altura por Tapush y Yaucha y termina en Llamac.",
       "photo_card_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
       "photo_card_author": "Jeremyfrimer",
       "photo_card_license": "CC BY-SA 3.0",
-      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "price_unit_label": "Precio por persona",
+      "perfil_altura": [
+        {
+          "dia": 1,
+          "lugar": "Paso Punta Cacanan",
+          "metros": 4671,
+          "pernocta": "Janca / Mitucocha · campamento a 4.251 m",
+          "indice": 0,
+          "x": 70,
+          "y": 85,
+          "altitud_text": "4,671 m"
+        },
+        {
+          "dia": 2,
+          "lugar": "Paso Punta Carhuac",
+          "metros": 4612,
+          "pernocta": "Carhuacocha · campamento a 4.155 m",
+          "indice": 1,
+          "x": 187,
+          "y": 90,
+          "altitud_text": "4,612 m"
+        },
+        {
+          "dia": 3,
+          "lugar": "Paso Punta Siula",
+          "metros": 4796,
+          "pernocta": "Huayhuash · campamento a 4.342 m",
+          "indice": 2,
+          "x": 304,
+          "y": 76,
+          "altitud_text": "4,796 m"
+        },
+        {
+          "dia": 4,
+          "lugar": "Paso Punta Trapecio",
+          "metros": 5015,
+          "pernocta": "Elefantepampa · campamento a 4.510 m",
+          "indice": 3,
+          "x": 421,
+          "y": 60,
+          "altitud_text": "5,015 m"
+        },
+        {
+          "dia": 5,
+          "lugar": "Mirador San Antonio",
+          "metros": 5006,
+          "pernocta": "Huayllapa · campamento a 3.505 m",
+          "indice": 4,
+          "x": 539,
+          "y": 61,
+          "altitud_text": "5,006 m"
+        },
+        {
+          "dia": 6,
+          "lugar": "Paso Punta Tapush",
+          "metros": 4778,
+          "pernocta": "Gashpapampa · campamento a 4.514 m",
+          "indice": 5,
+          "x": 656,
+          "y": 78,
+          "altitud_text": "4,778 m"
+        },
+        {
+          "dia": 7,
+          "lugar": "Paso Punta Yaucha",
+          "metros": 4887,
+          "pernocta": "Jahuacocha · campamento a 4.064 m",
+          "indice": 6,
+          "x": 773,
+          "y": 69,
+          "altitud_text": "4,887 m"
+        },
+        {
+          "dia": 8,
+          "lugar": "Pampa Llamac / Llamac",
+          "metros": 3256,
+          "pernocta": "Regreso a Huaraz",
+          "indice": 7,
+          "x": 890,
+          "y": 190,
+          "altitud_text": "3,256 m"
+        }
+      ],
+      "perfil_max_index": 7,
+      "perfil_puntos": "70,85 187,90 304,76 421,60 539,61 656,78 773,69 890,190",
+      "perfil_area": "M 70,220 L 70,85 L 187,90 L 304,76 L 421,60 L 539,61 L 656,78 L 773,69 L 890,190 L 890,220 Z",
+      "perfil_min": 3256,
+      "perfil_max": 5015
     }
   ],
-  "price_unit_label": "[PRECIO POR PERSONA / POR GRUPO]",
+  "price_unit_label": "Precio por persona",
   "photo_city": "huaraz-huascaran",
   "photo_city_alt": "Los nevados Huascarán, Huandoy y Chopicalqui vistos desde Huaraz.",
   "photo_city_url": "https://commons.wikimedia.org/wiki/File:Huascaran_Huandoy_Chopicalqui_seen_from_Huaraz.JPG",
