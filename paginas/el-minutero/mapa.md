@@ -2,7 +2,7 @@
 
 Lo escribe GitHub leyendo `index.html`. No lo edites.
 
-La página tiene 353 líneas, unos 7500 tokens.
+La página tiene 353 líneas, unos 7000 tokens.
 
 | Parte | Líneas | Qué hay |
 |---|---|---|
