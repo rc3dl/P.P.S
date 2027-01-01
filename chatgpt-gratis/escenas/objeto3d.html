@@ -56,7 +56,7 @@ vec3 pixel(vec2 f){
   float t=3.;bool toca=false;for(int i=0;i<110;i++){float h=todo(o+d*t);if(h<.0008*t){toca=true;break;}t+=h*.85;if(t>12.)break;}
   if(!toca)return fondo;
   vec3 p=o+d*t,n=normal(p);float piso=step(p.y-SUELO,mapa(p)),luz=max(dot(n,l),0.)*sombra(p+n*.004,l),ao=rincon(p,n);
-  if(piso>.5)return mix(fondo*(.52+.48*mix(sombra(p+n*.004,l),1.,.15))*mix(.6,1.,ao),fondo,smoothstep(1.2,3.2,length(p.xz)));
+  if(piso>.5)return mix(fondo*(.52+.48*mix(sombra(p+n*.004,l),1.,.15))*mix(.6,1.,ao),fondo,smoothstep(.85,1.55,length(p.xz)));
   float borde=-.5+.05*sin(atan(p.z,p.x)*3.)+.02*sin(atan(p.z,p.x)*11.),barro=smoothstep(borde+.02,borde-.02,p.y)*step(.5,length(p.xz)); // el esmalte termina en una línea irregular
   vec3 c=mix(color*(1.-.22*smoothstep(.2,-.5,p.y)),vec3(.56,.33,.19),barro);c=mix(c,vec3(.62,.42,.27),.55*smoothstep(.845,.885,p.y)*(1.-barro)); // y se adelgaza en el filo
   vec3 h=normalize(l-d);float filo=pow(1.-max(dot(n,-d),0.),5.),cielo=.5+.5*n.y,ventana=smoothstep(.93,.96,dot(reflect(d,n),l));
