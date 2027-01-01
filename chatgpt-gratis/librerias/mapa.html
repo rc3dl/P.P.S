@@ -1,0 +1,24 @@
+<!-- MAPA con Leaflet. SÍ: hay varias sedes, zona de reparto o cuesta llegar. NO: una sola dirección fácil; basta un enlace a Google Maps.
+Pide al dueño las coordenadas exactas; no las adivines. Sin coordenadas o sin internet quedan la dirección y el enlace. -->
+<link rel="stylesheet" href="../librerias/mapa.css">
+<style>
+.mapa{height:min(60svh,420px);background:#dfe3da;isolation:isolate}
+.mapa:empty{display:none}
+.mapa .leaflet-control a{min-width:44px;min-height:44px;line-height:44px}
+.mapa .leaflet-control-attribution,.mapa .leaflet-tooltip{font-size:15px}
+.mapa .leaflet-control-attribution a{min-height:0;line-height:inherit}
+</style>
+<div class="mapa" data-lugares='[{"nombre":"[SEDE]","lat":null,"lng":null}]' role="region" aria-label="Mapa de cómo llegar"></div>
+<p>[DIRECCIÓN Y REFERENCIA]. <a href="https://www.google.com/maps/search/?api=1&query=[DIRECCIÓN]" style="display:inline-flex;align-items:center;min-height:44px">Abrir en Google Maps</a></p>
+<script src="../librerias/mapa.js"></script>
+<script>
+document.querySelectorAll('.mapa').forEach(caja=>{
+  const lugares=JSON.parse(caja.dataset.lugares).filter(l=>Number.isFinite(l.lat)&&Number.isFinite(l.lng));
+  if(!window.L||!lugares.length)return;
+  const mapa=L.map(caja,{scrollWheelZoom:false,dragging:!L.Browser.mobile}); // en celular no atrapa el desplazamiento
+  mapa.attributionControl.setPrefix('Leaflet');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
+  const puntos=lugares.map(l=>L.circleMarker([l.lat,l.lng],{radius:12,color:'#fff',weight:3,fillColor:'#9a3412',fillOpacity:1}).addTo(mapa).bindTooltip(document.createTextNode(l.nombre).data,{permanent:true,direction:'top',offset:[0,-12]}));
+  mapa.fitBounds(L.featureGroup(puntos).getBounds(),{maxZoom:16,padding:[60,60]});
+});
+</script>

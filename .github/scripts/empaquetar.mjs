@@ -19,7 +19,7 @@ const docs = walk(path.join(dir, "chatgpt-gratis")).filter(f => f.endsWith(".md"
 for (const skill of new Set([...docs.matchAll(/\.agents\/skills\/([\w-]+)/g)].map(m => m[1]))) copy(".agents/skills/" + skill, "chatgpt-gratis/skills/" + skill);
 copy(".agents/licenses", "chatgpt-gratis/skills/licencias");
 copy(".agents/THIRD_PARTY.md", "chatgpt-gratis/skills/CREDITOS.md");
-if (fs.existsSync("paginas/licencias")) copy("paginas/licencias", "paginas/licencias");
+for (const shared of ["paginas/licencias", "paginas/librerias"]) if (fs.existsSync(shared)) copy(shared, shared);
 const registry = fs.readFileSync("paginas/REGISTRO.md", "utf8");
 fs.mkdirSync(path.join(dir, "paginas"), { recursive: true });
 fs.writeFileSync(path.join(dir, "paginas/REGISTRO.md"), registry.slice(0, registry.indexOf("\n", registry.indexOf("|---")) + 1));

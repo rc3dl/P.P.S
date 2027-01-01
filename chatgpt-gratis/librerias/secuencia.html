@@ -1,0 +1,26 @@
+<!-- SECUENCIA con Anime.js. SÍ: un dibujo se transforma en otro o varias piezas siguen un orden largo que se puede avanzar y retroceder. NO: apariciones, botones, menús; eso va con las recetas de MOVIMIENTO.md, sin librería.
+Aquí una forma se convierte en otra al mover el control. Sin código se ve la primera forma. -->
+<style>
+.secuencia{max-width:480px}
+.secuencia svg{display:block;width:100%;height:auto}
+.secuencia input{width:100%;min-height:44px;accent-color:#9a3412}
+</style>
+<div class="secuencia">
+  <svg viewBox="0 0 200 160" role="img" aria-label="[QUÉ SE TRANSFORMA EN QUÉ]">
+    <path data-de fill="#c98b4b" d="M60 110 Q60 80 100 80 Q140 80 140 110 Q140 130 100 130 Q60 130 60 110Z"/>
+    <path data-a fill="none" d="M30 105 Q35 40 100 38 Q165 40 170 105 Q170 132 100 132 Q30 132 30 105Z"/>
+  </svg>
+  <label for="avance">[QUÉ CAMBIA: HORAS, PASOS]</label>
+  <input id="avance" type="range" min="0" max="100" value="0">
+</div>
+<script src="../librerias/secuencia.js"></script>
+<script>
+document.querySelectorAll('.secuencia').forEach(caja=>{
+  const control=caja.querySelector('input');
+  if(!window.anime){control.hidden=caja.querySelector('label').hidden=true;return}
+  const linea=anime.createTimeline({autoplay:false,defaults:{ease:'inOutSine',duration:1000}})
+    .add(caja.querySelector('[data-de]'),{d:anime.svg.morphTo(caja.querySelector('[data-a]')),fill:'#8a4b1f'},0);
+  // Añade más piezas con .add(elemento,{...},momento)
+  control.addEventListener('input',()=>linea.seek(linea.duration*control.value/100));
+});
+</script>

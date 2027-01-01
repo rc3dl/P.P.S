@@ -28,13 +28,15 @@ const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name
 const photograph = file => !changed.length || changed.includes(file);
 // Pages made after the creative dice existed must keep what they decided.
 const usesDice = file => { const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
-const results = [], looks = new Map();
+const results = [], coverReport = [], looks = new Map();
+let coversFailed = 0;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 try {
   if (!listed.length) for (const folder of new Set(covers.map(path.dirname))) {
     const name = path.basename(folder) + "-portadas.png";
-    await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
-    console.log("Portadas para elegir: " + name + "\n");
+    const wrong = await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
+    coverReport.push("## Portadas para elegir: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de enseñarlas:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos."]), "");
+    if (wrong.length) coversFailed++;
   }
   for (const file of files) {
     const tool = await browser.newPage();
@@ -78,10 +80,10 @@ for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === fil
 for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file)[usesDice(file) ? "problems" : "warnings"].push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
 const failed = results.filter(r => r.problems.length).length;
 const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
-const report = results.flatMap(({ file, problems, warnings, texts }) => ["## " + file, "",
+const report = [...coverReport, ...results.flatMap(({ file, problems, warnings, texts }) => ["## " + file, "",
   ...(problems.length ? ["FALLOS, hay que corregirlos:", ...numbered(problems)] : ["Sin fallos."]), "",
   ...(warnings.length ? ["AVISOS de diseño y textos genéricos, decide tú y explica por qué:", ...numbered(warnings), ""] : []),
-  ...(texts.length ? [...texts, ""] : [])]);
+  ...(texts.length ? [...texts, ""] : [])])];
 console.log(report.join("\n"));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.join("\n") + "\n");
-if (failed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length); process.exit(1); }
+if (failed || coversFailed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length + (coversFailed ? "; PORTADAS_CON_FALLOS " + coversFailed : "")); process.exit(1); }

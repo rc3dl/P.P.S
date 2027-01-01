@@ -1,6 +1,13 @@
 {
-  "mirar": ["https://www.poilane.com", "https://e5bakehouse.com"],
-  "buscar": ["image comparison slider", "accessible tabs"],
-  "listar": ["DavidHDev/react-bits carousel", "markmead/hyperui marketing pricing"],
-  "traer": ["https://github.com/argyleink/gui-challenges/blob/main/stories/app/css/index.css"]
+  "mirar": [
+    "https://www.poilane.com"
+  ],
+  "fotos": [
+    "bread oven | horizontal"
+  ],
+  "usar": [
+    "581ff4cc-97c6-405f-a791-564d32f6f7d5 | horno | 4:3 | centro",
+    "5e633d4a-d0be-4540-8c18-77d96b3f9386 | portada | 16:9 | centro",
+    "70fc68ad-f055-483f-921c-8de3fbd54a7e | masa | 4:3 | centro | trama #5a2417 #f6ead2"
+  ]
 }

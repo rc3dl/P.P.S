@@ -17,7 +17,7 @@ Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat s
 
 Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **sigue**. Lo copiado lleva su crédito en `CREDITOS.md`.
 
-Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Para usar fotos, súbelas a la carpeta de la página en GitHub y dile los nombres.
+Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Si tienes fotos propias, dilo: te dará un enlace para subirlas. Si no, puede buscar fotos gratis con su crédito.
 
 ## Que te recuerde
 
