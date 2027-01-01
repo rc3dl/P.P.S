@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orgánico: carpas</title>
+<!-- CUERPO QUE NADA. El pez es una espina con ancho; todo lo demás (manchas, escamas, aletas, ojos) se coloca SOBRE esa espina
+con cuerpo(t, q): t de la boca a la cola, q de un costado al otro. Cuando la espina se dobla, todo se dobla con ella.
+La cola no "se agita": una onda nace en la cabeza y llega tarde a la cola. Visto desde arriba, que es como se ve ondular a un pez.
+SIRVE PARA: peces, serpientes, cintas, pelo, humo, telas, plumas. ADAPTA: ANCHO (la silueta), las manchas y las aletas. -->
+<style>
+body{margin:0;background:#0f4a4a;color:#f4efe2;font:18px/1.55 Optima,Candara,sans-serif}
+main{position:relative;min-height:100svh;overflow:clip}
+.texto{position:relative;z-index:1;padding:40px 24px;max-width:520px;pointer-events:none}
+h2{font-size:clamp(34px,5.4vw,66px);line-height:1.02;letter-spacing:-.02em;margin:0 0 8px}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
+button{pointer-events:auto;min-height:48px;padding:0 24px;border:0;background:#f4efe2;color:#0f4a4a;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f6b64b;outline-offset:4px}
+</style>
+<main>
+  <div class="texto"><h2>Toca el agua y vienen</h2><p>Están acostumbradas a la gente.</p><button hidden>Echar comida</button></div>
+  <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dos carpas koi nadando entre hojas de nenúfar, vistas desde arriba">
+    <defs><radialGradient id="agua" cx=".42" cy=".4" r=".8"><stop stop-color="#2b7d74"/><stop offset=".55" stop-color="#17605c"/><stop offset="1" stop-color="#0b3c40"/></radialGradient>
+      <radialGradient id="hoja" cx=".4" cy=".35" r=".75"><stop stop-color="#9cc46a"/><stop offset=".6" stop-color="#5d9250"/><stop offset="1" stop-color="#2f6440"/></radialGradient></defs>
+    <rect width="1000" height="700" fill="url(#agua)"/>
+    <g class="peces"><g transform="translate(500 440) rotate(-66) scale(.74) translate(-460 -456)"><path d="M330 452C270 420 225 405 196 372 190 410 205 440 232 458 205 474 188 504 192 542 226 508 272 490 332 470zM560 420Q600 370 650 372 640 410 596 444zM560 492Q600 552 642 548 636 510 594 474z" fill="#f6dcc2"/><path d="M322 452C400 430 470 400 560 400 640 400 706 426 722 456 706 490 640 514 560 512 470 508 400 484 322 470z" fill="#f7efe0"/><path d="M400 436Q460 424 466 466 410 480 400 436zM520 402Q600 396 596 460 520 470 520 402zM680 424Q718 440 722 456 690 490 668 465z" fill="#dc4a22"/><circle cx="690" cy="432" r="6"/><circle cx="690" cy="482" r="6"/></g></g>
+    <g class="ondas" fill="none" stroke="#d9f2e6"></g><g class="hojas"></g>
+  </svg>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min, atan2, exp } = Math, NS = 'http://www.w3.org/2000/svg';
+// PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
+const f1 = n => n.toFixed(1);
+function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
+function lado(p, ancho, k) { return p.map((a, i) => { const b = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = Math.hypot(x, y) || 1, w = ancho(i / (p.length - 1)) * k; return [a[0] - y / l * w, a[1] + x / l * w]; }); }
+const cinta = (p, ancho) => curva([...lado(p, ancho, 1), ...lado(p, ancho, -1).reverse()], true);
+const pieza = (padre, a) => { const e = document.createElementNS(NS, 'path'); for (const k in a) e.setAttribute(k, a[k]); padre.append(e); return e; };
+const ANCHO = [[0, .03], [.04, .55], [.12, .84], [.26, 1], [.42, .95], [.6, .68], [.78, .36], [.9, .19], [1, .15]];
+const ancho = t => { let i = 0; while (i < ANCHO.length - 2 && t > ANCHO[i + 1][0]) i++; const [a, x] = ANCHO[i], [b, y] = ANCHO[i + 1], k = (t - a) / (b - a), s = k * k * (3 - 2 * k); return x + (y - x) * s; };
+// el estanque toma la forma de la pantalla: en celular hay menos agua a lo ancho y más a lo alto
+let W = 1000, A = 700; const medir = () => { const c = $('svg'), r = c.clientHeight / c.clientWidth; W = r > 1 ? 640 : 1000; A = Math.round(W * r); c.setAttribute('viewBox', `0 0 ${W} ${A}`); const f = $('rect'); f.setAttribute('width', W); f.setAttribute('height', A); }; medir();
+const N = 18, s = { meta: [W * .62, A * .6], ondas: [], t: 0, comida: 0 };
+function Pez(x, y, a, largo, tono, manchas) {
+  const g = document.createElementNS(NS, 'g'); $('.peces').append(g); const P = a => pieza(g, a);
+  return { x, y, a, va: 0, v: 20, fase: x, largo, gordo: largo * .125, manchas, espina: Array.from({ length: N }, (_, i) => [x - cos(a) * i * largo / (N - 1), y - sin(a) * i * largo / (N - 1)]),
+    e: { sombra: P({ fill: '#062c30', opacity: .32 }), aletas: [0, 1, 2, 3].map(() => P({ fill: tono.aleta, opacity: .82 })), rayos: P({ fill: 'none', stroke: tono.rayo, 'stroke-width': 1.3, opacity: .55, 'stroke-linecap': 'round' }), cola: [P({ fill: tono.aleta, opacity: .88 }), P({ fill: tono.aleta, opacity: .88 })], rayosCola: P({ fill: 'none', stroke: tono.rayo, 'stroke-width': 1.2, opacity: .55 }),
+      cuerpo: P({ fill: tono.base }), manchas: manchas.map(() => P({ fill: tono.mancha })), lados: [P({ fill: tono.sombra, opacity: .3 }), P({ fill: tono.sombra, opacity: .5 })], escamas: P({ fill: 'none', stroke: tono.sombra, 'stroke-width': 1, opacity: .38 }), brillo: P({ fill: '#fff', opacity: .5 }), lomo: P({ fill: tono.aleta, stroke: tono.rayo, 'stroke-width': 1 }), ojos: P({ fill: '#15110f' }), luzOjo: P({ fill: '#fff' }), bigotes: P({ fill: 'none', stroke: tono.mancha, 'stroke-width': 2.2, 'stroke-linecap': 'round' }) } };
+}
+function nadar(p, destino, h) {
+  const dx = destino[0] - p.x, dy = destino[1] - p.y, d = hypot(dx, dy), giro = atan2(sin(atan2(dy, dx) - p.a), cos(atan2(dy, dx) - p.a)), lejos = min(1, max(0, d - 50) / 200);
+  p.va += ((d > 50 ? max(-1.7, min(1.7, giro * 2)) : 0) - p.va) * (1 - exp(-3.5 * h)); p.a += p.va * h;             // gira poco a poco, como un cuerpo con peso
+  p.v += (lejos * (150 + 60 * cos(giro)) - p.v) * (1 - exp(-1.5 * h)); if (p.v < 1.5 && d <= 52) p.v = p.va = 0;
+  p.fase += h * (p.v * .052 + Math.abs(p.va) * 2.2); p.x += cos(p.a) * p.v * h; p.y += sin(p.a) * p.v * h;
+  const e = p.espina, L = p.largo / (N - 1); e[0] = [p.x, p.y];                                                        // cada vértebra sigue a la anterior
+  for (let i = 1; i < N; i++) { let x = e[i][0] - e[i - 1][0], y = e[i][1] - e[i - 1][1]; const a0 = i > 1 ? atan2(e[i - 1][1] - e[i - 2][1], e[i - 1][0] - e[i - 2][0]) : p.a + PI, q = atan2(y, x), dif = max(-.2, min(.2, atan2(sin(q - a0), cos(q - a0)))); e[i] = [e[i - 1][0] + cos(a0 + dif) * L, e[i - 1][1] + sin(a0 + dif) * L]; }
+}
+function pintaPez(p) {
+  const fuerza = min(1, .22 + p.v / 130 + Math.abs(p.va) * .2), onda = p.espina.map((q, i) => { const t = i / (N - 1), b = p.espina[max(0, i - 1)], c = p.espina[min(N - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = hypot(x, y) || 1, w = p.largo * .085 * fuerza * (.12 + t ** 1.7) * sin(p.fase - t * 5); return [q[0] - y / l * w, q[1] + x / l * w]; });
+  const dir = t => { const i = min(N - 2, Math.floor(t * (N - 1))), b = onda[i], c = onda[i + 1]; return atan2(c[1] - b[1], c[0] - b[0]); };
+  const eje = t => { const k = min(.9999, t) * (N - 1), i = Math.floor(k), f = k - i; return [onda[i][0] + (onda[i + 1][0] - onda[i][0]) * f, onda[i][1] + (onda[i + 1][1] - onda[i][1]) * f]; };
+  const cuerpo = (t, q) => { const [x, y] = eje(t), a = dir(t), w = ancho(t) * p.gordo * q; return [x - sin(a) * w, y + cos(a) * w]; }, e = p.e, d = (k, v) => k.setAttribute('d', v);
+  const tramo = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return f(t); });
+  const silueta = curva([...tramo(0, 1, 16, t => cuerpo(t, 1)), ...tramo(1, 0, 16, t => cuerpo(t, -1))], true); d(e.cuerpo, silueta); d(e.sombra, silueta); e.sombra.setAttribute('transform', 'translate(26 40)');
+  p.manchas.forEach((m, n) => d(e.manchas[n], curva(tramo(0, 1, 13, i => { const g = i * 2 * PI * 13 / 14, r = 1 + .2 * sin(g * 3 + n) + .1 * sin(g * 5 + n * 2); return cuerpo(max(.01, min(.97, m[0] + m[2] * cos(g) * r)), max(-1, min(1, m[1] + m[3] * sin(g) * r))); }), true)));
+  [1, -1].forEach((k, n) => d(e.lados[n], curva([...tramo(.01, 1, 12, t => cuerpo(t, k)), ...tramo(1, .01, 12, t => cuerpo(t, k * (.66 - .2 * n)))], true)));
+  let esc = ''; for (let i = 0; i < 24; i++) for (let j = -3; j <= 3; j++) { const t = .2 + i * .029, q = (j + (i % 2) * .5) * .25; if (Math.abs(q) > .82) continue; const a = cuerpo(t, q - .125), b = cuerpo(t + .03, q), c = cuerpo(t, q + .125); esc += `M${f1(a[0])} ${f1(a[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(c[0])} ${f1(c[1])}`; } d(e.escamas, esc);
+  d(e.brillo, cinta(tramo(.07, .66, 8, t => cuerpo(t, .34)), x => p.gordo * .07 * sin(x * PI))); d(e.lomo, cinta(tramo(.3, .62, 7, t => cuerpo(t, .1 * sin(p.fase - t * 9))), x => p.gordo * .1 * sin(x ** .6 * PI)));
+  // aletas: abanicos con rayos; reman en contra del giro y se pliegan al acelerar
+  let rayos = ''; [[.2, 1, 1.5], [.2, -1, 1.5], [.55, 1, .8], [.55, -1, .8]].forEach(([t, k, m], n) => { const o = cuerpo(t, k * .8), abre = .72 + .3 * sin(p.fase * .5 + n) * (1 - fuerza * .5) - .25 * fuerza + k * p.va * .22, a = dir(t) + k * abre, l = p.gordo * m * 1.15, pts = [o]; for (let i = 0; i <= 6; i++) { const g = a + k * (i / 6 - .4) * .95, r = l * (.72 + .34 * sin((i + 1) / 7.5 * PI)); pts.push([o[0] + cos(g) * r, o[1] + sin(g) * r]); if (i && i < 6) rayos += `M${f1(o[0])} ${f1(o[1])}L${f1(o[0] + cos(g) * r * .9)} ${f1(o[1] + sin(g) * r * .9)}`; } d(e.aletas[n], curva(pts, true)); }); d(e.rayos, rayos);
+  // cola: la punta llega tarde, por eso usa la fase retrasada
+  const c0 = eje(1), ac = dir(1); let rc = ''; [1, -1].forEach((k, n) => { const esp = tramo(0, 1, 5, i => { const g = ac + k * (.2 + .2 * i) + .5 * fuerza * sin(p.fase - 5.6 - i * 1.5) * i; return [c0[0] + cos(g) * p.largo * .25 * i, c0[1] + sin(g) * p.largo * .25 * i]; }); d(e.cola[n], cinta(esp, x => p.gordo * (.13 + .3 * sin(x * PI * .86)) )); rc += curva(esp) + curva(lado(esp, x => p.gordo * .17 * sin(x * PI * .86), 1)) + curva(lado(esp, x => p.gordo * .17 * sin(x * PI * .86), -1)); }); d(e.rayosCola, rc);
+  const r = p.gordo * .085, bola = (q, r) => `M${f1(q[0] - r)} ${f1(q[1])}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0`; d(e.ojos, bola(cuerpo(.1, .8), r) + bola(cuerpo(.1, -.8), r)); d(e.luzOjo, [.8, -.8].map(q => { const o = cuerpo(.1, q); return bola([o[0] - r * .3, o[1] - r * .3], r * .32); }).join(''));
+  d(e.bigotes, [1, -1].map(k => { const o = cuerpo(.03, k * .7), a = dir(0) + PI + k * (-.9 + .15 * sin(p.fase)); return `M${f1(o[0])} ${f1(o[1])}q${f1(cos(a) * 9)} ${f1(sin(a) * 9)} ${f1(cos(a - k * .7) * 20)} ${f1(sin(a - k * .7) * 20)}`; }).join(''));
+}
+$('.peces').replaceChildren();
+const peces = [Pez(W * .3, A * .78, -.3, 330, { base: '#f7efe0', mancha: '#dc4a22', sombra: '#6e4a3c', aleta: '#f6dcc2', rayo: '#b98363' }, [[.1, .15, .07, .6], [.36, -.2, .1, .85], [.64, .2, .09, .9], [.86, 0, .04, .8]]), Pez(W * .12, A * .56, .1, 240, { base: '#f0a92f', mancha: '#f9d06a', sombra: '#8a4712', aleta: '#f7c25a', rayo: '#b06a1a' }, [[.3, .1, .12, .5]])];
+// nenúfares: disco con corte, nervios que nacen del centro
+const HOJAS = [[.88, .28, 120, .6], [.97, .5, 74, 2.4], [.06, .95, 104, 4.2], [.7, .93, 62, 5.4]].map(([fx, fy, r, a]) => { const x = fx * W, y = fy * A; const g = document.createElementNS(NS, 'g'), b = []; let n = ''; for (let i = 0; i <= 30; i++) { const q = .16 + i / 30 * (2 * PI - .32), k = r * (1 + .018 * sin(q * 7) + .012 * sin(q * 13)); b.push([cos(q) * k, sin(q) * k]); if (i % 3 === 1) n += `M0 0Q${f1(cos(q + .12) * k * .5)} ${f1(sin(q + .12) * k * .5)} ${f1(cos(q) * k * .9)} ${f1(sin(q) * k * .9)}`; } $('.hojas').append(g); const disco = curva(b) + 'L' + f1(r * .05) + ' 0z'; pieza(g, { d: disco, fill: '#062c30', opacity: .35, transform: `rotate(${-a * 57.3}) translate(12 20) rotate(${a * 57.3})` }); pieza(g, { d: disco, fill: 'url(#hoja)' }); pieza(g, { d: n, fill: 'none', stroke: '#c9e09a', 'stroke-width': 1.6, opacity: .55, 'stroke-linecap': 'round' }); return { g, fx, fy, x, y, a }; });
+new ResizeObserver(() => { medir(); HOJAS.forEach(n => { n.x = n.fx * W; n.y = n.fy * A; }); pinta(); }).observe($('svg'));
+function paso(h) { s.t += h; nadar(peces[0], s.meta, h); const p = peces[0]; nadar(peces[1], [s.meta[0] - cos(p.a) * 120 - sin(p.a) * 130, s.meta[1] - sin(p.a) * 120 + cos(p.a) * 130], h); s.ondas = s.ondas.filter(o => (o.r += 95 * h * (1 - o.r / 420)) < 230); }
+const quieto = () => peces.every(p => p.v === 0) && !s.ondas.length;
+function pinta() {
+  peces.forEach(pintaPez); const o = $('.ondas'); while (o.children.length < s.ondas.length * 2) pieza(o, {});
+  [...o.children].forEach((e, i) => { const w = s.ondas[i >> 1], r = w ? w.r - (i % 2) * 22 : 0; e.setAttribute('d', r > 2 ? `M${f1(w.x - r)} ${f1(w.y)}a${f1(r)} ${f1(r * .94)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * .94)} 0 1 0 ${f1(-2 * r)} 0` : ''); e.setAttribute('stroke-opacity', max(0, .55 * (1 - r / 230))); });
+  HOJAS.forEach(n => { let x = 0, y = 0; for (const w of s.ondas) { const d = hypot(n.x - w.x, n.y - w.y), k = 7 * exp(-(((d - w.r) / 50) ** 2)); x += (n.x - w.x) / d * k; y += (n.y - w.y) / d * k; } n.g.setAttribute('transform', `translate(${f1(n.x + x)} ${f1(n.y + y)}) rotate(${f1(n.a * 57.3 + x * .5)})`); });
+}
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const ir = (x, y) => { s.meta = [max(90, min(W - 90, x)), max(90, min(A - 90, y))]; s.ondas.push({ x, y, r: 3 }); if (s.ondas.length > 4) s.ondas.shift(); despertar(); }, acciones = { derecha() { ir(W * .8, A * .36); }, izquierda() { ir(W * .23, A * .6); }, centro() { ir(W * .52, A * .8); } };
+const LUGARES = [[.52, .68], [.78, .6], [.3, .8], [.64, .36]]; $('button').hidden = false; $('button').onclick = () => { const [x, y] = LUGARES[s.comida++ % 4]; ir(x * W, y * A); };
+$('svg').onclick = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('svg').getScreenCTM().inverse()); ir(p.x, p.y); };
+for (let i = 0; i < 300; i++) paso(H); pinta(); despertar();
+window.escena = { acciones, paso, pinta, reglas: { 'el cuerpo no se estira': () => peces.every(p => Math.abs(hypot(p.espina[5][0] - p.espina[4][0], p.espina[5][1] - p.espina[4][1]) - p.largo / (N - 1)) < .01), 'la espina no se quiebra': () => peces.every(p => p.espina.every((q, i, e) => i < 2 || Math.abs(Math.atan2(sin(atan2(q[1] - e[i - 1][1], q[0] - e[i - 1][0]) - atan2(e[i - 1][1] - e[i - 2][1], e[i - 1][0] - e[i - 2][0])), cos(atan2(q[1] - e[i - 1][1], q[0] - e[i - 1][0]) - atan2(e[i - 1][1] - e[i - 2][1], e[i - 1][0] - e[i - 2][0])))) < .25)) } };
+})();
+</script>
+</html>

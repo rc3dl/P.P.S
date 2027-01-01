@@ -49,6 +49,9 @@ const study = phone => {
     const colors = new Set(shapes.flatMap(x => [x.filled ? x.s.fill : "", x.stroked ? x.s.stroke : ""]).filter(Boolean)), shade = svg.querySelector("linearGradient,radialGradient");
     if (shapes.length < 6) notes.push("\"" + label + "\" tiene solo " + shapes.length + " formas: a este tamaño parece un icono agrandado. Dibuja sus partes reales o hazlo pequeño.");
     else if (!shade && colors.size < 4) notes.push("\"" + label + "\" usa solo " + colors.size + " tonos: no tiene lado de luz ni de sombra. Da a cada material tres tonos.");
+    // Wires: many bold lines of one width doing the work of shapes. Faint texture lines and thin spokes do not count.
+    const wires = shapes.filter(x => x.stroked && !x.filled && x.e.tagName === "path" && parseFloat(x.s.strokeWidth) * x.scale > box.width * .004 && +x.s.opacity * +x.s.strokeOpacity > .6).reduce((n, x) => n + (x.e.getAttribute("d").match(/m/gi) ?? []).length, 0), bodies = shapes.filter(x => x.filled && !/circle|ellipse/.test(x.e.tagName)).length;
+    if (wires >= 8 && wires > bodies * 2) notes.push("\"" + label + "\" está hecho de alambres: " + wires + " líneas de grosor igual sobre " + bodies + " formas. Si es algo vivo, cada costilla, pétalo o pliegue debe ser una forma con cara de luz y cara de sombra (ORGANICO.md).");
     if (/none/.test(svg.getAttribute("preserveAspectRatio") ?? "") && svg.querySelector("circle")) notes.push("\"" + label + "\" se deforma: los círculos salen ovalados. Quita preserveAspectRatio=\"none\".");
   });
   return { notes, marks };
@@ -88,14 +91,18 @@ export async function reviewLogic(page) {
       const s = window.escena; if (!s) return [];
       const out = []; if (typeof s.paso !== "function" || typeof s.pinta !== "function" || !s.acciones) return ["window.escena debe tener acciones, paso(segundos) y pinta()."];
       if (!Object.keys(s.reglas ?? {}).length) out.push("La escena no tiene reglas que comprobar. Escribe al menos dos cosas que nunca deben pasar.");
-      let seed = 7; const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647, names = Object.keys(s.acciones), broken = new Set, trail = [];
+      let seed = 7; const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647, names = Object.keys(s.acciones), broken = new Set, trail = [], last = [];
       const look = () => [...document.querySelectorAll("svg")].map(e => e.innerHTML).join("") + document.querySelector("main,body").textContent;
-      if (!document.querySelector("canvas")) for (const n of names) { const before = look(); let moved = false; s.acciones[n](); for (let i = 0; i < 12 && !moved; i++) { for (let k = 0; k < 24; k++) s.paso(1 / 240); s.pinta(); moved = look() !== before; } trail.push(moved); }
+      if (!document.querySelector("canvas")) for (const n of names) { const before = look(); let moved = false; s.acciones[n](); last.push(n); for (let i = 0; i < 12 && !moved; i++) { for (let k = 0; k < 24; k++) s.paso(1 / 240); s.pinta(); moved = look() !== before; } trail.push(moved); }
       if (trail.length && !trail.some(Boolean)) out.push("Ninguna acción cambia el dibujo.");
+      // A piece that crosses a good part of the drawing within one frame is a cut, not a movement.
+      const parts = [...document.querySelectorAll("svg path,svg g[class]")].filter((e, i, all) => !e.closest("defs") && i % Math.ceil(all.length / 40) === 0), jumps = new Set;
+      const spot = e => { const r = e.getBoundingClientRect(); return r.width + r.height < 2 || r.width > e.ownerSVGElement.getBoundingClientRect().width * .4 ? null : [r.left + r.width / 2, r.top + r.height / 2]; };
+      if (!document.querySelector("canvas")) for (const n of names) { s.acciones[n](); last.push(n); let was = null; for (let f = 0; f < 60; f++) { for (let k = 0; k < 4; k++) s.paso(1 / 240); s.pinta(); const now = parts.map(spot); if (was) parts.forEach((e, i) => { if (was[i] && now[i] && Math.hypot(now[i][0] - was[i][0], now[i][1] - was[i][1]) > e.ownerSVGElement.getBoundingClientRect().width * .12) jumps.add(n); }); was = now; } }
+      if (jumps.size) out.push("Una pieza salta de golpe de un sitio a otro al hacer: " + [...jumps].join(", ") + ". Debe recorrer el camino.");
       // Twenty simulated seconds of someone pressing everything at random.
-      const last = [];
       for (let i = 0; i < 4800; i++) {
-        if (chance() < .012) { const n = names[Math.floor(chance() * names.length)]; s.acciones[n](); last.push(n); if (last.length > 3) last.shift(); }
+        if (chance() < .012) { const n = names[Math.floor(chance() * names.length)]; s.acciones[n](); last.push(n); last.splice(0, last.length - 3); }
         s.paso(1 / 240);
         for (const [name, rule] of Object.entries(s.reglas ?? {})) if (!broken.has(name) && !rule()) { broken.add(name); out.push("Se rompe la regla \"" + name + "\" a los " + (i / 240).toFixed(1) + " s, después de: " + (last.join(", ") || "nada") + "."); }
       }
