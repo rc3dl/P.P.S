@@ -126,7 +126,7 @@ test("a request goes through git: applied, mapped, answered and undone", () => {
   assert.match(run(process.execPath, script), /Nada pendiente/);
   const reports = path.join(root, "informes"), answer = path.join(folder, "cambio-resultado.md");
   fs.mkdirSync(reports); fs.writeFileSync(path.join(reports, "cambio-web.md"), "**El cambio está bien**");
-  ask({ ...ORDERS[1], pedido: "otra vez a las 17:00" });
+  ask(ORDERS[4]);
   note(reports, "https://example.com/1", path.join(root, "paginas"));
   assert.match(fs.readFileSync(answer, "utf8"), /## Revisión[\s\S]*está bien[\s\S]*## Historial/);
   const once = fs.readFileSync(answer, "utf8"); note(reports, "x", path.join(root, "paginas")); assert.equal(fs.readFileSync(answer, "utf8"), once);
