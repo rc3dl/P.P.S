@@ -40,6 +40,16 @@ Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál s
 
 Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto. Añade lo que salió en el dado y qué cambiaste.
 
+## 4. Construir
+
+Al escribir código se olvida la decisión, y sale la página de siempre. Por eso:
+
+1. Vuelve a leer **Decisión** en el diario justo antes de escribir.
+2. Empieza por el dibujo principal y la primera pantalla. El resto se adapta a ellos.
+3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
+4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
+5. Antes de guardar repasa MEMORIA.md y comprueba que no repites ninguno.
+
 ## 5. Criticar
 
 Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:

@@ -46,3 +46,16 @@ test("a first screen split like two other pages is reported, like one is not", (
   assert.deepEqual([...repeatedOpenings(new Map([["a", look("x")], ["b", look("x")], ["c", look("x")], ["d", look(null)]])).keys()], ["a", "b", "c"]);
   assert.equal(repeatedOpenings(new Map([["a", look("x")], ["b", look("x")], ["c", look(null)]])).size, 0);
 });
+
+test("the promised dominant colour is measured on the first screen", { skip }, async () => {
+  const { dominantShare } = await import("./page-originality.mjs");
+  const browser = await chromium.launch({ executablePath });
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    const share = async (meta, color) => { await page.setContent(meta + '<body style="margin:0"><div style="height:600px;background:' + color + '"></div>'); return dominantShare(page); };
+    const meta = '<meta name="direccion" content="dominante:#123B43">';
+    assert.ok(await share(meta, "#123b43") > .95);
+    assert.ok(await share(meta, "#f2eee5") < .05);
+    assert.equal(await share("", "#123b43"), null);
+  } finally { await browser.close(); }
+});
