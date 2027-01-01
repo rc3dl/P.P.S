@@ -27,7 +27,7 @@
   "home_photo_author": "Lidsay Brito",
   "home_photo_license": "CC BY-SA 4.0",
   "home_photo_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "routes": [
+  "rutas": [
     {
       "slug": "laguna-69",
       "nombre": "Laguna 69",
