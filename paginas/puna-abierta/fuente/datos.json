@@ -52,7 +52,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_02.jpg",
       "photo_second_author": "Renata Maria Cristina",
       "photo_second_license": "CC BY-SA 4.0",
-      "multi": false
+      "multi": false,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "laguna-churup",
@@ -78,7 +79,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg",
       "photo_second_author": "Huandy Laguna Ibarra",
       "photo_second_license": "CC BY 4.0",
-      "multi": false
+      "multi": false,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "slug": "nevado-pastoruri",
@@ -104,7 +106,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg",
       "photo_second_author": "Sinelimes",
       "photo_second_license": "CC BY-SA 4.0",
-      "multi": false
+      "multi": false,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "santa-cruz",
@@ -130,7 +133,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:Punta_Uni%C3%B3n.jpg",
       "photo_second_author": "Renata Borges",
       "photo_second_license": "CC BY-SA 4.0",
-      "multi": true
+      "multi": true,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -156,7 +160,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:Pantanal_na_ravina_Quilcayhuanca.jpg",
       "photo_second_author": "Renata Borges",
       "photo_second_license": "CC BY-SA 4.0",
-      "multi": true
+      "multi": true,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     {
       "slug": "huayhuash",
@@ -182,7 +187,8 @@
       "photo_second_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
       "photo_second_author": "Jeremyfrimer",
       "photo_second_license": "CC BY-SA 3.0",
-      "multi": true
+      "multi": true,
+      "photo_second_license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
     }
   ]
 }
