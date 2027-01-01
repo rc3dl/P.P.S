@@ -30,7 +30,7 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 Busca el nivel máximo: no hay número fijo de rondas. Sigue mientras suba la peor nota; para si dos rondas seguidas no la suben, o si todo es 5 con pruebas. Entrega la mejor versión, no la última, y di qué quedó flojo.
 
-**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions tarda, no esperes en silencio: di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mismo mensaje; el diario tiene todo.
+**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions sigue en marcha, aprovecha: lee la página y las guías que toquen, y vuelve a mirar. Solo si sigue sin terminar, di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mismo mensaje; el diario tiene todo.
 
 Abre como mucho una Skill por ronda, solo si el problema es ese:
 

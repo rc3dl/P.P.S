@@ -22,7 +22,7 @@ Si no sabes a qué se une una pieza, no la conoces: investígala o quítala. Un 
 6. **Grosores:** uno para contornos y otro para detalles, como mínimo 2 px a tamaño de celular.
 7. **Detalle donde se mira:** uniones, filos y la pieza principal. El resto, simple.
 
-Abre [acabado.html](acabado.html): el mismo objeto sin acabar y acabado, con lo que cambia entre los dos.
+Abre [acabado.html](acabado.html): el mismo objeto sin acabar y acabado, con lo que cambia entre los dos. Los tonos ya están hechos en [materiales.html](materiales.html): copia los que uses y ajusta el color. No los inventes a ojo.
 
 **3D sin librerías:** para objetos torneados o blandos (taza, frasco, jabón, mueble, joya) parte de `escenas/objeto3d.html`. Cambia solo `mapa()`: suma formas con `une()` y ahueca con `max(a,-b)`. Una pieza por ronda y mira la captura. Deja siempre el SVG de respaldo. No lo uses para un mecanismo plano ni para letras.
 
@@ -45,7 +45,7 @@ Contesta sí o no, con la casilla que lo demuestra. "Más o menos" es no.
 7. **Llena su sitio.** Lo importante es lo más grande y está en el centro de atención, sin huecos muertos ni piezas amontonadas en una esquina.
 8. **Nada lo tapa:** ni titular, ni rótulos, ni botones.
 
-La 1, la 6 y la 8 son obligatorias. Con menos de **seis** síes no se enseña: corrige y vuelve a mirar. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
+La 1, la 6 y la 8 son obligatorias. Con menos de **seis** síes no se enseña. Con 5, corrige. **Con 4 o menos, borra el dibujo y hazlo de nuevo**: foto real, silueta con sus medidas, `materiales.html`, y las piezas encima. Añadir detalles a una base mala no la arregla. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
 
 ## 4. Diagnosticar: el fallo, por qué lo es y cómo se arregla
 
@@ -70,6 +70,5 @@ Escribe cada fallo con las tres partes y su casilla. Sin el porqué, el arreglo 
 
 - Arregla primero lo que impide reconocer el objeto, luego uniones, luego luz, y al final los detalles.
 - Una causa por ronda. Predice antes: "al llevar la vara a (498,251), B2 dejará de tener hueco". Si la nueva lámina no lo cumple, el porqué estaba mal: búscalo de nuevo, no añadas adornos para taparlo.
-- Si la mitad de las casillas falla, no parches: rehaz desde la ficha con otro punto de vista.
 - Sigue mientras mejore. Si dos rondas seguidas no lo mejoran, usa una versión más simple y dilo.
 - Si no pudiste abrir la lámina, no digas que lo miraste.

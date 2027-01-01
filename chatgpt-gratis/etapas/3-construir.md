@@ -5,7 +5,7 @@ Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.m
 | Si la página lleva | Lee |
 |---|---|
 | Dibujo de algo vivo o blando: planta, animal, comida, agua, tela | [ORGANICO.md](../ORGANICO.md) y una sola receta |
-| Dibujo de un objeto fabricado | [ILUSTRACION.md](../ILUSTRACION.md) |
+| Dibujo de un objeto fabricado | [ILUSTRACION.md](../ILUSTRACION.md) y copia de [materiales.html](../materiales.html) |
 | Un objeto que funciona de verdad | [LOGICA.md](../LOGICA.md) |
 | Otro movimiento | [MOVIMIENTO.md](../MOVIMIENTO.md) |
 | Fotos | [FOTOS.md](../FOTOS.md) |
