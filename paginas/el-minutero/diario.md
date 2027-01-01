@@ -1,4 +1,4 @@
-Etapa: 3 construir
+Etapa: 4 mejorar
 
 ## Encargo
 Página de prueba para una relojería de San Blas, Cusco. Entrevista y datos exactos en ficha.md.
@@ -9,19 +9,19 @@ Página de prueba para una relojería de San Blas, Cusco. Entrevista y datos exa
 - Hands And Time: https://handsandtime.com/ — mecanismos como tema visual.
 - Antigua Relojería: https://www.antiguarelojeria.com/en/workshop — tipos de relojes y servicios.
 - AWCI: https://www.awci.com/ — suciedad/aceite y desgaste.
-- Escapatoria de áncora: https://mechanicalnotebook.com/pages/anchor-escapement.html y https://www.abbeyclock.com/anchor.html — los dientes de la rueda de escape alternan bloqueo y liberación en las paletas; el áncora se conecta al péndulo mediante horquilla/crutch y recibe impulso.
-- Estudio académico: https://pmc.ncbi.nlm.nih.gov/articles/PMC5627120/ — relación entre péndulo, áncora y rueda; hay variantes de escape, no se presenta un dibujo genérico como calibre concreto.
+- Escape de áncora: https://mechanicalnotebook.com/pages/anchor-escapement.html y https://www.abbeyclock.com/anchor.html — dientes alternan bloqueo/liberación en las paletas; el áncora se conecta al péndulo por la horquilla.
+- Estudio académico: https://pmc.ncbi.nlm.nih.gov/articles/PMC5627120/ — relación entre péndulo, áncora y rueda; existen variantes de escape.
 
 ## Decisión
-Elegida por el propietario: C. Conservar el titular «El polvo también desgasta» y el verde azulado #174e59; la letra grande domina la primera pantalla. Sustituir los engranajes conceptuales por un reloj de pared abierto, inspirado en B, con mecanismo de áncora funcional. B se descarta como dirección completa; su reloj pasa a ser el objeto dibujado. A queda descartada.
-La ilustración mostrará caja y esfera arriba, rueda de escape, áncora con dos paletas, horquilla conectada al péndulo y lenteja. Un bloqueo de suciedad en la zona de contacto será una simulación explicativa, no un diagnóstico universal. La fuerza del tren de ruedas intenta avanzar; las paletas la detienen y liberan alternadamente; el diente entrega impulso al áncora y al péndulo. Al simular el atasco, el escape no libera, el péndulo pierde amplitud y se detiene.
-La cadena visual/animada: impulso del tren → diente de rueda de escape → paleta del áncora → horquilla → péndulo; en el atasco, suciedad inmoviliza el contacto rueda/paleta → no hay avance ni impulso → el péndulo decae.
-Reglas: rueda no atraviesa paletas; áncora y horquilla permanecen unidas; péndulo y áncora comparten oscilación; al activar el atasco no se finge que el mecanismo siga funcionando.
-No se atribuye una avería concreta al reloj del cliente: solo se abre y se identifica la causa real delante de él.
+Elegida por el propietario: C. Conservar titular «El polvo también desgasta», Gelasio y verde azulado #174e59. Sustituir engranajes conceptuales por reloj de pared abierto inspirado en B. B se descarta como dirección completa; A también.
+La ilustración incluye caja y esfera, rueda de escape, áncora con dos paletas, horquilla conectada al péndulo y lenteja. El atasco de suciedad es una simulación explicativa, no diagnóstico universal. Cadena: tren de ruedas → diente de escape → paleta → áncora/horquilla → péndulo. El atasco bloquea el contacto, la rueda deja de avanzar y el péndulo pierde amplitud.
+Reglas: rueda inmóvil mientras el atasco está activo; áncora, horquilla y péndulo comparten ángulo; amplitud no negativa. No se atribuye una avería concreta al reloj de un cliente.
 
 ## Rondas
-- Etapa 2: portadas A/B/C y capturas anteriores revisadas. La C conserva el mejor titular/color, pero su dibujo anterior era un icono abstracto; la elección resuelve ese defecto.
-- Etapa 3: textos previos y página completa en construcción. La interacción será una explicación esquemática del escape, no una herramienta de diagnóstico.
+- Etapa 2: portadas A/B/C y primera lámina revisadas. C elegida; el dibujo abstracto era su defecto principal.
+- Etapa 3: textos.md escrito antes del código; index.html construido a partir de C y del reloj de B. Se añadieron controles para atascar/liberar el escape y texto que explica el diagnóstico transparente.
+- Ajuste técnico previo a revisión: horquilla acompaña el movimiento y las reglas comprueban que la rueda no avance durante el atasco y que las piezas ligadas compartan ángulo.
+- Pendiente de evidencia: Actions debe generar capturas de dibujo, móvil, escritorio y lógica. No se puntúa hasta abrirlas.
 
 ## Falta
-WhatsApp exacto y dirección de calle: [TU WHATSAPP], [DIRECCIÓN EXACTA]. Ejecutar Actions, abrir dibujos/celular/computadora/lógica, corregir defectos en etapa 4.
+Etapa 4: abrir el resultado de Actions del commit de index.html, ver -dibujos.png, todas las vistas de celular/escritorio y -logica.png; anotar tres defectos concretos y corregirlos. WhatsApp [TU WHATSAPP] y dirección [DIRECCIÓN EXACTA].
