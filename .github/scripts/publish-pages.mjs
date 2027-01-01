@@ -13,6 +13,8 @@ import { creditProblems, parseCredits } from "./check-credits.mjs";
 const TARGET = "publicado";
 const NAME = /^[a-z0-9][a-z0-9-]{0,50}$/;
 const PUBLIC = /\.(html|css|js|mjs|svg|png|jpe?g|webp|avif|gif|ico|woff2?|mp4|webm|mp3|pdf)$/i;
+// Shared libraries kept next to the pages. They are published once, whole, with their licenses.
+const LIBRARY = /^\.\.[\\/]librerias[\\/][^\\/]+\.(?:js|css)$/;
 const DRAFT = /^portada-[abc]\.html$/;
 const MAX_BYTES = 25 * 1024 * 1024;
 const NOT_FOUND = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Página no encontrada</title><body style="font:18px/1.5 system-ui;margin:15vh auto;max-width:30rem;padding:0 1.5rem"><h1>Esta página no existe</h1><p>Revisa el enlace: puede faltar o sobrar una letra.</p></body></html>\n`;
@@ -64,7 +66,8 @@ export function pageProblems(folder) {
       try { local = decodeURIComponent(local); } catch { /* keep it as written */ }
       if (!local) continue;
       const wanted = local.startsWith("/") ? null : path.normalize(path.join(path.dirname(name), local.endsWith("/") ? local + "index.html" : local));
-      if (!wanted || !files.includes(wanted)) problems.push(`${name} usa "${link.slice(0, 80)}", que no se publicará: debe ser un archivo de esta misma carpeta, con el nombre exacto.`);
+      if (wanted && LIBRARY.test(wanted) && fs.existsSync(path.join(folder, wanted))) continue;
+      if (!wanted || !files.includes(wanted)) problems.push(`${name} usa "${link.slice(0, 80)}", que no se publicará: debe ser un archivo de esta misma carpeta o de ../librerias/, con el nombre exacto.`);
     }
   }
   return [...new Set(problems)];
@@ -81,6 +84,7 @@ export function applyPages({ pages, site, branch, commit, branchExists }) {
     const folder = path.join(pages, name), request = path.join(folder, "publicar.json");
     if (!fs.existsSync(request)) continue;
     const say = (status, problems = []) => report.push({ name, status, problems });
+    if (name === "librerias" || name === "licencias") { say("error", ["Ese nombre está reservado: cambia el de la carpeta."]); continue; }
     if (!NAME.test(name)) { say("error", ["El nombre de la carpeta solo puede tener minúsculas sin tilde, números y guiones."]); continue; }
     const { version, error } = parseApproval(fs.readFileSync(request, "utf8"));
     if (error) { say("error", [error]); continue; }
@@ -97,6 +101,14 @@ export function applyPages({ pages, site, branch, commit, branchExists }) {
     for (const file of publicFiles(folder)) {
       fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
       fs.copyFileSync(path.join(folder, file), path.join(out, file));
+    }
+    const shared = path.join(pages, "librerias");
+    if (fs.existsSync(shared) && publicFiles(folder).some(file => file.endsWith(".html") && fs.readFileSync(path.join(folder, file), "utf8").includes("../librerias/"))) {
+      for (const file of publicFiles(shared)) {
+        const to = path.join(site, "sitio", "librerias", file);
+        fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(shared, file), to);
+      }
+      if (fs.existsSync(path.join(shared, "LICENCIAS.md"))) fs.copyFileSync(path.join(shared, "LICENCIAS.md"), path.join(site, "sitio", "librerias", "licencias.txt"));
     }
     const credits = path.join(folder, "CREDITOS.md");
     if (fs.existsSync(credits)) {
