@@ -14,15 +14,14 @@ La página tiene 353 líneas, unos 7000 tokens.
 | primero-lo-abrimos-despues | 184-201 | Primero lo abrimos. Después decides. La revisión es gratis. Abrimos el reloj delante de ti y te enseñamos qué pieza falla antes |
 | que-vuelva-a-marcar | 202-211 | Que vuelva a marcar, si merece la pena. Un reloj parado no siempre necesita lo mismo. Primero vemos su mecanismo, identificamos la |
 | contacto | 212-223 | ¿Todavía tiene arreglo?. Cuéntanos qué reloj tienes y qué le ocurre. WhatsApp: [TU WHATSAPP] El enlace de WhatsApp  |
-| pie | 225-225 | El Minutero · Lunes a viernes, 10:00–18:00 · Revisión gratis |
+| pie | 225-225 | El Minutero · Concepto de relojería · Proyecto de muestra; datos de referencia, no verific |
 
 ## Datos y dónde aparecen
 
 Si cambias uno, cámbialo en todos sus sitios.
 
 - precio S/ 80: cabeza (línea 7), primero-lo-abrimos-despues (línea 188)
-- hora 10:00: que-vuelva-a-marcar (línea 208), pie (línea 225)
-- hora 18:00: pie (línea 225)
+- hora 10:00: que-vuelva-a-marcar (línea 208)
 - hora 1.15: codigo (línea 251)
 - hora 0.12: codigo (línea 251)
 - hora 0.01: codigo (línea 256)
