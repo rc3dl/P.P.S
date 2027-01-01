@@ -7,7 +7,7 @@ Solo vale en un **chat nuevo**: quien hizo la página la perdona. Si este chat e
 1. Abre las capturas del último "Revisar páginas" **antes que ningún texto del proyecto**. Escribe qué objeto muestra cada dibujo y de qué negocio parece la web. Cómo encontrarlas: GITHUB.md, "Cómo abrir las capturas".
 2. Lee `## Lo pedido` en la ficha. Si falta, créala con las palabras del dueño que haya en la ficha y el diario.
 3. Escribe de nuevo `veredicto.md` desde cero, sin mirar el anterior, según [VEREDICTO.md](../VEREDICTO.md), con `Juez: chat nuevo`. Las notas del diario no son pruebas: suelen estar infladas.
-4. Lee "Calcular nota". Si dice **NO APROBADA**, arregla y vuelve a juzgar; no preguntes si le gusta.
+4. Lee "Calcular nota". Si dice **NO APROBADA**, **arréglalo tú ahora, en este chat**, y vuelve a juzgar. Entregar la lista de fallos y parar no es terminar. Un dato que falta no te detiene: haz todo lo demás. No preguntes si le gusta.
 
 Escribe también los 5 fallos más graves con su lugar y su causa, y si pagarías por ella y por qué. Después lee el diario y di en qué se equivocó quien la hizo.
 

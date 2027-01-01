@@ -29,7 +29,9 @@ export function judge({ ficha, verdict, finished = false, drawing = true }) {
   const copies = new Map();
   for (const row of rows) {
     const grade = PAGE.includes(row.id), good = grade ? +row.answer >= 4 : row.answer === "si", seen = plain(row.seen);
-    if (grade ? !/^[1-5]$/.test(row.answer) : !/^(si|no)$/.test(row.answer)) fails.push(row.id + ": responde " + (grade ? "con un número del 1 al 5" : "sí o no") + ", no \"" + row.answer + "\".");
+    if (grade ? !/^[1-5]$/.test(row.answer) : !(/^(si|no)$/.test(row.answer) || (row.answer === "dato" && row.id[0] === "P"))) fails.push(row.id + ": responde " + (grade ? "con un número del 1 al 5" : "sí o no" + (row.id[0] === "P" ? " (o dato, si solo falta algo que debe dar el dueño)" : "")) + ", no \"" + row.answer + "\".");
+    // Everything is ready and only the owner can give what is left: shown in brackets on the page, it does not fail the page.
+    if (row.answer === "dato" && !/\[[^\]]+\]/.test(row.seen)) fails.push(row.id + ": con \"dato\" escribe entre corchetes lo que falta, igual que se ve en la página, como [TU WHATSAPP].");
     if (!good) continue;
     if (!SHOT.test(row.shot)) fails.push(row.id + ": di en qué captura se ve (celular-vista1, computadora-vista2, dibujos B2…).");
     if (row.seen.length < 35 || EMPTY.test(seen)) fails.push(row.id + ": \"" + row.seen.slice(0, 50) + "\" no es una prueba. Di qué se ve y en qué sitio.");
@@ -45,10 +47,11 @@ export function judge({ ficha, verdict, finished = false, drawing = true }) {
   if (unmet.length && marks.some(m => m > 3)) fails.push("Hay cosas pedidas sin cumplir (" + unmet.join(", ") + "): ninguna nota puede pasar de 3.");
   const blocked = drawing && (badDrawing.some(id => MUST.includes(id)) || yes(drawn).length < 6);
   if (blocked && marks[3] > 2) fails.push("El dibujo no aprueba: Cuidada no puede pasar de 2.");
+  const waiting = ids.filter(id => by.get(id)?.answer === "dato");
   const reasons = [...(unmet.length ? ["no cumple " + unmet.join(", ")] : []), ...(blocked ? ["el dibujo no aprueba (" + (badDrawing.join(", ") || "faltan pruebas") + ")"] : []), ...(Math.min(...marks) < 4 ? ["hay notas por debajo de 4"] : []), ...(fresh ? [] : ["falta el juez en un chat nuevo"]), ...(fails.length ? ["el veredicto tiene fallos"] : [])];
   const passed = !reasons.length;
   if (finished && !passed) fails.push("El diario da la página por terminada, pero todavía no lo está: " + reasons.join("; ") + ".");
-  return { fails, passed, reasons, summary: "Lo pedido: " + yes(ids).length + " de " + ids.length + (drawing ? ". Dibujo: " + yes(drawn).length + " de 8" : ". Sin dibujo") + ". Peor nota: " + Math.min(...marks) + " de 5." };
+  return { fails, passed, reasons, summary: "Lo pedido: " + yes(ids).length + " de " + ids.length + (drawing ? ". Dibujo: " + yes(drawn).length + " de 8" : ". Sin dibujo") + ". Peor nota: " + Math.min(...marks) + " de 5." + (waiting.length ? " Falta que el dueño dé un dato: " + waiting.join(", ") + "." : "") };
 }
 
 export function checkFolder(folder) {

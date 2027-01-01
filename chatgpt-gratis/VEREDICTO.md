@@ -29,10 +29,11 @@ Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en o
 - Cumplir a medias es **no**. Si la prueba necesita "casi", "aunque", "pero" o "no se puede medir", es no.
 - Juzga lo que se ve, no lo que quisiste hacer ni lo que dice el código.
 - Busca primero el motivo para decir no. Solo si no lo encuentras, es sí.
+- Si todo está hecho y solo falta algo que únicamente el dueño puede dar (su número, su dirección), responde `dato` y pon el hueco entre corchetes: `- P3 · dato · celular-vista1 · el botón está listo y muestra [TU WHATSAPP]`. No baja la nota. Una foto, una medida o un dibujo que puedes conseguir tú no es un "dato".
 - D2 usa las medidas de "Revisar páginas", y comprueba que la foto enlazada es de ese objeto.
 
 **Topes:** con una P en no, ninguna nota pasa de 3. Con un dibujo suspenso, Cuidada no pasa de 2. Un 5 es para algo que no mejorarías ni con un día más.
 
-**APROBADA** exige todo esto: todas las P en sí, seis D o más con la 1, 2, 6 y 8, ninguna nota por debajo de 4 y el juez en un chat nuevo.
+**APROBADA** exige todo esto: todas las P en sí (o en dato), seis D o más con la 1, 2, 6 y 8, ninguna nota por debajo de 4 y el juez en un chat nuevo.
 
 No cambies una respuesta para aprobar: cambia la página.

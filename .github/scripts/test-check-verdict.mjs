@@ -21,6 +21,12 @@ test("an honest no is not a failure, but the page is not approved", () => {
   assert.deepEqual(result.fails, []); assert.equal(result.passed, false);
   assert.match(result.reasons.join(), /P2.*D2/);
 });
+test("something only the owner can give is listed, but does not block the page", () => {
+  const result = run({ P2: ["dato", "el botón está listo y muestra [TU WHATSAPP] en grande"] }, { finished: true });
+  assert.deepEqual(result.fails, []); assert.equal(result.passed, true); assert.match(result.summary, /dé un dato: P2/);
+  assert.match(run({ P2: ["dato", "falta el número"] }).fails.join(), /entre corchetes/);
+  assert.match(run({ D2: ["dato", "falta la foto [FOTO]"] }).fails.join(), /D2: responde sí o no/);
+});
 test("inflated answers are refused", () => {
   assert.match(run({ D2: ["sí", "la foto no permite medir, pero la silueta es la de un reloj"] }).fails.join(), /D2.*duda/);
   assert.match(run({ D2: ["sí", "la caja es estrecha como la de la fotografía de referencia"] }).fails.join(), /D2.*dos medidas/);
