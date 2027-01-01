@@ -37,6 +37,21 @@ export function tells() {
   return { tells: out, numbers };
 }
 
+// Careless finishing that nobody decided: the browser's own margin around photographs, titles off the column, links glued together.
+export function edges() {
+  const W = innerWidth, out = [], see = e => e.offsetWidth > 1 && e.offsetHeight > 1 && !e.closest("header,nav") && getComputedStyle(e).visibility !== "hidden", text = e => e.innerText?.trim().slice(0, 40) ?? "", left = e => Math.round(e.getBoundingClientRect().left);
+  const loose = [...document.querySelectorAll("main figure")].filter(e => see(e) && getComputedStyle(e).marginLeft === "40px" && getComputedStyle(e).marginRight === "40px");
+  if (loose.length) out.push(`${loose.length} fotos están metidas 40 px hacia dentro y no cuadran con el texto: es el margen que el navegador pone a <figure>. Añade figure{margin:0}.`);
+  const column = new Map(); for (const e of document.querySelectorAll("main h2")) if (see(e) && left(e) < W * .2 && !/center/.test(getComputedStyle(e).textAlign)) column.set(left(e), (column.get(left(e)) ?? 0) + 1);
+  const [most, times] = [...column].sort((a, b) => b[1] - a[1])[0] ?? [], h1 = document.querySelector("main h1");
+  if (times >= 2 && W > 1000 && h1 && see(h1) && !/center/.test(getComputedStyle(h1).textAlign) && left(h1) < W * .3 && Math.abs(left(h1) - most) > 8) out.push(`El título principal empieza en ${left(h1)} px y los demás en ${most} px: todo sale de la misma línea.`);
+  const links = [...document.querySelectorAll("a")].filter(e => e.offsetWidth > 1 && text(e));
+  for (const [i, a] of links.entries()) { const b = links[i + 1]; if (!b || a.parentElement !== b.parentElement || a.querySelector("img") || b.querySelector("img")) continue;
+    const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(), pad = parseFloat(getComputedStyle(a).paddingRight) + parseFloat(getComputedStyle(b).paddingLeft);
+    if (Math.abs(r.top - q.top) < 4 && q.left - r.right < 3 && q.left >= r.left && pad < 4) { out.push(`Dos enlaces están pegados: "${text(a)}${text(b)}".`); break; } }
+  return out;
+}
+
 export async function reviewMachine(page) {
   // Lazy photographs only take their size once they have been on screen.
   await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: "instant" }); await new Promise(next => setTimeout(next, 40)); } scrollTo({ top: 0, behavior: "instant" }); });

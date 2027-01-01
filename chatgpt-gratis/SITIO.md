@@ -41,6 +41,7 @@ Elige una web real de tu investigación como **vara**. Mídela: ancho, columnas,
 - **Fondo** blanco o casi blanco neutro. Un color de marca, sacado del negocio, solo en botones, enlaces y detalles. Un fondo distinto, como mucho, para una franja y el pie.
 - **Letra:** una familia, dos como mucho, de Google Fonts. Texto 16 a 18 px; subtítulos 24 a 34; título de página 36 a 48; el de la portada puede llegar a 64. Dos pesos.
 - **Retícula:** ancho de 1200 a 1320 px, 12 columnas, todo alineado a los mismos bordes. Espacios de 8, 16, 24, 40, 64 y 96.
+- Empieza `estilo.css` con `*{box-sizing:border-box}` y `body,h1,h2,h3,p,figure,ul,ol{margin:0}`: si no, las fotos quedan metidas 40 px. El título de la página sale de la **misma** línea vertical que todo lo demás. Las fotos llenan su columna.
 - **Una** regla de esquinas, una de bordes y una de sombra (o ninguna).
 - **Piezas que se repiten igual:** cabecera, migas, ficha de la lista, tabla de datos, bloque de precio, galería, pie completo. Repetirlas es lo correcto aquí: así trabaja una marca.
 - **Los títulos nombran** lo que hay debajo ("Qué incluye", "Cuándo ir"), sin punto. Carácter: en la portada, la foto, el logotipo y los datos.
@@ -75,7 +76,10 @@ La primera línea de cada página lleva su título y su descripción (50 a 160 l
 
 Quien lee es un cliente, no el dueño ni un inspector. Fallo real de una prueba: cada ficha decía "no confirma el itinerario exacto" y "la información recibida no especifica si el precio es por persona". Eso espanta. Reglas:
 
-- Tus dudas, lo que no encontraste y lo que debe confirmar el dueño van en el diario, en `## Para el dueño`. En la página, el dato o `[CORCHETES]`.
+- Tus dudas, lo que no encontraste y lo que debe confirmar el dueño van en el diario, en `## Para el dueño`. En la página, el dato o `[CORCHETES]`, y cada hueco se ve en **una** página, no en todas.
+- El mismo dato es igual en todas partes: si un paso mide 4.750 m en la tabla, no mide 4.733 en el texto. Elige una fuente.
+- El crédito de cada foto va en `creditos.html`; debajo de la foto, solo qué se ve, si ayuda.
+- La foto de la portada enseña **lo que se vende**, la mejor que tengas.
 - Un aviso importante se dice **una vez**, en su página, y las demás enlazan. Las fuentes, en una línea pequeña al final.
 - La página de un servicio lleva lo que se pregunta antes de pagar: qué pasa **paso a paso** (en un viaje, día por día con lugares, distancia y dónde se duerme), dificultad, qué llevar, cuándo ir, qué incluye, precio y qué sigue. Lo que es público (el recorrido habitual de una ruta conocida) se investiga y se escribe con seguridad: "Recorrido habitual".
 - En celular una tabla **nunca** esconde el precio ni la duración: se vuelve una lista de fichas.

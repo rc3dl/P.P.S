@@ -13,7 +13,7 @@ import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawi
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
 import { usePieces } from "./use-piece.mjs";
-import { reviewMachine } from "./review-machine.mjs";
+import { edges, reviewMachine } from "./review-machine.mjs";
 import { buildSite, sites } from "./build-site.mjs";
 import { brokenPromise, captureCovers, collidingText, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
@@ -92,6 +92,7 @@ try {
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
         if (photograph(file)) {
           problems.push(...await collidingText(page));
+          if (siteOf(file)) problems.push(...await page.evaluate(edges));
           const made = siteOf(file) && /(creditos|404|gracias)\.html$/.test(file) ? { tells: [] } : await reviewMachine(page); if (made.line) texts.push(made.line, "");
           if (made.machine) (usesDice(file) || siteOf(file) ? problems : warnings).push("Se nota que la hizo una IA. " + made.tells.join(" / "));
           else warnings.push(...made.tells);

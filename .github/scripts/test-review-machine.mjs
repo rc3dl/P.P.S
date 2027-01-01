@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import { chromium } from "@playwright/test";
-import { reviewMachine } from "./review-machine.mjs";
+import { edges, reviewMachine } from "./review-machine.mjs";
 
 const executablePath = [chromium.executablePath(), "/opt/pw-browsers/chromium"].find(file => fs.existsSync(file));
 const PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -18,5 +18,15 @@ test("a page of slogans on coloured bands is recognised, and one of photographs 
     const real = await reviewMachine(page);
     assert.deepEqual(real.tells.filter(text => !/páginas más/.test(text)), []);
     assert.equal(real.machine, false);
+  } finally { await browser.close(); }
+});
+
+test("loose photographs, a title off the column and glued links are found", { skip: !executablePath && "needs Chromium" }, async () => {
+  const browser = await chromium.launch({ executablePath });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const body = (inset, margin, gap) => `<main><h1 style="margin-left:${inset}px">Rutas</h1><h2>Uno</h2><figure style="${margin}"><img src="${PHOTO}" width=300 height=200></figure><h2>Dos</h2></main><footer><a href="a">Rutas</a>${gap}<a href="b">Precios</a></footer>`;
+    await page.setContent(body(90, "", "")); assert.equal((await page.evaluate(edges)).length, 3);
+    await page.setContent(body(0, "margin:0", " ")); assert.deepEqual(await page.evaluate(edges), []);
   } finally { await browser.close(); }
 });

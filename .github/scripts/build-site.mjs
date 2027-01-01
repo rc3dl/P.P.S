@@ -138,6 +138,7 @@ export function checkSite(folder, pages) {
   const phones = new Set(names.flatMap(name => [...pages[name].matchAll(/(?:wa\.me\/|tel:)([+\d]{6,})/g)].map(match => match[1].replace(/\D/g, ""))));
   if (phones.size > 2) warnings.push(`Hay ${phones.size} teléfonos distintos: ${[...phones].join(", ")}.`);
   const gaps = [...new Set(names.flatMap(name => pages[name].replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "").match(/\[[A-ZÁÉÍÓÚÑ][^\[\]<>\n]{2,60}\]/g) ?? []))];
+  for (const gap of gaps) { const where = names.filter(name => pages[name].includes(gap)); if (where.length > 3) warnings.push(`${gap} se ve en ${where.length} páginas: déjalo en una y en las demás quita la frase.`); }
   return { problems: [...new Set(problems)], warnings, gaps };
 }
 
