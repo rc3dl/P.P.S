@@ -2,4 +2,4 @@
 
 Lo escribe GitHub cada vez que guardas una pieza.
 
-- OK mirada.jsx: `piezas/mirada.js`, 202 KB.
+- FALLO mirada.jsx: Expected ">" but found "(" (mirada.jsx, línea 118: <path d={animal.cuerpo} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round).
