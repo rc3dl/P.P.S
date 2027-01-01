@@ -28,7 +28,7 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 **Primero, la página obvia.** Escribe en 4 líneas la que haría cualquier IA para este negocio: letra, colores, dibujo de portada y secciones. Por ejemplo, para algo fino: serif delgada, azul marino, marfil y dorado, y tres bloques de servicios. Esa queda prohibida: la tuya debe ser distinta en la letra, en el color dominante, en la portada y en el orden de las secciones.
 
-**Tira el dado de AZAR.md** y anota lo que salió. Te saca de tu costumbre: las tres direcciones deben respetarlo.
+**Tira el dado de AZAR.md, una vez por portada**, y anota las tres tiradas. Te saca de tu costumbre: cada dirección respeta la suya.
 
 **Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
 
@@ -38,7 +38,7 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario. Sácalo de la parte 3 de [TEXTOS.md](TEXTOS.md), con un punto de partida distinto en cada dirección.
 
-**Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible: haz antes la ficha de piezas de ILUSTRACION.md, parte 1. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. Ábrela y mejora la más floja antes de enseñarla.
+**Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible: haz antes la ficha de piezas de ILUSTRACION.md, parte 1. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. **Espera a que Actions termine, aunque tarde unos minutos, y abre la imagen**: enseñar portadas que no has mirado no vale. Corrige los FALLOS y, en las tres, responde: ¿se reconoce el dibujo sin leer?, ¿el titular tapa algo?, ¿parecen de tres diseñadores distintos? Rehaz la más floja y vuelve a mirar. Arial y las letras del sistema no son una elección: carga una de verdad.
 
 Muestra la imagen en el chat. Si no puedes, da los tres enlaces `https://htmlpreview.github.io/?https://github.com/DUEÑO/REPO/blob/RAMA/paginas/NOMBRE/portada-a.html`. Debajo, tres líneas por portada: la idea, el hecho del oficio y su riesgo. Di cuál elegirías y por qué. **Para aquí y espera.** Puede elegir una o mezclar dos.
 

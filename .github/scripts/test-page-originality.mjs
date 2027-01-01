@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "@playwright/test";
-import { inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { inspectPage, lookAlikes, repeatedOpenings, coverProblems } from "./page-originality.mjs";
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const skip = !existsSync(executablePath || chromium.executablePath()) && "no hay navegador instalado";
@@ -65,4 +65,12 @@ test("the promised dominant colour is measured on the first screen", { skip }, a
     assert.ok(await share(meta, "#f2eee5") < .05);
     assert.equal(await share("", "#123b43"), null);
   } finally { await browser.close(); }
+});
+
+test("three covers must differ in typeface and colour and keep the drawing visible", () => {
+  const cover = (name, font, color, covered = false) => ({ name, font, color, covered });
+  const same = coverProblems([cover("A", "arial", [232, 240, 241]), cover("B", "arial", [216, 229, 229], true), cover("C", "lora", [20, 40, 60])]);
+  assert.equal(same.length, 3);
+  assert.match(same[0], /A y B/);
+  assert.deepEqual(coverProblems([cover("A", "anton", [200, 40, 30]), cover("B", "lora", [240, 240, 230]), cover("C", "sora", [20, 40, 60])]), []);
 });
