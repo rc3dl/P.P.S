@@ -148,7 +148,9 @@ async function develop({ src, ratio, focus, look }) {
   const x = (full.w - w) * focus[0], y = (full.h - h) * focus[1], files = [];
   // Fine dots compress badly, so those two looks stay a little smaller.
   const widest = look && /^tra/.test(look.kind) ? 1200 : 1600;
-  for (const target of [Math.min(widest, w), 800]) {
+  // Dots and lines are drawn, not photographed: they stay sharp at cover size even from a small picture.
+  const redrawn = look && look.kind !== "duotono" && w >= 400;
+  for (const target of [Math.max(redrawn ? 1200 : 0, Math.min(widest, w)), 800]) {
     if (files.length && target >= files[0].width) continue;
     const canvas = document.createElement("canvas");
     canvas.width = target; canvas.height = Math.round(target * h / w);
@@ -220,7 +222,7 @@ export async function showOwn(job, browser) {
   return [`Lámina para mirar: \`${sheet.split(path.sep).join("/")}\``, ...chosen.map((file, i) => {
     const name = path.basename(file);
     if (!info[i]) return `- P${i + 1}: ${name}: NO se puede abrir. Debe ser JPG, PNG o WebP de menos de 30 MB.`;
-    return `- P${i + 1}: ${name} (${describe(info[i], info[i].width, info[i].height)})${Math.max(info[i].width, info[i].height) < 1000 ? ". Pequeña: no sirve de portada" : ""}`;
+    return `- P${i + 1}: ${name} (${describe(info[i], info[i].width, info[i].height)})${Math.max(info[i].width, info[i].height) < 1000 ? ". Pequeña: de portada solo con trama, lineas o tramado" : ""}`;
   }), ...(files.length > 16 ? [`Hay ${files.length - 16} más sin mostrar.`] : [])];
 }
 

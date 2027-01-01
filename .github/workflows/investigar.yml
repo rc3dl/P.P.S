@@ -10,6 +10,7 @@ on:
       - "investigacion/**/*.jpeg"
       - "investigacion/**/*.png"
       - "investigacion/**/*.webp"
+      - "investigacion/**/*.avif"
       - "investigacion/**/*.JPG"
       - "investigacion/**/*.JPEG"
       - "investigacion/**/*.PNG"

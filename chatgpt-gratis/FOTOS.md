@@ -24,7 +24,7 @@ Todo se pide en `investigacion/NOMBRE/pedido.json`; la respuesta llega a `result
 
 **B. Las fotos en HD que tú encuentras.** Las de tu búsqueda web son de sus autores: no se usan. Pero busca solo en `unsplash.com`, `pexels.com` y `pixabay.com` y serán gratis, también para negocios. Da al propietario 3 enlaces a la página de cada foto y di cuál prefieres; las baja con el botón del sitio y las sube (D). Descarta las de pago, como Unsplash+. Si le gusta una foto protegida, describe objeto, luz y encuadre, y busca una parecida. Una página de Wikimedia Commons se usa directa: su enlace sirve de ID.
 
-**C. Imagen creada por ti.** Describe luz, lente, encuadre, material y un defecto real; pide sin texto, sin logos y sin gente reconocible. Mírala entera antes de aceptarla: manos, letras, sombras, objetos imposibles. Para llevarla a GitHub prueba **una vez**: con análisis de datos redúcela a 1600 px en WebP, pásala a base64 y guárdala con `create_blob`, `create_tree` (siempre con `base_tree` del último commit), `create_commit` y `update_ref` sin forzar, solo en la rama de trabajo, en `investigacion/NOMBRE/ia-portada.webp`. Si alguna herramienta no está, no insistas: el propietario la descarga y la sube (D).
+**C. Imagen creada por ti.** Lee antes [IMAGENES.md](IMAGENES.md): cómo pensarla, cómo juzgarla y cómo subirla tú mismo a GitHub.
 
 **D. Subir.** Pon `"propias": ["ver"]`, guarda y da este enlace completo: `https://github.com/rc3dl/P.P.S/upload/RAMA/investigacion/NOMBRE`. Avisa antes: el repositorio es público y una foto puede llevar dentro su ubicación. JPG, PNG o WebP, no HEIC. Al subirlas, la lámina se hace sola.
 
@@ -33,6 +33,8 @@ Cada orden crea una lámina numerada (`lamina-A.jpg`, `lamina-propias.jpg`). **�
 ## 3. Elige con ojo de director de arte
 
 Fuera: sonrisas a cámara, manos que se saludan, caras reconocibles, menores, marcas ajenas, objetos que no son de ese país u oficio, y la foto que usaría cualquier competidor.
+
+Por cada candidata escribe qué se ve, en qué esquina cabría el titular y su peor defecto. Gana la que cuenta algo que solo pasa en ese negocio; si la mejor sigue siendo intercambiable, busca otra vez con un objeto más concreto.
 
 Elige un **conjunto**: misma luz, misma temperatura, distancias variadas (amplia, media, detalle) y un color que viva en tu paleta. Mejor 2 que encajan que 6 que pelean. "Grande" sirve a todo el ancho; las de unos 1000 px, para media pantalla.
 
