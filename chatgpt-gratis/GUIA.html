@@ -59,7 +59,7 @@ dd{margin:0 0 1.1rem}
 <li><a href="#chats">Cambiar de chat</a></li>
 <li><a href="#ver">Ver tu página</a></li>
 <li><a href="#cambiar">Pedir cambios</a></li>
-<!-- <li><a href="#memoria">Lo que recuerda de ti</a></li> -->
+<li><a href="#memoria">Lo que recuerda de ti</a></li>
 <li><a href="#publicar">Publicarla en internet</a></li>
 <li><a href="#privado">Lo que no debes contar</a></li>
 <li><a href="#problemas">Si algo sale mal</a></li>
@@ -118,7 +118,8 @@ dd{margin:0 0 1.1rem}
 <h2>Crear tu página</h2>
 <div class="datos"><label>¿De qué negocio es y en qué ciudad?<input data-var="encargo" placeholder="Panadería La Espiga, Arequipa" autocomplete="off"></label></div>
 <p>Abre un chat nuevo y pega:</p>
-<div class="mensaje"><p>Usa el complemento de GitHub. En el repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>, lee completos chatgpt-gratis/CEREBRO.md y chatgpt-gratis/GITHUB.md y síguelos etapa por etapa. Investiga en la web antes de decidir. Trabaja solo en esa rama. ENCARGO: página para <span data-de="encargo"></span>. Entrevístame primero.</p></div>
+<div class="mensaje"><p>Usa el complemento de GitHub. Repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para <span data-de="encargo"></span>.</p></div>
+<p>Guarda este mensaje: es siempre el mismo. Cuando ChatGPT termina una etapa te lo dice; abre otro chat, pégalo otra vez y él sabe por dónde iba.</p>
 
 <h3>Contesta sus preguntas</h3>
 <p>Son dos tandas, de siete preguntas como máximo. Entre una y otra investiga el oficio. Puedes contestar corto, por ejemplo "1a, 2c", o decir <strong>tú decides</strong>.</p>
@@ -136,7 +137,7 @@ dd{margin:0 0 1.1rem}
 <h3>Deja que la construya y la corrija</h3>
 <p>Después de elegir ya no tienes que decidir nada. Cuando ChatGPT se detenga, casi siempre está esperando a GitHub, que tarda unos dos minutos en revisar. Espera y escribe:</p>
 <div class="mensaje"><p>sigue</p></div>
-<p>Con <strong>sigue</strong>, ChatGPT lee la revisión, mira las fotos de la página, busca fallos y arregla los peores. Repítelo hasta que diga que ya no mejora.</p>
+<p>Con <strong>sigue</strong>, ChatGPT lee la revisión, mira las fotos de la página, busca fallos y arregla los peores. Repítelo hasta que diga que ya no mejora. El último juicio hazlo en un chat nuevo: quien hizo la página la perdona.</p>
 <p>Si falta un dato verás algo como <code>[TU TELÉFONO]</code>. Dáselo en el chat. ChatGPT tiene instrucciones de no inventarlo.</p>
 </section>
 
@@ -144,15 +145,14 @@ dd{margin:0 0 1.1rem}
 <h2>Cambiar de chat</h2>
 <p>Un chat gratis recuerda poco. Una página completa puede necesitar varios chats, y eso es normal. Abre uno nuevo cuando:</p>
 <ul>
-<li>ChatGPT te lo pida;</li>
+<li>ChatGPT diga que terminó una etapa. Son cinco: conocer, diseñar, construir, mejorar y juzgar;</li>
 <li>repita preguntas que ya contestaste u olvide lo que elegiste;</li>
 <li>el chat se corte o dé error;</li>
 <li>quieras hacer otra página.</li>
 </ul>
 <p>Si llegaste al límite de uso gratis, espera a la hora que te indique. Lo guardado en GitHub sigue ahí.</p>
-<p>Para seguir con la misma página necesitas el nombre de su carpeta. ChatGPT lo usa al guardar, por ejemplo <code>paginas/la-espiga</code>.</p>
-<div class="datos"><label>Carpeta de tu página<input data-var="nombre" placeholder="la-espiga" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
-<div class="mensaje"><p>Usa el complemento de GitHub. Repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/<span data-de="nombre"></span>/diario.md, y sigue donde quedó.</p></div>
+<p>Para seguir, pega en el chat nuevo el mismo mensaje del principio:</p>
+<div class="mensaje"><p>Usa el complemento de GitHub. Repositorio <span data-de="usuario"></span>/<span data-de="repo"></span>, rama <span data-de="rama"></span>. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para <span data-de="encargo"></span>.</p></div>
 <p>Antes de dejar un chat que todavía responde, escribe "guarda en el diario dónde quedaste". Así el siguiente empieza en el punto exacto.</p>
 </section>
 
@@ -182,12 +182,10 @@ dd{margin:0 0 1.1rem}
 <p>GitHub guarda las versiones anteriores. Si un cambio no te gusta, escribe:</p>
 <div class="mensaje"><p>Deja la página como estaba antes de tu último cambio. Recupera esa versión del historial de GitHub; no la rehagas de memoria.</p></div>
 <h3>Que aprenda tus gustos</h3>
-<p>Cuando rechaces algo, di por qué: "no me gusta el morado, no lo uses más". Para asegurarte, añade "guárdalo en mis gustos". Lo leerá antes de diseñar tu próxima página.</p>
+<p>Cuando rechaces algo, di por qué: "no me gusta el morado, no lo uses más". Para asegurarte, añade "guárdalo en mi memoria". Lo leerá antes de diseñar tu próxima página.</p>
 </section>
 
-<!-- Para quien une el sistema: cada <template> es una parte ya escrita que no se ve. Al unir el archivo de data-espera,
-     cambia <template …> por <section id="…"> (y su cierre), y descomenta su línea en el menú. -->
-<template id="memoria" data-espera="chatgpt-gratis/RECORDAR.md">
+<section id="memoria">
 <h2>Lo que recuerda de ti</h2>
 <p>ChatGPT guarda en la carpeta <code>memoria</code> de tu GitHub lo que le cuentas de tus negocios, tus gustos y tus planes. Para activarlo una vez, abre <strong>Configuración &gt; Personalización &gt; Instrucciones personalizadas</strong> en ChatGPT y pega el texto de <a href="ARRANQUE.txt">ARRANQUE.txt</a> con tu repositorio y tu rama.</p>
 <div class="tabla"><table>
@@ -198,7 +196,7 @@ dd{margin:0 0 1.1rem}
 <tr><td>"Olvida eso"</td><td>Lo borra, aunque las versiones anteriores siguen en el historial de GitHub</td></tr>
 </table></div>
 <p>Cuando guarda algo termina con una línea que empieza por "Guardado:". Si no aparece, escribe "usa GitHub y guarda esto en mi memoria".</p>
-</template>
+</section>
 
 <section id="publicar">
 <h2>Publicarla en internet</h2>
@@ -246,7 +244,7 @@ dd{margin:0 0 1.1rem}
 <dt>Nadie revisa mi página</dt>
 <dd>En tu repositorio, en la web de GitHub, abre la pestaña <strong>Actions</strong>. Si está vacía, falta la carpeta <code>.github</code>: cópiala otra vez con GitHub Desktop, en la rama <code>webs</code>.</dd>
 <dt>Tengo una versión nueva del sistema</dt>
-<dd>Antes de copiarla, guarda aparte <code>GUSTOS.md</code> y <code>MEMORIA.md</code>, de la carpeta <code>chatgpt-gratis</code>, y <code>REGISTRO.md</code>, de <code>paginas</code>. Ahí está lo que aprendió contigo. Copia la versión nueva y vuelve a poner esos tres archivos.</dd>
+<dd>Descomprímela encima y acepta reemplazar. Solo cambia el método. Tus páginas, tu memoria y lo aprendido (<code>paginas/REGISTRO.md</code> y <code>paginas/LECCIONES.md</code>) no vienen en el ZIP, así que no se tocan.</dd>
 <dt>No puedo usar GitHub</dt>
 <dd>Hay una forma más simple, sin revisión ni memoria. Copia todo el texto de <a href="KIT.md">KIT.md</a> en un chat, escribe debajo tu encargo y guarda el código que te dé como <code>index.html</code>. Después pégalo en el <a href="revisor.html">revisor</a> para encontrar fallos.</dd>
 </dl>
