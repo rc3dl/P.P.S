@@ -10,9 +10,9 @@ La página tiene 345 líneas, unos 7000 tokens.
 | estilos | 13-140 | colores, letras y medidas; cambiarlos puede afectar a otras partes |
 | codigo | 258-343 | lo que hace funcionar los botones |
 | encabezado | 143-153 | Puerto Nueve La carta Tu pedido Recogida |
-| inicio | 155-185 | El ceviche de conchas negras está en la carta: S/45. Puerto Nueve es una cevichería en Chorrillos, Lima . Revisa la carta, elige tus platos y p |
+| inicio | 155-185 | El ceviche de conchas negras está en la carta: S/42. Puerto Nueve es una cevichería en Chorrillos, Lima . Revisa la carta, elige tus platos y p |
 | carta | 187-234 | La carta. Elige cantidades junto a cada plato. Todos los precios están expresados en soles. Entradas |
-| recogida | 236-247 | Recoge tu pedido en el local. Atendemos de martes a domingo, de 11:00 a 17:00. Los pedidos se recogen en Puerto Nueve. M |
+| recogida | 236-247 | Recoge tu pedido en el local. Atendemos de martes a domingo, de 11:00 a 16:00. Los pedidos se recogen en Puerto Nueve. M |
 | contacto | 249-254 | Coordina tu recogida. Prepara tu selección en la carta y envíanos el resumen cuando el número esté habilitado. P |
 | pie | 256-256 | Puerto Nueve · Cevichería en Chorrillos Pedidos para recoger en el local. |
 
@@ -20,7 +20,7 @@ La página tiene 345 líneas, unos 7000 tokens.
 
 Si cambias uno, cámbialo en todos sus sitios.
 
-- precio S/45: inicio (línea 180), carta (línea 204)
+- precio S/42: inicio (línea 180), carta (línea 204)
 - precio S/ 18: carta (línea 195)
 - precio S/ 20: carta (línea 196)
 - precio S/ 32: carta (línea 202)
@@ -30,7 +30,7 @@ Si cambias uno, cámbialo en todos sus sitios.
 - precio S/ 8: carta (línea 217)
 - precio S/ 9: carta (línea 218)
 - hora 11:00: recogida (líneas 238, 241)
-- hora 17:00: recogida (línea 241)
+- hora 16:00: recogida (línea 241)
 
 ## Diseño
 
