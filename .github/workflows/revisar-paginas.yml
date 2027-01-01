@@ -17,6 +17,7 @@ on:
       - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/compile-pieces.mjs"
+      - ".github/scripts/use-piece.mjs"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-copy.mjs"
