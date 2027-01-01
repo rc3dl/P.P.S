@@ -65,15 +65,15 @@ const pieza = (padre, a) => { const e = document.createElementNS(NS, 'path'); fo
 // del/tra: [x, y] donde nace la pata, largo de cada hueso, ancho arriba y abajo, y dónde descansa el pie.
 const ANIMALES = {
   perro: {
-    color: ['#D8B88E', '#A87349', '#60402D', '#E9D9C2'],
-    lomo: [[58,-190],[18,-182],[-28,-181],[-74,-184],[-111,-171],[-128,-151],[-114,-132],[-88,-125],[-61,-132],[-31,-137],[8,-136],[42,-139],[72,-149],[84,-168]],
-    cuello: [[54,-155],[83,-187],[116,-222]], gordo: [26,15], nuca: [116,-228],
-    cabeza: [[-10,-6],[-2,-22],[17,-30],[36,-27],[53,-19],[71,-13],[92,-8],[106,-2],[102,6],[85,12],[64,15],[40,16],[16,13],[-4,8]],
-    ojo: [36,-14,2.9], nariz: [105,0,4.8], boca: [[101,8],[80,10],[60,15]],
-    oreja: [[2,-24],[-3,-43],[4,-60],[16,-46],[21,-27],[12,-18]],
-    cola: [[-112,-170],[-145,-177],[-174,-197],[-190,-217]], colaAncho: [7,2.8],
-    del: { o: [65,-145], h: [55,73,34], w: [15,5.3], pie: 60 },
-    tra: { o: [-93,-151], h: [66,74,49], w: [20,5.7], pie: -106 },
+    color: ['#D9B98F', '#A77750', '#60442F', '#F0E2CB'],
+    lomo: [[62,-188],[22,-181],[-24,-180],[-72,-183],[-108,-170],[-126,-151],[-113,-132],[-87,-125],[-59,-131],[-28,-136],[10,-135],[44,-138],[73,-148],[86,-166]],
+    cuello: [[55,-153],[84,-181],[116,-211]], gordo: [26,14], nuca: [116,-216],
+    cabeza: [[-10,-5],[-3,-20],[14,-27],[32,-27],[48,-20],[65,-14],[82,-9],[91,-3],[88,6],[75,12],[56,16],[35,17],[15,13],[-4,7]],
+    ojo: [34,-14,2.9], nariz: [91,0,5], boca: [[88,8],[70,11],[53,15]],
+    oreja: [[1,-23],[-7,-34],[-5,-45],[6,-42],[15,-30],[12,-20]],
+    cola: [[-110,-168],[-141,-174],[-170,-193],[-188,-210]], colaAncho: [7,2.8],
+    del: { o: [65,-143], h: [55,73,34], w: [15,5.2], pie: 60 },
+    tra: { o: [-93,-150], h: [66,74,49], w: [20,5.6], pie: -106 },
     paso: 53, alza: 20, pieLargo: 17, ritmo: .76
   },
   gato: { color: ['#a9a39a', '#77716a', '#47423e', '#e9e4da'], lomo: [[50, -154], [6, -152], [-44, -158], [-90, -156], [-116, -136], [-118, -110], [-94, -90], [-50, -82], [0, -76], [46, -72], [76, -84], [86, -110], [78, -138]],
@@ -116,7 +116,7 @@ const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0
 const piel = (j, n = 3) => j.flatMap((a, i) => i === j.length - 1 ? [a] : Array.from({ length: n }, (_, k) => [mezcla(a[0], j[i + 1][0], k / n), mezcla(a[1], j[i + 1][1], k / n)]));
 function pinta() {
   const A = ANIMALES[s.a], pies = PATAS.map((_, i) => pie(i)), alto = -A.nuca[1] / 246, bote = sin(s.fase * 4 * PI) * 2.2 * s.v * alto, duele = pies[s.duele]?.toca ? sin(PI * min(1, ((s.fase + PATAS[s.duele][1]) % 1) / .5)) : 0, cab = -(duele * 15 - 3 + 3 * sin(s.fase * 4 * PI + 1)) * s.v * alto;
-  bicho.setAttribute('transform', `translate(445 392) scale(${s.a === 'cuy' ? 1.35 : 1.28})`); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
+  bicho.setAttribute('transform', `translate(445 392) scale(${s.a === 'cuy' ? 1.35 : 1.56} 1.28)`); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
   const mov = (p, y) => p.map(q => [q[0], q[1] + y]); d(e.tronco, curva(mov(A.lomo, bote), true));
   const ca = A.cuello.map((q, i) => [q[0], q[1] + bote + cab * i / 2]), ancho = t => mezcla(A.gordo[0], A.gordo[1], suave(t)); d(e.cuello, cinta(ca, ancho));
   d(e.mancha, A.mancha ? curva([[10, -117], [-34, -120], [-52, -96], [-46, -60], [-56, -18], [-10, -14], [14, -16], [6, -50], [20, -84]].map(q => [q[0], q[1] + bote]), true) : '');
@@ -131,13 +131,13 @@ function pinta() {
   d(e.oreja, curva(A.oreja, true)); d(e.oreja2, curva(A.oreja.map(q => [q[0] + 9, q[1] - 2]), true)); d(e.ojo, bola(o[0], o[1], o[2])); d(e.brillo, bola(o[0] + o[2] * .3, o[1] - o[2] * .35, o[2] * .3)); d(e.nariz, bola(n[0], n[1], n[2], .8)); d(e.boca, curva(b));
   $('.piedras').setAttribute('transform', `translate(${f1(-(s.x % 900))} 0)`);
 }
-const rastro = [[86,402,-9,.9],[198,407,8,1],[318,400,-5,.88],[444,406,11,.96],[574,399,-7,1.04],[700,405,6,.9]];
+const rastro = [[82,407,-11,.9],[200,411,7,.82],[321,405,-5,.92],[448,411,10,.88],[578,404,-8,1],[704,410,5,.9]];
 for (const [x,y,angulo,escala] of rastro) {
-  const huella = document.createElementNS(NS,'g');
-  huella.setAttribute('transform', `translate(${x} ${y}) rotate(${angulo}) scale(${escala})`);
-  $('.piedras').append(huella);
-  pieza(huella,{d:'M-13 1C-11 -8 -4 -11 2 -8C9 -5 12 2 8 7C4 12 -7 12 -12 7Z',fill:'#62462F',opacity:.22});
-  pieza(huella,{d:'M-9 -7C-12 -12 -8 -16 -4 -13L-2 -8Z M0 -9C-2 -16 3 -18 6 -13L5 -8Z M8 -5C8 -12 13 -12 15 -7L12 -2Z',fill:'#62462F',opacity:.16});
+  const marca=document.createElementNS(NS,'g');
+  marca.setAttribute('transform', `translate(${x} ${y}) rotate(${angulo}) scale(${escala})`);
+  $('.piedras').append(marca);
+  pieza(marca,{d:'M-18 1Q-12 -5 -3 -3Q7 -2 16 1Q8 4 -1 4Q-12 4 -18 1Z',fill:'#62462F',opacity:.17});
+  pieza(marca,{d:'M-8 8Q0 6 9 8',fill:'none',stroke:'#E4C29D','stroke-width':1.4,opacity:.18});
 }
 // el suelo avanza justo lo que retrocede el pie apoyado: así no patina
 function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; }

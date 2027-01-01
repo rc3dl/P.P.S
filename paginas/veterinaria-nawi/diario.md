@@ -37,6 +37,8 @@ Etapa: 3 construir
 - Archivos creados: tres HTML autónomos, con Archivo Black, Krona One y Varela Round incrustadas (OFL); no usan CDN. Ilustraciones SVG originales, movimiento leve y respeto a `prefers-reduced-motion`.
 - Pruebas conceptuales: A no sirve igual a un competidor por el método y el patio; B fue demasiado genérica al inicio y se ató a las especies y al patio; C se ató a la frase de la abuela y la manta. Las tres ayudan a describir y contactar; sus riesgos visuales quedan pendientes de la lámina.
 
+- Primera ronda de cuadrúpedo: Actions encontró proporción 1.41 frente a 1.72 (18 %), fallo de prueba 2. La captura también mostraba oreja y hocico demasiado puntiagudos y pequeñas marcas con forma de huella, contrarias a P14. Segunda ronda: ampliación horizontal 1.56:1.28, cabeza menos puntiaguda, oreja más baja y marcas de arrastre elípticas sin dedos. Falta validar esta versión.
+
 ## Falta
 - Terminar el dibujo nuevo en `dibujo.html`; revisarlo en la lámina, a ciegas y con las ocho pruebas. Si alcanza seis síes con 1, 2, 6 y 8 obligatorias, integrarlo en `index.html`.
 - Construir la página completa, precios separados del SVG, guía de mensaje por especie y botón que copia el texto de WhatsApp.
