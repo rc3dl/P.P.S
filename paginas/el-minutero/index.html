@@ -94,7 +94,7 @@ footer{padding:22px clamp(20px,5vw,72px);background:#0d3037;color:#d7e1da;font-s
 <div><h2>Qué revisamos</h2><ul class="services"><li>Limpieza y aceitado</li><li>Cambio de cuerda rota</li><li>Ajuste de péndulo</li><li>Cambio de cristales y correas</li><li>No cambiamos pilas.</li></ul></div>
 </section>
 <section class="process"><div class="process-inner"><h2>Que vuelva a marcar, si merece la pena.</h2><div><p>Un reloj parado no siempre necesita lo mismo. Primero vemos su mecanismo, identificamos la pieza que falla y te explicamos qué reparación tiene sentido.</p><p>No empezamos el trabajo sin explicarte el presupuesto. La decisión es tuya.</p><p>Atendemos de lunes a viernes, de 10:00 a 18:00, en San Blas, Cusco.</p></div></div></section>
-<section class="contact" id="contacto"><div class="contact-inner"><div><h2>¿Todavía tiene arreglo?</h2><p>Cuéntanos qué reloj tienes y qué le ocurre.</p><p class="pending">WhatsApp: [TU WHATSAPP]</p><p class="pending">Enlace pendiente del número de contacto.</p><p class="pending">San Blas, Cusco · [DIRECCIÓN EXACTA]</p></div><a class="primary" href="#reparacion">Ver cómo lo revisamos</a></div></section>
+<section class="contact" id="contacto"><div class="contact-inner"><div><h2>¿Todavía tiene arreglo?</h2><p>Cuéntanos qué reloj tienes y qué le ocurre.</p><p class="pending">WhatsApp: [TU WHATSAPP]</p><p class="pending">Enlace pendiente del número de contacto.</p><p class="pending">Enlace pendiente del número de contacto.</p><p class="pending">San Blas, Cusco · [DIRECCIÓN EXACTA]</p></div><a class="primary" href="#reparacion">Ver cómo lo revisamos</a></div></section>
 </main>
 <footer>El Minutero · Lunes a viernes, 10:00–18:00 · Revisión gratis</footer>
 <script>
@@ -110,9 +110,13 @@ footer{padding:22px clamp(20px,5vw,72px);background:#0d3037;color:#d7e1da;font-s
   s.previous=s.angle;
  }
  function pinta(){
-  anchor.setAttribute('transform',\`rotate(\${s.angle} 650 445)\`);
-  pendulum.setAttribute('transform',\`rotate(\${s.angle} 650 445)\`);
-  wheel.setAttribute('transform',\`rotate(\${s.wheel} 650 600)\`);
+  anchor.setAttribute('transform',`rotate(${s.angle} 650 445)`);
+  crutch.setAttribute('transform',`rotate(${s.angle} 650 445)`);
+  const rad=s.angle*Math.PI/180;
+  const forkX=650-150*Math.cos(rad)-170*Math.sin(rad);
+  const pendulumAngle=Math.asin(Math.max(-1,Math.min(1,(forkX-500)/170)))*180/Math.PI;
+  pendulum.setAttribute('transform',`rotate(${pendulumAngle} 500 445)`);
+  wheel.setAttribute('transform',`rotate(${s.wheel} 650 600)`);
   dust.classList.toggle('hidden-dust',!s.jam);jamLabel.setAttribute('opacity',s.jam?'1':'0');
   $('status').textContent=s.jam?(s.amplitude<.25?'El atasco impide liberar la rueda; el péndulo ya se detuvo.':'La suciedad bloquea el contacto: la rueda no avanza y el péndulo pierde impulso.'):'El áncora libera y retiene dientes alternadamente; la rueda avanza por pasos y el péndulo sigue oscilando.';
  }
