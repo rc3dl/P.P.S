@@ -26,20 +26,20 @@ button:active{transform:scale(.98)}
 .navegacion{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 24px}
 .navegacion a{display:inline-flex;min-height:44px;align-items:center;font-size:17px;font-weight:600}
 main{display:block}
-.portada{padding-top:40px}
-.introduccion{max-width:850px;margin-inline:auto;text-align:center}
+.portada{padding-top:12px}
+.introduccion{max-width:1000px;margin-inline:auto;text-align:center}
 h1,h2,h3,p{margin-top:0}
 h1,h2,h3{font-family:"Archivo",sans-serif;font-weight:900}
-h1{max-width:13ch;margin:0 auto 18px;font-size:clamp(42px,6vw,76px);font-weight:800;line-height:.98;letter-spacing:-.025em}
+h1{max-width:1000px;margin:10px auto 12px;font-size:clamp(38px,5.1vw,72px);font-weight:800;line-height:.96;letter-spacing:-.035em}
 .bajada{max-width:54ch;margin:0 auto;font-size:20px;line-height:1.45}
-.precios{display:grid;grid-template-columns:1fr 1fr;max-width:720px;margin:28px auto 16px;padding:18px 24px;background:var(--papel);color:var(--tinta);border-top:3px solid var(--sol);border-bottom:1px solid rgba(41,50,46,.22)}
+.precios{position:absolute;z-index:2;top:14px;left:22px;display:grid;grid-template-columns:1fr 1fr;gap:0;width:258px;max-width:27%;margin:0;padding:12px 12px;background:var(--papel);color:var(--tinta);border-top:3px solid var(--sol);border-bottom:1px solid rgba(41,50,46,.22)}
 .precio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;text-align:center}
 .precio+.precio{border-left:1px solid rgba(41,50,46,.25)}
 .precio h3{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;font-size:17px;font-weight:600;line-height:1.2}
 .precio strong{font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.1;white-space:nowrap}
-.horario-portada{margin:0 auto 12px;font-size:18px;font-weight:600;text-align:center}
-.escena{width:100%;margin:16px auto 0;background:var(--pared)}
-.escena svg{display:block;width:100%;height:auto;aspect-ratio:900/470;touch-action:pan-y;cursor:pointer}
+.horario-portada{position:absolute;z-index:2;left:22px;bottom:12px;max-width:258px;margin:0;padding:8px 10px;background:#785338;color:#FFFDF8;border-left:3px solid var(--sol);font-size:16px;font-weight:600;line-height:1.25;text-align:left}
+.escena{position:relative;width:100%;height:clamp(320px,48svh,420px);margin:10px auto 0;background:transparent;overflow:visible}
+.escena svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:contain;touch-action:pan-y;cursor:pointer}
 .accion-marcha{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px;border-bottom:1px solid rgba(246,241,230,.3)}
 .accion-marcha p{max-width:58ch;margin:0}
 .botones{flex:0 0 auto}
@@ -81,14 +81,15 @@ footer p{margin:0}
  .cabecera{align-items:flex-start;flex-direction:column;gap:12px;padding-block:18px}
  .navegacion{justify-content:flex-start;gap:4px 16px}
  .navegacion a{font-size:16px}
- .portada{padding-top:32px}
- h1{font-size:clamp(42px,11vw,58px)}
+ .portada{padding-top:20px}
+ h1{max-width:100%;font-size:clamp(34px,10vw,50px);margin:8px auto 12px}
  .bajada{font-size:18px}
- .precios{margin-top:24px;padding:16px 8px}
+ .precios{position:static;inset:auto;width:100%;max-width:none;margin:10px 0 0;padding:12px 8px}
  .precio span{font-size:16px}
  .precio strong{font-size:clamp(30px,8vw,39px)}
- .horario-portada{font-size:17px;line-height:1.35}
- .escena{margin-top:12px}
+ .horario-portada{position:static;inset:auto;width:100%;max-width:none;margin:8px auto 0;padding:0;background:transparent;border:0;color:#FFFDF8;font-size:17px;line-height:1.35;text-align:center}
+ .escena{display:flex;height:auto;flex-direction:column;align-items:stretch;margin-top:10px;overflow:visible}
+ .escena svg{width:145%;max-width:none;height:auto;max-height:none;aspect-ratio:900/470;margin-inline:-22.5%}
  .accion-marcha{align-items:flex-start;flex-direction:column;gap:12px;padding-block:15px}
  .accion-marcha p{font-size:17px}
  .botones{width:100%}
@@ -128,11 +129,6 @@ footer p{margin:0}
       <h1 id="titulo-principal">Diez minutos mirando cómo pisa.</h1>
       <p class="bajada">Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz.</p>
     </div>
-    <div class="precios" aria-label="Precios de consulta y vacunas">
-      <div class="precio"><h3><span>Consulta</span><strong>S/ 40</strong></h3></div>
-      <div class="precio"><h3><span>Vacunas</span><strong>Desde S/ 35</strong></h3></div>
-    </div>
-    <p class="horario-portada">Lunes a sábado, de 9:00 a 18:00 · La Soledad, Huaraz</p>
     <div class="escena">
 <svg width="900" height="470" viewBox="0 0 900 470" role="img" aria-label="Perro mestizo caminando de lado con apoyo reducido en una pata delantera"><defs>
 <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
@@ -146,9 +142,9 @@ footer p{margin:0}
 <path d="M211 111L260 63L346 150L298 132L267 141L244 123Z M586 124L635 75L729 158L680 140L647 151L619 134Z" fill="#F2F1E8"/>
 <path d="M0 167H900V372H0Z" fill="#E9EAE0"/>
 <path d="M0 212Q180 207 360 212T900 210M40 247Q210 244 382 248" fill="none" stroke="#C8CDBF" stroke-width="2" opacity=".55"/>
-<path d="M690 158H825V357H690Z" fill="#A54535"/>
-<path d="M715 158V357M747 158V357M780 158V357M808 158V357" stroke="#D3A34E" stroke-width="10"/>
-<path d="M690 158H825" stroke="#62462F" stroke-width="7"/>
+<path d="M775 178H887V357H775Z" fill="#A54535"/>
+<path d="M795 178V357M820 178V357M845 178V357M870 178V357" stroke="#D3A34E" stroke-width="10"/>
+<path d="M775 178H887" stroke="#62462F" stroke-width="7"/>
 <path d="M0 372Q240 360 470 370T900 366V470H0z" fill="url(#suelo)"/><g class="piedras" fill="#8a5f38"></g>
 <g class="bicho" data-objeto="perro" data-proporcion="1.72" data-foto="https://commons.wikimedia.org/wiki/File:Dog_walking_sideview_road.JPG" transform="translate(445 392) scale(1.28)">
   <path d="M-112-157C-91-187-43-185-7-183L44-181C66-178 82-159 82-142C65-127 34-128 2-132C-34-136-78-125-103-136C-116-142-121-151-112-157Z" fill="url(#piel)"/>
@@ -164,6 +160,11 @@ footer p{margin:0}
   <circle cx="165" cy="-218" r="3" fill="#28241F"/><path d="M216-207l8 3-6 5-9-4Z" fill="#33241D"/>
   <path d="M179-195Q163-190 146-193" fill="none" stroke="#60402D" stroke-width="1.6"/>
 </g></svg>
+      <div class="precios" aria-label="Precios de consulta y vacunas">
+        <div class="precio"><h3><span>Consulta</span><strong>S/ 40</strong></h3></div>
+        <div class="precio"><h3><span>Vacunas</span><strong>Desde S/ 35</strong></h3></div>
+      </div>
+      <p class="horario-portada">Lunes a sábado, de 9:00 a 18:00 · La Soledad, Huaraz</p>
     </div>
     <div class="accion-marcha">
       <p>Antes de tocarlo, lo dejamos caminar suelto por el patio. En esta marcha, la pata delantera más cercana apoya menos.</p>
