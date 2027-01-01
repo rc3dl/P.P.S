@@ -2,10 +2,28 @@
 
 Pedido 58dfdfda7d: el contacto me gustaba mas antes, dejalo como estaba
 
-**APLICADO.** GitHub está haciendo las fotos del antes y el después. Vuelve a leer este archivo en unos dos minutos: aquí saldrá la revisión. Antes de eso no digas que está listo.
+**APLICADO.** La revisión terminó: está abajo.
 
 - estilos: ".contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center} .contact-" → ".contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start} .contact p"
 - contacto: "<section class="section contact-section" id="contacto"> <div class="wrap contact"> <div> <" → "<section class="section" id="contacto"> <div class="wrap contact"> <div><h2>Coordina tu re"
+
+## Revisión
+
+**El cambio está bien:** se nota donde se pidió y nada más cambió.
+
+
+Qué se ve distinto:
+- contacto: ya no dice "Estamos para ayudarte a coordinar tu recogida."
+- contacto: ya no dice "¿Ya elegiste tus platos? Prepara tu pedido en la carta y coo…"
+- contacto: ya no dice "Atención de martes a domingo · 11:00 a 17:00"
+- contacto: ya no dice "Encuéntranos"
+- contacto: ya no dice "Escríbenos"
+- contacto: ya no dice "Estamos en"
+- contacto: ahora dice "Coordina tu recogida"
+- contacto: ahora dice "Prepara tu selección en la carta y envíanos el resumen cuand…"
+- contacto: y 2 diferencias más
+
+Fotos: `paginas-puerto-nueve-antes-despues.png`, en el paquete "capturas" de https://github.com/rc3dl/P.P.S/actions/runs/53068471897
 
 ## Historial
 
