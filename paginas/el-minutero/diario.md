@@ -21,7 +21,7 @@ No es réplica de un calibre. La suciedad es simulación didáctica, no diagnós
 - Piñón: centro (605,413), 12 dientes cada 30°, engrana con la rueda; relación geométrica 30:12.
 - Áncora: pivote (480,180), brazos hasta paletas (376,251) y (573,255); oscila y retiene/libera la rueda.
 - Puente del pivote: atornillado a placa en (438,141) y (522,141).
-- Crutch: brazo continuo desde el pivote hasta horquilla alrededor de la varilla, a la altura y≈670.
+- Crutch: brazo continuo desde el pivote (480,180) hasta la horquilla centrada en la varilla (480,645); dos brazos laterales llegan a x=450 y x=510.
 - Suspensión: lámina flexible desde soporte (480,615) hasta varilla (480,645); la varilla continúa hasta la lenteja.
 - Lenteja: cuerpo metálico centrado (480,797), apoyado visualmente por sombra suave.
 La referencia fotográfica muestra un movimiento real con rueda, paletas, crutch y suspensión. El dibujo es frontal, didáctico y no pretende copiar un calibre concreto.
@@ -32,8 +32,8 @@ El SVG anterior obtuvo 4/8: 1 sí, 2 no (sin calibre exacto para comparar propor
 ## Rondas
 - Etapas 2–3: portadas A/B/C revisadas; C elegida. index.html tiene textos, reloj interactivo y controles. El atasco detiene la rueda y deja decaer el péndulo.
 - Ronda previa: 30 dientes, piñón 12:30, soporte, suspensión flexible y materiales con cinco tonos; Actions marcó página sin fallos, pero avisó que el metal aún parecía pegatina.
-- Nueva ronda: creado dibujo.html aparte desde cero, con caja, esfera, placa, rueda dentada, piñón, áncora, paletas, puente, horquilla, suspensión y lenteja. Se toman gradientes y filtros de chatgpt-gratis/materiales.html; luz arriba a la izquierda, sin contorno negro uniforme.
-- Revisión pendiente: aún no hay captura abierta del dibujo nuevo. No se integra en index.html ni se declara aprobado hasta revisar las doce casillas y las ocho pruebas.
+- Nueva ronda: dibujo.html separado, con caja, esfera, placa, rueda dentada, piñón, áncora, paletas, puente, horquilla, suspensión y lenteja. Gradientes/filtros de chatgpt-gratis/materiales.html; luz arriba a la izquierda, sin contorno negro uniforme.
+- Corrección de revisión de código: se alinearon los 12 dientes y el eje del piñón en (605,413); se centró la horquilla sobre la varilla (x=480), con dos brazos laterales separados. Revisión visual pendiente: no hay captura del archivo aislado. No integrar ni aprobar hasta revisar las doce casillas y las ocho pruebas.
 
 ## Falta
 Abrir y revisar dibujo.html a tamaño completo y en pequeño; comprobar las uniones del áncora/horquilla, el contacto rueda-piñón, la suspensión y la proporción contra la foto. Corregir una causa por ronda.
