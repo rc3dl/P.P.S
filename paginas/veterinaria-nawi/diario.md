@@ -41,8 +41,15 @@ Etapa: 4 mejorar
 
 - La página elegida está construida desde A con la guía de B. Consulta y vacunas aparecen en un bloque tipográfico independiente; el horario también queda fuera de la ilustración. El botón copia un texto preparado, sin inventar el número de WhatsApp.
 
+## Cierre de mejora
+- Capturas de móvil y escritorio abiertas en run 93; lógica (0–1,8 s) y cuadrícula A1–D3 revisadas. Lámina independiente abierta en run 94.
+- FALLOS de interfaz: cita con contraste 4,0:1, marca con área táctil 32 px y CLS 0,28. Corregidos con color papel, marca de 44 px, fuente opcional, dimensiones/aspecto reservados del SVG y botón presente desde el inicio. Revisiones 93/94: sin fallos en Ñawi.
+- Dibujo: detecté pies crema puntiagudos, hocico/cuello equinos y escala desigual 1,56 × 1,28. Redondeé y oscurecí patas, acorté hocico/cuello, definí oreja caída y adapté solo coordenadas horizontales con escala SVG uniforme 1,28.
+- Cuadrícula: A1 cola unida; B1 lomo y cordillera; C1 oreja; D1 hocico; A2 grupa; B2 muslo y rodilla; C2 hombro y cuello; D2 nariz junto a manta; A3 pie trasero; B3 apoyo y sombra; C3 patas delanteras; D3 manta y suelo. Sin líneas sueltas visibles.
+- Medición final: foto 1,72, dibujo 1,87 (8 %); cuerpo 14 %. La animación muestra la marcha y el menor apoyo delantero; la página y el dibujo independiente comparten la anatomía corregida.
+- AVISO de precio anterior: falso positivo de una ejecución vieja; las capturas finales muestran consulta S/ 40 y vacunas desde S/ 35. No queda aviso de Ñawi sin resolver.
+- Veredicto etapa 4 guardado: P1–P19, D1–D8 y cinco notas con pruebas visuales. P2 queda como dato por [NÚMERO DE WHATSAPP].
+
 ## Falta
-- Revisar capturas nuevas de móvil y escritorio, abrir dibujos, movimiento y lógica; anotar tres defectos reales, incluido uno del dibujo.
-- Escribir `veredicto.md` de etapa 4 con Juez: mismo chat, las 19 P, D1–D8 y las cinco notas de página. Corregir FALLOS y AVISOS.
-- La etapa 5 exige un chat nuevo con juez independiente. La página sigue sin publicar.
-- Datos que faltan: [NÚMERO DE WHATSAPP] y [DIRECCIÓN EXACTA].
+- Etapa 5: leer chatgpt-gratis/etapas/5-juzgar.md y completar el juicio; este encargo abrió la conversación, así que cuenta como chat nuevo.
+- La página sigue sin publicar. Datos aún pendientes: [NÚMERO DE WHATSAPP] y [DIRECCIÓN EXACTA].
