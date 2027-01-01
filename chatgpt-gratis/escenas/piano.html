@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escena: mecanismo de piano</title>
+<!-- PALANCAS Y GOLPE. Una causa (la tecla) mueve todo: tecla > báscula > escape > martillo > cuerda > sonido.
+El martillo sale lanzado y se suelta antes de tocar: si pulsas muy despacio no suena, como en un piano real.
+SIRVE PARA: pianos, cerrajería, relojes, frenos, cualquier máquina de palancas.
+ADAPTA: investiga las piezas reales, anota sus ejes en EJES y deduce cada ángulo del anterior. -->
+<style>
+body{margin:0;background:#dde2d6;color:#20261f;font:18px/1.55 Candara,Optima,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 24px}
+h2{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+button{min-height:52px;padding:0 24px;margin:0 8px 8px 0;border:0;background:#20261f;color:#fff;font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid #a8322a;outline-offset:4px}
+</style>
+<main>
+  <h2>Lo que pasa cuando tocas una tecla</h2>
+  <p>El martillo vuela solo el último tramo. Por eso el tacto cambia el sonido.</p>
+  <svg viewBox="20 50 880 420" role="img" aria-label="Mecanismo de una tecla de piano visto de lado: la tecla empuja una báscula, que lanza el martillo contra la cuerda">
+    <defs><linearGradient id="mad" x2="0" y2="1"><stop stop-color="#e6b87c"/><stop offset="1" stop-color="#c48a4a"/></linearGradient><linearGradient id="fie" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d8cdb6"/></linearGradient></defs>
+    <!-- lo fijo: base, soportes y marco -->
+    <path d="M30 462h860v-14H30z" fill="#7b4a22"/><path d="M362 448l10-28h16l10 28z" fill="#8f592b"/><path d="M700 448V352h22v96zM436 300v-68h24v34h232v34z" fill="#8f592b"/><path d="M692 266h30v86h-30z" fill="#7b4a22"/>
+    <path d="M60 448h60v-9H60zM800 448h60v-5h-60z" fill="#a8322a"/>
+    <path d="M440 92h40v32h-40zM868 120h24v22h-24z" fill="#4b565a"/><circle cx="454" cy="104" r="5" fill="#c9d0d1"/>
+    <!-- cuerda: la línea y su vibración -->
+    <path class="onda" d="M478 120H870" fill="#4b565a" opacity="0"/><path class="cuerda" d="M478 120H870" fill="none" stroke="#4b565a" stroke-width="3.5"/>
+    <g class="tecla"><path d="M40 396h832v28H40z" fill="url(#mad)"/><path d="M40 396h832v5H40z" fill="#f2d3a4"/><path d="M34 388h206v10H42v26h-8z" fill="#fffdf6"/><path d="M34 398h206v3H34z" fill="#c9c3b3"/><path d="M552 396v-10h5v-9h14v9h5v10z" fill="#b08d3f"/><circle cx="380" cy="410" r="5" fill="#7b4a22"/></g>
+    <g class="apagador"><path d="M838 396V96" stroke="#4b565a" stroke-width="4"/><path d="M812 72h52v26h-52z" fill="#7b4a22"/><path d="M816 98h44l-5 20h-34z" fill="#a8322a"/></g>
+    <g class="bascula"><path d="M476 336h226a10 10 0 0 1 0 22H590l-8 16h-36l-8-16h-62z" fill="url(#mad)"/><path d="M546 369h36v6h-36z" fill="#a8322a"/>
+      <g class="escape"><path d="M490 346V264h15v68h-45v14z" fill="#a8703a"/><circle cx="498" cy="340" r="4" fill="#4b565a"/></g><circle cx="704" cy="347" r="5" fill="#4b565a"/></g>
+    <g class="martillo"><path d="M440 232h318v9H440z" fill="url(#mad)"/><path d="M440 228h26v17h-26z" fill="#a8703a"/><circle cx="498" cy="251" r="12" fill="#e8dcc2"/><circle cx="498" cy="251" r="5" fill="#a8322a"/>
+      <path d="M745 262v-46l6-14h14l6 14v46z" fill="#a8703a"/><path d="M736 232c-8-26 4-46 22-46s30 20 22 46l-12-8v-16h-20v16z" fill="url(#fie)" stroke="#b3a687" stroke-width="1.5"/><circle cx="448" cy="237" r="4.5" fill="#4b565a"/></g>
+  </svg>
+  <p class="mandos" hidden><button data-fuerza="suave">Tocar suave</button><button data-fuerza="fuerte">Tocar fuerte</button></p>
+</main>
+<script>
+(() => {
+const $ = s => document.querySelector(s), EJES = { tecla: [380, 410], bascula: [704, 347], escape: [498, 340], martillo: [448, 237] };
+const BAJA = 3.3, ESCAPA = 11.6, TOCA = 12.3, RETIENE = 6, rad = Math.PI / 180;
+const s = { meta: 0, prisa: 40, k: 0, vk: 0, m: 0, vm: 0, suelto: false, onda: 0, fase: 0, golpes: 0 };
+// de la tecla sale la altura del pilotín; de ella, la báscula; de ella, el empuje al martillo
+const bascula = k => Math.asin((562 - 380) * Math.sin(k * BAJA * rad) / (704 - 562)) / rad;
+const empuje = k => Math.asin(Math.min(.9, (704 - 498) * Math.sin(bascula(k) * rad) / (498 - 448))) / rad;
+
+function paso(h) {
+  const antesM = s.m;
+  s.vk += (s.prisa ** 2 * (s.meta - s.k) - 2 * s.prisa * s.vk) * h; s.k = Math.max(0, Math.min(1, s.k + s.vk * h));
+  const e = empuje(s.k);
+  if (!s.suelto) { s.m = e; s.vm = (s.m - antesM) / h; if (e >= ESCAPA) { s.m = ESCAPA; s.suelto = true; } }
+  else {
+    s.vm -= 900 * h; s.m += s.vm * h;
+    if (s.m >= TOCA) { s.onda = Math.min(16, 3 + s.vm / 28); s.golpes++; suena(s.onda / 16); s.m = TOCA; s.vm *= -.4; }
+    const apoyo = Math.min(e, RETIENE); // mientras la tecla no vuelve, el atrape lo sujeta; después descansa otra vez en el escape
+    if (s.m <= apoyo && s.vm <= 0) { s.m = apoyo; s.vm = 0; if (e <= RETIENE) s.suelto = false; }
+  }
+  s.fase += h * 2 * Math.PI * 17;
+  s.onda *= Math.exp(-h * (s.k < .3 ? 14 : .9)); if (s.onda < .15) s.onda = 0; // sin tecla, el fieltro la apaga
+}
+const quieto = () => Math.abs(s.meta - s.k) < .002 && Math.abs(s.vk) < .01 && s.onda === 0 && (s.meta ? s.m === RETIENE || !s.suelto : !s.suelto);
+const gira = (pieza, a) => $('.' + pieza).setAttribute('transform', `rotate(${a.toFixed(3)} ${EJES[pieza]})`);
+function pinta() {
+  gira('tecla', -s.k * BAJA); gira('bascula', bascula(s.k)); gira('martillo', -s.m); gira('escape', s.suelto ? -9 : 0);
+  $('.apagador').setAttribute('transform', `translate(0 ${(-(838 - 380) * Math.sin(s.k * BAJA * rad)).toFixed(2)})`);
+  const y = 2 * s.onda * Math.sin(s.fase), a = 2 * s.onda;
+  $('.cuerda').setAttribute('d', `M478 120Q674 ${(120 + y).toFixed(1)} 870 120`);
+  $('.onda').setAttribute('d', `M478 120Q674 ${120 - a} 870 120Q674 ${120 + a} 478 120`); $('.onda').setAttribute('opacity', Math.min(.28, s.onda / 30));
+}
+let audio, volumen;
+function suena(f) {
+  if (!audio) return; volumen = audio.createGain(); const t = audio.currentTime; volumen.connect(audio.destination);
+  volumen.gain.setValueAtTime(.3 * f, t); volumen.gain.exponentialRampToValueAtTime(.0001, t + 3);
+  [1, 2, 3, 4.02, 5.05].forEach((n, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 261.6 * n; g.gain.setValueAtTime(f ** (i * .6) / (n * n), t); g.gain.exponentialRampToValueAtTime(.0001, t + 3 / n); o.connect(g).connect(volumen); o.start(t); o.stop(t + 3); });
+}
+const acciones = {
+  suave() { s.meta = 1; s.prisa = 17; despertar(); }, fuerte() { s.meta = 1; s.prisa = 42; despertar(); },
+  soltar() { s.meta = 0; s.prisa = 30; if (volumen) volumen.gain.setTargetAtTime(0, audio.currentTime + .05, .06); despertar(); }
+};
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+document.querySelectorAll('button').forEach(b => {
+  const baja = () => { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); acciones[b.dataset.fuerza](); };
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); baja(); }; b.onpointerup = b.onpointercancel = b.onblur = acciones.soltar;
+  b.onkeydown = e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) baja(); }; b.onkeyup = acciones.soltar; b.oncontextmenu = e => e.preventDefault();
+});
+$('.mandos').hidden = false;
+// la revisión automática pulsa al azar y comprueba estas reglas en cada paso
+window.escena = { acciones, paso, pinta, reglas: {
+  'el martillo no atraviesa la cuerda': () => s.m <= TOCA + .001,
+  'el martillo no cae por debajo de su apoyo': () => s.m >= -.001,
+  'la tecla no pasa de su tope': () => s.k >= 0 && s.k <= 1,
+  'con la tecla arriba la cuerda se apaga': () => s.k > .3 || s.onda < 17
+} };
+})();
+</script>
+</html>

@@ -1,0 +1,73 @@
+name: Revisar páginas
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "paginas/**"
+      - "!paginas/**/diario.md"
+      - "!paginas/**/ficha.md"
+      - "!paginas/**/textos.md"
+      - "!paginas/**/cambio.json"
+      - "!paginas/**/cambio-resultado.md"
+      - "!paginas/**/mapa.md"
+      - "!paginas/REGISTRO.md"
+      - "!paginas/LECCIONES.md"
+      - "chatgpt-gratis/revisor.html"
+      - "chatgpt-gratis/herramientas/page-originality.mjs"
+      - "chatgpt-gratis/herramientas/check-credits.mjs"
+      - "chatgpt-gratis/herramientas/review-copy.mjs"
+      - "chatgpt-gratis/herramientas/review-motion.mjs"
+      - "chatgpt-gratis/herramientas/review-drawing.mjs"
+      - "chatgpt-gratis/herramientas/review-change.mjs"
+      - "chatgpt-gratis/herramientas/apply-change.mjs"
+      - "chatgpt-gratis/herramientas/page-map.mjs"
+      - "chatgpt-gratis/herramientas/review-pages.mjs"
+      - ".github/workflows/web-revisar-paginas.yml"
+  workflow_dispatch:
+  # Called by cambiar.yml: a commit made by GitHub itself does not start this workflow.
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+      desde:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-paginas-${{ github.ref }}-${{ inputs.commit || 'push' }}
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    name: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chatgpt-gratis/herramientas/package-lock.json
+      - run: npm ci --prefix chatgpt-gratis/herramientas --no-audit --no-fund
+      - run: npx --prefix chatgpt-gratis/herramientas playwright install --with-deps chromium
+      - name: Abrir cada página en celular y computadora
+        env:
+          CAMBIOS_DESDE: ${{ inputs.desde || github.event.before }}
+        run: node chatgpt-gratis/herramientas/review-pages.mjs
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: capturas
+          path: artifacts/paginas
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: inercia</title>
+<!-- INERCIA. Para un objeto que invita a tocarlo: rueda, disco, ruleta de cortes, globo, perilla, trompo.
+Sigue el dedo exactamente y al soltarlo conserva el impulso y frena solo.
+ADAPTA: dibuja TU objeto redondo y ajusta FRENO (0.985 rueda pesada, 0.95 perilla). Nada importante depende
+de este juego. El bucle se apaga al parar: no gasta batería. Con movimiento reducido gira, pero sin impulso. -->
+<style>
+body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:24px;background:#22262b;color:#f2efe6;font:18px/1.5 "Gill Sans",Calibri,sans-serif}
+.rueda{width:min(82vw,420px);height:auto;cursor:grab;touch-action:pan-y} /* pan-y: el dedo vertical sigue bajando la página */
+.rueda:active{cursor:grabbing}
+button{min-height:48px;padding:0 24px;border:2px solid #f2b705;background:none;color:inherit;font:inherit;cursor:pointer}
+</style>
+<svg class="rueda" viewBox="-110 -110 220 220" fill="none" role="img" aria-label="Rueda de bicicleta">
+  <g class="gira" stroke="#f2efe6"><circle r="98" stroke-width="8"/><circle r="88" stroke="#8b949e" stroke-width="2"/>
+  <path d="M-88 0H88M0-88V88M-62-62 62 62M62-62-62 62M-81-34 81 34M34-81-34 81M81-34-81 34M-34-81 34 81" stroke="#8b949e" stroke-width="1.5"/>
+  <circle r="12" fill="#f2b705" stroke="none"/><rect x="-9" y="-87" width="18" height="9" rx="2" fill="#f2b705" stroke="none"/></g>
+</svg>
+<button hidden>Girar la rueda</button>
+<script>
+(() => {
+  const FRENO = .985, rueda = document.querySelector('.rueda'), gira = rueda.querySelector('.gira'), boton = document.querySelector('button');
+  const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  let angulo = 0, vel = 0, previo = 0, hora = 0, dedo = null, cuadro = 0;
+  const pinta = () => gira.setAttribute('transform', `rotate(${angulo})`); // gira sobre 0,0: dibuja el objeto centrado ahí
+  const mide = e => { const r = rueda.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  function rodar(t) {
+    const ms = Math.min(t - hora, 40); hora = t;
+    angulo += vel * ms; vel *= FRENO ** (ms / 16.7); pinta(); // igual de rápido a 60 y a 120 Hz
+    cuadro = Math.abs(vel) > .004 ? requestAnimationFrame(rodar) : 0;
+  }
+  function soltar() { cancelAnimationFrame(cuadro); cuadro = 0; if (calma.matches) return; hora = performance.now(); cuadro = requestAnimationFrame(rodar); }
+  rueda.addEventListener('pointerdown', e => {
+    if (dedo !== null) return; // un segundo dedo no la hace saltar
+    dedo = e.pointerId; rueda.setPointerCapture(dedo); cancelAnimationFrame(cuadro); vel = 0; previo = mide(e); hora = e.timeStamp;
+  });
+  rueda.addEventListener('pointermove', e => {
+    if (e.pointerId !== dedo) return;
+    const a = mide(e), d = ((a - previo + 540) % 360) - 180, ms = Math.max(e.timeStamp - hora, 1);
+    angulo += d; vel = vel * .6 + Math.max(-1.6, Math.min(1.6, d / ms)) * .4; previo = a; hora = e.timeStamp; pinta();
+  });
+  const fin = e => { if (e.pointerId !== dedo) return; dedo = null; if (e.timeStamp - hora > 80) vel = 0; soltar(); };
+  rueda.addEventListener('pointerup', fin); rueda.addEventListener('pointercancel', fin);
+  boton.hidden = false;
+  boton.onclick = () => { if (calma.matches) { angulo += 45; pinta(); } else { vel = Math.min(vel + .7, 1.6); soltar(); } };
+})();
+</script>
+</html>

@@ -1,0 +1,43 @@
+<!-- Componente propio del sistema: no necesita crédito. -->
+<style>
+.horario{--tinta:#1d1d1b;--linea:#cbc5b9;--hoy:#f1e7d0;max-width:480px;color:var(--tinta)}
+.horario table{width:100%;border-collapse:collapse}
+.horario :is(th,td){padding:12px 8px;border-bottom:1px solid var(--linea);text-align:left;font-weight:400}
+.horario td{text-align:right;font-variant-numeric:tabular-nums}
+.horario tr[aria-current]{background:var(--hoy)}
+.horario tr[aria-current] :is(th,td){font-weight:700}
+.horario-estado{min-height:1.6em;margin:0 0 16px;font-weight:700}
+</style>
+<!-- data-dia: 0 domingo a 6 sábado. Cambia data-zona por la ciudad del negocio. Horas en 24 h: data-abre="09:00" data-cierra="18:00" (pasada la medianoche, "02:00"). Mientras falte alguna, no se muestra si está abierto. -->
+<div class="horario" data-zona="America/Lima">
+  <p class="horario-estado" role="status"></p>
+  <table>
+    <tbody>
+      <tr data-dia="1" data-abre="" data-cierra=""><th scope="row">Lunes</th><td>[HORARIO]</td></tr>
+      <tr data-dia="2" data-abre="" data-cierra=""><th scope="row">Martes</th><td>[HORARIO]</td></tr>
+      <tr data-dia="3" data-abre="" data-cierra=""><th scope="row">Miércoles</th><td>[HORARIO]</td></tr>
+      <tr data-dia="4" data-abre="" data-cierra=""><th scope="row">Jueves</th><td>[HORARIO]</td></tr>
+      <tr data-dia="5" data-abre="" data-cierra=""><th scope="row">Viernes</th><td>[HORARIO]</td></tr>
+      <tr data-dia="6" data-abre="" data-cierra=""><th scope="row">Sábado</th><td>[HORARIO]</td></tr>
+      <tr data-dia="0" data-cerrado><th scope="row">Domingo</th><td>Cerrado</td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+document.querySelectorAll('.horario').forEach(caja=>{
+  const filas=[...caja.querySelectorAll('[data-dia]')],estado=caja.querySelector('.horario-estado');
+  const min=t=>{const [h,m]=t.split(':');return h*60+ +m};
+  const hora=t=>{const [h,m]=t.split(':');return (h%12===1?'la ':'las ')+(h%12||12)+(m==='00'?'':':'+m)+(h<12?' a. m.':' p. m.')};
+  const ver=()=>{
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:caja.dataset.zona,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    const dia=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),ahora=p.hour*60+ +p.minute;
+    const de=d=>filas.find(f=>+f.dataset.dia===(d+7)%7)?.dataset||{};
+    filas.forEach(f=>+f.dataset.dia===dia?f.setAttribute('aria-current','date'):f.removeAttribute('aria-current'));
+    if(filas.some(f=>!f.dataset.abre&&!('cerrado' in f.dataset))){estado.hidden=true;return}
+    const hoy=de(dia),ayer=de(dia-1),cruza=d=>d.abre&&min(d.cierra)<=min(d.abre);
+    const abierto=cruza(ayer)&&ahora<min(ayer.cierra)?ayer:hoy.abre&&ahora>=min(hoy.abre)&&(cruza(hoy)||ahora<min(hoy.cierra))?hoy:null;
+    estado.textContent=abierto?'Abierto ahora, hasta '+hora(abierto.cierra):hoy.abre&&ahora<min(hoy.abre)?'Cerrado ahora. Abre hoy a '+hora(hoy.abre):'Cerrado ahora';
+  };
+  ver();setInterval(ver,60000);
+});
+</script>

@@ -1,0 +1,8 @@
+{
+  "name": "herramientas-web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

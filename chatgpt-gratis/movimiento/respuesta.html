@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: respuesta al toque</title>
+<!-- RESPUESTA. Para toda web: botones, selector y confirmación. Es lo que más se nota y lo que menos pesa.
+ADAPTA: el carácter del negocio está en el resorte. Firme y serio: usa --salida. Juguetón: usa --resorte.
+El selector funciona sin JavaScript; el botón de copiar solo aparece si puede copiar. -->
+<style>
+:root{--salida:cubic-bezier(.23,1,.32,1);
+--resorte:linear(0,0.038,0.132,0.254,0.388,0.518,0.638,0.741,0.827,0.896,0.948,0.985,1.011,1.027,1.035,1.038,1.038,1.034,1.03,1.025,1.02,1.015,1.011,1.007,1)}
+body{margin:0;background:#fdf1f0;color:#2c1220;font:18px/1.5 "Century Gothic",Futura,sans-serif}
+main{max-width:620px;margin:auto;padding:64px 24px;display:grid;gap:40px;justify-items:start}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.08;letter-spacing:-.03em;margin:0}
+.boton{display:inline-grid;align-items:center;min-height:52px;padding:0 24px;border:0;background:#a3123f;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+.boton[hidden]{display:none}
+:focus-visible,.selector:has(:focus-visible){outline:3px solid #2c1220;outline-offset:4px}
+.selector{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;border:2px solid #2c1220;padding:0;margin:0}
+.selector input{position:absolute;opacity:0}
+.selector label{position:relative;display:grid;place-items:center;min-height:48px;cursor:pointer}
+.selector i{position:absolute;inset:0 auto 0 0;width:calc(100%/3);background:#f6b8c4}
+.selector:has(#b:checked) i{transform:translateX(100%)}
+.selector:has(#c:checked) i{transform:translateX(200%)}
+.textos>*{grid-area:1/1} /* los dos textos ocupan el mismo hueco: el botón no cambia de ancho */
+.listo,.copiado .copiar{visibility:hidden;opacity:0}
+.copiado .listo{visibility:visible;opacity:1}
+@media (hover:hover) and (pointer:fine){.boton:hover{background:#7f0c30}}
+@media (prefers-reduced-motion:no-preference){
+  .boton{transition:transform .16s var(--salida),background-color .16s ease}
+  .boton:active{transform:scale(.97)}
+  .selector i{transition:transform .5s var(--resorte)}
+  .textos>*{transition:transform .25s var(--salida),opacity .18s ease,visibility .18s}
+  .listo{transform:translateY(60%)}.copiado .listo{transform:none}.copiado .copiar{transform:translateY(-60%)}
+}
+</style>
+<main>
+  <h1>Flores para hoy</h1>
+  <fieldset class="selector" aria-label="Tamaño del ramo"><i></i>
+    <input type="radio" name="t" id="a" checked><label for="a">Chico</label><input type="radio" name="t" id="b"><label for="b">Mediano</label><input type="radio" name="t" id="c"><label for="c">Grande</label>
+  </fieldset>
+  <a class="boton" href="https://wa.me/NUMERO?text=Quiero%20un%20ramo">Pedir por WhatsApp</a>
+  <button class="boton textos" data-copiar="[TU TELÉFONO]" hidden><span class="copiar">Copiar teléfono</span><span class="listo" role="status">Copiado</span></button>
+</main>
+<script>
+const b = document.querySelector('[data-copiar]'); let reloj;
+if (navigator.clipboard) b.hidden = false;
+b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copiar); } catch { return; } // no digas "Copiado" si falló
+  b.classList.add('copiado'); clearTimeout(reloj); reloj = setTimeout(() => b.classList.remove('copiado'), 1800);
+};
+</script>
+</html>

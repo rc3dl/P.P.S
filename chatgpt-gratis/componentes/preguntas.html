@@ -1,0 +1,20 @@
+<!-- Basado en: https://github.com/markmead/hyperui/blob/bd3c26a53b55/public/examples/marketing/faqs/1.html | Copyright (c) Mark Mead | MIT | Cambios: CSS propio en vez de Tailwind, una abierta a la vez y despliegue suave -->
+<style>
+.preguntas{--tinta:#1d1d1b;--linea:#cbc5b9;max-width:70ch;border-top:1px solid var(--linea);interpolate-size:allow-keywords}
+.preguntas details{border-bottom:1px solid var(--linea)}
+.preguntas summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:8px 0;font-weight:600;cursor:pointer;list-style:none}
+.preguntas summary::-webkit-details-marker{display:none}
+.preguntas summary:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.preguntas svg{flex:none;width:20px;height:20px;transition:transform .25s}
+.preguntas [open] svg{transform:rotate(180deg)}
+.preguntas p{margin:0;padding:0 36px 24px 0}
+.preguntas details::details-content{height:0;overflow:clip;transition:height .25s,content-visibility .25s allow-discrete}
+.preguntas details[open]::details-content{height:auto}
+@media (prefers-reduced-motion:reduce){.preguntas svg,.preguntas details::details-content{transition:none}}
+</style>
+<!-- Solo preguntas que los clientes hacen de verdad. Con menos de 4, escríbelas abiertas. -->
+<div class="preguntas">
+  <details name="preguntas" open><summary>[PREGUNTA 1]<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg></summary><p>[RESPUESTA 1]</p></details>
+  <details name="preguntas"><summary>[PREGUNTA 2]<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg></summary><p>[RESPUESTA 2]</p></details>
+  <details name="preguntas"><summary>[PREGUNTA 3]<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg></summary><p>[RESPUESTA 3]</p></details>
+</div>

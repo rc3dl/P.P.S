@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisor de páginas</title>
+<style>
+:root{--ink:#17212b;--soft:#53616e;--line:#cfd7de;--bg:#eef2f5;--act:#0b5cad;--bad:#a32018;--ok:#1b6b3a}
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1240px;margin:auto;padding:24px 16px 64px}h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px}
+h2{font-size:21px;margin:32px 0 8px}p{max-width:68ch;margin:0 0 16px;color:var(--soft)}label{font-weight:600}
+textarea{display:block;width:100%;min-height:150px;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:6px;font:16px/1.4 ui-monospace,monospace;color:var(--ink);background:#fff}
+button{min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--act);color:#fff;font:600 17px system-ui,sans-serif;cursor:pointer}
+button:active{transform:scale(.98)}:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+ul{padding-left:20px;margin:0 0 16px}li{margin:6px 0;overflow-wrap:anywhere}.bad{color:var(--bad)}.ok{color:var(--ok);font-weight:600}
+.views{display:flex;gap:24px;overflow-x:auto;align-items:flex-start}figure{margin:0;flex:none}figcaption{margin-bottom:8px;font-weight:600}
+.frame{overflow:hidden;border:1px solid var(--line);background:#fff}iframe{border:0;transform-origin:0 0;display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>Revisor de páginas</h1>
+<p>Pega el código que te dio ChatGPT. Verás la página en celular y computadora, y un mensaje listo para que ChatGPT corrija los fallos. Todo ocurre en tu navegador.</p>
+<label for="code">Código HTML de la página</label>
+<textarea id="code" spellcheck="false" placeholder="<!doctype html>…"></textarea>
+<button id="run" type="button">Revisar página</button>
+<section id="out" hidden aria-live="polite">
+<h2>Resultado</h2><div id="list"></div>
+<div id="fix" hidden><label for="msg">Mensaje para ChatGPT</label><textarea id="msg" readonly></textarea><button id="copy" type="button">Copiar mensaje</button></div>
+<h2>Vista previa</h2><div class="views" id="views"></div>
+</section>
+</main>
+<script>
+// Runs inside each sandboxed preview: measures the real rendered page and reports back.
+function probe(key,phone){
+  const found=[],add=(id,text)=>found.push([id,text]);
+  const name=e=>{const t=(e.innerText||e.getAttribute('aria-label')||e.alt||'').trim().replace(/\s+/g,' ').slice(0,40);return '<'+e.tagName.toLowerCase()+'>'+(t?' "'+t+'"':'')};
+  const seen=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.display!=='none'};
+  const rgb=c=>{const m=c.match(/[\d.]+/g);return m&&/^rgb/.test(c)?[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]:null};
+  const lum=c=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+  const back=e=>{for(;e;e=e.parentElement){const s=getComputedStyle(e);if(s.backgroundImage!=='none')return null;const c=rgb(s.backgroundColor);if(!c)return null;if(c[3]===1)return c;if(c[3]>0)return null}return[255,255,255,1]};
+  const run=()=>{
+    const all=[...document.body.querySelectorAll('*')],W=document.documentElement.clientWidth;
+    if(document.documentElement.scrollWidth>W+1){
+      const wide=all.filter(e=>seen(e)&&e.getBoundingClientRect().right>W+1).slice(-1)[0];
+      add('overflow','La página se sale por los lados en '+(phone?'celular':'computadora')+(wide?', por ejemplo '+name(wide):'')+'.');
+    }
+    const low=new Set,small=new Set,touch=new Set;
+    for(const e of all){
+      if(!seen(e))continue;
+      const s=getComputedStyle(e),own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+      if(own&&!e.closest('svg')){
+        const f=rgb(s.color),b=back(e),size=parseFloat(s.fontSize);
+        if(f&&b&&f[3]===1){const a=lum(f),c=lum(b),r=(Math.max(a,c)+.05)/(Math.min(a,c)+.05),big=size>=24||(size>=18.66&&+s.fontWeight>=700);
+          if(r<(big?3:4.5))low.add(name(e)+' ('+r.toFixed(1)+' a 1)')}
+        if(size<14)small.add(name(e)+' ('+Math.round(size)+' px)');
+      }
+      if(phone&&e.matches('a[href],button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea')&&!(e.matches('a')&&e.closest('p'))&&e.getBoundingClientRect().height<43)touch.add(name(e)+' ('+Math.round(e.getBoundingClientRect().height)+' px)');
+    }
+    const some=set=>[...set].slice(0,4).join('; ')+(set.size>4?' y '+(set.size-4)+' más':'');
+    if(low.size)add('contrast','Texto con poco contraste (mínimo 4.5 a 1): '+some(low)+'.');
+    if(small.size)add('small','Letra demasiado pequeña: '+some(small)+'.');
+    if(touch.size)add('touch','Botones o enlaces de menos de 44 px de alto en celular: '+some(touch)+'.');
+    for(const i of document.images)if(!i.complete||!i.naturalWidth)add('img:'+i.getAttribute('src'),'Esta imagen no carga: '+i.getAttribute('src')+'.');
+    if(document.querySelectorAll('h1').length!==1)add('h1','Debe haber un solo título principal h1; hay '+document.querySelectorAll('h1').length+'.');
+    for(const a of document.querySelectorAll('a[href^="#"]')){const id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||id==='top')continue;if(!document.getElementById(id))add('link:'+id,'El enlace '+name(a)+' apunta a #'+id+', que no existe.')}
+    for(const a of document.querySelectorAll('a:not([href]),a[href="#"],a[href=""]'))if(!a.closest('header a:first-child'))add('dead:'+name(a),'El enlace '+name(a)+' no lleva a ningún lado.');
+    for(const f of document.querySelectorAll('input:not([type=hidden]):not([type=submit]),select,textarea'))if(!f.labels?.length&&!f.getAttribute('aria-label'))add('label:'+(f.name||f.id),'El campo "'+(f.name||f.id||f.type)+'" no tiene label.');
+    if([...document.images].some(i=>!i.hasAttribute('alt')))add('alt','Hay imágenes sin texto alternativo (alt).');
+    if(/\p{Extended_Pictographic}/u.test(document.body.innerText.replace(/[©®™]/g,'')))add('emoji','Hay emojis; cámbialos por SVG o quítalos.');
+    const caps=all.filter(e=>seen(e)&&getComputedStyle(e).textTransform==='uppercase'&&e.innerText?.trim()&&parseFloat(getComputedStyle(e).fontSize)<16);
+    if(caps.length>2)add('caps','Hay '+caps.length+' etiquetas pequeñas en mayúsculas; quita las que no aporten.');
+    parent.postMessage({key,phone,found,height:Math.min(document.documentElement.scrollHeight,9000)},'*');
+  };
+  addEventListener('error',e=>{if(e.message)add('js:'+e.message,'Error de JavaScript: '+e.message+'.')});
+  addEventListener('load',()=>setTimeout(run,1200));
+}
+const $=id=>document.getElementById(id);let key='',found=new Map,pending=0;
+function sourceChecks(html){
+  const add=(id,t)=>found.set(id,t);
+  if(!/<\/html>\s*$/i.test(html))add('cut','El código está cortado: no termina en </html>. Escribe el archivo completo.');
+  if(!/name=["']?viewport/i.test(html))add('viewport','Falta la etiqueta viewport para celulares.');
+  if(!/<html[^>]+lang=/i.test(html))add('lang','Falta lang="es" en <html>.');
+  if(!/name=["']?description/i.test(html))add('desc','Falta la meta description.');
+  if(/transition\s*:\s*all/i.test(html))add('trans','Cambia "transition: all" por las propiedades exactas.');
+  if(/lorem ipsum/i.test(html))add('lorem','Quedó texto de relleno (lorem ipsum).');
+}
+$('run').onclick=()=>{
+  const html=$('code').value.trim().replace(/^```\w*\s*|\s*```$/g,'');if(!html){$('code').focus();return}
+  key=Math.random().toString(36).slice(2);found=new Map;pending=2;sourceChecks(html);
+  $('out').hidden=false;$('fix').hidden=true;$('list').textContent='Revisando…';$('views').replaceChildren();
+  for(const [title,w,h,scale] of [['Celular (360 px)',360,740,1],['Computadora (1280 px)',1280,800,.6]]){
+    const f=document.createElement('iframe');f.title=title;f.width=w;f.height=h;f.style.transform='scale('+scale+')';f.setAttribute('sandbox','allow-scripts');
+    const script='<script>('+probe+')('+JSON.stringify(key)+','+(w===360)+')<\/script>';
+    f.srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+script):script+html;
+    const box=document.createElement('div');box.className='frame';box.style.cssText='width:'+w*scale+'px;height:'+h*scale+'px';box.append(f);
+    const fig=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=title;fig.append(cap,box);$('views').append(fig);
+  }
+  const mine=key;setTimeout(()=>{if(mine===key&&pending>0){found.set('stuck','La página no terminó de cargar; puede haber un error grave en el código.');pending=0;show()}},15000);
+};
+addEventListener('message',e=>{
+  if(!e.data||e.data.key!==key||pending<1)return;
+  for(const [id,t] of e.data.found)if(!found.has(id))found.set(id,t);
+  if(--pending===0)show();
+});
+function show(){
+  const items=[...found.values()],list=$('list');list.replaceChildren();
+  const holes=[...new Set($('code').value.match(/\[[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9_ .,:/-]{2,40}\]/g)||[])];
+  const head=document.createElement('p');head.className=items.length?'bad':'ok';
+  head.textContent=items.length?'Hay '+items.length+(items.length===1?' cosa':' cosas')+' por corregir:':'No encontré fallos. Mira la vista previa y decide si te gusta.';list.append(head);
+  const ul=document.createElement('ul');for(const t of items){const li=document.createElement('li');li.textContent=t;ul.append(li)}if(items.length)list.append(ul);
+  if(holes.length){const p=document.createElement('p');p.textContent='Datos que debes completar: '+holes.join(', ');list.append(p)}
+  $('fix').hidden=!items.length;
+  $('msg').value='Revisé la página en un navegador real y encontré esto:\n'+items.map((t,i)=>(i+1)+'. '+t).join('\n')+'\n\nCorrige solo eso, sin cambiar el diseño ni inventar datos. Dame el archivo index.html completo en un solo bloque.';
+}
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('msg').value)}catch{$('msg').select();document.execCommand('copy')}b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar mensaje',1600)};
+</script>
+</body>
+</html>

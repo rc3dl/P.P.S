@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: trazo</title>
+<!-- TRAZO. Para oficios que dejan una línea: costura, arquitectura, tatuaje, electricidad, caligrafía, mapas.
+La línea avanza con el scroll y, cuando llega, ocurre algo (aquí se cose el botón). Causa y efecto.
+ADAPTA: dibuja la línea que deja TU oficio. Para línea continua borra la máscara y anima la línea misma.
+pathLength="1" evita medir el trazo. Sin soporte o con movimiento reducido el dibujo sale terminado. -->
+<style>
+body{margin:0;background:#1d2a3a;color:#eef0ea;font:18px/1.55 "Avenir Next",Avenir,sans-serif}
+section{padding:96px 24px;max-width:960px;margin:auto}
+h2{font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.02em;max-width:14ch;margin:0 0 24px}
+svg{display:block;width:100%;height:auto}
+.hueco{height:60vh}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .costura{view-timeline:--costura block}
+  /* animation-timeline va SIEMPRE después de animation, porque el atajo la borra */
+  .guia{stroke-dasharray:1;animation:avanzar 1ms linear both;animation-timeline:--costura;animation-range:entry 60% cover 50%}
+  .boton{transform-box:fill-box;transform-origin:center;animation:coser 1ms cubic-bezier(.23,1,.32,1) both;animation-timeline:--costura;animation-range:cover 47% cover 56%}
+}}
+@keyframes avanzar{from{stroke-dashoffset:1}}
+@keyframes coser{from{transform:rotate(-70deg) scale(.9);opacity:0}}
+</style>
+<div class="hueco"></div>
+<section>
+  <h2>Cada puntada se hace a mano</h2>
+  <svg class="costura" viewBox="0 0 900 260" fill="none" role="img" aria-label="Una costura que termina en un botón">
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="260"><path class="guia" pathLength="1" d="M10 190C160 40 260 40 380 130s230 110 400 0" stroke="#fff" stroke-width="20"/></mask>
+    <path mask="url(#m)" d="M10 190C160 40 260 40 380 130s230 110 400 0" stroke="#e9b44c" stroke-width="5" stroke-dasharray="20 12" stroke-linecap="round"/>
+    <g class="boton"><circle cx="820" cy="110" r="44" fill="#e9b44c"/><circle cx="820" cy="110" r="33" stroke="#b98524" stroke-width="3"/><path d="m808 98 24 24m0-24-24 24" stroke="#1d2a3a" stroke-width="5" stroke-linecap="round"/></g>
+  </svg>
+  <p>Medimos, marcamos y cosemos en el mismo taller.</p>
+</section>
+<div class="hueco"></div>
+</html>

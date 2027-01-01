@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orgánico: buganvilia</title>
+<!-- PLANTA CON PESO Y VIENTO. El tallo es una cadena de tramos con resorte; cada hoja cuelga del suyo y llega un poco tarde.
+El viento es una ráfaga que CRUZA la escena: primero se mueve lo de un lado y después lo del otro. Nada oscila a la vez.
+Las hojas giran sobre su nervio (giro): se estrechan y cambian de tono, y eso da profundidad. Al cargar, brota desde la base.
+SIRVE PARA: florerías, viveros, spas, cosmética, té, vinos, moda. ADAPTA: RAMAS, hoja() y los colores. -->
+<style>
+body{margin:0;background:#f3d9c4;color:#3a1f2b;font:18px/1.55 "Gill Sans",Calibri,sans-serif}
+main{position:relative;min-height:100svh;overflow:clip;display:grid}
+.texto{position:relative;z-index:1;align-self:end;padding:40px 24px;max-width:440px;pointer-events:none}
+h2{font-size:clamp(36px,5.6vw,70px);line-height:1;letter-spacing:-.02em;margin:0 0 8px}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+@media (max-aspect-ratio:1/1){svg{height:56svh}}
+button{pointer-events:auto;min-height:48px;padding:0 24px;border:0;background:#3a1f2b;color:#fff;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #b0135f;outline-offset:4px}
+</style>
+<main>
+  <svg viewBox="0 0 1000 720" preserveAspectRatio="xMaxYMin slice" role="img" aria-label="Rama de buganvilia que cuelga y se mueve con el viento">
+    <defs><g id="h"><path d="M0 0Q40-34 92 0 40 34 0 0z" fill="#6f9a55"/><path d="M0 0Q40 34 92 0z" fill="#41703f"/></g><path id="p" d="M0 0Q34-48 78 0 34 48 0 0z"/><g id="f"><use href="#p" fill="#c9286f"/><use href="#p" fill="#e0478c" transform="rotate(120)"/><use href="#p" fill="#a81a5c" transform="rotate(240)"/><circle r="8" fill="#fff6dc"/></g></defs>
+    <g class="tallos"><path d="M1010 40C880 30 740 60 640 130 560 190 500 280 470 380M690 98Q700 240 760 360" fill="none" stroke="#6b4636" stroke-width="8"/></g>
+    <g class="hojas"><use href="#h" transform="translate(900 38)rotate(120)"/><use href="#h" transform="translate(850 42)rotate(-150)"/><use href="#h" transform="translate(780 64)rotate(100)"/><use href="#h" transform="translate(720 88)rotate(-170)"/><use href="#h" transform="translate(660 118)rotate(80)"/><use href="#h" transform="translate(620 150)rotate(-160)"/><use href="#h" transform="translate(560 215)rotate(60)"/><use href="#h" transform="translate(530 260)rotate(175)"/><use href="#h" transform="translate(500 320)rotate(40)"/><use href="#h" transform="translate(830 50)rotate(70)"/><use href="#h" transform="translate(700 200)rotate(20)"/><use href="#h" transform="translate(720 260)rotate(150)"/><use href="#h" transform="translate(745 320)rotate(40)"/><use href="#f" transform="translate(470 385)rotate(0)scale(1)"/><use href="#f" transform="translate(590 185)rotate(30)scale(0.9)"/><use href="#f" transform="translate(760 360)rotate(10)scale(1)"/><use href="#f" transform="translate(500 285)rotate(70)scale(0.75)"/></g>
+  </svg>
+  <div class="texto"><h2>Flores que aguantan el sol</h2><p>Buganvilias en maceta, listas para tu terraza.</p><button hidden>Que sople el viento</button></div>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min, exp } = Math, NS = 'http://www.w3.org/2000/svg';
+// PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
+const f1 = n => n.toFixed(1);
+function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
+function lado(p, ancho, k) { return p.map((a, i) => { const b = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = Math.hypot(x, y) || 1, w = ancho(i / (p.length - 1)) * k; return [a[0] - y / l * w, a[1] + x / l * w]; }); }
+const cinta = (p, ancho) => curva([...lado(p, ancho, 1), ...lado(p, ancho, -1).reverse()], true);
+const azar = n => { const x = sin(n * 91.7 + 3.1) * 9173.3; return x - Math.floor(x); }, suave = x => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); };
+const pieza = (padre, fill) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('fill', fill); padre.append(e); return e; };
+const mezcla = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * max(0, min(1, t))))})`;
+const VERDE = [[36, 74, 48], [126, 165, 88]], FLOR = [[142, 14, 78], [240, 92, 150]], H_L = 1 / 120;
+// cada rama: de qué rama sale, en qué tramo, ángulo, largo, grosor, cuánto cae
+const RAMAS = [[null, 0, 2.98, 640, 10, -.085], [0, 3, 2.35, 250, 5.5, -.09], [0, 5, 3.5, 210, 4.5, -.16], [0, 7, 2.2, 230, 4.5, -.07], [1, 5, 2.9, 130, 3, -.1]].map(([madre, en, a, largo, grosor, cae], n) => ({ madre, en, a, largo, grosor, cae, n, N: 10, dobla: Array(10).fill(0), vel: Array(10).fill(0), p: [] }));
+const s = { t: 0, brote: 0, rafagas: [] }, hojas = [];
+$('.tallos').replaceChildren(); $('.hojas').replaceChildren();
+RAMAS.forEach(r => { r.e = pieza($('.tallos'), '#6b4636'); r.luz = pieza($('.tallos'), '#b98a68'); });
+const nueva = (r, i, a, largo, tipo, k) => { const g = $('.hojas'), q = azar(hojas.length + 1); hojas.push({ r, i, a, largo, tipo, k, q, d: 0, v: 0, giro: .55 + .45 * azar(hojas.length + 40), sombra: pieza(g, '#3a1f2b'), e: pieza(g, ''), mitad: pieza(g, ''), nervio: pieza(g, 'none') }); };
+RAMAS.forEach((r, n) => { for (let i = n ? 2 : 1; i < r.N; i++) { nueva(r, i, (i % 2 ? 1 : -1) * (.75 + .3 * azar(n * 9 + i)), 62 + 34 * azar(n * 7 + i), 'hoja', i / r.N); if (i % 2 && i > 3) nueva(r, i, (i % 4 === 1 ? 1 : -1) * 1.5, 50 + 20 * azar(i), 'hoja', i / r.N); } });
+// la flor real de la buganvilia es diminuta y blanca: lo de color son tres hojas
+const FLORES = [[0, 9, 1.1], [0, 6, .9], [1, 9, 1.1], [1, 7, .85], [2, 9, 1], [2, 6, .8], [3, 9, 1.1], [3, 7, .9], [4, 9, .95], [0, 4, .8]];
+FLORES.forEach(([r, i, k], n) => { for (let j = 0; j < 3; j++) nueva(RAMAS[r], i, -.4 + j * 2.09 + azar(n) * .8, 66 * k, 'flor', .6 + i / 25); });
+const centros = FLORES.map(([r, i, k]) => ({ r: RAMAS[r], i, k, e: pieza($('.hojas'), '#fff6dc'), c: pieza($('.hojas'), '#e3b04b') }));
+const viento = (x, y) => s.rafagas.reduce((f, g) => { const d = (x - g.x) * g.s / 240; return f + g.f * g.s * exp(-d * d) * (1 + .5 * sin(y / 70 + s.t * 7)); }, 0);
+function colocar() {
+  RAMAS.forEach(r => {
+    const m = r.madre === null ? null : RAMAS[r.madre]; let [x, y] = m ? m.p[r.en] : [1020, 62], a = r.a + (m ? m.ang[r.en] - m.ang0[r.en] : 0); r.p = [[x, y]]; r.ang = [a]; r.ang0 ??= [];
+    const crece = suave(s.brote * 1.9 - r.n * .17), L = r.largo / r.N * crece;
+    for (let i = 0; i < r.N; i++) { a += r.cae * (.4 + i / r.N) + r.dobla[i]; x += cos(a) * L; y += sin(a) * L; r.p.push([x, y]); r.ang.push(a); } if (!r.ang0.length) r.ang0 = [...r.ang];
+  });
+}
+function paso(h) {
+  s.t += h; s.brote = min(1, s.brote + h / 2.1); s.rafagas.forEach(g => { g.x += g.s * 620 * h; }); s.rafagas = s.rafagas.filter(g => g.x > -500 && g.x < 1500);
+  RAMAS.forEach(r => { for (let i = 0; i < r.N; i++) { const [x, y] = r.p[i + 1] ?? [500, 200], punta = (i + 1) / r.N, f = viento(x, y) * -sin(r.ang?.[i] ?? 0) * punta; r.vel[i] += (f * .55 - (46 + 2600 * r.dobla[i] ** 2) * r.dobla[i] - 4.2 * r.vel[i]) * h; r.dobla[i] += r.vel[i] * h; } });
+  colocar();
+  hojas.forEach(o => { const [x, y] = o.r.p[o.i]; o.v += (viento(x, y) * (1.6 + o.q) * (o.q > .5 ? 1 : -.7) - (70 + 50 * o.q) * o.d - 5.5 * o.v) * h; o.d += o.v * h; });
+}
+const quieto = () => s.brote === 1 && !s.rafagas.length && hojas.every(o => Math.abs(o.d) + Math.abs(o.v) < .01) && RAMAS.every(r => r.vel.every(v => Math.abs(v) < .003));
+const ANCHA = { hoja: x => .3 * sin(PI * x ** .72) ** .9 * (1 - .25 * x), flor: x => .42 * sin(PI * x ** .8) ** .75 };
+function pinta() {
+  RAMAS.forEach(r => { const g = suave(s.brote * 2.2 - r.n * .17); r.e.setAttribute('d', cinta(r.p, x => r.grosor * g * (1 - .78 * x) * .6)); r.luz.setAttribute('d', cinta(lado(r.p, x => r.grosor * .22 * (1 - .8 * x), 1), x => r.grosor * g * .13 * (1 - .8 * x))); });
+  hojas.forEach(o => {
+    const sale = suave((s.brote - .25 - o.k * .45) * 4), L = o.largo * sale, [x, y] = o.r.p[o.i], a0 = o.r.ang[o.i] + o.a + o.d * .55, flor = o.tipo === 'flor', giro = o.giro * cos(o.d * 1.3 + (1 - sale) * 1.3), esp = [];
+    if (L < 1) { for (const e of [o.e, o.mitad, o.nervio, o.sombra]) e.setAttribute('d', ''); return; }
+    // el nervio se curva por su peso y por el viento; la punta se dobla más que la base
+    let px = x, py = y, a = a0; for (let i = 0; i <= 6; i++) { esp.push([px, py]); a += (flor ? .05 : .1) * cos(a0) * (.5 + i / 6) + o.d * .12 * i / 6; px += cos(a) * L / 6; py += sin(a) * L / 6; }
+    const w = t => ANCHA[o.tipo](t) * L * (.28 + .72 * Math.abs(giro)), P = flor ? FLOR : VERDE, tono = .35 + .5 * giro + .25 * (o.q - .5), forma = cinta(esp, w);
+    o.e.setAttribute('d', forma); o.e.setAttribute('fill', mezcla(...P, tono)); o.sombra.setAttribute('d', forma); o.sombra.setAttribute('opacity', .1); o.sombra.setAttribute('transform', 'translate(7 11)');
+    const cara = cos(a0) > 0 ? -1 : 1, borde = lado(esp, w, cara); o.mitad.setAttribute('d', curva([...esp, ...borde.slice(1, -1).reverse()], true)); o.mitad.setAttribute('fill', mezcla(...P, tono + .28)); // la mitad que mira a la luz
+    let n = curva(esp); for (let i = 1; i < 5; i++) for (const k of [1, -1]) { const b = lado(esp, t => w(t) * .8, k)[i + 1]; n += `M${f1(esp[i][0])} ${f1(esp[i][1])}Q${f1((esp[i][0] + b[0]) / 2 + cos(a0) * 4)} ${f1((esp[i][1] + b[1]) / 2 + sin(a0) * 4)} ${f1(b[0])} ${f1(b[1])}`; }
+    o.nervio.setAttribute('d', n); o.nervio.setAttribute('stroke', mezcla(...P, flor ? tono - .5 : tono + .6)); o.nervio.setAttribute('stroke-width', 1.2); o.nervio.setAttribute('stroke-opacity', .6);
+  });
+  centros.forEach(c => { const k = suave((s.brote - .8) * 5) * c.k, [x, y] = c.r.p[c.i], q = []; for (let i = 0; i < 20; i++) { const g = i / 20 * 2 * PI, r = k * (9 + 4 * cos(g * 5)); q.push([x + cos(g) * r, y + sin(g) * r]); } c.e.setAttribute('d', k > .05 ? curva(q, true) : ''); c.c.setAttribute('d', k > .05 ? `M${f1(x - 3 * k)} ${f1(y)}a${3 * k} ${3 * k} 0 1 0 ${6 * k} 0a${3 * k} ${3 * k} 0 1 0 ${-6 * k} 0` : ''); });
+}
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const sopla = (sentido, f, x = sentido > 0 ? -300 : 1300) => { if (s.rafagas.length < 4) s.rafagas.push({ x, s: sentido, f }); despertar(); }, acciones = { brisa() { sopla(-1, 5); }, rafaga() { sopla(1, 13); }, contra() { sopla(-1, 11); } };
+let px = null, hora = 0; $('svg').onpointermove = e => { if (px !== null && e.timeStamp - hora > 140) { const v = (e.clientX - px) / (e.timeStamp - hora); if (Math.abs(v) > .25) sopla(Math.sign(v), min(9, Math.abs(v) * 6), new DOMPoint(e.clientX, 0).matrixTransform($('svg').getScreenCTM().inverse()).x - Math.sign(v) * 260); px = e.clientX; hora = e.timeStamp; } else if (px === null) { px = e.clientX; hora = e.timeStamp; } };
+$('button').hidden = false; $('button').onclick = acciones.rafaga; s.brote = 1; colocar(); RAMAS.forEach(r => { r.ang0 = [...r.ang]; }); s.brote = 0; colocar(); pinta(); despertar();
+window.escena = { acciones, paso, pinta, reglas: { 'ninguna rama se dobla más de lo que aguanta': () => RAMAS.every(r => r.dobla.every(d => Math.abs(d) < .35)), 'las hojas siguen en su rama': () => hojas.every(o => Number.isFinite(o.d) && Math.abs(o.d) < 1.6) } };
+})();
+</script>
+</html>

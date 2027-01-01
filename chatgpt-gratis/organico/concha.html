@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orgánico: concha negra</title>
+<!-- FORMA QUE CRECE. La concha no está dibujada a mano: punto(u, v) dice dónde cae cada trozo, u = de un lado al otro del
+abanico y v = del nacimiento al borde. Por eso las costillas llegan todas al borde y las líneas de crecimiento son paralelas.
+Cada costilla es un relieve con cara de luz y cara de sombra, no una raya. Mueve el puntero: la luz la recorre. Tócala: se abre.
+SIRVE PARA: conchas, flores, abanicos, hongos, caracoles, calabazas, faldas. ADAPTA: borde(), domo() y COSTILLAS. -->
+<style>
+body{margin:0;background:#123a42;color:#f3ecdc;font:18px/1.55 Candara,Optima,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 24px}
+h2{font-size:clamp(34px,5.4vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 8px;max-width:14ch}
+svg{display:block;width:100%;height:auto;max-height:54svh;touch-action:pan-y;cursor:pointer}
+button{min-height:48px;padding:0 24px;border:0;background:#f3ecdc;color:#123a42;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f2a65a;outline-offset:4px}
+</style>
+<main>
+  <h2>La concha negra se abre al momento</h2><p>Llega viva del manglar. Si no se cierra al tocarla, no se sirve.</p>
+  <svg viewBox="60 20 780 510" role="img" aria-label="Concha negra con costillas en relieve, sobre su valva clara">
+    <defs><radialGradient id="som"><stop stop-color="#04161a" stop-opacity=".75"/><stop offset=".6" stop-color="#04161a" stop-opacity=".4"/><stop offset="1" stop-color="#04161a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nacar" cx=".42" cy=".3" r=".8"><stop stop-color="#fffdf6"/><stop offset=".5" stop-color="#f0dfd2"/><stop offset=".82" stop-color="#cdb4b0"/><stop offset="1" stop-color="#8b6c68"/></radialGradient>
+      <radialGradient id="carne" cx=".4" cy=".3" r=".8"><stop stop-color="#f7b27c"/><stop offset=".55" stop-color="#d8683f"/><stop offset="1" stop-color="#8a2f22"/></radialGradient></defs>
+    <ellipse cx="455" cy="474" rx="330" ry="46" fill="url(#som)"/>
+    <g class="abajo" transform="translate(3 9)"><path d="M232 236C130 300 170 480 450 494 740 500 820 320 704 236z" fill="#6b5141"/></g>
+    <g class="dentro"></g>
+    <g class="arriba"><path d="M226 236L191 285L180 340L192 380L226 416L277 448L342 474L414 490L495 494L579 486L653 464L712 431L750 388L764 340L751 285L712 236z" fill="#1c1310" stroke="#1c1310" stroke-width="8"/><path d="M359 207L306 218L262 228L223 238L213 247L254 236L301 222L357 208zM354 211L295 230L246 247L204 262L196 272L240 255L291 235L353 213zM351 216L287 242L235 266L190 288L184 299L230 275L284 248L350 218zM349 221L282 256L228 287L182 315L179 327L226 296L280 261L348 223zM348 226L280 270L226 308L180 343L179 353L226 316L280 274L348 228zM349 230L282 280L229 324L184 364L185 372L230 331L283 284L349 231zM351 233L287 289L236 339L193 382L197 391L239 345L289 293L352 235zM354 237L294 298L248 353L208 401L214 409L252 359L298 302L355 238zM358 240L305 307L263 366L228 418L235 426L269 372L309 311L360 241zM364 243L318 315L282 379L252 435L261 442L290 384L323 319L366 244zM370 246L333 323L304 390L280 450L291 457L313 395L339 326L373 247zM377 248L350 329L329 401L311 464L324 470L338 405L356 332L380 249zM385 250L368 335L355 410L345 475L359 481L366 413L375 337L388 251zM393 252L387 340L384 417L381 484L395 489L395 420L395 341L396 252zM402 253L407 343L413 421L418 491L433 494L425 424L415 344L405 253zM410 254L428 345L443 424L456 494L474 497L457 426L437 345L414 254zM420 254L451 345L477 425L500 495L517 496L491 425L461 345L424 254zM430 253L474 343L511 422L542 492L559 491L524 422L483 343L434 253zM439 252L496 340L543 418L583 486L599 484L556 416L505 339L443 252zM448 250L517 335L573 410L621 476L637 473L585 407L525 333L451 250zM456 248L536 329L601 400L656 463L671 459L612 397L543 326L459 247zM463 245L553 321L626 388L688 447L701 442L635 384L559 318L466 244zM469 242L567 312L647 374L714 429L725 422L655 369L572 308L471 240zM474 238L578 302L664 358L736 408L745 401L670 352L583 298L475 236zM477 234L587 291L676 341L752 386L758 378L680 335L590 287L478 232zM479 230L592 279L683 324L761 363L765 354L686 317L593 275L480 228zM480 225L593 267L685 304L764 337L766 327L686 296L593 261L480 223zM479 220L590 253L682 283L761 310L759 299L680 275L589 248L478 218zM476 215L584 240L673 262L750 283L746 272L669 255L581 235L474 213zM472 210L574 227L659 243L733 257L726 247L653 236L570 222L470 208z" fill="#9a7a5e"/><path d="M357 208L301 222L254 236L213 247L207 257L249 243L297 227L355 210zM353 213L291 235L240 255L196 272L192 283L237 262L288 240L352 215zM350 218L284 248L230 275L184 299L183 310L229 283L282 253L349 220zM348 223L280 261L226 296L179 327L180 337L226 304L280 267L348 225zM348 228L280 274L226 316L179 353L182 360L228 321L281 278L349 229zM349 231L283 284L230 331L185 372L191 379L234 336L285 287L350 233zM352 235L289 293L239 345L197 391L205 397L245 350L293 296L353 236zM355 238L298 302L252 359L214 409L223 415L260 364L303 305L357 239zM360 241L309 311L269 372L235 426L247 432L278 376L315 314L363 242zM366 244L323 319L290 384L261 442L274 447L299 388L330 321L369 245zM373 247L339 326L313 395L291 457L305 461L323 399L346 328L376 248zM380 249L356 332L338 405L324 470L338 473L350 408L364 334L383 250zM388 251L375 337L366 413L359 481L374 483L378 415L383 339L391 252zM396 252L395 341L395 420L395 489L411 490L407 421L403 342L400 253zM405 253L415 344L425 424L433 494L448 494L437 424L423 344L408 254zM414 254L437 345L457 426L474 497L491 495L471 425L447 345L418 254zM424 254L461 345L491 425L517 496L534 493L504 423L470 344L428 253zM434 253L483 343L524 422L559 491L575 487L537 419L492 341L437 252zM443 252L505 339L556 416L599 484L614 478L567 412L513 337L446 251zM451 250L525 333L585 407L637 473L650 466L596 403L532 331L454 249zM459 247L543 326L612 397L671 459L682 451L621 391L550 323L462 246zM466 244L559 318L635 384L701 442L710 433L643 377L564 314L468 242zM471 240L572 308L655 369L725 422L732 412L661 362L576 304L473 239zM475 236L583 298L670 352L745 401L749 390L674 345L585 293L477 235zM478 232L590 287L680 335L758 378L760 367L682 327L591 282L479 230zM480 228L593 275L686 317L765 354L764 343L685 308L593 270L480 226zM480 223L593 261L686 296L766 327L762 315L683 287L591 256L479 221zM478 218L589 248L680 275L759 299L753 288L675 266L586 242L477 216zM474 213L581 235L669 255L746 272L737 262L662 247L576 230L473 211zM470 208L570 222L653 236L726 247L714 238L644 228L564 218L467 207z" fill="#4b382d"/></g>
+  </svg>
+  <button hidden>Tocar la concha</button>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min } = Math, NS = 'http://www.w3.org/2000/svg';
+// PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
+const f1 = n => n.toFixed(1);
+function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
+function lado(p, ancho, k) { return p.map((a, i) => { const b = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = Math.hypot(x, y) || 1, w = ancho(i / (p.length - 1)) * k; return [a[0] - y / l * w, a[1] + x / l * w]; }); }
+const cinta = (p, ancho) => curva([...lado(p, ancho, 1), ...lado(p, ancho, -1).reverse()], true);
+const COSTILLAS = 30, TRAMOS = 7, INCLINA = .92, s = { abre: 0, vel: 0, meta: 0, luz: [-.5, -.45], va: [-.5, -.45], tiempo: 0 };
+const ruido = n => { const x = sin(n * 127.1) * 43758.5; return x - Math.floor(x) - .5; };
+// contorno visto desde arriba: óvalo torcido, más ancho atrás. u de 0 a 1 recorre el borde de bisagra a bisagra
+function borde(u) { const a = PI * (1.2 - 1.4 * u), y = sin(a); return [(cos(a) < 0 ? 272 : 312) * cos(a) * (1 - .05 * y), 112 + (y < 0 ? 191 : 146) * y + 16 * cos(a) * max(0, y)]; }
+const domo = v => 120 * (1 - v ** 2.6) * (.62 + .38 * sin(v * PI));
+function punto(u, v, alto) {           // v crece desde el pico; la curva hace que las costillas se abran como en la real
+  const [x, y] = borde(u), c = v ** .86, pico = [-52, -34], giro = .16 * v * (1 - v) * (.5 - u); // el pico monta sobre la bisagra
+  return [pico[0] + (x - pico[0]) * c + 300 * giro, pico[1] + (y - pico[1]) * v, domo(v) + alto];
+}
+// gira alrededor de la bisagra: el borde viene hacia ti y el lomo se va hacia arriba
+function ver([x, y, z], a) { const Y = y * cos(a) - z * sin(a), Z = y * sin(a) + z * cos(a), k = 1 + Z / 1700; return [452 + x * k, 236 + Y * k]; }
+function pieza(padre) { const e = document.createElementNS(NS, 'path'); padre.append(e); return e; }
+function valva(grupo) {
+  grupo.replaceChildren(); const caras = [];
+  for (let i = 0; i < COSTILLAS; i++) for (let j = 0; j < TRAMOS; j++) for (const k of [0, 1, 2]) caras.push({ i, j, k, e: pieza(grupo) }); // surco, cara izquierda, cara derecha
+  const vetas = [.36, .5, .63, .75, .85, .93].map((v, n) => { const e = pieza(grupo); e.setAttribute('fill', 'none'); e.setAttribute('stroke', '#140d0a'); e.setAttribute('stroke-width', 1.8); e.setAttribute('stroke-opacity', .14 + n * .04); return { v, e }; });
+  const filo = pieza(grupo); return { caras, vetas, filo };
+}
+const mezcla = (a, b, t) => a.map((x, i) => x + (b[i] - x) * max(0, min(1, t))), rgb = c => `rgb(${c.map(x => x | 0)})`;
+const HONDO = [24, 16, 14], BASE = [92, 68, 52], CLARO = [224, 190, 148], MAR = [84, 128, 128];
+function pintaValva({ caras, vetas, filo }, abre) {
+  const L = [s.va[0], s.va[1], .72], ln = hypot(...L), red = [];
+  const V = (u, v, h) => ver(punto(u, v, h), abre);
+  for (const c of caras) {
+    const a = c.i / COSTILLAS, w = 1 / COSTILLAS, v0 = (c.j / TRAMOS) ** .9, v1 = ((c.j + 1) / TRAMOS) ** .9, sube = v => 2 + 9 * v, [u0, u1, h0, h1] = c.k === 0 ? [a, a + w, -1, -1] : c.k === 1 ? [a + w * .1, a + w * .5, 0, 1] : [a + w * .5, a + w * .9, 1, 0];
+    const p = [V(u0, v0, h0 * sube(v0)), V(u0, v1, h0 * sube(v1)), V(u1, v1, h1 * sube(v1)), V(u1, v0, h1 * sube(v0))];
+    c.e.setAttribute('d', `M${p.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L')}z`);
+    // normal aproximada: inclinación del domo + cara de la costilla
+    const um = (u0 + u1) / 2, vm = (v0 + v1) / 2, g = PI * (1.2 - 1.4 * um), cae = .15 + 1.15 * vm ** 2, lateral = (c.k === 1 ? -.62 : c.k === 2 ? .62 : 0), n = [cos(g) * cae + lateral * sin(g), sin(g) * cae * .9 - lateral * cos(g), 1], nn = hypot(...n);
+    const luz = max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nn / ln), mancha = ruido(c.i * 3.1 + c.j) * .16 + .1 * sin(c.j * 2.4 + c.i * .5);
+    let col = c.k ? mezcla(mezcla(HONDO, BASE, luz * 1.5), CLARO, (luz - .6) * 1.5 + mancha * .7) : HONDO; col = mezcla(col, MAR, c.k ? .28 * (1 - luz) * vm : 0);
+    const t = rgb(col); c.e.setAttribute('fill', t); c.e.setAttribute('stroke', t); c.e.setAttribute('stroke-width', .7);
+  }
+  vetas.forEach(({ v, e }) => { const q = []; for (let i = 0; i <= 60; i++) q.push(V(i / 60, v + .008 * sin(i * .9), 5)); e.setAttribute('d', curva(q)); });
+  const q = []; for (let i = 0; i <= COSTILLAS * 2; i++) q.push(V(i / COSTILLAS / 2, 1, i % 2 ? 9 : -2)); filo.setAttribute('d', curva(q)); filo.setAttribute('fill', 'none'); filo.setAttribute('stroke', '#d9c3a0'); filo.setAttribute('stroke-opacity', .75); filo.setAttribute('stroke-width', 1.6);
+}
+const contorno = (k, abre) => { const q = []; for (let i = 0; i <= 46; i++) { const k0 = i > 40 ? (i - 40) / 7 : 0, [x1, y1] = borde(min(1, i / 40)), x = x1 * (1 - k0) + borde(0)[0] * k0, y = y1; /* la bisagra cierra recta */ q.push(ver([x * k, y * k, 0], abre)); } return curva(q, true); };
+let arriba, nacar, labio, tapa, carne = [];
+function crear() {
+  labio = $('.abajo path'); arriba = valva($(".arriba")); const d = $('.dentro');
+  tapa = pieza($('.arriba')); tapa.setAttribute('fill', 'url(#nacar)'); tapa.setAttribute('stroke', '#5b4238'); tapa.setAttribute('stroke-width', 3);
+  nacar = pieza(d); nacar.setAttribute('stroke-linejoin', 'round'); nacar.setAttribute('fill', 'url(#nacar)'); nacar.setAttribute('stroke', '#5b4238'); nacar.setAttribute('stroke-width', 3);
+  for (const c of ['#7d2a20', 'url(#carne)', '#f9cda0']) { const e = pieza(d); e.setAttribute('fill', c); carne.push(e); } carne[2].setAttribute('opacity', .55);
+}
+function pinta() {
+  const a = s.abre * 2.02; pintaValva(arriba, a);
+  nacar.setAttribute('d', contorno(.985, 0)); labio.setAttribute('d', contorno(1, 0)); tapa.setAttribute('d', contorno(.985, a)); tapa.style.display = a > PI / 2 ? '' : 'none'; // pasada la vertical se ve por dentro
+  const t = s.tiempo, cuerpo = (k, dx, dy, o) => { const q = []; for (let i = 0; i < 26; i++) { const g = i / 26 * 2 * PI, r = 1 + .04 * sin(g * 3 + 1) + .025 * sin(g * 7 + t * 3 + o) * (1 + s.abre); q.push([440 + dx + 190 * k * r * cos(g), 340 + dy + 88 * k * r * sin(g)]); } return curva(q, true); };
+  carne[0].setAttribute('d', cuerpo(1.04, 4, 8, 0)); carne[1].setAttribute('d', cuerpo(1, 0, 0, .6)); carne[2].setAttribute('d', cinta([[318, 318], [368, 294], [438, 286], [508, 296]], x => 7 * sin(x * PI)));
+}
+function paso(h) {
+  s.vel += (70 * (s.meta - s.abre) - 11 * s.vel) * h; s.abre += s.vel * h; if (s.abre < 0) { s.abre = 0; s.vel *= -.25; }
+  for (const i of [0, 1]) s.va[i] += (s.luz[i] - s.va[i]) * (1 - Math.exp(-7 * h)); // la luz persigue al puntero sin saltos
+  s.tiempo += h * min(1, Math.abs(s.vel) * 3 + .0);
+}
+const quieto = () => Math.abs(s.meta - s.abre) < .001 && Math.abs(s.vel) < .004 && Math.abs(s.luz[0] - s.va[0]) + Math.abs(s.luz[1] - s.va[1]) < .004;
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const acciones = { tocar() { s.meta = s.meta ? 0 : 1; $('button').textContent = s.meta ? 'Cerrar la concha' : 'Tocar la concha'; despertar(); }, luzDerecha() { s.luz = [.75, -.3]; despertar(); }, luzIzquierda() { s.luz = [-.75, -.4]; despertar(); } };
+$('svg').onpointermove = e => { const r = $('svg').getBoundingClientRect(); s.luz = [(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 1.6 - 1]; despertar(); };
+$('svg').onclick = $('button').onclick = acciones.tocar; $('button').hidden = false; crear(); pinta();
+window.escena = { acciones, paso, pinta, reglas: { 'las valvas no se atraviesan': () => s.abre >= 0, 'no se abre más de lo que da la bisagra': () => s.abre < 1.2 } };
+})();
+</script>
+</html>

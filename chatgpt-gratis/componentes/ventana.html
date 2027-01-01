@@ -1,0 +1,35 @@
+<!-- Basado en: https://github.com/argyleink/gui-challenges/blob/82317d0d04c4/dialog/dialog.css | Copyright Adam Argyle (argyleink) | Apache-2.0 | Cambios: sin Open Props ni observadores; un solo tamaño y hoja inferior en celular -->
+<style>
+.ventana{--tinta:#1d1d1b;--papel:#fff;width:min(92vw,640px);max-width:none;max-height:85svh;margin:auto;padding:0;border:0;background:var(--papel);color:var(--tinta);overflow:auto;overscroll-behavior:contain}
+.ventana::backdrop{background:rgb(0 0 0/.55)}
+html:has(.ventana[open]){overflow:hidden}
+.ventana header{position:sticky;top:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:8px 8px 8px 24px;background:inherit}
+.ventana h2{margin:0}
+.ventana-cuerpo{padding:8px 24px 24px}
+.ventana button,.abre-ventana{min-height:44px;padding:0 16px;border:1px solid;background:none;color:inherit;font:inherit;cursor:pointer}
+.ventana :focus-visible,.abre-ventana:focus-visible{outline:3px solid;outline-offset:2px}
+@media (max-width:599.98px){.ventana{width:100%;margin:auto 0 0}}
+@media (prefers-reduced-motion:no-preference){
+  .ventana,.ventana::backdrop{opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.16,1,.3,1),display .3s allow-discrete,overlay .3s allow-discrete}
+  .ventana{transform:translateY(24px)}
+  .ventana[open],.ventana[open]::backdrop{opacity:1;transform:none}
+  @starting-style{.ventana[open],.ventana[open]::backdrop{opacity:0}.ventana[open]{transform:translateY(24px)}}
+}
+</style>
+<!-- Para el detalle de un producto o una foto grande. Lo imprescindible (precio, contacto) va en la página, no aquí. -->
+<button class="abre-ventana" type="button" data-abre="detalle-1">Ver ingredientes de [PRODUCTO]</button>
+<dialog class="ventana" id="detalle-1" aria-labelledby="detalle-1-titulo">
+  <header><h2 id="detalle-1-titulo">[PRODUCTO]</h2><form method="dialog"><button>Cerrar</button></form></header>
+  <div class="ventana-cuerpo"><p>[DETALLE DEL PRODUCTO]</p></div>
+</dialog>
+<script>
+document.addEventListener('click',e=>{
+  const boton=e.target.closest('[data-abre]');
+  if(boton)document.getElementById(boton.dataset.abre).showModal();
+  // Un clic en el fondo llega al propio dialog, no a su contenido
+  if(e.target.matches('.ventana')){
+    const r=e.target.getBoundingClientRect();
+    if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)e.target.close();
+  }
+});
+</script>

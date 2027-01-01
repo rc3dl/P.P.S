@@ -1,0 +1,46 @@
+<!-- Basado en: https://github.com/argyleink/gui-challenges/blob/82317d0d04c4/tabs/app/css/tabs.css | Copyright Adam Argyle (argyleink) | Apache-2.0 | Cambios: sin ScrollTimeline externo; la pestaña activa se marca con IntersectionObserver -->
+<style>
+.pestanas{--tinta:#1d1d1b;--suave:#5b5750;--acento:#9a3412}
+.pestanas nav{display:flex;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid #cbc5b9}
+.pestanas nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 16px;color:var(--suave);font-weight:600;text-decoration:none;border-bottom:3px solid transparent}
+.pestanas nav a[aria-current]{color:var(--tinta);border-color:var(--acento)}
+.pestanas :focus-visible{outline:3px solid var(--acento);outline-offset:-3px}
+.pestanas-paneles{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pestanas-paneles>section{scroll-snap-align:start;min-width:0;padding:24px 4px}
+.pestanas dl{display:grid;gap:16px;margin:0}
+.pestanas dl div{display:flex;gap:16px;justify-content:space-between}
+.pestanas dd{margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.pestanas-paneles{scroll-behavior:smooth}}
+</style>
+<!-- Para categorías de largo parecido. Si una es mucho más larga, usa secciones normales. -->
+<div class="pestanas">
+  <nav aria-label="Categorías">
+    <a href="#cat-1" aria-current="true">[CATEGORÍA 1]</a>
+    <a href="#cat-2">[CATEGORÍA 2]</a>
+    <a href="#cat-3">[CATEGORÍA 3]</a>
+  </nav>
+  <div class="pestanas-paneles">
+    <section id="cat-1" tabindex="0" aria-label="[CATEGORÍA 1]"><dl><div><dt>[PRODUCTO A]</dt><dd>[PRECIO]</dd></div><div><dt>[PRODUCTO B]</dt><dd>[PRECIO]</dd></div></dl></section>
+    <section id="cat-2" tabindex="0" aria-label="[CATEGORÍA 2]"><dl><div><dt>[PRODUCTO C]</dt><dd>[PRECIO]</dd></div><div><dt>[PRODUCTO D]</dt><dd>[PRECIO]</dd></div></dl></section>
+    <section id="cat-3" tabindex="0" aria-label="[CATEGORÍA 3]"><dl><div><dt>[PRODUCTO E]</dt><dd>[PRECIO]</dd></div><div><dt>[PRODUCTO F]</dt><dd>[PRECIO]</dd></div></dl></section>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.pestanas').forEach(grupo=>{
+  const caja=grupo.querySelector('.pestanas-paneles'),barra=grupo.querySelector('nav'),enlaces=[...barra.querySelectorAll('a')];
+  const panel=a=>document.getElementById(a.hash.slice(1));
+  enlaces.forEach(a=>a.addEventListener('click',e=>{
+    e.preventDefault(); // mueve solo el carril, no la página
+    caja.scrollTo({left:panel(a).offsetLeft-caja.firstElementChild.offsetLeft});
+  }));
+  const ojo=new IntersectionObserver(vistos=>vistos.forEach(v=>{
+    if(!v.isIntersecting)return;
+    enlaces.forEach(a=>{
+      const activa=panel(a)===v.target;
+      activa?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
+      if(activa)barra.scrollTo({left:a.offsetLeft-barra.offsetLeft-16});
+    });
+  }),{root:caja,threshold:.6});
+  enlaces.forEach(a=>ojo.observe(panel(a)));
+});
+</script>

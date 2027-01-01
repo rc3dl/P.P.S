@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Opens pages from paginas/ in Chromium through chatgpt-gratis/revisor.html, so CI and the manual tool apply the same checks.
+//   node review-pages.mjs [file.html ...]   defaults to every paginas/**/*.html
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+import { creditProblems } from "./check-credits.mjs";
+import { captureMotion, reviewMotion } from "./review-motion.mjs";
+import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
+import { reviewChange } from "./review-change.mjs";
+import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+
+// Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
+const COVER = /(^|[\\/])portada-[abc]\.html$/;
+const covers = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
+// One illustration alone in a small file, so it can be redrawn from scratch before it enters the page.
+const DRAWING = /(^|[\\/])dibujo\.html$/;
+const drawings = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
+const listed = process.argv.slice(2);
+const files = listed.length ? listed : fs.existsSync("paginas")
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
+if (!files.length && !covers.length && !drawings.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
+const shots = path.resolve("artifacts/paginas");
+fs.mkdirSync(shots, { recursive: true });
+// On GitHub only the pages changed by the push get the slow checks and photographs, so the download stays small enough to open.
+const since = process.env.CAMBIOS_DESDE;
+const diff = since ? spawnSync("git", ["diff", "--name-only", since, "HEAD", "--", "paginas"], { encoding: "utf8" }) : null;
+const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name.endsWith(".html")) : [];
+const photograph = file => !changed.length || changed.includes(file);
+// Pages made after the creative dice existed must keep what they decided.
+const usesDice = file => { const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
+const results = [], coverReport = [], looks = new Map();
+const DESK = { viewport: { width: 1280, height: 800 } };
+let coversFailed = 0;
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+try {
+  if (!listed.length) for (const folder of new Set(covers.map(path.dirname))) {
+    const name = path.basename(folder) + "-portadas.png";
+    const wrong = await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
+    coverReport.push("## Portadas para elegir: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de enseñarlas:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos."]), "");
+    if (wrong.length) coversFailed++;
+  }
+  if (!listed.length) for (const file of drawings.filter(photograph)) {
+    const name = path.basename(path.dirname(file)) + "-dibujo.png", page = await browser.newPage(DESK);
+    await page.goto(pathToFileURL(path.resolve(file)).href);
+    const wrong = [...await missingPaint(page), ...await reviewDrawing(page)];
+    if (!await captureDrawings(page, path.join(shots, name))) wrong.push("No hay ningún dibujo de 220 px o más en este archivo.");
+    await page.close();
+    coverReport.push("## Dibujo aparte: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de llevarlo a la página:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos medibles. Ahora ábrelo y pasa las ocho pruebas."]), "");
+    if (wrong.length) coversFailed++;
+  }
+  for (const file of files) {
+    const tool = await browser.newPage();
+    await tool.goto(pathToFileURL(path.resolve("chatgpt-gratis/revisor.html")).href);
+    await tool.fill("#code", fs.readFileSync(file, "utf8"));
+    await tool.click("#run");
+    await tool.waitForFunction(() => document.querySelector("#list p") !== null, null, { timeout: 30000 });
+    const items = await tool.locator("#list li").allTextContents();
+    // Local images only resolve from the page's own folder, not inside the reviewer's preview.
+    const problems = items.filter(text => {
+      const src = text.match(/^Esta imagen no carga: (.+)\.$/)?.[1];
+      return !src || /^[a-z]+:|^\/\//i.test(src) || !fs.existsSync(path.resolve(path.dirname(file), src.split(/[?#]/)[0]));
+    });
+    await tool.close();
+    const warnings = [], texts = [], base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
+    for (const [name, width, height] of [["celular", 360, 740], ["computadora", 1280, 800]]) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.goto(pathToFileURL(path.resolve(file)).href);
+      if (photograph(file)) await page.screenshot({ path: base + "-" + name + ".png", fullPage: true });
+      const seen = await inspectPage(page);
+      warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
+      if (photograph(file)) await captureDetails(page, base + "-" + name);
+      if (name === "computadora") {
+        looks.set(file, seen.look);
+        if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
+        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await missingPaint(page), ...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
+        const share = await dominantShare(page);
+        if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
+        else if (share < .4) problems.push("El color que prometiste como dominante ocupa solo el " + Math.round(share * 100) + " % de la primera pantalla (mínimo 40 %). La página no cumple tu decisión.");
+      }
+      else {
+        if (photograph(file)) { problems.push(...await reviewMotion(page)); await captureMotion(page, base + "-movimiento.png"); }
+      }
+      await page.close();
+    }
+    problems.push(...creditProblems(file));
+    const change = photograph(file) ? await reviewChange(browser, file, base.replace(/-index$/, "") + "-antes-despues.png") : null;
+    if (change) { problems.unshift(...change.problems); warnings.unshift(...change.warnings); texts.unshift(...change.texts, ""); }
+    results.push({ file, problems, warnings, texts, change });
+  }
+} finally { await browser.close(); }
+for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");
+for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file)[usesDice(file) ? "problems" : "warnings"].push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
+// What the page's own file will say about the last request, so nobody has to look for it among the logs.
+for (const { file, problems, warnings, change } of results) if (change) {
+  const own = problems.slice(0, change.problems.length), other = problems.slice(change.problems.length), list = texts => texts.slice(0, 12).map(text => "- " + text.replace(/\s+/g, " ").slice(0, 400));
+  fs.writeFileSync(path.join(shots, "cambio-" + path.basename(path.dirname(file)) + ".md"), [own.length ? "**El cambio tiene FALLOS.** Corrígelos:" : "**El cambio está bien:** se nota donde se pidió y nada más cambió.", "", ...list(own),
+    ...(change.warnings.length ? ["", "Revisa esto:", ...list(change.warnings)] : []), ...(change.texts.length > 1 ? ["", "Qué se ve distinto:", ...list(change.texts.slice(1).map(text => text.replace(/^- /, "")))] : []),
+    ...(other.length ? ["", "FALLOS de la página que no vienen de la comparación. Si ya estaban, cuéntalos; no los arregles sin permiso:", ...list(other)] : [])].join("\n") + "\n");
+}
+const failed = results.filter(r => r.problems.length).length;
+const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
+const report = [...coverReport, ...results.flatMap(({ file, problems, warnings, texts }) => ["## " + file, "",
+  ...(problems.length ? ["FALLOS, hay que corregirlos:", ...numbered(problems)] : ["Sin fallos."]), "",
+  ...(warnings.length ? ["AVISOS de diseño y textos genéricos, decide tú y explica por qué:", ...numbered(warnings), ""] : []),
+  ...(texts.length ? [...texts, ""] : [])])];
+console.log(report.join("\n"));
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.join("\n") + "\n");
+if (failed || coversFailed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length + (coversFailed ? "; PORTADAS_O_DIBUJOS_CON_FALLOS " + coversFailed : "")); process.exit(1); }

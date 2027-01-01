@@ -1,0 +1,49 @@
+<!-- Componente propio del sistema: no necesita crédito. -->
+<style>
+.pedido{--tinta:#1d1d1b;--linea:#cbc5b9;--boton:#14532d;max-width:640px;color:var(--tinta)}
+.pedido ul{margin:0;padding:0;list-style:none}
+.pedido li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--linea)}
+.pedido li span{display:block}
+.pedido-cantidad{display:flex;align-items:center}
+.pedido button{width:44px;height:44px;border:1px solid;background:none;color:inherit;font:inherit;font-size:1.25rem;cursor:pointer;touch-action:manipulation}
+.pedido button:disabled{opacity:.4;cursor:default}
+.pedido output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.pedido-total{display:flex;justify-content:space-between;margin:16px 0;font-weight:700}
+.pedido-enviar{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;background:var(--boton);color:#fff;font-weight:600;text-decoration:none}
+.pedido :focus-visible{outline:3px solid;outline-offset:2px}
+</style>
+<!-- data-precio: número con punto (12.50). Sin precio real deja data-precio="" y se verá [PRECIO]. Número de WhatsApp con código de país y sin signos. -->
+<div class="pedido" data-whatsapp="[NÚMERO]" data-moneda="S/">
+  <ul>
+    <li data-nombre="[PRODUCTO 1]" data-precio=""></li>
+    <li data-nombre="[PRODUCTO 2]" data-precio=""></li>
+    <li data-nombre="[PRODUCTO 3]" data-precio=""></li>
+  </ul>
+  <p class="pedido-total" aria-live="polite"><span>Total</span><span data-total></span></p>
+  <a class="pedido-enviar" href="https://wa.me/[NÚMERO]">Enviar pedido por WhatsApp</a>
+</div>
+<script>
+document.querySelectorAll('.pedido').forEach(pedido=>{
+  const filas=[...pedido.querySelectorAll('li')],total=pedido.querySelector('[data-total]'),enviar=pedido.querySelector('a');
+  const dinero=n=>pedido.dataset.moneda+' '+n.toFixed(2);
+  const crear=(tipo,texto)=>{const e=document.createElement(tipo);e.textContent=texto;return e};
+  const pintar=()=>{
+    const elegidos=filas.filter(f=>f.n),sinPrecio=elegidos.some(f=>!f.dataset.precio);
+    const suma=elegidos.reduce((s,f)=>s+f.n*f.dataset.precio,0);
+    total.textContent=sinPrecio?'Por confirmar':dinero(suma);
+    const texto=elegidos.length?['Hola, quiero pedir:',...elegidos.map(f=>f.n+' x '+f.dataset.nombre),'Total: '+total.textContent].join('\n'):'Hola, quiero hacer un pedido.';
+    enviar.href='https://wa.me/'+encodeURIComponent(pedido.dataset.whatsapp)+'?text='+encodeURIComponent(texto);
+  };
+  filas.forEach(f=>{
+    f.n=0;
+    const datos=crear('div',''),caja=crear('div',''),menos=crear('button','−'),num=crear('output','0'),mas=crear('button','+');
+    datos.append(crear('strong',f.dataset.nombre),crear('span',f.dataset.precio?dinero(+f.dataset.precio):'[PRECIO]'));
+    caja.className='pedido-cantidad';menos.type=mas.type='button';menos.disabled=true;
+    menos.setAttribute('aria-label','Quitar uno: '+f.dataset.nombre);mas.setAttribute('aria-label','Añadir uno: '+f.dataset.nombre);
+    const sumar=d=>{f.n=Math.max(0,Math.min(99,f.n+d));num.value=f.n;menos.disabled=!f.n;pintar()};
+    menos.onclick=()=>sumar(-1);mas.onclick=()=>sumar(1);
+    caja.append(menos,num,mas);f.append(datos,caja);
+  });
+  pintar();
+});
+</script>

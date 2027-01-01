@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receta: recorrido</title>
+<!-- RECORRIDO. Para lo que va de un sitio a otro: reparto, mudanzas, turismo, ciclismo, transporte.
+Un objeto recorre la ruta con el scroll y el camino se pinta detrás de él.
+ADAPTA: dibuja TU ruta y TU vehículo centrado en 0,0 y mirando a la derecha. La misma ruta va en los tres sitios.
+Sin soporte o con movimiento reducido el vehículo espera al final de la ruta pintada. -->
+<style>
+body{margin:0;background:#dfe9f2;color:#10233a;font:18px/1.55 Verdana,sans-serif}
+.hueco{height:60vh}
+section{max-width:1000px;margin:auto;padding:64px 24px}
+h2{font-size:clamp(30px,5vw,54px);line-height:1.1;letter-spacing:-.03em;margin:0 0 24px;max-width:16ch}
+svg{display:block;width:100%;height:auto}
+.movil{offset-path:path("M60 250C200 250 190 90 340 90s150 180 300 180 130-170 290-170");offset-distance:100%;offset-rotate:auto}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .mapa{view-timeline:--ruta block}
+  .movil,.hecho{animation:1ms linear both;animation-timeline:--ruta;animation-range:entry 90% exit 5%}
+  .movil{animation-name:viajar}
+  .hecho{stroke-dasharray:1;animation-name:pintar} /* mismo tramo y linear: no se separan */
+}}
+@keyframes viajar{from{offset-distance:0%}}
+@keyframes pintar{from{stroke-dashoffset:1}}
+</style>
+<div class="hueco"></div>
+<section>
+  <h2>De la cocina a tu puerta</h2>
+  <svg class="mapa" viewBox="0 0 1000 340" fill="none" role="img" aria-label="Ruta de reparto desde la cocina hasta una casa">
+    <path d="M60 250C200 250 190 90 340 90s150 180 300 180 130-170 290-170" stroke="#b4c7d8" stroke-width="12" stroke-linecap="round"/>
+    <path class="hecho" pathLength="1" d="M60 250C200 250 190 90 340 90s150 180 300 180 130-170 290-170" stroke="#c8341d" stroke-width="12"/>
+    <path d="M30 300h60v-34H30Zm-6-34 36-26 36 26M900 190h60v-34h-60Zm-6-34 36-26 36 26" fill="#10233a"/>
+    <g class="movil"><circle cx="-20" cy="-14" r="11" fill="#10233a"/><circle cx="22" cy="-14" r="11" fill="#10233a"/><path d="M-22-18h34l8-28h-10" stroke="#10233a" stroke-width="7" stroke-linejoin="round"/><rect x="-36" y="-52" width="30" height="28" rx="3" fill="#c8341d"/></g>
+  </svg>
+  <p>El camino es el mismo para todos los pedidos: sale caliente y va directo.</p>
+</section>
+<div class="hueco"></div>
+</html>
