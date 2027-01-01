@@ -5,9 +5,10 @@ on:
     branches: ["**"]
     paths:
       - "paginas/**"
-      - "!paginas/**/*.md"
+      - "!paginas/**/diario.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"
+      - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-pages.mjs"
       - ".github/workflows/revisar-paginas.yml"
   workflow_dispatch:

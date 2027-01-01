@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
+import { creditProblems } from "./check-credits.mjs";
 import { inspectPage, lookAlikes } from "./page-originality.mjs";
 
 const listed = process.argv.slice(2);
@@ -40,6 +41,7 @@ try {
       if (name === "computadora") looks.set(file, seen.look);
       await page.close();
     }
+    problems.push(...creditProblems(file));
     results.push({ file, problems, warnings });
     if (problems.length) failed++;
   }
