@@ -2,7 +2,7 @@
 
 Para ChatGPT con el complemento de GitHub. Cómo pensar está en [CEREBRO.md](CEREBRO.md); esto solo dice qué puedes tocar.
 
-- El repositorio y la rama son los del mensaje de la persona. Trabaja solo ahí. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
+- El repositorio y la rama son los del mensaje de la persona. Trabaja solo ahí. No cambies nada de `.github/` ni de `chatgpt-gratis/`: si una revisión te suspende, se arregla la página, no la revisión. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
 - Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/ficha.md`, `paginas/NOMBRE/textos.md`, `paginas/NOMBRE/veredicto.md`, `paginas/NOMBRE/piezas/*.jsx` (GitHub escribe el `.js` y `piezas/resultado.md`; tú solo los lees), `paginas/NOMBRE/portada-a.html` (y b, c), `paginas/NOMBRE/portada-elegida.html`, `paginas/NOMBRE/dibujo.html`, `paginas/NOMBRE/CREDITOS.md` (si copiaste código), `investigacion/NOMBRE/pedido.json` (para medir webs, traer código o fotos), `investigacion/NOMBRE/ia-*.webp` (una imagen creada por ti), tu línea en `paginas/REGISTRO.md`, una lección en `paginas/LECCIONES.md` y los archivos `memoria/*.md`, según [RECORDAR.md](RECORDAR.md).
 - Solo cuando la persona pida publicar, y según [PUBLICAR.md](PUBLICAR.md): `paginas/NOMBRE/publicar.json` y `paginas/sitio.json`.
 - Para cambiar una página que ya existe, sigue [ASISTENTE.md](ASISTENTE.md): `paginas/NOMBRE/cambio.json`. No escribas `mapa.md` ni `cambio-resultado.md`: los escribe GitHub.

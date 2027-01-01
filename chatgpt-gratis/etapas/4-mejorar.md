@@ -35,7 +35,7 @@ No lo llenes con efectos sueltos para sumar puntos: cada cosa sale de un materia
 1. Abre la captura de la mejor web de tu investigación junto a la tuya, misma pantalla. ¿Cuál parece más cara? Di tres cosas concretas que la otra hace mejor.
    Mira también si el dibujo parece **pegado**: un rectángulo en el centro con franjas vacías a los lados. Debe ser parte de la página: de borde a borde, o sin marco y con el mismo suelo y la misma luz que el fondo.
 2. Mira tu página pantalla por pantalla y marca la **más pobre**. ¿Un estudio cobraría por ella? Si no, rehazla entera: otra composición, no un retoque.
-3. Usa la pieza protagonista como un cliente y pásala por las siete preguntas de [LIBRERIAS.md](../LIBRERIAS.md), parte 2. En `piezas/resultado.md` no puede quedar FALLO ni SIMPLE.
+3. Busca el peor dibujo de toda la página, también los pequeños y cada opción de la pieza: se rehace o se quita. Usa la pieza protagonista como un cliente y pásala por las siete preguntas de [LIBRERIAS.md](../LIBRERIAS.md), parte 2. En `piezas/resultado.md` no puede quedar FALLO ni SIMPLE.
 4. Arregla la mayor de las tres diferencias y la pantalla más pobre. Vuelve a 1.
 
 Para cuando la tuya gana o empata en todas las pantallas. "Está bien" o "es sobria" no son motivos para parar.
