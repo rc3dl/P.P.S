@@ -1,5 +1,7 @@
 # Hacer páginas web con ChatGPT gratis
 
+**¿Primera vez?** Abre [GUIA.html](GUIA.html) en tu navegador con doble clic. Explica todo paso a paso, desde la instalación hasta publicar, y te da los mensajes listos para copiar. Lo de abajo es el resumen.
+
 ## Método principal: ChatGPT trabajando en GitHub
 
 Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub). Hay **un solo mensaje**, siempre el mismo. Guárdalo con tu negocio ya puesto:
