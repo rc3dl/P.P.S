@@ -37,11 +37,14 @@ export function ownPhotos(name) {
 
 // These origins only hand out a file of about 1000 px, whatever size the catalogue lists.
 const SMALL = ["stocksnap", "rawpixel", "flickr"];
+let patience = 120; // seconds this run may spend waiting for a busy photo bank
 async function request(url, seconds) {
-  for (let n = 0; ; n++) {
+  for (;;) {
     const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(seconds * 1000) });
-    if (response.status !== 429 || n === 2) return response;
-    await new Promise(resolve => setTimeout(resolve, 1000 * Math.min(65, Number(response.headers.get("retry-after")) || 20)));
+    const wait = Math.max(5, Number(response.headers.get("retry-after")) || 20);
+    if (response.status !== 429 || wait > patience || !url.startsWith(API)) return response;
+    patience -= wait;
+    await new Promise(resolve => setTimeout(resolve, wait * 1000));
   }
 }
 const getJson = async url => {
@@ -60,6 +63,11 @@ async function download(url) {
 }
 // Chromium sniffs the real format, so the declared type only has to be an image.
 const dataUrl = bytes => "data:image/jpeg;base64," + bytes.toString("base64");
+// Wikimedia publishes its own previews, which spares Openverse a slow resize of a huge original.
+export function thumbOf(item) {
+  const match = item.url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/(\w\/\w\w\/([^/?#]+\.(?:jpe?g|png)))$/i);
+  return match ? `${match[1]}/thumb/${match[2]}/500px-${match[3]}` : SMALL.includes(item.source) ? item.url : `${API}${item.id}/thumb/`;
+}
 const withPage = async (browser, run) => {
   const page = await browser.newPage();
   try { return await run(page); } finally { await page.close(); }
@@ -151,7 +159,7 @@ export async function searchPhotos(order, index, job, browser) {
   const sources = [];
   for (const item of found.splice(0)) {
     if (found.length === 8) break;
-    const bytes = await download(`${API}${item.id}/thumb/`).catch(() => download(item.url)).catch(() => null);
+    const bytes = await download(thumbOf(item)).catch(() => download(`${API}${item.id}/thumb/`)).catch(error => { console.error(`${item.source}: ${error.message}`); return null; });
     if (bytes) { found.push(item); sources.push(dataUrl(bytes)); }
   }
   if (!found.length) throw new Error("el banco de fotos no entregó las miniaturas; repite más tarde");
