@@ -12,6 +12,9 @@ Subtítulo: Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huar
 - Gato: desde cuándo camina distinto, si evita saltar o subir y qué cambio has notado.
 - Cuy: desde cuándo se mueve distinto, si sigue comiendo como siempre y qué cambió en su movimiento.
 
+## Pregunta frecuente
+«Cojea, ¿lo llevo hoy o espero?»
+
 ## Cómo atendemos
 Primero lo dejamos caminar suelto diez minutos en el patio. Miramos cómo pisa antes de tocarlo. La ilustración muestra un ejemplo de marcha; no es un diagnóstico.
 
