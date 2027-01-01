@@ -150,6 +150,26 @@ export async function captureCovers(browser, urls, file) {
     return coverProblems(seen.map((cover, i) => ({ ...cover, color: colors[i], name: "ABC"[i] })));
   } finally { await view.close(); }
 }
+// The person approved one first screen; the finished page has to open with that same colour and that same lettering.
+export async function brokenPromise(browser, chosen, built) {
+  const looks = [];
+  for (const url of [chosen, built]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      await page.goto(url); await page.waitForTimeout(1000); const { font } = await page.evaluate(readCover), image = (await page.screenshot()).toString("base64");
+      await page.goto("about:blank");
+      looks.push({ font, color: await page.evaluate(async data => {
+        const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode(); const c = document.createElement("canvas"); c.width = 160; c.height = 100; const g = c.getContext("2d"); g.drawImage(img, 0, 0, 160, 100);
+        const px = g.getImageData(0, 0, 160, 100).data, groups = new Map(); for (let i = 0; i < px.length; i += 4) { const k = [px[i], px[i + 1], px[i + 2]].map(v => v >> 4).join(), q = groups.get(k) || [0, 0, 0, 0]; q[0]++; for (const j of [0, 1, 2]) q[j + 1] += px[i + j]; groups.set(k, q); }
+        const [n, r, green, b] = [...groups.values()].sort((x, y) => y[0] - x[0])[0]; return [r, green, b].map(v => Math.round(v / n));
+      }, image) });
+    } finally { await page.close(); }
+  }
+  const [a, b] = looks, hex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join(""), out = [];
+  if (Math.hypot(...a.color.map((v, i) => v - b.color[i])) > 60) out.push("La persona eligió una portada donde manda " + hex(a.color) + " y la página abre con " + hex(b.color) + ". Vuelve al color que aprobó.");
+  if (a.font && a.font !== b.font) out.push("La portada que eligió lleva el título en " + a.font + " y la página en " + b.font + ". Vuelve a la letra que aprobó.");
+  return out;
+}
 function readCover() {
   let title = null, size = 0;
   for (const el of document.body.querySelectorAll("*")) {

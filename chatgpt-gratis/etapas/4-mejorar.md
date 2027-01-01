@@ -45,4 +45,6 @@ Abre como mucho una Skill por ronda, solo si el problema es ese:
 | Teclado, formularios, lectores de pantalla | `.agents/skills/web-design-guidelines/references/command.md` |
 | Una animación molesta o no aporta | `.agents/skills/review-animations/SKILL.md` |
 
+Al cerrar pon `Etapa: 5 juzgar` y **termina tu turno**: no juzgues tú. Este chat nunca puede escribir `Juez: chat nuevo`.
+
 **Termina cuando** "Calcular nota" solo dice que falta el juez en un chat nuevo. Si tras dos rondas sin mejorar sigue habiendo un "no", ciérrala igual, con ese "no" escrito en **Falta**. Nunca lo cambies a "sí" para terminar.

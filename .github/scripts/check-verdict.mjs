@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const plain = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
-const DOUBT = /\b(casi|mas o menos|parcialmente|en parte|aproximad|no se puede|no permite|no es posible|pendiente|falta|faltan|deberia|supongo|se supone|provisional|simplificad|podria mejorar|aunque|pero)\b/;
+const DOUBT = /\b(casi|mas o menos|parcialmente|en parte|aproximad|no se puede|no permite|no es posible|por revisar|sin comprobar|deberia|supongo|se supone|provisional|simplificad|podria mejorar|aunque|pero)\b/;
 const EMPTY = /\b(se ve bien|correcto|cumple|adecuad|funciona bien|todo bien|sin problemas)\b/;
 const SHOT = /(celular|computadora|dibujo|dibujos|logica|movimiento|portadas)[\w-]*/;
 const MUST = ["D1", "D2", "D6", "D8"], PAGE = ["Propia", "Clara", "Coherente", "Cuidada", "Honesta"];

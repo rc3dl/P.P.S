@@ -11,7 +11,7 @@ import { captureMotion, reviewMotion } from "./review-motion.mjs";
 import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
-import { captureCovers, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { brokenPromise, captureCovers, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
 const COVER = /(^|[\\/])portada-[abc]\.html$/;
@@ -21,7 +21,7 @@ const DRAWING = /(^|[\\/])dibujo\.html$/;
 const drawings = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
-  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !/(^|[\\/])portada-elegida\.html$/.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
 if (!files.length && !covers.length && !drawings.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
@@ -91,6 +91,9 @@ try {
       }
       await page.close();
     }
+    const chosen = path.join(path.dirname(file), "portada-elegida.html");
+    if (photograph(file) && fs.existsSync(chosen)) problems.push(...await brokenPromise(browser, pathToFileURL(path.resolve(chosen)).href, pathToFileURL(path.resolve(file)).href));
+    else if (photograph(file) && usesDice(file)) warnings.push("Falta portada-elegida.html, la portada que aprobó la persona. Sin ella no se puede comprobar que la página cumple lo que eligió.");
     problems.push(...creditProblems(file));
     const change = photograph(file) ? await reviewChange(browser, file, base.replace(/-index$/, "") + "-antes-despues.png") : null;
     if (change) { problems.unshift(...change.problems); warnings.unshift(...change.warnings); texts.unshift(...change.texts, ""); }

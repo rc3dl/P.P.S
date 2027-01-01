@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "@playwright/test";
-import { inspectPage, lostText, lookAlikes, repeatedOpenings, coverProblems } from "./page-originality.mjs";
+import { brokenPromise, inspectPage, lostText, lookAlikes, repeatedOpenings, coverProblems } from "./page-originality.mjs";
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const skip = !existsSync(executablePath || chromium.executablePath()) && "no hay navegador instalado";
@@ -81,5 +81,13 @@ test("words that disappear over a drawing are reported, readable ones are not", 
     const show = color => page.setContent(`<body style="margin:0;background:#642"><svg style="position:absolute;width:400px;height:300px;background:#eee"></svg><p style="position:absolute;left:40px;top:40px;margin:0;color:${color}">Lunes a sábado</p>`);
     await show("#fff"); assert.match((await lostText(page)).join(), /Lunes a sábado/);
     await show("#222"); assert.deepEqual(await lostText(page), []);
+  } finally { await browser.close(); }
+});
+test("the page must open with the colour and lettering of the cover the person chose", { skip }, async () => {
+  const browser = await chromium.launch({ executablePath }), show = (color, font) => "data:text/html," + encodeURIComponent(`<body style="background:${color}"><h1 style="font:60px ${font}">Diez minutos</h1>`);
+  try {
+    assert.deepEqual(await brokenPromise(browser, show("#8b6343", "Archivo"), show("#8f6646", "Archivo")), []);
+    const broken = (await brokenPromise(browser, show("#8b6343", "Archivo"), show("#e3e5da", "Alegreya"))).join();
+    assert.match(broken, /manda #8b6343 y la página abre con #e3e5da/); assert.match(broken, /archivo y la página en alegreya/);
   } finally { await browser.close(); }
 });
