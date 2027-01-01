@@ -37,19 +37,21 @@ export function ownPhotos(name) {
 
 // These origins only hand out a file of about 1000 px, whatever size the catalogue lists.
 const SMALL = ["stocksnap", "rawpixel", "flickr"];
-const getJson = async url => {
-  const ask = () => fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(30000) });
-  let response = await ask();
-  for (let n = 0; response.status === 429 && n < 2; n++) {
-    await new Promise(resolve => setTimeout(resolve, 1000 * Math.min(65, Number(response.headers.get("retry-after")) || 30)));
-    response = await ask();
+async function request(url, seconds) {
+  for (let n = 0; ; n++) {
+    const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(seconds * 1000) });
+    if (response.status !== 429 || n === 2) return response;
+    await new Promise(resolve => setTimeout(resolve, 1000 * Math.min(65, Number(response.headers.get("retry-after")) || 20)));
   }
+}
+const getJson = async url => {
+  const response = await request(url, 30);
   if (!response.ok) throw new Error(response.status === 429 ? "el banco de fotos pide esperar; repite más tarde" : "el banco de fotos respondió " + response.status);
   return response.json();
 };
 async function download(url) {
   if (new URL(url).protocol !== "https:") throw new Error("la foto no está en una dirección segura");
-  const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(45000) });
+  const response = await request(url, 45);
   if (!response.ok) throw new Error(`${new URL(url).hostname} no entregó la foto (${response.status}); elige otra`);
   if (Number(response.headers.get("content-length")) > MAX_BYTES) throw new Error("la foto pesa demasiado");
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -136,16 +138,23 @@ export async function searchPhotos(order, index, job, browser) {
   };
   // Half curated stock, half places that serve the full-size file; anything else only fills gaps. One photo per author.
   const groups = [await ask({ source: "stocksnap,rawpixel" }), await ask({ source: "wikimedia,wordpress", size: "large" })];
-  if (groups.flat().length < 12) groups.push(await ask({ size: "large" }));
   const people = new Set();
-  for (const [g, group] of groups.entries()) for (const item of group) {
+  const choose = (group, max) => { for (const item of group) {
     const who = (item.source === "rawpixel" ? item.id : item.creator || item.id).toLowerCase();
-    if (found.length >= (g ? 8 : 4) || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
+    if (found.length >= max || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
     if (Math.min(item.width ?? 0, item.height ?? 0) < 700 || /\.(svg|gif|tiff?)$/i.test(item.url)) continue;
     people.add(who); found.push(item);
-  }
+  } };
+  choose(groups[0], 5); choose(groups[1], 10);
+  if (found.length < 8) choose(await ask({ size: "large" }), 10);
   if (!found.length) return ["Sin fotos grandes con licencia abierta. Prueba con 1 o 2 palabras en inglés: el objeto, no la idea."];
-  const sources = await Promise.all(found.map(item => download(`${API}${item.id}/thumb/`).then(dataUrl, () => download(item.url).then(dataUrl, () => ""))));
+  const sources = [];
+  for (const item of found.splice(0)) {
+    if (found.length === 8) break;
+    const bytes = await download(`${API}${item.id}/thumb/`).catch(() => download(item.url)).catch(() => null);
+    if (bytes) { found.push(item); sources.push(dataUrl(bytes)); }
+  }
+  if (!found.length) throw new Error("el banco de fotos no entregó las miniaturas; repite más tarde");
   const file = path.join(job.folder, `${SHEET}${letter}.jpg`);
   const info = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: sources[i] })), file);
   return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => info[i]
