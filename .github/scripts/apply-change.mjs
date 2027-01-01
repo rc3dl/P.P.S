@@ -86,6 +86,8 @@ export function leftovers(before, after) {
 }
 export function strangers(before, after, request) {
   const had = new Set(facts(before).map(fact => fact.kind + fact.value)), said = (request.match(/\d+(?:[.,:]\d+)*/g) ?? []).join(" ").replace(/\D/g, " ").split(" ");
+  // "Cerramos a las 5" is 17:00.
+  said.push(...said.filter(text => text && Number(text) < 12).map(text => String(Number(text) + 12)));
   return facts(after).filter(fact => !had.has(fact.kind + fact.value) && !fact.value.split(/\D+/).filter(part => part && part !== "00").every(part => said.includes(part)) && !request.replace(/\D/g, "").includes(fact.value.replace(/\D/g, "")))
     .map(fact => `${fact.kind} ${fact.label} es nuevo y no está en el pedido. Comprueba que te lo dio la persona.`);
 }
@@ -133,7 +135,9 @@ export function answer({ folder, name, text, id, answer: out }) {
   if (!change.error && change.deshacer) {
     const target = change.deshacer === true ? undoTarget(past) : git("merge-base", "--is-ancestor", change.deshacer, "HEAD") !== null ? change.deshacer : null;
     const old = pageAt(folder, target);
-    result = old === null ? { ...result, problems: ["No encuentro una versión anterior a la que volver."] } : { problems: [], html: old, done: ["La página vuelve a la versión " + target] };
+    // Edits sent with "deshacer" are the part of that request the person wants to keep.
+    const kept = old === null ? null : applyEdits(old, { partes: ["toda"], cambios: change.cambios });
+    result = old === null ? { ...result, problems: ["No encuentro una versión anterior a la que volver."] } : kept.problems.length ? { ...result, problems: kept.problems } : { problems: [], html: kept.html, done: ["La página vuelve a la versión " + target, ...kept.done.map(text => "Se conserva " + text)] };
   } else if (!change.error) result = applyEdits(before, change);
   const ok = !result.problems.length, changed = result.html !== before;
   if (ok && changed) fs.writeFileSync(page, result.html);

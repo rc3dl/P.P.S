@@ -56,6 +56,7 @@ test("a price changed in one place only, and a price nobody gave, are both repor
   const { html: after } = applyEdits(html, change);
   assert.match(leftovers(html, after).join(), /S\/42.*sigue en inicio/);
   assert.deepEqual(strangers(html, after, change.pedido), []);
+  assert.deepEqual(strangers(html, html.replaceAll("16:00", "17:00"), "cerramos a las 5"), []);
   assert.match(strangers(html, after, "sube las conchas negras a 43").join(), /45/);
 });
 test("going back twice goes two requests back", () => {
@@ -120,6 +121,8 @@ test("a request goes through git: applied, mapped, answered and undone", () => {
   ask(ORDERS[1]); assert.notEqual(page(), first);
   assert.match(ask({ pedido: "déjala como estaba", deshacer: true }), /vuelve a la versión/); assert.equal(page(), first);
   ask({ pedido: "más atrás todavía", deshacer: true }); assert.equal(page(), html);
+  ask(ORDERS[3]); assert.match(ask({ pedido: "deja la limonada pero cierra a las 5", deshacer: true, cambios: ORDERS[1].cambios }), /Se conserva recogida/);
+  assert.equal(page(), html.replaceAll("16:00", "17:00"));
   assert.match(run(process.execPath, script), /Nada pendiente/);
   const reports = path.join(root, "informes"), answer = path.join(folder, "cambio-resultado.md");
   fs.mkdirSync(reports); fs.writeFileSync(path.join(reports, "cambio-web.md"), "**El cambio está bien**");

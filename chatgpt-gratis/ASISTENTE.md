@@ -66,7 +66,7 @@ Máximo 12 cambios. Para un rediseño grande guarda primero `cambio.json` sin `c
 
 Responde corto, sin código: qué cambió (antes y después), qué no pudiste comprobar y qué falta. Internet no cambia hasta que diga **publica los cambios**: [PUBLICAR.md](PUBLICAR.md).
 
-**"Déjala como estaba":** `{"pedido": "sus palabras", "deshacer": true}` quita el último pedido. Para ir más atrás, usa el código del historial de `cambio-resultado.md`: `"deshacer": "abc1234"`.
+**"Déjala como estaba":** `{"pedido": "sus palabras", "deshacer": true}` quita el último pedido. Si solo quiere quitar una parte de lo que pidió, añade en `cambios` lo que sí se queda. Mira antes si también hay que corregir la memoria. Para ir más atrás, usa el código del historial de `cambio-resultado.md`: `"deshacer": "abc1234"`.
 
 ## 5. Recordar
 
