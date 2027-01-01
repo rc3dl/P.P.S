@@ -1,6 +1,16 @@
 {
   "usar": [
-    "L7 | huayhuash-portada | 16:9 | centro",
-    "L10 | huayhuash-caminata | 4:3 | centro"
+    "https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_01.jpg | laguna-69-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_02.jpg | laguna-69-detalle | 4:3 | centro",
+    "https://commons.wikimedia.org/wiki/File:Laguna_Churup,_abril_de_2024.jpg | churup-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:Laguna_Churup.jpg | churup-detalle | 4:3 | centro",
+    "https://commons.wikimedia.org/wiki/File:Nevado_de_Pastoruri.jpg | pastoruri-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg | pastoruri-detalle | 4:3 | centro",
+    "https://commons.wikimedia.org/wiki/File:Nevado_Taulliraju_desde_la_quebrada_Santa_Cruz_1.jpg | santa-cruz-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:Punta_Uni%C3%B3n.jpg | santa-cruz-detalle | 4:3 | centro",
+    "https://commons.wikimedia.org/wiki/File:Quebrada_Quilcayhuanca.jpg | quilcayhuanca-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:Pantanal_na_ravina_Quilcayhuanca.jpg | quilcayhuanca-detalle | 4:3 | centro",
+    "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_2009.jpg | huayhuash-amplia | 16:9 | centro",
+    "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg | huayhuash-detalle | 4:3 | centro"
   ]
 }
