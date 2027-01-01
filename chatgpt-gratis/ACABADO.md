@@ -1,5 +1,7 @@
 # Acabado e interacción
 
+Para una sola página ilustrada. Una web completa sigue [SITIO.md](SITIO.md): ahí mandan las fotos, y las texturas, papeles y cortes de aquí la delatan. Úsalos con medida también en una página: la revisión cuenta el papel, las tarjetas torcidas y las franjas como señales de IA.
+
 Una página correcta y plana se ve barata aunque no tenga errores. Léelo al construir, después de tener el dibujo principal. Decide primero estas tres líneas en el diario: **material** (de qué está hecho este sitio), **luz** (de dónde entra) y **respuesta** (qué duda contesta la página cuando la tocan).
 
 ## 1. Por qué se ve simple

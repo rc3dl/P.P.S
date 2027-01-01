@@ -1,5 +1,7 @@
 # Etapa 4: criticar y mejorar
 
+**Si es una web completa:** critica con la parte 8 de [SITIO.md](../SITIO.md) y lee `sitio.md`; de aquí sirven "Criticar", "Mejorar" y no quedarte colgado, no el listón de dibujo ni de acabado.
+
 Lee el diario, el resultado de Actions y las capturas. No leas otras guías hasta saber qué falla.
 
 ## Criticar

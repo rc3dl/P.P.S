@@ -7,11 +7,13 @@ import path from "node:path";
 const API = "https://api.openverse.org/v1/images/";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const COMMONS = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^|?#]+$/;
-const LABEL = /^[ABC]\d{1,2}$/;
+const LABEL = /^[A-L]\d{1,2}$/;
 const SHEET = "lamina-";
 const MAX_BYTES = 30e6;
 const SHAPES = { horizontal: "wide", vertical: "tall", cuadrada: "square", wide: "wide", tall: "tall", square: "square" };
-export const LICENSES = { cc0: "CC0", pdm: "Dominio público", by: "CC BY" };
+export const LICENSES = { cc0: "CC0", pdm: "Dominio público", by: "CC BY", "by-sa": "CC BY-SA" };
+// Stock searches skip BY-SA; a photo of one exact place often has nothing freer, and a page may show it with its credit.
+const STOCK = ["cc0", "pdm", "by"];
 const FOCUS = { centro: [0.5, 0.5], arriba: [0.5, 0], abajo: [0.5, 1], izquierda: [0, 0.5], derecha: [1, 0.5] };
 const LOOKS = ["duotono", "trama", "lineas", "tramado"];
 // Free for commercial pages but not for robots: the owner downloads with the site's own button and uploads the file.
@@ -193,9 +195,9 @@ export function findPhoto(id, folder) {
 }
 
 export async function searchPhotos(order, index, job, browser) {
-  const { query, shape } = parseSearch(order), letter = "ABC"[index], found = [];
+  const { query, shape } = parseSearch(order), letter = "ABCDEF"[index], found = [];
   const ask = async extra => {
-    const params = new URLSearchParams({ q: query, license: Object.keys(LICENSES).join(","), page_size: "20", ...(shape && { aspect_ratio: shape }), ...extra });
+    const params = new URLSearchParams({ q: query, license: STOCK.join(","), page_size: "20", ...(shape && { aspect_ratio: shape }), ...extra });
     return (await getJson(API + "?" + params)).results ?? [];
   };
   // Half curated stock, half places that serve the full-size file; anything else only fills gaps. One photo per author.
@@ -203,7 +205,7 @@ export async function searchPhotos(order, index, job, browser) {
   const people = new Set();
   const choose = (group, max) => { for (const item of group) {
     const who = (item.source === "rawpixel" ? item.id : item.creator || item.id).toLowerCase();
-    if (found.length >= max || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
+    if (found.length >= max || !STOCK.includes(item.license) || found.some(other => other.id === item.id) || people.has(who)) continue;
     if (Math.min(item.width ?? 0, item.height ?? 0) < 700 || /\.(svg|gif|tiff?)$/i.test(item.url)) continue;
     people.add(who); found.push(item);
   } };
@@ -225,6 +227,25 @@ export async function searchPhotos(order, index, job, browser) {
     ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${SMALL.includes(item.source) ? "; baja a unos 1000 px" : "; grande"})`] : [])];
 }
 
+// Real photographs of one exact place, animal or dish by its name: what stock banks do not have.
+export async function searchPlaces(order, index, job, browser) {
+  const { query, shape } = parseSearch(order), letter = "GHIJKL"[index];
+  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrnamespace: "6", gsrlimit: "40", gsrsearch: query + " filetype:bitmap", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "640" }));
+  const fits = ({ width, height }) => Math.min(width, height) >= 900 && (!shape || (shape === "wide" ? width > height * 1.2 : shape === "tall" ? height > width * 1.2 : Math.abs(width / height - 1) < .15));
+  const people = {}, found = [];
+  for (const page of (data.query?.pages ?? []).sort((a, b) => a.index - b.index)) {
+    const info = page.imageinfo?.[0], who = clean(info?.extmetadata?.Artist?.value, 60), license = clean(info?.extmetadata?.LicenseShortName?.value, 40);
+    if (!info || found.length >= 12 || !fits(info) || !/^(CC0|CC BY(-SA)? \d\.\d$|public domain$)/i.test(license) || (people[who] = (people[who] ?? 0) + 1) > 4) continue;
+    const bytes = await download(info.thumburl).catch(() => null);
+    if (bytes) found.push({ id: info.descriptionurl.replace(/\?/g, "%3F"), title: page.title.slice(5), license, info, src: dataUrl(bytes) });
+  }
+  if (!found.length) return ["Sin fotos grandes y libres de ese sitio. Prueba el nombre en otro idioma o el del pueblo, el valle o la montaña."];
+  const file = path.join(job.folder, `${SHEET}${letter}.jpg`), seen = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: item.src })), file);
+  const kept = Object.entries(labels(job.folder)).filter(([label]) => label[0] !== letter);
+  fs.writeFileSync(path.join(job.folder, "laminas.json"), JSON.stringify(Object.fromEntries([...kept, ...found.map((item, i) => [letter + (i + 1), item.id])]), null, 1) + "\n");
+  return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => seen[i] ? [`- ${letter}${i + 1}: ${clean(item.title, 80)} (${item.license}, ${describe(seen[i], item.info.width, item.info.height)})`] : [])];
+}
+
 export async function showOwn(job, browser) {
   const files = ownPhotos(job.name);
   if (!files.length) return [`Todavía no hay fotos en investigacion/${job.name}/.`];
@@ -244,8 +265,8 @@ async function fromCommons(link) {
   const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "imageinfo", iiprop: "url|size|extmetadata", titles: title }));
   const info = data.query?.pages?.[0]?.imageinfo?.[0];
   if (!info) throw new Error("esa foto no existe en Wikimedia Commons");
-  const name = clean(info.extmetadata.LicenseShortName?.value, 40), by = name.match(/^CC BY (\d\.\d)$/);
-  return { license: /^CC0/.test(name) ? "cc0" : /^public domain$/i.test(name) ? "pdm" : by ? "by" : name, license_version: by?.[1], url: info.url, width: info.width,
+  const name = clean(info.extmetadata.LicenseShortName?.value, 40), by = name.match(/^CC BY(-SA)? (\d\.\d)$/);
+  return { license: /^CC0/.test(name) ? "cc0" : /^public domain$/i.test(name) ? "pdm" : by ? (by[1] ? "by-sa" : "by") : name, license_version: by?.[2], url: info.url, width: info.width,
     title: title.slice(5), creator: clean(info.extmetadata.Artist?.value, 60), foreign_landing_url: link };
 }
 
@@ -258,11 +279,11 @@ export async function usePhoto(order, job, browser) {
     if (!LICENSES[item.license]) return [`NO usada: su licencia (${clean(item.license, 20)}) pone condiciones para recortarla o usarla en un negocio. Busca una CC0, de dominio público o CC BY.`];
     const source = new URL(item.foreign_landing_url);
     if (!/^https?:$/.test(source.protocol)) throw new Error("la foto no tiene una página de origen válida");
-    const license = LICENSES[item.license] + (item.license === "by" ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
+    const license = LICENSES[item.license] + (item.license.startsWith("by") ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
     // Some origins refuse scripts; Openverse can serve the same file in full size.
     bytes = await download(item.width > 1920 ? preview(item.url, 1920) : item.url).catch(error => !UUID.test(wanted.id) ? Promise.reject(error) : download(`${API}${wanted.id}/thumb/?full_size=true&compressed=false`).catch(() => { throw error; }));
     credit = `Foto "${clean(item.title, 80) || "sin título"}" de ${author} | ${license} | ${source.href}`;
-    if (item.license === "by") visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/by/${clean(item.license_version, 5)}/">${license}</a>, recortada</small>`;
+    if (item.license.startsWith("by")) visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/${item.license}/${clean(item.license_version, 5)}/">${license}</a>, recortada${item.license === "by-sa" ? " con la misma licencia" : ""}</small>`;
   } else {
     const file = ownPhotos(job.name).find(name => path.basename(name) === wanted.id);
     if (!file) return [`NO usada: no encuentro "${clean(wanted.id, 60)}" en investigacion/${job.name}/.`];

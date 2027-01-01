@@ -38,6 +38,8 @@ Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en o
 
 **Profesional** se decide comparando, pantalla por pantalla, con la mejor web del oficio que investigaste. Si la otra parece más cara, no pasa de 3. Si "Revisar páginas" o `piezas/resultado.md` dicen SIMPLE, no pasa de 2.
 
+En una **web completa** mira todas las páginas en `NOMBRE-sitio.png`, recorre el camino de la visita y puntúa por la peor. Con tres señales de IA en cualquiera, Profesional no pasa de 2.
+
 **Topes:** con una P en no, ninguna nota pasa de 3. Con un dibujo suspenso, Cuidada no pasa de 2. Un 5 es para algo que no mejorarías ni con un día más.
 
 **APROBADA** exige todo esto: todas las P en sí (o en dato), seis D o más con la 1, 2, 6 y 8, ninguna nota por debajo de 4 y el juez en un chat nuevo.

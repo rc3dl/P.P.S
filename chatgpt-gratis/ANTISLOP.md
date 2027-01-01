@@ -4,6 +4,8 @@
 
 **La regla madre.** De cada decisión visible (letra, color, forma, orden, dibujo, movimiento, frase) di de dónde sale: del oficio, del cliente o del dueño. "Se ve moderno" no es un motivo. Si no tiene motivo, cámbiala.
 
+**Medido:** las webs reales tienen 1 a 5 fotos por pantalla, 95 a 300 palabras de datos, subtítulos de 20 a 36 px y fondo blanco. Las hechas por IA: cero fotos, pocas palabras, títulos gigantes con punto final y una franja de color por sección. "Revisar páginas" cuenta diez señales; con tres o más, FALLO.
+
 ## Señales, por qué delatan y qué hacer
 
 | Señal | Por qué delata | En su lugar |

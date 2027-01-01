@@ -22,8 +22,10 @@ export function photoProblems(file) {
   for (const name of new Set([...html.matchAll(/(?:^|["'(\s,])(?:\.\/)?fotos\/([\w.-]+\.(?:webp|jpe?g|png|avif))/gi)].map(match => match[1].replace(/-800(?=\.webp$)/, "")))) {
     const line = lines.find(text => text.startsWith(`- ${name} |`));
     if (!line) { problems.push(`La foto fotos/${name} no tiene origen en fotos/CREDITOS.md. Tráela con la orden "usar".`); continue; }
-    const source = line.includes("| CC BY ") && line.match(/https?:\/\/[^\s|]+/)?.[0];
-    if (source && !html.replaceAll("&amp;", "&").includes(source)) problems.push(`La foto fotos/${name} es CC BY: falta su crédito visible en la página con enlace a ${source}.`);
+    const source = /\| CC BY(-SA)? /.test(line) && line.match(/https?:\/\/[^\s|]+/)?.[0];
+    // A whole website may gather them in creditos.html, linked from every page.
+    const gathered = path.join(path.dirname(file), "creditos.html"), shown = html + (/href=["']creditos\.html/.test(html) && fs.existsSync(gathered) ? fs.readFileSync(gathered, "utf8") : "");
+    if (source && !shown.replaceAll("&amp;", "&").includes(source)) problems.push(`La foto fotos/${name} es CC BY: falta su crédito visible en la página con enlace a ${source}.`);
   }
   return problems;
 }

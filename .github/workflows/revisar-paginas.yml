@@ -12,12 +12,15 @@ on:
       - "!paginas/**/cambio.json"
       - "!paginas/**/cambio-resultado.md"
       - "!paginas/**/mapa.md"
+      - "!paginas/**/sitio.md"
       - "!paginas/**/piezas/resultado.md"
       - "!paginas/REGISTRO.md"
       - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/compile-pieces.mjs"
       - ".github/scripts/use-piece.mjs"
+      - ".github/scripts/build-site.mjs"
+      - ".github/scripts/review-machine.mjs"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-copy.mjs"
@@ -50,7 +53,7 @@ jobs:
   revisar:
     name: revisar
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

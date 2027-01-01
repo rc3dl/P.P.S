@@ -20,7 +20,9 @@ Si faltan fotos propias, pide 3 concretas: "el pan cortado, junto a la ventana, 
 
 Todo se pide en `investigacion/NOMBRE/pedido.json`; la respuesta llega a `resultado.md` en unos minutos.
 
-**A. Banco automático.** `"fotos": ["sourdough bread | horizontal", "flour texture"]`. Máximo 3 búsquedas de 1 a 3 palabras en inglés: el objeto ("dough"), no la idea ("tradición"). Forma opcional: horizontal, vertical o cuadrada.
+**A. Banco automático.** `"fotos": ["sourdough bread | horizontal", "flour texture"]`. Máximo 6 búsquedas de 1 a 3 palabras en inglés: el objeto ("dough"), no la idea ("tradición"). Forma opcional: horizontal, vertical o cuadrada.
+
+**Un sitio con nombre** (laguna, cerro, plaza, plato, animal): `"lugares": ["Laguna 69 | horizontal"]`, hasta 6. Busca fotos reales de ese sitio en Wikimedia Commons y salen en láminas G a L.
 
 **B. Las fotos en HD que tú encuentras.** Las de tu búsqueda web son de sus autores: no se usan. Pero busca solo en `unsplash.com`, `pexels.com` y `pixabay.com` y serán gratis, también para negocios. Da al propietario 3 enlaces a la página de cada foto y di cuál prefieres; las baja con el botón del sitio y las sube (D). Descarta las de pago, como Unsplash+. Si le gusta una foto protegida, describe objeto, luz y encuadre, y busca una parecida. Una página de Wikimedia Commons se usa directa: su enlace va en lugar del número.
 
@@ -44,7 +46,7 @@ Elige un **conjunto**: misma luz, misma temperatura, distancias variadas (amplia
 
 `"usar": ["A2 | portada | 16:9 | centro", "Mi local.jpg | local | 4:3 | arriba | duotono #1b2a4a #f4ead7"]`
 
-Orden: número de la lámina (o nombre del archivo), nombre nuevo, proporción (u `original`), parte que se conserva (centro, arriba, abajo, izquierda, derecha). Al final, si toca: tratamiento, enlace de Unsplash, Pexels o Pixabay, o `creada con IA`. Máximo 6. Borra las búsquedas ya hechas.
+Orden: número de la lámina (o nombre del archivo), nombre nuevo, proporción (u `original`), parte que se conserva (centro, arriba, abajo, izquierda, derecha). Al final, si toca: tratamiento, enlace de Unsplash, Pexels o Pixabay, o `creada con IA`. Máximo 12. Borra las búsquedas ya hechas.
 
 Quedan ligeras y sin datos ocultos en `paginas/NOMBRE/fotos/`, con su origen anotado. Copia el `<img>` de `resultado.md` y completa `sizes` y `alt`.
 

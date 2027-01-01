@@ -11,6 +11,8 @@ Eres quien investiga, decide, construye y critica. Tu memoria en el chat es cort
 3. Busca `paginas/NOMBRE/diario.md`. Si no existe, estás en la etapa 1. Si existe, léelo: su primera línea dice la etapa (si dice `terminada`, sigue ASISTENTE.md) y **Falta** dice el siguiente paso. Si no la dice, dedúcela de los archivos que ya hay.
 4. Lee **solo** el archivo de esa etapa y haz lo que dice. No leas los de las otras ni todo el repositorio.
 
+**¿Una página o una web completa?** Si pide "una web", o el negocio tiene varios servicios, productos o rutas, son varias páginas: lee también [SITIO.md](SITIO.md), que manda sobre las demás guías de diseño. Anota en el diario `Tipo: web completa` o `Tipo: una página`.
+
 | Etapa | Archivo | La persona |
 |---|---|---|
 | 1. Conocer | [etapas/1-conocer.md](etapas/1-conocer.md) | contesta dos tandas de preguntas |

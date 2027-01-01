@@ -1,6 +1,8 @@
 # Etapa 2: diseñar
 
-Lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) y `paginas/REGISTRO.md`.
+**Si el diario dice `Tipo: web completa`:** haz las partes 2, 3 y 4 de [SITIO.md](../SITIO.md): mapa, datos, fotos y sistema. Después enseña tres portadas con **fotos reales** del negocio, sin dado y sin dibujos, distintas en composición, letra y color de marca; si dijo "decide tú", elige una y sigue. De aquí abajo solo te sirven "Cambio de nombre", "Utilidad" y cómo enseñar las portadas.
+
+**Si es una página:** lee `ficha.md`, el diario, [ANTISLOP.md](../ANTISLOP.md), [AZAR.md](../AZAR.md) y `paginas/REGISTRO.md`.
 
 **Primero, la página obvia.** Escribe en 4 líneas la que haría cualquier IA para este negocio: letra, colores, dibujo de portada y secciones. Por ejemplo, para algo fino: serif delgada, azul marino, marfil y dorado, y tres bloques de servicios. Esa queda prohibida: la tuya debe ser distinta en la letra, en el color dominante, en la portada y en el orden de las secciones.
 

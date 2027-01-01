@@ -13,27 +13,33 @@ import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawi
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
 import { usePieces } from "./use-piece.mjs";
+import { reviewMachine } from "./review-machine.mjs";
+import { buildSite, sites } from "./build-site.mjs";
 import { brokenPromise, captureCovers, collidingText, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
 const COVER = /(^|[\\/])portada-[abc]\.html$/;
+// Whole websites are built from fuente/ first. Every page gets the basic checks; the slow ones go to one page of each kind.
+const built = new Map(sites().map(folder => [folder, buildSite(folder)])), siteOf = file => built.get(path.dirname(file));
+const kinds = folder => { const { from } = built.get(folder), seen = new Set(); return Object.keys(from).sort((a, b) => (b === "index.html") - (a === "index.html")).filter(name => !seen.has(from[name]) && seen.add(from[name])).slice(0, 9).map(name => path.join(folder, name)); };
 const covers = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
 // One illustration alone in a small file, so it can be redrawn from scratch before it enters the page.
 const DRAWING = /(^|[\\/])dibujo\.html$/;
 const drawings = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
-  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !/(^|[\\/])portada-elegida\.html$/.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !/(^|[\\/])fuente[\\/]/.test(name) && !/(^|[\\/])portada-elegida\.html$/.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
 if (!files.length && !covers.length && !drawings.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
 // On GitHub only the pages changed by the push get the slow checks and photographs, so the download stays small enough to open.
 const since = process.env.CAMBIOS_DESDE;
 const diff = since ? spawnSync("git", ["diff", "--name-only", since, "HEAD", "--", "paginas"], { encoding: "utf8" }) : null;
-const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name.endsWith(".html")) : [];
-const photograph = file => !changed.length || changed.includes(file);
+const touched = diff?.status === 0 ? diff.stdout.split("\n").filter(Boolean) : [];
+const changed = [...touched.filter(name => name.endsWith(".html") && !siteOf(name) && !name.includes("/fuente/")), ...[...built.keys()].filter(folder => touched.some(name => name.startsWith(folder + "/") && /\.(html|css|js|json|jsx|webp|jpe?g|png)$/.test(name))).flatMap(kinds)];
+const photograph = file => changed.length ? changed.includes(file) : !siteOf(file) || kinds(path.dirname(file)).includes(file);
 // Pages made after the creative dice existed must keep what they decided.
-const usesDice = file => { const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
+const usesDice = file => { if (siteOf(file)) return false; const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
 const results = [], coverReport = [], looks = new Map();
 const DESK = { viewport: { width: 1280, height: 800 } };
 let coversFailed = 0;
@@ -58,7 +64,8 @@ try {
   for (const file of files) {
     const tool = await browser.newPage();
     await tool.goto(pathToFileURL(path.resolve("chatgpt-gratis/revisor.html")).href);
-    await tool.fill("#code", fs.readFileSync(file, "utf8"));
+    // The reviewer's preview cannot read files next to the page, so its own styles travel inside.
+    await tool.fill("#code", fs.readFileSync(file, "utf8").replace(/<link\b[^>]*\shref=["'](?![a-z]+:|\/\/)([^"']+\.css)["'][^>]*>/gi, (all, name) => { const css = path.join(path.dirname(file), name); return fs.existsSync(css) ? "<style>" + fs.readFileSync(css, "utf8") + "</style>" : all; }));
     await tool.click("#run");
     await tool.waitForFunction(() => document.querySelector("#list p") !== null, null, { timeout: 30000 });
     const items = await tool.locator("#list li").allTextContents();
@@ -72,19 +79,24 @@ try {
     for (const [name, width, height] of [["celular", 360, 740], ["computadora", 1280, 800]]) {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(pathToFileURL(path.resolve(file)).href);
+      // Photographs that wait for the scroll would leave holes in the picture.
+      await page.evaluate(() => Promise.race([Promise.all([...document.images].map(image => { image.loading = "eager"; return image.decode().catch(() => {}); })), new Promise(next => setTimeout(next, 8000))]));
       if (photograph(file)) await page.screenshot({ path: base + "-" + name + ".png", fullPage: true });
       const seen = await inspectPage(page);
       if (photograph(file)) for (const text of await lostText(page)) if (!problems.includes(text)) problems.push(text);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
-      if (photograph(file)) await captureDetails(page, base + "-" + name);
+      if (photograph(file) && (!siteOf(file) || /index\.html$/.test(file) || siteOf(file).from[path.basename(file)].startsWith("cada-"))) await captureDetails(page, base + "-" + name);
       if (photograph(file)) for (const text of await usePieces(page, base + "-" + name)) { const list = usesDice(file) ? problems : warnings; if (!list.includes(text)) list.push(text); }
       if (name === "computadora") {
-        looks.set(file, seen.look);
+        if (!siteOf(file) || path.basename(file) === "index.html") looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
         if (photograph(file)) {
           problems.push(...await collidingText(page));
-          const craft = await reviewCraft(page); texts.push(craft.line, ...craft.missing.map(text => "- Falta: " + text), "");
-          if (craft.simple) (usesDice(file) ? problems : warnings).push(craft.line + " Lee la lista de lo que falta y sigue trabajando (etapas/4-mejorar.md).");
+          const made = siteOf(file) && /(creditos|404|gracias)\.html$/.test(file) ? { tells: [] } : await reviewMachine(page); if (made.line) texts.push(made.line, "");
+          if (made.machine) (usesDice(file) || siteOf(file) ? problems : warnings).push("Se nota que la hizo una IA. " + made.tells.join(" / "));
+          else warnings.push(...made.tells);
+          const craft = siteOf(file) ? null : await reviewCraft(page); if (craft) texts.push(craft.line, ...craft.missing.map(text => "- Falta: " + text), "");
+          if (craft?.simple) (usesDice(file) ? problems : warnings).push(craft.line + " Lee la lista de lo que falta y sigue trabajando (etapas/4-mejorar.md).");
           warnings.push(...await reviewDrawing(page));
           const measured = await measureObject(page); texts.push(...measured.sizes); problems.push(...await missingPaint(page), ...measured.problems, ...await reviewLogic(page));
           if (!measured.declared && await page.evaluate(() => [...document.querySelectorAll("svg")].some(e => e.getBoundingClientRect().width >= 300))) warnings.push("El dibujo grande no se puede medir: le faltan data-objeto, data-proporcion, data-foto y data-identifica (ILUSTRACION.md, parte 2). Sin medida, la prueba 2 es no."); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
@@ -104,6 +116,16 @@ try {
     const change = photograph(file) ? await reviewChange(browser, file, base.replace(/-index$/, "") + "-antes-despues.png") : null;
     if (change) { problems.unshift(...change.problems); warnings.unshift(...change.warnings); texts.unshift(...change.texts, ""); }
     results.push({ file, problems, warnings, texts, change });
+  }
+  for (const [folder, { problems, warnings, pages }] of built) {
+    if (listed.length || (changed.length && !changed.some(file => path.dirname(file) === folder))) continue;
+    // Every page side by side: whether they belong together is only seen in one picture.
+    const name = path.basename(folder) + "-sitio.png", sheet = await browser.newPage({ viewport: { width: 1400, height: 900 } }), cells = [];
+    for (const file of kinds(folder)) for (const [size, width] of [["computadora", 380], ["celular", 120]]) { const shot = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, "") + "-" + size + ".png"); if (fs.existsSync(shot)) cells.push(`<figure><img width="${width}" src="${pathToFileURL(shot).href}"><figcaption>${path.basename(file)}</figcaption></figure>`); }
+    const html = path.join(shots, "hoja.html"); fs.writeFileSync(html, `<meta charset="utf-8"><style>body{margin:16px;background:#777;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;font:15px sans-serif;color:#fff}figure{margin:0}figcaption{padding:6px 0}img{display:block;max-height:1500px;object-fit:cover;object-position:top}</style>${cells.join("")}`);
+    await sheet.goto(pathToFileURL(html).href); await sheet.screenshot({ path: path.join(shots, name), fullPage: true }); await sheet.close(); fs.rmSync(html);
+    coverReport.push(`## Sitio completo: ${Object.keys(pages).length} páginas, todas juntas en ${name}`, "", ...(problems.length ? ["FALLOS de enlaces y contenido:", ...problems.slice(0, 30).map((text, i) => (i + 1) + ". " + text)] : ["Todos los enlaces llevan a su sitio."]), ...warnings.map(text => "- " + text), "");
+    if (problems.length) coversFailed++;
   }
 } finally { await browser.close(); }
 for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");

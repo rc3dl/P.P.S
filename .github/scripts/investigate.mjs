@@ -8,11 +8,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { ownPhotos, searchPhotos, showOwn, usePhoto } from "./photos.mjs";
+import { ownPhotos, searchPhotos, searchPlaces, showOwn, usePhoto } from "./photos.mjs";
 
-export const LIMITS = { buscar: 3, listar: 3, traer: 6, mirar: 3, fotos: 3, propias: 1, usar: 6 };
+export const LIMITS = { buscar: 3, listar: 3, traer: 6, mirar: 3, fotos: 6, lugares: 6, propias: 1, usar: 12 };
 const ORDERS = Object.keys(LIMITS).join(", ");
-const VISUAL = ["mirar", "fotos", "propias", "usar"];
+const VISUAL = ["mirar", "fotos", "lugares", "propias", "usar"];
 const MAX_CODE = 16000;
 const CODE = /\.(html?|css|scss|m?js|jsx|ts|tsx|vue|svelte|astro|svg)$/i;
 const NOISE = /(^|\/)(node_modules|dist|build|vendor|tests?|__tests__|\.github)\/|\.min\.|\.(test|spec|config|d)\.[a-z]+$/i;
@@ -268,7 +268,7 @@ async function main() {
         const open = async () => browser ??= await (await import("@playwright/test")).chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
         const run = { buscar: search, listar: list, traer: order => bring(order, job.folder), 
           mirar: async order => look(order, job.name, await open(), path.resolve("artifacts/investigacion")),
-          fotos: async (order, i) => searchPhotos(order, i, job, await open()), propias: async () => showOwn(job, await open()), usar: async order => usePhoto(order, job, await open()) };
+          fotos: async (order, i) => searchPhotos(order, i, job, await open()), lugares: async (order, i) => searchPlaces(order, i, job, await open()), propias: async () => showOwn(job, await open()), usar: async order => usePhoto(order, job, await open()) };
         for (const key of Object.keys(LIMITS)) for (const [i, order] of job.data[key].entries()) {
           out.push("", `## ${key}: ${oneLine(order, 200)}`, "");
           try { out.push(...await run[key](order, i)); } catch (error) { out.push("FALLÓ: " + oneLine(error.message.split("\n")[0], 200)); }

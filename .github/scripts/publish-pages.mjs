@@ -31,7 +31,7 @@ export function publicFiles(folder) {
   return fs.readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter(item => item.isFile() && PUBLIC.test(item.name) && !DRAFT.test(item.name))
     .map(item => path.relative(folder, path.join(item.parentPath, item.name)))
-    .filter(name => !name.split(path.sep).some(part => part.startsWith("."))).sort();
+    .filter(name => !name.split(path.sep).some(part => part.startsWith(".") || part === "fuente")).sort();
 }
 
 // Missing data shows up as [TELÉFONO] anywhere, including scripts, or as any other bracketed text a visitor would read.

@@ -1,5 +1,7 @@
 # Etapa 3: construir
 
+**Si es una web completa:** sigue las partes 5, 6 y 7 de [SITIO.md](../SITIO.md) y [TEXTOS.md](../TEXTOS.md). Lo de abajo es para una sola página.
+
 Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.md](../KIT.md). Construye en **cuatro tandas**, guardando al final de cada una y leyendo su guía justo antes, no todas al principio: 1) dibujo, 2) página entera, 3) pieza protagonista, 4) acabado. Anota en **Falta** en cuál vas. De la tabla, **solo** lo que la decisión pida:
 
 | Si la página lleva | Lee |
