@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veterinaria Ñawi · La Soledad, Huaraz</title>
+<meta name="description" content="Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta, vacunas, desparasitación y curaciones.">
+<meta name="theme-color" content="#E3E5DA">
+<meta name="direccion" content="dominante:#E3E5DA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pared:#E3E5DA;--tierra:#8B6343;--adobe:#D9B98F;--manta:#A54535;--sol:#D3A34E;--tinta:#29322E;--papel:#F3EEE2;--ancho:1180px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--pared);color:var(--tinta);font:18px/1.55 "Alegreya Sans",sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--manta);outline-offset:4px}
+button{min-height:48px;padding:10px 20px;border:0;background:var(--manta);color:var(--papel);font:700 18px/1.2 "Alegreya Sans",sans-serif;cursor:pointer}
+button:active{transform:scale(.98)}
+.envoltura{width:min(100% - 40px,var(--ancho));margin-inline:auto}
+.cabecera{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:20px;border-bottom:1px solid rgba(41,50,46,.22)}
+.marca{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;text-decoration:none}
+.navegacion{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 24px}
+.navegacion a{display:inline-flex;min-height:44px;align-items:center;font-size:17px;font-weight:600}
+main{display:block}
+.portada{padding-top:40px}
+.introduccion{max-width:850px;margin-inline:auto;text-align:center}
+h1,h2,h3,p{margin-top:0}
+h1{max-width:13ch;margin:0 auto 18px;font-size:clamp(42px,6vw,76px);font-weight:800;line-height:.98;letter-spacing:-.025em}
+.bajada{max-width:54ch;margin:0 auto;font-size:20px;line-height:1.45}
+.precios{display:grid;grid-template-columns:1fr 1fr;max-width:720px;margin:28px auto 16px;padding:18px 24px;background:var(--papel);border-top:3px solid var(--sol);border-bottom:1px solid rgba(41,50,46,.22)}
+.precio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;text-align:center}
+.precio+.precio{border-left:1px solid rgba(41,50,46,.25)}
+.precio span{font-size:17px;font-weight:600}
+.precio strong{font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.1;white-space:nowrap}
+.horario-portada{margin:0 auto 12px;font-size:18px;font-weight:600;text-align:center}
+.escena{width:100%;margin:16px auto 0;background:var(--pared)}
+.escena svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:pointer}
+.accion-marcha{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px;border-bottom:1px solid rgba(41,50,46,.22)}
+.accion-marcha p{max-width:58ch;margin:0}
+.botones{flex:0 0 auto}
+.botones button{background:var(--tinta)}
+.seccion{padding-block:66px}
+h2{max-width:18ch;margin-bottom:22px;font-size:clamp(32px,4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h3{margin:0;font-size:25px;font-weight:800;line-height:1.1}
+.metodo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:42px;border-bottom:1px solid rgba(41,50,46,.22)}
+.metodo p{max-width:60ch;margin-bottom:14px}
+.frase{margin:0;padding:28px 30px;background:var(--tierra);color:var(--papel);font-size:25px;font-weight:700;line-height:1.25}
+.frase cite{display:block;margin-top:12px;color:#F3DDB7;font-size:17px;font-style:normal;font-weight:500}
+.especies{padding-block:68px;background:var(--papel)}
+.especies-intro{max-width:670px;margin-bottom:30px}
+.lista-especies{border-top:1px solid rgba(41,50,46,.28)}
+.especie{display:grid;grid-template-columns:minmax(110px,.35fr) minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid rgba(41,50,46,.28)}
+.especie p{max-width:68ch;margin:0}
+.servicios{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:52px;align-items:start}
+.lista-servicios{margin:0;padding:0;list-style:none;border-top:1px solid rgba(41,50,46,.28)}
+.lista-servicios li{padding:13px 0;border-bottom:1px solid rgba(41,50,46,.28);font-size:20px;font-weight:600}
+.derivacion{max-width:54ch;margin-top:20px}
+.datos{padding-block:60px;background:#D9DCCF}
+.datos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.dato{padding-top:12px;border-top:2px solid var(--tierra)}
+.dato h3{margin-bottom:8px}
+.dato p{margin:0}
+.contacto{padding-block:72px;background:var(--tinta);color:var(--papel)}
+.contacto-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:48px;align-items:start}
+.contacto h2{color:var(--papel)}
+.contacto p{max-width:62ch}
+.contacto button{min-height:52px;margin-top:8px;background:var(--manta)}
+.estado-copia{min-height:28px;margin:12px 0 0;color:#F3DDB7;font-size:17px}
+.mensaje-manual{width:100%;min-height:124px;margin-top:14px;padding:12px;border:1px solid #8E9A92;background:#F3EEE2;color:#29322E;font:16px/1.5 "Alegreya Sans",sans-serif}
+.pendiente{color:#E8D5B9;font-size:17px}
+footer{padding-block:24px;background:#222B27;color:#F3EEE2;font-size:16px}
+footer p{margin:0}
+@media(max-width:760px){
+ .envoltura{width:min(100% - 32px,var(--ancho))}
+ .cabecera{align-items:flex-start;flex-direction:column;gap:12px;padding-block:18px}
+ .navegacion{justify-content:flex-start;gap:4px 16px}
+ .navegacion a{font-size:16px}
+ .portada{padding-top:32px}
+ h1{font-size:clamp(42px,11vw,58px)}
+ .bajada{font-size:18px}
+ .precios{margin-top:24px;padding:16px 8px}
+ .precio span{font-size:16px}
+ .precio strong{font-size:clamp(30px,8vw,39px)}
+ .horario-portada{font-size:17px;line-height:1.35}
+ .escena{margin-top:12px}
+ .accion-marcha{align-items:flex-start;flex-direction:column;gap:12px;padding-block:15px}
+ .accion-marcha p{font-size:17px}
+ .botones{width:100%}
+ .botones button{width:100%}
+ .seccion{padding-block:52px}
+ .metodo,.servicios,.contacto-grid{grid-template-columns:1fr;gap:24px}
+ .frase{padding:22px;font-size:23px}
+ .especies{padding-block:52px}
+ .especie{grid-template-columns:94px minmax(0,1fr);gap:14px;padding-block:18px}
+ .especie h3{font-size:22px}
+ .datos-grid{grid-template-columns:1fr;gap:22px}
+ .datos{padding-block:48px}
+ .contacto{padding-block:54px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ button:active{transform:none}
+}
+@media(hover:hover){
+ button:hover{filter:brightness(1.06)}
+ .navegacion a:hover{color:var(--manta)}
+}
+</style>
+</head>
+<body>
+<header class="cabecera envoltura">
+  <a class="marca" href="#inicio">Ñawi</a>
+  <nav class="navegacion" aria-label="Navegación principal">
+    <a href="#como-miramos">Cómo atendemos</a>
+    <a href="#animales">Qué contarnos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+</header>
+<main>
+  <section class="portada envoltura" id="inicio" aria-labelledby="titulo-principal">
+    <div class="introduccion">
+      <h1 id="titulo-principal">Diez minutos mirando cómo pisa.</h1>
+      <p class="bajada">Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz.</p>
+    </div>
+    <div class="precios" aria-label="Precios de consulta y vacunas">
+      <div class="precio"><span>Consulta</span><strong>S/ 40</strong></div>
+      <div class="precio"><span>Vacunas</span><strong>Desde S/ 35</strong></div>
+    </div>
+    <p class="horario-portada">Lunes a sábado, de 9:00 a 18:00 · La Soledad, Huaraz</p>
+    <div class="escena">
+<svg viewBox="0 0 900 470" role="img" aria-label="Animal caminando de lado"><defs>
+<linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
+<linearGradient id="piel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--luz)"/><stop offset=".5" stop-color="var(--base)"/><stop offset="1" stop-color="var(--sombra)"/></linearGradient>
+<linearGradient id="musdel" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient><linearGradient id="mustra" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="var(--base)" stop-opacity="0"/><stop offset=".55" stop-color="var(--base)"/></linearGradient>
+<linearGradient id="suelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B4875D"/><stop offset="1" stop-color="#8B6343"/></linearGradient>
+<radialGradient id="contacto"><stop stop-color="#4a2c1c" stop-opacity=".6"/><stop offset="1" stop-color="#4a2c1c" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="470" fill="#E3E5DA"/>
+<circle cx="770" cy="70" r="32" fill="#D3A34E"/>
+<path d="M0 178L90 126L158 151L260 63L346 150L430 98L534 161L635 75L729 158L812 111L900 150V264H0Z" fill="#78867E"/>
+<path d="M211 111L260 63L346 150L298 132L267 141L244 123Z M586 124L635 75L729 158L680 140L647 151L619 134Z" fill="#F2F1E8"/>
+<path d="M0 167H900V372H0Z" fill="#E9EAE0"/>
+<path d="M0 212Q180 207 360 212T900 210M40 247Q210 244 382 248" fill="none" stroke="#C8CDBF" stroke-width="2" opacity=".55"/>
+<path d="M690 158H825V357H690Z" fill="#A54535"/>
+<path d="M715 158V357M747 158V357M780 158V357M808 158V357" stroke="#D3A34E" stroke-width="10"/>
+<path d="M690 158H825" stroke="#62462F" stroke-width="7"/>
+<path d="M0 372Q240 360 470 370T900 366V470H0z" fill="url(#suelo)"/><g class="piedras" fill="#8a5f38"></g>
+<g class="bicho" data-objeto="perro" data-proporcion="1.72" data-foto="https://commons.wikimedia.org/wiki/File:Dog_walking_sideview_road.JPG" transform="translate(445 392) scale(1.28)">
+  <path d="M-112-157C-91-187-43-185-7-183L44-181C66-178 82-159 82-142C65-127 34-128 2-132C-34-136-78-125-103-136C-116-142-121-151-112-157Z" fill="url(#piel)"/>
+  <path d="M48-157C70-181 93-208 116-224L145-207C122-175 105-151 82-142Z" fill="url(#piel)"/>
+  <path d="M108-226Q115-244 141-244L177-226L202-215L222-204L215-194L183-190L157-191L128-204Z" fill="url(#pelo)"/>
+  <path d="M5-226L1-250L15-262L25-235Z" fill="var(--sombra)"/>
+  <path d="M-110-170Q-150-174-174-197L-189-219Q-176-191-159-177L-121-157Z" fill="url(#piel)"/>
+  <path d="M-91-146Q-83-117-94-68L-102-10Q-106 1-119 2L-136 0L-125-14L-119-70L-116-127Z" fill="url(#piel)"/>
+  <path d="M-65-135Q-49-112-58-72L-56-13Q-52 1-66 3L-87 0L-78-17L-78-72L-90-124Z" fill="url(#piel)"/>
+  <path d="M44-137Q60-115 59-69L68-10Q69 1 56 3L36 0L47-15L39-71L25-127Z" fill="url(#piel)"/>
+  <path d="M72-135Q91-116 94-80L101-10Q103 1 89 3L70 0L81-16L72-79L55-130Z" fill="url(#piel)"/>
+  <path d="M182-220Q195-218 202-210L198-202L177-206Z" fill="var(--claro)" opacity=".65"/>
+  <circle cx="165" cy="-218" r="3" fill="#28241F"/><path d="M216-207l8 3-6 5-9-4Z" fill="#33241D"/>
+  <path d="M179-195Q163-190 146-193" fill="none" stroke="#60402D" stroke-width="1.6"/>
+</g></svg>
+    </div>
+    <div class="accion-marcha">
+      <p>Antes de tocarlo, lo dejamos caminar suelto por el patio.</p>
+      <div class="botones" hidden><button type="button" data-a="caminar">Ver caminar otra vez</button></div>
+    </div>
+  </section>
+  <section class="seccion metodo envoltura" id="como-miramos">
+    <div>
+      <h2>Primero miramos cómo camina.</h2>
+      <p>Durante diez minutos lo dejamos andar libre por el patio. Observamos cómo apoya cada pata y qué cambia en su paso antes de empezar a tocarlo.</p>
+      <p>El video que grabas en casa también ayuda cuando la cojera no aparece al llegar a consulta. La ilustración muestra una marcha de ejemplo; no sustituye la revisión de cada animal.</p>
+    </div>
+    <blockquote class="frase">«El animal no habla, hay que mirarlo».<cite>La frase que repetía la abuela de Ñawi.</cite></blockquote>
+  </section>
+  <section class="especies" id="animales">
+    <div class="envoltura">
+      <div class="especies-intro">
+        <h2>Qué contarnos de cada animal.</h2>
+        <p>Cuéntanos qué cambió y desde cuándo. Si puedes, prepara un video corto caminando de lado.</p>
+      </div>
+      <div class="lista-especies">
+        <article class="especie"><h3>Perro</h3><p>Desde cuándo cojea, qué pata parece apoyar menos y cómo camina visto de lado.</p></article>
+        <article class="especie"><h3>Gato</h3><p>Desde cuándo camina distinto, si evita saltar o subir y qué cambio has notado.</p></article>
+        <article class="especie"><h3>Cuy</h3><p>Desde cuándo se mueve distinto, si sigue comiendo como siempre y qué cambió en su movimiento.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="seccion servicios envoltura" id="servicios">
+    <div>
+      <h2>Consulta y cuidados.</h2>
+      <p>Atendemos perros, gatos y cuyes.</p>
+    </div>
+    <div>
+      <ul class="lista-servicios">
+        <li>Consulta veterinaria</li>
+        <li>Vacunación</li>
+        <li>Desparasitación</li>
+        <li>Curaciones</li>
+      </ul>
+      <p class="derivacion">Las cirugías se derivan a otro centro veterinario.</p>
+    </div>
+  </section>
+  <section class="datos" id="horario">
+    <div class="envoltura">
+      <h2>Antes de venir.</h2>
+      <div class="datos-grid">
+        <div class="dato"><h3>Horario</h3><p>Lunes a sábado<br>9:00 a 18:00</p></div>
+        <div class="dato"><h3>Dónde estamos</h3><p>Barrio de La Soledad<br>Huaraz, Áncash</p></div>
+        <div class="dato"><h3>Cómo pagar</h3><p>Efectivo o Yape</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="contacto" id="contacto">
+    <div class="envoltura contacto-grid">
+      <div>
+        <h2>Cuéntanos qué notas.</h2>
+        <p>Si cojea, dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un video corto caminando de lado, grabado en casa.</p>
+        <p>El número de WhatsApp aún está pendiente. Por ahora puedes copiar el mensaje y pegarlo en el chat cuando tengas el contacto.</p>
+      </div>
+      <div>
+        <button id="copiar-mensaje" type="button">Copiar mensaje para WhatsApp</button>
+        <p class="estado-copia" id="estado-copia" role="status" aria-live="polite"></p>
+        <textarea class="mensaje-manual" id="mensaje-manual" readonly hidden aria-label="Mensaje para copiar manualmente">Hola, quisiera consultar por mi [perro, gato o cuy]. Desde [cuándo] noto [qué le pasa]. Si cojea, parece que apoya menos [qué pata]. Puedo enviar un video corto caminando de lado.</textarea>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="envoltura"><p>Ñawi significa «ojo» en quechua. Mirar cómo pisa es el primer paso.</p></div></footer>
+<script>
+const textoWhatsApp = "Hola, quisiera consultar por mi [perro, gato o cuy]. Desde [cuándo] noto [qué le pasa]. Si cojea, parece que apoya menos [qué pata]. Puedo enviar un video corto caminando de lado.";
+const botonCopia = document.querySelector("#copiar-mensaje");
+const estadoCopia = document.querySelector("#estado-copia");
+const mensajeManual = document.querySelector("#mensaje-manual");
+botonCopia.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(textoWhatsApp);
+    estadoCopia.textContent = "Mensaje copiado. Pégalo en tu chat de WhatsApp.";
+  } catch {
+    mensajeManual.hidden = false;
+    mensajeManual.focus();
+    mensajeManual.select();
+    estadoCopia.textContent = "Selecciona el texto y cópialo para pegarlo en WhatsApp.";
+  }
+});
+</script>
+<script>
+
+(() => {
+const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min, atan2, acos, exp } = Math, NS = 'http://www.w3.org/2000/svg';
+// PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
+const f1 = n => n.toFixed(1);
+function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
+function lado(p, ancho, k) { return p.map((a, i) => { const b = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], x = c[0] - b[0], y = c[1] - b[1], l = Math.hypot(x, y) || 1, w = ancho(i / (p.length - 1)) * k; return [a[0] - y / l * w, a[1] + x / l * w]; }); }
+const cinta = (p, ancho) => curva([...lado(p, ancho, 1), ...lado(p, ancho, -1).reverse()], true);
+const pieza = (padre, a) => { const e = document.createElementNS(NS, 'path'); for (const k in a) e.setAttribute(k, a[k]); padre.append(e); return e; };
+// Medidas en unidades del dibujo. lomo: contorno del tronco, desde la cruz hacia la cola y de vuelta por la barriga. cabeza: perfil con el origen en la nuca.
+// del/tra: [x, y] donde nace la pata, largo de cada hueso, ancho arriba y abajo, y dónde descansa el pie.
+const ANIMALES = {
+  perro: {
+    color: ['#D9B98F', '#A77750', '#60442F', '#F0E2CB'],
+    lomo: [[62,-188],[22,-181],[-24,-180],[-72,-183],[-108,-170],[-126,-151],[-113,-132],[-87,-125],[-59,-131],[-28,-136],[10,-135],[44,-138],[73,-148],[86,-166]],
+    cuello: [[55,-153],[84,-181],[116,-211]], gordo: [26,14], nuca: [116,-216],
+    cabeza: [[-10,-5],[-3,-20],[14,-27],[32,-27],[48,-20],[65,-14],[82,-9],[91,-3],[88,6],[75,12],[56,16],[35,17],[15,13],[-4,7]],
+    ojo: [34,-14,2.9], nariz: [91,0,5], boca: [[88,8],[70,11],[53,15]],
+    oreja: [[1,-23],[-7,-34],[-5,-45],[6,-42],[15,-30],[12,-20]],
+    cola: [[-110,-168],[-141,-174],[-170,-193],[-188,-210]], colaAncho: [7,2.8],
+    del: { o: [65,-143], h: [55,73,34], w: [15,5.2], pie: 60 },
+    tra: { o: [-93,-150], h: [66,74,49], w: [20,5.6], pie: -106 },
+    paso: 53, alza: 20, pieLargo: 17, ritmo: .76
+  },
+  gato: { color: ['#a9a39a', '#77716a', '#47423e', '#e9e4da'], lomo: [[50, -154], [6, -152], [-44, -158], [-90, -156], [-116, -136], [-118, -110], [-94, -90], [-50, -82], [0, -76], [46, -72], [76, -84], [86, -110], [78, -138]],
+    cuello: [[52, -118], [78, -142], [100, -162]], gordo: [30, 23], nuca: [98, -166], cabeza: [[-16, -2], [-8, -20], [12, -27], [30, -21], [40, -9], [50, -2], [51, 7], [42, 14], [24, 20], [4, 21], [-12, 14]], ojo: [30, -6, 4], nariz: [50, 0, 3.2], boca: [[49, 6], [42, 8], [35, 12]],
+    oreja: [[-6, -20], [-7, -34], [-3, -47], [7, -38], [18, -25], [8, -20]], cola: [[-110, -140], [-146, -128], [-176, -100], [-210, -96], [-232, -116]], colaAncho: [8, 5.5], rayas: 1,
+    del: { o: [54, -106], h: [38, 48, 26], w: [18, 7], pie: 50 }, tra: { o: [-82, -124], h: [48, 54, 38], w: [30, 7], pie: -96 }, paso: 36, alza: 15, pieLargo: 15, ritmo: 1.15 },
+  cuy: { color: ['#d98b4a', '#b5622b', '#743a1c', '#f6ead6'], lomo: [[62, -106], [20, -117], [-30, -120], [-78, -108], [-108, -80], [-112, -46], [-88, -22], [-40, -15], [14, -15], [58, -20], [84, -40], [90, -72]],
+    cuello: [[40, -62], [62, -66], [84, -68]], gordo: [44, 36], nuca: [76, -70], cabeza: [[-20, -28], [6, -36], [30, -32], [52, -18], [66, -2], [68, 12], [58, 22], [36, 30], [8, 34], [-18, 30]], ojo: [34, -12, 5], nariz: [66, 4, 3.4], boca: [[65, 12], [57, 15], [50, 20]],
+    oreja: [[-4, -28], [-18, -32], [-24, -18], [-17, -4], [-4, -6], [4, -16]], mancha: 1,
+    del: { o: [50, -42], h: [18, 20, 11], w: [12, 5.5], pie: 48 }, tra: { o: [-66, -48], h: [25, 24, 16], w: [22, 6], pie: -64 }, paso: 17, alza: 6, pieLargo: 15, ritmo: 2 } };
+// patas: fase del paso, lado lejano o cercano. El orden 0, .25, .5, .75 es el de un cuadrúpedo al paso.
+const PATAS = [['tra', 0, 1], ['del', .25, 1], ['tra', .5, 0], ['del', .75, 0]];
+const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
+const mezcla = (a, b, t) => a + (b - a) * t, suave = t => t * t * (3 - 2 * t);
+// dónde está el pie en cada momento: apoyado va hacia atrás con el suelo; en el aire vuelve hacia delante
+function pie(i) {
+  const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = i === s.duele, apoyo = mal ? .5 : .66, k = s.v, L = A.paso * (mal ? .72 : 1) * k, t = (s.fase + f) % 1;
+  if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .5 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
+  const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.25 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
+}
+// pie -> tobillo -> codo o rodilla -> cuerpo. dobla: -1 codo hacia atrás, 1 rodilla hacia delante
+function pata(tipo, p, sube) {
+  const { o, h } = ANIMALES[s.a][tipo], del = tipo === 'del', ang = (del ? .1 : -.16) - p.giro * (del ? 1.5 : 1), b = [p.x + sin(-ang) * h[2], p.y - cos(ang) * h[2]], a = [o[0], o[1] + sube];
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = min(h[0] + h[1] - .5, max(Math.abs(h[0] - h[1]) + .5, hypot(dx, dy))), q = acos((h[0] ** 2 + d * d - h[1] ** 2) / (2 * h[0] * d)), g = atan2(dy, dx) + (del ? q : -q);
+  return [a, [a[0] + cos(g) * h[0], a[1] + sin(g) * h[0]], b, [p.x, p.y - ANIMALES[s.a].pieLargo * .2]];
+}
+const e = {}, bicho = $('.bicho');
+function crear() {
+  const A = ANIMALES[s.a]; bicho.replaceChildren(); ['luz', 'base', 'sombra', 'claro'].forEach((n, i) => $('svg').style.setProperty('--' + n, A.color[i])); const P = a => pieza(bicho, a), lejos = { fill: 'var(--sombra)' }, tramo = (id, a, b) => { $(id).setAttribute('y1', a); $(id).setAttribute('y2', b); };
+  // un solo degradado para tronco, cuello y cola: así no se ve dónde se juntan. El muslo aparece poco a poco.
+  const ys = A.lomo.map(q => q[1]); tramo('#piel', min(...ys), max(...ys)); tramo('#musdel', A.del.o[1] - 16, A.del.o[1] + A.del.h[0]); tramo('#mustra', A.tra.o[1] - 26, A.tra.o[1] + A.tra.h[0]);
+  e.suelo = P({ fill: 'url(#contacto)' }); e.pies = PATAS.map(() => P({ fill: '#4a2c1c', opacity: .5 })); e.patas = [];
+  PATAS.forEach((p, i) => { if (!p[2]) return; e.patas[i] = [P(lejos), P(lejos)]; }); e.cola = P({ fill: 'url(#piel)' }); e.oreja2 = P(lejos);
+  e.tronco = P({ fill: 'url(#piel)' }); e.tronco.dataset.identifica = 'cuerpo'; e.mancha = P({ fill: 'var(--claro)', opacity: .95 }); e.cuello = P({ fill: 'url(#piel)' }); e.rayas = P({ fill: 'none', stroke: 'var(--sombra)', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 });
+  PATAS.forEach((p, i) => { if (p[2]) return; e.patas[i] = [P({ fill: `url(#mus${p[0]})` }), P({ fill: p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)' })]; });
+  e.cabeza = P({ fill: 'url(#pelo)' }); e.hocico = P({ fill: 'var(--claro)', opacity: .45 }); e.oreja = P({ fill: 'var(--sombra)' }); e.ojo = P({ fill: '#1d1310' }); e.brillo = P({ fill: '#fff' }); e.nariz = P({ fill: '#2a1b17' }); e.boca = P({ fill: 'none', stroke: '#3a231a', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+}
+const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(-2 * r)} 0`, d = (k, v) => k.setAttribute('d', v);
+// reparte puntos por la cadena de huesos para que la piel los cubra con una curva
+const piel = (j, n = 3) => j.flatMap((a, i) => i === j.length - 1 ? [a] : Array.from({ length: n }, (_, k) => [mezcla(a[0], j[i + 1][0], k / n), mezcla(a[1], j[i + 1][1], k / n)]));
+function pinta() {
+  const A = ANIMALES[s.a], pies = PATAS.map((_, i) => pie(i)), alto = -A.nuca[1] / 246, bote = sin(s.fase * 4 * PI) * 2.2 * s.v * alto, duele = pies[s.duele]?.toca ? sin(PI * min(1, ((s.fase + PATAS[s.duele][1]) % 1) / .5)) : 0, cab = -(duele * 15 - 3 + 3 * sin(s.fase * 4 * PI + 1)) * s.v * alto;
+  bicho.setAttribute('transform', `translate(445 392) scale(${s.a === 'cuy' ? 1.35 : 1.56} 1.28)`); d(e.suelo, bola(-16, 1, A.lomo[0][0] + 96, .1));
+  const mov = (p, y) => p.map(q => [q[0], q[1] + y]); d(e.tronco, curva(mov(A.lomo, bote), true));
+  const ca = A.cuello.map((q, i) => [q[0], q[1] + bote + cab * i / 2]), ancho = t => mezcla(A.gordo[0], A.gordo[1], suave(t)); d(e.cuello, cinta(ca, ancho));
+  d(e.mancha, A.mancha ? curva([[10, -117], [-34, -120], [-52, -96], [-46, -60], [-56, -18], [-10, -14], [14, -16], [6, -50], [20, -84]].map(q => [q[0], q[1] + bote]), true) : '');
+  d(e.rayas, A.rayas ? [-74, -50, -26, -2, 22].map((x, i) => `M${x} ${f1(-151 + bote)}q${6 - i} 18 -3 ${34 - i * 2}`).join('') : '');
+  PATAS.forEach(([tipo], i) => { const j = pata(tipo, pies[i], bote), [w0, w1] = A[tipo].w, L = A.pieLargo, del = tipo === 'del', [x, y] = [pies[i].x, pies[i].y], g = pies[i].giro * 30;
+    d(e.patas[i][0], cinta(piel(j), t => t < .34 ? mezcla(w0, w1 * 1.75, suave(t / .34)) : t < .68 ? mezcla(w1 * 1.75, w1 * .95, suave((t - .34) / .34)) : mezcla(w1 * .95, w1, (t - .68) / .32)));
+    d(e.patas[i][1], curva([[x - L * .42, y - L * .42], [x + L * .1, y - L * .6], [x + L * .62, y - L * .36], [x + L * .74, y - 1], [x + L * .2, y + .5], [x - L * .4, y]], true)); e.patas[i][1].setAttribute('transform', `rotate(${f1(g)} ${f1(x + L * .5)} ${f1(y)})`);
+    d(e.pies[i], pies[i].toca ? bola(x + L * .15, 1, L * (.65 + .25 * pies[i].toca), .17) : ''); });
+  const c = A.cola ? A.cola.map((q, i) => [q[0] + sin(s.fase * 2 * PI - i * .7) * i * 2.4 * s.v, q[1] + bote + cos(s.fase * 2 * PI - i * .7) * i * 1.6 * s.v]) : null; d(e.cola, c ? cinta(c, t => mezcla(A.colaAncho[0], A.colaAncho[1], t)) : '');
+  const [nx, ny] = A.nuca, H2 = `translate(${nx} ${f1(ny + bote + cab)}) rotate(${f1(-cab * .35)})`; [e.cabeza, e.hocico, e.oreja, e.oreja2, e.ojo, e.brillo, e.nariz, e.boca].forEach(k => k.setAttribute('transform', H2));
+  d(e.cabeza, curva(A.cabeza, true)); const n = A.nariz, o = A.ojo, b = A.boca; d(e.hocico, curva([[n[0] - 3, n[1] + 3], [n[0] - 6, n[1] + 11], [b[1][0], b[1][1] + 6], [b[2][0] - 6, b[2][1] + 7], [b[2][0] - 2, b[2][1] - 5], [b[1][0], b[1][1] - 9]], true));
+  d(e.oreja, curva(A.oreja, true)); d(e.oreja2, curva(A.oreja.map(q => [q[0] + 9, q[1] - 2]), true)); d(e.ojo, bola(o[0], o[1], o[2])); d(e.brillo, bola(o[0] + o[2] * .3, o[1] - o[2] * .35, o[2] * .3)); d(e.nariz, bola(n[0], n[1], n[2], .8)); d(e.boca, curva(b));
+  $('.piedras').setAttribute('transform', `translate(${f1(-(s.x % 900))} 0)`);
+}
+const rastro = [[82,407,-11,.9],[200,411,7,.82],[321,405,-5,.92],[448,411,10,.88],[578,404,-8,1],[704,410,5,.9]];
+for (const [x,y,angulo,escala] of rastro) {
+  const marca=document.createElementNS(NS,'g');
+  marca.setAttribute('transform', `translate(${x} ${y}) rotate(${angulo}) scale(${escala})`);
+  $('.piedras').append(marca);
+  pieza(marca,{d:'M-18 1Q-12 -5 -3 -3Q7 -2 16 1Q8 4 -1 4Q-12 4 -18 1Z',fill:'#62462F',opacity:.17});
+
+}
+// el suelo avanza justo lo que retrocede el pie apoyado: así no patina
+function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; }
+const quieto = () => s.v === 0 && !s.quedan;
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const caminar = () => { s.quedan = 9; despertar(); }, elegir = a => { s.a = a; crear(); document.querySelectorAll('[data-a]').forEach(b => b.dataset.a in ANIMALES && b.setAttribute('aria-pressed', b.dataset.a === a)); pinta(); caminar(); };
+const acciones = { caminar, perro() { elegir('perro'); }, gato() { elegir('gato'); }, cuy() { elegir('cuy'); } };
+$('.botones').hidden = false; $('.botones').onclick = ev => acciones[ev.target.dataset.a]?.();
+s.v = calma.matches ? .8 : 0; elegir('perro');
+window.escena = { acciones, paso, pinta, reglas: {
+  'siempre hay al menos dos patas en el suelo': () => PATAS.filter((_, i) => pie(i).toca).length >= 2,
+  'ningún hueso se estira': () => PATAS.every(([t], i) => { const j = pata(t, pie(i), 0), h = ANIMALES[s.a][t].h; return Math.abs(hypot(j[1][0] - j[2][0], j[1][1] - j[2][1]) - h[1]) < 3; }) } };
+})();
+
+</script>
+</body>
+</html>

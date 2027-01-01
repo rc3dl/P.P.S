@@ -12,3 +12,4 @@ Una línea por intento. Antes de decidir, comprueba que la tuya no repite portad
 | veterinaria-nawi A | `81e9d` | perro al centro, datos alrededor | Archivo Black | tierra de patio #916746 | perro de perfil + marcas reales en el suelo SVG | movimiento leve; revisar contraste móvil |
 | veterinaria-nawi B | `782b8` | escena de lado a lado | Krona One | sombra de montaña #39423D | perro, gato y cuy con volumen en 3 tonos SVG | información por especie; riesgo de densidad |
 | veterinaria-nawi C | `141de` (portada ajustada por P12) | figura pequeña y espacio amplio | Varela Round | manta terracota #B64B35 | recortes de pata y tierra SVG | comprobar lectura en móvil |
+| veterinaria-nawi · página A | `81e9d / 86fb0` | perro central en patio, precios fuera del dibujo y guía por especie | Alegreya Sans | pared encalada #E3E5DA | mestizo delgado caminando, nevado y manta a rayas | pendiente revisión final; WhatsApp y dirección exacta faltan |
