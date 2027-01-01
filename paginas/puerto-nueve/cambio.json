@@ -1,0 +1,30 @@
+{
+  "pedido": "sube el ceviche de conchas negras a 45, y el cuadro verde de la recogida no me gusta, ponlo blanco",
+  "partes": [
+    "inicio",
+    "carta",
+    "estilos"
+  ],
+  "cambios": [
+    {
+      "en": "inicio",
+      "busca": "El ceviche de conchas negras está en la carta: S/42",
+      "pon": "El ceviche de conchas negras está en la carta: S/45"
+    },
+    {
+      "en": "carta",
+      "busca": "data-name=\"Ceviche de conchas negras\" data-price=\"42\"",
+      "pon": "data-name=\"Ceviche de conchas negras\" data-price=\"45\""
+    },
+    {
+      "en": "carta",
+      "busca": "<span class=\"dish-price\">S/ 42</span>",
+      "pon": "<span class=\"dish-price\">S/ 45</span>"
+    },
+    {
+      "en": "estilos",
+      "busca": ".pickup-note{padding:28px;background:var(--foam);color:var(--sea-deep)}",
+      "pon": ".pickup-note{padding:28px;background:var(--white);color:var(--sea-deep)}"
+    }
+  ]
+}
