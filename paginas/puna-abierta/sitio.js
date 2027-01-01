@@ -1,11 +1,114 @@
 const $=(s,root=document)=>root.querySelector(s);
 document.addEventListener("DOMContentLoaded",()=>{
  const menu=$(".menu-toggle"),nav=$("#main-nav");
- if(menu&&nav){menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")==="true";menu.setAttribute("aria-expanded",String(!open));menu.setAttribute("aria-label",open?"Abrir menú":"Cerrar menú");nav.classList.toggle("is-open",!open)});nav.addEventListener("click",e=>{if(e.target.closest("a")){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Abrir menú");nav.classList.remove("is-open")}})}
+ if(menu&&nav){
+  menu.addEventListener("click",()=>{
+   const open=menu.getAttribute("aria-expanded")==="true";
+   menu.setAttribute("aria-expanded",String(!open));
+   menu.setAttribute("aria-label",open?"Abrir menú":"Cerrar menú");
+   nav.classList.toggle("is-open",!open);
+  });
+  nav.addEventListener("click",event=>{
+   if(event.target.closest("a")){
+    menu.setAttribute("aria-expanded","false");
+    menu.setAttribute("aria-label","Abrir menú");
+    nav.classList.remove("is-open");
+   }
+  });
+ }
  const filter=$("#filter-days");
- if(filter){const rows=[...document.querySelectorAll("[data-route-days]")],count=$("#filter-count");const update=()=>{let n=0;rows.forEach(row=>{const d=Number(row.dataset.routeDays),v=filter.value,show=v==="all"||(v==="1"&&d===1)||(v==="3-4"&&(d===3||d===4))||(v==="8"&&d===8);row.hidden=!show;if(show)n++});if(count)count.textContent=n+(n===1?" ruta":" rutas")};filter.addEventListener("change",update);update()}
+ if(filter){
+  const cards=[...document.querySelectorAll("[data-route-days]")];
+  const count=$("#filter-count");
+  const apply=()=>{
+   let visible=0;
+   cards.forEach(card=>{
+    const days=Number(card.dataset.routeDays),choice=filter.value;
+    const show=choice==="all"||(choice==="1"&&days===1)||(choice==="3-4"&&(days===3||days===4))||(choice==="8"&&days===8);
+    card.hidden=!show;
+    if(show)visible++;
+   });
+   if(count)count.textContent=visible+(visible===1?" ruta":" rutas");
+  };
+  filter.addEventListener("change",apply);
+  apply();
+ }
  const accl=$("#accl-form");
- if(accl)accl.addEventListener("submit",e=>{e.preventDefault();const arrival=$('input[name="arrival"]:checked',accl)?.value,symptoms=$('input[name="symptoms"]:checked',accl)?.value,panel=$("#accl-result");if(!arrival||!symptoms||!panel)return;let title="No es una autorización para subir",message="No tener síntomas ahora no garantiza aclimatación. Revisa la altitud a la que dormirás, el itinerario y consulta con un profesional sanitario antes de elegir una caminata de altura.";if(symptoms==="yes"){title="No sigas subiendo";message="Dolor de cabeza junto con náuseas, mareo o cansancio inusual puede indicar mal de altura. No hagas la caminata ni aumentes la altitud; busca evaluación médica. Confusión, dificultad para caminar, somnolencia marcada o falta de aire en reposo requieren descenso urgente y asistencia de emergencia."}else if(arrival==="yes"){title="Aplaza la caminata exigente";message="Llegaste hace poco desde una zona más baja y Huaraz está alrededor de 3.052 m. No programes una ruta alta para mañana. Mantén actividad suave durante las primeras 48 horas y pide consejo médico para planificar la aclimatación. Dormir en Huaraz no equivale a pasar noches previas entre 2.450 y 2.750 m."}panel.innerHTML="<strong></strong><p></p>";$("strong",panel).textContent=title;$("p",panel).textContent=message;panel.focus()});
+ if(accl){
+  accl.addEventListener("submit",event=>{
+   event.preventDefault();
+   const arrival=$('input[name="arrival"]:checked',accl)?.value;
+   const symptoms=$('input[name="symptoms"]:checked',accl)?.value;
+   const panel=$("#accl-result");
+   if(!arrival||!symptoms||!panel)return;
+   let title="La ausencia de síntomas no confirma aclimatación";
+   let message="Revisa la altitud a la que dormirás y el itinerario. Consulta a un profesional sanitario antes de elegir una caminata de altura.";
+   if(symptoms==="yes"){
+    title="No sigas ascendiendo";
+    message="Dolor de cabeza junto con náuseas, mareo o cansancio inusual puede indicar mal de altura. No hagas la caminata ni aumentes la altitud; busca evaluación médica. Confusión, dificultad para caminar, somnolencia marcada o falta de aire en reposo requieren descenso urgente y asistencia de emergencia.";
+   }else if(arrival==="yes"){
+    title="Aplaza la caminata exigente";
+    message="Llegaste hace poco desde una zona más baja y Huaraz está alrededor de 3.052 m. No programes una ruta alta para mañana. Mantén actividad suave durante las primeras 48 horas y pide consejo médico para planificar la aclimatación.";
+   }
+   panel.innerHTML="<strong></strong><p></p>";
+   $("strong",panel).textContent=title;
+   $("p",panel).textContent=message;
+   panel.focus();
+  });
+ }
  const booking=$("#booking-form");
- if(booking){let routes=[];try{routes=JSON.parse($("#routes-data")?.textContent||"[]")}catch(err){console.error("No se pudo leer la lista de rutas",err)}let current="";const select=$("#booking-route"),group=$("#booking-group"),date=$("#booking-date"),message=$("#booking-message"),result=$("#booking-result"),copy=$("#copy-message"),status=$("#copy-status");booking.addEventListener("submit",e=>{e.preventDefault();const route=routes.find(r=>r.slug===select.value),people=Number(group.value);if(!route||!Number.isInteger(people)||people<4||people>10){if(status)status.textContent="Revisa la ruta y el tamaño del grupo (4 a 10 personas).";return}const day=date.value?new Intl.DateTimeFormat("es-PE",{dateStyle:"long"}).format(new Date(date.value+"T12:00:00")):"por definir";current=["Hola, Puna Abierta. Quisiera consultar disponibilidad para:","Ruta: "+route.nombre+" ("+route.dias+").","Fecha que tengo en mente: "+day+".","Grupo: "+people+" personas.","Precio publicado: "+route.precio+".","30 % de la tarifa publicada: "+route.deposito+".","¿Me confirman si el precio es por persona o por grupo, el total, el estado oficial y la autorización de la ruta, el punto de salida y el guía asignado?","Entiendo que la fecha no queda confirmada hasta recibir respuesta."].join("\n");message.value=current;result.innerHTML="<strong></strong><p></p>";$("strong",result).textContent="30 % de la tarifa publicada: "+route.deposito;$("p",result).textContent="Es el 30 % del precio indicado, no el total del grupo. La unidad de cobro debe confirmarse con la agencia.";copy.disabled=false;if(status)status.textContent="Mensaje preparado. Cópialo y envíalo al número de WhatsApp cuando la agencia lo confirme."});copy?.addEventListener("click",async()=>{if(!current)return;try{await navigator.clipboard.writeText(current);if(status)status.textContent="Mensaje copiado."}catch(err){message.focus();message.select();if(status)status.textContent="No se pudo copiar automáticamente. El texto está seleccionado para copiarlo manualmente."}})}
+ if(booking){
+  let routes=[];
+  try{routes=JSON.parse($("#routes-data")?.textContent||"[]");}
+  catch(error){console.error("No se pudo leer la lista de rutas.",error);}
+  let currentMessage="";
+  const select=$("#booking-route");
+  const group=$("#booking-group");
+  const date=$("#booking-date");
+  const message=$("#booking-message");
+  const result=$("#booking-result");
+  const copy=$("#copy-message");
+  const status=$("#copy-status");
+  const routeParam=new URLSearchParams(window.location.search).get("ruta");
+  if(routeParam&&select&&routes.some(route=>route.slug===routeParam))select.value=routeParam;
+  booking.addEventListener("submit",event=>{
+   event.preventDefault();
+   const route=routes.find(item=>item.slug===select.value);
+   const people=Number(group.value);
+   if(!route||!Number.isInteger(people)||people<4||people>10){
+    if(status)status.textContent="El grupo debe tener entre 4 y 10 personas.";
+    return;
+   }
+   const dateLabel=date.value
+    ?new Intl.DateTimeFormat("es-PE",{dateStyle:"long"}).format(new Date(date.value+"T12:00:00"))
+    :"por definir";
+   currentMessage=[
+    "Hola, Puna Abierta. Quisiera consultar disponibilidad para:",
+    "Ruta: "+route.nombre+" ("+route.dias+").",
+    "Fecha que tengo en mente: "+dateLabel+".",
+    "Grupo: "+people+" personas.",
+    "Precio publicado: "+route.precio+".",
+    "Adelanto del 30 %: "+route.deposito+".",
+    "¿La tarifa es por persona o por grupo?",
+    "¿Me confirman el acceso y la autorización del circuito, la hora y el punto de salida, y el guía asignado?"
+   ].join("\n");
+   message.value=currentMessage;
+   result.innerHTML="<strong></strong><p></p>";
+   $("strong",result).textContent="Adelanto indicado: "+route.deposito;
+   $("p",result).textContent="Es el 30 % de la tarifa publicada. La unidad de cobro se confirma al responder la agencia.";
+   copy.disabled=false;
+   if(status)status.textContent="Mensaje preparado. Cópialo para enviarlo por WhatsApp.";
+  });
+  copy?.addEventListener("click",async()=>{
+   if(!currentMessage)return;
+   try{
+    await navigator.clipboard.writeText(currentMessage);
+    if(status)status.textContent="Mensaje copiado.";
+   }catch(error){
+    message.focus();
+    message.select();
+    if(status)status.textContent="El texto está seleccionado para copiarlo manualmente.";
+   }
+  });
+ }
 });
