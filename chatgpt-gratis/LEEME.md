@@ -32,6 +32,10 @@ Si no lo pegaste, empieza así:
 
 > Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/ASISTENTE.md y síguelo. Mi web es [NOMBRE]. Quiero: [LO QUE QUIERES].
 
+**Que avise solo (opcional, todavía sin probar).** El plan gratis permite [3 tareas programadas](https://help.openai.com/en/articles/10291617-tasks-in-chatgpt), como mucho una vez al día. OpenAI no aclara si en el plan gratis pueden leer GitHub. Para probarlo, pide esto en un chat:
+
+> Crea una tarea programada: cada lunes por la mañana usa GitHub, repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/ASISTENTE.md y dime cómo está mi web [NOMBRE]: qué caducó, qué falta y qué harías primero. No cambies nada.
+
 Internet no cambia hasta que digas **publica los cambios**.
 
 ## Detalles
