@@ -7,4 +7,4 @@ Una línea por intento. Antes de decidir, comprueba que la tuya no repite portad
 | dulce-nube | sin dado | titular a la izquierda, torta a la derecha | serif con carácter (Fraunces) | rosa claro | torta con nube | el dibujo se repite |
 | taller-de-bicicletas | sin dado | titular a la izquierda, rueda a la derecha | geométrica (Space Grotesk) | casi blanco y verde | rueda y piezas | dos dibujos casi iguales |
 | la-tercera-cuerda | sin dado | titular a la izquierda, mecanismo a la derecha | geométrica (Space Grotesk) | negro y marfil | cuerdas, martillos y teclas | 4, 4, 4, 4, 5; el mecanismo dibujado no es fiel al real |
-| puerto-nueve | b76f8 | objeto y titular apilados al centro | serif gruesa (Roboto Slab) | verde marino #123B43 | concha negra bivalva abierta en SVG | 4, 4, 4, 4, 4; falta abrir captura final de movimiento #23 |
+| puerto-nueve | b76f8 | objeto y titular apilados al centro | serif gruesa (Roboto Slab) | verde marino #123B43 | concha negra bivalva abierta en SVG | 4, 4, 4, 4, 4; punto flojo: síntesis aún estilizada; cierre del trazo coral corregido, pendiente #25 |
