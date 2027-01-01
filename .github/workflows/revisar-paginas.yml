@@ -6,6 +6,7 @@ on:
     paths:
       - "paginas/**"
       - "!paginas/**/diario.md"
+      - "!paginas/REGISTRO.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
@@ -28,6 +29,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
@@ -35,6 +38,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Abrir cada página en celular y computadora
+        env:
+          CAMBIOS_DESDE: ${{ github.event.before }}
         run: node .github/scripts/review-pages.mjs
       - name: Guardar capturas
         if: always()

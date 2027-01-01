@@ -2,12 +2,13 @@
 // Opens pages from paginas/ in Chromium through chatgpt-gratis/revisor.html, so CI and the manual tool apply the same checks.
 //   node review-pages.mjs [file.html ...]   defaults to every paginas/**/*.html
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
-import { inspectPage, lookAlikes } from "./page-originality.mjs";
+import { captureDetails, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
@@ -15,6 +16,11 @@ const files = listed.length ? listed : fs.existsSync("paginas")
 if (!files.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
+// On GitHub only the pages changed by the push are photographed, so the download stays small enough to open.
+const since = process.env.CAMBIOS_DESDE;
+const diff = since ? spawnSync("git", ["diff", "--name-only", since, "HEAD", "--", "paginas"], { encoding: "utf8" }) : null;
+const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name.endsWith(".html")) : [];
+const photograph = file => !changed.length || changed.includes(file);
 const results = [], looks = new Map();
 let failed = 0;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -32,17 +38,18 @@ try {
       return !src || /^[a-z]+:|^\/\//i.test(src) || !fs.existsSync(path.resolve(path.dirname(file), src.split(/[?#]/)[0]));
     });
     await tool.close();
-    const warnings = [];
+    const warnings = [], base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
     for (const [name, width, height] of [["celular", 360, 740], ["computadora", 1280, 800]]) {
       const page = await browser.newPage({ viewport: { width, height } });
       await page.goto(pathToFileURL(path.resolve(file)).href);
-      await page.screenshot({ path: path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, "") + "-" + name + ".png"), fullPage: true });
+      if (photograph(file)) await page.screenshot({ path: base + "-" + name + ".png", fullPage: true });
       const seen = await inspectPage(page);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
+      if (photograph(file)) await captureDetails(page, base + "-" + name);
       if (name === "computadora") looks.set(file, seen.look);
       else {
         problems.push(...await reviewMotion(page));
-        await captureMotion(page, path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, "") + "-movimiento.png"));
+        if (photograph(file)) await captureMotion(page, base + "-movimiento.png");
       }
       await page.close();
     }
@@ -52,6 +59,7 @@ try {
   }
 } finally { await browser.close(); }
 for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");
+for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file).warnings.push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
 const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
 const report = results.flatMap(({ file, problems, warnings }) => ["## " + file, "",
   ...(problems.length ? ["FALLOS, hay que corregirlos:", ...numbered(problems)] : ["Sin fallos."]), "",

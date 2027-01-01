@@ -62,10 +62,44 @@ function inspect() {
   const area = {};
   for (const e of all) { const c = getComputedStyle(e).backgroundColor, [, , , alpha] = rgb(c); if (alpha === 0) continue; const r = e.getBoundingClientRect(); area[c] = (area[c] || 0) + r.width * r.height; }
   const title = heads[0] && getComputedStyle(heads[0]).fontFamily.split(",")[0].replace(/["']/g, "").trim();
-  return { warnings, look: { title, colors: Object.entries(area).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c]) => rgb(c).slice(0, 3)) } };
+  // Where the biggest picture of the first screen sits relative to the title.
+  const h1 = heads.find(h => h.tagName === "H1")?.getBoundingClientRect();
+  const picture = all.filter(e => /^(svg|IMG|CANVAS|VIDEO|PICTURE)$/.test(e.tagName)).map(e => e.getBoundingClientRect()).filter(r => r.width > 240 && r.height > 160 && r.top < innerHeight * .8).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  const split = h1 && picture && (picture.left > h1.left + h1.width * .6 ? "el titular a la izquierda y el dibujo a la derecha" : picture.right < h1.right - h1.width * .6 ? "el dibujo a la izquierda y el titular a la derecha" : null);
+  return { warnings, look: { split, title, colors: Object.entries(area).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c]) => rgb(c).slice(0, 3)) } };
 }
 
 export async function inspectPage(page) { return page.evaluate(inspect); }
+
+// A first screen divided the same way as two or more other pages.
+export function repeatedOpenings(looks) {
+  const result = new Map();
+  for (const [name, { split }] of looks) {
+    const others = [...looks].filter(([other, look]) => other !== name && split && look.split === split).map(([other]) => other);
+    if (others.length > 1) result.set(name, split);
+  }
+  return result;
+}
+
+// Crops for judging with the eyes: the page screen by screen, and every large drawing on its own, enlarged.
+export async function captureDetails(page, base) {
+  const { width, height } = page.viewportSize(), total = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), height * 12);
+  const sheet = async (images, file, size) => {
+    const view = await page.context().browser().newPage();
+    try {
+      await view.setViewportSize({ width: 1500, height: 400 });
+      await view.setContent("<body style='margin:0;padding:12px;background:#777;display:flex;flex-wrap:wrap;gap:12px;width:max-content;max-width:1476px'>" + images.map(data => "<img style='" + size + "' src='data:image/png;base64," + data.toString("base64") + "'>").join(""));
+      await view.locator("body").screenshot({ path: file });
+    } finally { await view.close(); }
+  };
+  const screens = [];
+  for (let y = 0; y < total; y += height) { await page.evaluate(top => scrollTo({ top, behavior: "instant" }), y); await page.waitForTimeout(120); screens.push(await page.screenshot()); }
+  const perSheet = width < 600 ? 4 : 2;
+  for (let i = 0; i < screens.length; i += perSheet) await sheet(screens.slice(i, i + perSheet), base + "-vista" + (i / perSheet + 1) + ".png", width < 600 ? "width:354px" : "width:1470px");
+  const drawings = [];
+  for (const svg of (await page.locator("svg:visible").all()).slice(0, 30)) { const box = await svg.boundingBox(); if (box && box.width > 140 && box.height > 90 && drawings.length < 4) drawings.push(await svg.screenshot()); }
+  if (drawings.length && width > 600) await sheet(drawings, base + "-dibujos.png", "width:" + (drawings.length > 1 ? 720 : 1100) + "px");
+}
 
 // Two pages look alike when they share the title typeface and most of their main background colours.
 export function lookAlikes(looks) {

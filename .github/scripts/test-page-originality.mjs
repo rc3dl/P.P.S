@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "@playwright/test";
-import { inspectPage, lookAlikes } from "./page-originality.mjs";
+import { inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const skip = !existsSync(executablePath || chromium.executablePath()) && "no hay navegador instalado";
@@ -39,4 +39,10 @@ test("pages are alike only when they share both typeface and colours", () => {
   const a = { title: "Lora", colors: [[255, 250, 240], [120, 30, 30]] };
   const alike = lookAlikes(new Map([["a", a], ["b", { title: "Lora", colors: [[250, 248, 238], [125, 35, 28]] }], ["c", { ...a, title: "Sora" }], ["d", { title: "Lora", colors: [[10, 20, 40], [90, 200, 120]] }]]));
   assert.deepEqual([...alike], [["a", ["b"]], ["b", ["a"]]]);
+});
+
+test("a first screen split like two other pages is reported, like one is not", () => {
+  const look = split => ({ split });
+  assert.deepEqual([...repeatedOpenings(new Map([["a", look("x")], ["b", look("x")], ["c", look("x")], ["d", look(null)]])).keys()], ["a", "b", "c"]);
+  assert.equal(repeatedOpenings(new Map([["a", look("x")], ["b", look("x")], ["c", look(null)]])).size, 0);
 });

@@ -8,7 +8,7 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 |---|---|---|
 | 1. Entender | la parte de tu tipo de web en [TIPOS.md](TIPOS.md) y [MEMORIA.md](MEMORIA.md) | sabes qué debe lograr la visita |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
-| 3. Decidir | nada más | una dirección ganó a otras dos, con motivo |
+| 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | una dirección ganó a otras dos, con motivo |
 | 4. Construir | [KIT.md](KIT.md), [MOVIMIENTO.md](MOVIMIENTO.md) y los componentes que elegiste | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | pasa, o hiciste 3 rondas |
@@ -28,6 +28,8 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 **Primero, la página obvia.** Escribe en 4 líneas la que haría cualquier IA para este negocio: letra, colores, dibujo de portada y secciones. Por ejemplo, para algo fino: serif delgada, azul marino, marfil y dorado, y tres bloques de servicios. Esa queda prohibida: la tuya debe ser distinta en la letra, en el color dominante, en la portada y en el orden de las secciones.
 
+**Tira el dado de AZAR.md** y anota lo que salió. Te saca de tu costumbre: las tres direcciones deben respetarlo.
+
 **Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe el resultado, no solo "pasa":
 
 - **Cambio de nombre:** pon otro negocio del mismo oficio. ¿Sigue sirviendo igual? Fuera.
@@ -36,13 +38,17 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice un hecho, no un lema.
 
-Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto.
-
-Mira también los nombres que ya hay en `paginas/`: la nueva no puede repetir la letra y los colores de otra.
+Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto. Añade lo que salió en el dado y qué cambiaste.
 
 ## 5. Criticar
 
-Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Mira las capturas de celular y computadora, y la lámina `-movimiento.png` si la hay. Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres.
+Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:
+
+- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla. Después compáralo con cómo es el objeto real: partes que faltan, proporciones, uniones que flotan, líneas que no van a ningún lado, piezas sin grosor ni sombra junto a otras que sí tienen.
+- `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
+- `-computadora-vista1.png` y siguientes.
+- `-movimiento.png`, si la hay: cada cuadro debe ser una imagen buena por sí sola.
+ Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
 
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
@@ -52,7 +58,7 @@ Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo")
 4. **Cuidada:** ¿espacios, bordes y dibujos están bien terminados?
 5. **Honesta:** ¿todo dato viene del propietario o va entre corchetes?
 
-Si no puedes ver las capturas, dilo y no pongas nota en 1, 3 y 4. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
+Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el chat y no pongas nota en 1, 3 y 4. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
 
 ## 6. Mejorar
 
