@@ -15,6 +15,8 @@ Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat s
 
 > Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/[NOMBRE]/diario.md, y sigue donde quedó.
 
+Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **revisa** para que siga. Lo copiado lleva su crédito en `CREDITOS.md`.
+
 Cuantos más datos reales y fotos des, menos genérica sale. Para usar fotos, súbelas a la carpeta de la página en GitHub y dile los nombres.
 
 ## Sin GitHub
