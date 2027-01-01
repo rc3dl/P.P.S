@@ -2,18 +2,21 @@
 
 ## Método principal: ChatGPT trabajando en GitHub
 
-Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub). Abre un chat nuevo por cada página y pega esto, cambiando lo que va entre corchetes:
+Necesitas el complemento de GitHub conectado en ChatGPT (Complementos > GitHub). Hay **un solo mensaje**, siempre el mismo. Guárdalo con tu negocio ya puesto:
 
-> Usa el complemento de GitHub. En el repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5, lee completos chatgpt-gratis/CEREBRO.md y chatgpt-gratis/GITHUB.md y síguelos etapa por etapa. Investiga en la web antes de decidir. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD]. Entrevístame primero.
+> Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md y haz la etapa que toca. Trabaja solo en esa rama. ENCARGO: página para [NEGOCIO Y CIUDAD].
 
-1. Contesta sus preguntas: te hará dos tandas cortas. Puedes responder "1a, 2c" o **tú decides**.
-2. Mira las tres portadas que dibuja y elige una, o mezcla dos: "la b con los colores de la a". Si tardan, escribe **sigue**.
-3. ChatGPT guarda la página en `paginas/`. Espera unos dos minutos.
-4. Escribe **sigue**. ChatGPT lee la revisión, mira sus capturas, busca fallos y mejora lo más flojo. Repite **sigue** hasta que diga que ya no mejora.
+Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otro chat y pega lo mismo. Él lee su diario y sabe por dónde iba.
 
-Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat se llena o se olvida de cosas, abre otro y pega:
+| Chat | Qué hace ChatGPT | Qué haces tú |
+|---|---|---|
+| 1. Conocer | te entrevista e investiga tu oficio | contestas: "1a, 2c", o **tú decides** |
+| 2. Diseñar | dibuja tres portadas | eliges una o mezclas: "la b con los colores de la a" |
+| 3. Construir | escribe los textos y la página | nada |
+| 4. Mejorar | mira sus capturas, busca fallos y los arregla | escribes **sigue** cuando lo pida |
+| 5. Juzgar | la mira como si no fuera suya y aprende | dices qué te gusta, qué no, y si la publica |
 
-> Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/[NOMBRE]/diario.md, y sigue donde quedó.
+Si se detiene o GitHub tarda, escribe **sigue**. Si prefieres no cambiar de chat, también vale **sigue**, pero en un chat largo olvida cosas; para la etapa 5 abre siempre uno nuevo. Todo queda en `paginas/NOMBRE/diario.md`.
 
 Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **sigue**. Lo copiado lleva su crédito en `CREDITOS.md`.
 
@@ -29,6 +32,6 @@ Si prefieres no pegar el kit cada vez, crea un proyecto en ChatGPT y pega [INSTR
 
 ## Límites
 
-- El plan gratis recuerda poco en cada chat (unos 27.000 tokens, según guías de diciembre de 2026). Por eso el kit es corto y conviene un chat por página.
+- El plan gratis recuerda poco en cada chat (unos 27.000 tokens, según guías de diciembre de 2026). Por eso hay un chat por etapa y cada uno lee solo sus guías.
 - La revisión encuentra fallos medibles: letra pequeña, contraste, enlaces rotos, partes que se salen. También avisa de señales de diseño genérico y de páginas que se parecen entre sí. No decide si el diseño es bonito; eso lo miras tú.
 - Las páginas quedan guardadas hasta que digas **publícala**. La primera vez se conecta el alojamiento gratis: [PUBLICAR.md](PUBLICAR.md).

@@ -27,7 +27,7 @@ Elige las que falten y añade las propias del oficio.
 
 ## Investiga entre las dos tandas
 
-Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta gracias a lo que encontraste.
+Haz ahora la investigación de etapas/1-conocer.md. La segunda tanda debe notarse distinta gracias a lo que encontraste.
 
 ## Tanda 2: cómo se ve y se siente
 
@@ -43,4 +43,4 @@ Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta graci
 
 Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Palabras del dueño** (frases suyas entre comillas, sin corregir), **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
 
-Muestra un resumen de 5 líneas con los supuestos y sigue con la etapa 3. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.
+Muestra un resumen de 5 líneas con los supuestos y cierra la etapa. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.

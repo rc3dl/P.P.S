@@ -1,0 +1,23 @@
+# Etapa 3: construir
+
+Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.md](../KIT.md) y **solo** lo que la decisión pida:
+
+| Si la página lleva | Lee |
+|---|---|
+| Dibujo de algo vivo o blando: planta, animal, comida, agua, tela | [ORGANICO.md](../ORGANICO.md) y una sola receta |
+| Dibujo de un objeto fabricado | [ILUSTRACION.md](../ILUSTRACION.md) |
+| Un objeto que funciona de verdad | [LOGICA.md](../LOGICA.md) |
+| Otro movimiento | [MOVIMIENTO.md](../MOVIMIENTO.md) |
+| Fotos | [FOTOS.md](../FOTOS.md) |
+| Pieza interactiva | [COMPONENTES.md](../COMPONENTES.md) |
+| Mapa, galería, buscador o un efecto que lo merezca | [LIBRERIAS.md](../LIBRERIAS.md) |
+
+Al escribir código se olvida la decisión, y sale la página de siempre. Por eso:
+
+1. Vuelve a leer **Decisión** en el diario y `textos.md` justo antes de escribir. Los textos se copian de ahí, no se improvisan.
+2. Parte de la portada elegida: cópiala y mejora su dibujo. El resto se adapta a ellos.
+3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
+4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
+5. Antes de guardar repasa [MEMORIA.md](../MEMORIA.md) y comprueba que no repites ninguno.
+
+**Termina cuando** `index.html` está guardado.
