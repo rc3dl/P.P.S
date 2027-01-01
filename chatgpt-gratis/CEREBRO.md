@@ -1,18 +1,18 @@
 # Cerebro: cómo pensar cada página
 
-Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: la memoria de verdad es el archivo `paginas/NOMBRE/diario.md`. Escríbelo al cerrar cada etapa y, si el chat es nuevo o dudas, léelo antes de seguir.
+Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: la memoria de verdad es el archivo `paginas/NOMBRE/diario.md`. Escríbelo al cerrar cada etapa y, si el chat es nuevo o dudas, léelo antes de seguir. Lo que sirve más allá de esta página (quién es la persona, datos del negocio, gustos, planes) está en `memoria/`: lee `memoria/INDICE.md` al empezar y guarda como dice [RECORDAR.md](RECORDAR.md).
 
 Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide la etapa en la que estás. No leas todo el repositorio.
 
 | Etapa | Lee | Termina cuando |
 |---|---|---|
-| 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
+| 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), `memoria/persona.md`, [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha y `memoria/NOMBRE.md` están guardadas |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
 | 3. Decidir | [ANTISLOP.md](ANTISLOP.md), [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
 | 4. Construir | Primero [TEXTOS.md](TEXTOS.md) y guarda `textos.md`. Después [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | dos rondas seguidas no mejoraron nada |
-| 7. Evolucionar | GUSTOS.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
+| 7. Evolucionar | RECORDAR.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
 
 Empieza siempre por la entrevista, aunque el encargo parezca completo; si el propietario dice "tú decides", sáltala. La investigación va entre sus dos tandas. Después dibuja tres portadas y espera a que elija. Desde ahí sigue solo hasta donde puedas.
 
@@ -100,7 +100,7 @@ Abre como mucho una Skill por ronda, solo si el problema es ese:
 
 No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada vez que el propietario corrija algo:
 
-- **Él te corrigió o rechazó algo:** escríbelo en GUSTOS.md, con sus palabras y como regla para la próxima web.
+- **Él te corrigió o rechazó algo:** escríbelo en `memoria/persona.md`, con sus palabras y como regla para la próxima web.
 - **Una captura o Actions demostró un error:** una lección en MEMORIA.md, máximo una por página, con su prueba.
 - **La página:** tu línea en REGISTRO.md, con las notas y el punto más flojo.
 - **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.

@@ -1,0 +1,38 @@
+name: Revisar memoria
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "memoria/**"
+      - "paginas/*/index.html"
+      - ".github/scripts/check-memory.mjs"
+      - ".github/workflows/memoria.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: memoria-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  memoria:
+    name: memoria
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Comprobar que no se perdió ni caducó nada
+        shell: bash
+        env:
+          REPO_PRIVADO: ${{ github.event.repository.private }}
+        run: |
+          set -o pipefail
+          node .github/scripts/check-memory.mjs | tee -a "$GITHUB_STEP_SUMMARY"
