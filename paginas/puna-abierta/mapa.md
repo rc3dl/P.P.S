@@ -11,7 +11,7 @@ La página tiene 19 líneas, unos 4000 tokens.
 | a | 3-3 | Saltar al contenido |
 | encabezado | 4-6 | Puna Abierta HUARAZ · PERÚ Rutas Aclimatación El servicio Consultar fecha |
 | caminatas-desde-huaraz-con | 8-11 | Caminatas desde Huaraz, con la altitud a la vista. ¿Llegas desde Lima? Revisa primero tu aclimatación Seis salidas de un día a ocho días. Co |
-| restriccion-de-turismo-de | 12-12 | Restricción de turismo de montaña en la Cordillera Blanca. Información revisada el 1 de enero de 2027 Indecopi informó que SERNANP restringe del 14  |
+| restriccion-de-turismo-de | 12-12 | Restricción de turismo de montaña en la Cordillera Blanca. Información revisada el 1 de enero de 2027 Del 14 de diciembre de 2026 al 31 de marzo de  |
 | las-seis-salidas | 13-14 | Las seis salidas. Una ficha por destino, con el dato de altura y su procedencia. Comparar rutas y precios Re |
 | huaraz-esta-a-3 | 15-15 | Huaraz está a 3.052 m s. n. m. Si llegas desde Lima, no programes una caminata exigente para la mañana siguiente. Estas s |
 | que-incluye-el-servicio | 16-16 | Qué incluye el servicio. Transporte desde Huaraz y guía en español e inglés. En las travesías de varios días se inc |
