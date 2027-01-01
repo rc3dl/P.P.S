@@ -190,7 +190,7 @@ const labels = folder => { try { return JSON.parse(fs.readFileSync(path.join(fol
 export function findPhoto(id, folder) {
   if (!LABEL.test(id)) return id;
   const found = labels(folder)[id];
-  if (!UUID.test(found ?? "")) throw new Error(`${id} no está en ninguna lámina de esta carpeta`);
+  if (!UUID.test(found ?? "") && !COMMONS.test(found ?? "")) throw new Error(`${id} no está en ninguna lámina de esta carpeta`);
   return found;
 }
 
@@ -230,15 +230,16 @@ export async function searchPhotos(order, index, job, browser) {
 // Real photographs of one exact place, animal or dish by its name: what stock banks do not have.
 export async function searchPlaces(order, index, job, browser) {
   const { query, shape } = parseSearch(order), letter = "GHIJKL"[index];
-  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrnamespace: "6", gsrlimit: "40", gsrsearch: query + " filetype:bitmap", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "640" }));
+  const data = await getJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: "2", generator: "search", gsrnamespace: "6", gsrlimit: "40", gsrsearch: query + " filetype:bitmap", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "500" }));
   const fits = ({ width, height }) => Math.min(width, height) >= 900 && (!shape || (shape === "wide" ? width > height * 1.2 : shape === "tall" ? height > width * 1.2 : Math.abs(width / height - 1) < .15));
-  const people = {}, found = [];
+  const people = {}, found = []; let refused = null;
   for (const page of (data.query?.pages ?? []).sort((a, b) => a.index - b.index)) {
     const info = page.imageinfo?.[0], who = clean(info?.extmetadata?.Artist?.value, 60), license = clean(info?.extmetadata?.LicenseShortName?.value, 40);
     if (!info || found.length >= 12 || !fits(info) || !/^(CC0|CC BY(-SA)? \d\.\d$|public domain$)/i.test(license) || (people[who] = (people[who] ?? 0) + 1) > 4) continue;
-    const bytes = await download(info.thumburl).catch(() => null);
+    const bytes = await download(info.thumburl).catch(error => { refused = error; return null; });
     if (bytes) found.push({ id: info.descriptionurl.replace(/\?/g, "%3F"), title: page.title.slice(5), license, info, src: dataUrl(bytes) });
   }
+  if (!found.length && refused) throw new Error("hay fotos, pero Wikimedia no las entregó ahora (" + refused.message + "); repite el pedido en unos minutos");
   if (!found.length) return ["Sin fotos grandes y libres de ese sitio. Prueba el nombre en otro idioma o el del pueblo, el valle o la montaña."];
   const file = path.join(job.folder, `${SHEET}${letter}.jpg`), seen = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: item.src })), file);
   const kept = Object.entries(labels(job.folder)).filter(([label]) => label[0] !== letter);

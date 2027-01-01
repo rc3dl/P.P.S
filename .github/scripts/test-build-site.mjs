@@ -39,3 +39,11 @@ test("a site is built whole, marks the menu and names broken links", () => {
     assert.equal(fs.existsSync(path.join(folder, "ruta-dos.html")), false, "a page that is no longer in the data disappears");
   } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 });
+
+test("a photo from a place sheet is found by its short name", async () => {
+  const { findPhoto } = await import("./photos.mjs"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "lamina-")), link = "https://commons.wikimedia.org/wiki/File:Laguna_69.jpg";
+  fs.writeFileSync(path.join(folder, "laminas.json"), JSON.stringify({ L10: link }));
+  assert.equal(findPhoto("L10", folder), link);
+  assert.throws(() => findPhoto("L11", folder), /no está/);
+  fs.rmSync(folder, { recursive: true });
+});
