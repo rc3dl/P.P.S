@@ -23,7 +23,7 @@ Crea `investigacion/NOMBRE/pedido.json` en la rama de trabajo. GitHub lo ejecuta
 }
 ```
 
-- **mirar** (máximo 3): mide una web: letra, tamaños, colores, orden y forma de las secciones. Las capturas quedan en la ejecución "Investigar" de Actions. Elige negocios del mismo oficio que destaquen, encontrados con tu búsqueda web, y uno de otro oficio.
+- **mirar** (máximo 3): mide una web: letra, tamaños, colores, orden y forma de las secciones. Las capturas quedan en la ejecución "Investigar" de Actions. Elige negocios del mismo oficio que destaquen, encontrados con tu búsqueda web, y uno de otro oficio. Algunas webs bloquean estas visitas: prueba otra, no insistas.
 - **buscar** (máximo 3): repositorios con licencia abierta. Usa 2 o 3 palabras en inglés.
 - **listar** (máximo 3): archivos de un repositorio que contienen esa palabra, con enlace listo para traer.
 - **traer** (máximo 6): comprueba la licencia y guarda el código en `codigo/`. Si es largo, añade `#L1-L120`.

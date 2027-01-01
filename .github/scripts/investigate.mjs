@@ -204,7 +204,8 @@ function measure() {
   let blocks = [...main.children].filter(el => visible(el) && el.getBoundingClientRect().height > 120);
   for (let i = 0; i < 4 && blocks.length === 1; i++) blocks = [...blocks[0].children].filter(el => visible(el) && el.getBoundingClientRect().height > 120);
   const header = document.querySelector("header,nav");
-  return { fonts: top(fonts, 3), sizes: top(sizes, 7).map(Number).sort((a, b) => b - a), colors: top(colors, 6), blocks: blocks.slice(0, 12).map(describe),
+  const title = [...document.querySelectorAll("h1")].find(visible);
+  return { title: title ? px(getComputedStyle(title).fontSize) : 0, fonts: top(fonts, 3), sizes: top(sizes, 7).map(Number).filter(size => size > 7).sort((a, b) => b - a), colors: top(colors, 6), blocks: blocks.slice(0, 12).map(describe),
     header: header ? getComputedStyle(header).position : "sin cabecera", animations: document.getAnimations().length,
     media: [...document.querySelectorAll("dialog,details,video,[popover],[role=tablist],[aria-roledescription=carousel]")].map(el => el.getAttribute("role") || el.getAttribute("aria-roledescription") || el.tagName.toLowerCase()) };
 }
@@ -224,7 +225,7 @@ async function look(order, name, browser, shots) {
       const base = `${name}-${url.hostname.replace(/[^\w.-]/g, "")}-${device}`;
       await page.screenshot({ path: path.join(shots, base + ".png") });
       if (!data.sizes.length) throw new Error("la web no mostró texto; puede bloquear visitas automáticas");
-      lines.push(`${device === "celular" ? "Celular" : "Computadora"}: letra ${data.fonts.map(f => oneLine(f, 40)).join(", ")}; tamaños ${data.sizes.join(", ")} px; captura \`${base}.png\`.`);
+      lines.push(`${device === "celular" ? "Celular" : "Computadora"}: letra ${data.fonts.map(f => oneLine(f, 40)).join(", ")}; título principal ${data.title ? data.title + " px" : "sin h1"}; otros tamaños ${data.sizes.join(", ")} px; captura \`${base}.png\`.`);
       if (device === "computadora") {
         lines.push(`Colores por superficie: ${data.colors.join("; ")}.`, `Cabecera ${data.header}; ${data.animations} animaciones activas; piezas: ${[...new Set(data.media)].map(m => oneLine(m, 20)).join(", ") || "ninguna especial"}.`, "Secciones en orden (alto en pantallas):",
           ...data.blocks.map((b, i) => `${i + 1}. ${b.alto} pantallas, ${b.columns} columna(s), ${b.images} imagen(es), ${b.heading}.`));
