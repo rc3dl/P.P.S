@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escena: servir un café</title>
+<!-- ESTADOS Y VOLUMEN. Elige una bebida: el vaso se vacía, cae cada líquido en su orden y el nivel sube según los
+mililitros y el ancho del vaso a esa altura. Si cambias a mitad, no salta: termina lo que toca y sigue con lo nuevo.
+SIRVE PARA: cafés, bares, heladerías, pinturas, perfumes, y todo lo que pasa por etapas (pedido, reparto, trámite).
+ADAPTA: RECETAS son los datos reales del negocio. Estados: quieto > vaciando > sirviendo > quieto. -->
+<style>
+body{margin:0;background:#c9dcd6;color:#2a1710;font:18px/1.55 "Trebuchet MS",sans-serif}
+main{max-width:960px;margin:auto;padding:40px 24px;display:grid;gap:24px;align-items:center}
+@media (min-width:760px){main{grid-template-columns:1fr 1.1fr}}
+h2{font-size:clamp(34px,5vw,60px);line-height:1.03;letter-spacing:-.03em;margin:0 0 16px}
+svg{display:block;width:100%;max-width:460px;height:auto;margin:auto}
+fieldset{border:0;padding:0;margin:0 0 16px}
+label{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:52px;border-bottom:1px solid #8fb0a7;cursor:pointer}
+label span{text-align:right}
+input{position:absolute;opacity:0}
+label:has(:checked){font-weight:700;border-bottom:3px solid #2a1710}
+label:has(:focus-visible){outline:3px solid #2a1710;outline-offset:2px}
+</style>
+<main>
+  <div><h2>Qué lleva cada vaso</h2>
+  <fieldset><legend hidden>Elige una bebida</legend>
+    <label><input type="radio" name="b" value="espresso">Espresso<span>30 ml de café</span></label>
+    <label><input type="radio" name="b" value="cortado" checked>Cortado<span>30 de café, 40 de leche</span></label>
+    <label><input type="radio" name="b" value="latte">Latte<span>30 de café, 150 de leche, 20 de espuma</span></label></fieldset>
+  <p class="dice" role="status">Cortado: 70 ml en total.</p></div>
+  <svg viewBox="0 0 460 520" role="img" aria-label="Vaso de vidrio bajo una cafetera, con las capas de la bebida elegida">
+    <defs><clipPath id="vaso"><path d="M152 222h156l-23.5 230a10 10 0 0 1-10 8h-89a10 10 0 0 1-10-8z"/></clipPath><linearGradient id="acero" x2="0" y2="1"><stop stop-color="#f4f7f6"/><stop offset=".5" stop-color="#b8c4c1"/><stop offset="1" stop-color="#7c8a87"/></linearGradient></defs>
+    <path d="M40 0h380v84a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20z" fill="url(#acero)"/><path d="M40 70h380v14a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20z" fill="#5d6a67"/><circle cx="92" cy="40" r="17" fill="#2a1710"/><path d="M92 40 101 29" stroke="#f4f7f6" stroke-width="4" stroke-linecap="round"/><path d="M182 104h96v22h-96z" fill="#3c4745"/><path d="M196 126h68l-14 26h-40z" fill="url(#acero)"/><path d="M222 152h16v12h-16z" fill="#3c4745"/>
+    <path d="M60 470h340v18a14 14 0 0 1-14 14H74a14 14 0 0 1-14-14z" fill="#5d6a67"/><path d="M60 470h340v7H60z" fill="url(#acero)"/><ellipse cx="230" cy="470" rx="84" ry="7" fill="#2a1710" opacity=".3"/>
+    <path d="M152 222h156l-24 236a12 12 0 0 1-12 11h-84a12 12 0 0 1-12-11z" fill="#eef7f4" opacity=".65"/>
+    <path class="chorro" fill="#4a2413" d=""/>
+    <g clip-path="url(#vaso)"><path class="c0" fill="#4a2413" d="M150 407H310V463H150z"/><path class="c1" fill="#e9d3b0" d="M150 347H310V408H150z"/><path class="c2" fill="#fffaf0" d=""/><path d="M166 222h14l20 230h-10z" fill="#fff" opacity=".35"/></g>
+    <path d="M152 222h156l-24 236a12 12 0 0 1-12 11h-84a12 12 0 0 1-12-11z" fill="none" stroke="#7fa399" stroke-width="3"/><path d="M152 222h156" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q);
+const RECETAS = { espresso: [30, 0, 0], cortado: [30, 40, 0], latte: [30, 150, 20] }, COLOR = ['#4a2413', '#e9d3b0', '#fffaf0'], NOMBRE = { espresso: 'Espresso', cortado: 'Cortado', latte: 'Latte' };
+const FONDO = 460, BOCA = 222, CAUDAL = 62, CAIDA = 1500, PICO = 164, limita = (v, a, b) => Math.max(a, Math.min(b, v));
+// el vaso se abre hacia arriba: el mismo líquido sube más abajo que arriba. Integral del área, con 238 px de alto = 220 ml
+const ancho = y => 109 + (FONDO - y) * .2, area = y => (ancho(y) / 2) ** 2, POR_PX = (() => { let t = 0; for (let y = FONDO; y > BOCA; y--) t += area(y); return 220 / t; })();
+const altura = ml => { let y = FONDO; while (ml > 0 && y > BOCA) { const v = area(y) * POR_PX; if (v > ml) return y - ml / v; ml -= v; y--; } return y; };
+const s = { estado: 'quieto', pide: 'cortado', sirve: 'cortado', ml: [30, 40, 0], capa: 0, punta: PICO, cola: PICO, vCola: 0, abierto: false, onda: 0, t: 0 };
+const total = () => s.ml[0] + s.ml[1] + s.ml[2];
+function paso(h) {
+  s.t += h; s.onda *= Math.exp(-2.2 * h); if (s.onda < .05) s.onda = 0;
+  if (s.estado === 'vaciando') {
+    let sale = 420 * h; for (let i = 2; i >= 0; i--) { const q = Math.min(s.ml[i], sale); s.ml[i] -= q; sale -= q; }
+    if (total() < .001) { s.ml = [0, 0, 0]; s.sirve = s.pide; s.capa = 0; s.estado = 'sirviendo'; abre(); }
+  } else if (s.estado === 'sirviendo') {
+    const nivel = altura(total()), falta = RECETAS[s.sirve][s.capa] - s.ml[s.capa];
+    if (s.punta < nivel) { s.vPunta += CAIDA * h; s.punta = Math.min(nivel, s.punta + s.vPunta * h); } // primero cae; solo al llegar sube el nivel
+    else {
+      s.punta = nivel; const q = Math.min(falta, CAUDAL * h); s.ml[s.capa] += q; s.onda = Math.min(5, s.onda + 14 * h);
+      if (falta - q <= (s.abierto ? 3 : 0)) s.abierto = false; // cierra un poco antes: el hilo que queda en el aire completa la medida
+    }
+    if (!s.abierto) { s.vCola += CAIDA * h; s.cola += s.vCola * h; if (s.cola >= nivel) { s.ml[s.capa] = RECETAS[s.sirve][s.capa]; siguiente(); } }
+  }
+}
+function abre() { s.abierto = true; s.punta = s.cola = PICO; s.vPunta = 60; s.vCola = 60; }
+function siguiente() {
+  if (s.pide !== s.sirve) { s.estado = 'vaciando'; return; }
+  do s.capa++; while (s.capa < 3 && !RECETAS[s.sirve][s.capa]);
+  if (s.capa < 3) abre(); else s.estado = 'quieto';
+}
+const quieto = () => s.estado === 'quieto' && s.onda === 0;
+function pinta() {
+  let suma = 0, abajo = FONDO + 2; const arriba = [0, 1, 2].reduce((m, i) => s.ml[i] > .01 ? i : m, -1);
+  for (let i = 0; i < 3; i++) {
+    suma += s.ml[i]; const y = altura(suma), o = i === arriba ? s.onda * Math.sin(s.t * 19) : s.onda * .25 * Math.sin(s.t * 11 + i);
+    $('.c' + i).setAttribute('d', s.ml[i] > .01 ? `M150 ${y.toFixed(1)}q40 ${(-o).toFixed(1)} 80 0t80 0V${(abajo + 3).toFixed(1)}H150z` : ''); abajo = y;
+  }
+  const cae = s.estado === 'sirviendo' && s.punta > s.cola, w = 7, fin = 4.5; // el chorro se afina al acelerar
+  $('.chorro').setAttribute('d', cae ? `M${230 - w} ${s.cola.toFixed(1)}h${2 * w}L${230 + fin} ${(s.punta + 2).toFixed(1)}h${-2 * fin}z` : ''); $('.chorro').setAttribute('fill', COLOR[s.capa] ?? COLOR[0]);
+}
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const pedir = b => { s.pide = b; $('.dice').textContent = `${NOMBRE[b]}: ${RECETAS[b].reduce((a, n) => a + n)} ml en total.`; if (s.estado === 'quieto' && b !== s.sirve) s.estado = 'vaciando'; else if (s.estado === 'sirviendo' && b !== s.sirve) s.abierto = false; despertar(); };
+const acciones = { espresso() { pedir('espresso'); }, cortado() { pedir('cortado'); }, latte() { pedir('latte'); } };
+document.querySelectorAll('input').forEach(i => i.onchange = () => pedir(i.value)); pinta();
+window.escena = { acciones, paso, pinta, reglas: {
+  'el vaso no se desborda': () => total() <= 220 && altura(total()) >= BOCA,
+  'ninguna capa pasa de su receta': () => s.estado === 'vaciando' || s.ml.every((n, i) => n >= 0 && n <= RECETAS[s.sirve][i] + .001),
+  'en reposo está lo que se pidió': () => s.estado !== 'quieto' || (s.sirve === s.pide && s.ml.join() === RECETAS[s.pide].join())
+} };
+})();
+</script>
+</html>
