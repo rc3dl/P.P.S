@@ -2,33 +2,33 @@
 
 Lo escribe GitHub leyendo `index.html`. No lo edites.
 
-La página tiene 521 líneas, unos 52000 tokens.
+La página tiene 530 líneas, unos 52000 tokens.
 
 | Parte | Líneas | Qué hay |
 |---|---|---|
-| cabeza | 3-13, 191-192 | título y descripción para Google |
-| estilos | 13-191 | colores, letras y medidas; cambiarlos puede afectar a otras partes |
-| codigo | 297-297, 375-391, 392-518 | lo que hace funcionar los botones |
-| encabezado | 194-202 | Ñawi Cómo atendemos Qué contarnos Cuidados Contacto |
-| inicio | 204-251 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
-| como-miramos | 253-282 | Primero miramos cómo camina. 10 minutos Patio de Ñawi Antes de tocar Sin sujetarlo. Lo dejamos andar libre por el pati |
-| animales | 284-299 | Qué contarnos de cada animal. Perros, gatos y cuyes. Señala la pata que te preocupa y prepara un mensaje para consultarn |
-| servicios | 301-333 | Consulta y cuidados. Atendemos perros, gatos y cuyes. Consulta veterinaria Vacunación Desparasitación Curacione |
-| horario | 335-354 | Antes de venir. Barrio de La Soledad Huaraz, Áncash Horario 9–18 horas Lunes a sábado Dónde estamos Barrio |
-| contacto | 356-372 | Cuéntanos qué notas. «Cojea, ¿lo llevo hoy o espero?» Dinos desde cuándo lo hace y qué pata parece apoyar meno |
-| pie | 374-374 | Ñawi significa «ojo» en quechua. Mirar cómo pisa es el primer paso. Volver arriba |
+| cabeza | 3-13, 198-199 | título y descripción para Google |
+| estilos | 13-198 | colores, letras y medidas; cambiarlos puede afectar a otras partes |
+| codigo | 311-311, 384-400, 401-527 | lo que hace funcionar los botones |
+| encabezado | 201-209 | Ñawi Cómo atendemos Qué contarnos Cuidados Contacto |
+| inicio | 211-258 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
+| como-miramos | 260-296 | Primero miramos cómo camina. 10 minutos Patio de Ñawi Antes de tocar Sin sujetarlo. Lo dejamos andar libre por el pati |
+| animales | 298-313 | Qué contarnos de cada animal. Perros, gatos y cuyes. Señala la pata que te preocupa y prepara un mensaje para consultarn |
+| servicios | 315-342 | Consulta y cuidados. Consulta, prevención y curaciones en el barrio. Consulta veterinaria Vacunación Desparasit |
+| horario | 344-364 | Antes de venir. Barrio de La Soledad Huaraz, Áncash Horario 9–18 Lunes a sábado Dónde estamos La Soledad H |
+| contacto | 366-381 | ¿Cojea? ¿Lo llevo hoy o espero?. Cuéntanos qué notas. Dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un |
+| pie | 383-383 | Ñawi significa «ojo» en quechua. Mirar cómo pisa es el primer paso. Volver arriba |
 
 ## Datos y dónde aparecen
 
 Si cambias uno, cámbialo en todos sus sitios.
 
-- precio S/ 40: inicio (línea 243)
-- precio S/ 35: inicio (línea 244)
-- hora 9:00: inicio (línea 247)
-- hora 18:00: inicio (línea 247)
-- hora 1.15: codigo (línea 420)
-- hora 1.16: codigo (línea 441)
-- hora 1.28: codigo (líneas 476, 503)
+- precio S/ 40: inicio (línea 250)
+- precio S/ 35: inicio (línea 251)
+- hora 9:00: inicio (línea 254)
+- hora 18:00: inicio (línea 254)
+- hora 1.15: codigo (línea 429)
+- hora 1.16: codigo (línea 450)
+- hora 1.28: codigo (líneas 485, 512)
 
 ## Diseño
 
