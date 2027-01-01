@@ -37,6 +37,10 @@ Dirección elegida: **mesa de rutas / cartografía de campo**. Fondo blanco frí
 
 ## Rondas
 Investigación 1: contrasté fuentes oficiales de turismo y salud con páginas comerciales. No mezclé las promesas del competidor con las prestaciones de Puna Abierta. Los datos de altitud de Quilcayhuanca–Cojup y Huayhuash son variantes publicadas, no cotas operativas garantizadas.
+Investigación 2: Mincetur registra la Plaza de Armas de Huaraz a 3.052 m, por lo que la llegada desde Lima ya implica dormir en altura. La recomendación del CDC de 2–3 noches entre 2.450 y 2.750 m es una etapa previa de aclimatación, no un permiso automático para subir a estas rutas.
+Alerta legal vigente al 01-01-2027: Indecopi informó que SERNANP restringe del 14-12-2026 al 31-03-2027 el turismo de montaña en nevados de la Cordillera Blanca, salvo circuitos convencionales autorizados; pide a agencias no ofrecer expediciones no autorizadas. La situación exacta de cada circuito debe confirmarse con SERNANP. Laguna 69 tuvo una suspensión temporal por deslizamientos y un anuncio de reapertura el 30-12-2026, pero eso no sustituye la revisión de la restricción general ni el permiso del operador.
+El SERNANP señaló que Laguna 69 y Nevado Pisco requieren empresas con contrato vigente para prestar servicios turísticos desde agosto de 2025. No tenemos prueba de autorización de Puna Abierta: no se afirmará ni se insinuará.
+La automatización de fotos no aceptó L7/L10 como códigos de lámina. Se optó por importación directa de páginas de Wikimedia Commons, con licencia y crédito documentados por el flujo.
 
 ## Falta
-Cerrar datos estructurados y fotos específicas de los seis lugares; luego construir el marco, las fichas de ruta y los dos selectores interactivos. No crear portadas para presentar: el propietario pidió decidir y continuar sin rondas de selección.
+Etapa 3: terminar importación de las 12 fotos seleccionadas; construir datos, marco, hojas de ruta, aclimatación, servicio y reserva. Mantener la nota de restricción vigente en el sitio y no crear citas de disponibilidad no confirmadas. No crear portadas para presentar: el propietario pidió decidir y continuar sin rondas de selección.
