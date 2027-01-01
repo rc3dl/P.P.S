@@ -77,6 +77,6 @@ const CSS = `
 .guia fieldset i{position:absolute;inset:-1.5px;border-radius:3px;background:var(--tinta)}.guia fieldset span{position:relative}.guia fieldset [aria-pressed=true]{color:var(--papel)}
 .guia-respuesta{min-height:270px;padding-top:28px}.guia h3{margin:0 0 6px;font-size:1.75rem;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
 .guia p{max-width:46ch}.guia blockquote{margin:16px 0;padding:14px 16px;background:var(--papel);border-radius:3px 16px 16px 16px;color:var(--tinta)}
-.guia a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:filter .15s,transform .12s}
-.guia a:hover{filter:brightness(1.08)}.guia a:active{transform:translateY(2px)}
+.guia a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:background .15s,transform .12s}
+.guia a:hover{background:color-mix(in oklab,var(--acento) 86%,#fff)}.guia a:active{transform:translateY(2px)}
 .guia :focus-visible{outline:3px solid var(--tinta);outline-offset:3px}`;

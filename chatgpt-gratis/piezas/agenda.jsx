@@ -62,5 +62,5 @@ const CSS = `
 .ag-hora>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.ag-hora label{align-items:center;box-shadow:inset 0 0 0 1.5px var(--suave);border-radius:3px;font-variant-numeric:tabular-nums}
 .ag-zona{min-height:120px}.ag-nota{min-height:230px}.ag-nota>div{background:var(--papel);padding:28px 24px;box-shadow:0 1px 0 #fff inset,0 1px 2px #0002,0 14px 30px -14px #0005;border-radius:2px;border-top:6px solid var(--acento)}
 .ag-nota strong{display:block;font-size:1.75rem;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}.ag-nota strong::first-letter{text-transform:uppercase}
-.agenda a{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:filter .15s,transform .12s}
-.agenda a:hover{filter:brightness(1.1)}.agenda a:active{transform:translateY(2px)}.agenda a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}`;
+.agenda a{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:background .15s,transform .12s}
+.agenda a:hover{background:color-mix(in oklab,var(--acento) 86%,#fff)}.agenda a:active{transform:translateY(2px)}.agenda a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}`;

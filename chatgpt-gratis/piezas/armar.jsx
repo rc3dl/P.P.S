@@ -1,14 +1,14 @@
 /* ARMA EL TUYO. Cada elección cambia el dibujo con un muelle, suma el precio y escribe el pedido.
 SÍ: tortas, ramos, muebles, hamburguesas, joyas, marcos: todo lo que se hace a medida. NO: productos ya hechos; usa pedido.html.
-CAMBIA: GRUPOS, el dibujo de Torta() y los colores de .armar. precio: null si no lo sabes; el total dirá "por confirmar". */
+CAMBIA: GRUPOS, el dibujo de Torta() y los colores de .armar. dato: lo que nadie sabe antes de pedir (sabor, cuánto aguanta, con qué va). precio: null si no lo sabes; el total dirá "por confirmar". */
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, MotionConfig, animate } from 'motion/react';
 
 const WHATSAPP = '[NÚMERO]', MONEDA = 'S/';
 const GRUPOS = [
-  { id: 'pisos', titulo: 'Pisos', opciones: [{ id: 1, nombre: 'uno, para 10', precio: null }, { id: 2, nombre: 'dos, para 25', precio: null }, { id: 3, nombre: 'tres, para 45', precio: null }] },
-  { id: 'crema', titulo: 'Cobertura', opciones: [{ id: 'vainilla', nombre: 'vainilla', color: '#f3e3c1', precio: 0 }, { id: 'lucuma', nombre: 'lúcuma', color: '#d99a3d', precio: null }, { id: 'cacao', nombre: 'cacao', color: '#6b3f2a', precio: null }] },
-  { id: 'encima', titulo: 'Encima', opciones: [{ id: 'fresas', nombre: 'fresas', precio: null }, { id: 'velas', nombre: 'velas', precio: 0 }, { id: 'nada', nombre: 'nada', precio: 0 }] },
+  { id: 'pisos', titulo: 'Pisos', opciones: [{ id: 1, nombre: 'uno, para 10', dato: '[DATO DE UNO]', precio: null }, { id: 2, nombre: 'dos, para 25', dato: '[DATO DE DOS]', precio: null }, { id: 3, nombre: 'tres, para 45', dato: '[DATO DE TRES]', precio: null }] },
+  { id: 'crema', titulo: 'Cobertura', opciones: [{ id: 'vainilla', nombre: 'vainilla', color: '#f3e3c1', dato: '[DATO DE VAINILLA]', precio: 0 }, { id: 'lucuma', nombre: 'lúcuma', color: '#d99a3d', dato: '[DATO DE LÚCUMA]', precio: null }, { id: 'cacao', nombre: 'cacao', color: '#6b3f2a', dato: '[DATO DE CACAO]', precio: null }] },
+  { id: 'encima', titulo: 'Encima', opciones: [{ id: 'fresas', nombre: 'fresas', dato: '[DATO DE FRESAS]', precio: null }, { id: 'velas', nombre: 'velas', dato: '[DATO DE VELAS]', precio: 0 }, { id: 'nada', nombre: 'nada', dato: '[DATO DE NADA]', precio: 0 }] },
 ];
 const muelle = { type: 'spring', stiffness: 260, damping: 19 };
 
@@ -44,7 +44,7 @@ function Cifra({ valor }) { // la cifra rueda hasta la nueva
 }
 
 export default function Armar() {
-  const [e, setE] = useState({ pisos: 2, crema: 'lucuma', encima: 'fresas' });
+  const [e, setE] = useState({ pisos: 2, crema: 'lucuma', encima: 'fresas' }), [ultima, setUltima] = useState(null);
   const elegidas = GRUPOS.map(g => g.opciones.find(o => o.id === e[g.id])), falta = elegidas.some(o => o.precio === null);
   const total = elegidas.reduce((s, o) => s + (o.precio || 0), 0), frase = `${elegidas[0].nombre.split(',')[0]} ${e.pisos > 1 ? 'pisos' : 'piso'}, cobertura de ${elegidas[1].nombre}, ${e.encima === 'nada' ? 'sin nada encima' : 'con ' + e.encima}`.replace(/^uno/, 'un');
   const mensaje = `Hola, quiero una torta de ${frase}. ¿Para cuándo podría estar?`;
@@ -52,10 +52,10 @@ export default function Armar() {
     <div className="armar-mesa"><Torta {...e} /></div>
     <div className="armar-lado">
       {GRUPOS.map(g => <fieldset key={g.id}><legend>{g.titulo}</legend>{g.opciones.map(o => <label key={o.id}>
-        <input type="radio" name={'armar-' + g.id} checked={e[g.id] === o.id} onChange={() => setE({ ...e, [g.id]: o.id })} />
+        <input type="radio" name={'armar-' + g.id} checked={e[g.id] === o.id} onChange={() => { setE({ ...e, [g.id]: o.id }); setUltima(o); }} />
         {e[g.id] === o.id && <motion.i layoutId={'armar-' + g.id} transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
         <span>{o.color && <em style={{ background: o.color }} />}{o.nombre}</span></label>)}</fieldset>)}
-      <div className="armar-total" aria-live="polite"><p>Torta de {frase}.</p>{falta ? <b>Precio por confirmar</b> : <Cifra valor={total} />}</div>
+      <div className="armar-total" aria-live="polite"><p>Torta de {frase}. {ultima?.dato}</p>{falta ? <b>Precio por confirmar</b> : <Cifra valor={total} />}</div>
       <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`}>Pedir esta torta</a>
     </div></div></MotionConfig>;
 }
@@ -69,6 +69,6 @@ const CSS = `
 .armar label:hover{box-shadow:0 2px 0 var(--tinta)}.armar label:active span{transform:translateY(1px)}.armar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
 .armar i{position:absolute;inset:0;background:var(--tinta);border-radius:3px}.armar span{position:relative;display:flex;align-items:center;gap:8px;pointer-events:none}.armar label:has(:checked){color:var(--papel)}
 .armar em{width:18px;height:18px;border-radius:50%;box-shadow:inset -3px -3px 5px #0004,0 0 0 1.5px #fff8}.armar label:has(:focus-visible){outline:3px solid var(--acento);outline-offset:3px;z-index:1}
-.armar-total{min-height:88px}.armar-total p{margin:0 0 4px}.armar-total b{font-size:1.75rem;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.armar a{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:12px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:filter .15s,transform .12s}
-.armar a:hover{filter:brightness(1.1)}.armar a:active{transform:translateY(2px)}.armar a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}`;
+.armar-total{min-height:112px}.armar-total p{margin:0 0 4px}.armar-total b{font-size:1.75rem;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.armar a{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:12px;background:var(--acento);color:#fff;font-weight:600;text-decoration:none;border-radius:3px;box-shadow:inset 0 -3px 0 #0003;transition:background .15s,transform .12s}
+.armar a:hover{background:color-mix(in oklab,var(--acento) 86%,#fff)}.armar a:active{transform:translateY(2px)}.armar a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}`;
