@@ -1,0 +1,40 @@
+name: Publicar
+
+# Publishes pages approved with paginas/NOMBRE/publicar.json. It writes only to the "publicado" branch.
+on:
+  push:
+    branches-ignore: [publicado]
+    paths:
+      - "paginas/*/publicar.json"
+      - "paginas/sitio.json"
+      - ".github/scripts/publish-pages.mjs"
+      - ".github/workflows/publicar.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Publicar las páginas aprobadas y comprobar sus enlaces
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          git config --global credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          node .github/scripts/publish-pages.mjs
