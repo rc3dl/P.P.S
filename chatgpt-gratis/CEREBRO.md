@@ -48,7 +48,7 @@ Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen 
 - `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
 - `-computadora-vista1.png` y siguientes.
 - `-movimiento.png`, si la hay: cada cuadro debe ser una imagen buena por sí sola.
- Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
+ Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. De cada uno anota cuatro cosas: **qué se ve** y dónde, **por qué es un fallo** para quien mira, **qué parte del código lo causa** y **cómo sabrás que quedó arreglado**. Si no sabes la causa, búscala antes de cambiar nada. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
 
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
@@ -62,7 +62,7 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 ## 6. Mejorar
 
-**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. Para con todo en 4 o más, o tras 3 rondas, y di qué quedó flojo.
+**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. Para con todo en 4 o más, o tras 3 rondas, y di qué quedó flojo.
 
 Abre como mucho una Skill por ronda, solo si el problema es ese:
 
