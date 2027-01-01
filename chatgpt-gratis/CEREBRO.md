@@ -42,7 +42,9 @@ Mira también los nombres que ya hay en `paginas/`: la nueva no puede repetir la
 
 ## 5. Criticar
 
-Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Mira las capturas de celular y computadora. Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
+Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Mira las capturas de celular y computadora. Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres.
+
+Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
 1. **Propia:** ¿se reconoce el negocio sin leer el nombre?
 2. **Clara:** ¿se entiende en 5 segundos qué es y qué hacer?
@@ -50,11 +52,11 @@ Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen 
 4. **Cuidada:** ¿espacios, bordes y dibujos están bien terminados?
 5. **Honesta:** ¿todo dato viene del propietario o va entre corchetes?
 
-Si no puedes ver las capturas, dilo y no pongas nota en 1, 3 y 4. Nombra siempre el punto más débil, aunque todo esté bien. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
+Si no puedes ver las capturas, dilo y no pongas nota en 1, 3 y 4. Una nota de 5 necesita explicar qué la hace mejor que las webs que investigaste.
 
 ## 6. Mejorar
 
-Arregla primero lo que falló en Actions y después el punto con peor nota. Un solo problema grande por ronda. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. Para con todo en 4 o más, o tras 3 rondas, y di qué quedó flojo.
+**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. Para con todo en 4 o más, o tras 3 rondas, y di qué quedó flojo.
 
 Abre como mucho una Skill por ronda, solo si el problema es ese:
 
