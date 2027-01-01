@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dulce Nube prepara tortas por encargo para cumpleaños, matrimonios y bautizos en Arequipa. Haz tu pedido por WhatsApp con tres días de anticipación.">
+  <meta name="theme-color" content="#fffdf9">
+  <title>Dulce Nube | Tortas por encargo en Arequipa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #f4dce3;
+      --meringue: #fffdf9;
+      --chocolate: #382a2a;
+      --plum: #76516b;
+      --berry: #a83f5b;
+      --berry-dark: #7f2c43;
+      --muted: #655657;
+      --line: #eadde0;
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 40px;
+      --space-5: 64px;
+      --space-6: 96px;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--meringue);
+      color: var(--chocolate);
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--berry);
+      outline-offset: 4px;
+    }
+
+    .page-shell {
+      width: min(1160px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 88px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 48px;
+      color: var(--chocolate);
+      font-family: "Fraunces", serif;
+      font-size: 25px;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50% 50% 44% 56%;
+      background: var(--pink);
+      color: var(--plum);
+    }
+
+    .brand-mark svg { width: 25px; height: 25px; }
+
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px 25px;
+    }
+
+    .main-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .main-nav a:hover { color: var(--berry-dark); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+      align-items: center;
+      gap: 48px;
+      padding-block: 72px 88px;
+    }
+
+    .hero-copy { max-width: 570px; }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1, h2, h3 {
+      font-family: "Fraunces", serif;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+
+    h1 {
+      max-width: 660px;
+      margin-bottom: 24px;
+      font-size: clamp(48px, 7vw, 82px);
+    }
+
+    .hero-copy p {
+      max-width: 490px;
+      margin-bottom: 32px;
+      color: var(--muted);
+    }
+
+    .primary-link {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border: 2px solid var(--berry);
+      border-radius: 999px;
+      background: var(--berry);
+      color: #fffdf9;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+
+    .hero-art {
+      position: relative;
+      display: grid;
+      min-height: 460px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 48% 48% 42% 42% / 38% 38% 48% 48%;
+      background: var(--pink);
+    }
+
+    .hero-art::before,
+    .hero-art::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(118, 81, 107, .22);
+      border-radius: 50%;
+    }
+
+    .hero-art::before {
+      width: 76%;
+      aspect-ratio: 1;
+    }
+
+    .hero-art::after {
+      width: 90%;
+      aspect-ratio: 1;
+    }
+
+    .cake-illustration {
+      position: relative;
+      z-index: 1;
+      width: min(78%, 440px);
+      height: auto;
+      filter: drop-shadow(0 20px 18px rgba(56, 42, 42, .12));
+    }
+
+    .intro-note {
+      position: absolute;
+      right: 7%;
+      bottom: 9%;
+      z-index: 2;
+      max-width: 150px;
+      padding: 13px 17px;
+      border-radius: 18px;
+      background: var(--meringue);
+      color: var(--plum);
+      font-family: "Fraunces", serif;
+      font-size: 17px;
+      line-height: 1.25;
+      transform: rotate(-5deg);
+    }
+
+    .section {
+      padding-block: var(--space-6);
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      max-width: 620px;
+      margin-bottom: 40px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 15px;
+      font-size: clamp(36px, 5vw, 56px);
+    }
+
+    .section-heading p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .specialties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .specialty {
+      display: flex;
+      min-height: 250px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 30px;
+      border-radius: 28px;
+      background: #f8e9ed;
+    }
+
+    .specialty:nth-child(2) {
+      background: #f1e9e4;
+    }
+
+    .specialty:nth-child(3) {
+      grid-column: 1 / -1;
+      min-height: 190px;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 24px;
+      background: #eee6ef;
+    }
+
+    .specialty h3 {
+      margin-bottom: 10px;
+      font-size: clamp(27px, 3vw, 36px);
+    }
+
+    .specialty p {
+      max-width: 420px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .specialty-art {
+      display: grid;
+      width: 82px;
+      height: 82px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(118, 81, 107, .25);
+      border-radius: 50%;
+      color: var(--plum);
+    }
+
+    .specialty-art svg { width: 43px; height: 43px; }
+
+    .craft {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 64px;
+    }
+
+    .layered-cake {
+      display: grid;
+      min-height: 360px;
+      place-items: center;
+      border-radius: 28px;
+      background: #f6e8e8;
+    }
+
+    .layered-cake svg { width: min(76%, 350px); height: auto; }
+
+    .craft-copy h2 {
+      margin-bottom: 20px;
+      font-size: clamp(36px, 5vw, 54px);
+    }
+
+    .craft-copy p {
+      max-width: 500px;
+      color: var(--muted);
+    }
+
+    .process {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: 60px;
+      align-items: start;
+    }
+
+    .process h2 {
+      margin-bottom: 18px;
+      font-size: clamp(36px, 5vw, 54px);
+    }
+
+    .process-lead {
+      max-width: 390px;
+      color: var(--muted);
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 16px;
+      padding-block: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--plum);
+      font-family: "Fraunces", serif;
+      font-size: 23px;
+    }
+
+    .steps h3 {
+      margin-bottom: 5px;
+      font-size: 24px;
+    }
+
+    .steps p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .order-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 30px;
+      padding: 40px;
+      border-radius: 28px;
+      background: var(--chocolate);
+      color: var(--meringue);
+    }
+
+    .order-band h2 {
+      max-width: 600px;
+      margin-bottom: 10px;
+      font-size: clamp(32px, 4vw, 46px);
+    }
+
+    .order-band p {
+      max-width: 560px;
+      margin-bottom: 0;
+      color: #f0dfe4;
+    }
+
+    .order-band .primary-link {
+      border-color: var(--pink);
+      background: var(--pink);
+      color: var(--chocolate);
+    }
+
+    .contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .contact h2 {
+      margin-bottom: 16px;
+      font-size: clamp(36px, 5vw, 54px);
+    }
+
+    .contact p { color: var(--muted); }
+
+    .contact-details {
+      padding: 26px 28px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+    }
+
+    .contact-details h3 {
+      margin-bottom: 12px;
+      font-size: 25px;
+    }
+
+    .contact-details p {
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-details p:last-child { margin-bottom: 0; }
+
+    .site-footer {
+      padding-block: 28px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+    }
+
+    .footer-inner p { margin: 0; }
+
+    @media (hover: hover) {
+      .primary-link:hover {
+        border-color: var(--berry-dark);
+        background: var(--berry-dark);
+        transform: translateY(-2px);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body { font-size: 17px; }
+
+      .page-shell { width: min(100% - 36px, 560px); }
+
+      .site-header {
+        min-height: 76px;
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        padding-block: 12px;
+      }
+
+      .brand { min-height: 42px; font-size: 23px; }
+
+      .main-nav {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 0 18px;
+      }
+
+      .main-nav a { min-height: 40px; font-size: 14px; }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 34px;
+        padding-block: 56px 64px;
+      }
+
+      h1 { font-size: clamp(46px, 13vw, 68px); }
+
+      .hero-art { min-height: 340px; }
+
+      .intro-note { right: 4%; bottom: 6%; }
+
+      .section { padding-block: 64px; }
+
+      .specialties { grid-template-columns: 1fr; }
+
+      .specialty { min-height: 210px; padding: 25px; }
+
+      .specialty:nth-child(3) {
+        grid-column: auto;
+        min-height: 210px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .craft,
+      .process,
+      .contact {
+        grid-template-columns: 1fr;
+        gap: 34px;
+      }
+
+      .layered-cake { min-height: 290px; }
+
+      .order-band {
+        grid-template-columns: 1fr;
+        padding: 30px 25px;
+      }
+
+      .order-band .primary-link { justify-self: start; }
+    }
+
+    @media (max-width: 390px) {
+      .page-shell { width: calc(100% - 32px); }
+      .main-nav { gap: 0 12px; }
+      .main-nav a { font-size: 13px; }
+      .hero-art { min-height: 300px; }
+      .specialty { padding: 22px; }
+      .steps li { grid-template-columns: 48px 1fr; gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-shell site-header">
+    <a class="brand" href="#inicio" aria-label="Dulce Nube, inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 21c-3.2 0-4.8-2.2-4.8-4.5 0-2.5 2-4.4 4.5-4.4.9-4 4-6.4 8-6.4 3.8 0 6.5 2.2 7.5 5.5 3.2-.4 5.8 1.8 5.8 4.8 0 2.8-2.2 5-5.2 5H7Z" fill="currentColor"/>
+          <path d="M10 25h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      Dulce Nube
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#tortas">Tortas</a>
+      <a href="#encargo">Cómo encargar</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-shell hero" id="inicio">
+      <div class="hero-copy">
+        <h1>Tortas hechas para celebrar</h1>
+        <p>En Dulce Nube preparamos tortas por encargo para cumpleaños, matrimonios y bautizos en Arequipa. Cuéntanos qué ocasión quieres celebrar.</p>
+        <a class="primary-link" href="https://wa.me/NUMERO?text=Hola%2C%20Dulce%20Nube.%20Quisiera%20consultar%20por%20una%20torta." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+      </div>
+
+      <div class="hero-art" aria-label="Ilustración de una torta decorada con crema" role="img">
+        <svg class="cake-illustration" viewBox="0 0 480 420" fill="none" aria-hidden="true">
+          <ellipse cx="240" cy="354" rx="176" ry="30" fill="#D7B8C2"/>
+          <path d="M72 284c0-18 75-33 168-33s168 15 168 33v54c0 19-75 34-168 34S72 357 72 338v-54Z" fill="#E8B8C5"/>
+          <ellipse cx="240" cy="284" rx="168" ry="34" fill="#FFFDF9"/>
+          <path d="M72 284c0 18 75 33 168 33s168-15 168-33v16c0 18-75 33-168 33S72 318 72 300v-16Z" fill="#F2D5DC"/>
+          <path d="M112 198c0-15 57-28 128-28s128 13 128 28v87c0 15-57 28-128 28s-128-13-128-28v-87Z" fill="#D98FA5"/>
+          <ellipse cx="240" cy="198" rx="128" ry="29" fill="#FFFDF9"/>
+          <path d="M112 198c0 16 57 29 128 29s128-13 128-29v17c0 16-57 29-128 29s-128-13-128-29v-17Z" fill="#F8E6E9"/>
+          <path d="M150 166c0-12 40-22 90-22s90 10 90 22v34c0 12-40 22-90 22s-90-10-90-22v-34Z" fill="#F1C7D1"/>
+          <ellipse cx="240" cy="166" rx="90" ry="23" fill="#FFFDF9"/>
+          <path d="M150 166c0 13 40 23 90 23s90-10 90-23v11c0 13-40 23-90 23s-90-10-90-23v-11Z" fill="#F8E6E9"/>
+          <path d="M174 143c5-21 22-31 40-25 9-24 44-26 57-4 20-6 38 7 39 28-31 14-104 15-136 1Z" fill="#FFFDF9"/>
+          <path d="M193 137c4-10 12-13 20-9 8-14 28-14 36 0 9-4 18 1 20 10" stroke="#E8B8C5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M240 105c-13-18-5-35 9-35 15 0 19 17 9 35" fill="#A83F5B"/>
+          <path d="M257 105c-4-20 8-31 20-24 12 8 7 23-7 29" fill="#C76C83"/>
+          <path d="M225 105c-7-17-22-19-27-7-5 12 6 22 22 19" fill="#C76C83"/>
+          <circle cx="240" cy="104" r="7" fill="#76516B"/>
+          <path d="M128 263c8 8 17 8 25 0M327 263c8 8 17 8 25 0" stroke="#FFFDF9" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="175" cy="276" r="5" fill="#A83F5B"/>
+          <circle cx="304" cy="276" r="5" fill="#A83F5B"/>
+        </svg>
+        <span class="intro-note">Un detalle dulce para tu día especial</span>
+      </div>
+    </section>
+
+    <section class="section" id="tortas">
+      <div class="page-shell">
+        <div class="section-heading">
+          <h2>Para celebrar cada ocasión</h2>
+          <p>Elige el motivo de tu celebración y conversemos sobre la torta que estás buscando.</p>
+        </div>
+        <div class="specialties">
+          <article class="specialty">
+            <div>
+              <h3>Cumpleaños</h3>
+              <p>Una torta para compartir y hacer que el momento de cantar sea todavía más especial.</p>
+            </div>
+            <span class="specialty-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M8 25h32v14H8z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M8 25c0-5 7-5 8 0 1-5 8-5 8 0 1-5 8-5 8 0 1-5 8-5 8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M24 7v11M20 11h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M24 5c-3 3-3 5 0 6 3-1 3-3 0-6Z" fill="#A83F5B"/>
+              </svg>
+            </span>
+          </article>
+          <article class="specialty">
+            <div>
+              <h3>Matrimonios</h3>
+              <p>Una torta para acompañar uno de los días más importantes de la pareja.</p>
+            </div>
+            <span class="specialty-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M8 35h32M12 35V23h24v12M17 23V14h14v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 8c-7-7-13 3 0 10 13-7 7-17 0-10Z" stroke="#A83F5B" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M17 29h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </article>
+          <article class="specialty">
+            <div>
+              <h3>Bautizos</h3>
+              <p>Un dulce centro de mesa para reunirse en familia y celebrar una nueva etapa.</p>
+            </div>
+            <span class="specialty-art" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 7v34M13 18h22M16 30h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M24 5c-3 4-3 6 0 8 3-2 3-4 0-8Z" fill="#A83F5B"/>
+                <path d="M10 13c3-4 7-4 10 0M28 13c3-4 7-4 10 0" stroke="#76516B" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="detalle-title">
+      <div class="page-shell craft">
+        <div class="layered-cake" role="img" aria-label="Ilustración de una torta con capas de crema y relleno">
+          <svg viewBox="0 0 360 300" fill="none" aria-hidden="true">
+            <ellipse cx="180" cy="252" rx="142" ry="22" fill="#D9BBC3"/>
+            <path d="M52 173c0-14 57-25 128-25s128 11 128 25v61c0 14-57 25-128 25S52 248 52 234v-61Z" fill="#D98FA5"/>
+            <ellipse cx="180" cy="173" rx="128" ry="25" fill="#FFFDF9"/>
+            <path d="M52 173c0 14 57 25 128 25s128-11 128-25v15c0 14-57 25-128 25S52 203 52 188v-15Z" fill="#F3D8DF"/>
+            <path d="M91 126c0-11 40-20 89-20s89 9 89 20v48c0 11-40 20-89 20s-89-9-89-20v-48Z" fill="#E9B8C5"/>
+            <ellipse cx="180" cy="126" rx="89" ry="20" fill="#FFFDF9"/>
+            <path d="M91 126c0 11 40 20 89 20s89-9 89-20v12c0 11-40 20-89 20s-89-9-89-20v-12Z" fill="#F7E8EB"/>
+            <path d="M123 103c5-15 17-22 30-17 10-18 35-18 46 0 15-4 28 4 32 18-27 12-81 12-108-1Z" fill="#FFFDF9"/>
+            <path d="M143 100c8-9 16-8 22-2 8-11 23-10 29 1 7-3 13-1 18 4" stroke="#E9B8C5" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="139" cy="187" r="5" fill="#FFFDF9"/>
+            <circle cx="219" cy="187" r="5" fill="#FFFDF9"/>
+            <circle cx="180" cy="187" r="5" fill="#FFFDF9"/>
+          </svg>
+        </div>
+        <div class="craft-copy">
+          <h2>Un momento que merece algo dulce</h2>
+          <p>Cada celebración tiene su propio motivo. En Dulce Nube puedes consultar por una torta para tu cumpleaños, matrimonio o bautizo.</p>
+          <p>Cuéntanos la fecha y la ocasión por WhatsApp para conversar sobre tu encargo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="encargo">
+      <div class="page-shell process">
+        <div>
+          <h2>Tu encargo, paso a paso</h2>
+          <p class="process-lead">Organiza tu pedido con tiempo. Las tortas se solicitan con al menos tres días de anticipación y se recogen en el local.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-icon" aria-hidden="true">1</span>
+            <div>
+              <h3>Cuéntanos la ocasión</h3>
+              <p>Escríbenos por WhatsApp y dinos si buscas una torta para cumpleaños, matrimonio o bautizo.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-icon" aria-hidden="true">2</span>
+            <div>
+              <h3>Coordina tu pedido</h3>
+              <p>Consulta los detalles de tu encargo con al menos tres días de anticipación.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-icon" aria-hidden="true">3</span>
+            <div>
+              <h3>Recoge tu torta</h3>
+              <p>Una vez coordinado el pedido, la recogida se realiza en el local.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="page-shell section">
+      <div class="order-band">
+        <div>
+          <h2>Las celebraciones se preparan con tiempo</h2>
+          <p>Haz tu consulta por WhatsApp con al menos tres días de anticipación para coordinar tu torta.</p>
+        </div>
+        <a class="primary-link" href="https://wa.me/NUMERO?text=Hola%2C%20Dulce%20Nube.%20Quisiera%20coordinar%20un%20encargo." target="_blank" rel="noopener noreferrer">Coordinar mi encargo</a>
+      </div>
+    </section>
+
+    <section class="section" id="contacto">
+      <div class="page-shell contact">
+        <div>
+          <h2>Hablemos de tu celebración</h2>
+          <p>Cuéntanos qué quieres celebrar y consulta la disponibilidad de tu fecha por WhatsApp.</p>
+          <a class="primary-link" href="https://wa.me/NUMERO?text=Hola%2C%20Dulce%20Nube.%20Quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer">Escribir a Dulce Nube</a>
+        </div>
+        <div class="contact-details">
+          <h3>Encuéntranos en Arequipa</h3>
+          <p><strong>Dirección:</strong> [DIRECCIÓN DEL LOCAL]</p>
+          <p><strong>WhatsApp:</strong> [TU WHATSAPP]</p>
+          <p>Los pedidos se recogen en el local.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <p>Dulce Nube · Tortas por encargo en Arequipa</p>
+      <p>Hecho para celebrar los momentos dulces.</p>
+    </div>
+  </footer>
+</body>
+</html>
