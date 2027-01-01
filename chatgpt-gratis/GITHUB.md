@@ -3,7 +3,7 @@
 Para ChatGPT con el complemento de GitHub. Cómo pensar está en [CEREBRO.md](CEREBRO.md); esto solo dice qué puedes tocar.
 
 - El repositorio y la rama son los del mensaje de la persona. Trabaja solo ahí. Nunca escribas en `main`: ahí vive otra aplicación y cada cambio se publica.
-- Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/ficha.md`, `paginas/NOMBRE/portada-a.html` (y b, c), `paginas/NOMBRE/CREDITOS.md` (si copiaste código), `investigacion/NOMBRE/pedido.json` (para medir webs o traer código), tu línea en `paginas/REGISTRO.md` una lección en `chatgpt-gratis/MEMORIA.md` y los gustos del propietario en `chatgpt-gratis/GUSTOS.md`.
+- Puedes crear y cambiar solo estos archivos: `paginas/NOMBRE/index.html`, `paginas/NOMBRE/diario.md`, `paginas/NOMBRE/ficha.md`, `paginas/NOMBRE/textos.md`, `paginas/NOMBRE/portada-a.html` (y b, c), `paginas/NOMBRE/CREDITOS.md` (si copiaste código), `investigacion/NOMBRE/pedido.json` (para medir webs o traer código), tu línea en `paginas/REGISTRO.md`, una lección en `chatgpt-gratis/MEMORIA.md` y los gustos del propietario en `chatgpt-gratis/GUSTOS.md`.
 - Solo cuando la persona pida publicar, y según [PUBLICAR.md](PUBLICAR.md): `paginas/NOMBRE/publicar.json` y `paginas/sitio.json`.
 - Las fotos van en `paginas/NOMBRE/`. La página solo usa archivos de su propia carpeta, sin `../` ni `/` inicial.
 - No muestres el código en el chat: guárdalo.

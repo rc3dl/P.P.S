@@ -24,7 +24,7 @@
 
 ## Textos
 
-Delatan: "No es solo X, es Y"; grupos de tres adjetivos; rayas largas a cada rato; preguntas que se responden solas; "descubre", "eleva", "transforma", "vive la experiencia", "pasión", "a tu medida"; frases de dos palabras para sonar profundo. Escribe como hablaría el dueño detrás del mostrador: qué, cuánto, cuándo.
+Delatan: "No es solo X, es Y"; grupos de tres adjetivos; rayas largas a cada rato; preguntas que se responden solas; "descubre", "eleva", "transforma", "vive la experiencia", "pasión", "a tu medida"; frases de dos palabras para sonar profundo. Escribe como hablaría el dueño detrás del mostrador: qué, cuánto, cuándo. Cómo hacerlo: [TEXTOS.md](TEXTOS.md).
 
 ## No te pases al otro lado
 
