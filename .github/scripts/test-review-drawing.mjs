@@ -9,6 +9,7 @@ import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawi
 import { reviewMotion } from "./review-motion.mjs";
 
 const folder = "chatgpt-gratis/escenas", list = (dir, guide, limit) => fs.readdirSync(dir).filter(n => n.endsWith(".html")).map(name => ({ name, file: path.join(dir, name), guide, limit }));
+const finish = fs.readFileSync("chatgpt-gratis/ACABADO.md", "utf8"), alive = list("chatgpt-gratis/vivo", finish, 40960);
 const organic = fs.readFileSync("chatgpt-gratis/ORGANICO.md", "utf8"), logic = fs.readFileSync("chatgpt-gratis/LOGICA.md", "utf8"), drawing = fs.readFileSync("chatgpt-gratis/ILUSTRACION.md", "utf8");
 const scenes = [...list(folder, logic, 10752), ...list("chatgpt-gratis/organico", organic, 20480)];
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
@@ -24,6 +25,13 @@ test("the guides and the scenes stay small and match each other", () => {
   assert.equal(engines.size, 1, "every scene carries the same engine");
 });
 for (const { name, file } of scenes) test("scene " + name + " keeps its rules under random use and shows without JavaScript", options, async () => {
+  const [broken, notes, motion] = await visit(file, page => Promise.all([reviewLogic(page), reviewDrawing(page), reviewMotion(page)]));
+  assert.deepEqual([...broken, ...notes, ...motion], []);
+});
+test("the finish guide names every living example and stays small", () => {
+  assert.ok(Buffer.byteLength(finish) < 6656); for (const { name, file, limit } of alive) { assert.ok(finish.includes("`" + name + "`"), name); assert.ok(fs.statSync(file).size < limit, name); }
+});
+for (const { name, file } of alive) test("living example " + name + " is finished, calm and shows without JavaScript", options, async () => {
   const [broken, notes, motion] = await visit(file, page => Promise.all([reviewLogic(page), reviewDrawing(page), reviewMotion(page)]));
   assert.deepEqual([...broken, ...notes, ...motion], []);
 });

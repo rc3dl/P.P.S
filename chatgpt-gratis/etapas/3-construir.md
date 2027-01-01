@@ -8,6 +8,7 @@ Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.m
 | Dibujo de un objeto fabricado | [ILUSTRACION.md](../ILUSTRACION.md) y copia de [materiales.html](../materiales.html) |
 | Un objeto que funciona de verdad | [LOGICA.md](../LOGICA.md) |
 | Otro movimiento | [MOVIMIENTO.md](../MOVIMIENTO.md) |
+| Siempre, después del dibujo principal | [ACABADO.md](../ACABADO.md): material, interacción y acabados |
 | Fotos | [FOTOS.md](../FOTOS.md) |
 | Una imagen creada por ti | [IMAGENES.md](../IMAGENES.md) |
 | Pieza interactiva | [COMPONENTES.md](../COMPONENTES.md) |

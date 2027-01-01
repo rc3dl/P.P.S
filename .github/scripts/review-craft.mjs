@@ -11,8 +11,6 @@ function measure() {
   const see = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && +s.opacity > .05; };
   const all = [...document.body.querySelectorAll("*")].filter(e => !e.closest("svg *") && see(e)), H = innerHeight, W = innerWidth, top = e => e.getBoundingClientRect().top + scrollY;
   const total = document.documentElement.scrollHeight, screens = Math.max(1, Math.round(total / H));
-  const pictures = all.filter(e => /^(svg|IMG|CANVAS|VIDEO|PICTURE)$/.test(e.tagName) || /url\(/.test(getComputedStyle(e).backgroundImage)).map(e => ({ y: top(e), h: e.offsetHeight || e.getBoundingClientRect().height, w: e.getBoundingClientRect().width }));
-  const empty = []; for (let i = 0; i < screens; i++) { const a = i * H, b = a + H, area = pictures.reduce((n, p) => n + Math.max(0, Math.min(b, p.y + p.h) - Math.max(a, p.y)) * Math.min(W, p.w), 0); if (area < W * H * .1) empty.push(i + 1); }
   // The shape of a section: how many columns, whether it carries a picture, a table, steps, controls, and how wide its content is.
   const inner = [...document.querySelectorAll("main section, main > article, main > div, body > section")].filter(see), sections = inner.filter(e => e.offsetHeight > 120 && !inner.some(o => o !== e && o.contains(e)));
   const shape = e => { const kids = [...e.querySelectorAll("*")].filter(k => !k.closest("svg *") && see(k)); const cols = Math.max(1, ...[e, ...kids].map(k => { const s = getComputedStyle(k); return s.display === "grid" ? s.gridTemplateColumns.split(" ").filter(v => parseFloat(v) > 60).length : s.display === "flex" && s.flexDirection === "row" ? [...k.children].filter(c => c.offsetWidth > 160).length : 1; }));
@@ -25,14 +23,20 @@ function measure() {
   const words = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 1)), sizes = words.map(e => Math.round(parseFloat(getComputedStyle(e).fontSize))), body = sizes.slice().sort((a, b) => sizes.filter(v => v === b).length - sizes.filter(v => v === a).length)[0] || 16;
   const fine = { "::selection": /::selection/, "text-wrap": /text-wrap/, "cifras alineadas": /tabular-nums|font-feature|font-variant-numeric/, "foco propio": /:focus-visible/, "pulsado (:active)": /:active/, "acento de controles": /accent-color/, "subrayado cuidado": /text-underline-offset|text-decoration-thickness/, "ajuste óptico de la letra": /font-variation-settings|font-optical-sizing|font-stretch|hanging-punctuation|initial-letter/, "transición de vista": /view-transition|@property|@starting-style|linear\(/ };
   const details = Object.entries(fine).filter(([, r]) => r.test(text)).map(([n]) => n); if (document.querySelector("link[rel~=icon]")) details.push("icono propio"); if (document.querySelector('meta[property="og:image"]')) details.push("imagen al compartir");
-  return { screens, empty, shapes, same, depth: Object.entries(depth).filter(([, v]) => v).map(([n]) => n), sticky: used((s, e) => s.position === "sticky" && e.offsetHeight > 60 && !e.closest("header,nav")), timeline: /animation-timeline|view-timeline|scroll-timeline/.test(text), big: Math.max(...sizes, 0), body, steps: new Set(sizes).size, details };
+  return { screens, shapes, same, depth: Object.entries(depth).filter(([, v]) => v).map(([n]) => n), sticky: used((s, e) => s.position === "sticky" && e.offsetHeight > 60 && !e.closest("header,nav")), timeline: /animation-timeline|view-timeline|scroll-timeline/.test(text), big: Math.max(...sizes, 0), body, steps: new Set(sizes).size, details };
 }
 
 export async function reviewCraft(page) {
   const context = await page.context().browser().newContext({ viewport: { width: 1280, height: 800 } });
   try {
     const view = await context.newPage(); await view.goto(page.url()); await view.waitForTimeout(800);
-    const m = await view.evaluate(measure), missing = {};
+    const m = await view.evaluate(measure), missing = {}; m.empty = [];
+    // Seen as a visitor does, screen by screen, so a drawing that stays fixed while the text passes counts in every one.
+    for (let i = 0; i < m.screens; i++) {
+      await view.evaluate(n => scrollTo({ top: n * innerHeight, behavior: "instant" }), i); await view.waitForTimeout(60);
+      if (!await view.evaluate(() => { const W = innerWidth, H = innerHeight; return [...document.body.querySelectorAll("*")].filter(e => !e.closest("svg *") && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (/^(svg|IMG|CANVAS|VIDEO)$/.test(e.tagName) || /url\(/.test(getComputedStyle(e).backgroundImage))).reduce((n, e) => { const r = e.getBoundingClientRect(); return n + Math.max(0, Math.min(W, r.right) - Math.max(0, r.left)) * Math.max(0, Math.min(H, r.bottom) - Math.max(0, r.top)); }, 0) >= W * H * .1; })) m.empty.push(i + 1);
+    }
+    await view.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     // Scroll: something in the page, outside plain entrances, looks different depending on where you are.
     const pose = () => view.evaluate(() => [...document.querySelectorAll("main *")].slice(0, 900).map(e => { const s = getComputedStyle(e); return s.transform + s.opacity + s.clipPath + s.strokeDashoffset + s.getPropertyValue("--avance"); }));
     let moved = m.sticky || m.timeline;
@@ -42,11 +46,11 @@ export async function reviewCraft(page) {
     const read = () => view.evaluate(() => document.querySelector("main")?.innerText.replace(/\s+/g, " ") ?? "");
     for (const c of controls.slice(0, 24)) {
       if (!await c.isVisible().catch(() => false)) continue; const info = await c.evaluate(e => ({ tag: e.tagName, type: e.type, off: e.disabled, name: (e.innerText || e.getAttribute("aria-label") || e.name || e.tagName).trim().slice(0, 30) })); if (info.off) continue;
-      if (tested < 6 && /^(BUTTON|A|SUMMARY)$/.test(info.tag)) { const look = () => c.evaluate(e => { const parts = [e, ...e.querySelectorAll("*")].slice(0, 6); return parts.map(p => { const s = getComputedStyle(p); return [s.backgroundColor, s.color, s.transform, s.translate, s.scale, s.boxShadow, s.textDecoration, s.textUnderlineOffset, s.backgroundSize, s.backgroundPosition, s.borderColor, s.letterSpacing].join(); }).join("|"); }); await view.mouse.move(0, 0); await view.waitForTimeout(250); const before = await look(); await c.hover({ timeout: 1500 }).catch(() => {}); await view.waitForTimeout(350); tested++; if (before !== await look()) alive++; }
+      if (tested < 6 && /^(BUTTON|A|SUMMARY)$/.test(info.tag)) { const look = () => c.evaluate(e => { const parts = [e, ...e.querySelectorAll("*")].slice(0, 6); return parts.map(p => { const s = getComputedStyle(p); return [s.backgroundColor, s.color, s.transform, s.translate, s.scale, s.boxShadow, s.textDecoration, s.textUnderlineOffset, s.backgroundSize, s.backgroundPosition, s.backgroundImage, s.filter, s.borderRadius, s.clipPath, s.borderColor, s.letterSpacing].join(); }).join("|"); }); await view.mouse.move(0, 0); await view.waitForTimeout(250); const before = await look(); await c.hover({ timeout: 1500 }).catch(() => {}); await view.waitForTimeout(350); tested++; if (before !== await look()) alive++; }
       if (useful || info.tag === "A" || /copiar|otra vez|repetir|reproducir|pausa|men[uú]/i.test(info.name)) continue; // replaying a drawing or copying a text answers nothing
       const before = await read();
       try {
-        if (info.tag === "SELECT") await c.selectOption({ index: 1 }); else if (info.type === "range") { await c.focus(); for (let i = 0; i < 6; i++) await view.keyboard.press("ArrowRight"); } else if (/^(text|search|number|tel|email)$/.test(info.type) && info.tag === "INPUT") await c.fill(info.type === "number" ? "3" : "a"); else await c.click({ timeout: 1500 });
+        if (info.tag === "SELECT") await c.selectOption({ index: 1 }); else if (info.type === "range") { await c.focus(); await view.keyboard.press("End"); await view.waitForTimeout(150); if (await read() === before) await view.keyboard.press("Home"); } else if (/^(text|search|number|tel|email)$/.test(info.type) && info.tag === "INPUT") await c.fill(info.type === "number" ? "3" : "a"); else await c.click({ timeout: 1500 });
       } catch { continue; }
       await view.waitForTimeout(350); const after = await read(), old = new Set(before.split(" ")), fresh = after.split(" ").filter(w => !old.has(w)).join(" ");
       if (fresh.length >= 15 || after.length - before.length >= 40) useful = info.name;

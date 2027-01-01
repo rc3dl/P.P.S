@@ -30,7 +30,7 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 Correcto no es profesional. La revisión mide el **acabado** de 0 a 8: interacción útil, imagen en todo el recorrido, controles que responden, secciones con formas distintas, profundidad y material, reacción al bajar, letra y acabados finos. Con menos de 6, sin interacción útil o sin imágenes pone **SIMPLE** y la página no se entrega.
 
-No lo llenes con efectos sueltos para sumar puntos: cada cosa sale de un material o un gesto del negocio. Después haz la **prueba dura**, en cada ronda y por escrito en el diario:
+No lo llenes con efectos sueltos para sumar puntos: cada cosa sale de un material o un gesto del negocio. Cómo se arregla cada punto: [ACABADO.md](../ACABADO.md), y su parte 4 cuando diga SIMPLE. Después haz la **prueba dura**, en cada ronda y por escrito en el diario:
 
 1. Abre la captura de la mejor web de tu investigación junto a la tuya, misma pantalla. ¿Cuál parece más cara? Di tres cosas concretas que la otra hace mejor.
    Mira también si el dibujo parece **pegado**: un rectángulo en el centro con franjas vacías a los lados. Debe ser parte de la página: de borde a borde, o sin marco y con el mismo suelo y la misma luz que el fondo.

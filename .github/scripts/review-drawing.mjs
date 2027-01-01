@@ -37,6 +37,9 @@ const study = phone => {
       if (thin.length > 2) notes.push("En celular casi no se ven " + thin.length + " líneas de \"" + label + "\" (menos de 0.6 px). Hazlas más gruesas o quítalas en celular.");
       return;
     }
+    // Pieces repeated with <use> are as real as the ones drawn in place, wherever their original is kept.
+    const uses = [...svg.querySelectorAll("use")].filter(e => !e.closest("defs,symbol") && e.getBoundingClientRect().width > 0), count = (e, deep = 0) => { const t = document.getElementById((e.getAttribute("href") ?? e.getAttribute("xlink:href") ?? "").slice(1)); return !t || deep > 3 ? 0 : (t.matches(NS) ? 1 : 0) + t.querySelectorAll(NS).length + [...t.querySelectorAll("use")].reduce((n, u) => n + count(u, deep + 1), 0); };
+    const borrowed = uses.reduce((n, e) => n + count(e), 0), spots = uses.map(e => e.getBoundingClientRect());
     const touches = (x, px, py, pad) => { const inv = x.m.inverse(); for (const [dx, dy] of [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad], [pad * .7, pad * .7], [-pad * .7, pad * .7], [pad * .7, -pad * .7], [-pad * .7, -pad * .7]]) { const p = new DOMPoint(px + dx, py + dy).matrixTransform(inv); if ((x.filled && x.e.isPointInFill(p)) || (x.stroked && x.e.isPointInStroke(p))) return true; } return false; };
     const solid = shapes.filter(x => x.r.width * x.r.height < box.width * box.height * .5), loose = [];
     for (const x of shapes) {
@@ -44,17 +47,17 @@ const study = phone => {
       const a = x.e.getPointAtLength(0), b = x.e.getPointAtLength(x.length);
       if (Math.hypot(a.x - b.x, a.y - b.y) < x.length * .01) continue;
       if (shapes.filter(y => y.e.tagName === x.e.tagName && Math.abs(y.length - x.length) < x.length * .03 && y.s.strokeWidth === x.s.strokeWidth).length >= 4) continue; // strings, spokes, rays
-      for (const p of [a, b]) { const q = new DOMPoint(p.x, p.y).matrixTransform(x.m); if (q.x < box.left + 2 || q.x > box.right - 2 || q.y < box.top + 2 || q.y > box.bottom - 2) continue; if (!solid.some(y => y.e !== x.e && touches(y, q.x, q.y, box.width * .008))) loose.push(q); }
+      for (const p of [a, b]) { const q = new DOMPoint(p.x, p.y).matrixTransform(x.m); if (q.x < box.left + 2 || q.x > box.right - 2 || q.y < box.top + 2 || q.y > box.bottom - 2) continue; if (!spots.some(r => q.x >= r.left && q.x <= r.right && q.y >= r.top && q.y <= r.bottom) && !solid.some(y => y.e !== x.e && touches(y, q.x, q.y, box.width * .008))) loose.push(q); }
     }
     if (loose.length) { marks.push(...loose.map(q => [index, (q.x - box.left) / box.width, (q.y - box.top) / box.height])); notes.push("En \"" + label + "\" hay líneas que terminan en el aire, en " + [...new Set(loose.map(q => cell(q.x, q.y)))].slice(0, 6).join(", ") + ". Cada línea debe llegar a la pieza que sujeta o señala; si no, quítala."); }
-    const colors = new Set(shapes.flatMap(x => [x.filled ? x.s.fill : "", x.stroked ? x.s.stroke : ""]).filter(Boolean)), shade = svg.querySelector("linearGradient,radialGradient");
-    if (shapes.length < 6) notes.push("\"" + label + "\" tiene solo " + shapes.length + " formas: a este tamaño parece un icono agrandado. Dibuja sus partes reales o hazlo pequeño.");
+    const colors = new Set(shapes.flatMap(x => [x.filled ? x.s.fill : "", x.stroked ? x.s.stroke : ""]).filter(Boolean)), shade = (borrowed ? document : svg).querySelector("linearGradient,radialGradient");
+    if (shapes.length + borrowed < 6) notes.push("\"" + label + "\" tiene solo " + (shapes.length + borrowed) + " formas: a este tamaño parece un icono agrandado. Dibuja sus partes reales o hazlo pequeño.");
     else if (!shade && colors.size < 4) notes.push("\"" + label + "\" usa solo " + colors.size + " tonos: no tiene lado de luz ni de sombra. Da a cada material tres tonos.");
     // Sticker look: nearly every body carries the same dark outline, so nothing has light, edge or depth.
     const solids = shapes.filter(x => x.filled && x.r.width * x.r.height > box.width * box.height * .004), lined = solids.filter(x => x.stroked && parseFloat(x.s.strokeWidth) * x.scale >= 1.8);
     if (solids.length >= 4 && lined.length > solids.length * .55) notes.push("\"" + label + "\" parece una pegatina: " + lined.length + " de " + solids.length + " piezas llevan el mismo contorno. Quítalo y separa las piezas con luz y sombra (chatgpt-gratis/acabado.html).");
     // Wires: many bold lines of one width doing the work of shapes. Faint texture lines and thin spokes do not count.
-    const wires = shapes.filter(x => x.stroked && !x.filled && x.e.tagName === "path" && parseFloat(x.s.strokeWidth) * x.scale > box.width * .004 && +x.s.opacity * +x.s.strokeOpacity > .6).reduce((n, x) => n + (x.e.getAttribute("d").match(/m/gi) ?? []).length, 0), bodies = shapes.filter(x => x.filled && !/circle|ellipse/.test(x.e.tagName)).length;
+    const wires = shapes.filter(x => x.stroked && !x.filled && x.e.tagName === "path" && parseFloat(x.s.strokeWidth) * x.scale > box.width * .004 && +x.s.opacity * +x.s.strokeOpacity > .6).reduce((n, x) => n + (x.e.getAttribute("d").match(/m/gi) ?? []).length, 0), bodies = shapes.filter(x => x.filled && !/circle|ellipse/.test(x.e.tagName)).length + borrowed;
     if (wires >= 8 && wires > bodies * 2) notes.push("\"" + label + "\" está hecho de alambres: " + wires + " líneas de grosor igual sobre " + bodies + " formas. Si es algo vivo, cada costilla, pétalo o pliegue debe ser una forma con cara de luz y cara de sombra (ORGANICO.md).");
     if (/none/.test(svg.getAttribute("preserveAspectRatio") ?? "") && svg.querySelector("circle")) notes.push("\"" + label + "\" se deforma: los círculos salen ovalados. Quita preserveAspectRatio=\"none\".");
   });
