@@ -5,7 +5,7 @@
 - huayhuash-amplia.webp | Foto "Cordillera_Huayhuash_2009.jpg" de Petr Meissner | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_2009.jpg | Cambios: recortada y comprimida
 - huayhuash-detalle.webp | Foto "Cordillera_Huayhuash_Alpine_Circuit.jpg" de Jeremyfrimer | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg | Cambios: recortada y comprimida
 - laguna-69-amplia.webp | Foto "Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascarán_01.jpg" de Renata Maria Cristina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_01.jpg | Cambios: recortada y comprimida
-- laguna-69-detalle.webp | Foto "Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascarán_02.jpg" de Renata Maria Cristina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_69,_no_desfiladeiro_Demanda_do_Parque_Nacional_Huascar%C3%A1n_02.jpg | Cambios: recortada y comprimida
+- laguna-69-detalle.webp | Foto "Laguna_69-9.jpg" de PsamatheM | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Laguna_69-9.jpg | Cambios: recortada y comprimida
 - pastoruri-amplia.webp | Foto "Nevado_de_Pastoruri.jpg" de N3cr0ziss.u.u | CC0 | https://commons.wikimedia.org/wiki/File:Nevado_de_Pastoruri.jpg | Cambios: recortada y comprimida
 - pastoruri-detalle.webp | Foto "RETROCESO_DEL_GLACIAR_PASTORURI.jpg" de Sinelimes | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:RETROCESO_DEL_GLACIAR_PASTORURI.jpg | Cambios: recortada y comprimida
 - quilcayhuanca-amplia.webp | Foto "Quebrada_Quilcayhuanca.jpg" de El.camino.25 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Quebrada_Quilcayhuanca.jpg | Cambios: recortada y comprimida
