@@ -34,7 +34,7 @@ button:active{transform:translateY(3px);box-shadow:inset 0 1px #fff6,inset 0 -1p
 h1,h2,h3,p{margin-top:0}
 h1,h2,h3{font-family:"Archivo",sans-serif;font-weight:900}
 h1{max-width:12ch;margin:0;font-size:clamp(56px,8vw,96px);line-height:.91;letter-spacing:-.065em;text-wrap:balance}
-.bajada{max-width:30ch;margin:0 0 8px;color:#F4E8D6;font-size:21px;line-height:1.34;text-wrap:pretty}
+.bajada{max-width:30ch;margin:0 0 8px;color:#FFFDF8;font-size:21px;line-height:1.34;text-wrap:pretty}
 .escena{position:relative;width:100vw;margin:0 0 0 calc(50% - 50vw);overflow:hidden;background:#E3E5DA}
 .escena svg{display:block;width:100%;height:auto;max-width:none;aspect-ratio:900/470;touch-action:pan-y;cursor:pointer}
 .portada-datos{width:min(100% - 40px,var(--ancho));margin:-1px auto 0;padding:22px 0 56px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:24px;align-items:stretch;color:var(--tinta)}
@@ -42,7 +42,7 @@ h1{max-width:12ch;margin:0;font-size:clamp(56px,8vw,96px);line-height:.91;letter
 .precio{min-width:0;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .precio+.precio{border-left:1px solid #78533844}
 .precio p{margin:0;color:#5C4A39;font-size:17px;font-weight:700}
-.precio strong{display:block;max-width:100%;font:900 clamp(26px,3.3vw,39px)/.98 "Archivo",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;white-space:normal;text-align:right}
+.precio h2{display:block;max-width:100%;font:900 clamp(26px,3.3vw,39px)/.98 "Archivo",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;white-space:normal;text-align:right}
 .portada-horario{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 0;color:#FFFDF8}
 .horario-portada{max-width:27ch;margin:0;font-size:17px;font-weight:650;line-height:1.3}
 .botones{flex:0 0 auto}
@@ -74,7 +74,6 @@ h1{max-width:12ch;margin:0;font-size:clamp(56px,8vw,96px);line-height:.91;letter
 .servicios-titulo{position:relative}
 .servicios h2{max-width:9ch;margin:0 0 18px;font-size:clamp(50px,6vw,78px);line-height:.9;letter-spacing:-.065em;text-wrap:balance}
 .servicios-titulo p{max-width:27ch;margin:0;color:#F2E2CC;font-size:20px}
-.servicios-dibujo{display:block;width:min(100%,270px);height:auto;margin-top:42px;opacity:.95}
 .lista-servicios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0;padding:0;list-style:none}
 .servicio{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:15px;min-height:128px;padding:16px 0;border-top:1px solid #F6F1E655}
 .servicio svg{display:block;width:62px;height:62px;overflow:visible}
@@ -86,19 +85,23 @@ h1{max-width:12ch;margin:0;font-size:clamp(56px,8vw,96px);line-height:.91;letter
 .datos-cabecera{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:36px}
 .datos h2{max-width:9ch;margin:0;font-size:clamp(52px,6vw,78px);line-height:.9;letter-spacing:-.065em}
 .datos-cabecera p{max-width:19ch;margin:0 0 4px;color:#5B684F;font-size:18px;font-weight:700;text-align:right}
-.datos-grid{display:grid;grid-template-columns:1.05fr 1fr .8fr;border-top:2px solid #785338}
-.dato{position:relative;min-height:218px;padding:22px 24px 12px 0}
-.dato+.dato{padding-left:24px;border-left:1px solid #78533855}
-.dato svg{display:block;width:60px;height:60px;margin-bottom:14px;stroke:#785338;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.dato h3{margin:0 0 9px;font-size:23px;letter-spacing:-.03em}
-.dato p{margin:0;color:#4F594A;font-size:18px;line-height:1.35}
-.dato-hora{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
-.dato-hora strong{font:900 48px/.9 "Archivo",sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
-.dato-hora span{font-size:15px;font-weight:700}
+.datos-grid{display:grid;grid-template-columns:1.15fr 1fr .72fr;align-items:stretch;border-top:2px solid #785338}
+.dato-horario{min-height:218px;padding:20px 28px 16px 0;display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:baseline;gap:8px 18px}
+.dato-etiqueta,.dato-lugar h3,.dato-pago h3{margin:0;color:#5A4836;font-size:20px;font-weight:800}
+.dato-horario .dato-hora{grid-column:1/-1;display:block;margin:8px 0 0;font:900 clamp(84px,9vw,116px)/.8 "Archivo",sans-serif;letter-spacing:-.09em;font-variant-numeric:tabular-nums}
+.dato-horario p{grid-column:1/-1;margin:8px 0 0;color:#4F594A;font-size:18px}
+.dato-lugar{display:grid;grid-template-columns:46px 1fr;align-content:center;align-items:start;gap:16px;padding:22px 22px;border-left:1px solid #78533855}
+.dato-lugar svg{display:block;width:46px;height:46px;stroke:#785338;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dato-lugar h3{margin:0 0 14px}
+.dato-lugar strong{display:block;margin:0 0 4px;font:900 clamp(27px,3vw,38px)/.95 "Archivo",sans-serif;letter-spacing:-.05em}
+.dato-lugar p{margin:0;color:#4F594A;font-size:18px;line-height:1.35}
+.dato-pago{padding:22px 0 14px 23px;border-left:1px solid #78533855}
+.dato-pago h3{margin:0 0 20px}
+.formas-pago{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.formas-pago span{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;background:#FFFDF8;color:#3F4B40;font-size:17px;font-weight:750;box-shadow:inset 0 1px #fff,0 2px 5px #78533815}
 .contacto{position:relative;padding:92px 0 100px;background:linear-gradient(120deg,#FFFFFF08,#0000 50%),var(--grano),#29322E;background-blend-mode:normal,multiply,normal;color:var(--papel);overflow:hidden}
 .contacto-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(34px,6vw,86px);align-items:center}
-.pregunta-contacto{max-width:19ch;margin:0 0 18px;color:var(--sol);font:700 clamp(22px,3vw,30px)/1.12 "Archivo",sans-serif}
-.contacto h2{max-width:10ch;margin:0 0 20px;font-size:clamp(56px,7vw,88px);line-height:.9;letter-spacing:-.065em}
+.contacto h2{max-width:12ch;margin:0 0 20px;font-size:clamp(48px,6vw,78px);line-height:.92;letter-spacing:-.065em;text-wrap:balance}
 .contacto-copy{max-width:55ch;color:#E6E2D6;font-size:19px}
 .contacto-nota{position:relative;padding:30px 30px 26px;background:linear-gradient(115deg,#FFFDF7 0%,#F2E8D8 100%);color:var(--tinta);box-shadow:10px 18px 28px -20px #000,inset 0 1px #fff;transform:rotate(-1deg)}
 .contacto-nota:before{content:"";position:absolute;top:-9px;left:38px;width:110px;height:20px;background:#D3A34E99;transform:rotate(-3deg)}
@@ -112,7 +115,7 @@ h1{max-width:12ch;margin:0;font-size:clamp(56px,8vw,96px);line-height:.91;letter
 footer{padding:25px 0;background:#202823;color:#F3EEE2;font-size:16px}
 footer .envoltura{display:flex;justify-content:space-between;align-items:center;gap:20px}
 footer p{margin:0}
-footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:#F3DDB7;text-decoration-color:#D3A34E88}
 @media(max-width:760px){
  .envoltura{width:min(100% - 32px,var(--ancho))}
  .cabecera{align-items:flex-start;flex-direction:column;gap:10px;padding-block:16px}
@@ -151,7 +154,6 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
  .servicios{grid-template-columns:1fr;gap:25px;padding:58px 16px 58px}
  .servicios h2{max-width:10ch;font-size:clamp(52px,13vw,68px)}
  .servicios-titulo p{max-width:34ch;font-size:18px}
- .servicios-dibujo{width:170px;margin-top:20px}
  .lista-servicios{grid-template-columns:1fr;gap:0}
  .servicio{grid-template-columns:58px minmax(0,1fr);min-height:86px;padding:12px 0;gap:13px}
  .servicio svg{width:52px;height:52px}
@@ -162,13 +164,18 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
  .datos h2{font-size:clamp(54px,13vw,68px);margin-bottom:12px}
  .datos-cabecera p{text-align:left}
  .datos-grid{grid-template-columns:1fr;border-top:2px solid #785338}
- .dato{min-height:0;padding:19px 0 20px}
- .dato+.dato{padding-left:0;border-left:0;border-top:1px solid #78533855}
- .dato svg{width:46px;height:46px;margin-bottom:8px}
- .dato-hora strong{font-size:42px}
+ .dato-horario{min-height:0;padding:17px 0 20px}
+ .dato-horario .dato-hora{font-size:84px}
+ .dato-lugar{grid-template-columns:40px 1fr;padding:18px 0;border-left:0;border-top:1px solid #78533855}
+ .dato-lugar svg{width:40px;height:40px}
+ .dato-lugar h3{margin-bottom:7px}
+ .dato-lugar strong{font-size:30px}
+ .dato-pago{padding:18px 0 6px;border-left:0;border-top:1px solid #78533855}
+ .dato-pago h3{margin-bottom:10px}
+ .formas-pago{flex-direction:row;flex-wrap:wrap}
  .contacto{padding:58px 0 64px}
  .contacto-grid{grid-template-columns:1fr;gap:28px}
- .contacto h2{font-size:clamp(56px,13vw,72px)}
+ .contacto h2{font-size:clamp(46px,11vw,60px)}
  .contacto-copy{font-size:18px}
  .contacto-nota{padding:24px 20px 21px;transform:none}
  footer .envoltura{align-items:flex-start;flex-direction:column}
@@ -240,8 +247,8 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
     </div>
     <div class="portada-datos">
       <div class="precios" aria-label="Precios de consulta y vacunas">
-        <article class="precio"><p>Consulta</p><strong>S/ 40</strong></article>
-        <article class="precio"><p>Vacunas</p><strong>Desde S/ 35</strong></article>
+        <article class="precio"><p>Consulta</p><h2>S/ 40</h2></article>
+        <article class="precio"><p>Vacunas</p><h2>Desde S/ 35</h2></article>
       </div>
       <div class="portada-horario">
         <p class="horario-portada">Lunes a sábado, de 9:00 a 18:00 · La Soledad, Huaraz</p>
@@ -254,20 +261,27 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
     <div class="metodo-visual">
       <div class="metodo-visual-fijo">
         <div class="metodo-cifra"><strong>10</strong><span>minutos</span></div>
-        <svg class="metodo-perro" viewBox="0 0 560 260" role="img" aria-label="Silueta del perro caminando por el patio">
+        <svg class="metodo-perro" viewBox="0 0 580 260" role="img" aria-label="Perro mestizo delgado caminando por el patio">
           <defs>
-            <linearGradient id="metodo-pelo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#D9B98F"/><stop offset=".55" stop-color="#A87952"/><stop offset="1" stop-color="#664833"/></linearGradient>
+            <linearGradient id="metodo-pelo" x1=".1" y1="0" x2=".72" y2="1"><stop stop-color="#D9B98F"/><stop offset=".52" stop-color="#A87952"/><stop offset="1" stop-color="#664833"/></linearGradient>
+            <linearGradient id="metodo-luz" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0E2CB"/><stop offset="1" stop-color="#A87952"/></linearGradient>
           </defs>
-          <path d="M45 222Q165 207 281 220T548 215" fill="none" stroke="#785338" stroke-width="3" opacity=".5"/>
-          <ellipse cx="292" cy="222" rx="200" ry="10" fill="#60452F" opacity=".18"/>
-          <path d="M146 131C162 96 218 82 273 90C335 73 405 92 431 128C448 154 417 180 374 183L198 178C151 174 130 153 146 131Z" fill="url(#metodo-pelo)"/>
-          <path d="M404 126Q431 92 453 71Q478 57 491 89L499 145Q477 166 443 162L416 153Z" fill="url(#metodo-pelo)"/>
-          <path d="M455 83Q476 51 508 64Q534 78 540 112L553 127Q560 136 548 145L522 153Q502 168 482 151Q454 128 455 83Z" fill="url(#metodo-pelo)"/>
-          <path d="M480 80Q468 44 493 40Q520 57 511 94" fill="#664833"/>
-          <path d="M531 116Q551 109 558 129Q554 143 537 146L520 139Z" fill="#F0E2CB"/>
-          <circle cx="512" cy="105" r="4" fill="#29231D"/>
-          <path d="M163 142Q123 141 109 115Q99 93 87 106Q84 129 111 151L145 161" fill="none" stroke="#785338" stroke-width="13" stroke-linecap="round"/>
-          <path d="M204 173Q195 196 190 218L180 230L203 232L217 217L231 178Z M265 177Q266 198 266 219L255 233L280 235L292 221L293 178Z M401 170Q406 193 412 219L400 232L429 233L440 220L427 165Z M437 165Q454 190 458 217L449 230L473 230L477 215L462 157Z" fill="url(#metodo-pelo)" stroke="#664833" strokeWidth="1.5"/>
+          <ellipse cx="293" cy="236" rx="207" ry="9" fill="#60452F" opacity=".18"/>
+          <path d="M136 127C110 121 96 104 88 88C81 74 69 82 76 102C84 123 107 139 136 146Z" fill="url(#metodo-pelo)"/>
+          <path d="M195 161L181 210L169 233L187 236L205 217L221 161Z" fill="url(#metodo-pelo)"/>
+          <path d="M264 164L253 211L254 233L273 236L286 218L281 164Z" fill="url(#metodo-pelo)"/>
+          <path d="M395 156L402 207L394 232L412 235L426 216L416 153Z" fill="url(#metodo-pelo)"/>
+          <path d="M432 149L454 192L465 218L480 228L494 215L482 198L453 142Z" fill="url(#metodo-pelo)"/>
+          <path d="M126 124C140 92 198 83 265 88C326 68 393 85 429 113C451 133 438 159 411 168C351 183 256 177 188 171C147 166 117 149 126 124Z" fill="url(#metodo-pelo)"/>
+          <path d="M153 121C208 91 286 91 351 104" fill="none" stroke="url(#metodo-luz)" stroke-width="10" stroke-linecap="round" opacity=".25"/>
+          <path d="M401 121C417 96 435 70 453 57C475 48 494 67 496 94L491 143Q465 160 436 152L413 143Z" fill="url(#metodo-pelo)"/>
+          <path d="M453 67C470 44 505 43 526 62C542 77 544 99 554 110L565 118Q571 124 560 131L539 135L527 127Q507 146 486 134C466 124 450 99 453 67Z" fill="url(#metodo-pelo)"/>
+          <path d="M466 69Q450 38 477 28Q501 48 492 80Z" fill="#664833"/>
+          <path d="M524 106Q546 100 562 117Q569 127 559 134L537 139Q522 133 519 120Z" fill="#F0E2CB"/>
+          <circle cx="513" cy="86" r="4" fill="#29231D"/>
+          <circle cx="512" cy="84" r="1.3" fill="#FFF8EC"/>
+          <ellipse cx="564" cy="120" rx="5.5" ry="4" fill="#33251D"/>
+          <path d="M556 131Q544 138 533 133" fill="none" stroke="#523725" stroke-width="2" stroke-linecap="round"/>
         </svg>
         <div class="metodo-pie"><span>Patio de Ñawi</span><span>Antes de tocar</span></div>
       </div>
@@ -290,7 +304,7 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
       <div data-pieza="mirada">
         <div class="mirada-respaldo">
           <p><strong>¿Cojea? Muéstranos dónde.</strong></p>
-          <p>Ñawi atiende perros, gatos y cuyes. Señala la pata que te preocupa y cuéntanos desde cuándo lo notas.</p>
+          <p>Señala la pata que te preocupa y cuéntanos desde cuándo lo notas.</p>
           <p>Si puede caminar sin incomodarse, puedes enviar un video corto de lado. No fuerces el paso.</p>
         </div>
       </div>
@@ -301,13 +315,8 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
   <section class="servicios" id="servicios">
     <div class="servicios-titulo">
       <h2>Consulta y cuidados.</h2>
-      <p>Atendemos perros, gatos y cuyes.</p>
-      <svg class="servicios-dibujo" viewBox="0 0 280 138" role="img" aria-label="Manta tejida a rayas del patio de Ñawi">
-        <path d="M6 18Q68 6 139 18T274 14V112Q207 124 139 112T6 116Z" fill="#D9B98F"/>
-        <path d="M20 18V116M49 14V113M81 13V114M112 14V114M145 17V113M177 17V114M210 16V114M242 16V116" stroke="#A54535" stroke-width="12"/>
-        <path d="M6 18Q68 6 139 18T274 14M6 116Q68 103 139 116T274 112" fill="none" stroke="#F0E2CB" stroke-width="3"/>
-        <path d="M10 122L18 134M38 119L45 134M67 116L73 132M98 114L104 130M129 114L136 130M160 115L166 131M191 115L197 131M222 115L229 131M252 114L259 130" stroke="#D9B98F" stroke-width="3" stroke-linecap="round"/>
-      </svg>
+      <p>Consulta, prevención y curaciones en el barrio.</p>
+      
     </div>
     <div class="servicios-contenido">
       <ul class="lista-servicios">
@@ -338,27 +347,27 @@ footer a{color:#F3DDB7;text-decoration-color:#D3A34E88}
       <p>Barrio de La Soledad<br>Huaraz, Áncash</p>
     </div>
     <div class="datos-grid">
-      <div class="dato">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23"/><path d="M32 17V32L43 39"/><path d="M12 13L18 18M52 13L46 18"/></svg>
-        <h3>Horario</h3><div class="dato-hora"><strong>9–18</strong><span>horas</span></div><p>Lunes a sábado</p>
-      </div>
-      <div class="dato">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 55S13 37 13 26A19 19 0 0 1 51 26C51 37 32 55 32 55Z"/><circle cx="32" cy="26" r="6"/><path d="M4 60Q20 54 32 59T60 60"/></svg>
-        <h3>Dónde estamos</h3><p>Barrio de La Soledad<br>Huaraz, Áncash</p>
-      </div>
-      <div class="dato">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="16" width="50" height="34" rx="2"/><path d="M7 25H57M15 41H27M37 41H48"/></svg>
-        <h3>Cómo pagar</h3><p>Efectivo o Yape</p>
-      </div>
+      <article class="dato-horario">
+        <span class="dato-etiqueta">Horario</span>
+        <strong class="dato-hora">9–18</strong>
+        <p>Lunes a sábado</p>
+      </article>
+      <article class="dato-lugar">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56S13 37 13 26A19 19 0 0 1 51 26C51 37 32 56 32 56Z"/><circle cx="32" cy="26" r="6"/><path d="M6 60H58"/></svg>
+        <div><h3>Dónde estamos</h3><strong>La Soledad</strong><p>Huaraz, Áncash</p></div>
+      </article>
+      <article class="dato-pago">
+        <h3>Cómo pagar</h3>
+        <div class="formas-pago"><span>Efectivo</span><span>Yape</span></div>
+      </article>
     </div>
   </section>
 
   <section class="contacto" id="contacto">
     <div class="envoltura contacto-grid">
       <div>
-        <p class="pregunta-contacto">«Cojea, ¿lo llevo hoy o espero?»</p>
-        <h2>Cuéntanos qué notas.</h2>
-        <p class="contacto-copy">Dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un video corto caminando de lado, grabado en casa.</p>
+        <h2>¿Cojea? ¿Lo llevo hoy o espero?</h2>
+        <p class="contacto-copy"><strong>Cuéntanos qué notas.</strong> Dinos desde cuándo lo hace y qué pata parece apoyar menos. Adjunta un video corto caminando de lado, grabado en casa.</p>
       </div>
       <div class="contacto-nota">
         <span class="contacto-nota-label">Nota para tu consulta</span>
