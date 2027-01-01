@@ -21,6 +21,7 @@
 - imagenes: ilustraciones originales; no se han facilitado fotografías, logotipo ni insignia · 2026-12-31 · persona
 - prohibiciones-visuales: apariencia de joyería de lujo, dorados, reloj moderno genérico, tienda online y promesas no confirmadas · 2026-12-31 · persona
 - whatsapp-y-datos: no inventar número de WhatsApp, dirección exacta, teléfono ni testimonios · 2026-12-31 · persona
+- cambio-cristal: desde S/ 35 · 2026-12-31 · persona
 
 ## Temporal
 - cierre-fiestas: cerrado · 2027-07-28 a 2027-07-29 · persona
