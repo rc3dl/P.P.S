@@ -71,6 +71,15 @@ La primera línea de cada página lleva su título y su descripción (50 a 160 l
 
 `{{foto nombre | qué se ve | ancho}}` escribe la imagen completa; `portada` solo en la primera. En el marco: `<title>{{titulo}}</title>`, `<meta name="description" content="{{descripcion}}">`. `{{siguiente.nombre}}` y `{{anterior.slug}}` enlazan con las vecinas. En `creditos.html` pon `{{{creditos_fotos}}}` y enlázala en el pie.
 
+### La página habla como la empresa
+
+Quien lee es un cliente, no el dueño ni un inspector. Fallo real de una prueba: cada ficha decía "no confirma el itinerario exacto" y "la información recibida no especifica si el precio es por persona". Eso espanta. Reglas:
+
+- Tus dudas, lo que no encontraste y lo que debe confirmar el dueño van en el diario, en `## Para el dueño`. En la página, el dato o `[CORCHETES]`.
+- Un aviso importante se dice **una vez**, en su página, y las demás enlazan. Las fuentes, en una línea pequeña al final.
+- La página de un servicio lleva lo que se pregunta antes de pagar: qué pasa **paso a paso** (en un viaje, día por día con lugares, distancia y dónde se duerme), dificultad, qué llevar, cuándo ir, qué incluye, precio y qué sigue. Lo que es público (el recorrido habitual de una ruta conocida) se investiga y se escribe con seguridad: "Recorrido habitual".
+- En celular una tabla **nunca** esconde el precio ni la duración: se vuelve una lista de fichas.
+
 ## 6. Lo interactivo resuelve algo
 
 Una pieza fuerte donde se decide y dos o tres pequeñas, hechas con los datos: filtrar y ordenar la lista, comparar dos, un perfil o mapa que se recorre con el dedo, calcular el total, armar la consulta que llega escrita a WhatsApp. Sin JavaScript, el contenido sigue ahí. Movimiento: respuestas cortas de 150 a 250 ms, galería, menú y cambio de página (`@view-transition{navigation:auto}`). Nada que aparezca al bajar. Piezas listas: [LIBRERIAS.md](LIBRERIAS.md) y [PIEZAS.md](PIEZAS.md).

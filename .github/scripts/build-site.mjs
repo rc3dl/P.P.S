@@ -92,6 +92,9 @@ export function readHead(text) {
 const plain = html => html.replace(/<!--[\s\S]*?-->|<(script|style|svg|noscript)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const attrs = (html, name) => [...html.matchAll(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, "gi"))].map(match => match[2]);
 
+// Doubts and working notes written for the owner that ended up in front of the customer.
+const NOTES = /[^.!?]*\b(?:la informaci[oó]n (?:recibida|facilitada|proporcionada)|no (?:se )?(?:ha|han|haya|hayan) (?:sido )?(?:confirmado|proporcionado|facilitado|recibido)|(?:est[aá]|queda) pendiente de confirma|esta (?:p[aá]gina|web) no (?:publica|a[nñ]ade|muestra|confirma|inventa)|no (?:confirma(?! (?:la|tu|una) (?:fecha|reserva|plaza))|especifica|aclara)\b|sin aclarar|no se publica|dato pendiente|otro operador|(?:la|una) variante (?:comercial|publicada)|finja)[^.!?]*/gi;
+
 // What a visitor would trip over, read from the built files. No browser needed, so the answer comes back in seconds.
 export function checkSite(folder, pages) {
   const problems = [], warnings = [], names = Object.keys(pages), ids = {}, reached = new Set(["index.html"]);
@@ -118,6 +121,17 @@ export function checkSite(folder, pages) {
     for (const source of new Set([...attrs(html, "src"), ...attrs(html, "poster")])) if (!/^([a-z]+:|\/\/|\[)/i.test(source) && !fs.existsSync(path.join(folder, source.split(/[?#]/)[0]))) say(`no existe el archivo ${source}.`);
     for (const image of html.match(/<img\b[^>]*>/gi) ?? []) { if (!/\salt\s*=/.test(image)) say("hay una imagen sin alt."); if (!/\swidth\s*=/.test(image) || !/\sheight\s*=/.test(image)) say("hay una imagen sin width y height: la página saltará al cargar."); }
   }
+  const leads = {}, bare = [];
+  for (const name of names) {
+    const main = pages[name].match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? "", text = plain(main), exempt = /^(404|gracias|creditos)\.html$/.test(name);
+    if (exempt) continue;
+    const notes = [...new Set([...text.matchAll(NOTES)].map(match => match[0].trim()))];
+    if (notes.length) problems.push(`${name}: habla como un informe, no como la empresa (${notes.length}): "${notes[0].slice(0, 110)}". Las dudas van al diario; aquí, el dato o [CORCHETES].`);
+    if (/[^.]\.\.(?!\.)/.test(text)) problems.push(`${name}: hay dos puntos seguidos ("..").`);
+    const photos = attrs(main, "src").filter(source => source.startsWith("fotos/"));
+    if (!photos.length) bare.push(name); else if (leads[photos[0]]) warnings.push(`${name} abre con la misma foto que ${leads[photos[0]]}: pide otra.`); else leads[photos[0]] = name;
+  }
+  if (bare.length > 2) warnings.push(`${bare.length} páginas sin ninguna foto: ${bare.join(", ")}.`);
   for (const name of names) if (!reached.has(name) && name !== "404.html") problems.push(`${name}: ningún enlace lleva hasta ella.`);
   const repeated = Object.entries(texts).filter(([, where]) => new Set(where).size > 2);
   if (repeated.length > 2) warnings.push(`${repeated.length} frases largas se repiten igual en tres páginas o más, por ejemplo "${repeated[0][0].slice(0, 70)}…". Cada página dice algo suyo.`);

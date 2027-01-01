@@ -47,3 +47,12 @@ test("a photo from a place sheet is found by its short name", async () => {
   assert.throws(() => findPhoto("L11", folder), /no está/);
   fs.rmSync(folder, { recursive: true });
 });
+
+test("working notes for the owner never reach the customer", async () => {
+  const { checkSite } = await import("./build-site.mjs");
+  const page = text => `<title>Ruta</title><main><h1>Ruta</h1><p>${text}</p></main>`;
+  const notes = text => checkSite(os.tmpdir(), { "index.html": page(text) }).problems.filter(line => /informe|seguidos/.test(line)).length;
+  assert.equal(notes("La información recibida no especifica si es por persona."), 1);
+  assert.equal(notes("Está a 3.052 m s. n. m.."), 1);
+  assert.equal(notes("Cuatro días con guía. El precio no incluye la entrada al parque... ni el saco."), 0);
+});
