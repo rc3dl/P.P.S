@@ -15,7 +15,7 @@ const NAME = /^[a-z0-9][a-z0-9-]{0,50}$/;
 const PUBLIC = /\.(html|css|js|mjs|svg|png|jpe?g|webp|avif|gif|ico|woff2?|mp4|webm|mp3|pdf)$/i;
 // Shared libraries kept next to the pages. They are published once, whole, with their licenses.
 const LIBRARY = /^\.\.[\\/]librerias[\\/][^\\/]+\.(?:js|css)$/;
-const DRAFT = /^portada-[abc]\.html$/;
+const DRAFT = /^(?:portada-[abc]|dibujo)\.html$/;
 const MAX_BYTES = 25 * 1024 * 1024;
 const NOT_FOUND = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Página no encontrada</title><body style="font:18px/1.5 system-ui;margin:15vh auto;max-width:30rem;padding:0 1.5rem"><h1>Esta página no existe</h1><p>Revisa el enlace: puede faltar o sobrar una letra.</p></body></html>\n`;
 

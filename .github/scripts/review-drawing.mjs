@@ -65,6 +65,13 @@ export async function reviewDrawing(page) {
   return [...desk.notes, ...phone.notes];
 }
 
+// A colour or filter that points to an id nobody defined makes the piece invisible, without any error.
+export const missingPaint = page => page.evaluate(() => {
+  const lost = new Map;
+  for (const e of document.querySelectorAll("svg *")) { const s = getComputedStyle(e); for (const value of [s.fill, s.stroke, s.filter, s.clipPath, s.maskImage]) { const id = value?.match(/url\("?[^")]*#([^")]+)"?\)/)?.[1]; if (id && !document.getElementById(id)) lost.set(id, (lost.get(id) ?? 0) + 1); } }
+  return [...lost].map(([id, n]) => "El dibujo usa \"#" + id + "\" en " + n + (n === 1 ? " pieza" : " piezas") + " y ese degradado o filtro no existe: no se ven como crees. Cópialo dentro de <defs> o corrige el nombre.");
+});
+
 const sheet = (page, body, file) => open(page, { viewport: { width: 1300, height: 600 } }, async v => { await v.goto("about:blank"); await v.setContent("<body style='margin:20px;font:16px sans-serif;background:#fff;color:#111'>" + body); await v.waitForTimeout(50); await v.screenshot({ path: file, fullPage: true }); });
 const safe = text => text.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
 

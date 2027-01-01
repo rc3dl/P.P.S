@@ -12,7 +12,9 @@ Ejemplo: `martillo | vara de 318 x 9 y cabeza de 44 | gira en (448,237) | madera
 
 Si no sabes a qué se une una pieza, no la conoces: investígala o quítala. Un zigzag no es un mecanismo.
 
-## 2. Construir
+## 2. Construir, aparte de la página
+
+Dibuja en `paginas/NOMBRE/dibujo.html`: solo el SVG, a 900 px de ancho, máximo 120 líneas. La revisión da `NOMBRE-dibujo.png`. Así puedes rehacerlo entero en un minuto, cosa que dentro de la página nunca harás. Llévalo a la página cuando apruebe y borra el archivo. Primera versión: silueta, materiales y luz. Detalles y movimiento, después.
 
 1. **Coordenadas que se comparten.** Elige los puntos de unión primero. Dos piezas unidas usan el mismo número, no uno parecido.
 2. **Lo repetido se calcula.** Radios, dientes, tablas: `<use transform="rotate(30)">` o `stroke-dasharray`. Nunca a ojo.
@@ -45,7 +47,7 @@ Contesta sí o no, con la casilla que lo demuestra. "Más o menos" es no.
 7. **Llena su sitio.** Lo importante es lo más grande y está en el centro de atención, sin huecos muertos ni piezas amontonadas en una esquina.
 8. **Nada lo tapa:** ni titular, ni rótulos, ni botones.
 
-La 1, la 6 y la 8 son obligatorias. Con menos de **seis** síes no se enseña. Con 5, corrige. **Con 4 o menos, borra el dibujo y hazlo de nuevo**: foto real, silueta con sus medidas, `materiales.html`, y las piezas encima. Añadir detalles a una base mala no la arregla. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
+La 1, la 6 y la 8 son obligatorias. Con menos de **seis** síes no se enseña. Con 5, corrige. **Con 4 o menos, hazlo de nuevo en un `dibujo.html` vacío**, sin copiar nada del anterior: foto real, silueta con sus medidas, `materiales.html`, y las piezas encima. Añadir detalles a una base mala no la arregla. Con siete u ocho, es de nivel profesional. Escribe el resultado en el diario: `Dibujo: 6/8, fallan 3 y 5`.
 
 ## 4. Diagnosticar: el fallo, por qué lo es y cómo se arregla
 

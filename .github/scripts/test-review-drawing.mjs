@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { reviewMotion } from "./review-motion.mjs";
 
 const folder = "chatgpt-gratis/escenas", list = (dir, guide, limit) => fs.readdirSync(dir).filter(n => n.endsWith(".html")).map(name => ({ name, file: path.join(dir, name), guide, limit }));
@@ -51,4 +51,10 @@ test("the finished example passes and the same object drawn like a sticker does 
   assert.deepEqual(await visit(only(1), reviewDrawing), []);
   const box = i => `<rect x="${i * 60}" y="40" width="50" height="90" fill="hsl(${i * 40} 40% 50%)" stroke="#222" stroke-width="5"/>`;
   assert.match((await visit(write(`<svg viewBox="0 0 400 200" style="width:600px">${[0, 1, 2, 3, 4, 5].map(box).join("")}</svg>`), reviewDrawing)).join(), /pegatina/);
+});
+
+test("a piece painted with a gradient that does not exist is reported", options, async () => {
+  const svg = id => write(`<svg viewBox="0 0 10 10" style="width:300px"><defs><linearGradient id="madera"/></defs><rect width="9" height="9" fill="url(#${id})"/></svg>`);
+  assert.match((await visit(svg("roble"), missingPaint)).join(), /#roble/);
+  assert.deepEqual(await visit(svg("madera"), missingPaint), []);
 });

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
-import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
 import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
@@ -16,10 +16,13 @@ import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
 const COVER = /(^|[\\/])portada-[abc]\.html$/;
 const covers = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
+// One illustration alone in a small file, so it can be redrawn from scratch before it enters the page.
+const DRAWING = /(^|[\\/])dibujo\.html$/;
+const drawings = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
-  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
-if (!files.length && !covers.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name) && !DRAWING.test(name)).map(name => path.join("paginas", name)).sort() : [];
+if (!files.length && !covers.length && !drawings.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
 // On GitHub only the pages changed by the push get the slow checks and photographs, so the download stays small enough to open.
@@ -30,6 +33,7 @@ const photograph = file => !changed.length || changed.includes(file);
 // Pages made after the creative dice existed must keep what they decided.
 const usesDice = file => { const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
 const results = [], coverReport = [], looks = new Map();
+const DESK = { viewport: { width: 1280, height: 800 } };
 let coversFailed = 0;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 try {
@@ -37,6 +41,15 @@ try {
     const name = path.basename(folder) + "-portadas.png";
     const wrong = await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
     coverReport.push("## Portadas para elegir: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de enseñarlas:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos."]), "");
+    if (wrong.length) coversFailed++;
+  }
+  if (!listed.length) for (const file of drawings.filter(photograph)) {
+    const name = path.basename(path.dirname(file)) + "-dibujo.png", page = await browser.newPage(DESK);
+    await page.goto(pathToFileURL(path.resolve(file)).href);
+    const wrong = [...await missingPaint(page), ...await reviewDrawing(page)];
+    if (!await captureDrawings(page, path.join(shots, name))) wrong.push("No hay ningún dibujo de 220 px o más en este archivo.");
+    await page.close();
+    coverReport.push("## Dibujo aparte: " + name, "", ...(wrong.length ? ["FALLOS, corrígelos antes de llevarlo a la página:", ...wrong.map((text, i) => (i + 1) + ". " + text)] : ["Sin fallos medibles. Ahora ábrelo y pasa las ocho pruebas."]), "");
     if (wrong.length) coversFailed++;
   }
   for (const file of files) {
@@ -63,7 +76,7 @@ try {
       if (name === "computadora") {
         looks.set(file, seen.look);
         if (photograph(file)) { const copy = await readCopy(page); warnings.push(...copyWarnings(copy)); texts.push(...skim(copy)); }
-        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
+        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await missingPaint(page), ...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
         const share = await dominantShare(page);
         if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
         else if (share < .4) problems.push("El color que prometiste como dominante ocupa solo el " + Math.round(share * 100) + " % de la primera pantalla (mínimo 40 %). La página no cumple tu decisión.");
@@ -96,4 +109,4 @@ const report = [...coverReport, ...results.flatMap(({ file, problems, warnings, 
   ...(texts.length ? [...texts, ""] : [])])];
 console.log(report.join("\n"));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.join("\n") + "\n");
-if (failed || coversFailed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length + (coversFailed ? "; PORTADAS_CON_FALLOS " + coversFailed : "")); process.exit(1); }
+if (failed || coversFailed) { console.error("PAGINAS_CON_FALLOS " + failed + " de " + files.length + (coversFailed ? "; PORTADAS_O_DIBUJOS_CON_FALLOS " + coversFailed : "")); process.exit(1); }

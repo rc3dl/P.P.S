@@ -1,5 +1,5 @@
 // Measures signs of a generic design on a rendered page. These are warnings for the designer to judge, never CI failures.
-import { reviewDrawing } from "./review-drawing.mjs";
+import { missingPaint, reviewDrawing } from "./review-drawing.mjs";
 
 // Runs in the browser.
 function inspect() {
@@ -102,7 +102,7 @@ export async function captureCovers(browser, urls, file) {
   const rows = [], seen = [];
   for (const [width, height, shown] of [[1280, 800, 480], [360, 740, 220]]) for (const url of urls) {
     const page = await browser.newPage({ viewport: { width, height } });
-    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); if (width === 1280) seen.push({ ...await page.evaluate(readCover), drawing: await reviewDrawing(page) }); } finally { await page.close(); }
+    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); if (width === 1280) seen.push({ ...await page.evaluate(readCover), drawing: [...await missingPaint(page), ...await reviewDrawing(page)] }); } finally { await page.close(); }
   }
   const view = await browser.newPage({ viewport: { width: 1500, height: 400 } });
   try {
@@ -143,7 +143,7 @@ export function coverProblems(covers) {
   if (font.length) problems.push("Misma letra de títulos en " + names(font) + ". Cada portada tira su propio dado y usa otra letra.");
   if (color.length) problems.push("Casi el mismo color dominante en " + names(color) + ". Cambia el color, no solo el dibujo.");
   for (const cover of covers) if (cover.covered) problems.push("En " + cover.name + " el titular tapa el dibujo y ninguno se lee bien. Dale a cada uno su sitio.");
-  for (const cover of covers) for (const note of cover.drawing ?? []) if (/pegatina|icono agrandado|no tiene lado de luz|alambres/.test(note)) problems.push("En " + cover.name + ": " + note);
+  for (const cover of covers) for (const note of cover.drawing ?? []) if (/no existe|pegatina|icono agrandado|no tiene lado de luz|alambres/.test(note)) problems.push("En " + cover.name + ": " + note);
   return problems;
 }
 
