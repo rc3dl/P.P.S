@@ -48,7 +48,7 @@ Antes de mostrarlo, pregúntate si serviría igual para otro negocio. Si sirve, 
 ## Imágenes
 
 - No inventes enlaces de fotos: casi siempre salen rotos. Usa solo enlaces o archivos que yo te dé.
-- Sin fotos, haz la parte visual con SVG dibujado en el código, formas, color y tipografía. Un SVG sencillo y bien hecho vale más que uno complicado.
+- Sin fotos, haz la parte visual con SVG dibujado en el código, formas, color y tipografía. Un SVG sencillo y bien hecho vale más que uno complicado. Si enseña cómo es o funciona algo, tiene que ser verdad: busca cómo es la pieza real. Los nombres de las partes van fuera del dibujo, en texto normal; no dejes líneas que no señalan nada.
 - Si una foto real mejoraría un sitio, deja `<img src="foto-local.jpg" width="1200" height="800" alt="...">` con un color de fondo que se vea bien mientras falta, y dime qué foto poner.
 
 ## Código
@@ -61,7 +61,7 @@ Antes de mostrarlo, pregúntate si serviría igual para otro negocio. Si sirve, 
 - Un formulario no envía nada sin servidor: haz que abra WhatsApp (`https://wa.me/NUMERO?text=...` con `encodeURIComponent`) y dilo en el botón. Cada enlace de WhatsApp lleva su dirección completa en `href`, no `#`.
 - `:focus-visible` visible. Contraste de texto de 4.5:1 o más. Blanco sobre naranja, coral, amarillo o verde claro NO llega: oscurece el botón o usa texto casi negro.
 - Los efectos `:hover` van dentro de `@media (hover:hover)`. Usa `100svh`, nunca `100vh`. `scroll-margin-top` si la cabecera es fija.
-- Movimiento: como mucho una entrada al cargar, solo con `transform` y `opacity`. Todo el contenido se ve aunque falle el JavaScript. Respeta `prefers-reduced-motion`.
+- Movimiento: una sola animación principal, nacida de lo que hace el objeto del negocio. Si puedes leer MOVIMIENTO.md, síguelo; si no, una entrada corta al cargar con `transform` y `opacity`. Todo el contenido se ve aunque falle el JavaScript. Respeta `prefers-reduced-motion`.
 - Colores y espacios en variables de `:root`. Sin librerías ni Tailwind por CDN.
 
 ## Lista final

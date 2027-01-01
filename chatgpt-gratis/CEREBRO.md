@@ -36,13 +36,13 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice un hecho, no un lema.
 
-Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, y el único elemento memorable. Si falta un dato clave, pregúntalo ahí mismo, todo junto.
+Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto.
 
 Mira también los nombres que ya hay en `paginas/`: la nueva no puede repetir la letra y los colores de otra.
 
 ## 5. Criticar
 
-Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Mira las capturas de celular y computadora. Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres.
+Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Mira las capturas de celular y computadora, y la lámina `-movimiento.png` si la hay. Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres.
 
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 

@@ -6,6 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
+import { captureMotion, reviewMotion } from "./review-motion.mjs";
 import { inspectPage, lookAlikes } from "./page-originality.mjs";
 
 const listed = process.argv.slice(2);
@@ -39,6 +40,10 @@ try {
       const seen = await inspectPage(page);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
       if (name === "computadora") looks.set(file, seen.look);
+      else {
+        problems.push(...await reviewMotion(page));
+        await captureMotion(page, path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, "") + "-movimiento.png"));
+      }
       await page.close();
     }
     problems.push(...creditProblems(file));
