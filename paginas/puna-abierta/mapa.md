@@ -10,8 +10,8 @@ La página tiene 15 líneas, unos 3500 tokens.
 | codigo | 15-15 | lo que hace funcionar los botones |
 | a | 3-3 | Saltar al contenido |
 | encabezado | 4-6 | Puna Abierta HUARAZ · PERÚ Rutas Aclimatación El servicio Consultar fecha |
-| caminatas-por-la-cordillera | 8-8 | Caminatas por la Cordillera Blanca y Huayhuash. Puna Abierta · Huaraz, Áncash Salidas de un día a ocho días, con guía en español e inglés |
-| section | 9-9 | Información de acceso Del 14 de diciembre de 2026 al 31 de marzo de 2027, SERNANP restring |
+| caminatas-por-la-cordillera | 8-8 | Caminatas por la Cordillera Blanca y Huayhuash. Salidas de un día a ocho días, con guía en español e inglés y transporte desde Huaraz. Exp |
+| p | 9-9 | Antes de reservar, consulta las condiciones de acceso vigentes para cada circuito. |
 | elige-tu-proxima-caminata | 10-10 | Elige tu próxima caminata. Compara duración, precio y dificultad. Ver todas las rutas Foto: Renata Maria Cristina · C |
 | primero-llega-bien-a | 11-11 | Primero, llega bien a la altura. Huaraz está a 3.052 m. Llegar desde Lima y caminar alto al día siguiente no deja tiempo su |
 | que-incluye-la-salida | 12-12 | Qué incluye la salida. En todas las rutas: transporte desde Huaraz y guía en español e inglés. En las travesías d |
