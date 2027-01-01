@@ -5,6 +5,7 @@ on:
     branches: ["**"]
     paths:
       - "paginas/**"
+      - "!paginas/**/*.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/review-pages.mjs"
