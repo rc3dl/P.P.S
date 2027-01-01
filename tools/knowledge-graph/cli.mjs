@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { buildGraph } from "./core/engine.mjs";
 import { writeGraphPackage } from "./core/export.mjs";
 import { diffGraphs } from "./core/diff.mjs";
-import { analyzeImpact } from "./core/impact.mjs";
+import { analyzeImpact,dependentsOf } from "./core/impact.mjs";
 import { evolutionSignals } from "./core/evolution.mjs";
 import { dependencies,getNode,shortestPath,nodesWithoutValidation,capabilitiesWithoutImplementation,directConnections,testsFor,artifactsProducedBy,evidenceForRelation } from "./core/query.mjs";
 import { ExecutionEngine } from "./core/execution.mjs";
@@ -24,6 +24,19 @@ function parseArgs(values){
 }
 async function readJson(file){return JSON.parse(await fs.readFile(file,"utf8"));}
 function print(value){process.stdout.write(JSON.stringify(value,null,2)+"\n");}
+// Full JSON for this repository runs to hundreds of KB; --brief keeps the answer readable by a chat agent.
+function printBrief(title,nodes,options){
+  const limit=Math.max(1,Number(options.limit)||30);
+  const lines=nodes.slice(0,limit).map(node=>"- "+node.type+" "+(node.path||node.name)+(node.path&&node.type!=="file"?" ("+node.name+")":""));
+  const more=nodes.length>limit?["... "+(nodes.length-limit)+" más; usa --limit N"]:[];
+  process.stdout.write([title+": "+nodes.length,...lines,...more].join("\n")+"\n");
+}
+function resolveId(graph,value){
+  if(graph.nodes.some(node=>node.id===value))return value;
+  const matches=graph.nodes.filter(node=>node.type==="file"&&node.path===value);
+  if(matches.length===1)return matches[0].id;
+  throw new Error("No node or file matches: "+value);
+}
 async function build(options){
   const root=path.resolve(options.root||ROOT),project=String(options.project||"engineering-system");
   const output=path.resolve(options.out||"artifacts/knowledge-graph");
@@ -71,8 +84,8 @@ async function query(options){
   if(options.action==="artifacts")return print({node:getNode(graph,id),artifacts:artifactsProducedBy(graph,id)});
   if(options.action==="evidence")return print({relation:options.relation,evidence:evidenceForRelation(graph,options.relation)});
   if(options.action==="path")return print({path:shortestPath(graph,id,options.to),from:id,to:options.to});
-  if(options.action==="unvalidated")return print(nodesWithoutValidation(graph));
-  if(options.action==="unimplemented")return print(capabilitiesWithoutImplementation(graph));
+  if(options.action==="unvalidated")return options.brief?printBrief("unvalidated",nodesWithoutValidation(graph),options):print(nodesWithoutValidation(graph));
+  if(options.action==="unimplemented")return options.brief?printBrief("unimplemented",capabilitiesWithoutImplementation(graph),options):print(capabilitiesWithoutImplementation(graph));
   if(options.action==="node")return print({node:getNode(graph,id),edges:graph.edges.filter(e=>e.from===id||e.to===id)});
   throw new Error("query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented required");
 }
@@ -94,7 +107,12 @@ async function executePlan(options){
 }
 async function impact(options){
   const graph=await readJson(path.resolve(options.graph||"artifacts/knowledge-graph/graph.json"));
-  print(analyzeImpact(graph,String(options.changed||"").split(",").filter(Boolean)));
+  const changed=String(options.changed||"").split(",").filter(Boolean).map(value=>resolveId(graph,value));
+  if(!options.brief)return print(analyzeImpact(graph,changed));
+  const dependents=dependentsOf(graph,changed);
+  const isTest=node=>node.type.startsWith("test")||/(^|\/)test[-_]|[._-](test|spec)\.[a-z]+$/.test(node.path||"");
+  printBrief("Dependen de esto",dependents.filter(node=>!isTest(node)),options);
+  printBrief("Pruebas relacionadas",dependents.filter(isTest),options);
 }
 async function diff(options){
   const before=await readJson(path.resolve(options.before)),after=await readJson(path.resolve(options.after));
@@ -116,6 +134,6 @@ try{
   else if(command==="impact")await impact(args);
   else if(command==="diff")await diff(args);
   else if(command==="serve")await serve(args);
-  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project engineering-system --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] | plan --graph PATH --request requests.json [--out plan.json] | execute --graph PATH --plan plan.json [--out result.json] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID[,ID] | serve --graph FILE --out viewer/dist --port 4174\n");
+  else if(command==="help"||!command)process.stdout.write("KGE commands: build [--root . --project engineering-system --out artifacts/knowledge-graph --sha SHA --run-id ID --run-attempt N] | query --action node|connections|deps|tests|artifacts|evidence|path|unvalidated|unimplemented --graph PATH --id ID [--to ID] [--brief --limit N] | plan --graph PATH --request requests.json [--out plan.json] | execute --graph PATH --plan plan.json [--out result.json] | diff --before SNAPSHOT --after SNAPSHOT [--out FILE] | impact --graph PATH --changed ID_OR_FILE[,ID_OR_FILE] | serve --graph FILE --out viewer/dist --port 4174\n");
   else throw new Error("Unknown command: "+command);
 }catch(error){process.stderr.write("KGE ERROR: "+String(error.stack||error)+"\n");process.exitCode=1;}

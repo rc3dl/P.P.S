@@ -25,8 +25,9 @@ El modelo coordina y razona. Las herramientas y CI realizan operaciones determin
 |---|---|
 | Skills activas, upstream, pins y recursos | `.github/skills/manifest.json` |
 | Triggers, dominios y recetas A–D | `.github/skills/task-routing.json` |
+| Skills incluidas y su lista | `.agents/skills`, `.github/skills/agent-skills.json` |
 | Instalación e integridad | `.github/scripts/install-skills.mjs`, `skill-integrity.mjs`, `verify-skills.mjs` |
-| Planificación | `.github/scripts/plan-task-skills.mjs` |
+| Planificación | `.github/scripts/task-brief.mjs` (corta), `.github/scripts/plan-task-skills.mjs` |
 | Probes estáticos | `.github/scripts/skill-static-probes.mjs` y `static-skill-probe-contract.mjs` |
 | Procedencia | `.github/scripts/job-provenance-contract.mjs`, `write-job-provenance.mjs`, `verify-job-provenance.mjs` |
 | Inventario de repositorio | `tools/knowledge-graph/` |

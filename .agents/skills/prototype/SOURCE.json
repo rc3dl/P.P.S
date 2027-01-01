@@ -1,0 +1,18 @@
+{
+  "id": "prototype",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/prototype",
+  "file_manifest": [
+    {
+      "path": "PICKER.md",
+      "bytes": 7705,
+      "sha256": "6c1d7a8d1f34dbc83a2e2068cd49f42107f1d02fb4e80369bb4e978d1e026b8d"
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 8151,
+      "sha256": "2b70c6a84f7dea0edee9be47987684437ebc7aa7d999c0b889b146318bd549b4"
+    }
+  ]
+}

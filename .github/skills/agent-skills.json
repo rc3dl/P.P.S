@@ -1,0 +1,33 @@
+{
+  "note": "Skills committed to .agents/skills. The rest stay on demand: three are heavy (2-37 MB), animate-expo and ask-sonner need another stack, ask-emil duplicates the router. explicit_only mirrors upstream disable-model-invocation.",
+  "vendored": [
+    "animate",
+    "review-animations",
+    "improve-animations",
+    "frontend-design",
+    "webapp-testing",
+    "web-design-guidelines",
+    "vercel-react-best-practices",
+    "emil-design-eng",
+    "break-ui",
+    "fix-layout-shift",
+    "mobile-native",
+    "animation-vocabulary",
+    "pick-ui-library",
+    "prototype",
+    "choreograph",
+    "apple-design",
+    "gestures",
+    "animation-performance",
+    "interrupt-ui",
+    "find-animation-opportunities",
+    "remove-animations",
+    "learn-taste"
+  ],
+  "explicit_only": [
+    "review-animations",
+    "pick-ui-library",
+    "prototype",
+    "learn-taste"
+  ]
+}

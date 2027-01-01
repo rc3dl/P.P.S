@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeSkillText, skillTriggerMatches, canonicalWordsContain } from "./skill-text-normalization.mjs";
@@ -142,7 +143,11 @@ if (taskFile) {
 if (!taskText.trim()) fail("Task description is empty.");
 const manifestPath = path.resolve(arg("manifest", ".github/skills/manifest.json"));
 const routingPath = path.resolve(arg("routing", ".github/skills/task-routing.json"));
-const skillsRoot = path.resolve(arg("skills-root", process.env.SKILLS_ROOT || path.join(process.env.RUNNER_TEMP || "/tmp", "pps-skills")));
+// An explicit root is authoritative. Otherwise prefer the Skills committed to .agents/skills, then the on-demand install.
+const explicitRoot = arg("skills-root", process.env.SKILLS_ROOT);
+const installRoot = path.resolve(explicitRoot || path.join(process.env.RUNNER_TEMP || os.tmpdir(), "pps-skills"));
+const committedRoot = path.resolve(".agents/skills");
+const rootFor = id => !explicitRoot && fs.existsSync(path.join(committedRoot,id,"SKILL.md")) ? committedRoot : installRoot;
 const outPath = arg("out");
 const forceAll = process.argv.includes("--all");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -214,11 +219,11 @@ const skillPlans = [...selectedSkillIds].map(id=>{
   let applicabilityReason=null;
   if(id==="animate-expo" && !isExpoProject){applicability="not-applicable";applicabilityReason="Project is React/Vite web; Expo/React Native runtime is absent.";}
   if(id==="ask-sonner" && !hasSonner){applicability="not-applicable";applicabilityReason="Sonner is not present in package.json and no explicit adoption decision exists.";}
-  const root=path.join(skillsRoot,id);
+  const root=path.join(rootFor(id),id);
   const rootIsSafe=fs.existsSync(root)&&!fs.lstatSync(root).isSymbolicLink()&&fs.lstatSync(root).isDirectory();
   const resources=applicability==="not-applicable"?[]:(rootIsSafe?(spec.required_paths||[]).map(relative=>inspectResource(root,relative)):(spec.required_paths||[]).map(relative=>({path:relative,exists:false,type:"missing-or-unsafe-skill-root",sha256:null})));
   const missing=resources.filter(resource=>!resource.exists);
-  return {id,mode:spec.mode,repository:spec.repo,ref:spec.ref,source_path:spec.source_path,applicability,applicability_reason:applicabilityReason,required_resources:resources,missing_resources:missing.map(resource=>resource.path),status:applicability==="not-applicable"?"NOT_APPLICABLE":missing.length?"BLOCKED_MISSING_RESOURCES":"SELECTED_PENDING_READ"};
+  return {id,path:path.join(root,"SKILL.md"),mode:spec.mode,repository:spec.repo,ref:spec.ref,source_path:spec.source_path,applicability,applicability_reason:applicabilityReason,required_resources:resources,missing_resources:missing.map(resource=>resource.path),status:applicability==="not-applicable"?"NOT_APPLICABLE":missing.length?"BLOCKED_MISSING_RESOURCES":"SELECTED_PENDING_READ"};
 });
 const missingSkills=skillPlans.filter(skill=>skill.missing_resources.length);
 if(missingSkills.length) status="blocked";

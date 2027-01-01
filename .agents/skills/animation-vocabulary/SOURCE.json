@@ -1,0 +1,13 @@
+{
+  "id": "animation-vocabulary",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/animation-vocabulary",
+  "file_manifest": [
+    {
+      "path": "SKILL.md",
+      "bytes": 13430,
+      "sha256": "223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64"
+    }
+  ]
+}

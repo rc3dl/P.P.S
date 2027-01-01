@@ -1,0 +1,13 @@
+{
+  "id": "remove-animations",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/remove-animations",
+  "file_manifest": [
+    {
+      "path": "SKILL.md",
+      "bytes": 11608,
+      "sha256": "92604ae1de1f390253b9ddf8287e761df2408d66b458cae3d7a1ecf7a6816792"
+    }
+  ]
+}

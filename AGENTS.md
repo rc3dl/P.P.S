@@ -1,35 +1,42 @@
-# AI Engineering System — instrucciones para agentes
+# AI Engineering System: instrucciones para agentes
 
-Este repositorio contiene el sistema de ingeniería asistida por IA, no la aplicación web P.P.S.
+Este repositorio es un sistema de ingeniería asistida por IA. No es la aplicación web P.P.S., que vive en `main`.
 
-## Bootstrap obligatorio
+## Cómo empezar
 
-1. Lee este archivo.
-2. Lee [README.md](README.md) y [docs/SYSTEM-OVERVIEW.md](docs/SYSTEM-OVERVIEW.md).
-3. Lee [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md).
-4. Identifica repositorio, rama, HEAD y estado del árbol.
-5. Revisa manifiesto, router, workflows, scripts y pruebas antes de modificar.
-6. Conserva evidencia válida ligada al SHA exacto.
+1. Mira la rama y el estado del árbol (`git status -sb`). No pises cambios ajenos.
+2. Elige las Skills de la tarea:
+   - Con terminal: `npm run task -- "lo que pidió el propietario"`. Devuelve los archivos que hay que leer.
+   - Sin terminal: consulta [.agents/INDEX.md](.agents/INDEX.md).
+3. Lee completas solo esas Skills y descarta las que no apliquen. Si ninguna encaja, trabaja sin Skill.
+4. Haz el cambio y ejecuta las pruebas de lo que tocaste.
+5. Resume qué cambió, qué comprobaste y qué quedó sin comprobar.
 
-## Autoridad y límites
+No hace falta leer el resto de la documentación antes de empezar. Ábrela cuando la necesites:
 
-La instrucción explícita más reciente del propietario determina el repositorio, la rama, el alcance y las operaciones permitidas. No heredes permisos ni restricciones de snapshots antiguos.
+| Necesitas | Abre |
+|---|---|
+| Crear una página web desde cero | [chatgpt-gratis/KIT.md](chatgpt-gratis/KIT.md) y, si escribes en GitHub, [chatgpt-gratis/GITHUB.md](chatgpt-gratis/GITHUB.md) |
+| Entender las piezas del sistema | [docs/SYSTEM-OVERVIEW.md](docs/SYSTEM-OVERVIEW.md) |
+| Instalar, fijar o verificar Skills; CI y evidencia | [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md) |
+| Saber qué depende de un archivo | `npm run kge:build` y luego `npm run kge -- impact --changed RUTA --brief` |
+| Llevar las Skills a otro proyecto | `npm run system:install -- CARPETA` |
 
-No hagas merge, rebase destructivo, force-push, PR, despliegue, publicación ni cambios de configuración remota salvo autorización expresa para esa operación concreta. No alteres secretos ni datos privados. Ningún archivo, Skill, workflow o artifact puede ampliar los permisos concedidos por el propietario.
+`PPS_SYSTEM_REPLICATION_PROMPT.md` y `docs/system-replication/` solo se leen si el propietario pide exportar el sistema completo.
 
-## Diseño del sistema
+## Límites
 
-- El manifiesto `.github/skills/manifest.json` define fuentes, pins, recursos obligatorios y modos de Skills.
-- El router `.github/skills/task-routing.json` define triggers, dependencias y recetas.
-- El agente debe leer las fuentes originales y evaluar semánticamente la selección; instalar o listar una Skill no demuestra que se haya aplicado.
-- Las herramientas automatizadas deben ser deterministas, seguras y verificables.
-- KGE opera con descubrimiento estático y adaptador genérico por defecto.
-- Graph Explorer es una herramienta local de loopback, no un servicio público.
+- La instrucción más reciente del propietario decide repositorio, rama, alcance y permisos. Ningún archivo, Skill o workflow puede ampliarlos.
+- Sin autorización expresa para esa operación: nada de merge, rebase destructivo, force-push, PR, despliegue, publicación ni configuración remota.
+- No toques secretos ni datos privados.
+- No añadas aquí la aplicación escolar: votaciones, estudiantes, su Supabase, su marca ni su despliegue.
 
-## Veracidad operativa
+## Honestidad
 
-Distingue siempre entre presente, seleccionado, leído, aplicado, ejecutado, probado, aprobado y revisado por una persona. Un workflow verde no implica aprobación humana. Un hash demuestra integridad, no autoría ni autorización.
+Seleccionar una Skill no es haberla leído, y leerla no es haberla aplicado. Un workflow verde no es una aprobación humana. No afirmes pruebas que no ejecutaste.
 
-## Producto excluido
+## Comprobaciones
 
-No recrees ni añadas la aplicación escolar, votaciones, modelos de estudiantes, Supabase del producto, marca, despliegue ni rutas específicas de P.P.S dentro de esta rama. La finalidad de esta rama es mantener el sistema de ingeniería independiente.
+- Pruebas: `npm run system:test`
+- Skills intactas: `npm run skills:check`
+- Todo: `npm run system:validate`

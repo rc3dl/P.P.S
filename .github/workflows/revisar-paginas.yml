@@ -1,0 +1,42 @@
+name: Revisar páginas
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "paginas/**"
+      - "chatgpt-gratis/revisor.html"
+      - ".github/scripts/review-pages.mjs"
+      - ".github/workflows/revisar-paginas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-paginas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Abrir cada página en celular y computadora
+        run: node .github/scripts/review-pages.mjs
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: capturas
+          path: artifacts/paginas
+          if-no-files-found: ignore
+          retention-days: 14

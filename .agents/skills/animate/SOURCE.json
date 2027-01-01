@@ -1,0 +1,18 @@
+{
+  "id": "animate",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/animate",
+  "file_manifest": [
+    {
+      "path": "RECIPES.md",
+      "bytes": 8060,
+      "sha256": "129cddcba35dedacd307ef2de7f2c71e6d23efd9c1756dde44168241207581f9"
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 12176,
+      "sha256": "939215f29270167564e16538112ab4c4a344427665afe4c8d30cbf5b1d7c5e79"
+    }
+  ]
+}

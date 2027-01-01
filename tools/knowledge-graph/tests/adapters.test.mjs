@@ -10,6 +10,8 @@ import {validateGraph} from "../core/validator.mjs";
 import {discoverFiles} from "../discovery/walk.mjs";
 import {createGenericRepositoryAdapter} from "../adapters/generic.mjs";
 import {evidenceAdapter} from "../adapters/evidence.mjs";
+import {buildGraph} from "../core/engine.mjs";
+import {dependentsOf} from "../core/impact.mjs";
 
 async function fixture(){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-fixture-"));
@@ -145,4 +147,15 @@ test("git adapter records shallow checkout history as incomplete",async t=>{
  assert.equal(commit.metadata.historyComplete,false);
  assert.ok(graph.findings.some(finding=>finding.code==="git-history-window-limited"));
  assert.equal(validateGraph(graph).ok,true);
+});
+
+test("relative JavaScript imports link files so dependents are found in one direction",async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"kge-imports-"));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ await fs.writeFile(path.join(root,"base.mjs"),'import fs from "node:fs";\nexport const a=1;\n');
+ await fs.writeFile(path.join(root,"user.mjs"),'import fs from "node:fs";\nimport { a } from "./base.mjs";\n');
+ await fs.writeFile(path.join(root,"other.mjs"),'import fs from "node:fs";\n');
+ const {graph}=await buildGraph({project:"imports",sourceRoot:root,adapters:[createGenericRepositoryAdapter({project:"imports"})]});
+ const base=graph.nodes.find(n=>n.type==="file"&&n.path==="base.mjs");
+ assert.deepEqual(dependentsOf(graph,[base.id]).map(n=>n.path),["user.mjs"]);
 });

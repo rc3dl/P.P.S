@@ -40,6 +40,9 @@ jobs:
       - name: Install the committed toolchain
         run: npm ci --no-audit --no-fund
 
+      - name: Verify committed Skills against their pins
+        run: npm run skills:check
+
       - name: Validate Skills, routing, scripts and KGE tests
         run: |
           node --test .github/scripts/test-*.mjs tools/knowledge-graph/tests/*.test.mjs

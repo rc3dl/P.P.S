@@ -4,6 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "task": "node .github/scripts/task-brief.mjs",
+    "paginas:revisar": "node .github/scripts/review-pages.mjs",
+    "skills:check": "node .github/scripts/sync-agent-skills.mjs --check",
+    "skills:install": "node .github/scripts/install-skills.mjs",
+    "skills:sync": "node .github/scripts/sync-agent-skills.mjs",
+    "system:install": "node .github/scripts/install-into-project.mjs",
     "system:test": "node --test .github/scripts/test-*.mjs tools/knowledge-graph/tests/*.test.mjs",
     "system:validate": "npm run system:test && npm run kge:build && npm run kge:viewer:build",
     "kge": "node tools/knowledge-graph/cli.mjs",

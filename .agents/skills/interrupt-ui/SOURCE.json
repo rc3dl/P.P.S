@@ -1,0 +1,13 @@
+{
+  "id": "interrupt-ui",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/interrupt-ui",
+  "file_manifest": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5103,
+      "sha256": "b59edeb59f36e892500a279f3cc51f5b5ef4ed227ebfc3e63b223ac97eecc906"
+    }
+  ]
+}

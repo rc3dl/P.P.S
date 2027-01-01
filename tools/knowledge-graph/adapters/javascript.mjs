@@ -1,4 +1,13 @@
-import { canonicalId } from "../core/schema.mjs";
+import path from "node:path";
+
+// Relative imports point at repository files; linking them is what makes dependents and impact answerable.
+function resolveImport(from,target,lookup){
+  if(!target.startsWith("."))return null;
+  const base=path.posix.join(path.posix.dirname(from),target);
+  const endings=["",".js",".jsx",".mjs",".cjs",".ts",".tsx",".json","/index.js","/index.jsx","/index.mjs","/index.ts","/index.tsx"];
+  for(const ending of endings){const id=lookup.get("file:"+base+ending);if(id)return id;}
+  return null;
+}
 
 export const javascriptAdapter={
   id:"javascript",formats:[".js",".jsx",".mjs",".cjs",".ts",".tsx"],reliability:"medium",
@@ -19,7 +28,8 @@ export const javascriptAdapter={
       const imp=line.match(/^\s*import\s+(?:[^'"]+\s+from\s+)?["']([^"']+)["']/);
       if(imp){
         const target=imp[1];
-        const dep=builder.addNode({type:"dependency",key:target,name:target,state:"observed",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"javascript",rule:"static-import"},metadata:{external:!target.startsWith(".")}});
+        const localId=resolveImport(file.path,target,lookup);
+        const dep=localId?{id:localId}:builder.addNode({type:"dependency",key:target,name:target,state:"observed",source:{path:file.path,lineStart:i+1,lineEnd:i+1,sha256:file.sha256,adapter:"javascript",rule:"static-import"},metadata:{external:!target.startsWith(".")}});
         builder.addEdge({from:fileId,to:dep.id,type:"imports",source:{path:file.path,lineStart:i+1,lineEnd:i+1,adapter:"javascript"},metadata:{specifier:target}});
       }
       let match=line.match(/^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/);

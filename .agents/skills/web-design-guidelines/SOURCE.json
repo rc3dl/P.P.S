@@ -1,0 +1,18 @@
+{
+  "id": "web-design-guidelines",
+  "repository": "vercel-labs/agent-skills",
+  "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+  "source_path": "skills/web-design-guidelines",
+  "file_manifest": [
+    {
+      "path": "SKILL.md",
+      "bytes": 2077,
+      "sha256": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070"
+    },
+    {
+      "path": "references/command.md",
+      "bytes": 8055,
+      "sha256": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234"
+    }
+  ]
+}

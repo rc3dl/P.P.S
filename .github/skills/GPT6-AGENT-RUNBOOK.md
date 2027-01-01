@@ -2,12 +2,9 @@
 
 ## 1. Inicio de una tarea
 
-1. Leer `AGENTS.md`, `README.md` y `docs/SYSTEM-OVERVIEW.md`.
-2. Confirmar repositorio, rama, HEAD, working tree y permisos.
-3. Clasificar la tarea: nueva capacidad, corrección, móvil, calidad/percepción, automatización, seguridad, documentación o infraestructura.
-4. Consultar `.github/skills/manifest.json` y `.github/skills/task-routing.json`.
-5. Generar el plan contextual con `plan-task-skills.mjs` cuando corresponda.
-6. Revisar semánticamente Skills incluidas, omitidas, dependencias, conflictos y recursos requeridos.
+Sigue [AGENTS.md](../../AGENTS.md). Este runbook amplía instalación, evidencia y CI; no es lectura previa obligatoria.
+
+`npm run task` da la respuesta corta. Para el plan completo, con hashes, dependencias y exclusiones, usa `node .github/scripts/plan-task-skills.mjs --task "..." --out artifacts/plan.json`.
 
 ## 2. Qué significa aplicar una Skill
 
@@ -29,7 +26,9 @@ Una instalación correcta no demuestra lectura. Un probe verde no demuestra apli
 
 ## 4. Instalación e integridad
 
-El instalador descarga contenido de repositorios upstream en commits inmutables, valida rutas, evita symlinks y calcula hashes. Ejecuta únicamente en un directorio temporal dedicado, `$RUNNER_TEMP/pps-skills`; nunca apuntes a carpetas de usuario o al workspace.
+22 Skills están guardadas en `.agents/skills` (lista en `agent-skills.json`) y no necesitan instalación. `npm run skills:check` las compara, sin red, con los hashes fijados. Para cambiar una versión: edita el pin en `manifest.json`, ejecuta `npm run skills:install` y después `npm run skills:sync`.
+
+El resto se instala bajo demanda. El instalador descarga contenido de repositorios upstream en commits inmutables, valida rutas, evita symlinks y calcula hashes. Ejecuta únicamente en un directorio temporal dedicado, `$RUNNER_TEMP/pps-skills`; nunca apuntes a carpetas de usuario o al workspace.
 
 Ejemplo en CI:
 

@@ -26,7 +26,7 @@ const TOKEN_FAMILIES = [
   ["button","boton","botones","button","buttons"],
   ["application","aplicacion","aplicaciones","app","apps","website","web"],
   ["admin","admin","administracion","administrativo","administrativa","administrador","administradora","dashboard","panel"],
-  ["security","seguridad","autenticacion","auth","authorization","autorizacion","rls","permisos","permission","permissions","acceso","access"],
+  ["security","seguridad","login","password","contrasena","contrasenas","autenticacion","auth","authorization","autorizacion","rls","permisos","permission","permissions","acceso","access"],
   ["interaction","interaccion","interacciones","interactuar","interactivo","interactiva","microinteraccion","microinteracciones"],
   ["navigation","navegacion","menu","menus","navigation"],
   ["results","resultado","resultados","voto","votos","votacion","votaciones","vote","votes"],

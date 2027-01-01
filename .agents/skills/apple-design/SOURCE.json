@@ -1,0 +1,13 @@
+{
+  "id": "apple-design",
+  "repository": "emilkowalski/skills",
+  "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+  "source_path": "skills/apple-design",
+  "file_manifest": [
+    {
+      "path": "SKILL.md",
+      "bytes": 22911,
+      "sha256": "9f2bcfe67110632119406acc2582a13a7c3d5e04f92cb71f6c67edac2bae7ed1"
+    }
+  ]
+}

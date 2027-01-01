@@ -73,7 +73,19 @@
         "pagina",
         "css",
         "tailwind",
-        "visual"
+        "visual",
+        "bonita",
+        "bonito",
+        "fea",
+        "feo",
+        "se ve mal",
+        "rediseñar",
+        "rediseño",
+        "estetica",
+        "apariencia",
+        "mas moderna",
+        "mas moderno",
+        "formulario"
       ],
       "domains": [
         "frontend",
@@ -100,7 +112,15 @@
         "navegador",
         "verificar",
         "regresion",
-        "error"
+        "error",
+        "no funciona",
+        "no funcionan",
+        "no sirve",
+        "falla",
+        "fallo",
+        "se rompe",
+        "roto",
+        "rota"
       ],
       "domains": [
         "testing",
@@ -144,7 +164,15 @@
         "rerender",
         "re-render",
         "react performance",
-        "rendimiento react"
+        "rendimiento react",
+        "velocidad de la pagina",
+        "velocidad de la web",
+        "pagina lenta",
+        "web lenta",
+        "app lenta",
+        "tarda en cargar",
+        "carga mas rapido",
+        "page speed"
       ],
       "domains": [
         "react",
@@ -217,7 +245,6 @@
       "triggers": [
         "craft",
         "craftsmanship",
-        "critique",
         "design critique",
         "refine interface",
         "interface quality",
@@ -239,7 +266,8 @@
         "critica de diseno",
         "acabado visual de la interfaz",
         "inspeccionar el acabado visual",
-        "criticar la interfaz"
+        "criticar la interfaz",
+        "critique this design"
       ],
       "domains": [
         "craft",

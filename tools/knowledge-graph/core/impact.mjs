@@ -2,6 +2,22 @@ const DEPENDENCY_RELATIONS=new Set([
   "depends_on","imports","calls","uses","requires","implements","validates","executes","produces","consumes"
 ]);
 
+// Who would notice a change: follows dependency edges backwards only, unlike analyzeImpact, which walks both ways.
+export function dependentsOf(graph,ids) {
+  const nodes=new Map(graph.nodes.map(node=>[node.id,node])),incoming=new Map();
+  for(const edge of graph.edges) {
+    if(!DEPENDENCY_RELATIONS.has(edge.type)) continue;
+    if(!incoming.has(edge.to)) incoming.set(edge.to,[]);
+    incoming.get(edge.to).push(edge.from);
+  }
+  const seen=new Set(ids),queue=[...ids],result=[];
+  for(let i=0;i<queue.length;i++) for(const id of incoming.get(queue[i])||[]) {
+    if(seen.has(id)||!nodes.has(id)) continue;
+    seen.add(id);queue.push(id);result.push(nodes.get(id));
+  }
+  return result;
+}
+
 export function analyzeImpact(graph,changedIds) {
   const nodes=new Map((graph?.nodes || []).map(node=>[node.id,node]));
   const adjacent=new Map();

@@ -17,13 +17,25 @@ Esta rama contiene únicamente el sistema de ingeniería reutilizable que se des
 - Knowledge Graph Engine (KGE) genérico para inventario, relaciones, cambios, dependencias e impacto.
 - Graph Explorer local, aislado de servicios públicos.
 
-## Inicio de un agente
+## Uso con ChatGPT y Codex
 
-1. Lee [AGENTS.md](AGENTS.md).
-2. Revisa [.github/skills/GPT6-AGENT-RUNBOOK.md](.github/skills/GPT6-AGENT-RUNBOOK.md).
-3. Comprueba rama, HEAD, estado de trabajo y permisos efectivos.
-4. Selecciona las Skills pertinentes desde [.github/skills/manifest.json](.github/skills/manifest.json) y [.github/skills/task-routing.json](.github/skills/task-routing.json).
-5. Ejecuta únicamente las comprobaciones necesarias y registra evidencias ligadas al SHA.
+**Codex** (app, CLI o extensión) abierto en este repositorio lee `AGENTS.md` y encuentra solo las 22 Skills de `.agents/skills`. Pide la tarea con tus palabras, o nombra una Skill con `$`, por ejemplo `$mobile-native`.
+
+**ChatGPT sin terminal:** dale acceso a esta rama o adjunta los archivos, y pídele: «Lee AGENTS.md y .agents/INDEX.md, elige las Skills que sirvan y haz esto: …».
+
+**En otro proyecto:** esto copia las Skills y añade un bloque corto a su `AGENTS.md`, sin borrar nada de lo que ya tenga:
+
+```bash
+npm run system:install -- ../mi-proyecto
+```
+
+| Comando | Para qué |
+|---|---|
+| `npm run task -- "arregla el menú en el celular"` | Qué Skills leer para esa tarea |
+| `npm run kge -- impact --changed RUTA --brief` | Qué archivos y pruebas dependen de uno (antes, `npm run kge:build`) |
+| `npm run skills:check` | Confirma que las Skills incluidas no se alteraron |
+| `npm run skills:install` | Descarga también las Skills pesadas |
+| `npm run skills:sync` | Regenera `.agents/skills` tras cambiar versiones en el manifiesto |
 
 ## Comprobación local
 
@@ -31,10 +43,7 @@ Requisitos: Node.js 22.12 o superior, npm y Python 3.12 o superior.
 
 ```bash
 npm ci
-node --test .github/scripts/test-*.mjs tools/knowledge-graph/tests/*.test.mjs
-npm run kge:test
-npm run kge:build
-npm run kge:viewer:build
+npm run system:validate
 ```
 
 El KGE usa el adaptador genérico para inspeccionar este árbol. Para abrir Graph Explorer después de generar el grafo: `npm run kge:viewer`. El explorador escucha en loopback (`127.0.0.1`) y no debe exponerse a una red pública.
