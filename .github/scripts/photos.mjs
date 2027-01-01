@@ -1,0 +1,195 @@
+// Photo orders for investigate.mjs: search openly licensed stock through Openverse, show the owner's uploads, and turn
+// a chosen photo into light, cropped files next to the page with its credit. Images are decoded only inside Chromium,
+// which also drops their metadata (camera, GPS).
+import fs from "node:fs";
+import path from "node:path";
+
+const API = "https://api.openverse.org/v1/images/";
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SHEET = "lamina-";
+const MAX_BYTES = 30e6;
+const SHAPES = { horizontal: "wide", vertical: "tall", cuadrada: "square" };
+export const LICENSES = { cc0: "CC0", pdm: "Dominio público", by: "CC BY" };
+const FOCUS = { centro: [0.5, 0.5], arriba: [0.5, 0], abajo: [0.5, 1], izquierda: [0, 0.5], derecha: [1, 0.5] };
+const clean = (text, max) => String(text ?? "").replace(/<[^>]*>/g, " ").replace(/[\s`<>|[\]"]+/g, " ").trim().slice(0, max);
+
+export function parseSearch(order) {
+  const [query, shape = ""] = order.split("|").map(part => part.trim());
+  if (!query) throw new Error("falta qué buscar");
+  if (shape && !SHAPES[shape]) throw new Error("la forma debe ser horizontal, vertical o cuadrada");
+  return { query: query.slice(0, 100), shape: SHAPES[shape] };
+}
+
+export function parseUse(order) {
+  const [id, name, ratio = "", focus = "centro"] = order.split("|").map(part => part.trim());
+  if (!id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? "") || name.length > 40) throw new Error('escribe "ID | nombre-en-minusculas | 16:9 | centro"');
+  const match = ratio.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (ratio && ratio !== "original" && (!match || !Number(match[1]) || !Number(match[2]))) throw new Error("la proporción debe ser como 16:9, 4:3, 1:1 o original");
+  if (!FOCUS[focus]) throw new Error("el encuadre debe ser " + Object.keys(FOCUS).join(", "));
+  if (!UUID.test(id) && (path.basename(id) !== id || /[\\/\0]/.test(id))) throw new Error("usa el ID de la lámina o el nombre exacto de la foto subida");
+  return { id, stock: UUID.test(id), name, ratio: match ? match[1] / match[2] : null, focus: FOCUS[focus] };
+}
+
+export function ownPhotos(name) {
+  return [path.join("investigacion", name), path.join("paginas", name)].filter(folder => fs.existsSync(folder))
+    .flatMap(folder => fs.readdirSync(folder).filter(file => /\.(jpe?g|png|webp|avif|heic|heif)$/i.test(file) && !file.startsWith(SHEET)).sort().map(file => path.join(folder, file)));
+}
+
+const getJson = async url => {
+  const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(response.status === 429 ? "el banco de fotos pide esperar; repite más tarde" : "el banco de fotos respondió " + response.status);
+  return response.json();
+};
+async function download(url) {
+  if (new URL(url).protocol !== "https:") throw new Error("la foto no está en una dirección segura");
+  const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(45000) });
+  if (!response.ok) throw new Error("la foto original ya no está disponible");
+  if (Number(response.headers.get("content-length")) > MAX_BYTES) throw new Error("la foto pesa demasiado");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > MAX_BYTES) throw new Error("la foto pesa demasiado");
+  return bytes;
+}
+// Chromium sniffs the real format, so the declared type only has to be an image.
+const dataUrl = bytes => "data:image/jpeg;base64," + bytes.toString("base64");
+const withPage = async (browser, run) => {
+  const page = await browser.newPage();
+  try { return await run(page); } finally { await page.close(); }
+};
+
+// Runs inside the page: a numbered grid of the candidates plus the measured colours of each one.
+async function drawSheet(items) {
+  const W = 360, H = 270, LABEL = 34, COLS = 4, canvas = document.createElement("canvas");
+  canvas.width = COLS * W; canvas.height = Math.ceil(items.length / COLS) * (H + LABEL);
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+  const info = [];
+  for (const [i, item] of items.entries()) {
+    const x = (i % COLS) * W, y = Math.floor(i / COLS) * (H + LABEL), img = new Image();
+    img.src = item.src;
+    const ok = await img.decode().then(() => true, () => false);
+    g.fillStyle = "#111"; g.font = "bold 22px sans-serif"; g.fillText(item.label, x + 8, y + H + 25);
+    if (!ok) { info.push(null); continue; }
+    const scale = Math.min((W - 8) / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    g.drawImage(img, x + (W - w) / 2, y + (H - h) / 2, w, h);
+    const small = document.createElement("canvas"); small.width = small.height = 32;
+    const s = small.getContext("2d", { willReadFrequently: true }); s.drawImage(img, 0, 0, 32, 32);
+    const data = s.getImageData(0, 0, 32, 32).data, bins = {};
+    for (let p = 0; p < data.length; p += 4) { const key = [0, 1, 2].map(c => data[p + c] >> 6).join(); const bin = bins[key] ??= [0, 0, 0, 0]; bin[3]++; for (let c = 0; c < 3; c++) bin[c] += data[p + c]; }
+    info.push({ width: img.naturalWidth, height: img.naturalHeight, colors: Object.values(bins).sort((a, b) => b[3] - a[3]).slice(0, 3)
+      .map(bin => "#" + [0, 1, 2].map(c => Math.round(bin[c] / bin[3]).toString(16).padStart(2, "0")).join("")) });
+  }
+  return { info, sheet: canvas.toDataURL("image/jpeg", 0.8).split(",")[1] };
+}
+
+// Runs inside the page: crops, resizes and compresses; also finds the calmest third, where text would read best.
+async function develop({ src, ratio, focus }) {
+  const img = new Image();
+  img.src = src;
+  try { await img.decode(); } catch { return { error: "este formato no se puede abrir; guárdala como JPG y súbela otra vez" }; }
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const full = { w, h };
+  if (ratio) { if (w / h > ratio) w = Math.round(h * ratio); else h = Math.round(w / ratio); }
+  const x = (full.w - w) * focus[0], y = (full.h - h) * focus[1], files = [];
+  for (const target of [Math.min(1600, w), 800]) {
+    if (files.length && target >= files[0].width) continue;
+    const canvas = document.createElement("canvas");
+    canvas.width = target; canvas.height = Math.round(target * h / w);
+    const g = canvas.getContext("2d"); g.imageSmoothingQuality = "high";
+    g.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    let data, quality = 0.82;
+    do { data = canvas.toDataURL("image/webp", quality).split(",")[1]; quality -= 0.08; } while (data.length * 0.75 > (target > 800 ? 320000 : 110000) && quality > 0.45);
+    files.push({ width: canvas.width, height: canvas.height, data });
+  }
+  const probe = document.createElement("canvas"); probe.width = 90; probe.height = 60;
+  const p = probe.getContext("2d", { willReadFrequently: true }); p.drawImage(img, x, y, w, h, 0, 0, 90, 60);
+  const thirds = ["izquierda", "centro", "derecha"].map((side, i) => {
+    const d = p.getImageData(i * 30, 0, 30, 60).data, light = [];
+    for (let k = 0; k < d.length; k += 4) light.push(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
+    const mean = light.reduce((a, b) => a + b) / light.length;
+    return { side, mean, spread: Math.sqrt(light.reduce((a, b) => a + (b - mean) ** 2, 0) / light.length) };
+  }).sort((a, b) => a.spread - b.spread);
+  return { files, full, calm: thirds[0] };
+}
+
+const sheetFor = async (browser, items, target) => {
+  const { info, sheet } = await withPage(browser, page => page.evaluate(drawSheet, items));
+  fs.writeFileSync(target, Buffer.from(sheet, "base64"));
+  return info;
+};
+const describe = (info, width, height) => `${width}x${height}, colores ${info.colors.join(" ")}`;
+
+export async function searchPhotos(order, index, job, browser) {
+  const { query, shape } = parseSearch(order), letter = "ABC"[index], found = [];
+  const ask = async extra => {
+    const params = new URLSearchParams({ q: query, license: Object.keys(LICENSES).join(","), page_size: "20", ...(shape && { aspect_ratio: shape }), ...extra });
+    return (await getJson(API + "?" + params)).results ?? [];
+  };
+  // Curated stock first, then everything else, one photo per author and at most half from the first group.
+  const groups = [await ask({ source: "stocksnap,rawpixel" }), await ask({ size: "large", category: "photograph" })];
+  if (groups.flat().length < 12) groups.push(await ask({ size: "large" }));
+  const people = new Set();
+  for (const [g, group] of groups.entries()) for (const item of group) {
+    const who = (item.source === "rawpixel" ? item.id : item.creator || item.id).toLowerCase();
+    if (found.length >= (g ? 8 : 4) || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
+    if (Math.min(item.width ?? 0, item.height ?? 0) < 700 || /\.(svg|gif|tiff?)$/i.test(item.url)) continue;
+    people.add(who); found.push(item);
+  }
+  if (!found.length) return ["Sin fotos grandes con licencia abierta. Prueba con 1 o 2 palabras en inglés: el objeto, no la idea."];
+  const sources = await Promise.all(found.map(item => download(`${API}${item.id}/thumb/`).then(dataUrl, () => download(item.url).then(dataUrl, () => ""))));
+  const file = path.join(job.folder, `${SHEET}${letter}.jpg`);
+  const info = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: sources[i] })), file);
+  return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => info[i]
+    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}). ID ${item.id}`] : [])];
+}
+
+export async function showOwn(job, browser) {
+  const files = ownPhotos(job.name);
+  if (!files.length) return [`Todavía no hay fotos en investigacion/${job.name}/.`];
+  const chosen = files.slice(0, 16), sheet = path.join(job.folder, SHEET + "propias.jpg");
+  const readable = file => fs.statSync(file).size <= MAX_BYTES && !/\.hei[cf]$/i.test(file);
+  const info = await sheetFor(browser, chosen.map((file, i) => ({ label: "P" + (i + 1), src: readable(file) ? dataUrl(fs.readFileSync(file)) : "" })), sheet);
+  return [`Lámina para mirar: \`${sheet.split(path.sep).join("/")}\``, ...chosen.map((file, i) => {
+    const name = path.basename(file);
+    if (!info[i]) return `- P${i + 1}: ${name}: NO se puede abrir. Debe ser JPG, PNG o WebP de menos de 30 MB.`;
+    return `- P${i + 1}: ${name} (${describe(info[i], info[i].width, info[i].height)})${Math.max(info[i].width, info[i].height) < 1000 ? ". Pequeña: no sirve de portada" : ""}`;
+  }), ...(files.length > 16 ? [`Hay ${files.length - 16} más sin mostrar.`] : [])];
+}
+
+export async function usePhoto(order, job, browser) {
+  const wanted = parseUse(order);
+  let bytes, credit, visible = "";
+  if (wanted.stock) {
+    const item = await getJson(`${API}${wanted.id}/`);
+    if (!LICENSES[item.license]) return [`NO usada: su licencia (${clean(item.license, 20)}) no permite recortarla para un negocio.`];
+    const source = new URL(item.foreign_landing_url);
+    if (!/^https?:$/.test(source.protocol)) throw new Error("la foto no tiene una página de origen válida");
+    const license = LICENSES[item.license] + (item.license === "by" ? " " + clean(item.license_version, 5) : ""), author = clean(item.creator, 60) || "autor sin indicar";
+    bytes = await download(item.url);
+    credit = `Foto "${clean(item.title, 80) || "sin título"}" de ${author} | ${license} | ${source.href}`;
+    if (item.license === "by") visible = `<small>Foto: <a href="${source.href.replace(/&/g, "&amp;").replace(/"/g, "%22")}">${author}</a>, <a href="https://creativecommons.org/licenses/by/${clean(item.license_version, 5)}/">${license}</a>, recortada</small>`;
+  } else {
+    const file = ownPhotos(job.name).find(name => path.basename(name) === wanted.id);
+    if (!file) return [`NO usada: no encuentro "${clean(wanted.id, 60)}" en investigacion/${job.name}/.`];
+    if (fs.statSync(file).size > MAX_BYTES) return ["NO usada: pesa más de 30 MB."];
+    bytes = fs.readFileSync(file);
+    credit = "Foto del propietario";
+  }
+  const made = await withPage(browser, page => page.evaluate(develop, { src: dataUrl(bytes), ratio: wanted.ratio, focus: wanted.focus }));
+  if (made.error) return ["NO usada: " + made.error + "."];
+  const folder = path.join("paginas", job.name, "fotos");
+  fs.mkdirSync(folder, { recursive: true });
+  const [big, small] = made.files, src = `fotos/${wanted.name}.webp`;
+  fs.writeFileSync(path.join(folder, wanted.name + ".webp"), Buffer.from(big.data, "base64"));
+  fs.rmSync(path.join(folder, wanted.name + "-800.webp"), { force: true });
+  if (small) fs.writeFileSync(path.join(folder, wanted.name + "-800.webp"), Buffer.from(small.data, "base64"));
+  const notes = path.join(folder, "CREDITOS.md"), head = "# Fotos de esta página";
+  const lines = (fs.existsSync(notes) ? fs.readFileSync(notes, "utf8") : "").split("\n").filter(line => line.startsWith("- ") && !line.startsWith(`- ${wanted.name}.webp |`));
+  lines.push(`- ${wanted.name}.webp | ${credit} | Cambios: recortada y comprimida`);
+  fs.writeFileSync(notes, [head, "", ...lines.sort(), ""].join("\n"));
+  const srcset = small ? ` srcset="fotos/${wanted.name}-800.webp ${small.width}w, ${src} ${big.width}w" sizes="[ANCHO EN PANTALLA, por ejemplo 100vw]"` : "";
+  return [`Guardada en \`paginas/${job.name}/${src}\` (${big.width}x${big.height}, ${Math.round(big.data.length * 0.75 / 1000)} KB). Crédito anotado.`,
+    ...(big.width < 1000 ? ["AVISO: es pequeña; no la uses a pantalla completa."] : []),
+    `Zona más tranquila para poner texto: ${made.calm.side}, ${made.calm.mean < 110 ? "oscura, letra clara" : made.calm.mean > 150 ? "clara, letra oscura" : "de tono medio, mejor con el texto fuera"}.`,
+    `Código: \`<img src="${src}"${srcset} width="${big.width}" height="${big.height}" alt="[QUÉ SE VE]">\``,
+    ...(visible ? [`Crédito visible obligatorio, junto a la foto o en el pie: \`${visible}\``] : [])];
+}

@@ -8,8 +8,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { ownPhotos, searchPhotos, showOwn, usePhoto } from "./photos.mjs";
 
-export const LIMITS = { buscar: 3, listar: 3, traer: 6, mirar: 3 };
+export const LIMITS = { buscar: 3, listar: 3, traer: 6, mirar: 3, fotos: 3, propias: 1, usar: 6 };
+const ORDERS = Object.keys(LIMITS).join(", ");
+const VISUAL = ["mirar", "fotos", "propias", "usar"];
 const MAX_CODE = 16000;
 const CODE = /\.(html?|css|scss|m?js|jsx|ts|tsx|vue|svelte|astro|svg)$/i;
 const NOISE = /(^|\/)(node_modules|dist|build|vendor|tests?|__tests__|\.github)\/|\.min\.|\.(test|spec|config|d)\.[a-z]+$/i;
@@ -70,9 +73,9 @@ export function publicUrl(value) {
 export function parseRequest(text) {
   let data;
   try { data = JSON.parse(text); } catch (error) { return { error: "pedido.json no es JSON válido: " + oneLine(error.message, 120) }; }
-  if (!data || typeof data !== "object" || Array.isArray(data)) return { error: "pedido.json debe ser un objeto con buscar, listar, traer o mirar." };
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { error: "pedido.json debe ser un objeto con alguna de estas órdenes: " + ORDERS + "." };
   const unknown = Object.keys(data).filter(key => !(key in LIMITS));
-  if (unknown.length) return { error: `Orden desconocida: ${oneLine(unknown.join(", "), 80)}. Usa buscar, listar, traer o mirar.` };
+  if (unknown.length) return { error: `Orden desconocida: ${oneLine(unknown.join(", "), 80)}. Usa ${ORDERS}.` };
   for (const [key, max] of Object.entries(LIMITS)) {
     data[key] ??= [];
     if (!Array.isArray(data[key]) || data[key].some(item => typeof item !== "string")) return { error: `"${key}" debe ser una lista de textos.` };
@@ -240,15 +243,18 @@ export function pending(root = "investigacion") {
   return fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory()).flatMap(entry => {
     const folder = path.join(root, entry.name), file = path.join(folder, "pedido.json");
     if (!fs.existsSync(file)) return [];
-    const text = fs.readFileSync(file, "utf8"), id = createHash("sha256").update(text).digest("hex").slice(0, 12);
+    const text = fs.readFileSync(file, "utf8"), request = parseRequest(text);
+    // New uploads reopen a request that asked to see the owner's photos.
+    const uploads = request.data?.propias.length ? ownPhotos(entry.name).join("\n") : "";
+    const id = createHash("sha256").update(text + uploads).digest("hex").slice(0, 12);
     const answer = path.join(folder, "resultado.md");
-    return fs.existsSync(answer) && fs.readFileSync(answer, "utf8").includes(`pedido ${id}`) ? [] : [{ folder, name: entry.name, id, answer, ...parseRequest(text) }];
+    return fs.existsSync(answer) && fs.readFileSync(answer, "utf8").includes(`pedido ${id}`) ? [] : [{ folder, name: entry.name, id, answer, ...request }];
   });
 }
 
 async function main() {
   const jobs = pending();
-  if (process.argv.includes("--navegador")) { console.log(jobs.some(job => job.data?.mirar.length) ? "si" : "no"); return; }
+  if (process.argv.includes("--navegador")) { console.log(jobs.some(job => VISUAL.some(key => job.data?.[key].length)) ? "si" : "no"); return; }
   if (!jobs.length) { console.log("No hay pedidos pendientes."); return; }
   let browser;
   try {
@@ -257,13 +263,13 @@ async function main() {
       if (job.error) out.push("", "ERROR: " + job.error);
       else {
         fs.rmSync(path.join(job.folder, "codigo"), { recursive: true, force: true });
-        const run = { buscar: search, listar: list, traer: order => bring(order, job.folder), mirar: async order => {
-          browser ??= await (await import("@playwright/test")).chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-          return look(order, job.name, browser, path.resolve("artifacts/investigacion"));
-        } };
-        for (const key of Object.keys(LIMITS)) for (const order of job.data[key]) {
+        const open = async () => browser ??= await (await import("@playwright/test")).chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+        const run = { buscar: search, listar: list, traer: order => bring(order, job.folder), 
+          mirar: async order => look(order, job.name, await open(), path.resolve("artifacts/investigacion")),
+          fotos: async (order, i) => searchPhotos(order, i, job, await open()), propias: async () => showOwn(job, await open()), usar: async order => usePhoto(order, job, await open()) };
+        for (const key of Object.keys(LIMITS)) for (const [i, order] of job.data[key].entries()) {
           out.push("", `## ${key}: ${oneLine(order, 200)}`, "");
-          try { out.push(...await run[key](order)); } catch (error) { out.push("FALLÓ: " + oneLine(error.message.split("\n")[0], 200)); }
+          try { out.push(...await run[key](order, i)); } catch (error) { out.push("FALLÓ: " + oneLine(error.message.split("\n")[0], 200)); }
         }
       }
       fs.writeFileSync(job.answer, out.join("\n") + "\n");

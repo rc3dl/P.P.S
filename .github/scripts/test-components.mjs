@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { classifyLicense, holderOf, nearestLicense, parseFileUrl, parseRequest, pending, publicUrl } from "./investigate.mjs";
 import { creditProblems, parseCredits } from "./check-credits.mjs";
+import { parseSearch, parseUse } from "./photos.mjs";
 
 const licenses = "paginas/licencias", library = "chatgpt-gratis/componentes";
 const text = name => fs.readFileSync(path.join(licenses, name + ".txt"), "utf8");
@@ -84,4 +85,23 @@ test("a page must repeat its credits in CREDITOS.md", () => {
 
 test("published pages keep their credits", () => {
   for (const name of fs.readdirSync("paginas", { recursive: true }).filter(item => item.endsWith(".html"))) assert.deepEqual(creditProblems(path.join("paginas", name)), []);
+});
+
+test("photo orders are parsed strictly", () => {
+  assert.deepEqual(parseSearch("sourdough bread | horizontal"), { query: "sourdough bread", shape: "wide" });
+  assert.throws(() => parseSearch("pan | redonda"));
+  assert.equal(parseUse("IMG 1.jpg | portada | 16:9 | arriba").ratio, 16 / 9);
+  for (const bad of ["a.jpg", "a.jpg | ../x", "a.jpg | x | 0:1", "../a.jpg | x", "a.jpg | x | 1:1 | lejos"]) assert.throws(() => parseUse(bad), bad);
+});
+
+test("photos need a recorded origin, and CC BY a visible credit", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "fotos-")), page = path.join(root, "index.html");
+  fs.mkdirSync(path.join(root, "fotos"));
+  fs.writeFileSync(page, '<img src="fotos/pan.webp" srcset="fotos/pan-800.webp 800w, fotos/pan.webp 1600w">');
+  assert.equal(creditProblems(page).length, 1);
+  fs.writeFileSync(path.join(root, "fotos", "CREDITOS.md"), '- pan.webp | Foto "Pan" de Ana | CC BY 2.0 | https://example.com/p?a=1&b=2 | Cambios: recortada');
+  assert.match(creditProblems(page)[0], /crédito visible/);
+  fs.appendFileSync(page, '<a href="https://example.com/p?a=1&amp;b=2">Ana</a>');
+  assert.deepEqual(creditProblems(page), []);
+  fs.rmSync(root, { recursive: true });
 });

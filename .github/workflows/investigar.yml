@@ -1,11 +1,20 @@
 name: Investigar
 
-# Answers investigacion/NOMBRE/pedido.json on the same branch. Never runs on main.
+# Answers investigacion/NOMBRE/pedido.json on the same branch, also when the owner uploads photos there. Never runs on main.
 on:
   push:
     branches-ignore: [main]
     paths:
       - "investigacion/**/pedido.json"
+      - "investigacion/**/*.jpg"
+      - "investigacion/**/*.jpeg"
+      - "investigacion/**/*.png"
+      - "investigacion/**/*.webp"
+      - "investigacion/**/*.JPG"
+      - "investigacion/**/*.JPEG"
+      - "investigacion/**/*.PNG"
+      - "investigacion/**/*.HEIC"
+      - "investigacion/**/*.heic"
 
 permissions:
   contents: read
@@ -46,7 +55,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          git add -- investigacion
+          git add -- investigacion paginas
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
