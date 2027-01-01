@@ -29,6 +29,8 @@ Cada orden crea una lámina numerada, `lamina-A.jpg` o `lamina-propias.jpg`. **�
 
 Descarta: sonrisas a cámara, manos dándose la mano, caras reconocibles, menores, marcas o letreros ajenos, objetos que no existen en ese país o negocio, y lo que usaría cualquier competidor.
 
+Las que dicen "grande" sirven para portada a todo el ancho. Las que bajan a unos 1000 px, para media pantalla en computadora o menos.
+
 De lo que queda, elige un **conjunto**, no fotos sueltas: misma luz, misma temperatura, distancias variadas (una amplia, una media, un detalle). Los colores medidos en `resultado.md` ayudan: que al menos uno viva con tu paleta. Mejor 2 fotos que encajan que 6 que pelean. Muestra al propietario las elegidas y por qué.
 
 ## 4. Tráelas a la página

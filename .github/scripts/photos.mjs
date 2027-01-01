@@ -35,8 +35,15 @@ export function ownPhotos(name) {
     .flatMap(folder => fs.readdirSync(folder).filter(file => /\.(jpe?g|png|webp|avif|heic|heif)$/i.test(file) && !file.startsWith(SHEET)).sort().map(file => path.join(folder, file)));
 }
 
+// These origins only hand out a file of about 1000 px, whatever size the catalogue lists.
+const SMALL = ["stocksnap", "rawpixel", "flickr"];
 const getJson = async url => {
-  const response = await fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(30000) });
+  const ask = () => fetch(url, { headers: { "user-agent": "page-photo-search" }, signal: AbortSignal.timeout(30000) });
+  let response = await ask();
+  for (let n = 0; response.status === 429 && n < 2; n++) {
+    await new Promise(resolve => setTimeout(resolve, 1000 * Math.min(65, Number(response.headers.get("retry-after")) || 30)));
+    response = await ask();
+  }
   if (!response.ok) throw new Error(response.status === 429 ? "el banco de fotos pide esperar; repite más tarde" : "el banco de fotos respondió " + response.status);
   return response.json();
 };
@@ -127,14 +134,13 @@ export async function searchPhotos(order, index, job, browser) {
     const params = new URLSearchParams({ q: query, license: Object.keys(LICENSES).join(","), page_size: "20", ...(shape && { aspect_ratio: shape }), ...extra });
     return (await getJson(API + "?" + params)).results ?? [];
   };
-  // Curated stock first, then everything else, one photo per author and at most half from the first group.
-  const groups = [[...await ask({ source: "stocksnap" }), ...await ask({ source: "rawpixel" })], await ask({ size: "large", category: "photograph" })];
+  // Half curated stock, half places that serve the full-size file; anything else only fills gaps. One photo per author.
+  const groups = [await ask({ source: "stocksnap,rawpixel" }), await ask({ source: "wikimedia,wordpress", size: "large" })];
   if (groups.flat().length < 12) groups.push(await ask({ size: "large" }));
   const people = new Set();
   for (const [g, group] of groups.entries()) for (const item of group) {
     const who = (item.source === "rawpixel" ? item.id : item.creator || item.id).toLowerCase();
     if (found.length >= (g ? 8 : 4) || !LICENSES[item.license] || found.some(other => other.id === item.id) || people.has(who)) continue;
-    if (!g && item.source === "rawpixel" && found.length >= 4) continue;
     if (Math.min(item.width ?? 0, item.height ?? 0) < 700 || /\.(svg|gif|tiff?)$/i.test(item.url)) continue;
     people.add(who); found.push(item);
   }
@@ -143,7 +149,7 @@ export async function searchPhotos(order, index, job, browser) {
   const file = path.join(job.folder, `${SHEET}${letter}.jpg`);
   const info = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: sources[i] })), file);
   return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => info[i]
-    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${item.source === "rawpixel" ? "; se descarga a 1024 px, no para portada a todo el ancho" : ""}). ID ${item.id}`] : [])];
+    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${SMALL.includes(item.source) ? "; baja a unos 1000 px" : "; grande"}). ID ${item.id}`] : [])];
 }
 
 export async function showOwn(job, browser) {
