@@ -6,15 +6,15 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 
 | Etapa | Lee | Termina cuando |
 |---|---|---|
-| 1. Entender | la parte de tu tipo de web en [TIPOS.md](TIPOS.md) y [MEMORIA.md](MEMORIA.md) | sabes qué debe lograr la visita |
+| 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
-| 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | una dirección ganó a otras dos, con motivo |
-| 4. Construir | [KIT.md](KIT.md), [MOVIMIENTO.md](MOVIMIENTO.md) y los componentes que elegiste | la página está guardada |
+| 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
+| 4. Construir | [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
-| 6. Mejorar | como mucho una Skill de la tabla de abajo | pasa, o hiciste 3 rondas |
-| 7. Aprender | MEMORIA.md | guardaste una lección útil, o ninguna |
+| 6. Mejorar | como mucho una Skill de la tabla de abajo | dos rondas seguidas no mejoraron nada |
+| 7. Evolucionar | GUSTOS.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
 
-Las etapas 1, 2 y 3 van seguidas, sin preguntar. Muestra la decisión y espera el "ok". Después sigue solo hasta donde puedas.
+Empieza siempre por la entrevista, aunque el encargo parezca completo; si el propietario dice "tú decides", sáltala. La investigación va entre sus dos tandas. Después dibuja tres portadas y espera a que elija. Desde ahí sigue solo hasta donde puedas.
 
 ## 2. Investigar
 
@@ -30,25 +30,40 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 **Tira el dado de AZAR.md** y anota lo que salió. Te saca de tu costumbre: las tres direcciones deben respetarlo.
 
-**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe el resultado, no solo "pasa":
+**Después, 3 direcciones distintas de verdad**, cada una nacida de otro hecho, no el mismo diseño con otro color. De cada una: la idea en una frase, qué se ve en la primera pantalla y su mayor riesgo. Ponlas a prueba y escribe qué falló en cada una; si las tres "pasan", no las probaste:
 
 - **Cambio de nombre:** pon otro negocio del mismo oficio. ¿Sigue sirviendo igual? Fuera.
 - **Utilidad:** ¿qué aprende o hace la persona con esa primera pantalla? Si solo la mira, fuera.
 - **Posible:** ¿puedes hacerla bien con HTML, CSS y SVG, sin fotos que no tienes?
 
-Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice un hecho, no un lema.
+Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario.
 
-Elige una y di en una frase por qué perdieron las otras. Muestra al propietario, en máximo 20 líneas: los hallazgos con enlace, el hecho del oficio, la página obvia que evitas, la idea ganadora, el titular exacto, 5 colores con su código y uso, las letras, las secciones en orden con la forma de cada una, el único elemento memorable y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Si falta un dato clave, pregúntalo ahí mismo, todo junto. Añade lo que salió en el dado y qué cambiaste.
+**Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible: haz antes la ficha de piezas de ILUSTRACION.md, parte 1. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. Ábrela y mejora la más floja antes de enseñarla.
+
+Muestra la imagen en el chat. Si no puedes, da los tres enlaces `https://htmlpreview.github.io/?https://github.com/DUEÑO/REPO/blob/RAMA/paginas/NOMBRE/portada-a.html`. Debajo, tres líneas por portada: la idea, el hecho del oficio y su riesgo. Di cuál elegirías y por qué. **Para aquí y espera.** Puede elegir una o mezclar dos.
+
+Cuando elija, guarda la **Decisión** en el diario: portada elegida, titular, 5 colores con su código y uso, letras, secciones en orden con su forma, lo que salió en el dado, y el movimiento en 4 líneas (verbo del negocio, momento, carácter y qué se queda quieto; "sin movimiento" también vale). Borra las tres portadas al guardar la página. Ya no vuelvas a parar hasta terminar.
+
+## 4. Construir
+
+Al escribir código se olvida la decisión, y sale la página de siempre. Por eso:
+
+1. Vuelve a leer **Decisión** en el diario justo antes de escribir.
+2. Parte de la portada elegida: cópiala y mejora su dibujo. El resto se adapta a ellos.
+3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
+4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
+5. Antes de guardar repasa MEMORIA.md y comprueba que no repites ninguno.
 
 ## 5. Criticar
 
 Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:
 
-- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla. Después compáralo con cómo es el objeto real: partes que faltan, proporciones, uniones que flotan, líneas que no van a ningún lado, piezas sin grosor ni sombra junto a otras que sí tienen.
+- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla: dilo y rehazlo. Luego recorre las casillas con la parte 3 y 4 de ILUSTRACION.md.
 - `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
 - `-computadora-vista1.png` y siguientes.
+- `-logica.png`, si hay una escena: ¿cada cosa ocurre porque otra la empujó?
 - `-movimiento.png`, si la hay: cada cuadro debe ser una imagen buena por sí sola.
- Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
+ Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. De cada uno anota cuatro cosas: **qué se ve** y dónde, **por qué es un fallo** para quien mira, **qué parte del código lo causa** y **cómo sabrás que quedó arreglado**. Si no sabes la causa, búscala antes de cambiar nada. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
 
 Pon nota de 1 a 5 con una prueba concreta ("el botón se pierde bajo el dibujo"), nunca "se ve bien":
 
@@ -62,7 +77,13 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 ## 6. Mejorar
 
-**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. Para con todo en 4 o más, o tras 3 rondas, y di qué quedó flojo.
+**La primera ronda es obligatoria**, aunque Actions pase y las notas sean altas: arregla al menos los 3 defectos. Arregla primero lo que falló en Actions y después el punto con peor nota. Desde la segunda, un solo problema grande por ronda. Después de cada ronda abre las imágenes nuevas y compáralas con las anteriores: mira si el fallo desapareció de verdad y si el arreglo rompió otra cosa. Si una ronda no mejora la nota, vuelve a la versión anterior y prueba otra causa. 
+
+Busca el nivel máximo: no hay número fijo de rondas. Sigue mientras suba la peor nota; para si dos rondas seguidas no la suben, o si todo es 5 con pruebas. Entrega la mejor versión, no la última, y di qué quedó flojo.
+
+**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions tarda, no esperes en silencio: di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mensaje de continuar; el diario tiene todo.
+
+**Última mirada, en un chat nuevo.** Quien hizo la página la perdona. Al terminar, ofrece este mensaje para pegar en otro chat junto con las capturas: "No hiciste esta web. El encargo era: [ENCARGO]. Di qué objeto muestra cada dibujo, los 5 fallos más graves con su lugar y su causa, y si pagarías por ella." Lo que salga es la siguiente ronda.
 
 Abre como mucho una Skill por ronda, solo si el problema es ese:
 
@@ -75,9 +96,16 @@ Abre como mucho una Skill por ronda, solo si el problema es ese:
 | Teclado, formularios, lectores de pantalla | `.agents/skills/web-design-guidelines/references/command.md` |
 | Una animación molesta o no aporta | `.agents/skills/review-animations/SKILL.md` |
 
-## 7. Aprender
+## 7. Evolucionar
 
-Añade a MEMORIA.md como mucho una lección por página, solo si una captura, Actions o el propietario la demostró. Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase: si crees que una regla está mal, díselo al propietario.
+No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada vez que el propietario corrija algo:
+
+- **Él te corrigió o rechazó algo:** escríbelo en GUSTOS.md, con sus palabras y como regla para la próxima web.
+- **Una captura o Actions demostró un error:** una lección en MEMORIA.md, máximo una por página, con su prueba.
+- **La página:** tu línea en REGISTRO.md, con las notas y el punto más flojo.
+- **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.
+
+Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.
 
 ## diario.md
 

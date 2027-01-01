@@ -54,7 +54,15 @@ function inspect() {
     });
   });
   if (crossed.length) warnings.push("Una línea del dibujo tacha estas palabras: " + [...new Set(crossed.map(name))].join(", ") + ".");
+  const pictures = all.filter(e => /^(svg|IMG|CANVAS|VIDEO)$/.test(e.tagName)).map(e => e.getBoundingClientRect()).filter(r => r.width > 180 && r.height > 140 && r.width < innerWidth * .95);
+  const sticker = all.find(e => {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect(), said = e.innerText?.trim() ?? "";
+    return s.position === "absolute" && rgb(s.backgroundColor)[3] !== 0 && said.length > 3 && said.length < 90 && !e.matches("a,button,figcaption") && !e.querySelector("a,button,input") && pictures.some(p => r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top && r.width < p.width);
+  });
+  if (sticker) warnings.push("Etiqueta de adorno encima de un dibujo: " + short(sticker) + ".");
   const text = document.body.innerText;
+  const lines = text.split("\n").map(l => l.trim().toLowerCase()).filter(l => /[a-záéíóúñ]{4}/.test(l) && l.length < 60), twice = [...new Set(lines.filter((l, i) => lines.indexOf(l) !== i))];
+  if (twice.length > 3) warnings.push("La misma lista aparece dos veces (" + twice.slice(0, 3).join(", ") + "…). Únela: que se elija en el mismo sitio donde se lee.");
   const cliche = text.match(/calidad y compromiso|tu mejor opci[oó]n|experiencia [uú]nica|siguiente nivel|soluciones integrales|bienvenid[oa]s? a|hecho con (amor|pasi[oó]n)|en buenas manos|cada detalle (cuenta|importa)|momentos? (dulces|especiales|inolvidables)/gi);
   if (cliche) warnings.push("Frases que sirven para cualquier negocio: " + [...new Set(cliche.map(c => c.toLowerCase()))].join(", ") + ".");
   if ((text.match(/(^|\n)\s*0[1-9]\s*(\n|$)/g) || []).length > 2) warnings.push("Hay una lista numerada 01, 02, 03; déjala solo si son pasos.");
@@ -71,6 +79,40 @@ function inspect() {
 
 export async function inspectPage(page) { return page.evaluate(inspect); }
 
+// The three first screens a person chooses from, side by side: computer above, phone below.
+export async function captureCovers(browser, urls, file) {
+  const rows = [];
+  for (const [width, height, shown] of [[1280, 800, 480], [360, 740, 220]]) for (const url of urls) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    try { await page.goto(url); await page.waitForTimeout(1500); rows.push([shown, (await page.screenshot()).toString("base64")]); } finally { await page.close(); }
+  }
+  const view = await browser.newPage({ viewport: { width: 1500, height: 400 } });
+  try {
+    await view.setContent("<body style='margin:0;padding:12px;background:#777;display:grid;grid-template-columns:repeat(" + urls.length + ",480px);gap:12px;justify-items:center;width:max-content;font:700 22px sans-serif;color:#fff'>" + urls.map((_, i) => "<div>" + "ABC"[i] + "</div>").join("") + rows.map(([shown, data]) => "<img style='width:" + shown + "px' src='data:image/png;base64," + data + "'>").join(""));
+    await view.locator("body").screenshot({ path: file });
+  } finally { await view.close(); }
+}
+
+// The page promises its dominant colour in <meta name="direccion" content="dominante:#123B43">. Returns the share of the
+// first screen that really has it, or null when the page promises nothing. Small text and drawings count as what they are.
+export async function dominantShare(page) {
+  const promised = await page.evaluate(() => document.querySelector("meta[name=direccion]")?.content.match(/dominante:\s*#([0-9a-f]{6})/i)?.[1]);
+  if (!promised) return null;
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const image = (await page.screenshot()).toString("base64");
+  const view = await page.context().browser().newPage();
+  try {
+    return await view.evaluate(async ([data, hex]) => {
+      const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
+      const c = document.createElement("canvas"); c.width = 160; c.height = Math.round(160 * img.height / img.width);
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+      const want = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)), px = g.getImageData(0, 0, c.width, c.height).data; let hit = 0;
+      for (let i = 0; i < px.length; i += 4) if (Math.hypot(px[i] - want[0], px[i + 1] - want[1], px[i + 2] - want[2]) < 45) hit++;
+      return hit / (px.length / 4);
+    }, [image, promised]);
+  } finally { await view.close(); }
+}
+
 // A first screen divided the same way as two or more other pages.
 export function repeatedOpenings(looks) {
   const result = new Map();
@@ -81,7 +123,7 @@ export function repeatedOpenings(looks) {
   return result;
 }
 
-// Crops for judging with the eyes: the page screen by screen, and every large drawing on its own, enlarged.
+// Crops for judging with the eyes: the page screen by screen.
 export async function captureDetails(page, base) {
   const { width, height } = page.viewportSize(), total = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), height * 12);
   const sheet = async (images, file, size) => {
@@ -96,9 +138,6 @@ export async function captureDetails(page, base) {
   for (let y = 0; y < total; y += height) { await page.evaluate(top => scrollTo({ top, behavior: "instant" }), y); await page.waitForTimeout(120); screens.push(await page.screenshot()); }
   const perSheet = width < 600 ? 4 : 2;
   for (let i = 0; i < screens.length; i += perSheet) await sheet(screens.slice(i, i + perSheet), base + "-vista" + (i / perSheet + 1) + ".png", width < 600 ? "width:354px" : "width:1470px");
-  const drawings = [];
-  for (const svg of (await page.locator("svg:visible").all()).slice(0, 30)) { const box = await svg.boundingBox(); if (box && box.width > 140 && box.height > 90 && drawings.length < 4) drawings.push(await svg.screenshot()); }
-  if (drawings.length && width > 600) await sheet(drawings, base + "-dibujos.png", "width:" + (drawings.length > 1 ? 720 : 1100) + "px");
 }
 
 // Two pages look alike when they share the title typeface and most of their main background colours.

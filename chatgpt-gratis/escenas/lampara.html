@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escena: lámpara y sombra</title>
+<!-- CUERDA, LUZ Y SOMBRA. Empuja la lámpara: el cable se dobla, la luz barre la mesa y la sombra del jarrón se calcula
+desde la bombilla en cada momento. Nada está coreografiado: todo sale de dónde está la luz.
+SIRVE PARA: iluminación, decoración, restaurantes, joyería, telas colgadas, carteles, columpios.
+ADAPTA: cambia el objeto que cuelga (péndulo de puntos unidos) y el objeto que hace sombra (ancho, alto y posición en JARRON). -->
+<style>
+body{margin:0;background:#1f2a33;color:#f6ead2;font:18px/1.55 Optima,Candara,sans-serif}
+main{position:relative;max-width:1000px;margin:auto;padding:40px 24px}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.04;letter-spacing:-.02em;margin:0 0 8px;max-width:13ch}
+p{max-width:34ch;margin:0 0 24px}
+body{overflow-x:clip}svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.lampara{cursor:grab}.lampara:active{cursor:grabbing}
+.luz{transition:opacity .12s linear}.apagada .luz{opacity:0}.apagada .bombilla{fill:#7d7461}
+@media (min-width:900px){main{display:grid;grid-template-columns:1fr 2.1fr;align-items:center;gap:8px 24px}button{justify-self:start}svg{grid-row:1/3;grid-column:2}.texto{align-self:end}button{align-self:start}}
+button{min-height:48px;padding:0 24px;border:2px solid #f6ead2;background:none;color:inherit;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffcf70;outline-offset:4px}
+</style>
+<main>
+  <div class="texto"><h2>La luz decide cómo se ve la mesa</h2><p>Mueve la lámpara y mira la sombra antes de elegir la altura.</p></div>
+  <svg viewBox="0 0 900 560" role="img" aria-label="Una lámpara colgante ilumina una mesa con un jarrón, que proyecta su sombra">
+    <defs>
+      <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="450" cy="250" r="400"><stop stop-color="#ffd98a" stop-opacity=".85"/><stop offset=".45" stop-color="#ffc35e" stop-opacity=".3"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="metal"><stop stop-color="#8e3b26"/><stop offset=".32" stop-color="#d9684a"/><stop offset=".5" stop-color="#c2553a"/><stop offset="1" stop-color="#6d2a1a"/></linearGradient>
+      <linearGradient id="barro"><stop class="lado a" stop-color="#e8dccb"/><stop offset=".5" stop-color="#b9a68e"/><stop class="lado b" offset="1" stop-color="#5f5548"/></linearGradient>
+      <clipPath id="mesa"><path d="M90 440h720l70 46H20z"/></clipPath>
+    </defs>
+    <path d="M90 440h720l70 46H20z" fill="#4a382c"/><path d="M20 486h860v16H20z" fill="#33261d"/><path d="M70 502h26l-8 58H74zM804 502h26l-4 58h-14z" fill="#33261d"/>
+    <g class="luz">
+      <path class="cono" fill="url(#halo)" d="M374 266 30 486H870L526 266z"/>
+      <g clip-path="url(#mesa)"><ellipse class="charco" cx="450" cy="462" rx="330" ry="44" fill="#ffd28a" opacity=".5"/><path class="sombra" d="M590 458h60l90 14H600z" fill="#1d130c" opacity=".55"/></g>
+    </g>
+    <g class="jarron"><ellipse cx="620" cy="462" rx="27" ry="7" fill="#1d130c" opacity=".5"/><path d="M606 352c0 22-26 36-26 66 0 26 12 46 40 46s40-20 40-46c0-30-26-44-26-66z" fill="url(#barro)"/><ellipse cx="620" cy="352" rx="14" ry="4" fill="#3b3229"/><path d="M618 350c-4-40-22-62-44-78M622 350c2-44 8-70 22-98M620 350c0-34-2-50-4-66" fill="none" stroke="#5e7a52" stroke-width="3.5" stroke-linecap="round"/><path d="M574 272c-20 0-30-10-32-24 20-2 32 8 32 24zM644 252c-6-18 0-32 14-40 10 16 4 32-14 40zM616 284c-16-8-20-22-12-36 16 6 20 20 12 36zM632 292c14-2 24 4 30 16-16 6-28 0-30-16z" fill="#7f9c6c"/></g>
+    <path d="M414 0h72v10a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" fill="#6d2a1a"/>
+    <path class="cable" d="M450 18V190" fill="none" stroke="#0e151a" stroke-width="5" stroke-linecap="round"/>
+    <g class="lampara" transform="translate(450 190)"><circle r="95" cy="35" fill="transparent"/><ellipse class="bombilla" cy="77" rx="72" ry="7" fill="#fff3cf"/><path d="M-12-6h24l5 20h-34z" fill="#3a1710"/><path d="M-17 14h34c34 8 55 30 60 58H-77c5-28 26-50 60-58z" fill="url(#metal)"/><path d="M-77 72H77v5H-77z" fill="#511e12"/></g>
+  </svg>
+  <button aria-pressed="true" hidden>Apagar la luz</button>
+</main>
+<script>
+(() => {
+const $ = q => document.querySelector(q), N = 9, TRAMO = 172 / (N - 1), JARRON = { x: 620, izq: 594, der: 646, alto: 352, base: 458 }, limita = (v, a, b) => Math.max(a, Math.min(b, v));
+// cable: puntos con memoria de su posición anterior (Verlet), unidos a distancia fija. El último es la lámpara y pesa más.
+const c = Array.from({ length: N }, (_, i) => ({ x: 450, y: 18 + i * TRAMO, px: 450, py: 18 + i * TRAMO })), s = { mano: null, on: true };
+function paso(h) {
+  c.forEach((p, i) => { if (!i) return; const roce = i === N - 1 ? .9978 : .996, x = p.x, y = p.y; p.x += (p.x - p.px) * roce; p.y += (p.y - p.py) * roce + 1500 * h * h; p.px = x; p.py = y; });
+  if (s.mano) { const u = c[N - 1]; u.x += (s.mano.x - u.x) * .12; u.y += (s.mano.y - u.y) * .12; }
+  for (let k = 0; k < 30; k++) for (let i = 1; i < N; i++) {
+    const a = c[i - 1], b = c[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = (d - TRAMO) / d, pa = i === 1 ? 0 : i === N - 1 ? .96 : .5;
+    a.x += dx * m * pa; a.y += dy * m * pa; b.x -= dx * m * (1 - pa); b.y -= dy * m * (1 - pa);
+  }
+}
+const quieto = () => !s.mano && Math.abs(c[N - 1].x - 450) < .12 && Math.abs(c[N - 1].x - c[N - 1].px) < .0008;
+function foco() { const u = c[N - 1], v = c[N - 3], a = Math.atan2(u.x - v.x, u.y - v.y); return { a, x: u.x + Math.sin(a) * 32, y: u.y + Math.cos(a) * 32 }; }
+// recta desde la bombilla por el borde del jarrón hasta la mesa: ahí termina la sombra
+const proyecta = (l, x, y) => { const t = (JARRON.base - l.y) / Math.max(y - l.y, 12); return limita(l.x + (x - l.x) * t, -900, 1800); };
+function pinta() {
+  const u = c[N - 1], l = foco(), g = -l.a * 180 / Math.PI, f = n => n.toFixed(1);
+  $('.cable').setAttribute('d', 'M' + c.map(p => f(p.x) + ' ' + f(p.y)).join('L')); $('.lampara').setAttribute('transform', `translate(${f(u.x)} ${f(u.y)}) rotate(${g.toFixed(2)})`);
+  const borde = k => { const x = u.x + Math.sin(l.a) * 76 + Math.cos(l.a) * 72 * k, y = u.y + Math.cos(l.a) * 76 - Math.sin(l.a) * 72 * k, dx = x - l.x, dy = Math.max(y - l.y, 9); return { x, y, piso: limita(l.x + dx / dy * (486 - l.y), -1200, 2100) }; }, i = borde(-1), d = borde(1);
+  $('.cono').setAttribute('d', `M${f(i.x)} ${f(i.y)}L${f(i.piso)} 486H${f(d.piso)}L${f(d.x)} ${f(d.y)}z`);
+  $('#halo').setAttribute('cx', f(l.x)); $('#halo').setAttribute('cy', f(l.y)); $('.charco').setAttribute('cx', f(l.x + Math.tan(l.a) * (462 - l.y)));
+  const cae = (JARRON.alto - l.y) / (486 - l.y), dentro = (piso, lado) => limita(lado * (l.x + (piso - l.x) * cae - JARRON.x) / 40 + .5, 0, 1), llega = s.on ? dentro(d.piso, 1) * dentro(i.piso, -1) : 0; // fuera del cono no hay ni luz ni sombra
+  $('.sombra').setAttribute('opacity', f(llega * .55));
+  const lejos = l.x < JARRON.x ? 1 : -1, cerca = lejos > 0 ? JARRON.izq : JARRON.der, punta = proyecta(l, JARRON.x, JARRON.alto), ancho = 26 * (1 + Math.abs(punta - JARRON.x) / 400), baja = limita((punta - JARRON.x) * .05 * lejos, 0, 22);
+  $('.sombra').setAttribute('d', `M${cerca} 462Q${JARRON.x} 474 ${JARRON.x + lejos * 20} 470L${f(punta)} ${f(464 + baja + ancho * .2)}Q${f(punta + lejos * 14)} ${f(460 + baja * .6)} ${f(punta)} ${f(456 + baja * .4)}L${JARRON.x + lejos * 20} 454z`);
+  const claro = limita((JARRON.x - l.x) / 240, -1, 1), tono = k => `color-mix(in srgb,#f3e4cb ${Math.round(llega * (50 + 50 * k))}%,#4f4c48)`; // se ilumina el lado que mira a la bombilla
+  $('.lado.a').setAttribute('stop-color', tono(claro)); $('.lado.b').setAttribute('stop-color', tono(-claro));
+}
+// MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
+const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
+function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
+function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
+const empuja = v => { c[N - 1].px -= v * H; despertar(); }, acciones = { izquierda() { empuja(-520); }, derecha() { empuja(520); }, luz() { s.on = !s.on; $('svg').classList.toggle('apagada', !s.on); $('button').setAttribute('aria-pressed', s.on); $('button').textContent = s.on ? 'Apagar la luz' : 'Encender la luz'; pinta(); } };
+const lampara = $('.lampara'), donde = e => { const r = $('svg').getBoundingClientRect(), k = 900 / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }; let d = null;
+const lleva = e => { const q = donde(e), x = q.x - d.x - 450, y = Math.max(40, q.y - d.y - 18), r = Math.hypot(x, y), a = limita(Math.atan2(x, y), -1.1, 1.1); s.mano = { x: 450 + Math.sin(a) * Math.min(r, 172), y: 18 + Math.cos(a) * Math.min(r, 172) }; };
+lampara.onpointerdown = e => { lampara.setPointerCapture(e.pointerId); const q = donde(e), u = c[N - 1]; d = { x: q.x - u.x, y: q.y - u.y }; lleva(e); if (!calma.matches) despertar(); };
+lampara.onpointermove = e => { if (!d) return; lleva(e); if (calma.matches) { for (let i = 0; i < 60; i++) paso(H); pinta(); } };
+lampara.onpointerup = lampara.onpointercancel = () => { d = s.mano = null; if (!calma.matches) despertar(); else c.forEach(p => { p.px = p.x; p.py = p.y; }); };
+$('button').hidden = false; $('button').onclick = acciones.luz; pinta();
+window.escena = { acciones, paso, pinta, reglas: {
+  'el cable no se estira': () => { let l = 0; for (let i = 1; i < N; i++) l += Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y); return l < 172 * 1.04; },
+  'el cable sale del techo': () => c[0].x === 450 && c[0].y === 18,
+  'la sombra cae al otro lado de la luz': () => { const l = foco(); return Math.abs(l.x - JARRON.x) < 30 || (proyecta(l, JARRON.x, JARRON.alto) - JARRON.x) * (JARRON.x - l.x) > 0; }
+} };
+})();
+</script>
+</html>

@@ -8,23 +8,33 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
-import { captureDetails, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
+// Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
+const COVER = /(^|[\\/])portada-[abc]\.html$/;
+const covers = fs.existsSync("paginas") ? fs.readdirSync("paginas", { recursive: true }).filter(name => COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
 const listed = process.argv.slice(2);
 const files = listed.length ? listed : fs.existsSync("paginas")
-  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html")).map(name => path.join("paginas", name)).sort() : [];
-if (!files.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
+  ? fs.readdirSync("paginas", { recursive: true }).filter(name => name.endsWith(".html") && !COVER.test(name)).map(name => path.join("paginas", name)).sort() : [];
+if (!files.length && !covers.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
-// On GitHub only the pages changed by the push are photographed, so the download stays small enough to open.
+// On GitHub only the pages changed by the push get the slow checks and photographs, so the download stays small enough to open.
 const since = process.env.CAMBIOS_DESDE;
 const diff = since ? spawnSync("git", ["diff", "--name-only", since, "HEAD", "--", "paginas"], { encoding: "utf8" }) : null;
 const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name.endsWith(".html")) : [];
 const photograph = file => !changed.length || changed.includes(file);
+// Pages made after the creative dice existed must keep what they decided.
+const usesDice = file => { const diary = path.join(path.dirname(file), "diario.md"); return fs.existsSync(diary) && /\bdado\b/i.test(fs.readFileSync(diary, "utf8")); };
 const results = [], looks = new Map();
-let failed = 0;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 try {
+  if (!listed.length) for (const folder of new Set(covers.map(path.dirname))) {
+    const name = path.basename(folder) + "-portadas.png";
+    await captureCovers(browser, covers.filter(file => path.dirname(file) === folder).map(file => pathToFileURL(path.resolve(file)).href), path.join(shots, name));
+    console.log("Portadas para elegir: " + name + "\n");
+  }
   for (const file of files) {
     const tool = await browser.newPage();
     await tool.goto(pathToFileURL(path.resolve("chatgpt-gratis/revisor.html")).href);
@@ -46,20 +56,25 @@ try {
       const seen = await inspectPage(page);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
       if (photograph(file)) await captureDetails(page, base + "-" + name);
-      if (name === "computadora") looks.set(file, seen.look);
+      if (name === "computadora") {
+        looks.set(file, seen.look);
+        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
+        const share = await dominantShare(page);
+        if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
+        else if (share < .4) problems.push("El color que prometiste como dominante ocupa solo el " + Math.round(share * 100) + " % de la primera pantalla (mínimo 40 %). La página no cumple tu decisión.");
+      }
       else {
-        problems.push(...await reviewMotion(page));
-        if (photograph(file)) await captureMotion(page, base + "-movimiento.png");
+        if (photograph(file)) { problems.push(...await reviewMotion(page)); await captureMotion(page, base + "-movimiento.png"); }
       }
       await page.close();
     }
     problems.push(...creditProblems(file));
     results.push({ file, problems, warnings });
-    if (problems.length) failed++;
   }
 } finally { await browser.close(); }
 for (const [file, others] of lookAlikes(looks)) results.find(r => r.file === file).warnings.push("Usa la misma letra de títulos y casi los mismos colores que " + others.join(", ") + ".");
-for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file).warnings.push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
+for (const [file, split] of repeatedOpenings(looks)) results.find(r => r.file === file)[usesDice(file) ? "problems" : "warnings"].push("La portada reparte igual que otras páginas: " + split + ". Usa el dado de AZAR.md.");
+const failed = results.filter(r => r.problems.length).length;
 const numbered = list => list.map((text, i) => (i + 1) + ". " + text);
 const report = results.flatMap(({ file, problems, warnings }) => ["## " + file, "",
   ...(problems.length ? ["FALLOS, hay que corregirlos:", ...numbered(problems)] : ["Sin fallos."]), "",

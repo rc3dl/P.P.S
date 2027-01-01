@@ -6,11 +6,13 @@ on:
     paths:
       - "paginas/**"
       - "!paginas/**/diario.md"
+      - "!paginas/**/ficha.md"
       - "!paginas/REGISTRO.md"
       - "chatgpt-gratis/revisor.html"
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-motion.mjs"
+      - ".github/scripts/review-drawing.mjs"
       - ".github/scripts/review-pages.mjs"
       - ".github/workflows/revisar-paginas.yml"
   workflow_dispatch:
@@ -20,7 +22,7 @@ permissions:
 
 concurrency:
   group: revisar-paginas-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   revisar:
