@@ -8,6 +8,9 @@ on:
       - "!paginas/**/diario.md"
       - "!paginas/**/ficha.md"
       - "!paginas/**/textos.md"
+      - "!paginas/**/cambio.json"
+      - "!paginas/**/cambio-resultado.md"
+      - "!paginas/**/mapa.md"
       - "!paginas/REGISTRO.md"
       - "!paginas/LECCIONES.md"
       - "chatgpt-gratis/revisor.html"
@@ -16,15 +19,27 @@ on:
       - ".github/scripts/review-copy.mjs"
       - ".github/scripts/review-motion.mjs"
       - ".github/scripts/review-drawing.mjs"
+      - ".github/scripts/review-change.mjs"
+      - ".github/scripts/apply-change.mjs"
+      - ".github/scripts/page-map.mjs"
       - ".github/scripts/review-pages.mjs"
       - ".github/workflows/revisar-paginas.yml"
   workflow_dispatch:
+  # Called by cambiar.yml: a commit made by GitHub itself does not start this workflow.
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+      desde:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: revisar-paginas-${{ github.ref }}
+  group: revisar-paginas-${{ github.ref }}-${{ inputs.commit || 'push' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,6 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -44,7 +60,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Abrir cada página en celular y computadora
         env:
-          CAMBIOS_DESDE: ${{ github.event.before }}
+          CAMBIOS_DESDE: ${{ inputs.desde || github.event.before }}
         run: node .github/scripts/review-pages.mjs
       - name: Guardar capturas
         if: always()
