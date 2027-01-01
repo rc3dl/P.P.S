@@ -9,6 +9,7 @@ Lee el diario y [TEXTOS.md](../TEXTOS.md), y guarda `textos.md`. Después [KIT.m
 | Un objeto que funciona de verdad | [LOGICA.md](../LOGICA.md) |
 | Otro movimiento | [MOVIMIENTO.md](../MOVIMIENTO.md) |
 | Fotos | [FOTOS.md](../FOTOS.md) |
+| Una imagen creada por ti | [IMAGENES.md](../IMAGENES.md) |
 | Pieza interactiva | [COMPONENTES.md](../COMPONENTES.md) |
 | Mapa, galería, buscador o un efecto que lo merezca | [LIBRERIAS.md](../LIBRERIAS.md) |
 
