@@ -1,0 +1,67 @@
+name: Investigar
+
+# Answers investigacion/NOMBRE/pedido.json on the same branch. Never runs on main.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "investigacion/**/pedido.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: investigar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  investigar:
+    name: investigar
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: npm
+      - name: Comprobar si hace falta un navegador
+        id: plan
+        run: echo "navegador=$(node .github/scripts/investigate.mjs --navegador)" >> "$GITHUB_OUTPUT"
+      - name: Preparar el navegador
+        if: steps.plan.outputs.navegador == 'si'
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Responder los pedidos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/investigate.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar la respuesta en la rama
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git add -- investigacion
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "investigar: respuesta al pedido"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:refs/heads/$BRANCH" && exit 0
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: investigacion
+          path: artifacts/investigacion
+          if-no-files-found: ignore
+          retention-days: 7
