@@ -107,6 +107,8 @@ No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada 
 
 Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.
 
+Al terminar pregunta una sola vez si la publica en internet. Si lo pide, sigue [PUBLICAR.md](PUBLICAR.md).
+
 ## diario.md
 
 Máximo 60 líneas, siempre con estas partes: **Encargo**, **Investigación** (enlaces), **Decisión** (elegida y descartadas), **Rondas** (notas, prueba, qué cambió), **Falta** (datos y siguiente paso).
