@@ -1,28 +1,39 @@
-Etapa: 1 conocer
+Etapa: 2 diseñar
 
 ## Encargo
-- Página para Veterinaria Ñawi, negocio ficticio de barrio en La Soledad, Huaraz.
-- Acción principal: escribir por WhatsApp contando qué le pasa al animal. El número aún no se facilita.
+- Crear la web de prueba de Veterinaria Ñawi, en La Soledad, Huaraz; no publicarla.
+- Ficha completa: `ficha.md`. Diez titulares y CTA: `textos.md`.
 
 ## Investigación
-- https://vetwuauwuau.com/contact-us/ — Huaraz; agrupa dirección, horarios y contacto. Falla: repite el mismo teléfono bajo cuatro categorías y el formulario no adelanta qué contar. Tomo el bloque local práctico; lo cambio por un único CTA y datos claros.
-- https://www.blackdogpanama.com/en/veterinaria — identifica perros y gatos, enumera servicios y conecta cada sede con WhatsApp. Funciona porque la visita sabe qué atienden y a quién escribir. Falla para Ñawi: muchas sedes y navegación de tienda. Tomo servicios + contacto directo; dejo una sola veterinaria.
-- https://pawclinicvet.com/ — organiza medicina preventiva, pequeños mamíferos y otros servicios en bloques. Tomo la claridad de separar especies y cuidados; no copiaré su catálogo de laboratorio, cirugía ni equipo que Ñawi no ofrece.
-- https://vet4pets.com.pa/en/ — deja visibles horario, teléfono, ubicación y el enfoque clínico. Tomo la jerarquía de datos prácticos; descarto el posicionamiento de clínica quirúrgica.
-- https://burkebikepanama.com/pages/taller — referencia de otro oficio: pide describir qué se nota, no adivinar qué pieza falló; su CTA lleva el pedido a WhatsApp. Tomo la pregunta «¿Qué notas?»; no copiaré su configurador de cuatro pasos.
-- Objeto impreso: formulario de examen ortopédico canino de Zoetis, con una tabla de marcha, movimiento y postura. Sirve como referencia de observación organizada, no para copiar ni para tratar cuyes: https://www.zoetisus.com/products/dogs/librela-a-new-era-in-treatment
-- Hecho del oficio: la evaluación de cojera comienza con historia, análisis de la marcha y examen físico; videos ayudan si la marcha no se ve bien en consulta. En cuyes, el examen a distancia debe observar movimiento y comportamiento antes de sujetarlos. Fuentes: https://www.msdvetmanual.com/musculoskeletal-system/musculoskeletal-system-introduction/diagnosis-and-treatment-of-musculoskeletal-disorders-in-animals ; https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/what-to-expect-when-taking-your-limping-dog-to-the-veterinarian ; https://www.merckvetmanual.com/exotic-and-laboratory-animals/guinea-pigs/restraint-and-physical-examination-of-guinea-pigs
-- Matiz: diez minutos en el patio es el método propio que cuenta el dueño; las fuentes respaldan observar la marcha antes de la manipulación, no fijan ese tiempo como norma ni prometen un diagnóstico.
+- Vet Wuau Wuau (Huaraz), contacto práctico; evita duplicar teléfonos y formulario genérico: https://vetwuauwuau.com/contact-us/
+- Black Dog Panamá, servicios y contacto directo visibles; evita su estructura multi-sede/tienda: https://www.blackdogpanama.com/en/veterinaria
+- PAW Clinic, diferencia pequeños mamíferos y cuidados; no copiar catálogo quirúrgico: https://pawclinicvet.com/
+- Vet4Pets, horario, contacto y ubicación visibles; evita posicionamiento de clínica quirúrgica: https://vet4pets.com.pa/en/
+- Burke Bikes, otro oficio: pedir al cliente que describa qué nota en vez de nombrar la avería: https://burkebikepanama.com/pages/taller
+- Hecho clínico: evaluación de cojera empieza por historial, marcha y examen físico; el video de casa ayuda si el síntoma no aparece en consulta. Fuentes: https://www.msdvetmanual.com/musculoskeletal-system/musculoskeletal-system-introduction/diagnosis-and-treatment-of-musculoskeletal-disorders-in-animals ; https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/what-to-expect-when-taking-your-limping-dog-to-the-veterinarian
+- Cuyes: observar movimiento y conducta, sin sujetar de entrada: https://www.merckvetmanual.com/exotic-and-laboratory-animals/guinea-pigs/restraint-and-physical-examination-of-guinea-pigs
+- Medición Actions: Wuau Wuau, Montserrat Alternates/Montserrat, h1 59 px, cabecera absolute, 0 animaciones; Black Dog, Inter, h1 48 px (30 móvil), cabecera sticky, 36 animaciones, tres columnas y video/details. Respuesta: `investigacion/veterinaria-nawi/resultado.md`.
+- Referencias visuales solo de proporción/silueta, no para reutilizar: perro en marcha https://www.petmd.com/dog/symptoms/why-is-my-dog-limping ; gato de perfil https://koshka.top/3498-koshka-sboku.html ; Cordillera Blanca desde Huaraz https://commons.wikimedia.org/wiki/File:Cordillera_Blanca_from_Huaraz.jpg
+- No tomamos sus fotos ni textos. El patio y la manta salen de lo que describió el dueño.
 
 ## Decisión
-- Diferenciador: «El animal no habla, hay que mirarlo»; primero observar cómo pisa, después tocar.
-- La página debe responder «¿lo llevo hoy o espero?» invitando a describir señales y, si aparece solo en casa, adjuntar un video. No diagnosticar ni sustituir la consulta por WhatsApp.
-- Sin promesa de urgencias 24 h, curación garantizada ni cirugías.
+- Diferenciador: observar al animal caminar suelto diez minutos antes de tocarlo; el tiempo es el método propio de Ñawi, no una norma clínica ni una promesa diagnóstica.
+- El CTA pregunta qué nota la persona; se invita a adjuntar video corto de lado grabado en casa. No se diagnostica por WhatsApp.
+- Lo que haría cualquier IA queda descartado: clínica celeste, huellitas decorativas, perro sonriente de stock, título a la izquierda con dibujo a la derecha, tres tarjetas de ventajas, fila de números inventados y lista genérica de servicios.
+- Tres rasgos irremplazables: patio de adobe con pisadas reales; manta a rayas y Nevado al fondo; diez minutos de marcha libre con la frase de la abuela.
 
 ## Rondas
-- Tanda 1 recibida: perros, gatos y cuyes; consulta, vacunas, desparasitación y curaciones; cirugías derivadas; consulta S/ 40, vacunas desde S/ 35; lunes a sábado 9:00–18:00; efectivo y Yape; zona La Soledad; WhatsApp pendiente.
-- «Ñawi» significa ojo en quechua; nombre vinculado a la frase de la abuela.
+- Tanda 1 y 2 contestadas. La ficha conserva los 15 pedidos.
+- Dado creativo (commit usado: `81e9d782b8141de25ff8d91a66b81524667f20c0`):
+  - A `81e9d`: objeto al centro/datos alrededor; letra ancha y pesada; color del material; trama repetida; alterna vacío y lleno.
+  - B `2cfb7`: dibujo de lado a lado con texto arriba/abajo; geométrica grande; casi blanco/acento raro; volumen de tres tonos y una luz; una pantalla completa por sección.
+  - C `bf1a1`: repetía portada A, baja a objeto pequeño en mucho espacio; letra condensada alta; color claro frío; primer plano cercano; desplazamiento que cuenta proceso.
+- A · idea: la marcha como observación central en un patio de tierra, con consulta, horarios y precios alrededor. Primera pantalla: perro en perfil y huellas que muestran una secuencia real; datos prácticos orbitan el dibujo. Riesgo: parecer un informe clínico. Pruebas: cambio de nombre falla (método de diez minutos y patio de adobe); utilidad pasa (explica qué observar y cómo escribir); posible pasa (SVG propio). Mitigación: evitar lenguaje de diagnóstico.
+- B · idea: una hoja vertical y útil para contar qué pasa con cada especie. Primera pantalla: titular y columna estrecha; perro, gato y cuy con qué conviene contar; dibujo de marcha recorre la anchura. Riesgo: parecer ficha escolar. Pruebas: cambio de nombre pasa al inicio (es genérica); se corrige incorporando el patio de tierra y los diez minutos; utilidad pasa; posible pasa con SVG por capas.
+- C · idea: la duda «¿lo llevo hoy o espero?» con una escena mínima, casi como una pieza recortada sobre papel de manta. Primera pantalla: pequeña pata/perro en movimiento, titular condensado y datos prácticos con mucho espacio. Riesgo: la ilustración pequeña puede perderse en móvil. Pruebas: cambio de nombre se corrige con la manta a rayas y la frase de la abuela; utilidad pasa con vídeo lateral y precio; posible pasa con SVG simple.
+- Textos antes del código: `textos.md`. Falta dibujar las tres portadas, revisarlas visualmente y esperar elección.
 
 ## Falta
-- Segunda tanda: elegir ambiente visual, escena del patio, atrevimiento, movimiento, tratamiento de imágenes y cosas que no deben aparecer.
-- Después completar paginas/veterinaria-nawi/ficha.md y pasar a etapa 2 diseñar.
+- Crear `portada-a.html`, `portada-b.html`, `portada-c.html` (máximo 120 líneas cada una), ver el montaje de Actions y comprobar los dibujos.
+- Mostrar tres portadas y esperar cuál elige o mezcla; después guardar la Decisión y borrar las tres portadas.
+- Pendiente para construir: número de WhatsApp y dirección exacta.

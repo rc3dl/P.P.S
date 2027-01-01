@@ -15,6 +15,10 @@
 - origen-nombre: «Ñawi» significa «ojo» en quechua · 2026-12-31 · persona
 - frase-familiar: «el animal no habla, hay que mirarlo» · 2026-12-31 · persona
 - limites: no promete emergencias 24 horas ni curar todo · 2026-12-31 · persona
+- ambiente: patio de adobe encalado, suelo de tierra apisonada, sol fuerte de mañana, manta a rayas colgada y nevado al fondo · 2026-12-31 · persona
+- direccion-visual: ilustraciones originales; atrevimiento 4/5; movimiento de perro caminando con la pata que cojea distinguible · 2026-12-31 · persona
+- preferencias-visuales: sin huellitas decorativas, perros caricaturescos sonrientes, celeste clínico ni corazones · 2026-12-31 · persona
+- video-whatsapp: invitar a enviar video corto del animal caminando de lado desde casa · 2026-12-31 · persona
 
 ## Temporal
 
