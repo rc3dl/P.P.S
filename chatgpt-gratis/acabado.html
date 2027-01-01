@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>El mismo dibujo, sin acabar y acabado</title>
+<!-- Mira la diferencia y usa el método con TU objeto. No copies la olla.
+Izquierda: 7 formas, un color por pieza y el mismo contorno en todo. Es una pegatina.
+Derecha: las mismas piezas. Lo que cambia, en orden de importancia:
+1 silueta: proporción real medida en una foto (ancho 260, alto 150), con labio, base curva y asas que nacen de un remache
+2 sin contorno: el borde lo hacen los tonos, no una línea
+3 cada material lleva un degradado de 4 o 5 paradas: borde oscuro, luz, base, sombra y un reflejo fino al final
+4 grosor: el labio son dos elipses, y por dentro está más oscuro
+5 una sola luz arriba a la izquierda: brillos a la izquierda, sombra a la derecha
+6 peso: sombra de contacto pequeña y oscura, y otra ancha y suave
+7 dos o tres marcas de uso o de fabricación: golpes de martillo, remaches -->
+<style>body{margin:0;background:#dbe3da;font:17px/1.5 system-ui;color:#25302a}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));max-width:1000px;margin:auto;padding:24px;gap:24px}svg{width:100%;height:auto}figure{margin:0}</style>
+<main><figure><svg viewBox="0 0 400 300" role="img" aria-label="Olla plana"><g fill="#c0703f" stroke="#4a2a18" stroke-width="6"><rect x="80" y="110" width="240" height="130" rx="20"/><ellipse cx="200" cy="110" rx="120" ry="22"/><path d="M80 150H45v35h35M320 150h35v35h-35" fill="none"/></g></svg><figcaption>Sin acabar: se entiende, pero parece un icono agrandado.</figcaption></figure>
+<figure><svg viewBox="0 0 400 300" role="img" aria-label="Olla de cobre"><defs>
+<linearGradient id="cobre"><stop offset="0" stop-color="#6b2f1a"/><stop offset=".2" stop-color="#f0b083"/><stop offset=".36" stop-color="#c87445"/><stop offset=".8" stop-color="#7a3820"/><stop offset=".95" stop-color="#5a2716"/><stop offset="1" stop-color="#b06a48"/></linearGradient>
+<linearGradient id="abajo" x2="0" y2="1"><stop offset=".55" stop-color="#3a1710" stop-opacity="0"/><stop offset="1" stop-color="#3a1710" stop-opacity=".6"/></linearGradient>
+<linearGradient id="dentro"><stop offset="0" stop-color="#3f1c12"/><stop offset=".7" stop-color="#8d5136"/><stop offset="1" stop-color="#c98a66"/></linearGradient>
+<linearGradient id="hierro" x2="0" y2="1"><stop offset="0" stop-color="#8b9492"/><stop offset=".4" stop-color="#4a5453"/><stop offset="1" stop-color="#252c2c"/></linearGradient>
+<filter id="suave" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"/></filter><filter id="fina" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<clipPath id="c"><path id="p" d="M70 104c1 62 6 104 20 126 8 12 24 17 46 18h128c22-1 38-6 46-18 14-22 19-64 20-126z"/></clipPath></defs>
+<ellipse cx="226" cy="252" rx="150" ry="15" fill="#3f564d" opacity=".5" filter="url(#suave)"/><ellipse cx="203" cy="248" rx="98" ry="6" fill="#1c2a25" opacity=".8" filter="url(#fina)"/>
+<g fill="none" stroke="url(#hierro)" stroke-width="13" stroke-linecap="round"><path d="M79 140c-30-7-48 2-47 20s20 27 50 20M321 140c30-7 48 2 47 20s-20 27-50 20"/></g>
+<use href="#p" fill="url(#cobre)"/><use href="#p" fill="url(#abajo)"/>
+<g clip-path="url(#c)" fill="#ffd9b8" opacity=".17"><ellipse cx="118" cy="150" rx="11" ry="8"/><ellipse cx="141" cy="172" rx="12" ry="8"/><ellipse cx="116" cy="191" rx="10" ry="8"/><ellipse cx="166" cy="149" rx="11" ry="7"/><ellipse cx="168" cy="195" rx="12" ry="8"/><ellipse cx="143" cy="214" rx="11" ry="7"/><ellipse cx="196" cy="172" rx="11" ry="8"/><ellipse cx="226" cy="151" rx="10" ry="7"/><ellipse cx="222" cy="196" rx="11" ry="8"/></g>
+<ellipse cx="200" cy="104" rx="135" ry="25" fill="url(#cobre)"/><ellipse cx="200" cy="104" rx="125" ry="20" fill="url(#dentro)"/><path d="M69 101c8-15 55-22 112-23" fill="none" stroke="#ffe3cb" stroke-width="3" stroke-linecap="round"/>
+<g fill="url(#hierro)"><circle cx="84" cy="141" r="8"/><circle cx="86" cy="180" r="8"/><circle cx="316" cy="141" r="8"/><circle cx="314" cy="180" r="8"/></g><g fill="#c4cccb"><circle cx="82" cy="138" r="2.3"/><circle cx="84" cy="177" r="2.3"/><circle cx="314" cy="138" r="2.3"/><circle cx="312" cy="177" r="2.3"/></g>
+</svg><figcaption>Acabado: mismas piezas, con luz, grosor y peso.</figcaption></figure></main></html>
