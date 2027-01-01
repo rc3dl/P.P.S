@@ -2,7 +2,7 @@
 
 Pedido fc6e529b6d: ahora cerramos a las 5, y la parte de contacto se ve muy vacia, hazla mas bonita
 
-**APLICADO.** GitHub está haciendo las fotos del antes y el después. Vuelve a leer este archivo en unos dos minutos: aquí saldrá la revisión. Antes de eso no digas que está listo.
+**APLICADO.** La revisión terminó: está abajo.
 
 - recogida: "16:00" → "17:00"
 - estilos: ".contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start} .contact p" → ".contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center} .contact-"
@@ -10,6 +10,29 @@ Pedido fc6e529b6d: ahora cerramos a las 5, y la parte de contacto se ve muy vaci
 
 Revisa esto antes de responder:
 - hora 17:00 es nuevo y no está en el pedido. Comprueba que te lo dio la persona.
+
+## Revisión
+
+**El cambio está bien:** se nota donde se pidió y nada más cambió.
+
+
+Revisa esto:
+- hora 17:00 es nuevo y no está en el pedido. Comprueba que te lo dio la persona.
+
+Qué se ve distinto:
+- recogida: "Atendemos de martes a domingo, de 11:00 a 16:00. Los pedidos…" → "Atendemos de martes a domingo, de 11:00 a 17:00. Los pedidos…"
+- recogida: "11:00 a 16:00" → "11:00 a 17:00"
+- contacto: ya no dice "Coordina tu recogida"
+- contacto: ya no dice "Prepara tu selección en la carta y envíanos el resumen cuand…"
+- contacto: ya no dice "Dirección:"
+- contacto: ya no dice "WhatsApp:"
+- contacto: ahora dice "Estamos para ayudarte a coordinar tu recogida."
+- contacto: ahora dice "¿Ya elegiste tus platos? Prepara tu pedido en la carta y coo…"
+- contacto: ahora dice "Atención de martes a domingo · 11:00 a 17:00"
+- contacto: ahora dice "Encuéntranos"
+- contacto: y 2 diferencias más
+
+Fotos: `paginas-puerto-nueve-antes-despues.png`, en el paquete "capturas" de https://github.com/rc3dl/P.P.S/actions/runs/53067977293
 
 ## Historial
 
