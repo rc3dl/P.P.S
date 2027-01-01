@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { classifyLicense, holderOf, nearestLicense, parseFileUrl, parseRequest, pending, publicUrl } from "./investigate.mjs";
+import { creditProblems, parseCredits } from "./check-credits.mjs";
+
+const licenses = "paginas/licencias", library = "chatgpt-gratis/componentes";
+const text = name => fs.readFileSync(path.join(licenses, name + ".txt"), "utf8");
+
+test("bundled licence texts are recognised as themselves", () => {
+  for (const id of ["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0"]) assert.deepEqual(classifyLicense(text(id)), { id });
+});
+
+test("restricted, modified and unknown licences are refused", () => {
+  assert.ok(classifyLicense("MIT + Commons Clause\n" + text("MIT")).reason);
+  assert.ok(classifyLicense(text("MIT") + "\nExtra terms. ".repeat(80)).reason);
+  assert.ok(classifyLicense("GNU General Public License v3").reason);
+  assert.ok(classifyLicense("All rights reserved.").reason);
+});
+
+test("the copyright holder is kept and the Apache template is not mistaken for one", () => {
+  assert.equal(holderOf("MIT License\n\nCopyright (c) 2023 Ana Ruiz\n", "x"), "Copyright (c) 2023 Ana Ruiz");
+  assert.equal(holderOf(text("Apache-2.0"), "argyleink"), "Autor: argyleink en GitHub");
+});
+
+test("the licence closest to the file wins", () => {
+  const paths = ["LICENSE", "pro/LICENSE.md", "pro/a/b.css", "free/c.css"];
+  assert.deepEqual(nearestLicense(paths, "pro/a/b.css"), ["pro/LICENSE.md"]);
+  assert.deepEqual(nearestLicense(paths, "free/c.css"), ["LICENSE"]);
+  assert.deepEqual(nearestLicense(["a.css"], "a.css"), []);
+});
+
+test("links that leave the repository or the public web are refused", () => {
+  assert.equal(parseFileUrl("https://github.com/a/b/blob/main/x/y.css#L2-L9").to, 9);
+  for (const bad of ["https://github.com/a/b/blob/main/../../x.css", "https://github.com/a/b/blob/main/%2e%2e/x.css", "https://evil.com/a/b/blob/main/x.css"]) assert.equal(parseFileUrl(bad), null);
+  assert.ok(publicUrl("https://example.com/a"));
+  for (const bad of ["http://example.com", "https://localhost", "https://127.0.0.1", "file:///etc/passwd", "https://u:p@example.com"]) assert.equal(publicUrl(bad), null);
+});
+
+test("requests are validated and answered once", () => {
+  assert.ok(parseRequest("{").error);
+  assert.ok(parseRequest('{"ejecutar":["x"]}').error);
+  assert.ok(parseRequest('{"mirar":["a","b","c","d"]}').error);
+  assert.deepEqual(parseRequest('{"buscar":["tabs"]}').data.traer, []);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "investigacion-"));
+  fs.mkdirSync(path.join(root, "demo"));
+  fs.writeFileSync(path.join(root, "demo", "pedido.json"), '{"buscar":["tabs"]}');
+  const [job] = pending(root);
+  fs.writeFileSync(job.answer, `Respuesta al pedido ${job.id}.`);
+  assert.equal(pending(root).length, 0);
+  fs.rmSync(root, { recursive: true });
+});
+
+test("library components are small, standalone, indexed and credited", () => {
+  const index = fs.readFileSync(path.join(library, "INDICE.md"), "utf8");
+  for (const name of fs.readdirSync(library).filter(item => item.endsWith(".html"))) {
+    const code = fs.readFileSync(path.join(library, name), "utf8");
+    assert.ok(Buffer.byteLength(code) < 4000, name + " is too long");
+    assert.ok(index.includes(`(${name})`), name + " is missing from INDICE.md");
+    assert.doesNotMatch(code, /<script[^>]+src=|<link|@import|transition:\s*all/, name);
+    const [credit] = parseCredits(code);
+    if (!credit) { assert.match(code, /^<!-- Componente propio/, name); continue; }
+    assert.ok(credit.holder && credit.changes.startsWith("Cambios: "), name);
+    assert.ok(fs.existsSync(path.join(licenses, credit.license + ".txt")), name);
+  }
+  assert.ok(fs.statSync("chatgpt-gratis/COMPONENTES.md").size < 5120);
+});
+
+test("a page must repeat its credits in CREDITOS.md", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "creditos-")), page = path.join(root, "demo", "index.html");
+  fs.mkdirSync(path.dirname(page)); fs.mkdirSync(path.join(root, "licencias"));
+  fs.writeFileSync(path.join(root, "licencias", "MIT.txt"), "x");
+  const line = "Basado en: https://github.com/a/b/blob/1/c.css | Copyright Ana | MIT | Cambios: colores";
+  fs.writeFileSync(page, `<!-- ${line} -->`);
+  assert.equal(creditProblems(page).length, 1);
+  fs.writeFileSync(path.join(root, "demo", "CREDITOS.md"), "- " + line);
+  assert.deepEqual(creditProblems(page), []);
+  fs.writeFileSync(page, `<!-- ${line.replace("colores", "[QUÉ CAMBIASTE]")} -->`);
+  assert.match(creditProblems(page)[0], /incompleto/);
+  fs.rmSync(root, { recursive: true });
+});
+
+test("published pages keep their credits", () => {
+  for (const name of fs.readdirSync("paginas", { recursive: true }).filter(item => item.endsWith(".html"))) assert.deepEqual(creditProblems(path.join("paginas", name)), []);
+});

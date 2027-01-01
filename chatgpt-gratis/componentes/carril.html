@@ -1,0 +1,42 @@
+<!-- Basado en: https://github.com/argyleink/gui-challenges/blob/82317d0d04c4/media-scroller/style.css | Copyright Adam Argyle (argyleink) | Apache-2.0 | Cambios: botones, tarjetas de ancho fluido y sin librería de teclado -->
+<style>
+.carril{--gap:16px;--tinta:#1d1d1b;--papel:#fff}
+.carril ul{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,300px);gap:var(--gap);margin:0;padding:4px 4px 12px;list-style:none;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:inline mandatory;scroll-padding-inline:4px}
+.carril li{scroll-snap-align:start;min-width:0}
+.carril figure{margin:0}
+.carril img,.carril svg{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.carril figcaption{padding-top:8px}
+.carril ul:focus-visible,.carril button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.carril-botones{display:flex;gap:8px;justify-content:flex-end}
+.carril button{min-height:44px;padding:0 16px;border:1px solid var(--tinta);background:var(--papel);color:var(--tinta);font:inherit;cursor:pointer}
+.carril button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:no-preference){.carril ul{scroll-behavior:smooth}}
+</style>
+<div class="carril">
+  <ul tabindex="0" role="list" aria-label="[QUÉ MUESTRAN LAS FOTOS]">
+    <!-- Repite un li por foto: <img src="foto.jpg" width="800" height="1000" loading="lazy" alt="..."> -->
+    <li><figure><svg viewBox="0 0 4 5" role="img" aria-label="Foto 1"><path fill="#b7653b" d="M0 0h4v5H0z"/></svg><figcaption>[PRODUCTO 1]</figcaption></figure></li>
+    <li><figure><svg viewBox="0 0 4 5" role="img" aria-label="Foto 2"><path fill="#55694b" d="M0 0h4v5H0z"/></svg><figcaption>[PRODUCTO 2]</figcaption></figure></li>
+    <li><figure><svg viewBox="0 0 4 5" role="img" aria-label="Foto 3"><path fill="#d3a63c" d="M0 0h4v5H0z"/></svg><figcaption>[PRODUCTO 3]</figcaption></figure></li>
+    <li><figure><svg viewBox="0 0 4 5" role="img" aria-label="Foto 4"><path fill="#34506b" d="M0 0h4v5H0z"/></svg><figcaption>[PRODUCTO 4]</figcaption></figure></li>
+    <li><figure><svg viewBox="0 0 4 5" role="img" aria-label="Foto 5"><path fill="#7d4659" d="M0 0h4v5H0z"/></svg><figcaption>[PRODUCTO 5]</figcaption></figure></li>
+  </ul>
+  <div class="carril-botones" hidden><button type="button" data-ir="-1">Anterior</button><button type="button" data-ir="1">Siguiente</button></div>
+</div>
+<script>
+document.querySelectorAll('.carril').forEach(carril=>{
+  const lista=carril.querySelector('ul'),caja=carril.querySelector('.carril-botones'),botones=[...caja.children];
+  const estado=()=>{
+    const fin=lista.scrollWidth-lista.clientWidth;
+    caja.hidden=fin<8; // si todo cabe, no hacen falta botones
+    botones[0].disabled=lista.scrollLeft<8;
+    botones[1].disabled=lista.scrollLeft>fin-8;
+  };
+  botones.forEach(b=>b.addEventListener('click',()=>{
+    const paso=lista.children[1].offsetLeft-lista.children[0].offsetLeft;
+    lista.scrollBy({left:b.dataset.ir*paso*Math.max(1,Math.floor(lista.clientWidth/paso))});
+  }));
+  lista.addEventListener('scroll',estado,{passive:true});
+  new ResizeObserver(estado).observe(lista);estado();
+});
+</script>

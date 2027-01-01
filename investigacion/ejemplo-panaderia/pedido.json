@@ -1,0 +1,11 @@
+{
+  "mirar": ["https://tartinebakery.com", "https://www.aesop.com"],
+  "buscar": ["before after image slider", "accessible tabs vanilla"],
+  "listar": ["argyleink/gui-challenges stories", "DavidHDev/react-bits carousel"],
+  "traer": [
+    "https://github.com/argyleink/gui-challenges/blob/main/stories/app/css/index.css",
+    "https://github.com/uiverse-io/galaxy/blob/main/README.html",
+    "https://github.com/DavidHDev/react-bits/blob/main/src/content/Components/Carousel/Carousel.jsx",
+    "https://github.com/mdn/css-examples/blob/main/css-cookbook/card.html#L1-L40"
+  ]
+}
