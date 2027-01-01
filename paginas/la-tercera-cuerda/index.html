@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191b">
+  <meta name="description" content="La Tercera Cuerda realiza afinación, regulación y reparación de pianos a domicilio en toda Arequipa. Coordina una visita por WhatsApp.">
+  <title>La Tercera Cuerda | Afinación y reparación de pianos en Arequipa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17191b;
+      --paper: #f1eee6;
+      --felt: #a63e35;
+      --steel: #9aa3a8;
+      --brass: #b18a52;
+      --muted: #555b5e;
+      --line: #c9c7bf;
+      --dark-line: #414649;
+      --title: "Space Grotesk", sans-serif;
+      --body: "DM Sans", sans-serif;
+      --content: 1180px;
+      --s1: 8px;
+      --s2: 16px;
+      --s3: 24px;
+      --s4: 40px;
+      --s5: 64px;
+      --s6: 96px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--felt); outline-offset: 4px; }
+    svg { display: block; max-width: 100%; }
+    .wrap { width: min(calc(100% - 48px), var(--content)); margin-inline: auto; }
+    .header { position: relative; z-index: 5; background: var(--ink); color: var(--paper); }
+    .header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { min-height: 48px; display: inline-flex; align-items: center; gap: 12px; font: 600 22px/1.1 var(--title); letter-spacing: -.04em; }
+    .brand-mark { width: 34px; height: 34px; flex: 0 0 auto; }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav a { min-height: 44px; display: inline-flex; align-items: center; color: #e0ded7; font-size: 16px; }
+    .nav a:hover { color: white; }
+    .nav .nav-action { padding: 9px 18px; background: var(--felt); color: white; }
+    .menu-button { display: none; min-height: 44px; padding: 8px 13px; border: 1px solid #73797b; border-radius: 2px; background: transparent; color: var(--paper); font: 600 16px var(--body); }
+    .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--paper); padding: 76px 0 90px; }
+    .hero::after { position: absolute; right: -180px; bottom: -300px; width: 620px; height: 620px; border: 1px solid #343a3d; border-radius: 50%; content: ""; pointer-events: none; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: 42px; }
+    .hero-copy { max-width: 590px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--title); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
+    h1 { max-width: 650px; margin-bottom: 25px; font-size: clamp(48px, 6.5vw, 82px); }
+    .hero-place { margin-bottom: 22px; color: #c2c7c8; font-size: 17px; }
+    .hero-copy > p:not(.hero-place) { max-width: 500px; margin-bottom: 34px; color: #d2d2cc; font-size: 19px; }
+    .button { min-height: 54px; display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; background: var(--felt); color: white; font-size: 17px; font-weight: 700; }
+    .hero-art { min-width: 0; }
+    .action-drawing { width: 100%; max-width: 610px; margin-inline: auto; }
+    .hero-caption { margin: 10px 4px 0; color: #aeb5b6; font-size: 15px; }
+    .intro { padding: 88px 0 72px; }
+    .intro-grid { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 52px; align-items: start; }
+    .intro h2 { max-width: 420px; margin: 0; font-size: clamp(36px, 4.8vw, 58px); }
+    .intro-copy { max-width: 650px; color: var(--muted); font-size: 19px; }
+    .intro-copy p:last-child { margin-bottom: 0; }
+    .services { padding: 76px 0 96px; border-top: 1px solid var(--line); }
+    .section-title { max-width: 690px; margin-bottom: 38px; font-size: clamp(38px, 5vw, 62px); }
+    .service-list { border-top: 2px solid var(--ink); }
+    .service { display: grid; grid-template-columns: 62px minmax(0, .85fr) minmax(0, 1.15fr); gap: 22px; align-items: baseline; padding: 27px 0; border-bottom: 1px solid var(--line); }
+    .service-symbol { color: var(--felt); font: 600 25px var(--title); }
+    .service h3 { margin: 0; font-size: clamp(25px, 3vw, 34px); }
+    .service p { max-width: 520px; margin: 0; color: var(--muted); }
+    .mechanics { overflow: hidden; background: #d9d8d1; padding: 88px 0; }
+    .mechanics-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 62px; align-items: center; }
+    .mechanics h2 { max-width: 500px; margin-bottom: 23px; font-size: clamp(38px, 5vw, 60px); }
+    .mechanics-copy p { max-width: 510px; color: #454b4e; }
+    .mechanics-copy p:last-child { margin-bottom: 0; }
+    .mechanics-plate { padding: 24px; background: #c8c9c5; border: 1px solid #afb3b1; }
+    .mechanics-plate svg { width: 100%; }
+    .diagnosis { padding: 96px 0; }
+    .diagnosis-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 50px; align-items: end; margin-bottom: 42px; }
+    .diagnosis h2 { max-width: 440px; margin: 0; font-size: clamp(38px, 5vw, 58px); }
+    .diagnosis-head p { max-width: 560px; margin: 0; color: var(--muted); }
+    .symptom-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+    .symptom { padding: 24px 28px 25px 0; border-bottom: 1px solid var(--line); }
+    .symptom:nth-child(odd) { border-right: 1px solid var(--line); }
+    .symptom:nth-child(even) { padding-left: 28px; }
+    .symptom h3 { margin-bottom: 8px; font-size: 24px; }
+    .symptom p { max-width: 470px; margin: 0; color: var(--muted); font-size: 17px; }
+    .visit { padding: 88px 0; background: var(--ink); color: var(--paper); }
+    .visit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: 60px; align-items: center; }
+    .visit h2 { max-width: 620px; margin-bottom: 22px; font-size: clamp(40px, 5.6vw, 68px); }
+    .visit-copy > p { max-width: 560px; color: #d1d2cc; }
+    .visit-steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--dark-line); }
+    .visit-steps li { padding: 18px 0; border-bottom: 1px solid var(--dark-line); color: #e1e0d9; }
+    .visit-steps strong { display: block; margin-bottom: 4px; color: white; font-size: 18px; }
+    .visit-steps span { color: #c0c4c3; font-size: 16px; }
+    .hours { padding: 88px 0; }
+    .hours-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+    .hours h2 { max-width: 400px; margin-bottom: 18px; font-size: clamp(38px, 5vw, 58px); }
+    .hours-intro { max-width: 420px; color: var(--muted); }
+    .hours-table { border-top: 2px solid var(--ink); }
+    .hours-row { display: flex; justify-content: space-between; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .hours-row strong { font-weight: 700; }
+    .contact { padding: 78px 0 88px; background: #e2dfd6; }
+    .contact-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 42px; align-items: center; }
+    .contact h2 { max-width: 720px; margin-bottom: 18px; font-size: clamp(40px, 5.5vw, 68px); }
+    .contact p { max-width: 560px; margin-bottom: 0; color: #454b4e; }
+    .contact .button { min-width: 230px; }
+    .footer { padding: 25px 0; background: var(--ink); color: #c3c7c4; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+    .footer p { margin: 0; font-size: 15px; }
+    .footer a { min-height: 44px; display: inline-flex; align-items: center; color: var(--paper); font: 600 18px var(--title); }
+    @media (hover: hover) {
+      .button:hover, .nav .nav-action:hover { background: #842f29; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(calc(100% - 36px), 560px); }
+      .header-inner { min-height: 72px; }
+      .menu-button { display: inline-flex; align-items: center; }
+      .nav { display: none; position: absolute; top: 72px; left: 0; right: 0; padding: 12px 20px 22px; background: var(--ink); border-top: 1px solid var(--dark-line); flex-direction: column; align-items: stretch; gap: 5px; }
+      .nav.is-open { display: flex; }
+      .nav a { padding: 8px 0; }
+      .nav .nav-action { justify-content: center; padding: 10px 16px; }
+      .hero { padding: 58px 0 64px; }
+      .hero-grid, .intro-grid, .mechanics-grid, .diagnosis-head, .visit-grid, .hours-grid, .contact-inner { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+      .hero-grid { gap: 36px; }
+      .action-drawing { max-width: 490px; }
+      .intro { padding: 64px 0; }
+      .services, .diagnosis, .hours { padding: 64px 0; }
+      .service { grid-template-columns: 34px minmax(0, 1fr); gap: 10px 15px; padding: 22px 0; }
+      .service p { grid-column: 2; }
+      .mechanics, .visit { padding: 64px 0; }
+      .mechanics-grid { gap: 28px; }
+      .mechanics-plate { padding: 12px; }
+      .diagnosis-head { margin-bottom: 28px; }
+      .visit-grid { gap: 32px; }
+      .contact { padding: 64px 0; }
+      .contact-inner { gap: 28px; }
+      .contact .button { width: 100%; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .wrap { width: calc(100% - 32px); }
+      h1 { font-size: 46px; }
+      .brand { font-size: 20px; }
+      .symptom-list { grid-template-columns: minmax(0, 1fr); }
+      .symptom, .symptom:nth-child(even) { padding: 20px 0; border-right: 0; }
+      .hours-row { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio" aria-label="La Tercera Cuerda, inicio">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M8 7L32 33M15 5L25 35M24 5L16 35M32 7L8 33" stroke="#9aa3a8" stroke-width="1.4"/>
+          <path d="M5 20H35" stroke="#b18a52" stroke-width="2"/>
+          <circle cx="20" cy="20" r="4" fill="#a63e35"/>
+        </svg>
+        La Tercera Cuerda
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">Menú</button>
+      <nav class="nav" id="main-nav" aria-label="Navegación principal">
+        <a href="#servicios">Servicios</a>
+        <a href="#diagnostico">Qué necesita tu piano</a>
+        <a href="#visita">Visita a domicilio</a>
+        <a href="#horario">Horario</a>
+        <a class="nav-action" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20La%20Tercera%20Cuerda.%20Quisiera%20coordinar%20una%20visita%20para%20mi%20piano." target="_blank" rel="noopener noreferrer">Pedir visita</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hero-place">Servicio a domicilio en toda Arequipa</p>
+          <h1>Afinación y reparación de pianos en Arequipa.</h1>
+          <p>Tu piano puede necesitar ajustar sus notas, recuperar el tacto de sus teclas o reparar un mecanismo. Coordinamos una visita para revisar qué necesita.</p>
+          <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20La%20Tercera%20Cuerda.%20Quisiera%20pedir%20una%20visita%20para%20mi%20piano." target="_blank" rel="noopener noreferrer">Pedir visita por WhatsApp</a>
+        </div>
+        <div class="hero-art">
+          <svg class="action-drawing" viewBox="0 0 620 470" role="img" aria-labelledby="drawing-title drawing-desc">
+            <title id="drawing-title">Mecanismo interior de un piano</title>
+            <desc id="drawing-desc">Ilustración técnica de martillos, apagadores, cuerdas y teclas de un piano.</desc>
+            <defs>
+              <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#3b4144" stroke-width=".7"/></pattern>
+            </defs>
+            <rect x="8" y="8" width="604" height="454" fill="url(#grid)" opacity=".55"/>
+            <path d="M48 360H568" stroke="#9aa3a8" stroke-width="2"/>
+            <path d="M66 348L66 388H552V348" stroke="#b18a52" stroke-width="2" fill="none"/>
+            <g stroke="#9aa3a8" stroke-width="3" fill="none">
+              <path d="M102 74L102 337M124 74L124 337M146 74L146 337M168 74L168 337M190 74L190 337M212 74L212 337M234 74L234 337M256 74L256 337M278 74L278 337M300 74L300 337M322 74L322 337M344 74L344 337M366 74L366 337M388 74L388 337M410 74L410 337M432 74L432 337M454 74L454 337M476 74L476 337M498 74L498 337M520 74L520 337"/>
+            </g>
+            <g stroke="#b18a52" stroke-width="2">
+              <path d="M84 72L84 335M112 72L112 335M140 72L140 335M168 72L168 335M196 72L196 335M224 72L224 335M252 72L252 335M280 72L280 335M308 72L308 335M336 72L336 335M364 72L364 335M392 72L392 335M420 72L420 335M448 72L448 335M476 72L476 335M504 72L504 335M532 72L532 335"/>
+            </g>
+            <g fill="#d9d8d1" stroke="#17191b" stroke-width="2">
+              <path d="M82 342L82 398H128V342Z"/><path d="M128 342V398H174V342Z"/><path d="M174 342V398H220V342Z"/><path d="M220 342V398H266V342Z"/><path d="M266 342V398H312V342Z"/><path d="M312 342V398H358V342Z"/><path d="M358 342V398H404V342Z"/><path d="M404 342V398H450V342Z"/><path d="M450 342V398H496V342Z"/><path d="M496 342V398H542V342Z"/>
+            </g>
+            <g fill="#17191b">
+              <rect x="112" y="342" width="27" height="34" rx="2"/><rect x="158" y="342" width="27" height="34" rx="2"/><rect x="250" y="342" width="27" height="34" rx="2"/><rect x="296" y="342" width="27" height="34" rx="2"/><rect x="342" y="342" width="27" height="34" rx="2"/><rect x="434" y="342" width="27" height="34" rx="2"/><rect x="480" y="342" width="27" height="34" rx="2"/>
+            </g>
+            <g stroke="#a63e35" stroke-width="5" stroke-linecap="round" fill="none">
+              <path d="M130 290L170 222L208 246L242 180"/>
+              <path d="M252 290L292 222L330 246L364 180"/>
+              <path d="M374 290L414 222L452 246L486 180"/>
+            </g>
+            <g fill="#a63e35" stroke="#17191b" stroke-width="2">
+              <rect x="226" y="158" width="33" height="46" rx="7" transform="rotate(18 226 158)"/>
+              <rect x="348" y="158" width="33" height="46" rx="7" transform="rotate(18 348 158)"/>
+              <rect x="470" y="158" width="33" height="46" rx="7" transform="rotate(18 470 158)"/>
+            </g>
+            <g stroke="#f1eee6" stroke-width="2" fill="none">
+              <path d="M208 246L208 286M330 246L330 286M452 246L452 286"/>
+              <path d="M202 286H214M324 286H336M446 286H458"/>
+            </g>
+            <g fill="#b18a52"><circle cx="130" cy="290" r="7"/><circle cx="252" cy="290" r="7"/><circle cx="374" cy="290" r="7"/></g>
+            <g stroke="#9aa3a8" stroke-width="1.4" fill="none">
+              <path d="M84 54H180L224 130"/><path d="M398 62H510L486 146"/><path d="M48 424H180L210 398"/>
+            </g>
+            <g fill="#d5d6d0" font-family="DM Sans, sans-serif" font-size="13">
+              <text x="84" y="43">CUERDAS</text><text x="398" y="51">MARTILLOS</text><text x="48" y="443">TECLADO</text>
+            </g>
+          </svg>
+          <p class="hero-caption">Cada tecla pone en movimiento un conjunto de piezas.</p>
+        </div>
+      </div>
+    </section>
+    <section class="intro">
+      <div class="wrap intro-grid">
+        <h2>El sonido y el tacto dependen de mecanismos distintos.</h2>
+        <div class="intro-copy">
+          <p>Un piano no solo necesita que sus notas estén afinadas. También necesita que las teclas, los martillos y los apagadores respondan de manera coordinada.</p>
+          <p>La Tercera Cuerda atiende afinación, regulación y reparación a domicilio en toda la ciudad de Arequipa. Cuéntanos qué notas o movimientos te preocupan y coordinamos una visita.</p>
+        </div>
+      </div>
+    </section>
+    <section class="services" id="servicios">
+      <div class="wrap">
+        <h2 class="section-title">Tres trabajos, tres necesidades.</h2>
+        <div class="service-list">
+          <article class="service">
+            <span class="service-symbol" aria-hidden="true">A</span>
+            <h3>Afinación</h3>
+            <p>Ajuste de la tensión de las cuerdas para corregir la altura de las notas y recuperar una afinación equilibrada.</p>
+          </article>
+          <article class="service">
+            <span class="service-symbol" aria-hidden="true">R</span>
+            <h3>Regulación</h3>
+            <p>Ajuste del mecanismo de teclas, martillos y apagadores para mejorar la respuesta y uniformidad del tacto.</p>
+          </article>
+          <article class="service">
+            <span class="service-symbol" aria-hidden="true">P</span>
+            <h3>Reparación</h3>
+            <p>Revisión de fallos y componentes que no funcionan correctamente. El trabajo necesario se determina al evaluar el piano.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="mechanics">
+      <div class="wrap mechanics-grid">
+        <div class="mechanics-copy">
+          <h2>Una tecla mueve más de lo que parece.</h2>
+          <p>Al tocar una tecla, una serie de piezas transmite el movimiento hasta el martillo, que golpea las cuerdas. Los apagadores también participan para controlar cuándo termina el sonido.</p>
+          <p>La regulación ajusta esas relaciones mecánicas. No cambia la afinación de las cuerdas: se ocupa de cómo responde el instrumento al tocarlo.</p>
+        </div>
+        <div class="mechanics-plate">
+          <svg viewBox="0 0 520 330" role="img" aria-label="Esquema simplificado del recorrido de una tecla hasta el martillo">
+            <path d="M44 270H476" stroke="#8a9292" stroke-width="2"/>
+            <path d="M66 248L138 248L182 196L235 196L286 136L347 136L392 74" fill="none" stroke="#a63e35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M138 248L138 278M235 196L235 230M347 136L347 171" stroke="#17191b" stroke-width="5"/>
+            <circle cx="138" cy="248" r="11" fill="#b18a52"/><circle cx="235" cy="196" r="11" fill="#b18a52"/><circle cx="347" cy="136" r="11" fill="#b18a52"/>
+            <rect x="52" y="248" width="96" height="34" rx="3" fill="#f1eee6" stroke="#17191b" stroke-width="2"/>
+            <path d="M392 74L421 45L442 66L413 95Z" fill="#a63e35" stroke="#17191b" stroke-width="2"/>
+            <path d="M442 66L466 38" stroke="#17191b" stroke-width="3"/>
+            <g fill="#454b4e" font-family="DM Sans, sans-serif" font-size="14">
+              <text x="50" y="310">TECLA</text><text x="189" y="174">PALANCA</text><text x="320" y="112">ESCAPEMENT</text><text x="408" y="22">MARTILLO</text>
+            </g>
+            <g stroke="#8a9292" stroke-width="1.4" fill="none">
+              <path d="M98 238V220H66"/><path d="M235 182V155H185"/><path d="M347 122V95H294"/><path d="M430 48L454 26"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <section class="diagnosis" id="diagnostico">
+      <div class="wrap">
+        <div class="diagnosis-head">
+          <h2>¿Qué notas al tocar?</h2>
+          <p>Estos indicios ayudan a explicar qué ocurre, pero no sustituyen la revisión del instrumento. Describe lo que escuchas o sientes al solicitar la visita.</p>
+        </div>
+        <div class="symptom-list">
+          <article class="symptom">
+            <h3>Algunas notas suenan distintas</h3>
+            <p>Puede ser momento de revisar la afinación de las cuerdas.</p>
+          </article>
+          <article class="symptom">
+            <h3>Las teclas responden diferente</h3>
+            <p>Un tacto desigual o una respuesta lenta puede requerir revisar la regulación.</p>
+          </article>
+          <article class="symptom">
+            <h3>Una tecla se queda abajo</h3>
+            <p>Conviene revisar el mecanismo para identificar qué impide su movimiento normal.</p>
+          </article>
+          <article class="symptom">
+            <h3>Escuchas golpes o ruidos</h3>
+            <p>Describe cuándo aparecen para orientar la revisión de las piezas implicadas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="visit" id="visita">
+      <div class="wrap visit-grid">
+        <div class="visit-copy">
+          <h2>El piano se revisa donde está.</h2>
+          <p>La atención es a domicilio en toda la ciudad de Arequipa. No necesitas trasladar el instrumento para pedir una evaluación.</p>
+          <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20La%20Tercera%20Cuerda.%20Quisiera%20coordinar%20una%20visita%20a%20domicilio%20en%20Arequipa." target="_blank" rel="noopener noreferrer">Coordinar una visita</a>
+        </div>
+        <ol class="visit-steps">
+          <li><strong>Escríbenos por WhatsApp</strong><span>Indica tu distrito y qué problema notas en el piano.</span></li>
+          <li><strong>Cuéntanos sobre el instrumento</strong><span>Si puedes, comparte si es vertical o de cola y cuándo fue atendido por última vez.</span></li>
+          <li><strong>Coordinamos la visita</strong><span>Confirmaremos contigo la disponibilidad para acudir a tu domicilio.</span></li>
+        </ol>
+      </div>
+    </section>
+    <section class="hours" id="horario">
+      <div class="wrap hours-grid">
+        <div>
+          <h2>Horario para coordinar tu visita.</h2>
+          <p class="hours-intro">Atención de lunes a sábado en toda Arequipa. Escríbenos dentro del horario para organizar la visita a tu domicilio.</p>
+        </div>
+        <div class="hours-table" aria-label="Horario de atención">
+          <div class="hours-row"><strong>Lunes</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Martes</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Miércoles</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Jueves</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Viernes</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Sábado</strong><span>9:00 a 18:00</span></div>
+          <div class="hours-row"><strong>Domingo</strong><span>No hay atención</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="contact" id="contacto">
+      <div class="wrap contact-inner">
+        <div>
+          <h2>Cuéntanos qué necesita tu piano.</h2>
+          <p>Escríbenos para solicitar una visita a domicilio en Arequipa. Comparte el distrito y una breve descripción del problema.</p>
+        </div>
+        <a class="button" href="https://wa.me/[WHATSAPP]?text=Hola%2C%20La%20Tercera%20Cuerda.%20Quiero%20solicitar%20una%20visita%20para%20mi%20piano." target="_blank" rel="noopener noreferrer">Pedir visita por WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a href="#inicio">La Tercera Cuerda</a>
+      <p>Afinación, regulación y reparación de pianos a domicilio en Arequipa.</p>
+      <p>Lunes a sábado, de 9:00 a 18:00.</p>
+    </div>
+  </footer>
+  <script>
+    const menuButton = document.querySelector(".menu-button");
+    const navigation = document.querySelector(".nav");
+    menuButton.addEventListener("click", () => {
+      const expanded = navigation.classList.toggle("is-open");
+      menuButton.setAttribute("aria-expanded", String(expanded));
+    });
+    navigation.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navigation.classList.remove("is-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+        navigation.classList.remove("is-open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.focus();
+      }
+    });
+  </script>
+</body>
+</html>
