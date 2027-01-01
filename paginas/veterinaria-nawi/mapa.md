@@ -13,7 +13,7 @@ La página tiene 521 líneas, unos 52000 tokens.
 | inicio | 204-251 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
 | como-miramos | 253-282 | Primero miramos cómo camina. 10 minutos Patio de Ñawi Antes de tocar Sin sujetarlo. Lo dejamos andar libre por el pati |
 | animales | 284-299 | Qué contarnos de cada animal. Perros, gatos y cuyes. Señala la pata que te preocupa y prepara un mensaje para consultarn |
-| servicios | 301-333 | Consulta y cuidados. Atendemos perros, gatos y cuyes. Las cirugías se derivan a otro centro veterinario. Consul |
+| servicios | 301-333 | Consulta y cuidados. Atendemos perros, gatos y cuyes. Consulta veterinaria Vacunación Desparasitación Curacione |
 | horario | 335-354 | Antes de venir. Barrio de La Soledad Huaraz, Áncash Horario 9–18 horas Lunes a sábado Dónde estamos Barrio |
 | contacto | 356-372 | Cuéntanos qué notas. «Cojea, ¿lo llevo hoy o espero?» Dinos desde cuándo lo hace y qué pata parece apoyar meno |
 | pie | 374-374 | Ñawi significa «ojo» en quechua. Mirar cómo pisa es el primer paso. Volver arriba |
