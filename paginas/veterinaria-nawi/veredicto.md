@@ -1,40 +1,49 @@
-Juez: mismo chat
-Objeto a ciegas: perro mestizo de pelo corto caminando de perfil; lo distinguen el hocico afinado, la oreja caída, la cola y las cuatro patas.
+Juez: chat nuevo
+Objeto a ciegas: perro mestizo de pelo corto caminando de perfil. La cabeza, la oreja caída, la cola y las cuatro patas permiten reconocerlo en pequeño.
 
 ## Lo pedido
-- P1 · sí · celular · el texto identifica perros, gatos y cuyes.
-- P2 · dato · celular-vista2 · el mensaje para WhatsApp está preparado; falta [NÚMERO DE WHATSAPP] para abrir el chat directamente.
-- P3 · sí · computadora · lista consulta, vacunas, desparasitación y curaciones; aclara que deriva las cirugías.
-- P4 · sí · computadora · explica que primero lo deja caminar libre diez minutos en el patio, antes de tocarlo.
-- P5 · sí · celular-vista2 · ante la cojera pide cuándo empezó, qué pata apoya menos y un video lateral para orientar el siguiente paso.
-- P6 · sí · computadora · muestra lunes a sábado 9:00–18:00, La Soledad, Huaraz, consulta S/ 40, vacunas desde S/ 35 y efectivo o Yape.
-- P7 · sí · celular-vista2 · informa que el WhatsApp está pendiente y no inventa un contacto.
-- P8 · sí · computadora · aparece la frase de la abuela y el significado de Ñawi como «ojo».
-- P9 · sí · computadora · deriva cirugías y no promete urgencias 24 horas ni curarlo todo.
-- P10 · sí · dibujos · aparecen patio claro, suelo de tierra, sol, manta a rayas y nevado.
-- P11 · sí · computadora · la escena propia ocupa la portada y los precios quedan fuera del dibujo.
-- P12 · sí · lógica · se ve al perro caminar y una pata delantera reduce el apoyo.
-- P13 · sí · dibujos · ilustración SVG hecha para la página; no finge tener fotos ni logo del negocio.
-- P14 · sí · dibujos · no hay huellitas decorativas, perro sonriente de caricatura, celeste clínico ni corazones.
-- P15 · sí · celular-vista2 · pide un video corto de lado, grabado en casa.
-- P16 · sí · computadora · conserva la portada A y la guía práctica de qué contar de cada especie de B.
-- P17 · sí · dibujos · el perfil final es ligero, con patas largas, hocico afinado y oreja caída; ya no parece un ternero.
-- P18 · sí · lógica · seis cuadros entre 0 y 1,8 s muestran la marcha, no una imagen estática.
-- P19 · sí · computadora · consulta S/ 40 y vacunas desde S/ 35 se leen en un bloque separado y encima de la ilustración.
+- P1 · sí · paginas-veterinaria-nawi-index-celular.png · el encabezado identifica perros, gatos y cuyes.
+- P2 · dato · paginas-veterinaria-nawi-index-celular-vista2.png · el mensaje para WhatsApp se copia; falta [NÚMERO DE WHATSAPP] para abrir el chat directamente.
+- P3 · sí · paginas-veterinaria-nawi-index-computadora.png · lista consulta, vacunación, desparasitación y curaciones; dice que deriva cirugías.
+- P4 · sí · paginas-veterinaria-nawi-index-computadora.png · explica los diez minutos de marcha libre antes de tocar al animal.
+- P5 · sí · paginas-veterinaria-nawi-index-celular-vista2.png · ante la cojera indica qué contar y qué vídeo enviar para pedir orientación, sin inventar un diagnóstico.
+- P6 · sí · paginas-veterinaria-nawi-index-computadora.png · horario, barrio, ciudad, consulta S/ 40, vacunas desde S/ 35 y efectivo/Yape visibles.
+- P7 · sí · paginas-veterinaria-nawi-index-celular-vista2.png · declara que el número está pendiente; no fabrica un enlace ni un teléfono.
+- P8 · sí · paginas-veterinaria-nawi-index-computadora.png · la frase de la abuela y «Ñawi» como «ojo» aparecen en la página.
+- P9 · sí · paginas-veterinaria-nawi-index-computadora.png · deriva cirugías y no promete urgencias 24 horas ni curarlo todo.
+- P10 · sí · paginas-veterinaria-nawi-index-dibujos.png · patio claro, tierra apisonada, sol, manta a rayas y nevado componen la escena.
+- P11 · sí · paginas-veterinaria-nawi-index-computadora.png · la portada usa ilustración propia y una composición centrada, no una plantilla de clínica.
+- P12 · sí · paginas-veterinaria-nawi-index-logica.png · seis instantes muestran al perro caminar y una pata delantera con menos tiempo de apoyo.
+- P13 · sí · paginas-veterinaria-nawi-index-dibujos.png · la escena es SVG original; la página no finge tener fotos ni logo del negocio.
+- P14 · sí · paginas-veterinaria-nawi-index-dibujos.png · no aparecen huellitas, sonrisa caricaturesca, azul clínico ni corazones.
+- P15 · sí · paginas-veterinaria-nawi-index-celular-vista2.png · pide vídeo corto de lado grabado en casa.
+- P16 · sí · paginas-veterinaria-nawi-index-computadora.png · conserva la portada A y añade la guía por especie de la B.
+- P17 · sí · paginas-veterinaria-nawi-index-dibujos.png · el perfil final es ligero, con patas largas, hocico afinado y oreja caída; no parece un ternero.
+- P18 · sí · paginas-veterinaria-nawi-index-logica.png · los cuadros de 0 a 1,8 s muestran desplazamiento y alternancia de patas.
+- P19 · sí · paginas-veterinaria-nawi-index-computadora.png · los dos precios están en un bloque independiente, legible y separado del dibujo.
 
 ## Dibujo
-- D1 · sí · dibujos, vista pequeña · la silueta se reconoce como perro por cabeza, oreja caída, cola y postura cuadrúpeda.
-- D2 · sí · dibujos · la foto mide 1,72 y el dibujo 1,87; diferencia 8 %, dentro del 10 %.
-- D3 · sí · dibujos · la forma se separa con luz y sombra, no con un contorno uniforme de pegatina.
-- D4 · sí · dibujos · pelaje, tierra y manta tienen tonos y acabados distintos.
-- D5 · sí · dibujos · una luz cálida desde arriba y sombras de contacto anclan patas y cuerpo al suelo.
-- D6 · sí · dibujos · cola, cuello, patas y pies se unen; no hay huesos separados.
-- D7 · sí · dibujos · el perro es grande y central; no hay huecos muertos en torno al objeto principal.
-- D8 · sí · dibujos · título, rótulos y controles no cubren al perro.
+- D1 · sí · paginas-veterinaria-nawi-index-dibujos.png · la vista pequeña conserva rasgos suficientes para reconocer un perro.
+- D2 · sí · veterinaria-nawi-dibujo.png · foto 1,72 y dibujo 1,87; diferencia 8 %, inferior al 10 %.
+- D3 · sí · veterinaria-nawi-dibujo.png · los tonos modelan las formas; no hay un contorno negro uniforme de pegatina.
+- D4 · sí · veterinaria-nawi-dibujo.png · pelaje, manta y tierra se distinguen por color y acabado.
+- D5 · sí · veterinaria-nawi-dibujo.png · la luz cálida viene de arriba; sombras propias y de contacto anclan las patas.
+- D6 · sí · veterinaria-nawi-dibujo.png · cola, cuello, patas y pies se unen; no veo huesos flotando.
+- D7 · sí · veterinaria-nawi-dibujo.png · el perro ocupa el centro y domina la escena.
+- D8 · sí · veterinaria-nawi-dibujo.png · ningún título, rótulo o botón tapa al animal.
 
 ## Página
-- Propia · 4 · computadora · el patio, la observación de diez minutos, la frase familiar y el nevado la distinguen de una clínica genérica.
-- Clara · 4 · celular · precios, horario, servicios, especies y siguiente paso se leen sin buscar; solo falta el número de WhatsApp del dueño.
-- Coherente · 4 · computadora · materiales, paleta cálida y textos nacen del patio y del método de Ñawi.
-- Cuidada · 4 · celular y dibujos · jerarquía limpia, botones táctiles, sin saltos detectados y proporción del dibujo dentro del margen.
-- Honesta · 4 · celular-vista2 · declara el contacto pendiente, no promete urgencias ni diagnósticos por vídeo y aclara las derivaciones.
+- Propia · 4 · paginas-veterinaria-nawi-index-computadora.png · el patio, el método de observar diez minutos y la frase familiar distinguen a Ñawi.
+- Clara · 4 · paginas-veterinaria-nawi-index-celular.png · servicios, precios, horario y siguiente paso se leen; el contacto está explicado como pendiente.
+- Coherente · 4 · paginas-veterinaria-nawi-index-computadora.png · la paleta de tierra y pared clara acompaña la historia del patio de Huaraz.
+- Cuidada · 4 · paginas-veterinaria-nawi-index-dibujos.png · el perro se reconoce, la proporción cumple el margen y las pruebas no registran fallos.
+- Honesta · 4 · paginas-veterinaria-nawi-index-celular-vista2.png · declara los datos ausentes y no promete contacto, urgencias ni diagnósticos que no puede demostrar.
+
+## Fallos más graves
+1. Contacto directo incompleto: el botón copia un mensaje, pero no abre WhatsApp sin [NÚMERO DE WHATSAPP].
+2. Ubicación poco precisa: solo aparece La Soledad, Huaraz; falta [DIRECCIÓN EXACTA] para llegar sin preguntar.
+3. Tarifas parciales: se publican consulta y vacunas, no precios de desparasitación o curaciones; no estaban en los datos del dueño.
+4. La duda «¿lo llevo hoy o espero?» se orienta a enviar información, pero falta [PAUTA DE ATENCIÓN PARA COJERA] para publicar una indicación específica y segura.
+No encontré un quinto fallo grave probado; inventarlo sería inflar la crítica.
+
+Pagaría por esta web como diseño y construcción: comunica el método, los servicios y los precios reales, y tiene una identidad reconocible. No pagaría aún por su publicación final hasta completar el número y la dirección.
