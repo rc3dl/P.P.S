@@ -2,6 +2,8 @@
 
 Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: la memoria de verdad es el archivo `paginas/NOMBRE/diario.md`. Escríbelo al cerrar cada etapa y, si el chat es nuevo o dudas, léelo antes de seguir.
 
+Esto es para crear una web. Si ya existe y la persona pide un cambio o pregunta por ella, sigue [ASISTENTE.md](ASISTENTE.md).
+
 Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide la etapa en la que estás. No leas todo el repositorio.
 
 | Etapa | Lee | Termina cuando |

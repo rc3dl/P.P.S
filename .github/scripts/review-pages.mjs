@@ -10,6 +10,7 @@ import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
 import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
+import { reviewChange } from "./review-change.mjs";
 import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
@@ -71,6 +72,8 @@ try {
       await page.close();
     }
     problems.push(...creditProblems(file));
+    const change = photograph(file) ? await reviewChange(browser, file, base.replace(/-index$/, "") + "-antes-despues.png") : null;
+    if (change) { problems.unshift(...change.problems); warnings.unshift(...change.warnings); texts.unshift(...change.texts, ""); }
     results.push({ file, problems, warnings, texts });
   }
 } finally { await browser.close(); }

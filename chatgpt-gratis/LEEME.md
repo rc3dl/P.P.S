@@ -15,6 +15,12 @@ Todo lo que investiga y decide queda en `paginas/NOMBRE/diario.md`. Si el chat s
 
 > Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/CEREBRO.md, chatgpt-gratis/GITHUB.md y paginas/[NOMBRE]/diario.md, y sigue donde quedó.
 
+**Cuando la web ya está hecha**, ChatGPT pasa a ser su asistente. Abre un chat y pega esto; lo que quieras cambiar, dilo con tus palabras:
+
+> Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee completo chatgpt-gratis/ASISTENTE.md y síguelo. Eres el asistente de mi web [NOMBRE]. Quiero: [LO QUE QUIERES, O "¿cómo está mi web?"]
+
+Si no te gusta cómo quedó, di **déjala como estaba**.
+
 Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **sigue**. Lo copiado lleva su crédito en `CREDITOS.md`.
 
 Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Para usar fotos, súbelas a la carpeta de la página en GitHub y dile los nombres.
