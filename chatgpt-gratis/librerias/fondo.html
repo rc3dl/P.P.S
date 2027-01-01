@@ -1,0 +1,16 @@
+<!-- FONDO VIVO con Paper Shaders. SÍ: música, arte, noche, tecnología, perfume, y la textura dice algo del oficio (tela, agua, humo, vetas). NO: para rellenar un vacío, detrás de párrafos o en más de un lugar.
+Tipos: tramado (forma nubes, tela, olas, onda, remolino, esfera), grano (ola, esquinas, mancha, esfera, onda), lineas (suave, zigzag, irregular; quieto), celdas.
+colores: primero el fondo, luego 1 a 4 más. Opciones: escala, giro, velocidad (0 quieto), punto, grano. Prohibido violeta, azul neón y arcoíris. Sin WebGL queda el color de fondo. -->
+<style>
+.con-fondo{position:relative;isolation:isolate;display:grid;align-items:end;min-height:70svh;padding:24px;background:#17231d;color:#f5efdf}
+.con-fondo>.fondo{position:absolute;inset:0;z-index:-1}
+.con-fondo h2{max-width:14ch;margin:0;padding:16px;background:#17231d;font-size:clamp(2rem,7vw,4.5rem);line-height:1.02} /* el texto lleva su propio suelo: siempre se lee */
+</style>
+<section class="con-fondo">
+  <div class="fondo" aria-hidden="true"></div>
+  <h2>[TITULAR CONCRETO]</h2>
+</section>
+<script src="../librerias/fondo.js"></script>
+<script>
+if(window.Fondo)Fondo.poner(document.querySelector('.con-fondo .fondo'),'tramado',{forma:'tela',colores:['#17231d','#6f8f5a'],escala:.8,velocidad:.2,punto:3});
+</script>

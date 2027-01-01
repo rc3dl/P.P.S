@@ -15,8 +15,21 @@ export function parseCredits(text) {
   });
 }
 
+// Photos saved by photos.mjs carry their credit in fotos/CREDITOS.md; CC BY also has to be visible on the page.
+export function photoProblems(file) {
+  const html = fs.readFileSync(file, "utf8"), notes = path.join(path.dirname(file), "fotos", "CREDITOS.md");
+  const lines = fs.existsSync(notes) ? fs.readFileSync(notes, "utf8").split("\n") : [], problems = [];
+  for (const name of new Set([...html.matchAll(/(?:^|["'(\s,])(?:\.\/)?fotos\/([\w.-]+\.(?:webp|jpe?g|png|avif))/gi)].map(match => match[1].replace(/-800(?=\.webp$)/, "")))) {
+    const line = lines.find(text => text.startsWith(`- ${name} |`));
+    if (!line) { problems.push(`La foto fotos/${name} no tiene origen en fotos/CREDITOS.md. Tráela con la orden "usar".`); continue; }
+    const source = line.includes("| CC BY ") && line.match(/https?:\/\/[^\s|]+/)?.[0];
+    if (source && !html.replaceAll("&amp;", "&").includes(source)) problems.push(`La foto fotos/${name} es CC BY: falta su crédito visible en la página con enlace a ${source}.`);
+  }
+  return problems;
+}
+
 export function creditProblems(file) {
-  const credits = parseCredits(fs.readFileSync(file, "utf8")), problems = [];
+  const credits = parseCredits(fs.readFileSync(file, "utf8")), problems = photoProblems(file);
   if (!credits.length) return problems;
   const notes = path.join(path.dirname(file), "CREDITOS.md");
   const listed = fs.existsSync(notes) ? parseCredits(fs.readFileSync(notes, "utf8")) : [];
