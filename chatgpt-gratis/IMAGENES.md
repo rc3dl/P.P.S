@@ -35,7 +35,7 @@ Señales de imagen hecha con IA: lámpara naranja sobre madera oscura, fondo des
 | ¿Se entiende en celular? | al recortarla en vertical se pierde el protagonista |
 | ¿Convive con la página? | colores o estilo pelean con letras y dibujos |
 
-Escribe siempre los **dos peores defectos**. Si alguna fila falla, rehazla cambiando eso, máximo dos veces. Si sigue fallando, usa stock o un dibujo y dilo.
+Escribe siempre los **dos peores defectos**. Si alguna fila falla, rehazla cambiando eso, máximo dos veces. No pegues encima objetos dibujados con código: se notan. Si sigue fallando, usa stock o un dibujo y dilo.
 
 ## 4. Llévala a GitHub
 
@@ -49,8 +49,8 @@ Probado el 2027-01-01 en el plan gratis: copiando base64 puedes subir unos 11 KB
 
 `{"usar": ["ia-portada.webp | portada | 16:9 | centro | tramado #1d2b2a #f1e6cf | creada con IA"]}`
 
-Elige `tramado` (conserva más detalle), `trama` (puntos de imprenta) o `lineas` (grabado), con tu color oscuro y tu color claro. No sirve para comida ni si el color importa.
+Elige `tramado` (conserva más detalle; el mejor si la imagen ya parece un grabado), `trama` (puntos de imprenta) o `lineas` (solo con formas grandes: borra lo fino), con tu color oscuro y tu color claro. No sirve para comida ni si el color importa.
 
 **B. A todo color y en HD: dos pasos del propietario.** Pídele que descargue la imagen del chat y la suba en `https://github.com/DUEÑO/REPO/upload/RAMA/investigacion/NOMBRE`, con esos datos ya puestos. Pon `"propias": ["ver"]` y sigue FOTOS.md, apartado 4, terminando la línea en `creada con IA`.
 
-Lee `resultado.md`, abre la imagen final y mírala **dentro de la página**, no suelta: repite la tabla de la parte 3.
+`resultado.md` lo escribe GitHub, nunca tú. Espera un par de minutos y léelo: no has terminado hasta ver la versión tratada. Abre la imagen final y mírala **dentro de la página**, no suelta: repite la tabla de la parte 3.
