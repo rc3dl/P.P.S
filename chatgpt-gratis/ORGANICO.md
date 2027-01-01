@@ -44,7 +44,7 @@ Toma tal cual los bloques PINCEL y MOTOR:
 
 Paleta: la sombra es más fría y más saturada, no más gris; la luz, más cálida. Nunca negro puro.
 
-**Animales:** no inventes la anatomía: sale un oso o una salchicha. Parte siempre de `cuadrupedo.html`, también para la portada y para un dibujo quieto, y cambia medidas según una foto de lado. Para otra especie ajusta largo de pata, hocico, oreja y cola. Ponle encima tu estilo (color, textura, luz), no otra forma. Persona o ave: foto libre o imagen creada, salvo que puedas calcar bien la silueta.
+**Animales:** no inventes la anatomía: sale un oso o una salchicha. Parte siempre de `cuadrupedo.html`, también para la portada y para un dibujo quieto, y cambia medidas según una foto de lado. Para otra especie ajusta largo de pata, hocico, oreja y cola. Ponle encima tu estilo (color, textura, luz), no otra forma. Mide la foto de un animal en la misma postura y añade `data-vivo` al `<g>` (admite 20 %). Nunca lo estires con `scale(1.5 1.2)`: una sola escala, y si falta largo cambia las medidas. Persona o ave: foto libre o imagen creada, salvo que puedas calcar bien la silueta.
 
 ## 3. Moverlo con suavidad
 

@@ -70,6 +70,8 @@ test("the real shape and the identifying piece are measured, not believed", opti
   const good = await visit(svg(100, 40), measureObject);
   assert.deepEqual(good.problems, []); assert.match(good.sizes.join(), /foto 0.50, dibujo 0.50/);
   assert.match((await visit(svg(180, 40), measureObject)).problems.join(), /no tiene la forma real.*más estrecho/);
+  const squeezed = write(`<svg viewBox="0 0 400 400" style="width:400px"><g data-objeto="perro" data-vivo data-proporcion="0.58" data-foto="https://example.com/a.jpg" transform="scale(1.3 1)"><rect width="100" height="200"/><circle data-identifica="cabeza" cx="50" cy="60" r="40"/></g></svg>`);
+  assert.match((await visit(squeezed, measureObject)).problems.join(), /^"perro" está estirado/);
   assert.match((await visit(svg(100, 12), measureObject)).problems.join(), /ocupa solo el 3 %/);
   assert.match((await visit(svg(100, 40, ""), measureObject)).problems.join(), /data-foto/);
 });

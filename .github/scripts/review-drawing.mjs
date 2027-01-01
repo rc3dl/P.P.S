@@ -90,8 +90,11 @@ export const measureObject = page => open(page, DESK, v => v.evaluate(() => {
     else {
       const drawn = box.width / box.height, off = Math.abs(drawn / real - 1);
       sizes.push("Medido \"" + name + "\": foto " + n(real) + ", dibujo " + n(drawn) + " (ancho ÷ alto), diferencia " + Math.round(off * 100) + " %.");
-      if (off > .1) problems.push("\"" + name + "\" no tiene la forma real: en la foto ancho ÷ alto es " + n(real) + " y tu dibujo mide " + n(drawn) + ". La prueba 2 es no. " + (drawn > real ? "Hazlo más estrecho o más alto." : "Hazlo más ancho o más bajo."));
+      // Something alive changes its outline with every step and with its tail, so it gets more room; stretching it to fit the number is cheating.
+      if (off > (e.hasAttribute("data-vivo") ? .2 : .1)) problems.push("\"" + name + "\" no tiene la forma real: en la foto ancho ÷ alto es " + n(real) + " y tu dibujo mide " + n(drawn) + ". La prueba 2 es no. " + (drawn > real ? "Hazlo más estrecho o más alto." : "Hazlo más ancho o más bajo."));
     }
+    const m = e.getScreenCTM(), sx = Math.hypot(m.a, m.b), sy = Math.hypot(m.c, m.d);
+    if (Math.abs(sx / sy - 1) > .04) problems.push("\"" + name + "\" está estirado: su escala es distinta a lo ancho y a lo alto, y deforma cabeza y patas. Usa una sola escala y cambia las medidas de las piezas.");
     if (!key) { problems.push("Marca con data-identifica=\"nombre\" la pieza por la que se reconoce \"" + name + "\" (en un reloj, la esfera)."); continue; }
     const r = key.getBoundingClientRect(), share = r.width * r.height / (box.width * box.height), shift = Math.abs(r.left + r.width / 2 - box.left - box.width / 2) / box.width, piece = key.dataset.identifica || "pieza principal";
     sizes.push("Medida \"" + piece + "\": ocupa el " + Math.round(share * 100) + " % de \"" + name + "\".");
