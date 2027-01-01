@@ -58,7 +58,9 @@ jobs:
           cache: npm
           cache-dependency-path: chatgpt-gratis/herramientas/package-lock.json
       - run: npm ci --prefix chatgpt-gratis/herramientas --no-audit --no-fund
-      - run: npx --prefix chatgpt-gratis/herramientas playwright install --with-deps chromium
+      - name: Preparar el navegador
+        # GitHub's machines already carry Chrome; installing another browser is slow and ChatGPT stops waiting.
+        run: if command -v google-chrome; then echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx --prefix chatgpt-gratis/herramientas playwright install --with-deps chromium; fi
       - name: Abrir cada página en celular y computadora
         env:
           CAMBIOS_DESDE: ${{ inputs.desde || github.event.before }}

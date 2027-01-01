@@ -7,9 +7,10 @@ import path from "node:path";
 const API = "https://api.openverse.org/v1/images/";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const COMMONS = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^|?#]+$/;
+const LABEL = /^[ABC]\d{1,2}$/;
 const SHEET = "lamina-";
 const MAX_BYTES = 30e6;
-const SHAPES = { horizontal: "wide", vertical: "tall", cuadrada: "square" };
+const SHAPES = { horizontal: "wide", vertical: "tall", cuadrada: "square", wide: "wide", tall: "tall", square: "square" };
 export const LICENSES = { cc0: "CC0", pdm: "Dominio público", by: "CC BY" };
 const FOCUS = { centro: [0.5, 0.5], arriba: [0.5, 0], abajo: [0.5, 1], izquierda: [0, 0.5], derecha: [1, 0.5] };
 const LOOKS = ["duotono", "trama", "lineas", "tramado"];
@@ -38,8 +39,8 @@ export function parseUse(order) {
   const match = ratio.match(/^(\d{1,2}):(\d{1,2})$/);
   if (ratio && ratio !== "original" && (!match || !Number(match[1]) || !Number(match[2]))) throw new Error("la proporción debe ser como 16:9, 4:3, 1:1 o original");
   if (!FOCUS[focus]) throw new Error("el encuadre debe ser " + Object.keys(FOCUS).join(", "));
-  if (!UUID.test(id) && !COMMONS.test(id) && (path.basename(id) !== id || /[\\/\0]/.test(id))) throw new Error("usa el ID de la lámina o el nombre exacto de la foto subida");
-  return { id, stock: UUID.test(id) || COMMONS.test(id), name, ratio: match ? match[1] / match[2] : null, focus: FOCUS[focus], look, origin };
+  if (!UUID.test(id) && !LABEL.test(id) && !COMMONS.test(id) && (path.basename(id) !== id || /[\\/\0]/.test(id))) throw new Error("usa el número de la lámina, como A2, o el nombre exacto de la foto subida");
+  return { id, stock: UUID.test(id) || LABEL.test(id) || COMMONS.test(id), name, ratio: match ? match[1] / match[2] : null, focus: FOCUS[focus], look, origin };
 }
 
 export function ownPhotos(name) {
@@ -148,7 +149,9 @@ async function develop({ src, ratio, focus, look }) {
   const x = (full.w - w) * focus[0], y = (full.h - h) * focus[1], files = [];
   // Fine dots compress badly, so those two looks stay a little smaller.
   const widest = look && /^tra/.test(look.kind) ? 1200 : 1600;
-  for (const target of [Math.min(widest, w), 800]) {
+  // Dots and lines are drawn, not photographed: they stay sharp at cover size even from a small picture.
+  const redrawn = look && look.kind !== "duotono" && w >= 400;
+  for (const target of [Math.max(redrawn ? 1200 : 0, Math.min(widest, w)), 800]) {
     if (files.length && target >= files[0].width) continue;
     const canvas = document.createElement("canvas");
     canvas.width = target; canvas.height = Math.round(target * h / w);
@@ -180,6 +183,15 @@ const sheetFor = async (browser, items, target) => {
 };
 const describe = (info, width, height) => `${width}x${height}, colores ${info.colors.join(" ")}`;
 
+// Short names of the photos in the sheets, so nobody has to copy a long ID.
+const labels = folder => { try { return JSON.parse(fs.readFileSync(path.join(folder, "laminas.json"), "utf8")); } catch { return {}; } };
+export function findPhoto(id, folder) {
+  if (!LABEL.test(id)) return id;
+  const found = labels(folder)[id];
+  if (!UUID.test(found ?? "")) throw new Error(`${id} no está en ninguna lámina de esta carpeta`);
+  return found;
+}
+
 export async function searchPhotos(order, index, job, browser) {
   const { query, shape } = parseSearch(order), letter = "ABC"[index], found = [];
   const ask = async extra => {
@@ -207,8 +219,10 @@ export async function searchPhotos(order, index, job, browser) {
   if (!found.length) throw new Error("el banco de fotos no entregó las miniaturas; repite más tarde");
   const file = path.join(job.folder, `${SHEET}${letter}.jpg`);
   const info = await sheetFor(browser, found.map((item, i) => ({ label: letter + (i + 1), src: sources[i] })), file);
+  const kept = Object.entries(labels(job.folder)).filter(([label]) => label[0] !== letter);
+  fs.writeFileSync(path.join(job.folder, "laminas.json"), JSON.stringify(Object.fromEntries([...kept, ...found.map((item, i) => [letter + (i + 1), item.id])]), null, 1) + "\n");
   return [`Lámina para mirar: \`${file.split(path.sep).join("/")}\``, ...found.flatMap((item, i) => info[i]
-    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${SMALL.includes(item.source) ? "; baja a unos 1000 px" : "; grande"}). ID ${item.id}`] : [])];
+    ? [`- ${letter}${i + 1}: ${clean(item.title, 60) || "sin título"} (${LICENSES[item.license]}, ${describe(info[i], item.width, item.height)}${SMALL.includes(item.source) ? "; baja a unos 1000 px" : "; grande"})`] : [])];
 }
 
 export async function showOwn(job, browser) {
@@ -220,7 +234,7 @@ export async function showOwn(job, browser) {
   return [`Lámina para mirar: \`${sheet.split(path.sep).join("/")}\``, ...chosen.map((file, i) => {
     const name = path.basename(file);
     if (!info[i]) return `- P${i + 1}: ${name}: NO se puede abrir. Debe ser JPG, PNG o WebP de menos de 30 MB.`;
-    return `- P${i + 1}: ${name} (${describe(info[i], info[i].width, info[i].height)})${Math.max(info[i].width, info[i].height) < 1000 ? ". Pequeña: no sirve de portada" : ""}`;
+    return `- P${i + 1}: ${name} (${describe(info[i], info[i].width, info[i].height)})${Math.max(info[i].width, info[i].height) < 1000 ? ". Pequeña: de portada solo con trama, lineas o tramado" : ""}`;
   }), ...(files.length > 16 ? [`Hay ${files.length - 16} más sin mostrar.`] : [])];
 }
 
@@ -237,6 +251,7 @@ async function fromCommons(link) {
 
 export async function usePhoto(order, job, browser) {
   const wanted = parseUse(order);
+  wanted.id = findPhoto(wanted.id, job.folder);
   let bytes, credit, visible = "";
   if (wanted.stock) {
     const item = UUID.test(wanted.id) ? await getJson(`${API}${wanted.id}/`) : await fromCommons(wanted.id);
