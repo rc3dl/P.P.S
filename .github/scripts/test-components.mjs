@@ -6,7 +6,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { classifyLicense, holderOf, nearestLicense, parseFileUrl, parseRequest, pending, publicUrl } from "./investigate.mjs";
 import { creditProblems, parseCredits } from "./check-credits.mjs";
-import { parseSearch, parseUse, thumbOf } from "./photos.mjs";
+import { findPhoto, parseSearch, parseUse, thumbOf } from "./photos.mjs";
 
 const licenses = "paginas/licencias", library = "chatgpt-gratis/componentes";
 const text = name => fs.readFileSync(path.join(licenses, name + ".txt"), "utf8");
@@ -123,4 +123,14 @@ test("bundled libraries are intact, licensed, guarded and explained", () => {
     assert.match(code, /if\(!?window\.\w+/, example + " must survive without its library");
     for (const [, src] of code.matchAll(/(?:src|href)="(\.\.\/librerias\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join("paginas/x", src)), src);
   }
+});
+
+test("a photo can be chosen by its number in the sheet", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-")), id = "9be0a57f-e6e1-4beb-b957-f31f89435be1";
+  fs.writeFileSync(path.join(root, "laminas.json"), JSON.stringify({ A2: id, A3: "../x" }));
+  assert.equal(parseUse("A2 | portada | 16:9 | centro").stock, true);
+  assert.equal(findPhoto("A2", root), id);
+  assert.equal(findPhoto("mi.jpg", root), "mi.jpg");
+  for (const bad of ["A3", "B1"]) assert.throws(() => findPhoto(bad, root));
+  fs.rmSync(root, { recursive: true });
 });

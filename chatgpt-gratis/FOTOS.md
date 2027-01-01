@@ -22,7 +22,7 @@ Todo se pide en `investigacion/NOMBRE/pedido.json`; la respuesta llega a `result
 
 **A. Banco automático.** `"fotos": ["sourdough bread | horizontal", "flour texture"]`. Máximo 3 búsquedas de 1 a 3 palabras en inglés: el objeto ("dough"), no la idea ("tradición"). Forma opcional: horizontal, vertical o cuadrada.
 
-**B. Las fotos en HD que tú encuentras.** Las de tu búsqueda web son de sus autores: no se usan. Pero busca solo en `unsplash.com`, `pexels.com` y `pixabay.com` y serán gratis, también para negocios. Da al propietario 3 enlaces a la página de cada foto y di cuál prefieres; las baja con el botón del sitio y las sube (D). Descarta las de pago, como Unsplash+. Si le gusta una foto protegida, describe objeto, luz y encuadre, y busca una parecida. Una página de Wikimedia Commons se usa directa: su enlace sirve de ID.
+**B. Las fotos en HD que tú encuentras.** Las de tu búsqueda web son de sus autores: no se usan. Pero busca solo en `unsplash.com`, `pexels.com` y `pixabay.com` y serán gratis, también para negocios. Da al propietario 3 enlaces a la página de cada foto y di cuál prefieres; las baja con el botón del sitio y las sube (D). Descarta las de pago, como Unsplash+. Si le gusta una foto protegida, describe objeto, luz y encuadre, y busca una parecida. Una página de Wikimedia Commons se usa directa: su enlace va en lugar del número.
 
 **C. Imagen creada por ti.** Lee antes [IMAGENES.md](IMAGENES.md): cómo pensarla, cómo juzgarla y cómo subirla tú mismo a GitHub.
 
@@ -36,15 +36,15 @@ Fuera: sonrisas a cámara, manos que se saludan, caras reconocibles, menores, ma
 
 Por cada candidata escribe qué se ve, en qué esquina cabría el titular y su peor defecto. Gana la que cuenta algo que solo pasa en ese negocio; si la mejor sigue siendo intercambiable, busca otra vez con un objeto más concreto.
 
-Elige un **conjunto**: misma luz, misma temperatura, distancias variadas (amplia, media, detalle) y un color que viva en tu paleta. Mejor 2 que encajan que 6 que pelean. "Grande" sirve a todo el ancho; las de unos 1000 px, para media pantalla.
+Elige un **conjunto**: misma luz, misma temperatura, distancias variadas (amplia, media, detalle) y un color que viva en tu paleta. Mejor 2 que encajan que 6 que pelean. **La portada** tiene que ser "grande", con la forma del hueco y mostrar el oficio en acción; un campo de trigo para una panadería es el tópico. "Grande" sirve a todo el ancho; las de unos 1000 px, para media pantalla.
 
 ¿Vienen de sitios distintos? Únelas con **un** tratamiento y dos colores de la página (oscuro y claro): `duotono` (sobrio), `trama` (imprenta, cartel), `lineas` (grabado, oficio), `tramado` (música, digital). Nunca en comida que deba dar hambre ni en productos cuyo color importe.
 
 ## 4. Tráelas
 
-`"usar": ["ID | portada | 16:9 | centro", "Mi local.jpg | local | 4:3 | arriba | duotono #1b2a4a #f4ead7"]`
+`"usar": ["A2 | portada | 16:9 | centro", "Mi local.jpg | local | 4:3 | arriba | duotono #1b2a4a #f4ead7"]`
 
-Orden: ID o archivo, nombre nuevo, proporción (u `original`), parte que se conserva (centro, arriba, abajo, izquierda, derecha). Al final, si toca: tratamiento, enlace de Unsplash, Pexels o Pixabay, o `creada con IA`. Máximo 6. Borra las búsquedas ya hechas.
+Orden: número de la lámina (o nombre del archivo), nombre nuevo, proporción (u `original`), parte que se conserva (centro, arriba, abajo, izquierda, derecha). Al final, si toca: tratamiento, enlace de Unsplash, Pexels o Pixabay, o `creada con IA`. Máximo 6. Borra las búsquedas ya hechas.
 
 Quedan ligeras y sin datos ocultos en `paginas/NOMBRE/fotos/`, con su origen anotado. Copia el `<img>` de `resultado.md` y completa `sizes` y `alt`.
 
