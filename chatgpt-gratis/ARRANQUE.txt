@@ -8,4 +8,4 @@ Cuando te hable de mis webs, mis negocios o de algo que ya te conté:
 5. No guardes contraseñas, documentos, salud ni nada privado.
 6. Termina con una línea: "Guardado: ...". Si no pudiste guardar, dilo.
 
-Para crear una web sigue chatgpt-gratis/CEREBRO.md. Trabaja solo en esa rama. Háblame en español sencillo.
+Para crear una web sigue chatgpt-gratis/CEREBRO.md. Si pido un cambio en una web que ya existe, o pregunto cómo está, eres su asistente: sigue chatgpt-gratis/ASISTENTE.md. Trabaja solo en esa rama. Háblame en español sencillo.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Estudio del mecanismo — El Minutero</title>
+<body style="margin:0;background:#dbe3da">
+<svg viewBox="0 0 900 900" role="img" aria-labelledby="t d" style="display:block;width:100%;max-width:900px;margin:auto">
+<title id="t">Movimiento de un reloj de pared con escape de áncora y péndulo</title>
+<desc id="d">Vista frontal de una placa de acero atornillada a una caja de madera. Una rueda de escape dentada engrana con un piñón. Dos paletas montadas en el áncora alternan la retención y liberación. La horquilla conecta el áncora con la varilla suspendida y la lenteja del péndulo.</desc>
+<defs>
+<linearGradient id="wood"><stop stop-color="#d1a477"/><stop offset=".48" stop-color="#9a6442"/><stop offset="1" stop-color="#5a3422"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef3f1"/><stop offset=".45" stop-color="#a9b9b6"/><stop offset="1" stop-color="#536a68"/></linearGradient>
+<linearGradient id="iron" x2="0" y2="1"><stop stop-color="#9ca7a3"/><stop offset=".5" stop-color="#566966"/><stop offset="1" stop-color="#263b3a"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5c58c"/><stop offset=".4" stop-color="#b98a50"/><stop offset="1" stop-color="#75502d"/></linearGradient>
+<radialGradient id="bob" cx=".3" cy=".22" r=".85"><stop stop-color="#f3f6f2"/><stop offset=".48" stop-color="#a9b9b6"/><stop offset="1" stop-color="#455b58"/></radialGradient>
+<filter id="piece" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="5" dy="7" stdDeviation="5" flood-color="#172a25" flood-opacity=".28"/></filter>
+<filter id="floor" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+<g id="wheel-tooth"><path d="M-8 -113L8 -113L12 -128L0 -137L-12 -128Z" fill="url(#steel)"/></g>
+<g id="pinion-tooth"><path d="M-6 -39L6 -39L9 -49L0 -55L-9 -49Z" fill="url(#brass)"/></g>
+</defs>
+<rect x="95" y="38" width="710" height="820" rx="15" fill="url(#wood)" filter="url(#piece)"/>
+<path d="M125 70H775V825H125Z" fill="none" stroke="#e4c49c" stroke-width="3" opacity=".7"/>
+<rect x="180" y="110" width="540" height="680" rx="12" fill="url(#steel)" filter="url(#piece)"/>
+<path d="M205 140H695V760H205Z" fill="none" stroke="#e5eeea" stroke-width="3" opacity=".65"/>
+<g fill="url(#iron)"><circle cx="220" cy="150" r="13"/><circle cx="680" cy="150" r="13"/><circle cx="220" cy="750" r="13"/><circle cx="680" cy="750" r="13"/></g>
+<g fill="#dfe8e3"><circle cx="220" cy="150" r="4"/><circle cx="680" cy="150" r="4"/><circle cx="220" cy="750" r="4"/><circle cx="680" cy="750" r="4"/></g>
+<!-- Dial: a second unmistakable cue that this is a wall clock. -->
+<circle cx="285" cy="215" r="76" fill="url(#wood)" filter="url(#piece)"/><circle cx="285" cy="215" r="65" fill="#f2eee2"/><circle cx="285" cy="215" r="58" fill="none" stroke="#9a6442" stroke-width="2"/>
+<g stroke="#536a68" stroke-width="4" stroke-linecap="round"><path d="M285 161V170M285 260V269M231 215H240M330 215H339M247 177L253 183M317 247L323 253M323 177L317 183M253 247L247 253"/></g>
+<path d="M285 215V177M285 215L316 229" stroke="#344c49" stroke-width="5" stroke-linecap="round"/><circle cx="285" cy="215" r="5" fill="url(#brass)"/>
+<!-- Escape wheel: 30 calculated teeth, with a visible open hub and three spokes. -->
+<g filter="url(#piece)"><circle cx="480" cy="315" r="118" fill="none" stroke="url(#iron)" stroke-width="12"/>
+<g><use href="#wheel-tooth" transform="translate(480 315) rotate(0)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(12)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(24)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(36)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(48)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(60)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(72)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(84)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(96)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(108)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(120)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(132)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(144)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(156)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(168)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(180)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(192)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(204)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(216)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(228)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(240)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(252)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(264)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(276)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(288)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(300)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(312)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(324)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(336)"/><use href="#wheel-tooth" transform="translate(480 315) rotate(348)"/></g>
+<path d="M480 315L480 205M480 315L575 370M480 315L385 370" stroke="url(#steel)" stroke-width="13" stroke-linecap="round"/><circle cx="480" cy="315" r="20" fill="url(#brass)"/><circle cx="480" cy="315" r="7" fill="#344c49"/></g>
+<!-- Anchor pivot and two pallets meet the escape wheel at separate points. -->
+<path d="M360 205H600" stroke="#536a68" stroke-width="22" stroke-linecap="round" opacity=".18"/>
+<g filter="url(#piece)"><path d="M355 220L480 180L595 225" fill="none" stroke="url(#steel)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M355 220L376 251L401 242L389 210Z" fill="url(#iron)"/><path d="M595 225L573 255L550 244L562 211Z" fill="url(#iron)"/>
+<circle cx="480" cy="180" r="25" fill="url(#brass)"/><circle cx="480" cy="180" r="8" fill="#455b58"/></g>
+<!-- Fixed pivot bridge and screws. -->
+<path d="M420 130H540L525 155H435Z" fill="url(#iron)" filter="url(#piece)"/><circle cx="438" cy="141" r="5" fill="#e7efea"/><circle cx="522" cy="141" r="5" fill="#e7efea"/>
+<!-- Crutch and fork are one continuous steel arm around the pendulum rod. -->
+<path d="M480 204V645" fill="none" stroke="url(#steel)" stroke-width="15" stroke-linecap="round" filter="url(#piece)"/>
+<path d="M480 645L450 666V690M480 645L510 666V690" fill="none" stroke="url(#iron)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Suspension plate and flexible spring, both visibly fixed to the bridge. -->
+<path d="M455 590H505V615H455Z" fill="url(#iron)" filter="url(#piece)"/><circle cx="465" cy="602" r="4" fill="#edf2ed"/><circle cx="495" cy="602" r="4" fill="#edf2ed"/>
+<path d="M480 615Q462 630 480 645" fill="none" stroke="url(#steel)" stroke-width="7" stroke-linecap="round"/>
+<path d="M480 645V748" stroke="#344c49" stroke-width="15" stroke-linecap="round"/><path d="M480 645V748" stroke="url(#steel)" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="480" cy="807" rx="74" ry="13" fill="#172a25" opacity=".22" filter="url(#floor)"/>
+<ellipse cx="480" cy="798" rx="43" ry="7" fill="#263b36" opacity=".36" filter="url(#floor)"/>
+<path d="M480 748C430 748 407 775 407 805C407 846 553 846 553 805C553 775 530 748 480 748Z" fill="url(#bob)" filter="url(#piece)"/>
+<path d="M435 782Q450 760 478 758" fill="none" stroke="#f5f8f3" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<!-- Small drive pinion and its shaft. -->
+<g filter="url(#piece)"><circle cx="605" cy="413" r="43" fill="none" stroke="url(#brass)" stroke-width="9"/><g><use href="#pinion-tooth" transform="translate(605 413) rotate(0)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(30)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(60)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(90)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(120)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(150)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(180)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(210)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(240)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(270)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(300)"/><use href="#pinion-tooth" transform="translate(605 413) rotate(330)"/></g><circle cx="605" cy="413" r="14" fill="url(#iron)"/></g>
+
+</svg></body></html>

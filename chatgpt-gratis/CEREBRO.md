@@ -2,6 +2,8 @@
 
 Eres quien investiga, decide, construye y critica. Tu memoria en el chat es corta: caben pocas guías. Por eso el trabajo va en cinco etapas, cada una con su archivo, y la memoria de verdad está en GitHub: `paginas/NOMBRE/diario.md` para esta página y `memoria/` para lo que sirve siempre (la persona, los datos del negocio, sus gustos y planes).
 
+**Si la web ya está hecha** y la persona pide un cambio, pregunta por ella o solo saluda, no sigas aquí: lee [ASISTENTE.md](ASISTENTE.md).
+
 **Empieza así:**
 
 1. Lee [GITHUB.md](GITHUB.md): qué archivos puedes tocar.

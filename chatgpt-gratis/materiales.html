@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Materiales con luz</title>
+<!-- Copia a tu SVG solo los <linearGradient> y filtros que uses. Luz siempre arriba a la izquierda.
+- Cambia el tono para que sea TU material: la madera de tu oficio, no la de la muestra. Conserva cuántos tonos hay y dónde cae la luz.
+- Cilindro: la luz va al 20 % del ancho y hay un reflejo fino en el borde oscuro. Plano: de claro a oscuro, sin brillo central.
+- Pieza sobre otra: filter="url(#f-pieza)". Un filtro por grupo, no por pieza, y nunca dentro de algo que se mueve: envuélvelo por fuera.
+- Objeto apoyado: dos elipses, f-contacto (pequeña y oscura) y f-suelo (ancha y suave).
+- Canto: repite la silueta con una línea clara solo en el lado de la luz, no alrededor.
+- Sin stroke oscuro. -->
+<body style="margin:0;background:#dbe3da"><svg viewBox="0 0 770 420" role="img" aria-label="Muestra de materiales" style="display:block;width:100%;max-width:1000px;margin:auto;font:14px system-ui"><defs>
+<linearGradient id="m-madera"><stop offset="0" stop-color="#9a6442"/><stop offset="0.45" stop-color="#7f4e33"/><stop offset="1" stop-color="#5a3422"/></linearGradient>
+<linearGradient id="m-madera-clara"><stop offset="0" stop-color="#e6c79c"/><stop offset="0.5" stop-color="#cfa673"/><stop offset="1" stop-color="#9c7347"/></linearGradient>
+<linearGradient id="m-acero" x2="1" y2="1"><stop offset="0" stop-color="#eef3f1"/><stop offset="0.5" stop-color="#a9b9b6"/><stop offset="1" stop-color="#6b7f7c"/></linearGradient>
+<linearGradient id="m-hierro" x2="0" y2="1"><stop offset="0" stop-color="#8b9492"/><stop offset="0.4" stop-color="#4a5453"/><stop offset="1" stop-color="#252c2c"/></linearGradient>
+<linearGradient id="m-cobre"><stop offset="0" stop-color="#6b2f1a"/><stop offset="0.2" stop-color="#f0b083"/><stop offset="0.36" stop-color="#c87445"/><stop offset="0.8" stop-color="#7a3820"/><stop offset="0.95" stop-color="#5a2716"/><stop offset="1" stop-color="#b06a48"/></linearGradient>
+<linearGradient id="m-laton"><stop offset="0" stop-color="#6a4d1c"/><stop offset="0.22" stop-color="#f3dc9a"/><stop offset="0.4" stop-color="#c79f4a"/><stop offset="0.82" stop-color="#7d5c22"/><stop offset="1" stop-color="#b08d47"/></linearGradient>
+<linearGradient id="m-ceramica"><stop offset="0" stop-color="#c9cfc9"/><stop offset="0.25" stop-color="#fffef9"/><stop offset="0.55" stop-color="#eceae0"/><stop offset="0.9" stop-color="#b3b5a8"/><stop offset="1" stop-color="#cfd0c4"/></linearGradient>
+<linearGradient id="m-barro"><stop offset="0" stop-color="#9a4a2c"/><stop offset="0.3" stop-color="#d07c55"/><stop offset="0.6" stop-color="#b65f3b"/><stop offset="1" stop-color="#73331f"/></linearGradient>
+<linearGradient id="m-cuero" x2="0" y2="1"><stop offset="0" stop-color="#a8683f"/><stop offset="0.5" stop-color="#874d2b"/><stop offset="1" stop-color="#5a3019"/></linearGradient>
+<linearGradient id="m-tela" x2="1" y2="1"><stop offset="0" stop-color="#d9e0d6"/><stop offset="0.5" stop-color="#b9c6bb"/><stop offset="1" stop-color="#84988d"/></linearGradient>
+<linearGradient id="m-papel" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#dfe0d4"/></linearGradient>
+<linearGradient id="m-vidrio"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.15" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="0.8" stop-color="#9fc0bb" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/></linearGradient>
+<linearGradient id="m-fondo" x2="1" y2="1"><stop offset="0" stop-color="#4b3226"/><stop offset="1" stop-color="#2c1d17"/></linearGradient>
+<radialGradient id="m-bola" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6f9f7"/><stop offset=".45" stop-color="#b3c1be"/><stop offset="1" stop-color="#576b68"/></radialGradient>
+<filter id="f-pieza" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="5" dy="7" stdDeviation="4" flood-color="#150c08" flood-opacity=".4"/></filter>
+<filter id="f-suelo" x="-30%" y="-90%" width="160%" height="280%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="f-contacto" x="-20%" y="-90%" width="140%" height="280%"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<g fill="#25302a">
+<rect x="20" y="20" width="120" height="80" rx="8" fill="url(#m-madera)" filter="url(#f-pieza)"/><text x="20" y="128">Madera barnizada</text>
+<rect x="170" y="20" width="120" height="80" rx="8" fill="url(#m-madera-clara)" filter="url(#f-pieza)"/><text x="170" y="128">Madera clara</text>
+<rect x="320" y="20" width="120" height="80" rx="8" fill="url(#m-acero)" filter="url(#f-pieza)"/><text x="320" y="128">Acero pulido</text>
+<rect x="470" y="20" width="120" height="80" rx="8" fill="url(#m-hierro)" filter="url(#f-pieza)"/><text x="470" y="128">Hierro</text>
+<rect x="620" y="20" width="120" height="80" rx="8" fill="url(#m-cobre)" filter="url(#f-pieza)"/><text x="620" y="128">Cobre, cilindro</text>
+<rect x="20" y="150" width="120" height="80" rx="8" fill="url(#m-laton)" filter="url(#f-pieza)"/><text x="20" y="258">Latón, cilindro</text>
+<rect x="170" y="150" width="120" height="80" rx="8" fill="url(#m-ceramica)" filter="url(#f-pieza)"/><text x="170" y="258">Cerámica esmaltada</text>
+<rect x="320" y="150" width="120" height="80" rx="8" fill="url(#m-barro)" filter="url(#f-pieza)"/><text x="320" y="258">Barro cocido</text>
+<rect x="470" y="150" width="120" height="80" rx="8" fill="url(#m-cuero)" filter="url(#f-pieza)"/><text x="470" y="258">Cuero</text>
+<rect x="620" y="150" width="120" height="80" rx="8" fill="url(#m-tela)" filter="url(#f-pieza)"/><text x="620" y="258">Tela</text>
+<rect x="20" y="280" width="120" height="80" rx="8" fill="url(#m-papel)" filter="url(#f-pieza)"/><text x="20" y="388">Papel</text>
+<rect x="210" y="288" width="40" height="64" fill="#9c3520"/><rect x="170" y="280" width="120" height="80" rx="8" fill="url(#m-vidrio)" filter="url(#f-pieza)"/><text x="170" y="388">Vidrio</text>
+<rect x="320" y="280" width="120" height="80" rx="8" fill="url(#m-fondo)" filter="url(#f-pieza)"/><text x="320" y="388">Interior oscuro</text>
+<ellipse cx="540" cy="366" rx="52" ry="8" fill="#2a3a35" opacity=".5" filter="url(#f-suelo)"/><ellipse cx="532" cy="362" rx="24" ry="4" fill="#1c2a25" opacity=".8" filter="url(#f-contacto)"/><circle cx="530" cy="320" r="42" fill="url(#m-bola)"/><text x="470" y="398">Bola y sus dos sombras</text></g></svg></body></html>

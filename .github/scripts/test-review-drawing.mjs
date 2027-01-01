@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
+import { captureDrawings, captureLogic, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { reviewMotion } from "./review-motion.mjs";
 
 const folder = "chatgpt-gratis/escenas", list = (dir, guide, limit) => fs.readdirSync(dir).filter(n => n.endsWith(".html")).map(name => ({ name, file: path.join(dir, name), guide, limit }));
@@ -44,4 +44,23 @@ test("the sheets exist only when there is something to look at", options, async 
   assert.equal(await visit(path.join(folder, "cafe.html"), page => captureDrawings(page, out)), true); assert.ok(fs.statSync(out).size > 9000);
   assert.equal(await visit(path.join(folder, "cafe.html"), page => captureLogic(page, out)), true);
   assert.equal(await visit(quiet, page => captureDrawings(page, out)), false); assert.equal(await visit(quiet, page => captureLogic(page, out)), false);
+});
+
+test("the finished example passes and the same object drawn like a sticker does not", options, async () => {
+  const html = fs.readFileSync("chatgpt-gratis/acabado.html", "utf8"), only = n => write("<style>svg{width:600px}</style>" + html.match(/<svg[\s\S]*?<\/svg>/g)[n]);
+  assert.deepEqual(await visit(only(1), reviewDrawing), []);
+  const box = i => `<rect x="${i * 60}" y="40" width="50" height="90" fill="hsl(${i * 40} 40% 50%)" stroke="#222" stroke-width="5"/>`;
+  assert.match((await visit(write(`<svg viewBox="0 0 400 200" style="width:600px">${[0, 1, 2, 3, 4, 5].map(box).join("")}</svg>`), reviewDrawing)).join(), /pegatina/);
+});
+
+test("a piece painted with a gradient that does not exist is reported", options, async () => {
+  const svg = id => write(`<svg viewBox="0 0 10 10" style="width:300px"><defs><linearGradient id="madera"/></defs><rect width="9" height="9" fill="url(#${id})"/></svg>`);
+  assert.match((await visit(svg("roble"), missingPaint)).join(), /#roble/);
+  assert.deepEqual(await visit(svg("madera"), missingPaint), []);
+});
+
+test("a straight line painted with a gradient is reported because browsers do not draw it", options, async () => {
+  const svg = d => write(`<svg viewBox="0 0 10 10" style="width:300px"><defs><linearGradient id="g"><stop stop-color="red"/></linearGradient></defs><path d="${d}" stroke="url(#g)"/></svg>`);
+  assert.match((await visit(svg("M5 1V9"), missingPaint)).join(), /línea recta no se ve/);
+  assert.deepEqual(await visit(svg("M5 1L6 9"), missingPaint), []);
 });

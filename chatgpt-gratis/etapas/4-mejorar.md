@@ -6,7 +6,7 @@ Lee el diario, el resultado de Actions y las capturas. No leas otras guías hast
 
 Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:
 
-- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla: dilo y rehazlo. Luego recorre las casillas con la parte 3 y 4 de ILUSTRACION.md, o con las seis preguntas finales de ORGANICO.md.
+- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla: dilo y rehazlo. Luego recorre las casillas y las ocho pruebas de ILUSTRACION.md, parte 3 (si está vivo, también las seis preguntas de ORGANICO.md). Menos de seis síes es un defecto grave: va antes que cualquier detalle de la página.
 - `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
 - `-computadora-vista1.png` y siguientes.
 - `-logica.png`, si hay una escena: ¿cada cosa ocurre porque otra la empujó?
@@ -30,7 +30,7 @@ Si no pudiste abrir las imágenes, dilo, pide al propietario que las pegue en el
 
 Busca el nivel máximo: no hay número fijo de rondas. Sigue mientras suba la peor nota; para si dos rondas seguidas no la suben, o si todo es 5 con pruebas. Entrega la mejor versión, no la última, y di qué quedó flojo.
 
-**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions tarda, no esperes en silencio: di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mismo mensaje; el diario tiene todo.
+**No te quedes colgado.** Guarda cada ronda en GitHub antes de empezar otra y escribe en **Falta** el siguiente paso exacto. Si Actions sigue en marcha, aprovecha: lee la página y las guías que toquen, y vuelve a mirar. Solo si sigue sin terminar, di en qué ronda vas y pide que escriban **sigue**. Si el chat ya es largo o dudas de lo que leíste, di que abran uno nuevo con el mismo mensaje; el diario tiene todo.
 
 Abre como mucho una Skill por ronda, solo si el problema es ese:
 

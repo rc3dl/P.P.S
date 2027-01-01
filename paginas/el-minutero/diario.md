@@ -1,34 +1,39 @@
 Etapa: 4 mejorar
 
 ## Encargo
-Página de prueba para una relojería de San Blas, Cusco. Entrevista y datos exactos en ficha.md.
+Relojería de prueba en San Blas, Cusco. Datos del dueño en ficha.md; no se afirma que exista físicamente.
 
 ## Investigación
-- Times Ticking: https://www.timesticking.com/clock-repair/ — proceso y presupuesto antes de reparar.
-- Patrick Mont: https://www.montclock.com/repair — evaluación individual, limpieza y calibración.
-- Hands And Time: https://handsandtime.com/ — mecanismos como tema visual.
-- Antigua Relojería: https://www.antiguarelojeria.com/en/workshop — tipos de relojes y servicios.
-- AWCI: https://www.awci.com/ — suciedad/aceite y desgaste.
-- Escape de áncora: https://mechanicalnotebook.com/pages/anchor-escapement.html y https://www.abbeyclock.com/anchor.html — dientes alternan bloqueo/liberación en las paletas; el áncora se conecta al péndulo por la horquilla.
-- Estudio académico: https://pmc.ncbi.nlm.nih.gov/articles/PMC5627120/ — relación entre péndulo, áncora y rueda; existen variantes de escape.
+- Talleres y presupuestos: https://www.timesticking.com/clock-repair/ · https://www.montclock.com/repair · https://www.antiguarelojeria.com/en/workshop
+- Suciedad y desgaste: https://www.awci.com/
+- Foto de movimiento real (rueda, paletas, crutch y suspensión): https://antiquevintageclock.com/wp-content/uploads/2024/10/rs-movement-labels-new-haven5.jpg?w=878
+- Esquema de áncora: https://www.skywave-radio.org/wp-content/uploads/2021/10/4-Measuring-Time-v05.pdf#page=25
+- Relación rueda/paletas/horquilla: https://pmc.ncbi.nlm.nih.gov/articles/PMC5627120/
 
 ## Decisión
-Elegida por el propietario: C. Conservar titular «El polvo también desgasta», Gelasio y verde azulado #174e59. Sustituir engranajes conceptuales por reloj de pared abierto inspirado en B. B se descarta como dirección completa; A también.
-La ilustración incluye caja y esfera, rueda de escape, áncora con dos paletas, horquilla conectada al péndulo y lenteja. El atasco de suciedad es una simulación explicativa, no diagnóstico universal. Cadena: tren de ruedas → diente de escape → paleta → áncora/horquilla → péndulo. El atasco bloquea el contacto, la rueda deja de avanzar y el péndulo pierde amplitud.
-Reglas: rueda inmóvil mientras el atasco está activo; áncora, horquilla y péndulo comparten ángulo; amplitud no negativa. No se atribuye una avería concreta al reloj de un cliente.
+Elegida por el propietario: C. Titular «El polvo también desgasta», Gelasio y verde azulado #174e59. Composición C en index.html; el reloj abierto es el motivo visual. A y B descartadas.
+No es réplica de un calibre. La suciedad es simulación didáctica, no diagnóstico universal. WhatsApp y dirección exacta pendientes.
+
+## Ficha del dibujo nuevo
+- Caja de madera 710×820, marco y respaldo fijos; placa metálica 540×680 atornillada dentro.
+- Esfera Ø152, centrada en (285,215), fija en la caja.
+- Rueda de escape: centro (480,315), 30 dientes cada 12°, gira sobre eje central.
+- Piñón: centro (605,413), 12 dientes cada 30°, engrana con la rueda; relación geométrica 30:12.
+- Áncora: pivote (480,180), brazos hasta paletas (376,251) y (573,255); oscila y retiene/libera la rueda.
+- Puente del pivote: atornillado a placa en (438,141) y (522,141).
+- Crutch: brazo continuo desde el pivote (480,180) hasta la horquilla centrada en la varilla (480,645); dos brazos laterales llegan a x=450 y x=510.
+- Suspensión: lámina flexible desde soporte (480,615) hasta varilla (480,645); la varilla continúa hasta la lenteja.
+- Lenteja: cuerpo metálico centrado (480,797), apoyado visualmente por sombra suave.
+La referencia fotográfica muestra un movimiento real con rueda, paletas, crutch y suspensión. El dibujo es frontal, didáctico y no pretende copiar un calibre concreto.
+
+## Dibujo anterior
+El SVG anterior obtuvo 4/8: 1 sí, 2 no (sin calibre exacto para comparar proporciones), 3 no (contorno de pegatina), 4 sí, 5 no (luz/sombras débiles), 6 no (uniones y soporte poco claros), 7 sí, 8 sí. Se descarta completo según ILUSTRACION.md; no se reutiliza su geometría.
 
 ## Rondas
-- Primera crítica de Actions (captura de etapa 3, commit inicial de index.html):
-  1. Dibujo, centro del mecanismo: la varilla del péndulo atraviesa el centro de la rueda de escape; no se distingue una horquilla que la conecte al áncora. Falla porque las piezas parecen montadas en el mismo eje, no un escape de áncora. Causa: ambos grupos usan el pivote (650,445) y la varilla pasa por x=650; la horquilla no llega a abrazar la varilla. Arreglo: separar el péndulo a la izquierda y dibujar la horquilla desde el pivote del áncora hasta la varilla.
-  2. Dibujo, rótulos sobre la rueda: «Áncora» y «Rueda de escape» cruzan las piezas y se vuelven ilegibles en celular. Causa: textos de 23 unidades dentro del SVG, que se reduce con el reloj. Arreglo: quitar los rótulos del SVG y describir cada pieza debajo, en texto HTML.
-  3. Primera pantalla de escritorio: el titular de 13.5vw consume demasiado alto y la descripción/botón quedan apretados al borde inferior. Causa: tamaño máximo de 184px más padding y separación vertical. Arreglo: limitar el titular a 144px y 10.5vw.
-  4. Interacción: no se generó -logica.png ni aparecieron controles. Causa: los escapes de backtick y de ${ en el script se conservaron literalmente por String.raw, rompiendo el JavaScript. Arreglo: corregir las plantillas del script, exponer la escena y volver a comprobar sus reglas.
-  5. CTA superior: dice «Consultar por WhatsApp» pero solo salta a #contacto y no hay enlace real porque falta el número. Causa: destino provisional con etiqueta de acción final. Arreglo: llamarlo «Ver contacto y horario» hasta recibir [TU WHATSAPP].
-- Etapa 2: portadas A/B/C y primera lámina revisadas. C elegida; el dibujo abstracto era su defecto principal.
-- Etapa 3: textos.md escrito antes del código; index.html construido a partir de C y del reloj de B. Se añadieron controles para atascar/liberar el escape y texto que explica el diagnóstico transparente.
-- Ajuste técnico previo a revisión: horquilla acompaña el movimiento y las reglas comprueban que la rueda no avance durante el atasco y que las piezas ligadas compartan ángulo.
-- Ronda 1 (guardada en e33c8d9): péndulo desplazado a un eje propio; horquilla enlazada al pivote del áncora y su extremo sigue el movimiento del péndulo; se quitaron rótulos internos del SVG y se describen las piezas debajo; titular limitado a 144px; CTA pasa a «Ver contacto y horario» hasta recibir el número; se corrigieron los escapes literales del JavaScript para que la escena pueda ejecutarse. La primera captura mostró también que el botón WhatsApp no tenía destino real: ya no se presenta como acción completada.
-- Pendiente de evidencia de ronda 1: abrir la nueva lámina de dibujos, todas las vistas de celular/escritorio y -logica.png. No se puntúa hasta abrirlas.
+- Etapas 2–3: portadas A/B/C revisadas; C elegida. index.html tiene textos, reloj interactivo y controles. El atasco detiene la rueda y deja decaer el péndulo.
+- Ronda previa: 30 dientes, piñón 12:30, soporte, suspensión flexible y materiales con cinco tonos; Actions marcó página sin fallos, pero avisó que el metal aún parecía pegatina.
+- Nueva ronda: dibujo.html separado, con caja, esfera, placa, rueda dentada, piñón, áncora, paletas, puente, horquilla, suspensión y lenteja. Gradientes/filtros de chatgpt-gratis/materiales.html; luz arriba a la izquierda, sin contorno negro uniforme.
+- Corrección de revisión de código: se alinearon los 12 dientes y el eje del piñón en (605,413); se centró la horquilla sobre la varilla (x=480), con dos brazos laterales separados. Revisión visual pendiente: no hay captura del archivo aislado. No integrar ni aprobar hasta revisar las doce casillas y las ocho pruebas.
 
 ## Falta
-Etapa 4: abrir el resultado de Actions del commit de index.html, ver -dibujos.png, todas las vistas de celular/escritorio y -logica.png; anotar tres defectos concretos y corregirlos. WhatsApp [TU WHATSAPP] y dirección [DIRECCIÓN EXACTA].
+Abrir y revisar dibujo.html a tamaño completo y en pequeño; comprobar las uniones del áncora/horquilla, el contacto rueda-piñón, la suspensión y la proporción contra la foto. Corregir una causa por ronda.

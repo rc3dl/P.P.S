@@ -17,6 +17,7 @@ No hace falta leer el resto de la documentación antes de empezar. Ábrela cuand
 | Necesitas | Abre |
 |---|---|
 | Crear una página web desde cero | [chatgpt-gratis/CEREBRO.md](chatgpt-gratis/CEREBRO.md) y [chatgpt-gratis/GITHUB.md](chatgpt-gratis/GITHUB.md) |
+| Cambiar o cuidar una página que ya existe | [chatgpt-gratis/ASISTENTE.md](chatgpt-gratis/ASISTENTE.md) |
 | Recordar datos, gustos y cambios entre chats | [chatgpt-gratis/RECORDAR.md](chatgpt-gratis/RECORDAR.md) y `memoria/INDICE.md` |
 | Publicar una página, si la persona lo pide | [chatgpt-gratis/PUBLICAR.md](chatgpt-gratis/PUBLICAR.md) |
 | Entender las piezas del sistema | [docs/SYSTEM-OVERVIEW.md](docs/SYSTEM-OVERVIEW.md) |

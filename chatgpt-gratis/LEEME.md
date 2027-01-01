@@ -20,6 +20,26 @@ Pégalo en un chat nuevo. Cuando ChatGPT termine una etapa te lo dirá: abre otr
 
 Si se detiene o GitHub tarda, escribe **sigue**. Si prefieres no cambiar de chat, también vale **sigue**, pero en un chat largo olvida cosas; para la etapa 5 abre siempre uno nuevo. Todo queda en `paginas/NOMBRE/diario.md`.
 
+## Cuando la web ya está hecha
+
+ChatGPT pasa a ser su asistente. Si ya pegaste ARRANQUE.txt (está más abajo), abre un chat y háblale normal:
+
+- **"Sube el ceviche a 45"**, **"ese cuadro verde no me gusta"**, **"agrega una parte de preguntas"**: lo cambia, comprueba que no se movió nada más y te enseña el antes y el después.
+- **"¿Cómo está mi web?"**: te dice qué está bien, qué falla y qué haría primero.
+- **"Déjala como estaba"**: quita el último cambio.
+
+Si no lo pegaste, empieza así:
+
+> Usa el complemento de GitHub. Repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/ASISTENTE.md y síguelo. Mi web es [NOMBRE]. Quiero: [LO QUE QUIERES].
+
+**Que avise solo (opcional, todavía sin probar).** El plan gratis permite [3 tareas programadas](https://help.openai.com/en/articles/10291617-tasks-in-chatgpt), como mucho una vez al día. OpenAI no aclara si en el plan gratis pueden leer GitHub. Para probarlo, pide esto en un chat:
+
+> Crea una tarea programada: cada lunes por la mañana usa GitHub, repositorio rc3dl/P.P.S, rama claude/project-thread-tsiwd5. Lee chatgpt-gratis/ASISTENTE.md y dime cómo está mi web [NOMBRE]: qué caducó, qué falta y qué harías primero. No cambies nada.
+
+Internet no cambia hasta que digas **publica los cambios**.
+
+## Detalles
+
 Si necesita medir una web o copiar una pieza con licencia libre, crea un pedido en `investigacion/` y GitHub le responde en unos minutos: escribe **sigue**. Lo copiado lleva su crédito en `CREDITOS.md`.
 
 Basta con decir el negocio: él pregunta lo demás. Cuantos más datos reales y fotos des, menos genérica sale. Si tienes fotos propias, dilo: te dará un enlace para subirlas. Si no, puede buscar fotos gratis con su crédito.
