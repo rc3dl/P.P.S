@@ -58,3 +58,9 @@ test("a piece painted with a gradient that does not exist is reported", options,
   assert.match((await visit(svg("roble"), missingPaint)).join(), /#roble/);
   assert.deepEqual(await visit(svg("madera"), missingPaint), []);
 });
+
+test("a straight line painted with a gradient is reported because browsers do not draw it", options, async () => {
+  const svg = d => write(`<svg viewBox="0 0 10 10" style="width:300px"><defs><linearGradient id="g"><stop stop-color="red"/></linearGradient></defs><path d="${d}" stroke="url(#g)"/></svg>`);
+  assert.match((await visit(svg("M5 1V9"), missingPaint)).join(), /línea recta no se ve/);
+  assert.deepEqual(await visit(svg("M5 1L6 9"), missingPaint), []);
+});

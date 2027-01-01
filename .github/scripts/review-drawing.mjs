@@ -67,9 +67,16 @@ export async function reviewDrawing(page) {
 
 // A colour or filter that points to an id nobody defined makes the piece invisible, without any error.
 export const missingPaint = page => page.evaluate(() => {
-  const lost = new Map;
+  const lost = new Map, flat = [];
   for (const e of document.querySelectorAll("svg *")) { const s = getComputedStyle(e); for (const value of [s.fill, s.stroke, s.filter, s.clipPath, s.maskImage]) { const id = value?.match(/url\("?[^")]*#([^")]+)"?\)/)?.[1]; if (id && !document.getElementById(id)) lost.set(id, (lost.get(id) ?? 0) + 1); } }
-  return [...lost].map(([id, n]) => "El dibujo usa \"#" + id + "\" en " + n + (n === 1 ? " pieza" : " piezas") + " y ese degradado o filtro no existe: no se ven como crees. Cópialo dentro de <defs> o corrige el nombre.");
+  // A gradient is stretched over the box of its piece; a straight horizontal or vertical line has no box, so it is not painted at all.
+  for (const e of document.querySelectorAll("svg path,svg line,svg polyline")) {
+    const id = getComputedStyle(e).stroke.match(/url\("?[^")]*#([^")]+)"?\)/)?.[1], paint = id && document.getElementById(id);
+    if (!paint || e.closest("defs") || paint.getAttribute("gradientUnits") === "userSpaceOnUse") continue;
+    const b = e.getBBox(); if ((b.width === 0) !== (b.height === 0)) flat.push((e.id ? "#" + e.id : e.outerHTML.replace(/ xmlns="[^"]*"/, "").slice(0, 60)));
+  }
+  if (flat.length) return [...new Set(flat)].slice(0, 4).map(what => "Esta línea recta no se ve: " + what + ". Un degradado no pinta líneas del todo rectas. Dibújala como <rect> con fill, o dale un color liso.").concat(missing());
+  return missing(); function missing() { return [...lost].map(([id, n]) => "El dibujo usa \"#" + id + "\" en " + n + (n === 1 ? " pieza" : " piezas") + " y ese degradado o filtro no existe: no se ven como crees. Cópialo dentro de <defs> o corrige el nombre."); }
 });
 
 const sheet = (page, body, file) => open(page, { viewport: { width: 1300, height: 600 } }, async v => { await v.goto("about:blank"); await v.setContent("<body style='margin:20px;font:16px sans-serif;background:#fff;color:#111'>" + body); await v.waitForTimeout(50); await v.screenshot({ path: file, fullPage: true }); });
@@ -151,7 +158,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const file of process.argv.slice(2)) {
       const page = await browser.newPage(), base = path.join(shots, file.replace(/[\\/]/g, "-").replace(/\.html$/, ""));
       await page.goto(pathToFileURL(path.resolve(file)).href);
-      const [warnings, problems] = await Promise.all([reviewDrawing(page), reviewLogic(page), captureDrawings(page, base + "-dibujos.png"), captureLogic(page, base + "-logica.png")]);
+      const [warnings, problems] = await Promise.all([reviewDrawing(page), Promise.all([missingPaint(page), reviewLogic(page)]).then(all => all.flat()), captureDrawings(page, base + "-dibujos.png"), captureLogic(page, base + "-logica.png")]);
       console.log(["## " + file, ...problems.map(t => "FALLO: " + t), ...warnings.map(t => "AVISO: " + t)].join("\n") + (problems.length || warnings.length ? "" : "\nSin fallos en dibujos ni lógica."));
       if (problems.length) process.exitCode = 1;
       await page.close();
