@@ -11,7 +11,7 @@ import { reviewMotion } from "./review-motion.mjs";
 const folder = "chatgpt-gratis/escenas", list = (dir, guide, limit) => fs.readdirSync(dir).filter(n => n.endsWith(".html")).map(name => ({ name, file: path.join(dir, name), guide, limit }));
 const finish = fs.readFileSync("chatgpt-gratis/ACABADO.md", "utf8"), alive = list("chatgpt-gratis/vivo", finish, 40960);
 const organic = fs.readFileSync("chatgpt-gratis/ORGANICO.md", "utf8"), logic = fs.readFileSync("chatgpt-gratis/LOGICA.md", "utf8"), drawing = fs.readFileSync("chatgpt-gratis/ILUSTRACION.md", "utf8");
-const scenes = [...list(folder, logic, 10752), ...list("chatgpt-gratis/organico", organic, 20480)];
+const scenes = [...list(folder, logic, 10752), ...list("chatgpt-gratis/organico", organic, 22528)];
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
 const options = { skip: browser ? false : "Chromium no está instalado" };
 const visit = async (file, work) => { const page = await browser.newPage(); try { await page.goto(pathToFileURL(path.resolve(file)).href); return await work(page); } finally { await page.close(); } };

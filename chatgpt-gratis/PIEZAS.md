@@ -49,7 +49,9 @@ Antes de escribir código, anota en el diario: qué se toca, qué se mueve y qu�
 - **Respeta a quien no quiere movimiento:** `<MotionConfig reducedMotion="user">`.
 - **Controles de verdad:** `<button>` y `<input type="radio">`, no `<div>` con clic. Respuesta dentro de `aria-live="polite"`.
 - **Material:** un borde inferior más oscuro, una sombra que cae hacia un lado, papel, tela o metal del negocio. Ni tarjetas blancas redondeadas ni botones de plantilla.
-- **El dibujo es la mitad de la pieza:** hazlo antes, aparte, con [ILUSTRACION.md](ILUSTRACION.md). Si es lo mismo que sale en la portada, copia **esa** figura, no dibujes otra peor. Si cambia con la elección (perro, gato, cuy), cada versión tiene su propia foto y sus medidas: cambiar el color y las orejas no convierte un perro en gato. Para animales, las funciones y medidas de [cuadrupedo.html](organico/cuadrupedo.html) se copian tal cual dentro del JSX. Cada parte que cambia va en su propio `<g>`.
+- **El dibujo es la mitad de la pieza:** hazlo antes, aparte, con [ILUSTRACION.md](ILUSTRACION.md). Si es lo mismo que sale en la portada, copia **esa** figura, no dibujes otra peor. Si cambia con la elección (perro, gato, cuy), cada versión tiene su propia foto y sus medidas: cambiar el color y las orejas no convierte un perro en gato. Dentro del JSX no se redibuja: se monta.
+  - Animales: la página lleva el guion de [cuadrupedo.html](organico/cuadrupedo.html) y la pieza solo esto: `const r = useRef(), m = useRef(); useEffect(() => { m.current = window.montarAnimal(r.current) }, []); useEffect(() => m.current.poner({ animal, levanta }), [animal, levanta]);` con `<svg ref={r}/>` vacío. `huella(i)` dice dónde cae el botón de cada pata.
+  - Otro dibujo: cada parte con `id` en la portada, y en la pieza `<use href="#esa-parte"/>`. Cada parte que cambia va en su propio `<g>`.
 
 ## 5. Datos
 

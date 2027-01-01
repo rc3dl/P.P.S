@@ -4,7 +4,7 @@
 En la delantera el codo dobla hacia ATRÁS; en la trasera la rodilla va hacia delante y el corvejón hacia atrás. Casi todos los dibujos malos fallan ahí.
 Orden real del paso: trasera, delantera del mismo lado, trasera, delantera. Si una duele, se apoya menos tiempo y la cabeza SUBE al apoyarla.
 SIRVE PARA: perro, gato, cuy, y con otras medidas caballo, vaca, oveja, llama. ADAPTA: solo ANIMALES (medidas de una foto de lado; suelo = 0, arriba = negativo), colores y `duele`.
-No cambies pata(), ciclo ni el orden. Para otra raza cambia largo de pata, hocico, oreja y cola. -->
+No cambies pata(), ciclo ni el orden. ¿Sale otra vez, o dentro de una pieza JSX? No lo redibujes: montarAnimal(svg). Para otra raza cambia largo de pata, hocico, oreja y cola. -->
 <style>
 body{margin:0;background:#e9dcc3;color:#33241a;font:18px/1.55 Optima,Candara,sans-serif}
 main{max-width:1100px;margin:auto;padding:32px 20px}
@@ -26,7 +26,7 @@ button[aria-pressed=true]{background:#33241a;color:#f3e9d6}
 <div class="botones" hidden><button data-a="perro">Perro</button><button data-a="gato">Gato</button><button data-a="cuy">Cuy</button><button data-a="caminar">Que camine</button></div></main>
 <script>
 (() => {
-const $ = q => document.querySelector(q), { sin, cos, PI, hypot, max, min, atan2, acos, exp } = Math, NS = 'http://www.w3.org/2000/svg';
+const { sin, cos, PI, hypot, max, min, atan2, acos, exp } = Math, NS = 'http://www.w3.org/2000/svg';
 // PINCEL: igual en todos. curva() une puntos con una línea suave; cinta() da cuerpo a una espina, con ancho distinto en cada punto.
 const f1 = n => n.toFixed(1);
 function curva(p, cerrada) { const n = p.length, q = i => cerrada ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 0; i < (cerrada ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`; } return d + (cerrada ? 'z' : ''); }
@@ -50,10 +50,16 @@ const ANIMALES = {
     del: { o: [50, -42], h: [18, 20, 11], w: [12, 5.5], pie: 48 }, tra: { o: [-66, -48], h: [25, 24, 16], w: [22, 6], pie: -64 }, paso: 17, alza: 6, pieLargo: 15, ritmo: 2 } };
 // patas: fase del paso, lado lejano o cercano. El orden 0, .25, .5, .75 es el de un cuadrúpedo al paso.
 const PATAS = [['tra', 0, 1], ['del', .25, 1], ['tra', .5, 0], ['del', .75, 0]];
-const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0 };
 const mezcla = (a, b, t) => a + (b - a) * t, suave = t => t * t * (3 - 2 * t);
+const molde = document.querySelector('svg'), dentro = molde.innerHTML; let copias = 0;
+// UN SOLO ANIMAL EN TODA LA PÁGINA: montarAnimal(otroSvg) pone otra copia igual, también dentro de una pieza JSX. Cada una va por su cuenta.
+function montar(svg) {
+const n = svg === molde ? '' : '-' + ++copias, $ = q => svg.querySelector(q), U = id => `url(#${id}${n})`;
+if (n) { svg.setAttribute('viewBox', '0 0 900 470'); svg.innerHTML = dentro.replace(/id="(\w+)"/g, `id="$1${n}"`).replace(/url\(#(\w+)\)/g, `url(#$1${n})`); }
+const s = { a: 'perro', duele: 3, fase: .08, v: 0, meta: 0, x: 0, quedan: 0, levanta: -1, sube: [0, 0, 0, 0], posa: 0 };
 // dónde está el pie en cada momento: apoyado va hacia atrás con el suelo; en el aire vuelve hacia delante
-function pie(i) {
+function pie(i) { const q = pisa(i), A = ANIMALES[s.a], k = s.sube[i]; q.x += s.posa * (1 - s.v) * (PATAS[i][2] ? 1 : -1) * A.paso * .42 + k * A.alza * .5; q.y -= k * A.alza * 1.5; q.giro += k * .3; if (k > .1) q.toca = 0; return q; }
+function pisa(i) {
   const A = ANIMALES[s.a], [tipo, f] = PATAS[i], mal = i === s.duele, apoyo = mal ? .5 : .66, k = s.v, L = A.paso * (mal ? .72 : 1) * k, t = (s.fase + f) % 1;
   if (t < apoyo) return { x: A[tipo].pie + L * (.5 - t / apoyo), y: 0, toca: mal ? .5 : 1, giro: max(0, t / apoyo - .7) * 1.6 * k };
   const u = (t - apoyo) / (1 - apoyo); return { x: A[tipo].pie + L * (suave(u) - .5), y: -A.alza * (mal ? 1.25 : 1) * sin(PI * u) * k, toca: 0, giro: (.48 * (1 - u) + .5 * sin(PI * u)) * k };
@@ -66,14 +72,14 @@ function pata(tipo, p, sube) {
 }
 const e = {}, bicho = $('.bicho');
 function crear() {
-  const A = ANIMALES[s.a]; bicho.replaceChildren(); ['luz', 'base', 'sombra', 'claro'].forEach((n, i) => $('svg').style.setProperty('--' + n, A.color[i])); const P = a => pieza(bicho, a), lejos = { fill: 'var(--sombra)' }, tramo = (id, a, b) => { $(id).setAttribute('y1', a); $(id).setAttribute('y2', b); };
+  const A = ANIMALES[s.a]; bicho.replaceChildren(); ['luz', 'base', 'sombra', 'claro'].forEach((n, i) => svg.style.setProperty('--' + n, A.color[i])); const P = a => pieza(bicho, a), lejos = { fill: 'var(--sombra)' }, tramo = (id, a, b) => { const g = $(id + n); g.setAttribute('y1', a); g.setAttribute('y2', b); };
   // un solo degradado para tronco, cuello y cola: así no se ve dónde se juntan. El muslo aparece poco a poco.
   const ys = A.lomo.map(q => q[1]); tramo('#piel', min(...ys), max(...ys)); tramo('#musdel', A.del.o[1] - 16, A.del.o[1] + A.del.h[0]); tramo('#mustra', A.tra.o[1] - 26, A.tra.o[1] + A.tra.h[0]);
-  e.suelo = P({ fill: 'url(#contacto)' }); e.pies = PATAS.map(() => P({ fill: '#4a2c1c', opacity: .5 })); e.patas = [];
-  PATAS.forEach((p, i) => { if (!p[2]) return; e.patas[i] = [P(lejos), P(lejos)]; }); e.cola = P({ fill: 'url(#piel)' }); e.oreja2 = P(lejos);
-  e.tronco = P({ fill: 'url(#piel)' }); e.mancha = P({ fill: 'var(--claro)', opacity: .95 }); e.cuello = P({ fill: 'url(#piel)' }); e.rayas = P({ fill: 'none', stroke: 'var(--sombra)', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 });
-  PATAS.forEach((p, i) => { if (p[2]) return; e.patas[i] = [P({ fill: `url(#mus${p[0]})` }), P({ fill: p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)' })]; });
-  e.cabeza = P({ fill: 'url(#pelo)' }); e.hocico = P({ fill: 'var(--claro)', opacity: .45 }); e.oreja = P({ fill: 'var(--sombra)' }); e.ojo = P({ fill: '#1d1310' }); e.brillo = P({ fill: '#fff' }); e.nariz = P({ fill: '#2a1b17' }); e.boca = P({ fill: 'none', stroke: '#3a231a', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+  e.suelo = P({ fill: U('contacto') }); e.pies = PATAS.map(() => P({ fill: '#4a2c1c', opacity: .5 })); e.patas = [];
+  PATAS.forEach((p, i) => { if (!p[2]) return; e.patas[i] = [P(lejos), P(lejos)]; }); e.cola = P({ fill: U('piel') }); e.oreja2 = P(lejos);
+  e.tronco = P({ fill: U('piel') }); e.mancha = P({ fill: 'var(--claro)', opacity: .95 }); e.cuello = P({ fill: U('piel') }); e.rayas = P({ fill: 'none', stroke: 'var(--sombra)', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 });
+  PATAS.forEach((p, i) => { if (p[2]) return; e.patas[i] = [P({ fill: U('mus' + p[0]) }), P({ fill: p[0] === 'del' || !A.rayas ? 'var(--claro)' : 'var(--base)' })]; });
+  e.cabeza = P({ fill: U('pelo') }); e.hocico = P({ fill: 'var(--claro)', opacity: .45 }); e.oreja = P({ fill: 'var(--sombra)' }); e.ojo = P({ fill: '#1d1310' }); e.brillo = P({ fill: '#fff' }); e.nariz = P({ fill: '#2a1b17' }); e.boca = P({ fill: 'none', stroke: '#3a231a', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
 }
 const bola = (x, y, r, k = 1) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * k)} 0 1 0 ${f1(-2 * r)} 0`, d = (k, v) => k.setAttribute('d', v);
 // reparte puntos por la cadena de huesos para que la piel los cubra con una curva
@@ -97,19 +103,27 @@ function pinta() {
 }
 for (let i = 0; i < 46; i++) { const r = n => { const q = sin(i * 12.9898 + n * 78.233) * 43758.5453; return q - Math.floor(q); }, x = r(1) * 900, y = 398 + r(2) * 62; [0, 900].forEach(k => pieza($('.piedras'), { d: bola(x + k, y, 2 + r(3) * 5, .4), opacity: .3 + r(4) * .4 })); }
 // el suelo avanza justo lo que retrocede el pie apoyado: así no patina
-function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; }
-const quieto = () => s.v === 0 && !s.quedan;
+function paso(h) { const A = ANIMALES[s.a]; s.quedan = max(0, s.quedan - h); s.meta = s.quedan > 0 ? 1 : 0; s.v += (s.meta - s.v) * (1 - exp(-4 * h)); if (!s.meta && s.v < .004) s.v = 0; const df = A.ritmo * (s.v > 0 ? .35 + .65 * s.v : 0) * h; s.fase = (s.fase + df) % 1; s.x += df * A.paso * s.v / .66 * 1.28; s.sube.forEach((v, i) => { const m = +(i === s.levanta); s.sube[i] = Math.abs(m - v) < .003 ? m : v + (m - v) * (1 - exp(-11 * h)); }); }
+const quieto = () => s.v === 0 && !s.quedan && s.sube.every((v, i) => v === +(i === s.levanta));
 // MOTOR: igual en todas las escenas. Pasos fijos: el resultado no depende de la velocidad de la pantalla.
 const H = 1 / 240, calma = matchMedia('(prefers-reduced-motion: reduce)'); let antes = 0, resto = 0, cuadro = 0;
 function ciclo(t) { resto += Math.min(Math.max(t - antes, 0), 50) / 1000; antes = t; while (resto >= H) { paso(H); resto -= H; } pinta(); cuadro = quieto() ? 0 : requestAnimationFrame(ciclo); }
 function despertar() { if (calma.matches) { for (let i = 0; i < 2400 && !quieto(); i++) paso(H); pinta(); } else if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(ciclo); } }
-const caminar = () => { s.quedan = 9; despertar(); }, elegir = a => { s.a = a; crear(); document.querySelectorAll('[data-a]').forEach(b => b.dataset.a in ANIMALES && b.setAttribute('aria-pressed', b.dataset.a === a)); pinta(); caminar(); };
-const acciones = { caminar, perro() { elegir('perro'); }, gato() { elegir('gato'); }, cuy() { elegir('cuy'); } };
-$('.botones').hidden = false; $('.botones').onclick = ev => acciones[ev.target.dataset.a]?.();
-s.v = calma.matches ? .8 : 0; elegir('perro');
-window.escena = { acciones, paso, pinta, reglas: {
+const caminar = () => { s.posa = 0; s.levanta = -1; s.quedan = 9; despertar(); };
+// poner({ animal: 'gato', levanta: 3 }): quieto, con una pata arriba. 0 trasera lejana, 1 delantera lejana, 2 trasera cercana, 3 delantera cercana, -1 ninguna.
+const poner = ({ animal = s.a, levanta = -1 } = {}) => { if (animal !== s.a) { s.a = animal; s.sube.fill(0); } s.posa = 1; s.quedan = s.v = 0; s.levanta = levanta; crear(); pinta(); despertar(); };
+// huella(i): dónde está el pie en el dibujo de 900 x 470, para poner encima el botón que lo toca
+const huella = i => { const p = pie(i), k = s.a === 'cuy' ? 1.35 : 1.28; return [445 + p.x * k, 392 + p.y * k]; };
+crear(); if (calma.matches) s.v = .8; pinta();
+return { s, paso, pinta, caminar, poner, huella, elegir(a) { s.a = a; crear(); pinta(); caminar(); }, reglas: {
   'siempre hay al menos dos patas en el suelo': () => PATAS.filter((_, i) => pie(i).toca).length >= 2,
   'ningún hueso se estira': () => PATAS.every(([t], i) => { const j = pata(t, pie(i), 0), h = ANIMALES[s.a][t].h; return Math.abs(hypot(j[1][0] - j[2][0], j[1][1] - j[2][1]) - h[1]) < 3; }) } };
+}
+window.montarAnimal = montar;
+const uno = montar(molde), botones = document.querySelector('.botones'), elegir = a => { uno.elegir(a); botones.querySelectorAll('[data-a]').forEach(b => b.dataset.a in ANIMALES && b.setAttribute('aria-pressed', b.dataset.a === a)); };
+const acciones = { caminar: uno.caminar, perro() { elegir('perro'); }, gato() { elegir('gato'); }, cuy() { elegir('cuy'); } };
+botones.hidden = false; botones.onclick = ev => acciones[ev.target.dataset.a]?.();
+elegir('perro'); window.escena = { ...uno, acciones };
 })();
 </script>
 </html>
