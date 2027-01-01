@@ -30,6 +30,7 @@
 ## Rondas
 - Construcción inicial: HTML único, CSS y JavaScript integrados; navegación móvil plegable; enlaces de WhatsApp con el marcador pendiente.
 - No se han realizado capturas ni se ha inspeccionado el resultado visual en navegador. No se asignan notas visuales.
+- Página y diario guardados en la rama indicada. El primer disparo automático de Actions quedó cancelado por la sucesión inmediata de dos commits; esta actualización del diario genera un último disparo para poder revisar el resultado.
 - Verificación estática pendiente tras Actions: enlaces internos, responsive a 360 px, contraste y avisos del revisor.
 
 ## Falta
