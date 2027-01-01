@@ -14,10 +14,10 @@ const ANIMALES = {
     oreja: 'M739 126 C727 89 746 76 770 106 Q786 127 774 153 Q753 158 739 126Z',
     ojo: [790, 159], nariz: [862, 199],
     patas: [
-      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 306], pie: [342, 472], d: 'M365 300 C359 340 354 382 345 420 L337 459 Q331 473 345 478 L372 478 Q383 472 373 459 L386 401 L402 313Z' },
-      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [665, 292], pie: [706, 472], d: 'M662 284 C666 327 676 369 687 414 L690 458 Q694 474 710 473 L736 469 Q743 461 729 452 L716 398 L697 301Z' },
-      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [438, 313], pie: [425, 476], d: 'M431 306 C424 348 420 390 413 428 L407 461 Q402 476 416 480 L444 480 Q457 473 444 461 L455 403 L470 318Z' },
-      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [730, 290], pie: [790, 478], d: 'M731 281 C746 319 766 355 779 395 L782 438 L801 457 Q814 469 802 480 L773 481 Q760 476 772 460 L752 414 L711 309Z' }
+      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 306], pie: [326, 472], d: 'M365 300 C359 340 350 382 326 420 L307 459 Q301 473 315 478 L337 478 Q349 472 338 459 L367 401 L402 313Z' },
+      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [665, 292], pie: [672, 472], d: 'M662 284 C666 327 660 369 648 414 L646 458 Q650 474 666 473 L692 469 Q699 461 685 452 L680 398 L697 301Z' },
+      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [438, 313], pie: [472, 476], d: 'M431 306 C424 348 431 390 447 428 L450 461 Q445 476 459 480 L486 480 Q499 473 486 461 L478 403 L470 318Z' },
+      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [744, 290], pie: [825, 478], d: 'M744 281 C759 319 782 355 800 395 L817 438 L839 457 Q852 469 840 480 L811 481 Q798 476 810 460 L774 414 L724 309Z' }
     ]
   },
   gato: {
@@ -31,10 +31,10 @@ const ANIMALES = {
     oreja: 'M712 142 L713 96 L744 126 L754 154Z',
     ojo: [803, 164], nariz: [913, 210],
     patas: [
-      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 305], pie: [342, 472], d: 'M365 300 C359 340 354 382 345 420 L337 459 Q331 473 345 478 L372 478 Q383 472 373 459 L386 401 L402 313Z' },
-      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [665, 292], pie: [706, 472], d: 'M662 284 C666 327 676 369 687 414 L690 458 Q694 474 710 473 L736 469 Q743 461 729 452 L716 398 L697 301Z' },
-      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [438, 313], pie: [425, 476], d: 'M431 306 C424 348 420 390 413 428 L407 461 Q402 476 416 480 L444 480 Q457 473 444 461 L455 403 L470 318Z' },
-      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [730, 290], pie: [790, 478], d: 'M731 281 C746 319 766 355 779 395 L782 438 L801 457 Q814 469 802 480 L773 481 Q760 476 772 460 L752 414 L711 309Z' }
+      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 305], pie: [326, 472], d: 'M365 300 C359 340 350 382 326 420 L307 459 Q301 473 315 478 L337 478 Q349 472 338 459 L367 401 L402 313Z' },
+      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [665, 292], pie: [672, 472], d: 'M662 284 C666 327 660 369 648 414 L646 458 Q650 474 666 473 L692 469 Q699 461 685 452 L680 398 L697 301Z' },
+      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [438, 313], pie: [472, 476], d: 'M431 306 C424 348 431 390 447 428 L450 461 Q445 476 459 480 L486 480 Q499 473 486 461 L478 403 L470 318Z' },
+      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [744, 290], pie: [825, 478], d: 'M744 281 C759 319 782 355 800 395 L817 438 L839 457 Q852 469 840 480 L811 481 Q798 476 810 460 L774 414 L724 309Z' }
     ]
   },
   cuy: {
@@ -48,10 +48,10 @@ const ANIMALES = {
     oreja: 'M681 213 Q662 190 645 207 Q635 230 657 245 Q674 245 687 230Z',
     ojo: [739, 246], nariz: [811, 286],
     patas: [
-      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 332], pie: [353, 468], d: 'M362 323 C358 358 356 395 350 425 L345 455 Q340 467 352 472 L376 472 Q385 466 375 455 L387 405 L399 330Z' },
-      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [625, 324], pie: [670, 470], d: 'M622 315 C627 350 640 388 651 421 L654 456 Q658 470 672 471 L696 466 Q703 459 689 450 L678 405 L657 329Z' },
-      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [435, 340], pie: [422, 471], d: 'M430 332 C425 366 422 401 415 432 L410 457 Q405 471 418 475 L442 475 Q451 467 441 456 L453 410 L465 337Z' },
-      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [660, 328], pie: [724, 473], d: 'M658 319 C671 348 691 382 704 414 L707 447 L724 459 Q737 469 726 477 L701 478 Q689 472 700 458 L679 425 L641 343Z' }
+      { id: 'trasera-lejos', nombre: 'de atrás, la más lejana', tipo: 'tra', cerca: false, pivot: [367, 332], pie: [326, 468], d: 'M362 323 C358 358 348 395 323 425 L307 455 Q302 467 315 472 L340 472 Q349 466 338 455 L363 405 L399 330Z' },
+      { id: 'delantera-lejos', nombre: 'de delante, la más lejana', tipo: 'del', cerca: false, pivot: [625, 324], pie: [635, 470], d: 'M622 315 C627 350 624 388 615 421 L610 456 Q614 470 628 471 L652 466 Q659 459 645 450 L642 405 L657 329Z' },
+      { id: 'trasera-cerca', nombre: 'de atrás, la más cercana', tipo: 'tra', cerca: true, pivot: [435, 340], pie: [472, 471], d: 'M430 332 C425 366 431 401 447 432 L450 457 Q445 471 459 475 L486 475 Q494 467 482 456 L475 410 L465 337Z' },
+      { id: 'delantera-cerca', nombre: 'de delante, la más cercana', tipo: 'del', cerca: true, pivot: [690, 328], pie: [796, 473], d: 'M690 319 C703 348 731 382 754 414 L781 447 L807 459 Q820 469 809 477 L783 478 Q771 472 782 458 L730 425 L673 343Z' }
     ]
   }
 };
@@ -264,7 +264,7 @@ const CSS = [
 '.mirada-estado:empty{display:none}',
 '.mirada-manual{grid-column:1/-1;display:block;width:100%;min-height:64px;padding:8px;border:1px solid #A58C6B;background:#FFFDF8;color:#29322E;font:16px/1.3 "Alegreya Sans",sans-serif;resize:vertical}',
 '.mirada-cuidado{grid-column:1/-1;margin:0;padding-top:10px;border-top:1px solid #C6AD8D;color:#6B5A47;font-size:15px}',
-'@media(max-width:760px){.especies{padding-block:50px!important}.mirada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:12px;padding:13px}.mirada-cabecera{grid-column:1;display:block}.mirada-cabecera h2{font-size:clamp(32px,9vw,43px)}.mirada-sello{display:inline-block;margin-top:10px}.mirada-escena{grid-column:1;grid-row:2;width:100%;aspect-ratio:1000/590;max-height:none}.mirada-elecciones{grid-column:1;grid-row:3;gap:10px}.mirada-respuesta{min-height:0;padding:12px 0}.mirada-respuesta h3{font-size:23px}.mirada-copiar{width:100%}.mirada-cuidado{grid-column:1}.mirada-estado,.mirada-manual{grid-column:1}}',
+'@media(max-width:760px){.especies{padding-block:50px!important}.mirada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:12px;padding:13px}.mirada-cabecera{grid-column:1;display:block}.mirada-cabecera h2{font-size:clamp(32px,9vw,43px)}.mirada-sello{display:inline-block;margin-top:10px}.mirada-escena{grid-column:1;grid-row:2;width:100%;aspect-ratio:1000/560;max-height:none}.mirada-elecciones{grid-column:1;grid-row:3;gap:10px}.mirada-respuesta{min-height:0;padding:12px 0}.mirada-respuesta h3{font-size:23px}.mirada-copiar{width:100%}.mirada-cuidado{grid-column:1}.mirada-estado,.mirada-manual{grid-column:1}}',
 '@media(max-width:380px){.mirada{padding:10px}.mirada-senal{max-width:68%;font-size:13px}.mirada-especies button{font-size:15px;padding-inline:5px}.mirada-respuesta p{font-size:15px}}',
 '@media(prefers-reduced-motion:reduce){.mirada *{scroll-behavior:auto}.mirada-especies button,.mirada-copiar{transition:none}}'
 ].join('\n');
