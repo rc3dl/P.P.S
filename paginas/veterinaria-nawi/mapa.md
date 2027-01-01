@@ -2,13 +2,13 @@
 
 Lo escribe GitHub leyendo `index.html`. No lo edites.
 
-La página tiene 382 líneas, unos 9500 tokens.
+La página tiene 377 líneas, unos 9500 tokens.
 
 | Parte | Líneas | Qué hay |
 |---|---|---|
 | cabeza | 3-13, 111-112 | título y descripción para Google |
 | estilos | 13-111 | colores, letras y medidas; cambiarlos puede afectar a otras partes |
-| codigo | 232-248, 249-380 | lo que hace funcionar los botones |
+| codigo | 232-248, 249-375 | lo que hace funcionar los botones |
 | encabezado | 114-121 | Ñawi Cómo atendemos Qué contarnos Contacto |
 | inicio | 123-169 | Diez minutos mirando cómo pisa. Veterinaria de barrio para perros, gatos y cuyes en La Soledad, Huaraz. Consulta S/ 40 Vac |
 | como-miramos | 170-177 | Primero miramos cómo camina. Durante diez minutos lo dejamos andar libre por el patio. Observamos cómo apoya cada pata  |
@@ -27,9 +27,9 @@ Si cambias uno, cámbialo en todos sus sitios.
 - hora 9:00: inicio (línea 132), horario (línea 210)
 - hora 18:00: inicio (línea 132), horario (línea 210)
 - hora 1.15: codigo (línea 277)
-- hora 1.16: codigo (línea 303)
-- hora 1.25: codigo (línea 314)
-- hora 1.28: codigo (líneas 338, 365)
+- hora 1.16: codigo (línea 298)
+- hora 1.25: codigo (línea 309)
+- hora 1.28: codigo (líneas 333, 360)
 
 ## Diseño
 
