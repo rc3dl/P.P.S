@@ -65,6 +65,7 @@ Escribe cada fallo con las tres partes y su casilla. Sin el porqué, el arreglo 
 |---|---|---|
 | Línea que acaba en el aire | el ojo la sigue buscando algo y no lo encuentra | llévala a su pieza o bórrala |
 | Piezas casi tocándose | no se sabe si están unidas: parece error | que se toquen o sepáralas el triple |
+| Una pieza roza justo otra (el hocico y una manta) | parece que la muerde o la sostiene | sepáralas claramente o pon una detrás de la otra |
 | Dos bordes que coinciden por casualidad | se funden y se pierde cuál está delante | solápalos con claridad |
 | El objeto flota | nada explica su peso | sombra de contacto y línea de suelo |
 | En gris se mezclan dos piezas | solo las separaba el color | cambia la claridad de una |

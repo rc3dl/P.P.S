@@ -88,6 +88,8 @@ test("the page must open with the colour and lettering of the cover the person c
   try {
     assert.deepEqual(await brokenPromise(browser, show("#8b6343", "Archivo"), show("#8f6646", "Archivo")), []);
     const broken = (await brokenPromise(browser, show("#8b6343", "Archivo"), show("#e3e5da", "Alegreya"))).join();
+    const pic = top => show("#8b6343", "Archivo") + encodeURIComponent(`<svg style="position:absolute;left:0;top:${top}px;width:900px;height:400px"></svg>`);
+    assert.match((await brokenPromise(browser, pic(200), pic(700))).join(), /ocupaba el 35 % .* solo se ve el 9 %/);
     assert.match(broken, /manda #8b6343 y la página abre con #e3e5da/); assert.match(broken, /archivo y la página en alegreya/);
   } finally { await browser.close(); }
 });
