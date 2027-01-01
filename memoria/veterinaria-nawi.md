@@ -1,0 +1,26 @@
+# veterinaria-nawi
+
+## Ahora
+- tipo-negocio: veterinaria de barrio ficticia para prueba web · 2026-12-31 · persona
+- ubicacion: barrio de La Soledad, Huaraz · 2026-12-31 · persona
+- animales: perros, gatos y cuyes · 2026-12-31 · persona
+- horario: lunes a sábado, 9:00–18:00 · 2026-12-31 · persona
+- consulta: S/ 40 · 2026-12-31 · persona
+- vacunas: desde S/ 35 · 2026-12-31 · persona
+- pago: efectivo y Yape · 2026-12-31 · persona
+- servicios: consulta, vacunas, desparasitación y curaciones · 2026-12-31 · persona
+- cirugias: no realiza; deriva los casos · 2026-12-31 · persona
+- observacion-inicial: deja caminar libremente al animal diez minutos en el patio antes de tocarlo; método propio del negocio, no promesa de diagnóstico · 2026-12-31 · persona
+- consulta-frecuente: «cojea, ¿lo llevo hoy o espero?» · 2026-12-31 · persona
+- origen-nombre: «Ñawi» significa «ojo» en quechua · 2026-12-31 · persona
+- frase-familiar: «el animal no habla, hay que mirarlo» · 2026-12-31 · persona
+- limites: no promete emergencias 24 horas ni curar todo · 2026-12-31 · persona
+
+## Temporal
+
+## Pendiente
+- whatsapp: falta el número; no crear un enlace activo ni inventarlo · sin fecha · persona
+
+## Antes
+
+## Olvidado
