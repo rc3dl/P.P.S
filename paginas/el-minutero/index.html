@@ -33,10 +33,10 @@ h1{font:400 clamp(62px,15.5vw,112px)/.9 "Gelasio",Georgia,serif;letter-spacing:-
 .section-head p{max-width:650px;margin:0;color:var(--muted)}
 .clock-stage{max-width:1100px;margin:auto;background:#e4dfd1;padding:12px;border:1px solid #c7c0af}
 .clock-svg{display:block;width:100%;height:auto;max-height:900px}
-.clock-svg .metal{fill:url(#metalTone);stroke:#455b57;stroke-width:4;stroke-linejoin:round}
+.clock-svg .metal{fill:url(#metalTone);stroke:none}
 .clock-svg .detail{fill:none;stroke:#e0e6d9;stroke-width:3;stroke-linecap:round}
-.clock-svg .tooth{fill:url(#metalTone);stroke:#455b57;stroke-width:2.5;stroke-linejoin:round}
-.clock-svg .dust{fill:var(--dust);stroke:#795a2d;stroke-width:2.5}
+.clock-svg .tooth{fill:url(#metalTone);stroke:none}
+.clock-svg .dust{fill:url(#dustTone);stroke:none}
 .hidden-dust{opacity:0}
 .mechanism-notes{display:grid;grid-template-columns:1fr;gap:18px;margin:28px auto 0;max-width:1100px}
 .mechanism-notes p{margin:0;color:var(--muted);font-size:16px}
@@ -137,7 +137,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <path d="M0 7Q12 2 25 8T38 7M0 17Q12 12 25 18T38 17" fill="none" stroke="#765438" stroke-width="1.5" opacity=".45"/>
 </pattern>
 </defs>
-<rect x="120" y="30" width="760" height="1010" rx="9" fill="#9b704b" stroke="#60452f" stroke-width="12"/>
+<rect x="120" y="30" width="760" height="1010" rx="9" fill="url(#woodTone)" stroke="#60452f" stroke-width="10"/>
 <rect x="142" y="52" width="716" height="966" fill="url(#grain)" opacity=".65"/>
 <rect x="175" y="78" width="650" height="315" rx="5" fill="#e8e2d2" stroke="#60452f" stroke-width="8"/>
 <circle cx="500" cy="228" r="126" fill="#f4f0e5" stroke="#60452f" stroke-width="10"/>
@@ -148,10 +148,10 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <path d="M500 228L500 158M500 228L550 248" stroke="#344c4b" stroke-width="7" stroke-linecap="round"/>
 <circle cx="500" cy="228" r="9" fill="#9b704b"/>
 <path d="M500 355V393" stroke="#60452f" stroke-width="9"/>
-<rect x="220" y="420" width="615" height="555" rx="8" fill="#c7d0c6" stroke="#536a68" stroke-width="6"/>
+<rect x="220" y="420" width="615" height="555" rx="8" fill="url(#metalTone)" stroke="none"/>
 <path d="M245 445H810M245 950H810" stroke="#8b9b91" stroke-width="3"/>
 <g id="fixedSupports">
-<path d="M470 422H530V440H470Z" fill="#71837b" stroke="#455b57" stroke-width="4"/>
+<path d="M470 422H530V440H470Z" fill="url(#metalTone)" stroke="none"/>
 <circle cx="480" cy="431" r="4" fill="#dfe6df"/>
 <circle cx="520" cy="431" r="4" fill="#536a68"/>
 <path d="M620 422H680V440H620Z" fill="#71837b" stroke="#455b57" stroke-width="4"/>
@@ -160,13 +160,13 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <path d="M650 440V445" stroke="#455b57" stroke-width="8"/>
 </g>
 <g id="suspensionSpring">
-<path d="M500 440V470" stroke="#536a68" stroke-width="7"/>
+<path id="springLeaf" d="M500 440Q500 455 500 470" fill="none" stroke="url(#metalTone)" stroke-width="7" stroke-linecap="round"/>
 <path d="M494 441L506 441M495 446L505 446M496 451L504 451M497 456L503 456M498 461L502 461" stroke="#dfe6df" stroke-width="2.5"/>
 </g>
 <ellipse cx="665" cy="680" rx="78" ry="10" fill="#344c4b" opacity=".15" filter="url(#softShadow)"/>
 <ellipse cx="515" cy="880" rx="58" ry="12" fill="#344c4b" opacity=".17" filter="url(#softShadow)"/>
 <g id="escapeWheel" transform="rotate(0 650 580)">
-<circle cx="650" cy="580" r="74" fill="url(#metalTone)" stroke="#455b57" stroke-width="5"/>
+<circle cx="650" cy="580" r="74" fill="url(#metalTone)" stroke="none"/>
 <g id="escapeTeeth">
 <use href="#escapeTooth" transform="rotate(0 650 580)"/>
 <use href="#escapeTooth" transform="rotate(12 650 580)"/>
@@ -199,11 +199,11 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <use href="#escapeTooth" transform="rotate(336 650 580)"/>
 <use href="#escapeTooth" transform="rotate(348 650 580)"/>
 </g>
-<circle cx="650" cy="580" r="62" fill="url(#metalTone)" stroke="#455b57" stroke-width="4"/>
+<circle cx="650" cy="580" r="62" fill="url(#metalTone)" stroke="none"/>
 <g stroke="#536a68" stroke-width="7">
 <path d="M650 518V567M650 593V642M588 580H637M663 580H712M606 536L641 571M659 589L694 624M694 536L659 571M641 589L606 624"/>
 </g>
-<circle cx="650" cy="580" r="13" fill="#354d4d" stroke="#dfe6df" stroke-width="3"/>
+<circle cx="650" cy="580" r="13" fill="url(#metalTone)" stroke="none"/>
 </g>
 <g id="drivePinion" transform="rotate(0 781 580)">
 <g id="pinionTeeth">
@@ -228,18 +228,18 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <circle cx="781" cy="580" r="9" fill="#354d4d" stroke="#dfe6df" stroke-width="3"/>
 </g>
 <g id="anchor" transform="rotate(0 650 445)">
-<circle cx="650" cy="445" r="15" fill="#354d4d" stroke="#e7e3d7" stroke-width="5"/>
+<circle cx="650" cy="445" r="15" fill="url(#metalTone)" stroke="none"/>
 <path d="M650 445Q615 460 584 505L565 526Q553 540 566 550L579 553Q593 544 602 526L630 490Q650 475 670 490L698 526Q707 544 721 553L734 550Q747 540 735 526L716 505Q685 460 650 445Z" class="metal"/>
-<path d="M566 540L594 520L603 539L577 560Z" fill="#536a68" stroke="#263e3e" stroke-width="4"/>
+<path d="M566 540L594 520L603 539L577 560Z" fill="url(#metalTone)" stroke="none"/>
 <path d="M724 540L696 520L687 539L713 560Z" fill="#536a68" stroke="#263e3e" stroke-width="4"/>
 <path d="M566 545L588 531M724 545L702 531" class="detail"/>
 </g>
 <g id="pendulum" transform="rotate(0 500 470)">
 <path d="M500 470V846" stroke="#536a68" stroke-width="10" stroke-linecap="round"/>
 <path d="M492 470H508" stroke="#e4e8dd" stroke-width="4"/>
-<ellipse cx="500" cy="860" rx="60" ry="72" fill="url(#bobTone)" stroke="#455b57" stroke-width="5"/>
+<ellipse cx="500" cy="860" rx="60" ry="72" fill="url(#bobTone)" stroke="none"/>
 <ellipse cx="482" cy="838" rx="17" ry="30" fill="#e1e8df" opacity=".8"/>
-<path d="M458 880Q500 912 542 880" fill="none" stroke="#455b57" stroke-width="3"/>
+<path d="M458 880Q500 912 542 880" fill="none" stroke="#536a68" stroke-width="2"/>
 </g>
 <g id="crutch">
 <path d="M650 445L500 615" fill="none" stroke="#354d4d" stroke-width="9" stroke-linecap="round"/>
@@ -327,6 +327,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
   const pendulum = $('pendulum');
   const crutch = $('crutch');
   const dust = $('dustBlock');
+  const springLeaf = $('springLeaf');
   const H = 1 / 240;
   const TAU = Math.PI * 2;
   let antes = 0, resto = 0, cuadro = 0;
@@ -354,6 +355,8 @@ footer{padding:22px clamp(20px,5vw,72px)}
     const forkY = 445 - 150 * Math.sin(radians) + 170 * Math.cos(radians);
     const pendulumAngle = Math.atan2(forkX - 500, forkY - 470) * 180 / Math.PI;
     pendulum.setAttribute('transform', `rotate(${pendulumAngle} 500 470)`);
+    const springCurve = 500 + Math.sin(pendulumAngle * Math.PI / 180) * 22;
+    springLeaf.setAttribute('d', `M500 440 Q${springCurve} 455 500 470`);
     wheel.setAttribute('transform', `rotate(${state.wheel} 650 580)`);
     pinion.setAttribute('transform', `rotate(${state.pinion} 781 580)`);
     dust.classList.toggle('hidden-dust', !state.jam);
@@ -428,7 +431,8 @@ footer{padding:22px clamp(20px,5vw,72px)}
         anchor.getAttribute('transform') === crutch.getAttribute('transform'),
       'el piñón y la rueda mantienen relación inversa 12:30': () =>
         Math.abs(state.pinion + state.wheel * 2.5) < 1e-8,
-      'la amplitud nunca es negativa': () => state.amplitude >= 0
+      'la amplitud nunca es negativa': () => state.amplitude >= 0,
+      'la suspensión conserva sus dos anclajes': () => springLeaf.getAttribute('d').endsWith('500 470')
     }
   };
 })();
