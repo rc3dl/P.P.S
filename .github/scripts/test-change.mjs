@@ -36,6 +36,12 @@ test("a request is applied whole or not at all", example, () => {
     assert.equal(result.html, html); assert.match(result.problems.join("\n"), reason);
   }
 });
+test("the place where a change shows must be a visible part that exists", example, () => {
+  const cambios = [{ en: "estilos", busca: "background:var(--foam)", pon: "background:var(--white)" }];
+  assert.match(applyEdits(html, order({ pedido: "ponlo blanco", partes: ["estilos"], cambios })).problems.join(), /no se ve.*recogida/);
+  assert.match(applyEdits(html, order({ pedido: "ponlo blanco", partes: ["recojo"], cambios })).problems.join(), /no existe/);
+  assert.deepEqual(applyEdits(html, order({ pedido: "ponlo blanco", partes: ["recogida"], cambios })).problems, []);
+});
 test("text copied with other spaces is still found, and $ signs stay as written", () => {
   const page = '<body><section id="a"><p>Hola\n      mundo</p></section></body>';
   const { html: after } = applyEdits(page, order({ pedido: "cambia el saludo", partes: ["a"], cambios: [{ en: "a", busca: "Hola mundo", pon: "Cuesta $1 y $&" }] }));
@@ -107,6 +113,7 @@ test("a request goes through git: applied, mapped, answered and undone", example
   assert.match(ask({ ...ORDERS[0], cambios: ORDERS[0].cambios.slice(1) }), /APLICADO[\s\S]*sigue en inicio/);
   // A correction keeps the same words, so it is compared with the page from before the whole request.
   assert.doesNotMatch(ask({ ...ORDERS[0], cambios: ORDERS[0].cambios.slice(0, 1) }), /sigue en/);
+  assert.match(ask({ ...ORDERS[0], cambios: [] }), /CORREGIDO/);
   const first = page();
   assert.match(fs.readFileSync(path.join(folder, "mapa.md"), "utf8"), /S\/45: inicio/);
   ask(ORDERS[1]); assert.notEqual(page(), first);

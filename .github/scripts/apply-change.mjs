@@ -41,7 +41,9 @@ function matches(html, text, areas) {
 }
 
 export function applyEdits(html, { partes, cambios }) {
-  const problems = [], done = [], start = parse(html).broken;
+  const problems = [], done = [], start = parse(html).broken, known = pageParts(html).map(part => part.key), fresh = cambios.some(edit => edit.despues_de !== undefined);
+  if (partes.includes("estilos")) problems.push('"partes" dice dónde se nota el cambio, y "estilos" no se ve. Pon la parte de la página que cambia de aspecto: ' + known.join(", ") + '. En "en" sí va "estilos".');
+  for (const part of partes) if (part !== "toda" && !SHARED.includes(part) && !known.includes(part) && !fresh) problems.push(`"partes" nombra "${line(part, 40)}", que no existe. Hay: ${known.join(", ")}.`);
   let next = html;
   for (const [i, edit] of cambios.entries()) {
     const label = "Cambio " + (i + 1) + ": ", key = edit.despues_de ?? edit.en, areas = ranges(next, key), names = pageParts(next).map(part => part.key);
@@ -135,13 +137,15 @@ export function answer({ folder, name, text, id, answer: out }) {
   const ok = !result.problems.length, changed = result.html !== before;
   if (ok && changed) fs.writeFileSync(page, result.html);
   const original = change.deshacer ? before : pageAt(folder, past[0]?.base) ?? before, notes = ok && !change.deshacer ? [...leftovers(original, result.html), ...strangers(original, result.html, change.pedido)] : [];
+  // A correction of the same request may only fix "partes": the page is already changed, and has to be reviewed again.
+  const review = ok && result.html !== original, base = past[0]?.base ?? null;
   const report = ["# Último cambio en " + name, "", "Pedido " + id + (change.pedido ? ": " + line(change.pedido, 300) : ""), "",
-    ok ? (changed ? "**APLICADO.** Ahora GitHub hace las fotos del antes y el después; lee la revisión antes de decir que está listo." : change.cambios.length ? "**SIN CAMBIOS:** la página ya estaba así." : "**SIN EDICIONES:** guarda tú index.html; la revisión comparará el antes y el después.") : "**NO SE APLICÓ NADA.** Corrige cambio.json y guárdalo otra vez:", "",
+    ok ? (review ? (changed ? "**APLICADO.**" : "**CORREGIDO.** La página ya tenía los cambios.") + " Ahora GitHub hace las fotos del antes y el después; lee la revisión antes de decir que está listo." : change.cambios.length ? "**SIN CAMBIOS:** la página ya estaba así." : "**SIN EDICIONES:** guarda tú index.html; la revisión comparará el antes y el después.") : "**NO SE APLICÓ NADA.** Corrige cambio.json y guárdalo otra vez:", "",
     ...(ok ? result.done : result.problems).map(text => "- " + text),
     ...(notes.length ? ["", "Revisa esto antes de responder:", ...notes.map(text => "- " + text)] : []),
     ...(past.length ? ["", "## Historial", "", "Para volver a como estaba antes de uno de estos pedidos, usa su código en \"deshacer\".", "", ...past.slice(0, 8).map(item => `- antes de "${line(item.pedido)}": ${item.base ?? "no hay versión anterior"}`)] : []), ""].join("\n");
   fs.writeFileSync(out, report);
-  return { name, ok, changed, report };
+  return { name, ok, changed, review, base, report };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
@@ -149,5 +153,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   for (const { report } of answers) console.log(report);
   const maps = writeMaps();
   if (!answers.length) console.log(maps.length ? "Mapas nuevos: " + maps.join(", ") : "Nada pendiente.");
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "cambiada=" + (answers.some(item => item.ok && item.changed) ? "si" : "no") + "\n");
+  const ready = answers.filter(item => item.review);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "cambiada=" + (ready.length ? "si" : "no") + "\nantes=" + (ready.length === 1 && ready[0].base ? ready[0].base : "") + "\n");
 }

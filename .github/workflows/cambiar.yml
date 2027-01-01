@@ -24,7 +24,7 @@ jobs:
       contents: write
     outputs:
       cambiada: ${{ steps.aplicar.outputs.cambiada }}
-      antes: ${{ steps.guardar.outputs.antes }}
+      antes: ${{ steps.aplicar.outputs.antes || steps.guardar.outputs.antes }}
       commit: ${{ steps.guardar.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

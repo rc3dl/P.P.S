@@ -48,7 +48,7 @@ No reescribas la página para cambiar una frase: así se pierden cosas. Lee en `
 ```
 
 - **pedido:** las palabras de la persona.
-- **partes:** dónde debe notarse, con los nombres del mapa. Si algo cambia fuera de ahí, la revisión lo marca como FALLO. `["toda"]` solo si pidió un cambio general.
+- **partes:** dónde debe notarse, con los nombres del mapa. Si algo cambia fuera de ahí, la revisión lo marca como FALLO. `["toda"]` solo si pidió un cambio general. Nunca pongas `estilos` aquí: pon la parte que cambia de aspecto.
 - **en:** dónde está el texto: una parte, `estilos`, `codigo` o `cabeza`.
 - **busca:** copiado tal cual del archivo, y que salga una sola vez en esa parte. Si sale varias y las quieres todas, añade `"todas": true`.
 - **Añadir una parte nueva:** `{"despues_de": "carta", "pon": "<section id=\"preguntas\">…</section>"}`, y pon `preguntas` en `partes`. Usa las clases que ya tiene la página.
