@@ -28,6 +28,7 @@ Van todas: cada P de la ficha, D1 a D8 (las ocho pruebas de ILUSTRACION.md, en o
 
 - Cumplir a medias es **no**. Si la prueba necesita "casi", "aunque", "pero" o "no se puede medir", es no.
 - Juzga lo que se ve, no lo que quisiste hacer ni lo que dice el código.
+- Medir bien no basta: un ternero puede tener las medidas de un perro. En D1 escribe también con qué se podría confundir; si hay algo, es no.
 - Busca primero el motivo para decir no. Solo si no lo encuentras, es sí.
 - Si todo está hecho y solo falta algo que únicamente el dueño puede dar (su número, su dirección), responde `dato` y pon el hueco entre corchetes: `- P3 · dato · celular-vista1 · el botón está listo y muestra [TU WHATSAPP]`. No baja la nota. Una foto, una medida o un dibujo que puedes conseguir tú no es un "dato".
 - D2 usa las medidas de "Revisar páginas", y comprueba que la foto enlazada es de ese objeto.

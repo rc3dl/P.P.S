@@ -11,7 +11,7 @@ import { captureMotion, reviewMotion } from "./review-motion.mjs";
 import { captureDrawings, captureLogic, measureObject, missingPaint, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { copyWarnings, readCopy, skim } from "./review-copy.mjs";
 import { reviewChange } from "./review-change.mjs";
-import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
+import { captureCovers, captureDetails, dominantShare, inspectPage, lostText, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
 const COVER = /(^|[\\/])portada-[abc]\.html$/;
@@ -72,6 +72,7 @@ try {
       await page.goto(pathToFileURL(path.resolve(file)).href);
       if (photograph(file)) await page.screenshot({ path: base + "-" + name + ".png", fullPage: true });
       const seen = await inspectPage(page);
+      if (photograph(file)) for (const text of await lostText(page)) if (!problems.includes(text)) problems.push(text);
       warnings.push(...seen.warnings.filter(text => !warnings.includes(text)));
       if (photograph(file)) await captureDetails(page, base + "-" + name);
       if (name === "computadora") {

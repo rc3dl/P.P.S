@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { chromium } from "@playwright/test";
-import { inspectPage, lookAlikes, repeatedOpenings, coverProblems } from "./page-originality.mjs";
+import { inspectPage, lostText, lookAlikes, repeatedOpenings, coverProblems } from "./page-originality.mjs";
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const skip = !existsSync(executablePath || chromium.executablePath()) && "no hay navegador instalado";
@@ -73,4 +73,13 @@ test("three covers must differ in typeface and colour and keep the drawing visib
   assert.equal(same.length, 3);
   assert.match(same[0], /A y B/);
   assert.deepEqual(coverProblems([cover("A", "anton", [200, 40, 30]), cover("B", "lora", [240, 240, 230]), cover("C", "sora", [20, 40, 60])]), []);
+});
+
+test("words that disappear over a drawing are reported, readable ones are not", { skip }, async () => {
+  const browser = await chromium.launch({ executablePath }), page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  try {
+    const show = color => page.setContent(`<body style="margin:0;background:#642"><svg style="position:absolute;width:400px;height:300px;background:#eee"></svg><p style="position:absolute;left:40px;top:40px;margin:0;color:${color}">Lunes a sábado</p>`);
+    await show("#fff"); assert.match((await lostText(page)).join(), /Lunes a sábado/);
+    await show("#222"); assert.deepEqual(await lostText(page), []);
+  } finally { await browser.close(); }
 });
