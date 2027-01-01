@@ -1,4 +1,4 @@
-Etapa: 2 diseñar
+Etapa: 3 construir
 Tipo: web completa
 
 ## Encargo
@@ -43,4 +43,6 @@ El SERNANP señaló que Laguna 69 y Nevado Pisco requieren empresas con contrato
 La automatización de fotos no aceptó L7/L10 como códigos de lámina. Se optó por importación directa de páginas de Wikimedia Commons, con licencia y crédito documentados por el flujo.
 
 ## Falta
+Etapa 3: doce fotos específicas ya están importadas y acreditadas; fuentes, datos de las seis rutas, marco común, seis fichas, comparación, aclimatación, servicio y reserva ya se han construido. Próximo: validar que el generador cree las doce páginas; corregir fallos del render; probar navegación, filtro, mensaje de WhatsApp y orientador de altura en móvil y escritorio; luego etapa 4. La etapa 5 requiere evaluación independiente. No se mostrarán opciones de portada: se eligió directamente la dirección de cartografía de campo.
+
 Etapa 3: terminar importación de las 12 fotos seleccionadas; construir datos, marco, hojas de ruta, aclimatación, servicio y reserva. Mantener la nota de restricción vigente en el sitio y no crear citas de disponibilidad no confirmadas. No crear portadas para presentar: el propietario pidió decidir y continuar sin rondas de selección.
