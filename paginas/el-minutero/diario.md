@@ -28,7 +28,9 @@ Reglas: rueda inmóvil mientras el atasco está activo; áncora, horquilla y pé
 - Etapa 3: textos.md escrito antes del código; index.html construido a partir de C y del reloj de B. Se añadieron controles para atascar/liberar el escape y texto que explica el diagnóstico transparente.
 - Ajuste técnico previo a revisión: horquilla acompaña el movimiento y las reglas comprueban que la rueda no avance durante el atasco y que las piezas ligadas compartan ángulo.
 - Ronda 1 (guardada en e33c8d9): péndulo desplazado a un eje propio; horquilla enlazada al pivote del áncora y su extremo sigue el movimiento del péndulo; se quitaron rótulos internos del SVG y se describen las piezas debajo; titular limitado a 144px; CTA pasa a «Ver contacto y horario» hasta recibir el número; se corrigieron los escapes literales del JavaScript para que la escena pueda ejecutarse. La primera captura mostró también que el botón WhatsApp no tenía destino real: ya no se presenta como acción completada.
-- Pendiente de evidencia de ronda 1: abrir la nueva lámina de dibujos, todas las vistas de celular/escritorio y -logica.png. No se puntúa hasta abrirlas.
+- Ronda 1 revisada: la captura nueva confirma que el péndulo ya no atraviesa la rueda, la horquilla llega a la varilla y la página no tiene FALLOS. La lámina -logica.png se generó; atascar congela la rueda y amortigua el péndulo. AVISO restante: el texto «Contacto bloqueado» era diminuto y una línea lo cruzaba.
+- Ronda 2: se eliminó ese rótulo y su línea; el estado de bloqueo ya se explica fuera del SVG. Se explicitó que polvo y aceite pueden formar una pasta abrasiva, se elevó la lenteja para separarla del borde inferior y se limpió el texto de contacto duplicado.
+- La ejecución global seguía fallando por la portada B antigua, ya descartada por el propietario. Se retirarán los tres borradores A/B/C porque index.html ya contiene la dirección elegida.
 
 ## Falta
 Etapa 4: abrir el resultado de Actions del commit de index.html, ver -dibujos.png, todas las vistas de celular/escritorio y -logica.png; anotar tres defectos concretos y corregirlos. WhatsApp [TU WHATSAPP] y dirección [DIRECCIÓN EXACTA].
