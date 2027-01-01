@@ -2,25 +2,18 @@
 
 Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` también: no las edites, se pierden.
 
-**FALLOS**, corrígelos en `fuente/`:
+**Sin fallos.** Todos los enlaces llevan a su sitio.
 
-1. fuente/cada-rutas.html: datos.json no tiene la lista "rutas".
-2. index.html: enlaza a ruta-laguna-69.html, que no existe.
-3. index.html: enlaza a ruta-laguna-churup.html, que no existe.
-4. index.html: enlaza a ruta-nevado-pastoruri.html, que no existe.
-5. index.html: enlaza a ruta-santa-cruz.html, que no existe.
-6. index.html: enlaza a ruta-quilcayhuanca-cojup.html, que no existe.
-7. index.html: enlaza a ruta-huayhuash.html, que no existe.
-8. rutas.html: enlaza a ruta-laguna-69.html, que no existe.
-9. rutas.html: enlaza a ruta-laguna-churup.html, que no existe.
-10. rutas.html: enlaza a ruta-nevado-pastoruri.html, que no existe.
-11. rutas.html: enlaza a ruta-santa-cruz.html, que no existe.
-12. rutas.html: enlaza a ruta-quilcayhuanca-cojup.html, que no existe.
-13. rutas.html: enlaza a ruta-huayhuash.html, que no existe.
 
-## Páginas (6)
+## Páginas (12)
 
 - `aclimatacion.html` · de `fuente/aclimatacion.html` · 460 palabras
+- `ruta-laguna-69.html` · de `fuente/cada-rutas.html` · 361 palabras
+- `ruta-laguna-churup.html` · de `fuente/cada-rutas.html` · 286 palabras
+- `ruta-nevado-pastoruri.html` · de `fuente/cada-rutas.html` · 311 palabras
+- `ruta-santa-cruz.html` · de `fuente/cada-rutas.html` · 329 palabras
+- `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 331 palabras
+- `ruta-huayhuash.html` · de `fuente/cada-rutas.html` · 329 palabras
 - `creditos.html` · de `fuente/creditos.html` · 407 palabras
 - `index.html` · de `fuente/index.html` · 599 palabras
 - `reserva.html` · de `fuente/reserva.html` · 277 palabras
