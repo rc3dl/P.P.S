@@ -27,7 +27,7 @@ Además puede haber **un efecto** de ambiente, si es un material de ese oficio: 
 
 Contesta en el diario con hechos. Un "no" no significa quitarla: significa **mejorarla y volver a probar**. Solo si falla tres veces, cámbiala por otra de la tabla.
 
-1. **¿Responde?** Úsala como cliente: ¿aparece algo que no sabías antes? Mover por mover no cuenta.
+1. **¿Responde?** Úsala como cliente: ¿aparece algo que no sabías antes? Mover por mover no cuenta, y un formulario con botones tampoco.
 2. **¿Es de este negocio?** Cambiaste dibujo, datos, colores, letra, forma de los botones y textos. Si se reconoce el ejemplo, no has terminado.
 3. **¿Se siente física?** Lo que se toca reacciona al instante, lo que cae pesa, lo elegido viaja hasta su sitio. Nada salta ni aparece de golpe.
 4. **¿Está acabada?** Ocho estados: reposo, encima, pulsado, foco, elegido, apagado, vacío y error.

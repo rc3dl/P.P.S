@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
-import { compileAll, compilePiece } from "./compile-pieces.mjs";
+import { compileAll, compilePiece, simpleSigns } from "./compile-pieces.mjs";
 
 const scratch = () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "piezas-")); fs.mkdirSync(path.join(root, "casa/piezas"), { recursive: true }); return { root, write: (name, text) => { fs.writeFileSync(path.join(root, "casa", name), text); return path.join(root, "casa", name); } }; };
 
@@ -15,6 +15,7 @@ test("the example pieces compile, stay light and explain when to use them", asyn
     assert.equal(error, undefined, file);
     assert.ok(source.length < 9000 && source.includes("SÍ:") && source.includes("NO:") && source.includes("aria-live") && source.includes(":focus-visible") && source.includes('reducedMotion="user"'), file);
     assert.ok(guide.includes(`(piezas/${file})`), file);
+    if (file !== "agenda.jsx") assert.deepEqual(simpleSigns(source), [], file); // a calendar is its own drawing
     assert.ok(code.includes("Jason Miller") && code.includes("Motion (motion.dev)") && code.includes("Permission is hereby granted"));
     new vm.Script(code); // a plain script: no import or export left
   }
@@ -43,4 +44,10 @@ test("the result says what is ready and what the page still lacks", async () => 
   assert.match(result(), /FALLO uno\.jsx/);
   assert.ok(!fs.existsSync(path.join(root, "casa/piezas/uno.js")), "an old version must not hide the failure");
   fs.rmSync(root, { recursive: true });
+});
+
+test("a working form is told why it is still simple", () => {
+  const form = `<div><h3><span>01</span> Animal</h3><button>Perro</button></div>; const CSS = ".a{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase}.b{border-left:4px solid red}"`;
+  assert.equal(simpleSigns(form).length, 5);
+  assert.match(simpleSigns("<svg><path d='M0 0'/></svg>").join(), /adorno/);
 });

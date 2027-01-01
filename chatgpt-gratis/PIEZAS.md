@@ -17,7 +17,7 @@ Tú escribes el componente, GitHub lo prepara y la página lo usa como un archiv
 
 Lo que pongas dentro del `<div>` se ve sin JavaScript o si la pieza falla: que sirva de verdad.
 
-4. En un minuto GitHub crea `piezas/guia.js` y escribe `piezas/resultado.md`: **OK** con el peso, o **FALLO** con la línea exacta. Léelo siempre. Nunca escribas ni corrijas el `.js`.
+4. En un minuto GitHub crea `piezas/guia.js` y escribe `piezas/resultado.md`: **OK** con el peso, **FALLO** con la línea exacta, o **SIMPLE** con lo que la deja en plantilla. Los tres se corrigen. Léelo siempre. Nunca escribas ni corrijas el `.js`.
 
 Para pasar datos desde la página: `data-datos='{"telefono":"51999"}'` llega como `function Guia({ telefono })`.
 
@@ -27,7 +27,18 @@ Para pasar datos desde la página: `data-datos='{"telefono":"51999"}'` llega com
 
 ¿Encontraste un componente de React con licencia abierta? Tráelo con `traer`, cambia sus clases de Tailwind por CSS tuyo y dale crédito como dice [COMPONENTES.md](COMPONENTES.md).
 
-## 3. Lo que la hace profesional
+## 3. Un formulario no es una pieza
+
+Es el error más común: cuatro preguntas con botones y un resumen al lado. Funciona, pero es un trámite. La tuya cumple esto:
+
+- **El objeto manda.** El dibujo o la foto del negocio ocupa al menos la mitad, y la primera elección se hace **tocándolo**: la pata, la muela, el piso de la torta. Reutiliza el dibujo principal de la página (`dibujo.html`); un animal parte de `organico/cuadrupedo.html`.
+- **El objeto contesta.** Cada elección lo cambia: la pata se levanta, la zona se enciende, la crema cambia de color. Si tapas los textos, aún se entiende qué elegiste.
+- **Responde desde el primer toque,** no al completar todo. Dos elecciones, tres como mucho; lo demás se cuenta por WhatsApp.
+- **Cabe en una pantalla,** también en el celular: nada de bajar para ver la respuesta.
+
+Antes de escribir código, anota en el diario: qué se toca, qué se mueve y qué se aprende con el primer toque.
+
+## 4. Lo que la hace profesional
 
 - **Un muelle, no una duración:** `transition={{ type: 'spring', stiffness: 420, damping: 34 }}`. Seco para controles; más suelto (260 y 19) para objetos con peso.
 - **Lo elegido viaja:** el mismo `layoutId` en la marca de la opción activa hace que se deslice de una a otra.
@@ -38,7 +49,7 @@ Para pasar datos desde la página: `data-datos='{"telefono":"51999"}'` llega com
 - **Material:** un borde inferior más oscuro, una sombra que cae hacia un lado, papel, tela o metal del negocio. Ni tarjetas blancas redondeadas ni botones de plantilla.
 - **El dibujo es la mitad de la pieza:** hazlo antes, aparte, con [ILUSTRACION.md](ILUSTRACION.md). Cada parte que cambia va en su propio `<g>`.
 
-## 4. Datos
+## 5. Datos
 
 Todo lo que cambia va arriba, en listas. Lo que no te dieron queda entre corchetes y el total dice "por confirmar". En salud, electricidad, gas o dinero no diagnostiques: la respuesta dice qué contar y cuándo venir, con palabras del propietario.
 

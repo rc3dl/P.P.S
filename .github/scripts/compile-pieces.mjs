@@ -73,6 +73,19 @@ export async function compilePiece(file) {
   return kb > MAX_KB ? { name, error: `pesa ${kb} KB y el máximo es ${MAX_KB}: quita datos o dibujos pegados dentro` } : { name, code, kb };
 }
 
+// A piece can work and still be a plain form. These are the signs that can be read in its source.
+export function simpleSigns(source) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, ""), signs = [];
+  if (!/<(motion\.)?(svg|canvas|img|picture)\b/.test(code)) signs.push("es un formulario: no tiene dibujo ni foto. La primera elección se hace tocando el objeto, y el objeto cambia con cada respuesta");
+  else if (!/<(motion\.)?(g|path|circle|ellipse|rect|image|img)\b[^>]*(animate=|className=\{|style=\{|fill=\{|src=\{|\bd=\{)/.test(code)) signs.push("el dibujo no cambia con lo que se elige: es un adorno");
+  if (/>\s*0[1-9]\s*</.test(code)) signs.push("lleva pasos numerados 01, 02: es plantilla. Sobran si las elecciones son dos o tres");
+  const tiny = [...code.matchAll(/font-size:\s*(\.\d+|0\.\d+)rem/g)].filter(match => Number(match[1]) < .9).length;
+  if (tiny) signs.push(`tiene ${tiny} textos de menos de 15 px`);
+  if (/letter-spacing:\s*\.(0[5-9]|[1-9])[^}]*text-transform:\s*uppercase|text-transform:\s*uppercase[^}]*letter-spacing:\s*\.(0[5-9]|[1-9])/.test(code)) signs.push("tiene etiquetas pequeñas en mayúsculas separadas: delatan plantilla");
+  if (/border-left:\s*[3-9]px/.test(code)) signs.push("tiene una caja con raya de color a la izquierda: delata plantilla");
+  return signs;
+}
+
 export async function compileAll(root = "paginas") {
   const report = [];
   if (!fs.existsSync(root)) return report;
@@ -88,6 +101,11 @@ export async function compileAll(root = "paginas") {
       else {
         fs.writeFileSync(target, code);
         lines.push(`- OK ${file}: \`piezas/${name}.js\`, ${kb} KB.${!html ? "" : !html.includes(`piezas/${name}.js`) ? ` FALTA en la página: \`<script src="piezas/${name}.js" defer></script>\`.` : !new RegExp(`data-pieza=["']?${name}\\b`).test(html) ? ` FALTA en la página el sitio: \`<div data-pieza="${name}">...</div>\`.` : ""}`);
+      }
+      if (!error) {
+        // Parts in other files count as the same piece.
+        const signs = simpleSigns([file, ...fs.readdirSync(folder).filter(item => /^[A-Z].*\.[jt]sx$/.test(item))].map(item => fs.readFileSync(path.join(folder, item), "utf8")).join("\n"));
+        lines.push(...signs.map(sign => `  - SIMPLE: ${sign}.`));
       }
       report.push({ page: page.name, file, error });
     }
