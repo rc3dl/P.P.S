@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import { creditProblems } from "./check-credits.mjs";
 import { captureMotion, reviewMotion } from "./review-motion.mjs";
+import { captureDrawings, captureLogic, reviewDrawing, reviewLogic } from "./review-drawing.mjs";
 import { captureCovers, captureDetails, dominantShare, inspectPage, lookAlikes, repeatedOpenings } from "./page-originality.mjs";
 
 // Drafts of a first screen, for a person to choose from. They are photographed, not reviewed.
@@ -19,7 +20,7 @@ const files = listed.length ? listed : fs.existsSync("paginas")
 if (!files.length && !covers.length) { console.log("No hay páginas en paginas/."); process.exit(0); }
 const shots = path.resolve("artifacts/paginas");
 fs.mkdirSync(shots, { recursive: true });
-// On GitHub only the pages changed by the push are photographed, so the download stays small enough to open.
+// On GitHub only the pages changed by the push get the slow checks and photographs, so the download stays small enough to open.
 const since = process.env.CAMBIOS_DESDE;
 const diff = since ? spawnSync("git", ["diff", "--name-only", since, "HEAD", "--", "paginas"], { encoding: "utf8" }) : null;
 const changed = diff?.status === 0 ? diff.stdout.split("\n").filter(name => name.endsWith(".html")) : [];
@@ -57,13 +58,13 @@ try {
       if (photograph(file)) await captureDetails(page, base + "-" + name);
       if (name === "computadora") {
         looks.set(file, seen.look);
+        if (photograph(file)) { warnings.push(...await reviewDrawing(page)); problems.push(...await reviewLogic(page)); await captureDrawings(page, base + "-dibujos.png"); await captureLogic(page, base + "-logica.png"); }
         const share = await dominantShare(page);
         if (share === null) { if (usesDice(file)) problems.push('Falta <meta name="direccion" content="dominante:#CÓDIGO"> con el color que domina según tu decisión.'); }
         else if (share < .4) problems.push("El color que prometiste como dominante ocupa solo el " + Math.round(share * 100) + " % de la primera pantalla (mínimo 40 %). La página no cumple tu decisión.");
       }
       else {
-        problems.push(...await reviewMotion(page));
-        if (photograph(file)) await captureMotion(page, base + "-movimiento.png");
+        if (photograph(file)) { problems.push(...await reviewMotion(page)); await captureMotion(page, base + "-movimiento.png"); }
       }
       await page.close();
     }

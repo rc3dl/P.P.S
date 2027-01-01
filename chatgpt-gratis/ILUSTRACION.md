@@ -54,5 +54,5 @@ Escribe cada fallo con las tres partes y su casilla. Sin el porqué, el arreglo 
 - Arregla primero lo que impide reconocer el objeto, luego uniones, luego luz, y al final los detalles.
 - Una causa por ronda. Predice antes: "al llevar la vara a (498,251), B2 dejará de tener hueco". Si la nueva lámina no lo cumple, el porqué estaba mal: búscalo de nuevo, no añadas adornos para taparlo.
 - Si la mitad de las casillas falla, no parches: rehaz desde la ficha con otro punto de vista.
-- Máximo 3 rondas. Si sigue flojo, usa una versión más simple y dilo.
+- Sigue mientras mejore. Si dos rondas seguidas no lo mejoran, usa una versión más simple y dilo.
 - Si no pudiste abrir la lámina, no digas que lo miraste.

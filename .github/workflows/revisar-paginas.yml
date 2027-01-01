@@ -12,6 +12,7 @@ on:
       - ".github/scripts/page-originality.mjs"
       - ".github/scripts/check-credits.mjs"
       - ".github/scripts/review-motion.mjs"
+      - ".github/scripts/review-drawing.mjs"
       - ".github/scripts/review-pages.mjs"
       - ".github/workflows/revisar-paginas.yml"
   workflow_dispatch:

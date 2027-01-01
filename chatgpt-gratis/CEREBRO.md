@@ -9,7 +9,7 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 | 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
 | 3. Decidir | [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
-| 4. Construir | [KIT.md](KIT.md), [MOVIMIENTO.md](MOVIMIENTO.md) y los componentes que elegiste | la página está guardada |
+| 4. Construir | [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | dos rondas seguidas no mejoraron nada |
 | 7. Evolucionar | GUSTOS.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
@@ -38,7 +38,7 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 
 Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario.
 
-**Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. Ábrela y mejora la más floja antes de enseñarla.
+**Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible: haz antes la ficha de piezas de ILUSTRACION.md, parte 1. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. Ábrela y mejora la más floja antes de enseñarla.
 
 Muestra la imagen en el chat. Si no puedes, da los tres enlaces `https://htmlpreview.github.io/?https://github.com/DUEÑO/REPO/blob/RAMA/paginas/NOMBRE/portada-a.html`. Debajo, tres líneas por portada: la idea, el hecho del oficio y su riesgo. Di cuál elegirías y por qué. **Para aquí y espera.** Puede elegir una o mezclar dos.
 
@@ -58,9 +58,10 @@ Al escribir código se olvida la decisión, y sale la página de siempre. Por es
 
 Lee primero la lista de Actions: los FALLOS se corrigen, los AVISOS se corrigen o se justifican. Cambia de papel: ahora eres un cliente exigente que no hizo la página. Descarga las capturas de Actions y **abre las imágenes**; leer el código no cuenta como mirar. Míralas en este orden:
 
-- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla. Después compáralo con cómo es el objeto real: partes que faltan, proporciones, uniones que flotan, líneas que no van a ningún lado, piezas sin grosor ni sombra junto a otras que sí tienen.
+- `-dibujos.png`: cada dibujo solo y grande. Haz la **prueba a ciegas**: di qué objeto verías si no supieras el negocio. Si dudas, el dibujo falla: dilo y rehazlo. Luego recorre las casillas con la parte 3 y 4 de ILUSTRACION.md.
 - `-celular-vista1.png` y siguientes: la página pantalla por pantalla, como la ve la gente.
 - `-computadora-vista1.png` y siguientes.
+- `-logica.png`, si hay una escena: ¿cada cosa ocurre porque otra la empujó?
 - `-movimiento.png`, si la hay: cada cuadro debe ser una imagen buena por sí sola.
  Antes de poner notas, escribe **3 defectos** con su lugar exacto: recorre la captura por partes y busca palabras que se tapan, dibujos que no se entienden, huecos vacíos, secciones que repiten lo mismo y textos que sobran. De cada uno anota cuatro cosas: **qué se ve** y dónde, **por qué es un fallo** para quien mira, **qué parte del código lo causa** y **cómo sabrás que quedó arreglado**. Si no sabes la causa, búscala antes de cambiar nada. "Podría destacar más" no es un defecto; "MARTILLO queda encima de la línea roja" sí. Siempre hay tres, y uno al menos es del dibujo principal.
 

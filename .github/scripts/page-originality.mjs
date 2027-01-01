@@ -123,7 +123,7 @@ export function repeatedOpenings(looks) {
   return result;
 }
 
-// Crops for judging with the eyes: the page screen by screen, and every large drawing on its own, enlarged.
+// Crops for judging with the eyes: the page screen by screen.
 export async function captureDetails(page, base) {
   const { width, height } = page.viewportSize(), total = Math.min(await page.evaluate(() => document.documentElement.scrollHeight), height * 12);
   const sheet = async (images, file, size) => {
@@ -138,9 +138,6 @@ export async function captureDetails(page, base) {
   for (let y = 0; y < total; y += height) { await page.evaluate(top => scrollTo({ top, behavior: "instant" }), y); await page.waitForTimeout(120); screens.push(await page.screenshot()); }
   const perSheet = width < 600 ? 4 : 2;
   for (let i = 0; i < screens.length; i += perSheet) await sheet(screens.slice(i, i + perSheet), base + "-vista" + (i / perSheet + 1) + ".png", width < 600 ? "width:354px" : "width:1470px");
-  const drawings = [];
-  for (const svg of (await page.locator("svg:visible").all()).slice(0, 30)) { const box = await svg.boundingBox(); if (box && box.width > 140 && box.height > 90 && drawings.length < 4) drawings.push(await svg.screenshot()); }
-  if (drawings.length && width > 600) await sheet(drawings, base + "-dibujos.png", "width:" + (drawings.length > 1 ? 720 : 1100) + "px");
 }
 
 // Two pages look alike when they share the title typeface and most of their main background colours.
