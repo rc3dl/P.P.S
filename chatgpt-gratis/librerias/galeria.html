@@ -1,0 +1,17 @@
+<!-- GALERÍA que se abre a pantalla completa, con PhotoSwipe. SÍ: el detalle vende (tatuaje, joyas, muebles, obra) y hay 6 o más fotos reales.
+NO: pocas fotos o de poca resolución. data-pswp-width y height son el tamaño real de la foto grande. Sin código, cada enlace abre la foto. -->
+<link rel="stylesheet" href="../librerias/galeria.css">
+<style>
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));grid-auto-flow:dense;gap:8px}
+.galeria a{display:block;min-height:44px}
+.galeria a.ancha{grid-column:span 2}
+@media (max-width:519px){.galeria a.ancha{grid-column:auto}}
+.galeria img{display:block;width:100%;height:100%;min-height:200px;object-fit:cover;background:#d9d4c8}
+.galeria a:focus-visible{outline:3px solid #1d1d1b;outline-offset:3px}
+</style>
+<div class="galeria">
+  <a class="ancha" href="fotos/trabajo-1.webp" data-pswp-width="1600" data-pswp-height="1000"><img src="fotos/trabajo-1-800.webp" width="800" height="500" loading="lazy" alt="[QUÉ SE VE]"></a>
+  <a href="fotos/trabajo-2.webp" data-pswp-width="1200" data-pswp-height="1600"><img src="fotos/trabajo-2-800.webp" width="600" height="800" loading="lazy" alt="[QUÉ SE VE]"></a>
+</div>
+<script src="../librerias/galeria.js"></script>
+<script>if(window.Galeria)Galeria.abrir('.galeria')</script>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { classifyLicense, holderOf, nearestLicense, parseFileUrl, parseRequest, pending, publicUrl } from "./investigate.mjs";
 import { creditProblems, parseCredits } from "./check-credits.mjs";
 import { parseSearch, parseUse } from "./photos.mjs";
@@ -107,4 +108,18 @@ test("photos need a recorded origin, and CC BY a visible credit", () => {
   fs.appendFileSync(page, '<a href="https://example.com/p?a=1&amp;b=2">Ana</a>');
   assert.deepEqual(creditProblems(page), []);
   fs.rmSync(root, { recursive: true });
+});
+
+test("bundled libraries are intact, licensed, guarded and explained", () => {
+  const folder = "paginas/librerias", hashes = JSON.parse(fs.readFileSync(path.join(folder, "huellas.json"), "utf8")), notes = fs.readFileSync(path.join(folder, "LICENCIAS.md"), "utf8");
+  const guide = fs.readFileSync("chatgpt-gratis/LIBRERIAS.md", "utf8");
+  for (const name of fs.readdirSync(folder).filter(item => /\.(js|css)$/.test(item))) assert.equal(createHash("sha256").update(fs.readFileSync(path.join(folder, name))).digest("hex"), hashes[name], name);
+  for (const name of Object.keys(hashes).filter(item => item.endsWith(".js"))) {
+    assert.ok(notes.includes(`## ${name}:`), name);
+    const example = name.replace(".js", ".html"), code = fs.readFileSync(path.join("chatgpt-gratis/librerias", example), "utf8");
+    assert.ok(guide.includes(`(librerias/${example})`), example);
+    assert.ok(code.length < 4000 && code.includes("SÍ:") && code.includes("NO:"), example);
+    assert.match(code, /if\(!?window\.\w+/, example + " must survive without its library");
+    for (const [, src] of code.matchAll(/(?:src|href)="(\.\.\/librerias\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join("paginas/x", src)), src);
+  }
 });

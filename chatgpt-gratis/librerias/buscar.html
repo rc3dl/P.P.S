@@ -1,0 +1,34 @@
+<!-- BUSCADOR que perdona faltas de ortografía, con Fuse. SÍ: carta o catálogo de 40 cosas o más. NO: menos de 40; bastan categorías.
+Cada li es un producto; data-tambien añade palabras que usa la gente. Sin código, la lista completa sigue ahí. -->
+<style>
+.buscable label{display:block;font-weight:600}
+.buscable input{width:100%;min-height:48px;padding:0 16px;border:1px solid #57534e;border-radius:0;background:#fff;color:#1d1d1b;font:inherit}
+.buscable input:focus-visible{outline:3px solid #1d1d1b;outline-offset:2px}
+.buscable ul{margin:16px 0;padding:0;list-style:none}
+.buscable li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #cbc5b9}
+.buscable li[hidden]{display:none}
+</style>
+<div class="buscable">
+  <div data-campo hidden><label for="busca">Busca en la carta</label><input id="busca" type="search" autocomplete="off" enterkeyhint="search"></div>
+  <p role="status"></p>
+  <ul>
+    <li data-tambien="[OTRAS PALABRAS]"><span>[PRODUCTO 1]</span><span>[PRECIO]</span></li>
+    <li><span>[PRODUCTO 2]</span><span>[PRECIO]</span></li>
+  </ul>
+</div>
+<script src="../librerias/buscar.js"></script>
+<script>
+document.querySelectorAll('.buscable').forEach(caja=>{
+  if(!window.Fuse)return;
+  const filas=[...caja.querySelectorAll('li')],lista=caja.querySelector('ul'),aviso=caja.querySelector('[role=status]'),campo=caja.querySelector('input');
+  const fuse=new Fuse(filas.map(li=>({li,texto:li.firstElementChild.textContent,tambien:li.dataset.tambien||''})),{keys:['texto','tambien'],threshold:.35,ignoreLocation:true,ignoreDiacritics:true});
+  campo.parentElement.hidden=false;
+  campo.addEventListener('input',()=>{
+    const q=campo.value.trim(),porPalabra=q.split(/\s+/).filter(x=>x.length>1).map(x=>fuse.search(x).map(r=>r.item.li));
+    const vistos=porPalabra.length?porPalabra[0].filter(li=>porPalabra.every(r=>r.includes(li))):filas;
+    filas.forEach(li=>li.hidden=!vistos.includes(li));
+    lista.append(...vistos); // lo más parecido, primero
+    aviso.textContent=q.length<2?'':vistos.length?vistos.length+(vistos.length===1?' resultado':' resultados'):'No encontramos "'+q+'". Pregúntanos por WhatsApp.';
+  });
+});
+</script>

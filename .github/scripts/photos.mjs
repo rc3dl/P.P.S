@@ -30,9 +30,10 @@ export function parseUse(order) {
   let look = null, origin = null;
   for (const extra of extras.filter(Boolean)) {
     const style = extra.match(/^(\w+) (#[0-9a-f]{6}) (#[0-9a-f]{6})$/i);
-    if (style && LOOKS.includes(style[1])) look = { kind: style[1], ink: style[2], paper: style[3] };
+    if (extra === "creada con IA") origin = { ai: true };
+    else if (style && LOOKS.includes(style[1])) look = { kind: style[1], ink: style[2], paper: style[3] };
     else if (/^https:\/\//.test(extra) && URL.canParse(extra) && BANKS[new URL(extra).hostname] && new URL(extra).pathname.length > 8) origin = { bank: BANKS[new URL(extra).hostname], url: new URL(extra).href.split(/[?#]/)[0] };
-    else throw new Error(`no entiendo "${clean(extra, 60)}": usa un tratamiento como "duotono #1b2a4a #f4ead7" o el enlace de Unsplash, Pexels o Pixabay`);
+    else throw new Error(`no entiendo "${clean(extra, 60)}": usa un tratamiento como "duotono #1b2a4a #f4ead7", "creada con IA" o el enlace de Unsplash, Pexels o Pixabay`);
   }
   const match = ratio.match(/^(\d{1,2}):(\d{1,2})$/);
   if (ratio && ratio !== "original" && (!match || !Number(match[1]) || !Number(match[2]))) throw new Error("la proporción debe ser como 16:9, 4:3, 1:1 o original");
@@ -249,7 +250,7 @@ export async function usePhoto(order, job, browser) {
     if (!file) return [`NO usada: no encuentro "${clean(wanted.id, 60)}" en investigacion/${job.name}/.`];
     if (fs.statSync(file).size > MAX_BYTES) return ["NO usada: pesa más de 30 MB."];
     bytes = fs.readFileSync(file);
-    credit = wanted.origin ? `Foto de ${wanted.origin.bank}, elegida por el propietario | Licencia de ${wanted.origin.bank} | ${wanted.origin.url}` : "Foto del propietario";
+    credit = wanted.origin?.ai ? "Imagen creada con IA" : wanted.origin ? `Foto de ${wanted.origin.bank}, elegida por el propietario | Licencia de ${wanted.origin.bank} | ${wanted.origin.url}` : "Foto del propietario";
   }
   const made = await withPage(browser, page => page.evaluate(develop, { src: dataUrl(bytes), ratio: wanted.ratio, focus: wanted.focus, look: wanted.look }));
   if (made.error) return ["NO usada: " + made.error + "."];
