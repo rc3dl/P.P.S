@@ -64,7 +64,7 @@ function Pata({ animal, pata, elegida }) {
     transition={MUELLE}
     style={{ transformBox: 'view-box', transformOrigin: pata.pivot[0] + 'px ' + pata.pivot[1] + 'px' }}
     className="mirada-pata">
-    <motion.path d={pata.d} fill="url(#mirada-pelo)" stroke={animal.sombra} strokeWidth="2"
+    <motion.path d={pata.d} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0"
       strokeLinejoin="round" animate={{ fill: elegida ? animal.base : 'url(#mirada-pelo)' }} transition={MUELLE}/>
     <motion.ellipse cx={pata.pie[0]} cy={pata.pie[1]} rx="19" ry="8"
       fill={elegida ? '#A54535' : '#60452F'} opacity={elegida ? .92 : .22}
@@ -83,7 +83,7 @@ function Animal({ animal, seleccion, elegir }) {
         <linearGradient id="mirada-pared" x1="0" y1="0" x2="0" y2="1">
           <stop stopColor="#E9E5D9"/><stop offset="1" stopColor="#D8C9AE"/>
         </linearGradient>
-        <linearGradient id="mirada-pelo" x1=".12" y1="0" x2=".74" y2="1">
+        <linearGradient id="mirada-pelo" x1="0" y1="120" x2="0" y2="480" gradientUnits="userSpaceOnUse">
           <stop stopColor={animal.luz}/><stop offset=".48" stopColor={animal.base}/><stop offset="1" stopColor={animal.sombra}/>
         </linearGradient>
         <linearGradient id="mirada-tierra" x1="0" y1="0" x2="0" y2="1">
@@ -112,15 +112,15 @@ function Animal({ animal, seleccion, elegir }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.g key={animal.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: .12 } }} transition={MUELLE}>
-          <path d={animal.cola} fill="url(#mirada-pelo)" stroke={animal.sombra} strokeWidth="2.5" strokeLinejoin="round"/>
+          <path d={animal.cola} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
           {animal.patas.filter(p => !p.cerca).map(p =>
             <Pata key={p.id} animal={animal} pata={p} elegida={seleccion === p.id}/>)}
-          <path d={animal.cuerpo} fill="url(#mirada-pelo)" stroke={animal.sombra} strokeWidth="2.5" strokeLinejoin="round"/>
+          <path d={animal.cuerpo} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
           <path d={animal.id === 'perro' ? 'M265 236Q385 171 557 205' : animal.id === 'gato' ? 'M271 239Q410 182 570 219' : 'M286 278Q414 220 553 263'}
             fill="none" stroke={animal.claro} strokeWidth="15" strokeLinecap="round" opacity=".22"/>
-          <path d={animal.cuello} fill="url(#mirada-pelo)" stroke={animal.sombra} strokeWidth="2.5" strokeLinejoin="round"/>
-          <path d={animal.oreja} fill={animal.sombra} stroke={animal.sombra} strokeWidth="2"/>
-          <path d={animal.cabeza} fill="url(#mirada-pelo)" stroke={animal.sombra} strokeWidth="2.5" strokeLinejoin="round"/>
+          <path d={animal.cuello} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
+          <path d={animal.oreja} fill={animal.sombra} stroke="none" strokeWidth="0"/>
+          <path d={animal.cabeza} fill="url(#mirada-pelo)" stroke="none" strokeWidth="0" strokeLinejoin="round/>
           <path d={animal.hocico} fill={animal.claro} opacity=".76"/>
           <circle cx={animal.ojo[0]} cy={animal.ojo[1]} r="5.7" fill="#211B17"/>
           <circle cx={animal.ojo[0]-1.5} cy={animal.ojo[1]-2} r="1.8" fill="#FFF8EC"/>
