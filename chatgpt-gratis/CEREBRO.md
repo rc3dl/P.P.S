@@ -9,7 +9,7 @@ Qué archivos puedes tocar está en [GITHUB.md](GITHUB.md). Lee solo lo que pide
 | 1. Entrevistar | [ENTREVISTA.md](ENTREVISTA.md), [GUSTOS.md](GUSTOS.md), [MEMORIA.md](MEMORIA.md) y la parte de tu tipo de web en [TIPOS.md](TIPOS.md) | la ficha está guardada |
 | 2. Investigar | busca en la web; si necesitas medir webs o una pieza interactiva, [COMPONENTES.md](COMPONENTES.md) | tienes 3 hallazgos con enlace |
 | 3. Decidir | [ANTISLOP.md](ANTISLOP.md), [AZAR.md](AZAR.md) y [REGISTRO.md](../paginas/REGISTRO.md) | la persona eligió mirando tres portadas |
-| 4. Construir | [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
+| 4. Construir | Primero [TEXTOS.md](TEXTOS.md) y guarda `textos.md`. Después [KIT.md](KIT.md) y los componentes que elegiste. Si hay dibujo grande, [ILUSTRACION.md](ILUSTRACION.md). Para moverlo, una sola: [MOVIMIENTO.md](MOVIMIENTO.md), o [LOGICA.md](LOGICA.md) si el objeto funciona de verdad | la página está guardada |
 | 5. Criticar | el resultado de Actions y las capturas | cada nota tiene una prueba |
 | 6. Mejorar | como mucho una Skill de la tabla de abajo | dos rondas seguidas no mejoraron nada |
 | 7. Evolucionar | GUSTOS.md, MEMORIA.md y REGISTRO.md | la siguiente web empezará mejor que esta |
@@ -36,7 +36,7 @@ Copia ideas, no páginas: nunca textos, logos, fotos ni el diseño completo de o
 - **Utilidad:** ¿qué aprende o hace la persona con esa primera pantalla? Si solo la mira, fuera.
 - **Posible:** ¿puedes hacerla bien con HTML, CSS y SVG, sin fotos que no tienes?
 
-Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario.
+Los colores salen de cosas que se pueden señalar en ese oficio, y di de cuál sale cada uno. Cada sección responde una pregunta real del cliente, y su forma sale de la respuesta: una comparación es una tabla, un proceso son pasos, un horario es un horario. El titular dice algo concreto que interesa al cliente y da ganas de seguir; ni lema vacío ni ficha de inventario. Sácalo de la parte 3 de [TEXTOS.md](TEXTOS.md), con un punto de partida distinto en cada dirección.
 
 **Dibuja las tres portadas.** La persona elige mirando, no leyendo. Crea `paginas/NOMBRE/portada-a.html`, `portada-b.html` y `portada-c.html`: solo la primera pantalla de cada dirección, máximo 120 líneas, con el titular real, el botón y el dibujo ya reconocible: haz antes la ficha de piezas de ILUSTRACION.md, parte 1. Deben diferir en composición, letra, color dominante y forma de dibujar, no solo en color. GitHub las junta en la imagen `NOMBRE-portadas.png`. Ábrela y mejora la más floja antes de enseñarla.
 
@@ -48,7 +48,7 @@ Cuando elija, guarda la **Decisión** en el diario: portada elegida, titular, 5 
 
 Al escribir código se olvida la decisión, y sale la página de siempre. Por eso:
 
-1. Vuelve a leer **Decisión** en el diario justo antes de escribir.
+1. Vuelve a leer **Decisión** en el diario y `textos.md` justo antes de escribir. Los textos se copian de ahí, no se improvisan.
 2. Parte de la portada elegida: cópiala y mejora su dibujo. El resto se adapta a ellos.
 3. Pon en `<head>` tu promesa: `<meta name="direccion" content="dominante:#CÓDIGO">`. La revisión mide si ese color llena de verdad la primera pantalla y si la portada reparte igual que otras.
 4. Si hay una pieza interactiva, parte del componente del índice, no la escribas de cero.
@@ -106,6 +106,8 @@ No recuerdas nada entre chats: solo mejoras si lo escribes. Al terminar, y cada 
 - **Cada 3 páginas nuevas:** lee los puntos flojos del registro. Si uno se repite, ese es tu defecto de fondo: propón al propietario una regla nueva para CEREBRO.md o KIT.md, con las pruebas. Él decide.
 
 Nunca cambies CEREBRO.md, KIT.md ni las pruebas para que tu página pase. En la siguiente web empieza por atacar tu último punto flojo.
+
+Al terminar pregunta una sola vez si la publica en internet. Si lo pide, sigue [PUBLICAR.md](PUBLICAR.md).
 
 ## diario.md
 

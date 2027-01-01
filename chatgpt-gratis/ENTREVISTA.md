@@ -20,10 +20,10 @@ Elige las que falten y añade las propias del oficio.
 1. ¿Quién llega a la página y qué le preocupa justo antes de llegar?
 2. ¿Qué debe hacer al terminar: escribir, reservar, pedir, visitar?
 3. ¿Qué haces distinto que tus vecinos? Cuéntame algo concreto: una herramienta, una receta, una costumbre, un cliente que recuerdes sin decir su nombre.
-4. ¿Qué te preguntan siempre por WhatsApp?
+4. ¿Qué te preguntan siempre por WhatsApp? ¿Cómo lo dicen y qué les contestas?
 5. Datos exactos: servicios, precios, horario, zona, formas de pago.
 6. ¿Por qué el nombre?
-7. ¿Qué no puede aparecer o prometer la página?
+7. ¿Qué pasa si algo sale mal? ¿Qué no puede aparecer o prometer la página?
 
 ## Investiga entre las dos tandas
 
@@ -41,6 +41,6 @@ Haz ahora la etapa 2 de CEREBRO.md. La segunda tanda debe notarse distinta graci
 
 ## Cierra
 
-Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
+Guarda todo en `paginas/NOMBRE/ficha.md` (máximo 50 líneas): **Negocio**, **Visitante y acción**, **Datos exactos**, **Lo propio**, **Palabras del dueño** (frases suyas entre comillas, sin corregir), **Estilo**, **Imágenes**, **Prohibido**, **Supuestos**. El repositorio puede ser público: guarda solo datos que el dueño quiera publicar. No guardes nombres de clientes, documentos ni datos privados.
 
 Muestra un resumen de 5 líneas con los supuestos y sigue con la etapa 3. El siguiente "ok" que pides es elegir una portada, no otro para la ficha.

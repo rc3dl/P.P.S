@@ -6,6 +6,7 @@
   "scripts": {
     "task": "node .github/scripts/task-brief.mjs",
     "paginas:revisar": "node .github/scripts/review-pages.mjs",
+    "web:empaquetar": "node .github/scripts/empaquetar.mjs",
     "skills:check": "node .github/scripts/sync-agent-skills.mjs --check",
     "skills:install": "node .github/scripts/install-skills.mjs",
     "skills:sync": "node .github/scripts/sync-agent-skills.mjs",
