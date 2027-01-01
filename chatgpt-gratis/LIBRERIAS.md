@@ -17,7 +17,7 @@ Están para usarse. Una página que solo se lee se queda corta, aunque esté lim
 | "¿Llegan a mi barrio?" (varias sedes o reparto) | mira el mapa | [mapa.html](librerias/mapa.html), 47 KB |
 | "¿Cómo lo hacen?" | mueve el tiempo y se transforma | [secuencia.html](librerias/secuencia.html), 46 KB |
 
-Cómo escribir y conectar las JSX: [PIEZAS.md](PIEZAS.md). Comparador, pedido simple, horario y tablas, sin librería: [componentes/INDICE.md](componentes/INDICE.md).
+Cómo escribir y conectar las JSX: [PIEZAS.md](PIEZAS.md). Si basta con explorar un plato, elegir y sumar o cambiar la luz del lugar, mira antes las escenas sin librería de [ACABADO.md](ACABADO.md). Comparador, pedido simple, horario y tablas, sin librería: [componentes/INDICE.md](componentes/INDICE.md).
 
 Además puede haber **un efecto** de ambiente, si es un material de ese oficio: [fondo.html](librerias/fondo.html) (tela, agua, humo, vetas; 30 KB), [fisica.html](librerias/fisica.html) (objetos que caen y se empujan; 26 KB), [trazo.html](librerias/trazo.html) (marcas a mano; 12 KB).
 
