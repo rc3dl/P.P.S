@@ -311,7 +311,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calma = matchMedia('(prefers-reduced-motion: reduce)');
   const state = {
     phase: 0,
     angle: 0,
@@ -327,11 +327,9 @@ footer{padding:22px clamp(20px,5vw,72px)}
   const pendulum = $('pendulum');
   const crutch = $('crutch');
   const dust = $('dustBlock');
-  let frame = 0;
-  let before = 0;
-  let remainder = 0;
   const H = 1 / 240;
   const TAU = Math.PI * 2;
+  let antes = 0, resto = 0, cuadro = 0;
 
   function paso(h) {
     const damping = state.jam ? 1.15 : 0.12;
@@ -373,23 +371,23 @@ footer{padding:22px clamp(20px,5vw,72px)}
   }
 
   function ciclo(t) {
-    remainder += Math.min(Math.max(t - before, 0), 50) / 1000;
-    before = t;
-    while (remainder >= H) {
+    resto += Math.min(Math.max(t - antes, 0), 50) / 1000;
+    antes = t;
+    while (resto >= H) {
       paso(H);
-      remainder -= H;
+      resto -= H;
     }
     pinta();
-    frame = quieto() ? 0 : requestAnimationFrame(ciclo);
+    cuadro = quieto() ? 0 : requestAnimationFrame(ciclo);
   }
 
   function despertar() {
-    if (reduce.matches) {
+    if (calma.matches) {
       for (let i = 0; i < 2400 && !quieto(); i++) paso(H);
       pinta();
-    } else if (!frame) {
-      before = performance.now();
-      frame = requestAnimationFrame(ciclo);
+    } else if (!cuadro) {
+      antes = performance.now();
+      cuadro = requestAnimationFrame(ciclo);
     }
   }
 
@@ -415,7 +413,7 @@ footer{padding:22px clamp(20px,5vw,72px)}
   $('releaseButton').addEventListener('click', liberar);
   $('controls').hidden = false;
   pinta();
-  if (!reduce.matches) despertar();
+  if (!calma.matches) despertar();
 
   window.escena = {
     acciones: { atascar, liberar },
