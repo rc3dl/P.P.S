@@ -112,3 +112,46 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
  }
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const profile=document.querySelector(".elevation-profile");
+ if(!profile)return;
+ const slider=profile.querySelector("#profile-slider");
+ const source=profile.querySelector("#profile-data");
+ if(!slider||!source)return;
+ let days=[];
+ try{days=JSON.parse(source.textContent||"[]");}
+ catch(error){console.error("No se pudo leer el perfil de altura.",error);return;}
+ if(!Array.isArray(days)||!days.length)return;
+ const markers=[...profile.querySelectorAll("[data-profile-index]")];
+ const dayLabel=profile.querySelector("#profile-day");
+ const place=profile.querySelector("#profile-place");
+ const altitude=profile.querySelector("#profile-altitude");
+ const sleep=profile.querySelector("#profile-sleep");
+ const render=(rawIndex)=>{
+  const index=Math.max(0,Math.min(days.length-1,Number(rawIndex)||0));
+  const point=days[index];
+  slider.value=String(index);
+  slider.setAttribute("aria-valuetext",`Día ${point.dia}: ${point.lugar}, ${point.altitud_text}`);
+  if(dayLabel)dayLabel.textContent=`Día ${point.dia} de ${days.length}`;
+  if(place)place.textContent=point.lugar;
+  if(altitude)altitude.textContent=point.altitud_text;
+  if(sleep)sleep.textContent=point.pernocta;
+  markers.forEach((marker,i)=>{
+   const active=i===index;
+   marker.classList.toggle("is-active",active);
+   marker.setAttribute("aria-pressed",String(active));
+  });
+ };
+ slider.addEventListener("input",()=>render(slider.value));
+ markers.forEach(marker=>{
+  const index=Number(marker.dataset.profileIndex);
+  marker.addEventListener("click",()=>render(index));
+  marker.addEventListener("keydown",event=>{
+   if(event.key==="Enter"||event.key===" "){event.preventDefault();render(index);}
+   if(event.key==="ArrowRight"||event.key==="ArrowDown"){event.preventDefault();render(Math.min(days.length-1,index+1));}
+   if(event.key==="ArrowLeft"||event.key==="ArrowUp"){event.preventDefault();render(Math.max(0,index-1));}
+  });
+ });
+ render(0);
+});
