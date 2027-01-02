@@ -88,7 +88,9 @@
       "photo_card_author": "PsamatheM",
       "photo_card_license": "CC BY-SA 4.0",
       "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "price_unit_label": "Precio por persona"
+      "price_unit_label": "Precio por persona",
+      "precio_num": 95,
+      "deposito_num": 28.5
     },
     {
       "slug": "laguna-churup",
@@ -151,7 +153,9 @@
       "photo_card_author": "Huandy Laguna Ibarra",
       "photo_card_license": "CC BY 4.0",
       "photo_card_license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "price_unit_label": "Precio por persona"
+      "price_unit_label": "Precio por persona",
+      "precio_num": 80,
+      "deposito_num": 24
     },
     {
       "slug": "nevado-pastoruri",
@@ -214,7 +218,9 @@
       "photo_card_author": "Sinelimes",
       "photo_card_license": "CC BY-SA 4.0",
       "photo_card_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "price_unit_label": "Precio por persona"
+      "price_unit_label": "Precio por persona",
+      "precio_num": 75,
+      "deposito_num": 22.5
     },
     {
       "slug": "santa-cruz",
@@ -272,7 +278,9 @@
           "perfil_altitud": "4,750 m",
           "perfil_pernocta": "Taullipampa · campamento a 4.182 m",
           "foto_dia": "paso-punta-union",
-          "foto_dia_alt": "Hito del paso Punta Unión a 4.750 m, con el Taulliraju y la laguna al fondo."
+          "foto_dia_alt": "Hito del paso Punta Unión a 4.750 m, con el Taulliraju y la laguna al fondo.",
+          "foto_dia_2": "laguna-taullicocha",
+          "foto_dia_2_alt": "Laguna Taullicocha junto a los glaciares del sector Punta Unión."
         },
         {
           "numero": 3,
@@ -285,9 +293,7 @@
           "descripcion": "Es la jornada más larga. La visita lateral a Arhuaycocha añade kilómetros y ofrece una vista clásica del circuito.",
           "perfil_lugar": "Mirador de Alpamayo / Arhuaycocha",
           "perfil_altitud": "4,589 m",
-          "perfil_pernocta": "Llamacorral · campamento a 3.786 m",
-          "foto_dia": "laguna-taullicocha",
-          "foto_dia_alt": "Laguna Taullicocha y glaciares junto al paso Punta Unión."
+          "perfil_pernocta": "Llamacorral · campamento a 3.786 m"
         },
         {
           "numero": 4,
@@ -336,7 +342,7 @@
           "indice": 0,
           "x": 70,
           "y": 126,
-          "altitud_text": "3,808 m"
+          "altitud_text": "3.808 m"
         },
         {
           "dia": 2,
@@ -346,7 +352,7 @@
           "indice": 1,
           "x": 343,
           "y": 60,
-          "altitud_text": "4,750 m"
+          "altitud_text": "4.750 m"
         },
         {
           "dia": 3,
@@ -356,7 +362,7 @@
           "indice": 2,
           "x": 617,
           "y": 71,
-          "altitud_text": "4,589 m"
+          "altitud_text": "4.589 m"
         },
         {
           "dia": 4,
@@ -366,14 +372,16 @@
           "indice": 3,
           "x": 890,
           "y": 190,
-          "altitud_text": "2,900 m"
+          "altitud_text": "2.900 m"
         }
       ],
       "perfil_max_index": 3,
       "perfil_puntos": "70,126 343,60 617,71 890,190",
       "perfil_area": "M 70,220 L 70,126 L 343,60 L 617,71 L 890,190 L 890,220 Z",
       "perfil_min": 2900,
-      "perfil_max": 4750
+      "perfil_max": 4750,
+      "precio_num": 780,
+      "deposito_num": 234
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -418,7 +426,9 @@
           "perfil_altitud": "4,250 m",
           "perfil_pernocta": "Cayeshpampa · campamento cerca de 4.100 m",
           "foto_dia": "quilcayhuanca-detalle",
-          "foto_dia_alt": "Humedal de la quebrada Quilcayhuanca."
+          "foto_dia_alt": "Humedal de la quebrada Quilcayhuanca.",
+          "foto_dia_2": "quilcayhuanca-amplia",
+          "foto_dia_2_alt": "Vista abierta de la quebrada Quilcayhuanca."
         },
         {
           "numero": 2,
@@ -431,9 +441,7 @@
           "descripcion": "Es el día más alto. La subida se hace despacio, con pausas, y el descenso exige atención sobre terreno de montaña.",
           "perfil_lugar": "Paso Huapi",
           "perfil_altitud": "5,020 m",
-          "perfil_pernocta": "Cojup · campamento alrededor de 4.150 m",
-          "foto_dia": "quilcayhuanca-amplia",
-          "foto_dia_alt": "Paisaje abierto de la quebrada Quilcayhuanca."
+          "perfil_pernocta": "Cojup · campamento alrededor de 4.150 m"
         },
         {
           "numero": 3,
@@ -481,7 +489,7 @@
           "indice": 0,
           "x": 70,
           "y": 142,
-          "altitud_text": "4,250 m"
+          "altitud_text": "4.250 m"
         },
         {
           "dia": 2,
@@ -491,7 +499,7 @@
           "indice": 1,
           "x": 480,
           "y": 60,
-          "altitud_text": "5,020 m"
+          "altitud_text": "5.020 m"
         },
         {
           "dia": 3,
@@ -501,14 +509,16 @@
           "indice": 2,
           "x": 890,
           "y": 190,
-          "altitud_text": "3,800 m"
+          "altitud_text": "3.800 m"
         }
       ],
       "perfil_max_index": 2,
       "perfil_puntos": "70,142 480,60 890,190",
       "perfil_area": "M 70,220 L 70,142 L 480,60 L 890,190 L 890,220 Z",
       "perfil_min": 3800,
-      "perfil_max": 5020
+      "perfil_max": 5020,
+      "precio_num": 690,
+      "deposito_num": 207
     },
     {
       "slug": "huayhuash",
@@ -684,7 +694,7 @@
           "indice": 0,
           "x": 70,
           "y": 85,
-          "altitud_text": "4,671 m"
+          "altitud_text": "4.671 m"
         },
         {
           "dia": 2,
@@ -694,7 +704,7 @@
           "indice": 1,
           "x": 187,
           "y": 90,
-          "altitud_text": "4,612 m"
+          "altitud_text": "4.612 m"
         },
         {
           "dia": 3,
@@ -704,7 +714,7 @@
           "indice": 2,
           "x": 304,
           "y": 76,
-          "altitud_text": "4,796 m"
+          "altitud_text": "4.796 m"
         },
         {
           "dia": 4,
@@ -714,7 +724,7 @@
           "indice": 3,
           "x": 421,
           "y": 60,
-          "altitud_text": "5,015 m"
+          "altitud_text": "5.015 m"
         },
         {
           "dia": 5,
@@ -724,7 +734,7 @@
           "indice": 4,
           "x": 539,
           "y": 61,
-          "altitud_text": "5,006 m"
+          "altitud_text": "5.006 m"
         },
         {
           "dia": 6,
@@ -734,7 +744,7 @@
           "indice": 5,
           "x": 656,
           "y": 78,
-          "altitud_text": "4,778 m"
+          "altitud_text": "4.778 m"
         },
         {
           "dia": 7,
@@ -744,7 +754,7 @@
           "indice": 6,
           "x": 773,
           "y": 69,
-          "altitud_text": "4,887 m"
+          "altitud_text": "4.887 m"
         },
         {
           "dia": 8,
@@ -754,14 +764,16 @@
           "indice": 7,
           "x": 890,
           "y": 190,
-          "altitud_text": "3,256 m"
+          "altitud_text": "3.256 m"
         }
       ],
       "perfil_max_index": 7,
       "perfil_puntos": "70,85 187,90 304,76 421,60 539,61 656,78 773,69 890,190",
       "perfil_area": "M 70,220 L 70,85 L 187,90 L 304,76 L 421,60 L 539,61 L 656,78 L 773,69 L 890,190 L 890,220 Z",
       "perfil_min": 3256,
-      "perfil_max": 5015
+      "perfil_max": 5015,
+      "precio_num": 2100,
+      "deposito_num": 630
     }
   ],
   "price_unit_label": "Precio por persona",
