@@ -19,7 +19,7 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 
 ## Páginas (12)
 
-- `aclimatacion.html` · de `fuente/aclimatacion.html` · 538 palabras
+- `aclimatacion.html` · de `fuente/aclimatacion.html` · 528 palabras
 - `ruta-laguna-69.html` · de `fuente/cada-rutas.html` · 450 palabras
 - `ruta-laguna-churup.html` · de `fuente/cada-rutas.html` · 456 palabras
 - `ruta-nevado-pastoruri.html` · de `fuente/cada-rutas.html` · 453 palabras
@@ -27,9 +27,9 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 - `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 658 palabras
 - `ruta-huayhuash.html` · de `fuente/cada-rutas.html` · 1022 palabras
 - `creditos.html` · de `fuente/creditos.html` · 420 palabras
-- `index.html` · de `fuente/index.html` · 280 palabras
+- `index.html` · de `fuente/index.html` · 278 palabras
 - `reserva.html` · de `fuente/reserva.html` · 316 palabras
-- `rutas.html` · de `fuente/rutas.html` · 293 palabras
+- `rutas.html` · de `fuente/rutas.html` · 253 palabras
 - `servicio.html` · de `fuente/servicio.html` · 258 palabras
 
 ## Datos que faltan
