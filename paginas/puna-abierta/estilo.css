@@ -83,3 +83,17 @@ select,input,textarea{background:#fff;color:var(--ink);border:1px solid var(--li
 .profile-sleep{display:grid;align-content:center;gap:5px;border-left:1px solid var(--line-dark);padding-left:20px}
 .profile-sleep strong{font-size:16px;line-height:1.45}
 @media(max-width:680px){.elevation-profile{padding:23px 16px;margin-inline:0}.profile-heading{align-items:flex-start;flex-direction:column;gap:8px}.profile-chart{padding:10px 5px 0}.profile-chart svg{min-height:125px}.profile-day-labels{font-size:12px;padding-inline:2px}.profile-reading{grid-template-columns:1fr;gap:12px;padding:15px}.profile-sleep{border-left:0;border-top:1px solid var(--line-dark);padding:12px 0 0}}
+
+
+/* Visor fotográfico: conserva el archivo original y permite cerrarlo con Escape */
+.lightbox-trigger{display:block;cursor:zoom-in;text-decoration:none}
+.day-photo{margin:18px 0 16px}
+.day-photo img{width:100%;max-height:340px;aspect-ratio:1.8;object-fit:cover;border-radius:10px}
+.day-photo figcaption{font-size:15px}
+.photo-lightbox{position:fixed;width:min(96vw,1480px);max-width:1480px;max-height:96vh;padding:56px 22px 18px;border:1px solid #52666a;border-radius:14px;background:#10252b;color:#fff;overflow:auto}
+.photo-lightbox::backdrop{background:rgba(5,15,18,.9);backdrop-filter:blur(5px)}
+.photo-lightbox img{width:auto;max-width:100%;height:auto;max-height:calc(94vh - 110px);object-fit:contain;margin:0 auto}
+.photo-lightbox p{margin:12px auto 0;max-width:900px;color:#e3eeec;text-align:center;font-size:15px;line-height:1.5}
+.photo-lightbox-close{position:absolute;top:10px;right:12px;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 13px;border:1px solid #718387;border-radius:999px;background:#17343a;color:#fff;cursor:pointer}
+.photo-lightbox-close span{font-size:22px;line-height:1}
+@media(max-width:680px){.photo-lightbox{width:100%;max-width:none;max-height:100dvh;padding:62px 12px 16px;border-radius:0}.photo-lightbox img{max-height:calc(100dvh - 118px)}.day-photo img{aspect-ratio:1.35}}
