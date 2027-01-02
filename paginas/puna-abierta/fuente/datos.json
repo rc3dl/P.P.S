@@ -381,7 +381,9 @@
       "perfil_min": 2900,
       "perfil_max": 4750,
       "precio_num": 780,
-      "deposito_num": 234
+      "deposito_num": 234,
+      "perfil_min_text": "2.900",
+      "perfil_max_text": "4.750"
     },
     {
       "slug": "quilcayhuanca-cojup",
@@ -518,7 +520,9 @@
       "perfil_min": 3800,
       "perfil_max": 5020,
       "precio_num": 690,
-      "deposito_num": 207
+      "deposito_num": 207,
+      "perfil_min_text": "3.800",
+      "perfil_max_text": "5.020"
     },
     {
       "slug": "huayhuash",
@@ -773,7 +777,9 @@
       "perfil_min": 3256,
       "perfil_max": 5015,
       "precio_num": 2100,
-      "deposito_num": 630
+      "deposito_num": 630,
+      "perfil_min_text": "3.256",
+      "perfil_max_text": "5.015"
     }
   ],
   "price_unit_label": "Precio por persona",
