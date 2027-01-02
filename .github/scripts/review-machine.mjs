@@ -42,7 +42,7 @@ export function edges() {
   const W = innerWidth, out = [], see = e => e.offsetWidth > 1 && e.offsetHeight > 1 && !e.closest("header,nav") && getComputedStyle(e).visibility !== "hidden", text = e => e.innerText?.trim().slice(0, 40) ?? "", left = e => Math.round(e.getBoundingClientRect().left);
   const loose = [...document.querySelectorAll("main figure")].filter(e => see(e) && getComputedStyle(e).marginLeft === "40px" && getComputedStyle(e).marginRight === "40px");
   if (loose.length) out.push(`${loose.length} fotos están metidas 40 px hacia dentro y no cuadran con el texto: es el margen que el navegador pone a <figure>. Añade figure{margin:0}.`);
-  const column = new Map(); for (const e of document.querySelectorAll("main h2")) if (see(e) && left(e) < W * .2 && !/center/.test(getComputedStyle(e).textAlign)) column.set(left(e), (column.get(left(e)) ?? 0) + 1);
+  const column = new Map(); for (const e of document.querySelectorAll("main h2")) if (see(e) && !e.closest("article,li,a") && left(e) < W * .2 && !/center/.test(getComputedStyle(e).textAlign)) column.set(left(e), (column.get(left(e)) ?? 0) + 1);
   const [most, times] = [...column].sort((a, b) => b[1] - a[1])[0] ?? [], h1 = document.querySelector("main h1");
   if (times >= 2 && W > 1000 && h1 && see(h1) && !/center/.test(getComputedStyle(h1).textAlign) && left(h1) < W * .3 && Math.abs(left(h1) - most) > 8) out.push(`El título principal empieza en ${left(h1)} px y los demás en ${most} px: todo sale de la misma línea.`);
   const links = [...document.querySelectorAll("a")].filter(e => e.offsetWidth > 1 && text(e));

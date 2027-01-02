@@ -103,6 +103,8 @@ export function checkSite(folder, pages) {
   for (const name of names) {
     const html = pages[name], main = html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? "", say = text => problems.push(`${name}: ${text}`);
     if (!main) say("no tiene <main>.");
+    if (/<script\b(?=[^>]*type=["']module["'])(?=[^>]*\ssrc=["'](?!https?:))/i.test(html)) say('carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.');
+    if (/<svg\b[^>]*preserveAspectRatio=["']none["'][^>]*>(?:(?!<\/svg>)[\s\S])*<(?:circle|text)\b/i.test(html)) say('un dibujo se estira (preserveAspectRatio="none") y deforma sus círculos y letras: ponlos fuera del svg, colocados en %.');
     const count = (html.match(/<h1\b/gi) ?? []).length; if (count !== 1) say(`tiene ${count} títulos <h1>; debe ser uno.`);
     const title = plain(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? ""), about = html.match(/<meta\s+name=["']description["']\s+content=(["'])(.*?)\1/i)?.[2] ?? "";
     if (!title) say("no tiene título."); else if (titles[title]) say(`repite el título de ${titles[title]}.`); else titles[title] = name;

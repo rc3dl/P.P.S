@@ -86,7 +86,7 @@ Quien lee es un cliente, no el dueño ni un inspector. Fallo real de una prueba:
 
 ## 6. Lo interactivo resuelve algo
 
-Una pieza fuerte donde se decide y dos o tres pequeñas, hechas con los datos: filtrar y ordenar la lista, comparar dos, un perfil o mapa que se recorre con el dedo, calcular el total, armar la consulta que llega escrita a WhatsApp. Sin JavaScript, el contenido sigue ahí. Movimiento: respuestas cortas de 150 a 250 ms, galería, menú y cambio de página (`@view-transition{navigation:auto}`). Nada que aparezca al bajar. Piezas listas: [LIBRERIAS.md](LIBRERIAS.md) y [PIEZAS.md](PIEZAS.md).
+Una pieza fuerte donde se decide y dos o tres pequeñas, hechas con los datos: filtrar y ordenar la lista, comparar dos, un perfil o mapa que se recorre con el dedo, calcular el total, armar la consulta que llega escrita a WhatsApp. Los datos de un gráfico tienen todos sus puntos: en una ruta, salida, pasos y campamentos, no uno por día. En una página de contacto o reserva, el formulario va primero. Carga el guion con `<script defer src="sitio.js">`, nunca `type="module"`: así funciona también con doble clic. Sin JavaScript, el contenido sigue ahí. Movimiento: respuestas cortas de 150 a 250 ms, galería, menú y cambio de página (`@view-transition{navigation:auto}`). Nada que aparezca al bajar. Piezas listas: [LIBRERIAS.md](LIBRERIAS.md) y [PIEZAS.md](PIEZAS.md).
 
 ## 7. Orden, guardando en cada paso
 
