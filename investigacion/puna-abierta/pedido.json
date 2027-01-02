@@ -1,10 +1,16 @@
 {
+  "usar": [
+    "H5 | santa-cruz-taulliraju | 16:9 | centro",
+    "H6 | laguna-taullicocha | 16:9 | centro",
+    "H7 | paso-punta-union | 16:9 | centro",
+    "K1 | huayhuash-laguna | 16:9 | centro"
+  ],
   "lugares": [
-    "Valle Huaripampa, Santa Cruz | horizontal",
-    "Punta Union, Santa Cruz trek | horizontal",
-    "Laguna Arhuaycocha, Santa Cruz | horizontal",
-    "Quebrada Quilcayhuanca, Huaraz | horizontal",
-    "Laguna Carhuacocha, Huayhuash | horizontal",
-    "Laguna Jahuacocha, Huayhuash | horizontal"
+    "Valle Huaripampa Santa Cruz Perú | horizontal",
+    "Laguna Arhuaycocha Cordillera Blanca Perú | horizontal",
+    "Quebrada Cojup Cordillera Blanca Huaraz | horizontal",
+    "Laguna Tullpacocha Quilcayhuanca Huaraz | horizontal",
+    "Paso Huapi Cordillera Blanca Huaraz | horizontal",
+    "Laguna Jahuacocha Huayhuash Perú | horizontal"
   ]
 }
