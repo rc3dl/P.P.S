@@ -16,10 +16,11 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 10. reserva.html: hay una imagen sin width y height: la página saltará al cargar.
 11. rutas.html: hay una imagen sin width y height: la página saltará al cargar.
 12. servicio.html: hay una imagen sin width y height: la página saltará al cargar.
+13. aclimatacion.html: habla como un informe, no como la empresa (1): "El número de noches ayuda a orientar la planificación, pero no confirma que estés aclimatado". Las dudas van al diario; aquí, el dato o [CORCHETES].
 
 ## Páginas (12)
 
-- `aclimatacion.html` · de `fuente/aclimatacion.html` · 528 palabras
+- `aclimatacion.html` · de `fuente/aclimatacion.html` · 543 palabras
 - `ruta-laguna-69.html` · de `fuente/cada-rutas.html` · 450 palabras
 - `ruta-laguna-churup.html` · de `fuente/cada-rutas.html` · 456 palabras
 - `ruta-nevado-pastoruri.html` · de `fuente/cada-rutas.html` · 453 palabras
