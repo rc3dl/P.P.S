@@ -90,6 +90,8 @@ Una pieza fuerte donde se decide y dos o tres pequeñas, hechas con los datos: f
 
 ## 7. Orden, guardando en cada paso
 
+Haz un commit por paso, en cuanto el paso exista: los turnos se cortan sin avisar y lo que no está en GitHub se pierde.
+
 1. Datos y mapa. 2. Fotos. 3. `marco.html`, `estilo.css` y el inicio; mira la captura y corrige **antes** de seguir. 4. La lista y `cada-`. 5. Las demás páginas. 6. Lo interactivo. 7. Revisión.
 
 ## 8. Tortúrala
