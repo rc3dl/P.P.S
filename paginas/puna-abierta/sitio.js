@@ -82,20 +82,31 @@ document.addEventListener("DOMContentLoaded",()=>{
    const dateLabel=date.value
     ?new Intl.DateTimeFormat("es-PE",{dateStyle:"long"}).format(new Date(date.value+"T12:00:00"))
     :"por definir";
+   const toNumber=value=>{
+    const normalized=String(value).replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",",".");
+    const amount=Number(normalized);
+    return Number.isFinite(amount)?amount:0;
+   };
+   const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
+   const perPerson=toNumber(route.precio);
+   const advancePerPerson=toNumber(route.deposito);
+   const groupTotal=perPerson*people;
+   const groupAdvance=advancePerPerson*people;
    currentMessage=[
     "Hola, Puna Abierta. Quisiera consultar disponibilidad para:",
     "Ruta: "+route.nombre+" ("+route.dias+").",
     "Fecha que tengo en mente: "+dateLabel+".",
     "Grupo: "+people+" personas.",
-    "Precio publicado: "+route.precio+".",
-    "Adelanto del 30 %: "+route.deposito+".",
-    "¿La tarifa es por persona o por grupo?",
+    "Precio por persona: "+route.precio+".",
+    "Total estimado del grupo: "+money(groupTotal)+".",
+    "Adelanto del 30 % por persona: "+route.deposito+".",
+    "Adelanto total del grupo: "+money(groupAdvance)+".",
     "¿Me confirman el acceso y la autorización del circuito, la hora y el punto de salida, y el guía asignado?"
    ].join("\n");
    message.value=currentMessage;
    result.innerHTML="<strong></strong><p></p>";
-   $("strong",result).textContent="Adelanto indicado: "+route.deposito;
-   $("p",result).textContent="Es el 30 % de la tarifa publicada. La unidad de cobro se confirma al responder la agencia.";
+   $("strong",result).textContent="Total para "+people+" personas: "+money(groupTotal);
+   $("p",result).textContent="Precio por persona: "+money(perPerson)+". Adelanto por persona: "+money(advancePerPerson)+". Adelanto total del grupo: "+money(groupAdvance)+".";
    copy.disabled=false;
    if(status)status.textContent="Mensaje preparado. Cópialo para enviarlo por WhatsApp.";
   });
