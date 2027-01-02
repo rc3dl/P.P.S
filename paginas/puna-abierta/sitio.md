@@ -2,23 +2,8 @@
 
 Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` también: no las edites, se pierden.
 
-**FALLOS**, corrígelos en `fuente/`:
+**Sin fallos.** Todos los enlaces llevan a su sitio.
 
-1. aclimatacion.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-2. ruta-laguna-69.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-3. ruta-laguna-churup.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-4. ruta-nevado-pastoruri.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-5. ruta-santa-cruz.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-6. ruta-santa-cruz.html: un dibujo se estira (preserveAspectRatio="none") y deforma sus círculos y letras: ponlos fuera del svg, colocados en %.
-7. ruta-quilcayhuanca-cojup.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-8. ruta-quilcayhuanca-cojup.html: un dibujo se estira (preserveAspectRatio="none") y deforma sus círculos y letras: ponlos fuera del svg, colocados en %.
-9. ruta-huayhuash.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-10. ruta-huayhuash.html: un dibujo se estira (preserveAspectRatio="none") y deforma sus círculos y letras: ponlos fuera del svg, colocados en %.
-11. creditos.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-12. index.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-13. reserva.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-14. rutas.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
-15. servicio.html: carga su guion con type="module": al abrir la página con doble clic no funciona nada. Usa <script defer src="sitio.js"></script>.
 
 ## Páginas (12)
 
