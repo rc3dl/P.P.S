@@ -26,7 +26,7 @@ Lo escribe GitHub cada vez que guardas algo en `fuente/`. Las páginas `.html` t
 - `ruta-santa-cruz.html` · de `fuente/cada-rutas.html` · 746 palabras
 - `ruta-quilcayhuanca-cojup.html` · de `fuente/cada-rutas.html` · 658 palabras
 - `ruta-huayhuash.html` · de `fuente/cada-rutas.html` · 1013 palabras
-- `creditos.html` · de `fuente/creditos.html` · 379 palabras
+- `creditos.html` · de `fuente/creditos.html` · 420 palabras
 - `index.html` · de `fuente/index.html` · 280 palabras
 - `reserva.html` · de `fuente/reserva.html` · 316 palabras
 - `rutas.html` · de `fuente/rutas.html` · 293 palabras
