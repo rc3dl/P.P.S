@@ -155,3 +155,30 @@ document.addEventListener("DOMContentLoaded",()=>{
  });
  render(0);
 });
+
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const dialog=document.querySelector("#photo-lightbox");
+ const image=dialog?.querySelector("#photo-lightbox-image");
+ const caption=dialog?.querySelector("#photo-lightbox-caption");
+ if(!dialog||!image||typeof dialog.showModal!=="function")return;
+ document.querySelectorAll(".lightbox-trigger").forEach(link=>{
+  link.addEventListener("click",event=>{
+   if(!link.href)return;
+   event.preventDefault();
+   const thumbnail=link.querySelector("img");
+   image.src=link.href;
+   image.alt=thumbnail?.alt||"Fotografía de la ruta";
+   if(caption)caption.textContent=link.dataset.lightboxLabel||image.alt;
+   dialog.showModal();
+  });
+ });
+ dialog.querySelector("[data-lightbox-close]")?.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",event=>{
+  if(event.target===dialog)dialog.close();
+ });
+ dialog.addEventListener("close",()=>{
+  image.removeAttribute("src");
+  if(caption)caption.textContent="";
+ });
+});
