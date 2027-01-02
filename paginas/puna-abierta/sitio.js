@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const status=$("#copy-status");
   const routeParam=new URLSearchParams(window.location.search).get("ruta");
   if(routeParam&&select&&routes.some(route=>route.slug===routeParam))select.value=routeParam;
-  const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(/,/g,".");
+  const money=value=>"S/ "+Number(value).toFixed(2);
   const updatePricePreview=()=>{
    const route=routes.find(item=>item.slug===select.value);
    const people=Number(group.value);
