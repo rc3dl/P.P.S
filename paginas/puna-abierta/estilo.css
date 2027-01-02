@@ -119,4 +119,4 @@ select,input,textarea{background:#fff;color:var(--ink);border:1px solid var(--li
 
 /* En la página de fuentes, los enlaces largos conservan un área táctil cómoda */
 .sources-list a{display:inline-flex;align-items:center;min-height:44px;padding:4px 0;vertical-align:middle}
-@media(min-width:1001px){.route-catalog-intro{padding-left:18px}}
+
