@@ -53,3 +53,23 @@ Recompilar y abrir las nuevas capturas móvil/escritorio. Corregir cualquier FAL
 - Las fotografías de portada, galería y etapas se abren en un visor de tamaño completo con cierre accesible.
 - Aclimatación ahora pregunta cuántas noches completas se durmió en Huaraz y por síntomas. Da opciones progresivas para salidas de un día y no habilita automáticamente las travesías de varios días por contar noches.
 - Se revisaron capturas de escritorio y móvil del inicio, rutas, reserva, aclimatación, créditos y ficha Laguna 69. La primera ronda encontró objetivos táctiles pequeños, alineación del título de portada, enlaces de créditos cortos e imagen vacía del visor; sus correcciones están guardadas y pendientes de la última revisión visual automática.
+
+## Cierre de la segunda ronda · revisión final
+
+- La portada muestra el entorno de montaña de Santa Cruz/Taulliraju a todo el ancho; ya no abre con una foto de la ciudad. La atribución de portada y de todas las demás imágenes está únicamente en `creditos.html`.
+- Se simplificaron los pies de las miniaturas de créditos: las imágenes se identifican por ruta/uso y la lista enlaza cada archivo a su fuente y licencia, sin duplicar la misma atribución debajo de cada miniatura. Los nombres de una misma autora aparecen en varias entradas solo cuando corresponden a fotografías distintas.
+- La revisión visual final de GitHub terminó en **success** (run `53237619035`). Las doce páginas de `puna-abierta` figuran como **Sin fallos**; el informe del sitio también indica que todos los enlaces llevan a su destino.
+- La revisión generó y guardó capturas de las tres rutas multidiarias a 1280 px y 360 px: Santa Cruz (4 puntos/días), Quilcayhuanca–Cojup (3) y Huayhuash (8). Se abrieron las seis capturas y no se observaron recortes, desbordes ni deformación del perfil.
+- La validación del sistema sobre el mismo conjunto de cambios también pasó. El perfil responde al slider y a teclado; la lectura viva presenta jornada, punto, altitud y lugar de pernocta.
+- En Santa Cruz el máximo queda unificado en **4.750 m** para Punta Unión. Los límites del perfil usan puntos de miles consistentes (por ejemplo, 2.900–4.750 m); el campo "Altitud máxima" es un único valor.
+- La reserva muestra el precio por persona y calcula al vuelo el total del grupo y su adelanto del 30 %. Los valores numéricos están separados para no confundir los decimales.
+- El cuestionario pregunta cuántas noches completas se han dormido en Huaraz. Sugiere con cautela las salidas de un día según noches y síntomas; no convierte automáticamente ese número en autorización para travesías de varios días.
+- Las nuevas fotografías se usan en el día al que corresponden. No se añadieron imágenes genéricas para representar Cojup o Arhuaycocha cuando no se pudo confirmar una foto libre y exacta de esos lugares.
+
+## Pendientes reales antes de vender salidas
+
+1. Añadir el WhatsApp, la dirección de la oficina y los nombres reales de los guías cuando el dueño los facilite.
+2. Confirmar que las etapas y campamentos publicados de Quilcayhuanca–Cojup y Huayhuash coincidan exactamente con la operación de Puna Abierta.
+3. Confirmar autorizaciones y habilitación vigentes para cada ruta/circuito, especialmente los de Cordillera Blanca durante la restricción de temporada.
+
+Etapa 4 queda corregida y revisada visualmente. La etapa 5 continúa siendo una evaluación independiente.
