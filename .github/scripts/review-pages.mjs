@@ -22,15 +22,15 @@ const COVER = /(^|[\\/])portada-[abc]\.html$/;
 // Whole websites are built from fuente/ first. Every page gets the basic checks; the slow ones go to one page of each kind.
 const built = new Map(sites().map(folder => [folder, buildSite(folder)])), siteOf = file => built.get(path.dirname(file));
 const kinds = folder => {
-  const { from } = built.get(folder), seen = new Set();
-  const names = Object.keys(from).sort((a, b) => (b === "index.html") - (a === "index.html"))
+  const { from } = built.get(folder), seen = new Set(), allNames = Object.keys(from);
+  const names = allNames.sort((a, b) => (b === "index.html") - (a === "index.html"))
     .filter(name => !seen.has(from[name]) && seen.add(from[name]));
   const selected = names.slice(0, 9);
   // Puna Abierta's key route pages carry three different, interactive elevation profiles.
-  // Include all of them in the desktop/mobile capture set, not just the first generated route.
+  // Add them from the full page list: names above is deduplicated by its shared template.
   if (path.basename(folder) === "puna-abierta") {
     for (const name of ["ruta-santa-cruz.html", "ruta-quilcayhuanca-cojup.html", "ruta-huayhuash.html"]) {
-      if (names.includes(name) && !selected.includes(name)) selected.push(name);
+      if (allNames.includes(name) && !selected.includes(name)) selected.push(name);
     }
   }
   return selected.map(name => path.join(folder, name));
