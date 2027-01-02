@@ -139,14 +139,13 @@ document.addEventListener("DOMContentLoaded",()=>{
    const dateLabel=date.value
     ?new Intl.DateTimeFormat("es-PE",{dateStyle:"long"}).format(new Date(date.value+"T12:00:00"))
     :"por definir";
-   const toNumber=value=>{
-    const normalized=String(value).replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",",".");
-    const amount=Number(normalized);
-    return Number.isFinite(amount)?amount:0;
-   };
-   const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
-   const perPerson=toNumber(route.precio);
-   const advancePerPerson=toNumber(route.deposito);
+   const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(/,/g,".");
+   const perPerson=Number(route.precio_num);
+   const advancePerPerson=Number(route.deposito_num);
+   if(!Number.isFinite(perPerson)||!Number.isFinite(advancePerPerson)){
+    if(status)status.textContent="No se pudo calcular el precio. Consulta el detalle de la ruta.";
+    return;
+   }
    const groupTotal=perPerson*people;
    const groupAdvance=advancePerPerson*people;
    currentMessage=[
