@@ -109,3 +109,9 @@ select,input,textarea{background:#fff;color:var(--ink);border:1px solid var(--li
 .accl-route-option span{font-size:15px;color:var(--muted)}
 .accl-route-option p,.route-caution{margin:3px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
 .route-caution{padding:12px 0;border-top:1px solid var(--line-dark)}
+
+
+.day-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;max-width:900px;margin:18px 0}
+.day-photo-grid .day-photo{min-width:0;margin:0}
+.day-photo-grid .day-photo img{aspect-ratio:1.6;max-height:300px}
+@media(max-width:680px){.day-photo-grid{grid-template-columns:1fr;gap:12px}}
