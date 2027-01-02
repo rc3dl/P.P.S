@@ -1,7 +1,10 @@
 {
-  "usar": [
-    "G2 | huaraz-panorama | 16:9 | centro",
-    "G4 | huaraz-huascaran | 16:9 | centro",
-    "C2 | botas-ajuste | 4:3 | centro"
+  "lugares": [
+    "Valle Huaripampa, Santa Cruz | horizontal",
+    "Punta Union, Santa Cruz trek | horizontal",
+    "Laguna Arhuaycocha, Santa Cruz | horizontal",
+    "Quebrada Quilcayhuanca, Huaraz | horizontal",
+    "Laguna Carhuacocha, Huayhuash | horizontal",
+    "Laguna Jahuacocha, Huayhuash | horizontal"
   ]
 }
