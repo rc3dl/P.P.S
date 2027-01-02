@@ -20,12 +20,12 @@
   "huaraz_source_name": "MINCETUR · Plaza de Armas de Huaraz",
   "cdc_url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
   "cdc_source": "CDC · Yellow Book 2026",
-  "home_photo": "huayhuash-detalle",
-  "home_photo_alt": "Un caminante asciende por un sendero de Huayhuash bajo paredes de roca y cumbres glaciares.",
-  "home_photo_url": "https://commons.wikimedia.org/wiki/File:Cordillera_Huayhuash_Alpine_Circuit.jpg",
-  "home_photo_author": "Jeremyfrimer",
-  "home_photo_license": "CC BY-SA 3.0",
-  "home_photo_license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "home_photo": "santa-cruz-taulliraju",
+  "home_photo_alt": "Cumbres glaciares del nevado Taulliraju vistas desde el entorno del paso Punta Unión.",
+  "home_photo_url": "https://commons.wikimedia.org/wiki/File:Nevado_Taulliraju_(Punta_Uni%C3%B3n).jpg",
+  "home_photo_author": "Renata Borges",
+  "home_photo_license": "CC BY-SA 4.0",
+  "home_photo_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
   "rutas": [
     {
       "slug": "laguna-69",
@@ -271,8 +271,8 @@
           "perfil_lugar": "Paso Punta Unión",
           "perfil_altitud": "4,750 m",
           "perfil_pernocta": "Taullipampa · campamento a 4.182 m",
-          "foto_dia": "santa-cruz-detalle",
-          "foto_dia_alt": "Paso Punta Unión en el recorrido de Santa Cruz."
+          "foto_dia": "paso-punta-union",
+          "foto_dia_alt": "Hito del paso Punta Unión a 4.750 m, con el Taulliraju y la laguna al fondo."
         },
         {
           "numero": 3,
@@ -286,8 +286,8 @@
           "perfil_lugar": "Mirador de Alpamayo / Arhuaycocha",
           "perfil_altitud": "4,589 m",
           "perfil_pernocta": "Llamacorral · campamento a 3.786 m",
-          "foto_dia": "santa-cruz-amplia",
-          "foto_dia_alt": "Sendero de la quebrada Santa Cruz bajo el Taulliraju."
+          "foto_dia": "laguna-taullicocha",
+          "foto_dia_alt": "Laguna Taullicocha y glaciares junto al paso Punta Unión."
         },
         {
           "numero": 4,
@@ -579,7 +579,9 @@
           "descripcion": "El mirador permite contemplar las tres lagunas alineadas bajo el macizo de Siula Grande.",
           "perfil_lugar": "Paso Punta Siula",
           "perfil_altitud": "4,796 m",
-          "perfil_pernocta": "Huayhuash · campamento a 4.342 m"
+          "perfil_pernocta": "Huayhuash · campamento a 4.342 m",
+          "foto_dia": "huayhuash-laguna",
+          "foto_dia_alt": "Laguna glaciar entre las cumbres de la Cordillera Huayhuash."
         },
         {
           "numero": 4,
