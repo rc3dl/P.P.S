@@ -128,6 +128,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   const status=$("#copy-status");
   const routeParam=new URLSearchParams(window.location.search).get("ruta");
   if(routeParam&&select&&routes.some(route=>route.slug===routeParam))select.value=routeParam;
+  const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(/,/g,".");
+  const updatePricePreview=()=>{
+   const route=routes.find(item=>item.slug===select.value);
+   const people=Number(group.value);
+   if(!route||!Number.isInteger(people)||people<4||people>10){
+    result.innerHTML="<strong></strong><p></p>";
+    $("strong",result).textContent="Precio por persona";
+    $("p",result).textContent="Indica un grupo de 4 a 10 personas para ver el total y el adelanto.";
+    return;
+   }
+   const perPerson=Number(route.precio_num);
+   const advancePerPerson=Number(route.deposito_num);
+   if(!Number.isFinite(perPerson)||!Number.isFinite(advancePerPerson))return;
+   const total=perPerson*people;
+   const advance=advancePerPerson*people;
+   result.innerHTML="<strong></strong><p></p>";
+   $("strong",result).textContent="Precio: "+money(perPerson)+" por persona";
+   $("p",result).textContent="Total para "+people+" personas: "+money(total)+". Adelanto del 30 %: "+money(advance)+".";
+  };
+  select?.addEventListener("change",updatePricePreview);
+  group?.addEventListener("input",updatePricePreview);
+  updatePricePreview();
   booking.addEventListener("submit",event=>{
    event.preventDefault();
    const route=routes.find(item=>item.slug===select.value);
@@ -139,7 +161,6 @@ document.addEventListener("DOMContentLoaded",()=>{
    const dateLabel=date.value
     ?new Intl.DateTimeFormat("es-PE",{dateStyle:"long"}).format(new Date(date.value+"T12:00:00"))
     :"por definir";
-   const money=value=>"S/ "+new Intl.NumberFormat("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(/,/g,".");
    const perPerson=Number(route.precio_num);
    const advancePerPerson=Number(route.deposito_num);
    if(!Number.isFinite(perPerson)||!Number.isFinite(advancePerPerson)){
