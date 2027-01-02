@@ -8,7 +8,7 @@
 {{#if multi}}<section class="section-block wrap elevation-profile" aria-labelledby="profile-title">
 <div class="profile-heading"><div><h2 id="profile-title">Perfil de altura</h2><p>Recorre cada jornada para ver el punto clave, la altitud y el lugar de descanso.</p></div><span class="profile-range">{{perfil_min}}–{{perfil_max}} m</span></div>
 <div class="profile-chart">
-<svg viewBox="0 0 900 260" role="group" aria-label="Puntos interactivos del perfil de altitud, uno por cada día" preserveAspectRatio="none">
+<svg viewBox="0 0 900 260" role="group" aria-label="Puntos interactivos del perfil de altitud, uno por cada día" preserveAspectRatio="xMidYMid meet">
 <defs><linearGradient id="profile-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#087478" stop-opacity=".24"/><stop offset="1" stop-color="#087478" stop-opacity=".015"/></linearGradient></defs>
 <path class="profile-area" d="{{perfil_area}}"/>
 <polyline class="profile-line" points="{{perfil_puntos}}"/>
